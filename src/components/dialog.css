@@ -31,6 +31,11 @@
   --m3-dialog-gap-actions: 24px; /* Cuerpo → acciones 24.0.dp */
   --m3-dialog-gap-buttons: 8px; /* Botón → botón 8.0.dp */
   --m3-dialog-bar-size: 56px; /* Header / bottom action bar 56.0.dp */
+  /* Duraciones sueltas para las propiedades discretas. Los tokens de motion
+     son un par duración + curva y no valen como retardo: `var()` metería
+     también la curva en el hueco del delay e invalidaría el shorthand. */
+  --m3-dialog-duration-spatial: 350ms; /* --md-sys-motion-spatial-fast */
+  --m3-dialog-duration-spatial-default: 500ms; /* --md-sys-motion-spatial-default */
 
   /* Decisiones propias; ver docs/dialog.md. */
   --m3-dialog-edge: 24px; /* aire mínimo entre el diálogo y la ventana */
@@ -80,10 +85,15 @@
   transition:
     opacity var(--md-sys-motion-effects-fast),
     scale var(--md-sys-motion-spatial-fast),
-    display var(--md-sys-motion-spatial-fast),
-    overlay var(--md-sys-motion-spatial-fast);
-  /* `display` y `overlay` son discretas: sin esto el cierre sería instantáneo
-     y el diálogo saldría del top layer antes de terminar el fundido. */
+    /* `display` y `overlay` son discretas y no se interpolan. Con 0s + retardo
+       el valor cambia al final del recorrido espacial: el panel sigue pintado
+       (y en el top layer) mientras la escala termina de volver. Con una
+       duración normal el navegador las voltea a mitad de camino —medido a
+       ~90 ms de 350— y el cierre cortaba la salida dejándola en escala 0.91. */
+    display 0s linear var(--m3-dialog-duration-spatial),
+    overlay 0s linear var(--m3-dialog-duration-spatial);
+  /* Sin allow-discrete el cierre sería instantáneo: el diálogo saldría del top
+     layer antes de que el retardo de `display`/`overlay` se cumpla. */
   transition-behavior: allow-discrete;
 }
 
@@ -105,16 +115,27 @@
 
 /* --- Scrim ----------------------------------------------------------------
    `::backdrop` solo existe en modo modal; lo pinta el navegador. El 32 % de
-   negro es el velo habitual de M3 para diálogos (no publicado en la guía). */
+   negro es el velo habitual de M3 para diálogos (no publicado en la guía).
+   El color vive en el estado `[open]`, no en la regla base: así el cierre
+   tiene un valor de destino (transparente) y el scrim funde por su cuenta.
+   Con el color fijo en la base no había cambio que animar y el velo
+   desaparecía de golpe al salir del top layer. */
 
 .m3-dialog::backdrop {
+  background-color: transparent;
+  transition: background-color var(--md-sys-motion-effects-default);
+}
+
+.m3-dialog[open]::backdrop {
   background-color: color-mix(
     in oklab,
     var(--md-sys-color-scrim) 32%,
     transparent
   );
-  transition: background-color var(--md-sys-motion-effects-default);
 
+  /* El estilo de origen va en la misma regla `[open]`: si se declara en la
+     base, la mayor especificidad de este selector gana y el scrim aparece de
+     golpe en el primer fotograma. */
   @starting-style {
     background-color: transparent;
   }
@@ -182,6 +203,12 @@
   margin-block-end: 0;
 }
 
+/* Sin titular el cuerpo abre el diálogo: no debe sumar los 16 del hueco
+   titular → cuerpo sobre los 24 del padding. */
+.m3-dialog > .m3-dialog__body:first-child {
+  margin-block-start: 0;
+}
+
 /* --- Acciones --------------------------------------------------------------
    Máximo dos, alineadas al borde de fin (en LTR, la derecha) y con la
    confirmación siempre pegada a ese borde: va la última en el DOM. */
@@ -197,8 +224,17 @@
 }
 
 /* Text button integrado: mismo aspecto que `.m3-button--text`, sin depender
-   de button.css. Target real de 48 × 48 (no `::after`). */
+   de button.css. Target real de 48 × 48 (no `::after`). Las reglas de estado
+   y forma repiten las de Button y Icon button a propósito: el paquete no
+   obliga a cargar button.css junto a dialog.css, así que se replican aquí con
+   los mismos valores (capa 8/10/10 y morfo de forma al pulsar). */
 .m3-dialog__action {
+  /* CornerFull en una caja de 48 son 24 de radio. Se calcula en vez de usar
+     `corner-full` (999 px) porque el spring espacial tiene overshoot 1.67:
+     al interpolar 999 → 8 el radio pasa por debajo de 0 y el botón enseña
+     esquinas rectas durante ~200 ms. Mismo criterio que button.css. */
+  --m3-dialog-action-radius: calc(48px / 2);
+
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -209,7 +245,7 @@
   min-block-size: 48px;
   padding-inline: var(--space-3);
   border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--m3-dialog-action-radius);
   background: transparent;
   color: var(--md-sys-color-primary); /* ButtonLabelColor Primary */
   font-family: var(--md-ref-typeface-plain);
@@ -221,6 +257,8 @@
   /* Una etiqueta larga envuelve antes que desbordar el contenedor. */
   overflow-wrap: anywhere;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition:
     color var(--md-sys-motion-effects-fast),
     border-radius var(--md-sys-motion-spatial-fast);
@@ -238,8 +276,12 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-.m3-dialog__action:hover:not(:disabled)::before {
-  opacity: var(--state-hover);
+/* El hover exige cursor: en puntero grueso `:hover` se queda pegado tras el
+   toque. Misma guarda que el resto del paquete (Button, Icon button). */
+@media (hover: hover) {
+  .m3-dialog__action:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
 }
 
 .m3-dialog__action:focus-visible::before {
@@ -250,7 +292,8 @@
   opacity: var(--state-pressed);
 }
 
-/* M3 Expressive: al pulsar la forma se estrecha, no se encoge. */
+/* M3 Expressive: al pulsar la forma se estrecha, no se encoge. El radio baja
+   de 24 (mitad de la caja de 48) a 8, el PressedContainerShape. */
 .m3-dialog__action:active:not(:disabled) {
   border-radius: var(--md-sys-shape-corner-small);
 }
@@ -299,11 +342,13 @@
    * sin él, una entrada desde abajo mantiene la lectura espacial. */
   scale: 1;
   translate: 0 3%;
+  /* Igual que el básico: 0s + retardo en las discretas para que el panel no
+     desaparezca hasta que termine el desplazamiento. */
   transition:
     opacity var(--md-sys-motion-effects-fast),
     translate var(--md-sys-motion-spatial-default),
-    display var(--md-sys-motion-spatial-default),
-    overlay var(--md-sys-motion-spatial-default);
+    display 0s linear var(--m3-dialog-duration-spatial-default),
+    overlay 0s linear var(--m3-dialog-duration-spatial-default);
   transition-behavior: allow-discrete;
 }
 
@@ -312,6 +357,8 @@
 
   @starting-style {
     opacity: 0;
+    /* Sin escala: la variante a pantalla completa solo se desplaza y funde. */
+    scale: 1;
     translate: 0 3%;
   }
 }
@@ -348,8 +395,14 @@
   font-weight: var(--md-sys-typescale-title-large-weight);
 }
 
-/* Icon button de cierre: 48 de target y capa de estado de 40. */
+/* Icon button de cierre: 48 de target y capa de estado de 40. Repite los
+   valores de icon-button.css (su caja es 40 y el target 48 va en `::after`;
+   aquí la caja ya mide 48 y la capa se centra dentro). */
 .m3-dialog__icon-button {
+  /* CornerFull en una caja de 48: el radio real es 24, no 999. Con el spring
+     espacial el 999 interpolaría por debajo de 0 al pulsar. */
+  --m3-dialog-icon-button-radius: calc(48px / 2);
+
   position: relative;
   isolation: isolate;
   display: inline-grid;
@@ -359,12 +412,16 @@
   block-size: 48px;
   padding: 0;
   border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--m3-dialog-icon-button-radius);
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
   font: inherit;
   cursor: pointer;
-  transition: color var(--md-sys-motion-effects-fast);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-radius var(--md-sys-motion-spatial-fast),
+    color var(--md-sys-motion-effects-fast);
 }
 
 .m3-dialog__icon-button::before {
@@ -375,15 +432,19 @@
   margin: auto;
   inline-size: 40px; /* State layer 40.0.dp */
   block-size: 40px;
-  border-radius: var(--md-sys-shape-corner-full);
+  /* Hereda el radio del contenedor para que el morfo al pulsar también se
+     vea en la capa (en 48 el radio 24 se recorta a 20 sobre la caja de 40). */
+  border-radius: inherit;
   background: currentColor;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-.m3-dialog__icon-button:hover:not(:disabled)::before {
-  opacity: var(--state-hover);
+@media (hover: hover) {
+  .m3-dialog__icon-button:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
 }
 
 .m3-dialog__icon-button:focus-visible::before {
@@ -392,6 +453,13 @@
 
 .m3-dialog__icon-button:active:not(:disabled)::before {
   opacity: var(--state-pressed);
+}
+
+/* M3 Expressive: la forma se vuelve más cuadrada al pulsar, como en
+   icon-button.css. La capa de 40 hereda el radio, así que el morfo se ve en
+   ella (el contenedor de 48 es transparente). */
+.m3-dialog__icon-button:active:not(:disabled) {
+  border-radius: var(--md-sys-shape-corner-small);
 }
 
 .m3-dialog__icon-button:disabled {
@@ -442,6 +510,8 @@
   .m3-dialog--full-screen {
     scale: 1;
     translate: none;
+    /* Sin transición también desaparece el retardo de `display`/`overlay`:
+       abrir y cerrar son inmediatos y el panel no se queda pintado. */
     transition: none;
   }
 
@@ -451,13 +521,21 @@
 }
 
 /* En colores forzados los rellenos se aplanan: el borde conserva el límite y
-   el scrim desaparece (el sistema también lo aplana). El foco usa Highlight. */
+   el scrim pasa a Canvas opaco (el sistema aplana el color; sin scrim el
+   contenido de detrás competiría con el diálogo). El foco usa Highlight. */
 @media (forced-colors: active) {
   .m3-dialog {
     border: 1px solid CanvasText;
     background: Canvas;
     color: CanvasText;
     box-shadow: none;
+  }
+
+  /* El scrim no puede depender del 32 % de negro (el modo de alto contraste
+     lo aplana) ni del `[open]` normal, que gana por especificidad: Canvas
+     opaco deja solo el diálogo a la vista, delimitado por el borde. */
+  .m3-dialog[open]::backdrop {
+    background-color: Canvas;
   }
 
   .m3-dialog__icon,
