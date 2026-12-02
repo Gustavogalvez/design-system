@@ -146,6 +146,16 @@
       .demo-pressed {
         border-radius: var(--md-sys-shape-corner-small);
       }
+
+      /* El shorthand de arriba no basta en el conectado: los radios por esquina
+         del componente (0,2,0) ganan al shorthand (0,1,0) y el extremo seguía
+         midiendo 20. Se repite el par de esquinas exteriores con el radio
+         pulsado real de la talla (12 en Small). El interior no se toca: es lo
+         que evita la muesca contra el vecino. */
+      .m3-button-group--connected > .demo-pressed {
+        border-start-start-radius: var(--m3-button-group-pressed-radius);
+        border-end-start-radius: var(--m3-button-group-pressed-radius);
+      }
     </style>
   </head>
   <body>
