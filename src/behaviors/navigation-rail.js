@@ -416,9 +416,12 @@ export function initNavigationRail(root, options = {}) {
  * @param {NavigationRailOptions} [options]
  */
 export function initNavigationRails(root = document, options = {}) {
-  /* Un `Element` acota la búsqueda a su subárbol (antes se inicializaba todo el
-   * documento por error); un `Document` cubre todo. */
-  const scope = root instanceof Element ? root : document;
+  /* Un `Element` o un `DocumentFragment` acotan la búsqueda a su subárbol
+   * (antes un fragmento barría todo el documento). */
+  const scope =
+    root instanceof Element || root instanceof DocumentFragment
+      ? root
+      : document;
   const rails = new Set(scope.querySelectorAll(RAIL_SELECTOR));
   if (scope instanceof Element && scope.matches(RAIL_SELECTOR)) {
     rails.add(scope);
