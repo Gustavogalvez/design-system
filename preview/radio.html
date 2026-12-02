@@ -91,6 +91,12 @@
       .pv-keyboard td {
         color: var(--md-sys-color-on-surface-variant);
       }
+      /* Texto al 200 %: duplica el tamaño y el interlineado del texto sin tocar
+         la geometría del icono (radio, punto y target siguen en dp). */
+      .pv-text-200 .m3-radio__text {
+        font-size: calc(var(--md-sys-typescale-body-large-size) * 2);
+        line-height: calc(var(--md-sys-typescale-body-large-line) * 2);
+      }
     </style>
   </head>
   <body>
@@ -215,9 +221,9 @@
         <p class="m3-type-body-medium pv-note">
           M3 no define un estado de error para radio buttons; solo pide que el
           mensaje vaya junto a los radios. Se implementa como extensión del
-          design system: anillo, relleno y punto en <code>error</code> /
-          <code>on-error</code>, apoyo en <code>error</code>, más
-          <code>aria-invalid</code> y <code>aria-describedby</code>.
+          design system: anillo y punto en <code>error</code>, apoyo en
+          <code>error</code>, más <code>aria-invalid</code> y
+          <code>aria-describedby</code>.
         </p>
 
         <div class="pv-pair">
@@ -309,8 +315,8 @@
               </p>
             </fieldset>
             <p class="m3-type-body-small pv-caption">
-              El punto seleccionado usa <code>on-error</code> para conservar
-              contraste sobre el relleno.
+              Anillo y punto pasan a <code>error</code>; el círculo no se
+              rellena, igual que en la selección normal.
             </p>
           </div>
         </div>
@@ -376,6 +382,73 @@
             </div>
           </fieldset>
         </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">RTL y texto al 200 %</h2>
+        <p class="m3-type-body-medium pv-note">
+          El control usa propiedades lógicas y se centra con
+          <code>margin: auto</code>: en <code>dir="rtl"</code> el icono pasa a la
+          derecha y el punto sigue centrado. Con el texto al doble, el icono
+          conserva sus 20 dp y el texto puede envolver sin recortarse.
+        </p>
+
+        <div class="pv-pair">
+          <fieldset class="m3-radio-group" dir="rtl" lang="ar">
+            <legend class="m3-radio-group__legend">لغة الواجهة</legend>
+
+            <div class="m3-radio">
+              <input class="m3-radio__input" type="radio" name="pv-rtl" id="pv-rtl-ar" checked />
+              <label class="m3-radio__label" for="pv-rtl-ar">
+                <span class="m3-radio__control" aria-hidden="true">
+                  <span class="m3-radio__dot"></span>
+                </span>
+                <span class="m3-radio__text">العربية</span>
+              </label>
+            </div>
+
+            <div class="m3-radio">
+              <input class="m3-radio__input" type="radio" name="pv-rtl" id="pv-rtl-en" />
+              <label class="m3-radio__label" for="pv-rtl-en">
+                <span class="m3-radio__control" aria-hidden="true">
+                  <span class="m3-radio__dot"></span>
+                </span>
+                <span class="m3-radio__text">الإنجليزية</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="m3-radio-group pv-text-200">
+            <legend class="m3-radio-group__legend">Texto al 200 %</legend>
+
+            <div class="m3-radio">
+              <input class="m3-radio__input" type="radio" name="pv-texto-200" id="pv-200-a" checked />
+              <label class="m3-radio__label" for="pv-200-a">
+                <span class="m3-radio__control" aria-hidden="true">
+                  <span class="m3-radio__dot"></span>
+                </span>
+                <span class="m3-radio__text">Igual que el sistema</span>
+              </label>
+            </div>
+
+            <div class="m3-radio">
+              <input class="m3-radio__input" type="radio" name="pv-texto-200" id="pv-200-b" />
+              <label class="m3-radio__label" for="pv-200-b">
+                <span class="m3-radio__control" aria-hidden="true">
+                  <span class="m3-radio__dot"></span>
+                </span>
+                <span class="m3-radio__text">Claro</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <p class="m3-type-body-small pv-caption">
+          <code>prefers-reduced-motion</code> apaga el spring del punto y las
+          transiciones de color; en <code>forced-colors</code> anillo y punto
+          usan <code>CanvasText</code> / <code>Highlight</code> y el
+          deshabilitado pasa a <code>GrayText</code>.
+        </p>
       </section>
 
       <section>

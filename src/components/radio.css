@@ -1,6 +1,8 @@
-/* Radio button — M3. Markup nativo: input radio + label, sin JavaScript.
+/* Radio button — M3 Expressive. Markup nativo: input radio + label, sin JavaScript.
  * Icono 20, capa de estado 40, target 48, punto interior 10, línea 2.
- * Grupo: fieldset + legend. */
+ * Movimiento: color y opacidad con effects (nunca rebotan); el punto interior
+ * entra con spatial fast y sale con effects fast, para que el rebote no lo
+ * haga reaparecer al deseleccionar. Grupo: fieldset + legend. */
 
 /* --- Grupo ---------------------------------------------------------------- */
 
@@ -89,7 +91,10 @@
   inline-size: 48px; /* Target 48 */
   block-size: 48px; /* Target 48 */
   color: var(--md-sys-color-on-surface-variant);
-  transition: color var(--md-sys-motion-effects-default);
+  /* Anillo y punto usan currentColor: basta con animar el color del control.
+   * El color no es geometría, así que va con effects (sin overshoot) y a la
+   * velocidad de un componente pequeño (fast, 150 ms), como Checkbox. */
+  transition: color var(--md-sys-motion-effects-fast);
 }
 
 /* Estado layer: círculo de 40 dp centrado en el target. */
@@ -107,7 +112,9 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-/* Icono: círculo de 20 dp con línea de 2 dp sin seleccionar. */
+/* Icono: círculo de 20 dp con línea de 2 dp sin seleccionar. El borde toma
+ * currentColor, así que el cambio de color ya lo anima el control; una
+ * transición propia aquí solo duplicaría la curva. */
 .m3-radio__control::after {
   content: "";
   position: absolute;
@@ -118,9 +125,6 @@
   border: 2px solid currentColor; /* UnselectedOutlineWidth */
   border-radius: var(--md-sys-shape-corner-full);
   background: transparent;
-  transition:
-    background-color var(--md-sys-motion-effects-default),
-    border-color var(--md-sys-motion-effects-default);
 }
 
 .m3-radio__dot {
@@ -132,10 +136,14 @@
   block-size: 10px; /* Selected dot: 20 dp − 2 × 5 dp */
   border-radius: var(--md-sys-shape-corner-full);
   background: currentColor;
+  opacity: 0;
   transform: scale(0);
+  transform-origin: center;
+  /* Salida: effects fast, sin rebote. Un spring aquí cruzaría el 0 y el punto
+   * volvería a verse (espejado, pero es un círculo) durante la salida. */
   transition:
-    transform var(--md-sys-motion-spatial-fast),
-    background-color var(--md-sys-motion-effects-default);
+    opacity var(--md-sys-motion-effects-fast),
+    transform var(--md-sys-motion-effects-fast);
 }
 
 /* --- Seleccionado --------------------------------------------------------- */
@@ -146,7 +154,13 @@
 }
 
 .m3-radio__input:checked ~ .m3-radio__label .m3-radio__dot {
+  opacity: 1;
   transform: scale(1);
+  /* Entrada: spring corto de tamaño (spatial fast, 350 ms); la opacidad se
+   * queda en effects para que el rebote no parpadee. */
+  transition:
+    opacity var(--md-sys-motion-effects-fast),
+    transform var(--md-sys-motion-spatial-fast);
 }
 
 /* --- Estados -------------------------------------------------------------- */
@@ -156,10 +170,11 @@
   opacity: var(--state-hover);
 }
 
-/* Foco: anillo de teclado + 10 % de capa de estado. */
+/* Foco: anillo de teclado + 10 % de capa de estado. El outline no ocupa
+ * espacio, así que el icono no cambia de tamaño al enfocar. */
 .m3-radio__input:not(:disabled):focus-visible ~ .m3-radio__label .m3-radio__control::after {
   outline: 3px solid var(--md-sys-color-primary);
-  outline-offset: 3px;
+  outline-offset: 2px; /* mismo anillo que base.css, Checkbox y Switch */
 }
 
 .m3-radio__input:not(:disabled):focus-visible ~ .m3-radio__label .m3-radio__control::before {
@@ -173,15 +188,17 @@
 
 /* --- Deshabilitado -------------------------------------------------------- */
 
+/* DisabledSelectedIconOpacity y DisabledUnselectedIconOpacity = 0.38: la
+ * opacidad cubre anillo, punto y texto, y ninguna capa de estado aparece. */
 .m3-radio__input:disabled ~ .m3-radio__label {
   cursor: not-allowed;
-  opacity: 0.38; /* DisabledSelected/UnselectedIconOpacity */
+  opacity: 0.38;
 }
 
 /* --- Error (extensión) ---------------------------------------------------- */
 
-/* El selector iguala en especificidad al de seleccionado y va después, así
- * que también pinta el círculo relleno. */
+/* El selector empata en especificidad con el de seleccionado y va después, así
+ * que también tiñe el anillo y el punto cuando está marcado. */
 .m3-radio-group--error .m3-radio__input ~ .m3-radio__label .m3-radio__control {
   color: var(--md-sys-color-error);
 }
@@ -197,8 +214,28 @@
     border-color: Highlight;
   }
 
+  /* Los fondos se fuerzan a Canvas: sin esto el punto desaparecería. */
   .m3-radio__input:checked ~ .m3-radio__label .m3-radio__dot {
     background: Highlight;
+  }
+
+  /* Deshabilitado: gris del sistema en vez de la opacidad del 38 %, que sobre
+   * Canvas queda por debajo del contraste legible. */
+  .m3-radio__input:disabled ~ .m3-radio__label {
+    opacity: 1;
+    color: GrayText;
+  }
+
+  .m3-radio__input:disabled ~ .m3-radio__label .m3-radio__control {
+    color: GrayText;
+  }
+
+  .m3-radio__input:disabled ~ .m3-radio__label .m3-radio__control::after {
+    border-color: GrayText;
+  }
+
+  .m3-radio__input:disabled ~ .m3-radio__label .m3-radio__dot {
+    background: GrayText;
   }
 }
 
@@ -208,7 +245,8 @@
   .m3-radio__control,
   .m3-radio__control::before,
   .m3-radio__control::after,
-  .m3-radio__dot {
+  .m3-radio__dot,
+  .m3-radio__input:checked ~ .m3-radio__label .m3-radio__dot {
     transition: none;
   }
 }
