@@ -25,6 +25,9 @@
         background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
       }
       .long { max-inline-size: 240px; }
+      /* El contenido de una tarjeta-botón es de frase (span), así que sin esto
+         el título y el apoyo se pintan en la misma línea. */
+      .grid > .m3-card > span { display: block; }
     </style>
   </head>
   <body>
