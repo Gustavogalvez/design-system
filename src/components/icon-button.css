@@ -1,29 +1,50 @@
 /* Icon button — M3 Expressive.
- * Caja visual Small 40, target 48 con ::after, icono 24.
+ * Caja visual Small 40 (32 · 40 · 56 · 96 · 136), target de 48 con ::after,
+ * icono 24 (20 · 24 · 24 · 32 · 40).
  * Variantes: standard (base), filled, tonal y outlined.
- * La alternancia se dibuja desde [aria-pressed="true"]: forma cuadrada,
- * icono relleno y rol de color propio. Sin JavaScript: el consumidor cambia
- * el atributo. */
+ * Forma: Round (full) o Square (12 · 12 · 16 · 28 · 28) con --square;
+ * la alternancia invierte la forma desde [aria-pressed="true"].
+ * Ancho: Narrow y Wide cambian solo el ancho de la caja visual; el alto, el
+ * icono y el target no cambian. Sin JavaScript: el consumidor cambia
+ * aria-pressed y, si lo necesita, las clases de tamaño, forma y ancho. */
 
 .m3-icon-button {
-  /* SmallIconButton (tokens 14_1_0) */
+  /* SmallIconButton. `--m3-icon-button-size` es el alto (search.css lo lee
+   * como 40 por defecto); `--m3-icon-button-inline-size` añade el ancho. */
   --m3-icon-button-size: 40px; /* ContainerHeight 40.0.dp */
+  --m3-icon-button-inline-size: var(--m3-icon-button-size);
   --m3-icon-button-icon-size: 24px; /* IconSize 24.0.dp */
-  --m3-icon-button-target-inset: -4px; /* (target 48 - caja 40) / 2 */
+  /* Width del kit: cajas no cuadradas, con el icono centrado. */
+  --m3-icon-button-narrow: 32px; /* Width=Narrow 32x40 */
+  --m3-icon-button-wide: 52px; /* Width=Wide 52x40 */
   /* Borde propio de la variante; el target lo descuenta más abajo. */
   --m3-icon-button-border-width: 0px;
-  /* CornerFull en una caja cuadrada: la mitad del lado. Un radio de 999 px
+  /* El outlined pinta 1 en XS/S/M y 2 en L/XL. */
+  --m3-icon-button-outline-width: 1px;
+  /* CornerFull en una caja no cuadrada: la mitad del alto. Un radio de 999 px
    * se interpola como valor y el spring lo haría pasar por 0 al pulsar. */
   --m3-icon-button-round-radius: calc(var(--m3-icon-button-size) / 2);
-  --m3-icon-button-shape: var(--m3-icon-button-round-radius); /* ContainerShapeRound */
-  --m3-icon-button-pressed-shape: var(--md-sys-shape-corner-small); /* PressedContainerShape 8 */
-  --m3-icon-button-selected-shape: var(--md-sys-shape-corner-medium); /* SelectedContainerShapeRound 12 */
+  --m3-icon-button-square-radius: 12px; /* ContainerShapeSquare 12 (S) */
+  --m3-icon-button-pressed-shape: 8px; /* PressedContainerShape 8 (S) */
+  --m3-icon-button-shape: var(--m3-icon-button-round-radius); /* Round */
+  --m3-icon-button-selected-shape: var(--m3-icon-button-square-radius);
+  --m3-icon-button-pressed-opacity: 0.08; /* capa Pressed del kit */
+  /* El COMPONENT del kit envuelve la caja visual en un target de 48. */
+  --m3-icon-button-target-size: 48px;
+  --m3-icon-button-target-inset: calc(
+    (var(--m3-icon-button-size) -
+      max(var(--m3-icon-button-target-size), var(--m3-icon-button-size))) / 2
+  );
+  --m3-icon-button-target-inset-inline: calc(
+    (var(--m3-icon-button-inline-size) -
+      max(var(--m3-icon-button-target-size), var(--m3-icon-button-inline-size))) / 2
+  );
 
   position: relative;
   display: inline-grid;
   place-items: center;
   flex: none;
-  inline-size: var(--m3-icon-button-size);
+  inline-size: var(--m3-icon-button-inline-size);
   block-size: var(--m3-icon-button-size);
   padding: 0;
   border: 0;
@@ -44,8 +65,8 @@
     color var(--md-sys-motion-effects-fast);
 }
 
-/* Capa de estado circular de 40 (State layer size). El z-index negativo la
- * deja sobre el fondo del botón y bajo el icono, como pide la anatomía M3. */
+/* Capa de estado del tamaño de la caja visual. El z-index negativo la deja
+ * sobre el fondo del botón y bajo el icono, como pide la anatomía M3. */
 .m3-icon-button::before {
   content: "";
   position: absolute;
@@ -58,14 +79,20 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-/* Target interactivo de 48: invisible y fuera del flujo, de modo que la caja
- * visual sigue midiendo 40 y no desplaza el layout. */
+/* Target interactivo de 48 (o del ancho de la caja si lo supera): invisible y
+ * fuera del flujo, de modo que la caja visual no cambia y no desplaza el
+ * layout. */
 .m3-icon-button::after {
   content: "";
   position: absolute;
   /* Los offsets se resuelven contra la caja de padding: si hay borde, el
-     target debe crecer lo mismo para seguir midiendo 48. */
-  inset: calc(var(--m3-icon-button-target-inset) - var(--m3-icon-button-border-width));
+     target debe crecer lo mismo para seguir midiendo lo que pide el kit. */
+  inset-block: calc(
+    var(--m3-icon-button-target-inset) - var(--m3-icon-button-border-width)
+  );
+  inset-inline: calc(
+    var(--m3-icon-button-target-inset-inline) - var(--m3-icon-button-border-width)
+  );
   border-radius: var(--md-sys-shape-corner-full);
 }
 
@@ -82,11 +109,11 @@
 }
 
 /* Sin override de `border-radius`: el anillo global de base.css pide 4, pero
- * `.m3-icon-button` se declara después y conserva la forma (redonda, o 12/16
- * si está seleccionado). */
+ * `.m3-icon-button` se declara después y conserva la forma (redonda, cuadrada
+ * o 12/16/28 si está seleccionado). */
 
 .m3-icon-button:active:not(:disabled)::before {
-  opacity: var(--state-pressed); /* 10 % */
+  opacity: var(--m3-icon-button-pressed-opacity); /* 8 % */
 }
 
 /* M3 Expressive: al pulsar la forma se vuelve más cuadrada; no se encoge. */
@@ -116,6 +143,13 @@
 
 /* --- Variantes ----------------------------------------------------------- */
 
+/* Standard: sin contenedor, tinta on-surface-variant. Es el valor base, pero
+ * el kit la publica como variante propia; la clase permite explicitarla. */
+.m3-icon-button--standard {
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
 .m3-icon-button--filled {
   background: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
@@ -127,9 +161,31 @@
 }
 
 .m3-icon-button--outlined {
-  --m3-icon-button-border-width: 1px; /* OutlinedOutlineWidth 1.0.dp */
+  --m3-icon-button-border-width: var(--m3-icon-button-outline-width);
   border: var(--m3-icon-button-border-width) solid var(--md-sys-color-outline);
   color: var(--md-sys-color-on-surface-variant);
+}
+
+/* --- Forma cuadrada ------------------------------------------------------ */
+
+/* Type=Square en el kit: radio 12/16/28 en reposo. Al seleccionar invierte la
+ * forma, igual que Round pasa a Square. */
+.m3-icon-button--square {
+  --m3-icon-button-shape: var(--m3-icon-button-square-radius);
+  --m3-icon-button-selected-shape: var(--m3-icon-button-round-radius);
+}
+
+/* --- Ancho --------------------------------------------------------------- */
+
+/* Width del kit: solo cambia el ancho; alto, icono, forma y target siguen
+ * dependiendo de la talla. La caja estrecha o ancha es un estadio, no un
+ * cuadrado con padding. */
+.m3-icon-button--narrow {
+  --m3-icon-button-inline-size: var(--m3-icon-button-narrow);
+}
+
+.m3-icon-button--wide {
+  --m3-icon-button-inline-size: var(--m3-icon-button-wide);
 }
 
 /* --- Alternancia (toggle) ------------------------------------------------ */
@@ -159,7 +215,9 @@
 
 .m3-icon-button--outlined[aria-pressed="true"] {
   background: var(--md-sys-color-inverse-surface);
-  border-color: transparent;
+  /* El kit quita el trazo al seleccionar: sin borde, no un borde
+   * transparente, para que el estado y el target midan lo mismo. */
+  --m3-icon-button-border-width: 0px;
   color: var(--md-sys-color-inverse-on-surface);
 }
 
@@ -174,9 +232,10 @@
 /* Outlined cuando no está seleccionado, filled cuando sí. Si el icono es un
  * SVG, el consumidor debe aportar su variante rellena.
  * La lista no incluye `opsz`: lo resuelve `font-optical-sizing: auto` de
- * icons.css con el `font-size` real del glifo (20 en XS, 24 en S y M). Al
- * clavarlo en 24, el icono de 20 del XS se dibujaba con el trazo óptico de 24
- * y perdía la ventaja del eje variable que icons.css deja en `auto`. */
+ * icons.css con el `font-size` real del glifo (20 en XS, 24 en S y M, 32 en L
+ * y 40 en XL). Al clavarlo en 24, el icono de 20 del XS se dibujaba con el
+ * trazo óptico de 24 y perdía la ventaja del eje variable que icons.css deja
+ * en `auto`. */
 .m3-icon-button[aria-pressed] .m3-icon {
   font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0;
 }
@@ -187,85 +246,79 @@
 
 /* --- Deshabilitado ------------------------------------------------------- */
 
-/* Contenedor al 10 % (DisabledContainerOpacity) y contenido al 38 %
- * (DisabledOpacity). El estado seleccionado conserva su contenedor, también
- * al 10 % (SelectedDisabledContainerOpacity). */
+/* Contenedor on-surface 10 % (DisabledContainerOpacity) en cualquier variante
+ * con relleno, incluido el toggle; contenido on-surface 38 % (DisabledOpacity).
+ * El estado seleccionado conserva su forma (SelectedDisabledContainerOpacity
+ * también es 10 %). */
 .m3-icon-button:disabled {
   cursor: not-allowed;
-  color: color-mix(in oklab, var(--md-sys-color-on-surface-variant) 38%, transparent);
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
 }
 
 .m3-icon-button:disabled::before {
   opacity: 0;
 }
 
-.m3-icon-button--filled:disabled {
-  background: color-mix(in oklab, var(--md-sys-color-primary) 10%, transparent);
-  /* on-surface al 38 %: on-primary sobre el 10 % de primary se perdía. */
-  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+.m3-icon-button--filled:disabled,
+.m3-icon-button--tonal:disabled,
+.m3-icon-button--outlined[aria-pressed="true"]:disabled {
+  background: color-mix(in oklab, var(--md-sys-color-on-surface) 10%, transparent);
 }
 
-.m3-icon-button--filled[aria-pressed="false"]:disabled {
-  background: color-mix(
-    in oklab,
-    var(--md-sys-color-surface-container) 10%,
-    transparent
-  );
-}
-
-.m3-icon-button--tonal:disabled {
-  background: color-mix(
-    in oklab,
-    var(--md-sys-color-secondary-container) 10%,
-    transparent
-  );
-  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
-}
-
+/* El outlined sin seleccionar conserva el borde a contraste pleno; el
+ * seleccionado lo pierde al cambiar a inverse-surface. */
 .m3-icon-button--outlined:disabled {
   background: transparent;
-  border-color: color-mix(
-    in oklab,
-    var(--md-sys-color-outline) 12%,
-    transparent
-  );
-}
-
-.m3-icon-button--tonal[aria-pressed="true"]:disabled {
-  background: color-mix(
-    in oklab,
-    var(--md-sys-color-secondary) 10%,
-    transparent
-  );
+  border-color: var(--md-sys-color-outline);
 }
 
 .m3-icon-button--outlined[aria-pressed="true"]:disabled {
-  background: color-mix(
-    in oklab,
-    var(--md-sys-color-inverse-surface) 10%,
-    transparent
-  );
+  --m3-icon-button-border-width: 0px;
   border-color: transparent;
-  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
 }
 
 /* --- Tamaños ------------------------------------------------------------- */
 
-/* Small (40 / 24) es el valor por defecto. XS y M son opcionales; M3 publica
- * además Large (96) y XL (136), fuera de este alcance. */
+/* Small (40 / 24 / 32-52) es el valor por defecto. El kit publica cinco
+ * tallas; sus anchos Narrow/Default/Wide se guardan como variables para que
+ * --narrow y --wide funcionen con cualquier talla. */
 
 .m3-icon-button--xs {
   --m3-icon-button-size: 32px; /* XSmallIconButton ContainerHeight 32.0.dp */
   --m3-icon-button-icon-size: 20px; /* XSmallIconButton IconSize 20.0.dp */
-  --m3-icon-button-target-inset: -8px; /* target 48 */
+  --m3-icon-button-narrow: 28px; /* Narrow 28x32 */
+  --m3-icon-button-wide: 40px; /* Wide 40x32 */
+  --m3-icon-button-square-radius: 12px;
+  --m3-icon-button-pressed-shape: 8px;
 }
 
 .m3-icon-button--md {
   --m3-icon-button-size: 56px; /* MediumIconButton ContainerHeight 56.0.dp */
   --m3-icon-button-icon-size: 24px; /* MediumIconButton IconSize 24.0.dp */
-  --m3-icon-button-target-inset: 0px; /* el propio contenedor ya supera 48 */
-  --m3-icon-button-pressed-shape: var(--md-sys-shape-corner-medium); /* 12 */
-  --m3-icon-button-selected-shape: var(--md-sys-shape-corner-large); /* 16 */
+  --m3-icon-button-narrow: 48px; /* Narrow 48x56 */
+  --m3-icon-button-wide: 72px; /* Wide 72x56 */
+  --m3-icon-button-square-radius: 16px;
+  --m3-icon-button-pressed-shape: 12px;
+}
+
+.m3-icon-button--lg {
+  --m3-icon-button-size: 96px; /* LargeIconButton ContainerHeight 96.0.dp */
+  --m3-icon-button-icon-size: 32px; /* LargeIconButton IconSize 32.0.dp */
+  --m3-icon-button-narrow: 64px; /* Narrow 64x96 */
+  --m3-icon-button-wide: 128px; /* Wide 128x96 */
+  --m3-icon-button-square-radius: 28px;
+  --m3-icon-button-pressed-shape: 16px;
+  --m3-icon-button-outline-width: 2px;
+}
+
+.m3-icon-button--xl {
+  --m3-icon-button-size: 136px; /* XLargeIconButton ContainerHeight 136.0.dp */
+  --m3-icon-button-icon-size: 40px; /* XLargeIconButton IconSize 40.0.dp */
+  --m3-icon-button-narrow: 104px; /* Narrow 104x136 */
+  --m3-icon-button-wide: 184px; /* Wide 184x136 */
+  --m3-icon-button-square-radius: 28px;
+  --m3-icon-button-pressed-shape: 16px;
+  --m3-icon-button-outline-width: 2px;
 }
 
 /* --- RTL ----------------------------------------------------------------- */
@@ -278,8 +331,8 @@
 
 /* --- Alto contraste ------------------------------------------------------ */
 
-/* En colores forzados las variantes colapsan: un borde conserva la forma y,
- * en el seleccionado, el color Highlight y el icono relleno mantienen la
+/* En colores forzados las variantes colapsan: un borde conserva la forma y, en
+ * el seleccionado, el color Highlight y el icono relleno mantienen la
  * distinción. */
 @media (forced-colors: active) {
   .m3-icon-button {

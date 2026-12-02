@@ -173,6 +173,41 @@
         block-size: 56px;
       }
 
+      .target-frame--lg {
+        inline-size: 96px;
+        block-size: 96px;
+      }
+
+      .target-frame--xl {
+        inline-size: 136px;
+        block-size: 136px;
+      }
+
+      /* S Wide: la caja supera el target de 48 y el ::after la sigue. */
+      .target-frame--wide {
+        inline-size: 52px;
+      }
+
+      /* Anchos del kit: la caja cambia, el alto y el icono no. */
+      .widths {
+        display: grid;
+        gap: var(--space-3);
+        inline-size: fit-content;
+        max-inline-size: 100%;
+      }
+
+      .widths__row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+      }
+
+      .widths__label {
+        min-inline-size: 9rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
       .code {
         margin: 0;
         padding: var(--space-4);
@@ -205,12 +240,13 @@
 
       .demo-pressed {
         /* El radio pulsado depende de la talla (PressedContainerShape):
-           8 en XS/S y 12 en M. Se lee del componente en vez de duplicarlo. */
+           8 en XS/S, 12 en M y 16 en L/XL. Se lee del componente en vez de
+           duplicarlo. */
         --m3-icon-button-shape: var(--m3-icon-button-pressed-shape);
       }
 
       .demo-pressed::before {
-        opacity: var(--state-pressed);
+        opacity: var(--m3-icon-button-pressed-opacity);
       }
     </style>
   </head>
@@ -222,11 +258,12 @@
         </p>
         <h1 class="m3-type-display-small m3-type--emphasized">Icon button</h1>
         <p class="m3-type-body-large note">
-          Acción de un solo icono sobre <code>&lt;button&gt;</code> nativo. Caja
-          visual de 40, icono de 24 y target de 48 sin mover el layout. Cuatro
-          variantes de color y alternancia con
-          <code>aria-pressed</code>: el seleccionado cambia de forma y rellena
-          el icono, no solo de color.
+          Acción de un solo icono sobre <code>&lt;button&gt;</code> nativo. Cinco
+          tallas (32 → 136), caja visual Small de 40, icono de 24 y target de 48
+          sin mover el layout. Cuatro variantes de color (standard, filled,
+          tonal y outlined), dos formas (Round y Square), tres anchos (Narrow,
+          Default y Wide) y alternancia con <code>aria-pressed</code>: el
+          seleccionado invierte la forma y rellena el icono, no solo el color.
         </p>
       </header>
 
@@ -236,7 +273,7 @@
         </h2>
         <div class="row">
           <button
-            class="m3-icon-button"
+            class="m3-icon-button m3-icon-button--standard"
             type="button"
             aria-label="Ajustes"
             data-probe-variant="standard"
@@ -271,8 +308,10 @@
         </div>
         <p class="m3-type-body-medium note">
           Énfasis de mayor a menor: filled, tonal, outlined y standard. Las
-          acciones simples usan el icono relleno; el contorno se reserva para
-          la alternancia sin seleccionar.
+          acciones simples usan el icono relleno; el contorno se reserva para la
+          alternancia sin seleccionar. <code>--standard</code> es explícita
+          aunque el valor base ya sea ese: así el marcado puede nombrar la
+          variante del kit sin heredar la de un contenedor.
         </p>
       </section>
 
@@ -376,13 +415,199 @@
             </div>
             <code class="case__code">outline → inverse-surface</code>
           </div>
+
+          <div class="case">
+            <p class="m3-type-label-large case__label">Square · estándar</p>
+            <div class="pair">
+              <button
+                class="m3-icon-button m3-icon-button--standard m3-icon-button--square"
+                type="button"
+                aria-label="Fijar"
+                aria-pressed="false"
+                data-probe-selected="square-off"
+              >
+                <span class="m3-icon" aria-hidden="true">push_pin</span>
+              </button>
+              <button
+                class="m3-icon-button m3-icon-button--standard m3-icon-button--square"
+                type="button"
+                aria-label="Fijar"
+                aria-pressed="true"
+                data-probe-selected="square-on"
+              >
+                <span class="m3-icon" aria-hidden="true">push_pin</span>
+              </button>
+            </div>
+            <code class="case__code">Square 12 → Round (full)</code>
+          </div>
         </div>
         <p class="m3-type-body-medium note">
           El consumidor cambia <code>aria-pressed</code>; el CSS no alterna
-          nada. Al seleccionar, la forma pasa de redonda a cuadrada (12 px; 16
-          en M), el icono se rellena con una transición de 150 ms y cambia el
-          rol de color: el estado no depende solo del color. El
-          <code>aria-label</code> se mantiene estable.
+          nada. Al seleccionar, la forma se invierte: Round pasa a Square (12
+          px en XS y S, 16 en M, 28 en L y XL) y Square pasa a Round, el icono
+          se rellena con una transición de 150 ms y cambia el rol de color: el
+          estado no depende solo del color. El <code>aria-label</code> se
+          mantiene estable.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Forma: Round y Square
+        </h2>
+        <div class="widths">
+          <div class="widths__row">
+            <p class="m3-type-label-large widths__label">Round · Small</p>
+            <button
+              class="m3-icon-button m3-icon-button--tonal"
+              type="button"
+              aria-label="Redondo"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">circle</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--filled"
+              type="button"
+              aria-label="Redondo, seleccionado"
+              aria-pressed="true"
+            >
+              <span class="m3-icon" aria-hidden="true">circle</span>
+            </button>
+          </div>
+          <div class="widths__row">
+            <p class="m3-type-label-large widths__label">Square · Small</p>
+            <button
+              class="m3-icon-button m3-icon-button--square"
+              type="button"
+              aria-label="Cuadrado"
+              data-probe-square="s"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">square</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--filled m3-icon-button--square"
+              type="button"
+              aria-label="Cuadrado, seleccionado"
+              aria-pressed="true"
+            >
+              <span class="m3-icon" aria-hidden="true">square</span>
+            </button>
+          </div>
+          <div class="widths__row">
+            <p class="m3-type-label-large widths__label">Square · Medium</p>
+            <button
+              class="m3-icon-button m3-icon-button--tonal m3-icon-button--md m3-icon-button--square"
+              type="button"
+              aria-label="Cuadrado mediano"
+              data-probe-square="m"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">square</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--outlined m3-icon-button--md m3-icon-button--square"
+              type="button"
+              aria-label="Cuadrado mediano, seleccionado"
+              aria-pressed="true"
+            >
+              <span class="m3-icon" aria-hidden="true">square</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          <code>--square</code> es la forma de reposo del kit (radio 12 en XS y
+          S, 16 en M, 28 en L y XL). Al seleccionar, la forma se invierte: Round
+          pasa a Square y Square pasa a Round. El radio pulsado es común a las
+          dos formas: 8, 8, 12, 16 y 16.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Ancho: Narrow, Default y Wide
+        </h2>
+        <div class="widths">
+          <div class="widths__row">
+            <p class="m3-type-label-large widths__label">XSmall</p>
+            <button
+              class="m3-icon-button m3-icon-button--tonal m3-icon-button--xs m3-icon-button--narrow"
+              type="button"
+              aria-label="Extra pequeño estrecho"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--tonal m3-icon-button--xs"
+              type="button"
+              aria-label="Extra pequeño"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--tonal m3-icon-button--xs m3-icon-button--wide"
+              type="button"
+              aria-label="Extra pequeño ancho"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+            </button>
+          </div>
+          <div class="widths__row">
+            <p class="m3-type-label-large widths__label">Small</p>
+            <button
+              class="m3-icon-button m3-icon-button--tonal m3-icon-button--narrow"
+              type="button"
+              aria-label="Pequeño estrecho"
+              data-probe-width="narrow"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--tonal"
+              type="button"
+              aria-label="Pequeño"
+              data-probe-width="default"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--tonal m3-icon-button--wide"
+              type="button"
+              aria-label="Pequeño ancho"
+              data-probe-width="wide"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+            </button>
+          </div>
+          <div class="widths__row">
+            <p class="m3-type-label-large widths__label">Medium</p>
+            <button
+              class="m3-icon-button m3-icon-button--tonal m3-icon-button--md m3-icon-button--narrow"
+              type="button"
+              aria-label="Mediano estrecho"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--tonal m3-icon-button--md"
+              type="button"
+              aria-label="Mediano"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--tonal m3-icon-button--md m3-icon-button--wide"
+              type="button"
+              aria-label="Mediano ancho"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          <code>--narrow</code> y <code>--wide</code> solo cambian el ancho de la
+          caja visual: 28/32/40 en XS, 32/40/52 en S, 48/56/72 en M,
+          64/96/128 en L y 104/136/184 en XL. El alto, el icono, el radio y el
+          target siguen dependiendo de la talla. La caja no cuadrada se dibuja
+          como estadio, no como cuadrado con relleno.
         </p>
       </section>
 
@@ -419,12 +644,12 @@
           </button>
         </div>
         <p class="m3-type-body-medium note">
-          Hover 8 %, foco 10 % con anillo de 3 px y pulsado 10 % con la forma
-          pulsada (8 px en XS/S, 12 en M), que gana a la del seleccionado
-          mientras dura el pulsado. Las tres últimas son una simulación con los
-          mismos valores del CSS: la capa real solo aparece con el puntero o el
-          teclado. Tabulá por la página para ver el foco nativo y mantené
-          pulsado un botón para ver el cambio de forma.
+          Hover 8 %, foco 10 % con anillo de 3 px y pulsado 8 % con la forma
+          pulsada (8 px en XS/S, 12 en M, 16 en L/XL), que gana a la del
+          seleccionado mientras dura el pulsado. Las tres últimas son una
+          simulación con los mismos valores del CSS: la capa real solo aparece
+          con el puntero o el teclado. Tabulá por la página para ver el foco
+          nativo y mantené pulsado un botón para ver el cambio de forma.
         </p>
 
         <h3 class="m3-type-title-medium m3-type--emphasized">
@@ -487,10 +712,23 @@
           >
             <span class="m3-icon" aria-hidden="true">star</span>
           </button>
+          <button
+            class="m3-icon-button m3-icon-button--tonal"
+            type="button"
+            aria-label="Sonido, deshabilitado y seleccionado"
+            aria-pressed="true"
+            disabled
+            data-probe-disabled="tonal-selected"
+          >
+            <span class="m3-icon" aria-hidden="true">volume_up</span>
+          </button>
         </div>
         <p class="m3-type-body-medium note">
-          Contenedor al 10 % y contenido al 38 %. El deshabilitado no hereda
-          hover ni foco y su capa de estado se fuerza a cero.
+          Contenedor <code>on-surface</code> al 10 % y contenido al 38 %. El
+          outlined sin seleccionar conserva su borde a contraste pleno; el
+          seleccionado lo pierde al pasar a <code>inverse-surface</code>. El
+          deshabilitado no hereda hover ni foco y su capa de estado se fuerza a
+          cero.
         </p>
       </section>
 
@@ -520,6 +758,22 @@
             type="button"
             aria-label="Silenciar, mediano"
             data-probe-size="m"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">volume_off</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--tonal m3-icon-button--lg"
+            type="button"
+            aria-label="Silenciar, grande"
+            data-probe-size="l"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">volume_off</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--tonal m3-icon-button--xl"
+            type="button"
+            aria-label="Silenciar, extra grande"
+            data-probe-size="xl"
           >
             <span class="m3-icon m3-icon--filled" aria-hidden="true">volume_off</span>
           </button>
@@ -590,13 +844,78 @@
               <code>target 56</code>
             </figcaption>
           </figure>
+
+          <figure class="measure">
+            <span class="target-frame target-frame--lg">
+              <button
+                class="m3-icon-button m3-icon-button--filled m3-icon-button--lg"
+                type="button"
+                aria-label="Grande"
+              >
+                <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+              </button>
+            </span>
+            <figcaption>
+              <strong>96</strong> caja · 32 icono<br />
+              <code>target 96</code>
+            </figcaption>
+          </figure>
+
+          <figure class="measure">
+            <span class="target-frame target-frame--xl">
+              <button
+                class="m3-icon-button m3-icon-button--filled m3-icon-button--xl"
+                type="button"
+                aria-label="Extra grande"
+              >
+                <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+              </button>
+            </span>
+            <figcaption>
+              <strong>136</strong> caja · 40 icono<br />
+              <code>target 136</code>
+            </figcaption>
+          </figure>
+
+          <figure class="measure">
+            <span class="target-frame">
+              <button
+                class="m3-icon-button m3-icon-button--outlined m3-icon-button--narrow"
+                type="button"
+                aria-label="Estrecho"
+              >
+                <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+              </button>
+            </span>
+            <figcaption>
+              <strong>32</strong> caja estrecha<br />
+              <code>target 48</code>
+            </figcaption>
+          </figure>
+
+          <figure class="measure">
+            <span class="target-frame target-frame--wide">
+              <button
+                class="m3-icon-button m3-icon-button--outlined m3-icon-button--wide"
+                type="button"
+                aria-label="Ancho"
+              >
+                <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+              </button>
+            </span>
+            <figcaption>
+              <strong>52</strong> caja ancha<br />
+              <code>target 52</code>
+            </figcaption>
+          </figure>
         </div>
         <p class="m3-type-body-medium note">
           El marco discontinuo marca el target real. En Small el
           <code>::after</code> lo amplía 4 px por lado sin cambiar el layout; en
-          XS, 8 px. Dejar 8 px entre botones Small (16 px entre XS) para que los
-          targets no se solapen. Small es el tamaño por defecto; M3 publica
-          además Large y XL, fuera de este alcance.
+          XS, 8 px. Cuando la caja supera 48 (Wide de S en adelante, M, L y XL),
+          el target es la propia caja: por eso el <code>::after</code> calcula
+          cada eje por separado. Dejar 8 px entre botones Small (16 px entre XS)
+          para que los targets no se solapen.
         </p>
       </section>
 
@@ -758,10 +1077,17 @@
   &lt;span class="m3-icon" aria-hidden="true"&gt;favorite&lt;/span&gt;
 &lt;/button&gt;
 
-&lt;!-- Tamaños: Small por defecto; XS y M opcionales --&gt;
+&lt;!-- Tamaños: Small por defecto; XS, M, L y XL opcionales --&gt;
 &lt;button class="m3-icon-button m3-icon-button--tonal m3-icon-button--xs"
         type="button" aria-label="Silenciar"&gt;
   &lt;span class="m3-icon m3-icon--filled" aria-hidden="true"&gt;volume_off&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;!-- Forma y ancho: --square y --narrow / --wide --&gt;
+&lt;button class="m3-icon-button m3-icon-button--standard m3-icon-button--square
+               m3-icon-button--wide" type="button" aria-label="Fijar"
+        aria-pressed="false"&gt;
+  &lt;span class="m3-icon" aria-hidden="true"&gt;push_pin&lt;/span&gt;
 &lt;/button&gt;</code></pre>
       </section>
     </main>
