@@ -3,17 +3,31 @@
  * States layer con ::before; target táctil 48 con ::after en puntero grueso. */
 
 .m3-button {
+  /* ButtonSmall (component-tokens v0_11_0): ContainerHeight 40,
+   * Leading/TrailingSpace 16, IconLabelSpace 8, IconSize 20,
+   * PressedContainerShape CornerSmall. ButtonXSmall comparte todo salvo la
+   * altura (32). */
+  --m3-button-height: 40px;
+  --m3-button-icon-size: 20px;
+  --m3-button-pressed-radius: var(--md-sys-shape-corner-small); /* 8 */
+  /* CornerFull en una caja de 40 px son 20 de radio: la mitad de la altura.
+   * `corner-full` vale 999 y border-radius se interpola como número, así que
+   * el spring espacial (overshoot 1.67) lo llevaría por debajo de 0 al pulsar
+   * y el botón enseñaría esquinas rectas ~200 ms. Mismo criterio que
+   * icon-button.css y split-button.css. */
+  --m3-button-radius: calc(var(--m3-button-height) / 2);
+
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  min-height: 40px; /* ButtonSmall ContainerHeight */
-  padding-inline: var(--space-4); /* ButtonSmall Leading/TrailingSpace 16dp */
+  gap: var(--space-2); /* IconLabelSpace 8dp */
+  min-height: var(--m3-button-height);
+  padding-inline: var(--space-4); /* Leading/TrailingSpace 16dp */
   border: 1px solid transparent;
   /* El borde reduce la caja de padding: el target de `::after` lo descuenta. */
   --m3-button-border-width: 1px;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--m3-button-radius);
   text-decoration: none;
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-label-large-size);
@@ -21,7 +35,12 @@
   letter-spacing: var(--md-sys-typescale-label-large-tracking);
   font-weight: var(--md-sys-typescale-label-large-weight);
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   isolation: isolate;
+  /* Color y opacidad con springs de efectos; forma con el espacial (el morfo
+   * al pulsar es geometría). Sin `all`: el ancho, el padding y la altura no
+   * animan nunca. */
   transition:
     background-color var(--md-sys-motion-effects-fast),
     border-color var(--md-sys-motion-effects-fast),
@@ -41,8 +60,12 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-.m3-button:hover:not(:disabled)::before {
-  opacity: var(--state-hover);
+/* El hover exige cursor: en puntero grueso la capa se quedaba pegada tras el
+ * toque. Misma guarda que el resto de componentes del paquete. */
+@media (hover: hover) {
+  .m3-button:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
 }
 
 .m3-button:focus-visible::before {
@@ -53,9 +76,10 @@
   opacity: var(--state-pressed);
 }
 
-/* M3 Expressive: al pulsar cambia la forma, no se encoge. */
+/* M3 Expressive: al pulsar cambia la forma, no se encoge. El radio baja de
+ * full (20 / 16) a 8, el PressedContainerShape de S y XS. */
 .m3-button:active:not(:disabled) {
-  border-radius: var(--md-sys-shape-corner-small);
+  border-radius: var(--m3-button-pressed-radius);
 }
 
 .m3-button:disabled {
@@ -63,7 +87,7 @@
 }
 
 .m3-button--sm {
-  min-height: 32px;
+  --m3-button-height: 32px; /* ButtonXSmall ContainerHeight; padding sigue en 16 */
   padding-inline: var(--space-4);
 }
 
@@ -71,6 +95,14 @@
   min-inline-size: 0;
   overflow-wrap: anywhere;
   white-space: normal;
+}
+
+/* IconSize 20dp (S y XS). Sin esto el glifo sale a 24, el default de
+ * `.m3-icon`, y el hueco icono-etiqueta deja de ser el de la ficha. `flex: none`
+ * evita que el icono se comprima cuando la etiqueta no cabe y se parte. */
+.m3-button .m3-icon {
+  flex: none;
+  font-size: var(--m3-button-icon-size);
 }
 
 .m3-button--filled {
@@ -91,6 +123,12 @@
 
 .m3-button--elevated:hover:not(:disabled) {
   box-shadow: var(--md-sys-elevation-level-2);
+}
+
+/* ElevatedButton PressedContainerElevation es Level1. Con ratón `:active` y
+ * `:hover` coinciden, y sin esta regla el pulsado se quedaba en Level2. */
+.m3-button--elevated:not(:disabled):active {
+  box-shadow: var(--md-sys-elevation-level-1);
 }
 
 .m3-button--outlined {
@@ -178,5 +216,16 @@
 
   .m3-button--sm::after {
     inset: calc(-8px - var(--m3-button-border-width, 0px));
+  }
+}
+
+/* --- Movimiento reducido ------------------------------------------------- */
+
+/* base.css ya acorta todo; se declara aquí para que el componente sea
+ * autónomo, como el resto de componentes del paquete. */
+@media (prefers-reduced-motion: reduce) {
+  .m3-button,
+  .m3-button::before {
+    transition: none;
   }
 }
