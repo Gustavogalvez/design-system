@@ -702,6 +702,13 @@
     transition: none;
   }
 
+  /* La animación de mes vive en un selector de 0,2,0: este `animation: none`
+   * tiene que igualarlo o la regla perdía y el fundido seguía (solo lo tapaba
+   * el `1ms !important` de base.css). */
+  .m3-date-picker--month-change .m3-date-picker__row {
+    animation: none;
+  }
+
   /* La entrada del mes y el asentado del día son animaciones, no
      transiciones: sin esta regla seguirían moviéndose (base.css solo las
      acorta a 1 ms). */

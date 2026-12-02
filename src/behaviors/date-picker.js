@@ -953,15 +953,21 @@ export class DatePicker {
     );
     /* La clase va antes de reconstruir la rejilla y se retira cuando la
      * animación (350 ms) ya terminó; así el resto de renders no animan.
-     * En una ráfaga de clics no se vuelve a poner: cada reconstrucción crea
-     * nodos nuevos, y con la clase puesta la animación arrancaría de 0 en cada
-     * clic (medido: un fotograma a opacidad 0 por clic). */
-    const bursting = this.root.classList.contains(MONTH_CHANGE_CLASS);
-    this.root.classList.remove(MONTH_CHANGE_CLASS);
-    if (!bursting) this.root.classList.add(MONTH_CHANGE_CLASS);
+     * En una ráfaga no se vuelve a poner: cada reconstrucción crea nodos
+     * nuevos, y con la clase puesta el fundido arrancaría de 0 en cada clic.
+     * El estado de ráfaga es un flag, no la presencia de la clase: quitarla
+     * para no animar hacía que el clic siguiente pareciera navegación nueva y
+     * la alternancia encendía la animación en los clics impares. */
+    if (this._monthBurst) {
+      this.root.classList.remove(MONTH_CHANGE_CLASS);
+    } else {
+      this.root.classList.add(MONTH_CHANGE_CLASS);
+      this._monthBurst = true;
+    }
     clearTimeout(this._monthTimer);
     this._monthTimer = setTimeout(() => {
       this.root.classList.remove(MONTH_CHANGE_CLASS);
+      this._monthBurst = false;
     }, 420);
     this._setView(next);
 

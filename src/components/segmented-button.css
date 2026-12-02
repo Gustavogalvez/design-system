@@ -13,7 +13,10 @@
    * border-radius se interpola como número: la salida del spring espacial
    * (≈1,09) llevaría el radio a −85 a mitad de la pulsación y los fotogramas
    * con valor negativo pintan esquinas rectas. 20 deja la misma silueta y el
-   * mínimo por fotograma es 2,5. Mismo criterio que button.css y chip.css. */
+   * mínimo por fotograma es 2,5. Mismo criterio que button.css y chip.css.
+   * A 200 % de texto (alto 44) el extremo queda con 4 px de flanco recto: es
+   * el límite de no poder leer el alto propio en CSS sin romper la
+   * interpolación. */
   --m3-segmented-button-radius: calc(var(--m3-segmented-button-height) / 2);
   /* Al pulsar, las esquinas de fuera bajan al radio interior del grupo. */
   --m3-segmented-button-pressed-radius: var(--md-sys-shape-corner-extra-small);
@@ -23,6 +26,10 @@
   flex-wrap: nowrap;
   inline-size: fit-content;
   max-inline-size: 100%;
+  /* Sin mínimo implícito: dentro de una pista `auto` de grid/flex el contenido
+   * imponía su max-content y el grupo desbordaba la página (5 etiquetas a
+   * 320 px daban scrollWidth 627). button-group.css ya lo tiene. */
+  min-inline-size: 0;
   padding-block: 4px; /* (Target 48 - ContainerHeight 40) / 2 */
   isolation: isolate;
 }
