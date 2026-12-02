@@ -34,11 +34,10 @@
   /* Duraciones sueltas para las propiedades discretas. Los tokens de motion
      son un par duración + curva y no valen como retardo: `var()` metería
      también la curva en el hueco del delay e invalidaría el shorthand. */
-  --m3-dialog-duration-spatial: 350ms; /* --md-sys-motion-spatial-fast */
-  --m3-dialog-duration-spatial-default: 500ms; /* --md-sys-motion-spatial-default */
   /* Duración suelta de effects-fast: `--md-sys-motion-effects-fast` es un par
    * duración+curva y no sirve dentro de un shorthand (`display 0s linear ...`
-   * invalidaba toda la transición). */
+   * invalidaba toda la transición). Es el único mando de duración propio: las
+   * de espacio salen de los tokens en línea. */
   --m3-dialog-duration-effects: 150ms;
 
   /* Decisiones propias; ver docs/dialog.md. */
