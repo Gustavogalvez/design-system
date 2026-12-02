@@ -105,38 +105,64 @@
 }
 
 /* --- Header: menú y FAB ---------------------------------------------------
-   Franja superior de 44 (TopSpace), por encima de los destinos. El menú y el
-   FAB siempre van arriba; el FAB nunca por debajo de la navegación. */
-.m3-navigation-rail__header {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  block-size: var(--m3-navigation-rail-top-space);
-  min-block-size: var(--m3-navigation-rail-header-min);
-  padding-inline: var(--space-2);
-  pointer-events: none; /* el hueco no bloquea; los hijos sí */
+   Franja superior del rail, por encima de los destinos. El menú y el FAB van
+   siempre arriba; el FAB nunca por debajo de la navegación. Sin header, el
+   rail reserva TopSpace (44); con header, esa franja es el propio header y
+   crece con su contenido (menú + FAB), empujando los destinos. */
+.m3-navigation-rail:has(> .m3-navigation-rail__header) {
+  padding-block-start: 0;
 }
 
-.m3-navigation-rail__header > * {
-  pointer-events: auto;
+.m3-navigation-rail__header {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--m3-navigation-rail-top-space);
+  padding-block: var(--space-2);
 }
 
 .m3-navigation-rail--expanded .m3-navigation-rail__header {
-  justify-content: space-between;
+  align-items: flex-start;
   padding-inline: var(--m3-navigation-rail-leading-space);
 }
 
-/* El FAB anclado al rail descansa en elevación 0. */
-.m3-navigation-rail__fab {
-  flex: none;
+/* FAB anclado al rail: descansa en elevación 0 (M3, FAB anidado). */
+.m3-navigation-rail__fab.m3-fab {
+  --m3-fab-elevation: var(--md-sys-elevation-level-0);
+
+  overflow: clip;
+  transition:
+    inline-size var(--md-sys-motion-spatial-default),
+    padding-inline var(--md-sys-motion-spatial-default),
+    gap var(--md-sys-motion-spatial-default),
+    border-radius var(--md-sys-motion-spatial-default);
 }
 
-.m3-navigation-rail__fab.m3-fab {
-  box-shadow: none;
+/* La etiqueta solo existe en la variante expandida: al expandir, el FAB pasa a
+   Extended FAB (M3) y el ancho crece desde los 56 del colapsado. */
+.m3-navigation-rail__fab-label {
+  display: none;
+  white-space: nowrap;
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__fab.m3-fab {
+  interpolate-size: allow-keywords;
+
+  inline-size: auto;
+  padding-inline: var(--space-4);
+  gap: var(--space-2);
+  border-radius: var(--md-sys-shape-corner-large); /* ExtendedFab 16 */
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__fab-label {
+  display: block;
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
 }
 
 /* --- Destino ------------------------------------------------------------- */
@@ -433,6 +459,24 @@
 
 .m3-navigation-rail--expanded .m3-navigation-rail__item:active::after {
   opacity: var(--state-pressed);
+}
+
+/* --- Badge ---------------------------------------------------------------
+   Pequeño o grande, opcional por destino. En colapsado va en la esquina
+   superior derecha del icono; en expandido, junto a la etiqueta. El badge real
+   es `.m3-badge`; este contenedor solo lo coloca. */
+.m3-navigation-rail__badge {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-start: calc(50% + var(--space-1));
+  z-index: 2;
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__badge {
+  position: static;
+  margin-inline-start: var(--space-1);
 }
 
 /* --- Variante modal ------------------------------------------------------
