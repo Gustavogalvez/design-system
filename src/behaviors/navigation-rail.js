@@ -96,8 +96,11 @@ export function initNavigationRail(root, options = {}) {
   const items = () => [...root.querySelectorAll(ITEM_SELECTOR)];
 
   /* El rail modal es un diálogo modal de facto: se lo decimos a la tecnología
-   * de asistencia (el consumidor puede añadir `role="dialog"` en el marcado). */
-  if (isModal) root.setAttribute("aria-modal", "true");
+   * de asistencia. Si el consumidor no puso `role`, se añade `dialog`. */
+  if (isModal) {
+    root.setAttribute("aria-modal", "true");
+    if (!root.hasAttribute("role")) root.setAttribute("role", "dialog");
+  }
 
   let open = isModal
     ? container.classList.contains(OPEN_CLASS)
@@ -111,12 +114,20 @@ export function initNavigationRail(root, options = {}) {
 
   function isolateBackground() {
     if (backgroundIsolated) return;
-    const parent = container?.parentElement;
-    if (!parent) return;
-    isolatedBackground = [...parent.children].filter(
-      (el) => el !== container && !el.hasAttribute("inert"),
-    );
-    for (const el of isolatedBackground) el.setAttribute("inert", "");
+    /* Se sube por la cadena de ancestros hasta `body`: un contenedor dentro de
+     * una sección no debe dejar el resto de la página expuesta. */
+    const isolated = [];
+    let node = container;
+    while (node && node.parentElement && node.parentElement !== document.documentElement) {
+      for (const sibling of node.parentElement.children) {
+        if (sibling === node) continue;
+        if (sibling.hasAttribute("inert")) continue;
+        isolated.push(sibling);
+      }
+      node = node.parentElement;
+    }
+    for (const el of isolated) el.setAttribute("inert", "");
+    isolatedBackground = isolated;
     backgroundIsolated = true;
   }
 
