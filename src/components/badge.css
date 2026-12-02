@@ -140,16 +140,13 @@
 }
 
 /* --- Alto contraste ------------------------------------------------------ */
-/* En modo de colores forzados el fondo se aplana a Canvas y el punto se
-   quedaría invisible; el anillo lo dibuja. Va con `outline` y offset negativo
-   para no ocupar espacio: un `border` de 1 px sumaba 2 al alto (16 → 18) y al
-   ancho, porque el mínimo solo es un suelo y el contenido es automático.
-   Decisión propia. */
+/* En modo de colores forzados el fondo se aplana a `Canvas` y el punto se
+   quedaría invisible. Se pinta el cuerpo con los colores del sistema en vez de
+   con un `outline`: el anillo dejaba el punto como un aro hueco de 1 px y un
+   `border` sumaba 2 al alto (16 → 18) y al ancho. Decisión propia. */
 @media (forced-colors: active) {
   .m3-badge {
-    /* En forzados el relleno se aplana a `Canvas` y el punto quedaba como un
-     * aro hueco de 1 px. Se pintan los colores del sistema de forma explícita:
-     * cuerpo `CanvasText` y texto `Canvas`.
+    /* Cuerpo `CanvasText` y texto `Canvas`.
      * `forced-color-adjust: none` es obligatorio: sin él Chrome pinta un
      * respaldo del `color` detrás del texto y los dígitos quedaban negros
      * sobre negro (el badge se veía como un aro blanco sin número). */
