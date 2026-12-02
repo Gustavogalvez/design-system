@@ -148,18 +148,21 @@
 
 /* El icono del menú cambia con el estado. Se basa en `aria-expanded` del propio
  * disparador, así funciona dentro y fuera del rail (el disparador externo del
- * modal). Sin JS, el marcado debe traer el valor inicial correcto. */
-[data-navigation-rail-toggle] .m3-navigation-rail__menu-icon--collapse {
+ * modal). La especificidad (0,3,0 / 0,4,0) gana a `.m3-icon-button .m3-icon`
+ * sin depender del orden de las hojas. Sin JS, el marcado debe traer el valor
+ * inicial correcto en `aria-expanded`. */
+[data-navigation-rail-toggle]
+  .m3-icon.m3-navigation-rail__menu-icon--collapse {
   display: none;
 }
 
 [data-navigation-rail-toggle][aria-expanded="true"]
-  .m3-navigation-rail__menu-icon--expand {
+  .m3-icon.m3-navigation-rail__menu-icon--expand {
   display: none;
 }
 
 [data-navigation-rail-toggle][aria-expanded="true"]
-  .m3-navigation-rail__menu-icon--collapse {
+  .m3-icon.m3-navigation-rail__menu-icon--collapse {
   display: inline-flex;
 }
 
