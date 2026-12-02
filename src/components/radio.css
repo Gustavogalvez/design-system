@@ -165,9 +165,14 @@
 
 /* --- Estados -------------------------------------------------------------- */
 
-/* Hover: 8 % del color del contenido. */
-.m3-radio__input:not(:disabled) ~ .m3-radio__label:hover .m3-radio__control::before {
-  opacity: var(--state-hover);
+/* Hover: 8 % del color del contenido. Solo con puntero fino: en táctil se
+ * queda pegado tras el toque. */
+@media (hover: hover) {
+  .m3-radio__input:not(:disabled)
+    ~ .m3-radio__label:hover
+    .m3-radio__control::before {
+    opacity: var(--state-hover);
+  }
 }
 
 /* Foco: anillo de teclado + 10 % de capa de estado. El outline no ocupa

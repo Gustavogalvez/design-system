@@ -155,9 +155,15 @@
   transform: scale(1);
 }
 
-/* Estados */
-.m3-switch:hover .m3-switch__input:not(:disabled) ~ .m3-switch__track .m3-switch__state {
-  opacity: var(--state-hover);
+/* Estados. El hover exige puntero fino: en táctil se queda pegado tras el
+ * toque y la capa no baja hasta tocar fuera. */
+@media (hover: hover) {
+  .m3-switch:hover
+    .m3-switch__input:not(:disabled)
+    ~ .m3-switch__track
+    .m3-switch__state {
+    opacity: var(--state-hover);
+  }
 }
 
 .m3-switch__input:focus-visible ~ .m3-switch__track {
