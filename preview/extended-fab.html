@@ -170,17 +170,17 @@
         <h1 class="m3-type-display-small m3-type--emphasized">Extended FAB</h1>
         <p class="m3-type-body-large note">
           Acción principal con etiqueta sobre <code>&lt;button&gt;</code> nativo.
-          Tres colores, tres alturas (56 / 80 / 96) y un estado colapsado a FAB
+          Seis colores, tres alturas (56 / 80 / 96) y un estado colapsado a FAB
           que muestra solo el icono. La etiqueta usa <code>title-medium</code> en
           el tamaño de 56, <code>title-large</code> en 80 y
-          <code>headline-small</code> en 96; el icono del small mide 24 dp y es
-          decorativo.
+          <code>headline-small</code> en 96; el icono mide 24 dp en el small,
+          28 en el medium y 36 en el large, y es decorativo.
         </p>
       </header>
 
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">
-          Tres colores
+          Seis colores
         </h2>
         <div class="row">
           <button
@@ -202,11 +202,33 @@
             <span class="m3-extended-fab__label">Enviar</span>
           </button>
         </div>
+        <div class="row">
+          <button class="m3-extended-fab m3-extended-fab--primary-filled" type="button">
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+            <span class="m3-extended-fab__label">Primary</span>
+          </button>
+
+          <button class="m3-extended-fab m3-extended-fab--secondary-filled" type="button">
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">edit</span>
+            <span class="m3-extended-fab__label">Secondary</span>
+          </button>
+
+          <button class="m3-extended-fab m3-extended-fab--tertiary-filled" type="button">
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">send</span>
+            <span class="m3-extended-fab__label">Tertiary</span>
+          </button>
+        </div>
         <p class="m3-type-body-medium note">
           Primary container es el estilo por defecto de M3; secondary y tertiary
-          container son las otras dos parejas del baseline. La capa de estado
-          toma el color del contenido (<code>currentColor</code>), no un blanco
-          fijo.
+          container completan los tres pares <code>container/on-container</code>.
+          La segunda fila son los roles plenos (<code>--primary-filled</code>,
+          <code>--secondary-filled</code>, <code>--tertiary-filled</code>), con
+          contenido <code>on-primary</code>, <code>on-secondary</code> y
+          <code>on-tertiary</code>. Los nombres explícitos
+          <code>--primary-container</code>, <code>--secondary-container</code> y
+          <code>--tertiary-container</code> existen para declarar la matriz del
+          kit sin depender de los alias. La capa de estado toma el color del
+          contenido (<code>currentColor</code>), no un blanco fijo.
         </p>
       </section>
 
@@ -216,7 +238,7 @@
         </h2>
         <div class="row">
           <div class="measure">
-            <button class="m3-extended-fab m3-extended-fab--primary" type="button">
+            <button class="m3-extended-fab m3-extended-fab--primary-container" type="button">
               <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
               <span class="m3-extended-fab__label">56 · 24 · hueco 8</span>
             </button>
@@ -229,9 +251,9 @@
               type="button"
             >
               <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
-              <span class="m3-extended-fab__label">80 · 28 · hueco 16</span>
+              <span class="m3-extended-fab__label">80 · 28 · hueco 12</span>
             </button>
-            <code>padding 26 · radio 16 · title-large</code>
+            <code>padding 26 · radio 20 · title-large</code>
           </div>
 
           <div class="measure">
@@ -240,7 +262,7 @@
               type="button"
             >
               <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
-              <span class="m3-extended-fab__label">96 · 32 · hueco 20</span>
+              <span class="m3-extended-fab__label">96 · 36 · hueco 16</span>
             </button>
             <code>padding 28 · radio 28 · headline-small</code>
           </div>
@@ -480,6 +502,18 @@
               <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">send</span>
               <span class="m3-extended-fab__label">Enviar</span>
             </button>
+            <button class="m3-extended-fab m3-extended-fab--primary-filled" type="button">
+              <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+              <span class="m3-extended-fab__label">Primary</span>
+            </button>
+            <button class="m3-extended-fab m3-extended-fab--secondary-filled" type="button">
+              <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">edit</span>
+              <span class="m3-extended-fab__label">Secondary</span>
+            </button>
+            <button class="m3-extended-fab m3-extended-fab--tertiary-filled" type="button">
+              <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">send</span>
+              <span class="m3-extended-fab__label">Tertiary</span>
+            </button>
             <button class="m3-extended-fab m3-extended-fab--primary" type="button" disabled>
               <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
               <span class="m3-extended-fab__label">Crear</span>
@@ -559,7 +593,11 @@
 
 &lt;!-- 80 dp y 96 dp --&gt;
 &lt;button class="m3-extended-fab m3-extended-fab--secondary m3-extended-fab--medium" …&gt;
-&lt;button class="m3-extended-fab m3-extended-fab--tertiary m3-extended-fab--large" …&gt;</code></pre>
+&lt;button class="m3-extended-fab m3-extended-fab--tertiary m3-extended-fab--large" …&gt;
+
+&lt;!-- Rol pleno y contenedor explícito --&gt;
+&lt;button class="m3-extended-fab m3-extended-fab--primary-filled" …&gt;
+&lt;button class="m3-extended-fab m3-extended-fab--tertiary-container" …&gt;</code></pre>
       </section>
     </main>
 

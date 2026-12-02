@@ -1,13 +1,14 @@
 /* Extended FAB — M3 Expressive.
  * Componente autónomo: no depende de `.m3-fab` (todavía sin fusionar).
- * Tamaños: 56 (small, por defecto), 80 (--medium) y 96 (--large).
+ * Tamaños: 56 (small, por defecto), 80 (--medium) y 96 (--large), con icono
+ * 24, 28 y 36 y radios 16, 20 y 28, medidos en el set «Extended FAB» del kit.
  * Colapsa a FAB solo-icono con --collapsed; la clase la pone el consumidor.
  * Estados con capa ::before; elevación 3 y 4 al hover (tokens Compose). */
 
 .m3-extended-fab {
   /* Geometría y color por tamaño/variante: se sobrescriben más abajo.
-   * Valores de `md.comp.extended-fab.small` (component-tokens.md): el tamaño
-   * de 56 ya es el small expresivo, no el baseline de 56 con label-large. */
+   * Valores medidos en el set «Extended FAB» del kit para Size=Small: caja 56,
+   * icono 24, hueco 8, padding 16 y radio 16. */
   --m3-extended-fab-height: 56px; /* ContainerHeight */
   --m3-extended-fab-icon-size: 24px; /* IconSize */
   --m3-extended-fab-icon-optical-size: 24; /* opsz de Material Symbols */
@@ -43,7 +44,8 @@
   color: var(--m3-extended-fab-content);
   box-shadow: var(--md-sys-elevation-level-3);
   font-family: var(--md-ref-typeface-plain);
-  /* Small extended FAB: title-medium (fabs.md, «Typography role mapping»). */
+  /* Small extended FAB: el kit liga la etiqueta a Title Medium (16/24, 0.15,
+   * peso 500), no a label-large (14/20). Se usa el token equivalente. */
   font-size: var(--md-sys-typescale-title-medium-size);
   line-height: var(--md-sys-typescale-title-medium-line);
   letter-spacing: var(--md-sys-typescale-title-medium-tracking);
@@ -156,8 +158,13 @@
 
 /* --- Variantes de color --------------------------------------------------- */
 
-/* M3 mapea el estilo por defecto (primary) a primary-container/on-primary-container;
- * secondary y tertiary siguen el mismo par container/on-container. */
+/* El kit publica seis valores de `Color`: los tres pares container/on-container
+ * (con primary container como valor por defecto) y los tres roles plenos.
+ * Mismo vocabulario que `fab.css`: `--*-container` explicita la matriz,
+ * `--*-filled` es el par de rol pleno y `--secondary`/`--tertiary` quedan como
+ * alias heredados de los contenedores. Orden: alias → contenedores → roles
+ * plenos, para que la clase más específica gane si un consumidor las combina. */
+
 .m3-extended-fab--primary {
   --m3-extended-fab-container: var(--md-sys-color-primary-container);
   --m3-extended-fab-content: var(--md-sys-color-on-primary-container);
@@ -173,37 +180,68 @@
   --m3-extended-fab-content: var(--md-sys-color-on-tertiary-container);
 }
 
+.m3-extended-fab--primary-container {
+  --m3-extended-fab-container: var(--md-sys-color-primary-container);
+  --m3-extended-fab-content: var(--md-sys-color-on-primary-container);
+}
+
+.m3-extended-fab--secondary-container {
+  --m3-extended-fab-container: var(--md-sys-color-secondary-container);
+  --m3-extended-fab-content: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-extended-fab--tertiary-container {
+  --m3-extended-fab-container: var(--md-sys-color-tertiary-container);
+  --m3-extended-fab-content: var(--md-sys-color-on-tertiary-container);
+}
+
+/* Roles plenos: máximo énfasis, contenido `on-*` en vez de `on-*-container`. */
+
+.m3-extended-fab--primary-filled {
+  --m3-extended-fab-container: var(--md-sys-color-primary);
+  --m3-extended-fab-content: var(--md-sys-color-on-primary);
+}
+
+.m3-extended-fab--secondary-filled {
+  --m3-extended-fab-container: var(--md-sys-color-secondary);
+  --m3-extended-fab-content: var(--md-sys-color-on-secondary);
+}
+
+.m3-extended-fab--tertiary-filled {
+  --m3-extended-fab-container: var(--md-sys-color-tertiary);
+  --m3-extended-fab-content: var(--md-sys-color-on-tertiary);
+}
+
 /* --- Tamaños -------------------------------------------------------------- */
 
-/* Medium: 80 dp, icono 28, hueco 16, padding 26. La tabla de referencia no
- * publica ContainerShape para medium: hereda CornerLarge de la base.
- * Tipografía un paso mayor. */
+/* Medium: 80 dp, icono 28, hueco 12, padding 26 y radio 20
+ * (CornerLarge increased, el valor que publica el kit para esta talla).
+ * Tipografía: el kit mide 22/28 con peso 400, o sea title-large. */
 .m3-extended-fab--medium {
   --m3-extended-fab-height: 80px;
   --m3-extended-fab-icon-size: 28px;
   --m3-extended-fab-icon-optical-size: 28;
-  --m3-extended-fab-gap: 16px;
+  --m3-extended-fab-gap: 12px;
   --m3-extended-fab-leading: 26px;
   --m3-extended-fab-trailing: 26px;
 
-  /* M3 Expressive solo fija «tipografía mayor» y documenta small = title-medium.
-   * La escala sube un paso por tamaño: title-large aquí. */
   font-size: var(--md-sys-typescale-title-large-size);
   line-height: var(--md-sys-typescale-title-large-line);
   letter-spacing: var(--md-sys-typescale-title-large-tracking);
   font-weight: var(--md-sys-typescale-title-large-weight);
+  border-radius: var(--md-sys-shape-corner-large-increased);
 }
 
-/* Large: 96 dp, icono 32, hueco 20, padding 28, CornerExtraLarge. */
+/* Large: 96 dp, icono 36, hueco 16, padding 28, CornerExtraLarge.
+ * Tipografía 24/32 con peso 400: headline-small. */
 .m3-extended-fab--large {
   --m3-extended-fab-height: 96px;
-  --m3-extended-fab-icon-size: 32px;
-  --m3-extended-fab-icon-optical-size: 32;
-  --m3-extended-fab-gap: 20px;
+  --m3-extended-fab-icon-size: 36px;
+  --m3-extended-fab-icon-optical-size: 36;
+  --m3-extended-fab-gap: 16px;
   --m3-extended-fab-leading: 28px;
   --m3-extended-fab-trailing: 28px;
 
-  /* Escala tipográfica del large: headline-small. */
   font-size: var(--md-sys-typescale-headline-small-size);
   line-height: var(--md-sys-typescale-headline-small-line);
   letter-spacing: var(--md-sys-typescale-headline-small-tracking);
