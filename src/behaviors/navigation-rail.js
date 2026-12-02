@@ -165,6 +165,7 @@ export function initNavigationRail(root, options = {}) {
   function applyState() {
     if (isModal) {
       container.classList.toggle(OPEN_CLASS, open);
+      container.setAttribute("aria-hidden", String(!open));
       if (open) {
         container.classList.remove(CLOSING_CLASS);
         root.removeAttribute("inert");

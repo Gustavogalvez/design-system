@@ -169,6 +169,11 @@
   --m3-fab-elevation: var(--md-sys-elevation-level-0);
 
   interpolate-size: allow-keywords;
+  /* `flex-start` + 16 de padding deja el icono fijo a 16 del borde durante
+   * todo el morph; centrado, la etiqueta encogible lo arrastraba (16 → 1,7). */
+  justify-content: flex-start;
+  padding-inline: var(--space-4);
+  max-inline-size: 100%;
   overflow: clip;
   transition:
     inline-size var(--md-sys-motion-spatial-default),
@@ -193,8 +198,11 @@
  * re-resolvía por debajo de los 56 (medido 48). Con `max-inline-size` la
  * etiqueta se recorta mientras el FAB se encoge y el morph es reversible. */
 .m3-navigation-rail__fab-label {
+  flex: 0 1 auto;
+  min-inline-size: 0;
   max-inline-size: 0;
   overflow: hidden;
+  text-overflow: ellipsis;
   opacity: 0;
   white-space: nowrap;
   transition:
