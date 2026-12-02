@@ -145,23 +145,24 @@ function overflow(rect, maxX, maxY) {
  * @returns {DOMRect}
  */
 function layoutRect(tooltip) {
-  const style = tooltip.style;
-  /* Hay que neutralizar también la transición: con una de `scale` en curso, el
-   * valor animado (0,96) sigue mandando aunque el estilo en línea diga 1, y el
-   * rect salía 4 % corto (128,15 frente a 133), con el margen de 8 px del borde
-   * quedándose en 4,87. Con `transition: none` la lectura es la de layout. */
-  const scale = style.getPropertyValue("scale");
-  const scalePriority = style.getPropertyPriority("scale");
-  const transition = style.getPropertyValue("transition");
-  const transitionPriority = style.getPropertyPriority("transition");
-  style.setProperty("transition", "none");
-  style.setProperty("scale", "1");
+  /* Sin tocar el DOM: con una transición de `scale` en curso, escribir
+   * `scale: 1` en línea mata la entrada (salta de 0,96 a 1 en un fotograma y
+   * desaparece el retardo). Se mide el rect pintado y se deshace la escala a
+   * mano con el origen real del transform. */
   const rect = tooltip.getBoundingClientRect();
-  if (scale) style.setProperty("scale", scale, scalePriority);
-  else style.removeProperty("scale");
-  if (transition) style.setProperty("transition", transition, transitionPriority);
-  else style.removeProperty("transition");
-  return rect;
+  const style = tooltip.ownerDocument.defaultView.getComputedStyle(tooltip);
+  const scale = parseFloat(style.scale);
+  if (!scale || scale === 1) return rect;
+
+  const [originX, originY] = style.transformOrigin.split(" ").map(parseFloat);
+  const width = rect.width / scale;
+  const height = rect.height / scale;
+  return new DOMRect(
+    rect.left + (originX || 0) * (scale - 1),
+    rect.top + (originY || 0) * (scale - 1),
+    width,
+    height
+  );
 }
 
 /**
