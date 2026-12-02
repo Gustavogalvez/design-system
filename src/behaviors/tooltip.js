@@ -146,12 +146,21 @@ function overflow(rect, maxX, maxY) {
  */
 function layoutRect(tooltip) {
   const style = tooltip.style;
+  /* Hay que neutralizar también la transición: con una de `scale` en curso, el
+   * valor animado (0,96) sigue mandando aunque el estilo en línea diga 1, y el
+   * rect salía 4 % corto (128,15 frente a 133), con el margen de 8 px del borde
+   * quedándose en 4,87. Con `transition: none` la lectura es la de layout. */
   const scale = style.getPropertyValue("scale");
-  const priority = style.getPropertyPriority("scale");
+  const scalePriority = style.getPropertyPriority("scale");
+  const transition = style.getPropertyValue("transition");
+  const transitionPriority = style.getPropertyPriority("transition");
+  style.setProperty("transition", "none");
   style.setProperty("scale", "1");
   const rect = tooltip.getBoundingClientRect();
-  if (scale) style.setProperty("scale", scale, priority);
+  if (scale) style.setProperty("scale", scale, scalePriority);
   else style.removeProperty("scale");
+  if (transition) style.setProperty("transition", transition, transitionPriority);
+  else style.removeProperty("transition");
   return rect;
 }
 

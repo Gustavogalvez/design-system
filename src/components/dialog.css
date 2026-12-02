@@ -36,6 +36,10 @@
      también la curva en el hueco del delay e invalidaría el shorthand. */
   --m3-dialog-duration-spatial: 350ms; /* --md-sys-motion-spatial-fast */
   --m3-dialog-duration-spatial-default: 500ms; /* --md-sys-motion-spatial-default */
+  /* Duración suelta de effects-fast: `--md-sys-motion-effects-fast` es un par
+   * duración+curva y no sirve dentro de un shorthand (`display 0s linear ...`
+   * invalidaba toda la transición). */
+  --m3-dialog-duration-effects: 150ms;
 
   /* Decisiones propias; ver docs/dialog.md. */
   --m3-dialog-edge: 24px; /* aire mínimo entre el diálogo y la ventana */
@@ -95,8 +99,8 @@
        no con la escala: a los 150 ms el panel ya es invisible, así que
        esperar 350/500 solo lo dejaba pintado —y sin recibir clics— 233/366 ms
        de más. */
-    display 0s linear var(--md-sys-motion-effects-fast),
-    overlay 0s linear var(--md-sys-motion-effects-fast);
+    display 0s linear var(--m3-dialog-duration-effects),
+    overlay 0s linear var(--m3-dialog-duration-effects);
   /* Sin allow-discrete el cierre sería instantáneo: el diálogo saldría del top
      layer antes de que el retardo de `display`/`overlay` se cumpla. */
   transition-behavior: allow-discrete;
@@ -347,12 +351,14 @@
   scale: 1;
   translate: 0 3%;
   /* Igual que el básico: 0s + retardo en las discretas para que el panel no
-     desaparezca hasta que termine el desplazamiento. */
+     desaparezca hasta que termine el fundido. El retardo va con la opacidad
+     (150 ms), no con el desplazamiento: a los 150 ms ya no se ve, así que
+     esperar 500 solo lo dejaba pintado e inerte 366 ms de más. */
   transition:
     opacity var(--md-sys-motion-effects-fast),
     translate var(--md-sys-motion-spatial-default),
-    display 0s linear var(--m3-dialog-duration-spatial-default),
-    overlay 0s linear var(--m3-dialog-duration-spatial-default);
+    display 0s linear var(--m3-dialog-duration-effects),
+    overlay 0s linear var(--m3-dialog-duration-effects);
   transition-behavior: allow-discrete;
 }
 
