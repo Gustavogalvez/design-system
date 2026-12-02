@@ -16,7 +16,11 @@
   --m3-app-bar-icon-size: 24px; /* IconSize 24.0.dp */
   --m3-app-bar-icon-button-size: 48px; /* target interactivo 48; la capa mide 40 */
   --m3-app-bar-state-layer-size: 40px; /* State layer 40.0.dp */
+  /* Se replican los dos radios del Icon button auditado (40 → 8 pulsado,
+     40 → 12 seleccionado). La caja aquí mide 48, así que el reposo es 24
+     (mitad del lado) y no `CornerFull`: el spring no interpola 999 px. */
   --m3-app-bar-pressed-shape: var(--md-sys-shape-corner-small); /* PressedContainerShape 8.0.dp */
+  --m3-app-bar-selected-shape: var(--md-sys-shape-corner-medium); /* SelectedContainerShapeRound 12.0.dp */
   --m3-app-bar-icon-space: 0px; /* IconButtonSpace 0.0.dp */
   --m3-app-bar-avatar-size: 32px; /* AvatarSize 32.0.dp */
   --m3-app-bar-elevation: var(--md-sys-elevation-level-0); /* ContainerElevation Level0 */
@@ -171,6 +175,16 @@
   min-inline-size: 0;
 }
 
+/* --- Botón de acción -----------------------------------------------------
+   No reutiliza `.m3-icon-button` a propósito. Aquel mide 40 y resuelve el
+   target de 48 con un `::after` fuera de flujo; con IconButtonSpace 0, dos
+   acciones contiguas solaparían sus targets 8 px y el hit-test se quedaría
+   con la última. Aquí la caja *es* el target (48) y la capa visible mide 40,
+   como en el diagrama de M3 (icono a 16 del borde). El comportamiento del
+   Icon button auditado se replica en este bloque y en el de alternancia:
+   capa 40, hover 8 / foco 10 / pulsado 10, forma 8 al pulsar, 12 al
+   seleccionar, FILL del glifo y deshabilitado al 38 %. */
+
 .m3-app-bar__icon-button {
   position: relative;
   isolation: isolate;
@@ -181,7 +195,9 @@
   block-size: var(--m3-app-bar-icon-button-size);
   padding: 0;
   border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
+  /* Mitad del lado, no CornerFull: .m3-icon-button ya documentó que el spring
+     espacial sobre 999 px atraviesa el 0 al morfar. */
+  border-radius: calc(var(--m3-app-bar-icon-button-size) / 2);
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
   font: inherit;
@@ -189,8 +205,8 @@
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  /* El color no cambia entre estados (lo hace la capa), pero el radio sí: al
-     pulsar, el icon button expresivo pasa de círculo a CornerSmall (8). */
+  /* Color, forma y (en los toggles) relleno: los mismos tokens que
+     `.m3-icon-button`. El radio es espacial porque es una transformación. */
   transition:
     color var(--md-sys-motion-effects-fast),
     border-radius var(--md-sys-motion-spatial-fast);
@@ -241,6 +257,30 @@
 
 .m3-app-bar__icon-button:active:not(:disabled)::before {
   opacity: var(--state-pressed);
+}
+
+/* --- Alternancia (opt-in por atributo) -----------------------------------
+   Una acción del app bar puede ser un toggle (guardar, fijar, favorito). Se
+   replica el toggle del Icon button auditado: forma de 12, color primary y
+   glifo relleno, sin contenedor. `:active` gana por especificidad (0,3,0), así
+   que al pulsar baja a 8 y al soltar vuelve a 12. */
+
+.m3-app-bar__icon-button[aria-pressed="true"] {
+  border-radius: var(--m3-app-bar-selected-shape);
+  color: var(--md-sys-color-primary); /* standard, seleccionado */
+}
+
+/* El glifo entra relleno con effects fast (150 ms), por debajo de los 350 ms
+   de la forma: el contenedor todavía se está cuadrando cuando el relleno ya
+   llegó. Solo los toggles declaran la transición; una acción simple no
+   cambia de FILL. */
+.m3-app-bar__icon-button[aria-pressed] .m3-icon {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0;
+  transition: font-variation-settings var(--md-sys-motion-effects-fast);
+}
+
+.m3-app-bar__icon-button[aria-pressed="true"] .m3-icon {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0;
 }
 
 /* DisabledOpacity 0.38. M3 recomienda retirar una acción no disponible en
@@ -362,7 +402,8 @@
 @media (prefers-reduced-motion: reduce) {
   .m3-app-bar,
   .m3-app-bar__icon-button,
-  .m3-app-bar__icon-button::before {
+  .m3-app-bar__icon-button::before,
+  .m3-app-bar__icon-button .m3-icon {
     transition: none;
   }
 }
@@ -383,6 +424,13 @@
 
   .m3-app-bar__icon-button {
     color: ButtonText;
+  }
+
+  /* El relleno del glifo sigue siendo la señal principal; el color Highlight
+     añade la que en `.m3-icon-button` da el borde del contenedor. Va antes que
+     el deshabilitado para que GrayText gane en un toggle apagado. */
+  .m3-app-bar__icon-button[aria-pressed="true"] {
+    color: Highlight;
   }
 
   .m3-app-bar__icon-button:focus-visible {

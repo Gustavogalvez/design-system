@@ -633,12 +633,65 @@
               </div>
             </div>
           </figure>
+
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Acción alternable · seleccionada
+            </figcaption>
+            <div class="screen">
+              <header class="m3-app-bar m3-app-bar--small">
+                <div class="m3-app-bar__leading">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Atrás"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">arrow_back</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Recetario</h2>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Guardada"
+                    aria-pressed="true"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">bookmark</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Fijar"
+                    aria-pressed="false"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">push_pin</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  <code>aria-pressed="true"</code>: forma 12
+                  (<code>SelectedContainerShapeRound</code>), icono
+                  <code>primary</code> y glifo relleno con <code>FILL 1</code>. El
+                  FILL entra en 150 ms mientras la forma tarda 350.
+                </p>
+                <p class="m3-type-body-small">
+                  El consumidor cambia el atributo al pulsar; no hay clase de
+                  selección ni runtime.
+                </p>
+              </div>
+            </div>
+          </figure>
         </div>
         <div class="states">
           <span class="m3-type-body-medium">Reposo: icono on-surface-variant</span>
           <span class="m3-type-body-medium">Hover: 8 %</span>
           <span class="m3-type-body-medium">Foco: 10 % + anillo 3 px</span>
-          <span class="m3-type-body-medium">Pulsado: 10 %</span>
+          <span class="m3-type-body-medium">Pulsado: 10 % + forma 8</span>
+          <span class="m3-type-body-medium">Seleccionado: forma 12 + FILL 1 + primary</span>
           <span class="m3-type-body-medium">Deshabilitado: 38 %</span>
         </div>
       </section>
