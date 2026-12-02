@@ -27,10 +27,18 @@
   white-space: nowrap;
   vertical-align: middle;
   pointer-events: none; /* el objetivo táctil es el destino, no el badge */
-  /* Escala con spring espacial; opacidad con spring de efectos (sin rebote). */
+  /* Aparición (decisión propia): se dispara al pintarse y al quitar
+     `m3-badge--hidden`/`hidden`, porque volver de `display: none` reinicia la
+     animación. Cambiar el número no la dispara y la salida sigue siendo
+     instantánea: el oculto es `display: none`, que no se puede animar sin
+     cambiar el contrato. La escala usa el spring espacial y la opacidad el de
+     efectos, que no rebota porque M3 prohíbe que color y opacidad lo hagan.
+     `backwards` deja el `transform` en `none` al terminar; con `both` el
+     scale(1) se quedaba aplicado para siempre y creaba un contexto de
+     apilamiento innecesario en un elemento absoluto. */
   animation:
-    m3-badge-enter-scale var(--md-sys-motion-spatial-fast) both,
-    m3-badge-enter-fade var(--md-sys-motion-effects-fast) both;
+    m3-badge-enter-scale var(--md-sys-motion-spatial-fast) backwards,
+    m3-badge-enter-fade var(--md-sys-motion-effects-fast) backwards;
 }
 
 /* Entrada: M3 no define animación de entrada; es decisión propia. El tamaño
@@ -68,8 +76,8 @@
 }
 
 /* Punto: círculo vacío, sin etiqueta. Repite el mínimo en los dos ejes: el
-   `min-block-size` de 16 del badge grande no se hereda por clase y, sin
-   resetearlo, el punto salía 6 × 16 (una elipse). */
+   `min-block-size: 16` de la base también se aplica al punto y, sin
+   resetearlo, salía 6 × 16 (una elipse). */
 .m3-badge--dot {
   inline-size: 6px; /* Size */
   block-size: 6px; /* Size */
@@ -94,7 +102,20 @@
 /* --- Anclaje -------------------------------------------------------------
    El badge se superpone a la esquina superior de cierre del icono. El ancla
    mide lo que mida el icono (24 dp con `.m3-icon`), así que también sirve
-   para iconos de 20 o 32. El destino que la contiene aporta el target 48. */
+   para iconos de 20 o 32. El destino que la contiene aporta el target 48.
+
+   M3 publica la distancia de esquina a esquina (14 × 12 dp en el grande y
+   6 × 6 en el punto) y pide anclar el badge dentro del icono sin taparlo
+   (feedback.md, «Badges»). Con 16 de alto, los 14 la dejarían casi entera
+   sobre el glifo, así que se conserva media caja por encima (8) y se fija el
+   borde de cierre a 4 por fuera del icono: el ancho crece hacia el icono y
+   no hacia el destino vecino. Centrado en la esquina, el `999+` (35 px)
+   invadía 10,8 px el destino siguiente y se recortaba en contenedores con
+   `overflow: hidden`.
+
+   `inset-inline-end` es lógico: en RTL el badge salta al borde izquierdo sin
+   reglas extra, sin `translate` y sin depender de `:dir()`, que no sigue una
+   `direction` puesta por CSS. */
 
 .m3-badge-anchor {
   position: relative;
@@ -106,31 +127,27 @@
 
 .m3-badge-anchor > .m3-badge {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
+  inset-block-start: -8px;
+  inset-inline-end: -4px;
   z-index: 1;
-  /* Centrado en la esquina: 50 % del propio badge hacia fuera. */
-  translate: 50% -50%;
 }
 
-/* En RTL `inset-inline-end` ya es el borde izquierdo; el desplazamiento
-   tiene que seguirlo. M3 pide espejar la posición del badge. */
-.m3-badge-anchor > .m3-badge:dir(rtl) {
-  translate: -50% -50%;
-}
-
-/* `:dir()` responde a la dirección calculada, venga del atributo o de un
- * `direction` puesto por CSS. El selector de atributo es el respaldo para
- * navegadores sin `:dir()`: solo cubre el atributo, no el CSS. */
-[dir="rtl"] .m3-badge-anchor > .m3-badge {
-  translate: -50% -50%;
+/* El punto mide 6: en la esquina sobresale 3 por cada eje, así que sigue
+   ocupando el borde del icono sin tapar el glifo. */
+.m3-badge-anchor > .m3-badge--dot {
+  inset-block-start: -3px;
+  inset-inline-end: -3px;
 }
 
 /* --- Alto contraste ------------------------------------------------------ */
-/* En modo de colores forzados el fondo se aplana; el borde mantiene el
-   contenedor legible. Decisión propia. */
+/* En modo de colores forzados el fondo se aplana a Canvas y el punto se
+   quedaría invisible; el anillo lo dibuja. Va con `outline` y offset negativo
+   para no ocupar espacio: un `border` de 1 px sumaba 2 al alto (16 → 18) y al
+   ancho, porque el mínimo solo es un suelo y el contenido es automático.
+   Decisión propia. */
 @media (forced-colors: active) {
   .m3-badge {
-    border: 1px solid CanvasText;
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
   }
 }
