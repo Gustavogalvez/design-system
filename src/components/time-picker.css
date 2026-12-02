@@ -359,7 +359,11 @@
   background: var(--md-sys-color-primary); /* Dial selector track */
   rotate: calc(var(--m3-time-picker-angle, 0deg) * var(--m3-time-picker-dir));
   pointer-events: none;
-  transition: rotate var(--md-sys-motion-spatial-fast);
+  /* Curva enfatizada y no el spring: el sobrepaso es proporcional al recorrido
+   * (9,2 %: 2,76° en 30°, 16,56° en 180°, media ranura) y la manecilla pasaba
+   * de largo del número elegido. La escala de la esfera conserva el spring. */
+  transition: rotate var(--md-sys-motion-duration-long)
+    var(--md-sys-motion-easing-emphasized);
 }
 
 .m3-time-picker__center {
@@ -778,13 +782,21 @@
   max-inline-size: 100%;
 }
 
+/* El color vive en `[open]`, no en la base: si la base lo declara, al cerrar no
+ * hay valor de destino y el velo se apagaba de golpe en el corte de `display`
+ * (medido 0,32 constante hasta 149,7 ms). Con la base transparente, la salida
+ * funde como la de dialog.css. */
 .m3-time-picker-dialog::backdrop {
+  background-color: transparent;
+  transition: background-color var(--md-sys-motion-effects-default);
+}
+
+.m3-time-picker-dialog[open]::backdrop {
   background-color: color-mix(
     in oklab,
     var(--md-sys-color-scrim) 32%,
     transparent
   );
-  transition: background-color var(--md-sys-motion-effects-default);
 
   @starting-style {
     background-color: transparent;
