@@ -5,8 +5,8 @@
  * táctil 48 con ::after en puntero grueso.
  * La tabla base `Chips` publica `UnselectedShape = CornerMedium` (12), pero las
  * cuatro tablas de variante (`ContainerShape = CornerSmall`) y la prosa de la
- * guía («all chips are slightly rounded with an 8dp corner») dicen 8; manda el
- * conjunto más específico y más reciente. */
+ * guía («all chips are slightly rounded with an 8dp corner», actualizada
+ * 2026-07-17) dicen 8; manda la prosa y la tabla de cada variante. */
 
 .m3-chip {
   --m3-chip-height: 32px; /* Chips Height */

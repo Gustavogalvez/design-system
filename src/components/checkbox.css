@@ -182,6 +182,13 @@
   transform: translate(-50%, -50%) scale(1);
 }
 
+/* Un checkbox puede estar marcado e indeterminado a la vez (la propiedad no
+ * toca `checked`). Entonces manda el guion: sin esto, Gecko pintaría el check y
+ * el guion superpuestos. */
+.m3-checkbox__input:indeterminate ~ .m3-checkbox__box::after {
+  opacity: 0;
+}
+
 /* Entrada del check: 350 ms de forma (spring spatial) frente a los 150 ms de
  * salida. Con :where() la especificidad queda en la de la regla base, así el
  * bloque de movimiento reducido la sigue pudiendo anular. */
@@ -392,6 +399,14 @@
   .m3-checkbox__input:disabled ~ .m3-checkbox__box {
     border-color: GrayText;
     background: Canvas;
+  }
+
+  /* La etiqueta deshabilitada conserva el gris del sistema: el `color-mix` con
+   * alfa no se atenúa por sí solo en modo forzado. */
+  .m3-checkbox:has(.m3-checkbox__input:disabled) {
+    --m3-checkbox-label-color: GrayText;
+
+    color: GrayText;
   }
 
   .m3-checkbox__input:disabled:checked ~ .m3-checkbox__box,
