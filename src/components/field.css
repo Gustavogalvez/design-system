@@ -1,40 +1,85 @@
-/* Outlined text field — alto 56, radio 4, outline 1 → 2 en foco. */
+/* ==========================================================================
+   Text field outlined — Material 3 Expressive
+   Alto 56, radio 4, outline 1 que pasa a 2 en foco. La etiqueta flota del
+   centro al borde superior sin mover ni un píxel del texto.
+   Variante única: outlined (ver docs/field.md). Lo que comparte con Search es
+   la anatomía del input: tipografía, caret, deshabilitado y autofill.
+   ========================================================================== */
 
 .m3-field {
+  /* --- Tokens del componente --------------------------------------------- */
+  --m3-field-height: 56px; /* OutlinedTextField ContainerHeight 56.0.dp */
+  --m3-field-padding: var(--space-4); /* Left/right padding without icons 16dp */
+  --m3-field-label-gap: var(--space-1); /* Label populated padding 4dp */
+
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-1); /* Supporting text top padding 4dp */
 }
 
+/* La caja de control mide exactamente lo que el input. Sin `grid`, el input es
+ * inline-block y la línea base le añade ~20 px de hueco por debajo: la etiqueta
+ * quedaba centrada en esa caja fantasma y no en el campo. `align-self: start`
+ * evita que una fila de grid más alta estire el control y arrastre la etiqueta. */
 .m3-field__control {
   position: relative;
+  display: grid;
+  align-self: start;
 }
 
 .m3-field__input {
-  width: 100%;
-  height: 56px; /* OutlinedTextField ContainerHeight */
-  padding: 0 var(--space-4);
+  inline-size: 100%;
+  block-size: var(--m3-field-height);
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--m3-field-padding);
   border: 1px solid var(--md-sys-color-outline); /* OutlineWidth 1.0.dp */
-  border-radius: var(--md-sys-shape-corner-extra-small);
+  border-radius: var(--md-sys-shape-corner-extra-small); /* CornerExtraSmall */
   background: transparent;
   color: var(--md-sys-color-on-surface);
   caret-color: var(--md-sys-color-primary);
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-body-large-size);
   line-height: var(--md-sys-typescale-body-large-line);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  /* El color del borde es un cambio no espacial (effects). El grosor del foco
+   * lo aporta una sombra que crece (spatial) sin tocar `border-width`. */
   transition:
     border-color var(--md-sys-motion-effects-fast),
-    border-width var(--md-sys-motion-effects-fast);
+    box-shadow var(--md-sys-motion-spatial-fast);
 }
 
-.m3-field__input:hover:not(:disabled) {
-  border-color: var(--md-sys-color-on-surface);
+.m3-field__input::placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: 1;
 }
 
-.m3-field__input:focus {
-  outline: none;
+/* --- Foco: 2 px desde el borde, sin reflow ---------------------------------
+ * `border-width` 1 → 2 encogía el área de contenido y, mientras animaba, movía
+ * el texto ~1 px. El borde se queda en 1 y el píxel que falta lo pinta una
+ * sombra interior que pasa de 0 a 1 px con la curva espacial: el borde exterior
+ * no se mueve, el contenido tampoco y el anillo crece hacia dentro.
+ * Va acotado a `.m3-field__control` para no pintar nada dentro de Search, que
+ * reutiliza `.m3-field__input` en su barra. */
+.m3-field__control > .m3-field__input {
+  --m3-field-ring-color: var(--md-sys-color-primary);
+  --m3-field-autofill-cover: inset 0 0 0 0 transparent;
+  --m3-field-focus-ring: inset 0 0 0 0 transparent;
+  box-shadow: var(--m3-field-autofill-cover), var(--m3-field-focus-ring);
+}
+
+.m3-field__control > .m3-field__input:focus {
+  outline: none; /* el anillo de 2 px es el indicador; base.css daría 3 px más */
   border-color: var(--md-sys-color-primary);
-  border-width: 2px; /* FocusOutlineWidth 2.0.dp */
-  padding: 0 calc(var(--space-4) - 1px);
+  --m3-field-focus-ring: inset 0 0 0 1px var(--m3-field-ring-color); /* FocusOutlineWidth 2.0.dp */
+}
+
+/* HoverOutlineWidth 1.0.dp: solo cambia el color, nunca el grosor. La guarda
+ * `hover: hover and pointer: fine` evita que el estado se quede pegado tras un
+ * toque en pantalla táctil, y `:not(:focus)` deja que el foco mande. */
+@media (hover: hover) and (pointer: fine) {
+  .m3-field__control > .m3-field__input:hover:not(:disabled):not(:focus) {
+    border-color: var(--md-sys-color-on-surface);
+  }
 }
 
 .m3-field__input:disabled {
@@ -47,43 +92,62 @@
   opacity: 0.38; /* Disabled*Opacity */
 }
 
+/* --- Etiqueta flotante -----------------------------------------------------
+ * Flota con `translate` (desplazamiento espacial) y `font-size`; el color va
+ * por `effects`. Nada de `top`: con la caja del control ya del tamaño del
+ * input, el anclaje es estable y la línea base no salta. */
 .m3-field__label {
   position: absolute;
-  inset-inline-start: var(--space-4);
-  top: 50%;
-  padding: 0;
-  background: transparent;
+  /* Anclada al alto del campo, no al 50 % del envoltorio: si el consumidor
+   * estira el control, la etiqueta sigue centrada en el input. */
+  inset-block-start: calc(var(--m3-field-height) / 2);
+  inset-inline-start: var(--m3-field-padding);
+  padding-inline: 0;
+  background-color: transparent;
   color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-body-large-size);
-  transform: translateY(-50%);
+  line-height: 1; /* la caja no hereda la línea base de 24 px */
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  translate: 0 -50%;
   pointer-events: none;
+  /* El fondo se mueve con la etiqueta (spatial), no con el color (effects):
+   * así el parche que tapa el borde dura todo el recorrido. */
   transition:
-    top var(--md-sys-motion-effects-fast),
-    font-size var(--md-sys-motion-effects-fast),
-    color var(--md-sys-motion-effects-fast);
+    translate var(--md-sys-motion-spatial-fast),
+    font-size var(--md-sys-motion-spatial-fast),
+    letter-spacing var(--md-sys-motion-spatial-fast),
+    color var(--md-sys-motion-effects-fast),
+    background-color var(--md-sys-motion-spatial-fast);
 }
 
 .m3-field__input:focus + .m3-field__label,
 .m3-field__input:not(:placeholder-shown) + .m3-field__label {
-  top: 0;
-  /* El padding del notch se suma al inset: compensa para que el texto quede
-   * alineado con el valor del input. */
-  inset-inline-start: calc(var(--space-4) - var(--space-1));
-  padding: 0 var(--space-1);
+  /* El texto no se mueve en horizontal: 12 + 4 de padding = 16 de reposo. */
+  inset-inline-start: calc(var(--m3-field-padding) - var(--m3-field-label-gap));
+  padding-inline: var(--m3-field-label-gap);
+  /* Medio campo hacia arriba: el centro de la etiqueta cae sobre el borde. */
+  translate: 0 calc(-50% - var(--m3-field-height) / 2);
   font-size: var(--md-sys-typescale-body-small-size);
-  background: var(--text-field-label-background, var(--md-sys-color-surface));
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  background-color: var(--text-field-label-background, var(--md-sys-color-surface));
 }
 
 .m3-field__input:focus + .m3-field__label {
   color: var(--md-sys-color-primary);
 }
 
+/* --- Error ----------------------------------------------------------------- */
+
 .m3-field--error .m3-field__input {
+  --m3-field-ring-color: var(--md-sys-color-error);
   border-color: var(--md-sys-color-error);
 }
 
-/* El error gana al hover y al foco: el borde no debe volver a neutro. */
-.m3-field--error .m3-field__input:hover:not(:disabled),
+/* El error gana al hover y al foco: el borde no debe volver a neutro ni a
+ * primary. El selector de hover repite la especificidad del hover normal
+ * (`.m3-field__control > .m3-field__input:hover…`) para poder ganarle. */
+.m3-field--error .m3-field__control > .m3-field__input:hover:not(:disabled):not(:focus),
 .m3-field--error .m3-field__input:focus {
   border-color: var(--md-sys-color-error);
 }
@@ -97,16 +161,10 @@
   color: var(--md-sys-color-error);
 }
 
-/* En alto contraste el color no distingue el error: el borde doble sí. */
-@media (forced-colors: active) {
-  .m3-field--error .m3-field__input {
-    border-style: double;
-    border-width: 3px; /* señal no cromática del error */
-  }
-}
+/* --- Texto de apoyo -------------------------------------------------------- */
 
 .m3-field__support {
-  padding-inline: var(--space-4);
+  padding-inline: var(--m3-field-padding);
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-small-size);
   line-height: var(--md-sys-typescale-body-small-line);
@@ -115,4 +173,76 @@
 
 .m3-field--disabled {
   opacity: 0.38;
+}
+
+/* --- Autofill --------------------------------------------------------------
+ * Chrome pinta su propio fondo de autofill; sobre `background: transparent`
+ * deja texto claro encima de un amarillo ajeno a la paleta. Se cubre con el
+ * tono del campo (el mismo que usa la etiqueta) y se fija el color del texto.
+ * La capa entra de golpe: con `transition` se vería el amarillo durante el
+ * fundido de 350 ms. */
+.m3-field__control > .m3-field__input:is(:autofill, :-webkit-autofill) {
+  --m3-field-autofill-cover: inset 0 0 0 100px
+    var(--text-field-label-background, var(--md-sys-color-surface));
+  -webkit-text-fill-color: var(--md-sys-color-on-surface);
+  caret-color: var(--md-sys-color-primary);
+  transition: none;
+}
+
+/* --- Alto contraste -------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  /* El color no distingue los estados en este modo: mandan el grosor y el
+   * borde doble. Se compensa el padding para que el texto no se desplace. */
+  .m3-field__input {
+    border-color: CanvasText;
+  }
+
+  .m3-field__control > .m3-field__input {
+    box-shadow: none; /* el anillo es un color de sistema: se dibuja con borde */
+  }
+
+  .m3-field__control > .m3-field__input:focus {
+    border-width: 2px;
+    padding-inline: calc(var(--m3-field-padding) - 1px);
+  }
+
+  .m3-field__label {
+    background-color: Canvas;
+    color: CanvasText;
+  }
+
+  .m3-field__support {
+    color: GrayText;
+  }
+
+  /* Error: borde doble, más grueso que el foco normal. */
+  .m3-field--error .m3-field__control > .m3-field__input {
+    border-style: double;
+    border-width: 3px; /* señal no cromática del error */
+    padding-inline: calc(var(--m3-field-padding) - 2px);
+  }
+
+  /* Error + foco: el doble se queda y el foco añade un anillo por fuera, para
+   * no taparlo. */
+  .m3-field--error .m3-field__control > .m3-field__input:focus {
+    border-width: 3px;
+    padding-inline: calc(var(--m3-field-padding) - 2px);
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  .m3-field--error .m3-field__support {
+    color: CanvasText;
+  }
+}
+
+/* --- Movimiento reducido ---------------------------------------------------
+ * Sin recorrido ni cambio de tamaño animado: la etiqueta aparece ya arriba.
+ * base.css acorta las transiciones a 1 ms; aquí se anulan del todo. */
+@media (prefers-reduced-motion: reduce) {
+  .m3-field__input,
+  .m3-field__label {
+    transition: none;
+  }
 }
