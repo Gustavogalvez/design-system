@@ -115,6 +115,12 @@
         block-size: auto;
       }
 
+      /* Para demostrar --center hace falta alto libre: el rail crece con el
+       * contenido hasta que la caja le deja aire. */
+      .rail-grid .shell--tall {
+        block-size: 34rem;
+      }
+
       .rail-grid .shell__body {
         align-content: center;
         font-size: var(--md-sys-typescale-body-medium-size);
@@ -606,8 +612,14 @@
           </div>
         </div>
         <div>
-          <div class="shell shell--short">
+          <div class="shell shell--tall">
             <nav class="m3-navigation-rail m3-navigation-rail--elevated m3-navigation-rail--center" aria-label="Rail elevado y centrado">
+              <div class="m3-navigation-rail__header">
+                <button class="m3-navigation-rail__menu m3-icon-button" type="button"
+                        aria-label="Expandir navegación" aria-expanded="false">
+                  <span class="m3-icon" aria-hidden="true">menu</span>
+                </button>
+              </div>
               <a class="m3-navigation-rail__item" href="#estrecho" aria-current="page">
                 <span class="m3-navigation-rail__indicator">
                   <span class="m3-icon" aria-hidden="true">home</span>

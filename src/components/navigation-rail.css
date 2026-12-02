@@ -109,10 +109,17 @@
   box-shadow: var(--md-sys-elevation-level-1);
 }
 
-/* Destinos centrados en el alto disponible (tablets). El menú y el FAB no se
-   mueven: el header va en absoluto. */
-.m3-navigation-rail--center {
-  justify-content: center;
+/* Destinos centrados en el alto disponible (tablets). No se usa
+   `justify-content`: centraría también el header en flujo y el menú dejaría de
+   estar arriba. Los márgenes automáticos del primer y último destino reparten
+   el aire entre el header y el borde inferior, así que el grupo queda centrado
+   y el menú y el FAB siguen arriba. */
+.m3-navigation-rail--center > .m3-navigation-rail__item:first-of-type {
+  margin-block-start: auto;
+}
+
+.m3-navigation-rail--center > .m3-navigation-rail__item:last-of-type {
+  margin-block-end: auto;
 }
 
 /* --- Header: menú y FAB ---------------------------------------------------
