@@ -6,6 +6,8 @@
    horizontales (ContainerHeight, ventanas medianas).
    Indicador activo: 56 × 32 CornerFull (vertical) y 40 de alto con 16 de
    sangría (horizontal). Capa de estado `currentColor` sobre el indicador.
+   El relleno entra con spring espacial (escala en un solo eje, desde el
+   centro del icono) y la capa de estado con spring de efectos.
    ========================================================================== */
 
 .m3-navigation-bar {
@@ -99,7 +101,9 @@
   inset-block-start: var(--m3-navigation-bar-inset-block-start);
   inset-inline: 0;
   margin-inline: auto;
-  inline-size: var(--m3-navigation-bar-indicator-inline);
+  /* 56 como máximo: a 320 px con cinco destinos el segmento baja de 56 y la
+     píldora se ciñe a él en vez de invadir la vecina. */
+  inline-size: min(var(--m3-navigation-bar-indicator-inline), 100%);
   block-size: var(--m3-navigation-bar-indicator-block);
   border-radius: var(--md-sys-shape-corner-full); /* ItemActiveIndicatorShape CornerFull */
   pointer-events: none;
@@ -142,11 +146,13 @@
 }
 
 /* El anillo de foco rodea el indicador (56 × 32) en vez del segmento, así no
-   se recorta al fondo de la ventana ni invade destinos vecinos. */
+   se recorta al fondo de la ventana ni invade destinos vecinos. El offset de 1
+   deja el anillo (3 + 1) justo en el borde superior de la caja de la etiqueta:
+   no se solapa con ella ni siquiera con un line-height más apretado. */
 .m3-navigation-bar__destination:focus-visible .m3-navigation-bar__icon {
   border-radius: var(--md-sys-shape-corner-full);
   outline: 3px solid var(--md-sys-color-primary);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 .m3-navigation-bar__destination:active::after {
@@ -156,13 +162,14 @@
 /* --- Contenido ----------------------------------------------------------- */
 
 /* Caja de 56 × 32 que coincide con el indicador. El glifo de 24 se centra
-   dentro; el badge se ancla al glifo, no a la caja. */
+   dentro; el badge se ancla al glifo, no a la caja. Se ciñe al segmento igual
+   que la píldora para que el anillo de foco siga coincidiendo con ella. */
 .m3-navigation-bar__icon {
   position: relative;
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: var(--m3-navigation-bar-indicator-inline);
+  inline-size: min(var(--m3-navigation-bar-indicator-inline), 100%);
   block-size: var(--m3-navigation-bar-indicator-block);
   border-radius: var(--md-sys-shape-corner-full);
 }
@@ -211,6 +218,16 @@
   letter-spacing: var(--md-sys-typescale-emphasized-label-medium-tracking);
 }
 
+/* Con ítems horizontales la etiqueta queda *dentro* de la píldora, así que
+   toma el rol de contenido (on-secondary-container), el mismo que el icono.
+   `secondary` es el rol de la etiqueta vertical, que descansa sobre el
+   contenedor y no sobre el indicador. */
+.m3-navigation-bar--horizontal
+  .m3-navigation-bar__destination[aria-current="page"]
+  .m3-navigation-bar__label {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
 /* --- Ítems horizontales (ventanas medianas) -----------------------------
    Opt-in. La barra baja a 64 (ContainerHeight), el indicador mide 40 de alto
    con 16 de sangría a cada lado y los destinos no se estiran: conservan su
@@ -254,7 +271,9 @@
 .m3-navigation-bar--horizontal .m3-navigation-bar__destination {
   flex-direction: row;
   justify-content: center;
-  gap: var(--space-2); /* IconLabelSpace horizontal no publicado; decisión */
+  /* ItemActiveIndicatorIconLabelSpace 4.0.dp: separación entre icono y
+     etiqueta cuando ambos viven dentro del indicador. */
+  gap: var(--m3-navigation-bar-icon-label-space);
   inline-size: auto;
   min-block-size: 48px; /* target mínimo */
   padding-block: 0;
@@ -265,7 +284,9 @@
 
 .m3-navigation-bar--horizontal .m3-navigation-bar__destination::before,
 .m3-navigation-bar--horizontal .m3-navigation-bar__destination::after {
-  inset-block: 4px; /* (48 − 40) / 2; ActiveIndicatorHeight 40.0.dp */
+  /* (48 − 40) / 2. Sin alto fijo: si la etiqueta envuelve, el ítem crece y la
+     píldora también, porque aquí el texto va dentro de ella. */
+  inset-block: 4px;
   inset-inline: 0;
   margin-inline: 0;
   inline-size: auto;
@@ -289,11 +310,15 @@
   outline: none;
 }
 
-/* --- Movimiento reducido -------------------------------------------------- */
+/* --- Movimiento reducido --------------------------------------------------
+   Mismo criterio que Tabs: se apaga también el color del destino y de la
+   etiqueta, no solo la píldora. El relleno aparece ya expandido (sin pop). */
 
 @media (prefers-reduced-motion: reduce) {
+  .m3-navigation-bar__destination,
   .m3-navigation-bar__destination::before,
-  .m3-navigation-bar__destination::after {
+  .m3-navigation-bar__destination::after,
+  .m3-navigation-bar__label {
     transition: none;
   }
 }
@@ -310,6 +335,18 @@
     box-shadow: none;
   }
 
+  /* La capa de estado no aporta información cuando el sistema fuerza colores
+     (mismo criterio que el rail). */
+  .m3-navigation-bar__destination::after {
+    content: none;
+  }
+
+  /* El rol tonal no sobrevive al aplanado: el texto vuelve a CanvasText y la
+     selección queda en la píldora, el icono relleno y la negrita. */
+  .m3-navigation-bar__destination {
+    color: CanvasText;
+  }
+
   .m3-navigation-bar__destination[aria-current="page"] .m3-navigation-bar__icon {
     color: HighlightText;
   }
@@ -322,5 +359,10 @@
 
   .m3-navigation-bar__destination[aria-current="page"]::before {
     background: Highlight;
+  }
+
+  .m3-navigation-bar__destination:focus-visible .m3-navigation-bar__icon,
+  .m3-navigation-bar--horizontal .m3-navigation-bar__destination:focus-visible {
+    outline-color: Highlight;
   }
 }
