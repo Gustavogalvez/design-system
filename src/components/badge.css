@@ -149,9 +149,13 @@
   .m3-badge {
     /* En forzados el relleno se aplana a `Canvas` y el punto quedaba como un
      * aro hueco de 1 px. Se pintan los colores del sistema de forma explícita:
-     * cuerpo `CanvasText` y texto `Canvas`. */
+     * cuerpo `CanvasText` y texto `Canvas`.
+     * `forced-color-adjust: none` es obligatorio: sin él Chrome pinta un
+     * respaldo del `color` detrás del texto y los dígitos quedaban negros
+     * sobre negro (el badge se veía como un aro blanco sin número). */
     background: CanvasText;
     color: Canvas;
+    forced-color-adjust: none;
     outline: none;
   }
 }
