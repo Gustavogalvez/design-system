@@ -704,11 +704,11 @@
   }
 
   .m3-navigation-rail--expanded .m3-navigation-rail__item:focus-visible {
-    /* El anillo del activo cae sobre la píldora `Highlight`: con el offset
-     * negativo sus tramos largos quedaban a 1,46:1. A offset 0 rodea el ítem
-     * entero, sobre `Canvas`, donde `CanvasText` da 21:1. */
+    /* El anillo del activo cae sobre la píldora `Highlight`: a offset 0 se
+     * pintaba fuera del ítem y el canto exterior desaparecía. −1 lo deja
+     * dentro, sobre `Canvas`, donde `CanvasText` da 21:1. */
     outline-color: CanvasText;
-    outline-offset: 0;
+    outline-offset: -1px;
   }
 }
 
