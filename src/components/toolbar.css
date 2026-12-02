@@ -104,7 +104,9 @@
      (--m3-toolbar-elevation: level-0). La tabla de tokens de FloatingToolbar
      no publica el nivel (gap de la fuente): se usa Level3 (6 dp), el nivel de
      los contenedores que flotan de forma persistente sobre el contenido (FAB,
-     diálogo). Decisión propia y sobrescribible por el consumidor. */
+     diálogo). Medido: sin sombra la píldora queda a 1,03:1 del fondo en claro
+     y 1,06:1 en oscuro, así que la elevación es el único separador. Decisión
+     propia y sobrescribible por el consumidor. */
   --m3-toolbar-elevation: var(--md-sys-elevation-level-3);
 }
 
@@ -165,11 +167,10 @@
   justify-content: safe center;
   /* `hidden` y no `clip`: con `clip` el slot no puede desplazarse, así que las
      acciones del final se enfocaban sin pintar anillo (`scrollLeft` siempre 0).
-     `hidden` deja que el foco desplace el contenido. El `padding-block` de 1 px
-     da al anillo (5 px fuera de la caja de 40, dentro de un slot de 48) el
-     espacio que el recorte le quitaba. */
-  /* El anillo de las acciones y del chip del slot mide 5 px fuera de su caja:
-     con 1 px de holgura se recortaba y solo se veían los arcos de esquina. */
+     `hidden` deja que el foco desplace el contenido. Los 5 px de padding dan
+     al anillo (5 px fuera de la caja de 40, dentro de un slot de 48) el espacio
+     que el recorte le quitaba: con 1 px solo se veían los arcos de esquina y el
+     chip del slot perdía su anillo (609 px frente a 22 085). */
   overflow: hidden;
   padding: 5px;
 }
