@@ -118,10 +118,11 @@
         opacity: var(--state-pressed);
       }
 
-      /* 200 % de texto: duplica el tamaño de label-large sin tocar la geometría. */
+      /* 200 % de texto: duplica el tamaño de title-medium (small) sin tocar la
+         geometría. */
       .texto-200 {
-        --md-sys-typescale-label-large-size: 1.75rem;
-        --md-sys-typescale-label-large-line: 2.5rem;
+        --md-sys-typescale-title-medium-size: 2rem;
+        --md-sys-typescale-title-medium-line: 3rem;
       }
 
       /* Demostración del colapso por scroll en un contenedor propio. */
@@ -170,8 +171,10 @@
         <p class="m3-type-body-large note">
           Acción principal con etiqueta sobre <code>&lt;button&gt;</code> nativo.
           Tres colores, tres alturas (56 / 80 / 96) y un estado colapsado a FAB
-          que muestra solo el icono. La etiqueta usa <code>label-large</code> en
-          el tamaño de 56; el icono mide 24 dp y es decorativo.
+          que muestra solo el icono. La etiqueta usa <code>title-medium</code> en
+          el tamaño de 56, <code>title-large</code> en 80 y
+          <code>headline-small</code> en 96; el icono del small mide 24 dp y es
+          decorativo.
         </p>
       </header>
 
@@ -215,9 +218,9 @@
           <div class="measure">
             <button class="m3-extended-fab m3-extended-fab--primary" type="button">
               <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
-              <span class="m3-extended-fab__label">56 · 24 · hueco 12</span>
+              <span class="m3-extended-fab__label">56 · 24 · hueco 8</span>
             </button>
-            <code>padding 16/20 · radio 16 · label-large</code>
+            <code>padding 16 · radio 16 · title-medium</code>
           </div>
 
           <div class="measure">
@@ -228,7 +231,7 @@
               <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
               <span class="m3-extended-fab__label">80 · 28 · hueco 16</span>
             </button>
-            <code>padding 26 · radio 16 · title-medium</code>
+            <code>padding 26 · radio 16 · title-large</code>
           </div>
 
           <div class="measure">
@@ -239,7 +242,7 @@
               <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
               <span class="m3-extended-fab__label">96 · 32 · hueco 20</span>
             </button>
-            <code>padding 28 · radio 28 · title-large</code>
+            <code>padding 28 · radio 28 · headline-small</code>
           </div>
         </div>
         <div class="row">
@@ -316,9 +319,9 @@
             <p class="m3-type-body-medium">
               M3 describe el cambio en tres pasos: primero cambia la forma del
               contenedor, luego el icono se acomoda y por último la etiqueta
-              aparece con un fundido. Acá el contenedor anima su ancho con
-              <code>interpolate-size</code> y la etiqueta se oculta con
-              <code>clip-path</code>.
+              aparece con un fundido. Acá el contenedor y la etiqueta animan su
+              ancho con el spring espacial (500 ms); la etiqueta se encoge a
+              cero y se recorta dentro del botón.
             </p>
             <p class="m3-type-body-medium">
               Este listener no es parte del CSS: el paquete no trae runtime. El
@@ -331,9 +334,9 @@
               esconder la acción justo cuando la persona terminó de leer.
             </p>
             <p class="m3-type-body-medium">
-              La etiqueta oculta sigue en el DOM con <code>clip-path</code>, así
-              que un lector de pantalla conserva el nombre aunque el consumidor
-              olvide el <code>aria-label</code>; aun así, el contrato lo exige.
+              La etiqueta oculta sigue en el DOM con ancho cero, así que un
+              lector de pantalla conserva el nombre aunque el consumidor olvide
+              el <code>aria-label</code>; aun así, el contrato lo exige.
             </p>
             <p class="m3-type-body-medium">
               El icono no se mueve de sitio: el contenedor se estrecha y el
@@ -454,8 +457,9 @@
         <p class="m3-type-body-medium note">
           M3 desaconseja deshabilitar un FAB: si la acción no existe, el FAB no
           debería mostrarse. El estado existe en el design system por
-          consistencia (contenedor al 10 %, contenido al 38 %, sin sombra), pero
-          en producto es preferible retirar el componente.
+          consistencia (on-surface al 10 % en el contenedor, al 38 % en el
+          contenido, sin sombra), pero en producto es preferible retirar el
+          componente.
         </p>
       </section>
 
@@ -509,7 +513,7 @@
         </div>
         <p class="m3-type-body-medium note">
           El orden del DOM no cambia: el icono sigue antes que la etiqueta y el
-          layout lo espeja solo. El padding 16/20 también se espeja porque usa
+          layout lo espeja solo. El padding 16/16 también se espeja porque usa
           propiedades lógicas.
         </p>
       </section>
@@ -530,9 +534,11 @@
           </div>
         </div>
         <p class="m3-type-body-medium note">
-          Se duplican los tokens de <code>label-large</code>, no la geometría. El
-          contenedor crece en horizontal y no recorta el texto; en un viewport de
-          320 px la etiqueta tiene que seguir siendo de una o dos palabras.
+          Se duplican los tokens de <code>title-medium</code>, no la geometría.
+          El contenedor crece en horizontal y no recorta el texto; si el
+          consumidor lo limita, la etiqueta envuelve y el botón crece en alto.
+          En un viewport de 320 px la etiqueta tiene que seguir siendo de una o
+          dos palabras.
         </p>
       </section>
 
