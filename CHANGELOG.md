@@ -5,12 +5,14 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## 0.1.1 — 2026-12-02
 
+Mismo contenido que la 0.1.0. Se publica después de que el flujo de doble factor
+retuviera la 0.1.0 en el registro; no hay cambios funcionales.
+
+## 0.1.0 — 2026-12-02
+
 Primera versión pública. Implementación **independiente y no oficial** de
 Material 3 Expressive; el catálogo completo está auditado componente a
 componente.
-
-> La 0.1.0 quedó retenida en el registro por el flujo de doble factor y nunca
-> llegó a publicarse. La 0.1.1 tiene el mismo contenido.
 
 ### Licencias
 
