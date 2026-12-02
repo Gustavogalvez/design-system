@@ -53,15 +53,11 @@
   /* La barra no recorta: el anillo de foco y la sombra de las acciones deben
      poder pintar fuera de su caja. El título trunca por su cuenta. */
   overflow: visible;
-  /* El contenedor puede cambiar de esquema (`--vibrant`) o de elevación
-     (override del consumidor) en caliente; color de fondo, color del texto y
-     sombra son efectos, así que usan el spring de effects de 200 ms, igual que
-     la app bar. Sin `color` en la lista, al pasar a `--vibrant` el texto
-     saltaba y quedaba 1,06:1 durante el fundido del fondo. */
-  transition:
-    background-color var(--md-sys-motion-effects-default),
-    color var(--md-sys-motion-effects-default),
-    box-shadow var(--md-sys-motion-effects-default);
+  /* Solo la sombra: fondo y color NO se animan. Al pasar a `--vibrant` los dos
+     pares de colores se cruzan y durante el fundido hay 3–5 fotogramas a
+     1,01:1 / 1,07:1 (texto y fondo casi idénticos). Sin transición de color el
+     cambio es instantáneo y siempre legible. */
+  transition: box-shadow var(--md-sys-motion-effects-default);
 }
 
 /* --- Variante docked -----------------------------------------------------
@@ -167,13 +163,13 @@
    * sin pintar ni un píxel de anillo. Con `safe center` el desbordamiento cae
    * solo al final y lo primero siempre es alcanzable. */
   justify-content: safe center;
-  overflow: clip;
-  /* El slot mide 48: 40 de caja + 4 de margen por lado. El anillo global mide
-     3 de trazo con offset 2, es decir 5 px fuera de la caja y 1 px fuera del
-     slot. Concluir con `1px` dejaba el borde del anillo justo en la línea de
-     recorte (sin holgura y con el antialias mordido), así que el área de
-     recorte se lleva al propio borde exterior del anillo: 3 + 2 = 5 px. */
-  overflow-clip-margin: 5px;
+  /* `hidden` y no `clip`: con `clip` el slot no puede desplazarse, así que las
+     acciones del final se enfocaban sin pintar anillo (`scrollLeft` siempre 0).
+     `hidden` deja que el foco desplace el contenido. El `padding-block` de 1 px
+     da al anillo (5 px fuera de la caja de 40, dentro de un slot de 48) el
+     espacio que el recorte le quitaba. */
+  overflow: hidden;
+  padding-block: 1px;
 }
 
 /* Acciones al extremo final. En una barra que solo tiene acciones, usa el
@@ -233,14 +229,10 @@
 /* --- Responsive ---------------------------------------------------------
    Compacto: la barra ocupa el ancho completo y el título trunca con elipsis.
    Los targets de 48 no encogen. Cuando no caben más acciones, M3 manda un
-   menú de desbordamiento en el slot final, no reducir los targets. */
-
-@media (max-width: 599px) {
-  .m3-toolbar--floating {
-    /* En compacto la píldora puede acercarse más al borde sin tocarlo. */
-    --m3-toolbar-external-margin: 8px;
-  }
-}
+   menú de desbordamiento en el slot final, no reducir los targets.
+   El margen externo se queda en los 16 publicados (`ContainerExternalPadding`)
+   también en compacto: con 8 la píldora se pegaba al borde sin ganar nada,
+   porque cuatro acciones ya caben. */
 
 /* --- Alto contraste ------------------------------------------------------
    El icon button ya se dibuja en colores forzados (borde ButtonText, borde
