@@ -104,14 +104,17 @@
    mide lo que mida el icono (24 dp con `.m3-icon`), así que también sirve
    para iconos de 20 o 32. El destino que la contiene aporta el target 48.
 
-   M3 publica la distancia de esquina a esquina (14 × 12 dp en el grande y
-   6 × 6 en el punto) y pide anclar el badge dentro del icono sin taparlo
-   (feedback.md, «Badges»). Con 16 de alto, los 14 la dejarían casi entera
-   sobre el glifo, así que se conserva media caja por encima (8) y se fija el
-   borde de cierre a 4 por fuera del icono: el ancho crece hacia el icono y
-   no hacia el destino vecino. Centrado en la esquina, el `999+` (35 px)
-   invadía 10,8 px el destino siguiente y se recortaba en contenedores con
-   `overflow: hidden`.
+   Medidas del kit (`COMPONENT_SET` «Badges», 51592:4768, sobre iconos de 24):
+   el contenedor de 16 deja 2 por encima del borde superior del icono y 4 por
+   fuera del borde de cierre, de modo que solapa su caja 12 × 14 dp. Son las
+   distancias 12 y 14 que publica M3 contadas desde la esquina del icono
+   hacia dentro, no hacia fuera: el badge cubre la esquina del glifo, como en
+   el kit. El punto de 6 se ancla en la esquina sin sobresalir (6 × 6 de
+   solape).
+
+   Al fijar el borde de cierre, el ancho crece hacia el icono y no hacia el
+   destino vecino: un `999+` (35 px) centrado en la esquina invadía 10,8 px
+   el destino siguiente y se recortaba en contenedores con `overflow: hidden`.
 
    `inset-inline-end` es lógico: en RTL el badge salta al borde izquierdo sin
    reglas extra, sin `translate` y sin depender de `:dir()`, que no sigue una
@@ -127,16 +130,15 @@
 
 .m3-badge-anchor > .m3-badge {
   position: absolute;
-  inset-block-start: -8px;
+  inset-block-start: -2px;
   inset-inline-end: -4px;
   z-index: 1;
 }
 
-/* El punto mide 6: en la esquina sobresale 3 por cada eje, así que sigue
-   ocupando el borde del icono sin tapar el glifo. */
+/* El punto mide 6 y el kit lo sienta dentro de la esquina del icono. */
 .m3-badge-anchor > .m3-badge--dot {
-  inset-block-start: -3px;
-  inset-inline-end: -3px;
+  inset-block-start: 0;
+  inset-inline-end: 0;
 }
 
 /* --- Alto contraste ------------------------------------------------------ */
