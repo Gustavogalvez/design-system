@@ -73,6 +73,10 @@ import {
    instancias vivas. destroy() las elimina, así que no se acumulan. */
 const REGISTRY = new Map();
 const OPEN_CLASS = "m3-date-picker-modal--open";
+/* Marca la navegación de mes: la animación de las filas cuelga de esta clase,
+ * no del montaje de nodos, para que abrir el modal o pintar la primera rejilla
+ * no dispare decenas de animaciones ni reinicie el fundido con clics rápidos. */
+const MONTH_CHANGE_CLASS = "m3-date-picker--month-change";
 
 const MONDAY_BASE = new Date(2024, 0, 1, 12); // 1 de enero de 2024, lunes.
 
@@ -532,6 +536,7 @@ export class DatePicker {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
+    clearTimeout(this._monthTimer);
 
     const opener = this._opener;
     const wasOpen = this.isOpen;
@@ -946,6 +951,13 @@ export class DatePicker {
       new Date(this.viewYear, this.viewMonth, 1, 12),
       offset,
     );
+    /* La clase va antes de reconstruir la rejilla y se retira cuando la
+     * animación (350 ms) ya terminó; así el resto de renders no animan. */
+    this.root.classList.add(MONTH_CHANGE_CLASS);
+    clearTimeout(this._monthTimer);
+    this._monthTimer = setTimeout(() => {
+      this.root.classList.remove(MONTH_CHANGE_CLASS);
+    }, 420);
     this._setView(next);
 
     /* Conserva el día del mes enfocado (o el elegido) en la nueva vista. No se

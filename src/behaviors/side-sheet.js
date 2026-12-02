@@ -204,6 +204,9 @@ export class SideSheet {
     cancelFocusFrame(this);
     this._unlockScroll();
     this.root.classList.remove(OPEN_CLASS);
+    /* Si se destruye a mitad de la salida, `--closing` dejaba el contenedor
+     * bloqueando el puntero para siempre: la página dejaba de responder. */
+    this.root.classList.remove(CLOSING_CLASS);
     this.root.removeAttribute("inert");
     this.root.removeAttribute("aria-hidden");
     this._opener = null;

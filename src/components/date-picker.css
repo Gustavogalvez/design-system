@@ -309,16 +309,13 @@
   text-decoration: none;
 }
 
-.m3-date-picker__row {
+.m3-date-picker--month-change .m3-date-picker__row {
   align-items: center;
   min-block-size: var(--m3-date-picker-target);
-  /* Entrada del mes. El behavior reconstruye las seis filas en cada cambio de
-     mes (y en el primer render), así que la animación CSS se dispara sola con
-     los nodos nuevos sin añadir clases ni tocar el behavior. Opacidad (efecto)
-     y 4 px de desplazamiento (geometría) van con tokens distintos: mezclarlos
-     en una sola curva haría rebotar el fundido. Sin stagger: motion.md no
-     publica valores de escalonado. El alto de fila no cambia (siempre 42
-     celdas), así que la rejilla no salta al cambiar de mes. */
+  /* Entrada del mes, solo al navegar: la clase `--month-change` la pone el
+  * behavior y la retira a los 420 ms. Antes colgaba del montaje de nodos, así
+  * que abrir el modal disparaba 15 animaciones y tres clics seguidos reiniciaban
+  * el fundido. */
   animation:
     m3-date-picker-month-fade var(--md-sys-motion-effects-fast) both,
     m3-date-picker-month-slide var(--md-sys-motion-spatial-fast) both;
