@@ -57,21 +57,24 @@
 
 /* Vertical: 1dp de ancho. No tiene equivalente nativo: se marca con
    <div role="separator" aria-orientation="vertical">.
-   `block-size: auto` deja que flex y grid lo estiren con `align-self`;
-   `min-block-size: 100%` cubre el flujo de bloque, donde no existe stretch:
-   con un padre de alto definido la línea llega a todo el alto, igual que la
-   horizontal llega a todo el ancho. Si el padre no tiene alto no hay nada que
-   separar y mide 0. `--m3-divider-length` manda en ambos casos (así lo usa
-   toolbar.css, que lo fija en 24 y lo centra). */
+   `block-size: auto` deja que flex y grid lo estiren con `align-self`. En el
+   flujo de bloque no existe stretch y el alto restante no se puede repartir en
+   CSS: si el divisor es el único hijo, `min-block-size: 100%` lo lleva a todo
+   el alto del padre; si hay hermanos, un 100 % desbordaba el contenedor, así
+   que ahí manda `--m3-divider-length` (toolbar.css lo fija en 24 y lo centra). */
 .m3-divider--vertical {
   align-self: stretch;
   inline-size: 0;
   block-size: var(--m3-divider-length, auto);
-  min-block-size: var(--m3-divider-length, 100%);
+  min-block-size: var(--m3-divider-length, 0);
   border: 0;
   border-inline-start: var(--m3-divider-thickness) solid
     var(--md-sys-color-outline-variant);
   margin: 0;
+}
+
+.m3-divider--vertical:only-child {
+  min-block-size: var(--m3-divider-length, 100%);
 }
 
 /* En una fila flex el divisor horizontal no tiene tamaño intrínseco y mide 0
