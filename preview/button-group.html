@@ -237,7 +237,10 @@
           (20 → 8) y el interior no se mueve, así que no se abre muesca contra
           el vecino. El grupo no marca selección: para un control segmentado,
           <code>aria-pressed</code> sigue siendo responsabilidad del consumidor,
-          como en el ejemplo de arriba.
+          como en el ejemplo de arriba. Desviación conocida: el grupo mide lo que
+          mide su contenido y no ocupa la superficie disponible (M3 lo describe a
+          ancho completo); para eso, <code>inline-size: 100%</code> en el grupo y
+          <code>flex: 1</code> en los segmentos.
         </p>
       </section>
 
