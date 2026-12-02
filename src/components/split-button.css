@@ -37,11 +37,14 @@
   );
   --m3-split-button-icon-offset: -1px; /* Menu icon offset from center, S: -1dp */
 
-  /* El estado vivo de cada radio interior. Las reglas de hover, foco y
-   * pulsado solo cambian estas variables. */
+  /* El estado vivo de cada radio. Las reglas de hover, foco y pulsado solo
+   * cambian estas variables; las longhands de cada mitad las consumen. */
   /* Radio exterior real, no `corner-full` (999): con 999 y 4 en la misma caja
      el clamp de `border-radius` deja el interior en 0,16 px. */
   --m3-split-button-outer-radius: calc(var(--m3-split-button-height) / 2);
+  /* Un radio exterior por mitad: al pulsar solo morpha la mitad pulsada. */
+  --m3-split-button-main-outer-radius: var(--m3-split-button-outer-radius);
+  --m3-split-button-toggle-outer-radius: var(--m3-split-button-outer-radius);
   --m3-split-button-main-inner-radius: var(--m3-split-button-inner-radius);
   --m3-split-button-toggle-inner-radius: var(--m3-split-button-inner-radius);
 
@@ -98,8 +101,8 @@
     var(--m3-split-button-main-pad-end);
   background: var(--m3-split-button-container-color);
   color: var(--m3-split-button-content-color);
-  border-start-start-radius: var(--m3-split-button-outer-radius);
-  border-end-start-radius: var(--m3-split-button-outer-radius);
+  border-start-start-radius: var(--m3-split-button-main-outer-radius);
+  border-end-start-radius: var(--m3-split-button-main-outer-radius);
   border-start-end-radius: var(--m3-split-button-main-inner-radius);
   border-end-end-radius: var(--m3-split-button-main-inner-radius);
 }
@@ -130,8 +133,8 @@
   anchor-name: --m3-menu-anchor;
   border-start-start-radius: var(--m3-split-button-toggle-inner-radius);
   border-end-start-radius: var(--m3-split-button-toggle-inner-radius);
-  border-start-end-radius: var(--m3-split-button-outer-radius);
-  border-end-end-radius: var(--m3-split-button-outer-radius);
+  border-start-end-radius: var(--m3-split-button-toggle-outer-radius);
+  border-end-end-radius: var(--m3-split-button-toggle-outer-radius);
   transition:
     background-color var(--md-sys-motion-effects-fast),
     border-color var(--md-sys-motion-effects-fast),
@@ -246,24 +249,37 @@
   box-shadow: var(--md-sys-elevation-level-1);
 }
 
-.m3-split-button--elevated
-  :is(.m3-split-button__main, .m3-split-button__toggle):hover:not(:disabled) {
-  box-shadow: var(--md-sys-elevation-level-2);
+/* Elevación en hover. Solo con puntero fino: en táctil `:hover` se queda
+ * pegado tras el toque y la sombra no baja, igual que en button.css. Cada
+ * mitad tiene su propia interacción, así que solo se eleva la apuntada. */
+@media (hover: hover) {
+  .m3-split-button--elevated
+    :is(.m3-split-button__main, .m3-split-button__toggle):hover:not(:disabled) {
+    box-shadow: var(--md-sys-elevation-level-2);
+  }
+
+  /* Hover de las variantes con contenedor: nivel 1 (tokens de Button). */
+  .m3-split-button--filled
+    :is(.m3-split-button__main, .m3-split-button__toggle):hover:not(:disabled),
+  .m3-split-button--tonal
+    :is(.m3-split-button__main, .m3-split-button__toggle):hover:not(:disabled) {
+    box-shadow: var(--md-sys-elevation-level-1);
+  }
 }
 
-/* Hover de las variantes con contenedor: nivel 1 (tokens de Button). */
-.m3-split-button--filled
-  :is(.m3-split-button__main, .m3-split-button__toggle):hover:not(:disabled),
-.m3-split-button--tonal
-  :is(.m3-split-button__main, .m3-split-button__toggle):hover:not(:disabled) {
-  box-shadow: var(--md-sys-elevation-level-1);
-}
-
+/* Al pulsar, el token vuelve a nivel 0 en filled/tonal y a nivel 1 en
+ * elevated (PressedContainerElevation). Sin la regla de elevated, `:active`
+ * seguía heredando el nivel 2 del hover. */
 .m3-split-button--filled
   :is(.m3-split-button__main, .m3-split-button__toggle):active:not(:disabled),
 .m3-split-button--tonal
   :is(.m3-split-button__main, .m3-split-button__toggle):active:not(:disabled) {
   box-shadow: var(--md-sys-elevation-level-0);
+}
+
+.m3-split-button--elevated
+  :is(.m3-split-button__main, .m3-split-button__toggle):active:not(:disabled) {
+  box-shadow: var(--md-sys-elevation-level-1);
 }
 
 /* --- Deshabilitado -------------------------------------------------------- */
@@ -327,13 +343,19 @@
   opacity: var(--state-focus); /* 10 % */
 }
 
-/* Al pulsar la forma se vuelve más cuadrada, como el resto de botones M3. */
+/* Al pulsar la mitad se vuelve más cuadrada, como el resto de botones M3: sus
+ * cuatro radios bajan a CornerSmall (8). La esquina exterior morpha 20 -> 8 y
+ * la interior 4/8 -> 8. No se usa CornerMedium (12): la esquina interior
+ * quedaría más recortada que en hover y abriría una muesca mayor contra la
+ * mitad vecina. El borde, el padding y la caja no cambian: solo el radio. */
 .m3-split-button__main:active:not(:disabled) {
-  --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-medium);
+  --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-small);
+  --m3-split-button-main-outer-radius: var(--md-sys-shape-corner-small);
 }
 
 .m3-split-button__toggle:active:not(:disabled) {
-  --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-medium);
+  --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-small);
+  --m3-split-button-toggle-outer-radius: var(--md-sys-shape-corner-small);
 }
 
 .m3-split-button__toggle:active:not(:disabled)::before {
@@ -350,7 +372,11 @@
   --m3-split-button-toggle-inner-radius: var(--m3-split-button-outer-radius);
 }
 
-.m3-split-button__toggle[aria-expanded="true"]::before {
+/* El 10 % del seleccionado no lo rebaja el hover (8 %): al empatar en
+ * especificidad con el bloque de hover, esta regla —posterior— mantiene el
+ * 10 %. `:not(:disabled)` evita que un toggle abierto y luego deshabilitado
+ * conserve la capa frente a la regla de deshabilitado. */
+.m3-split-button__toggle[aria-expanded="true"]:not(:disabled)::before {
   opacity: 0.1; /* 10 % de estado seleccionado */
 }
 
