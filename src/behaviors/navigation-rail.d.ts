@@ -32,6 +32,12 @@ export interface NavigationRailToggleDetail {
   expanded: boolean;
 }
 
+declare global {
+  interface HTMLElementEventMap {
+    "navigation-rail:toggle": CustomEvent<NavigationRailToggleDetail>;
+  }
+}
+
 /** Inicializa un rail. Idempotente. */
 export function initNavigationRail(
   root: HTMLElement,

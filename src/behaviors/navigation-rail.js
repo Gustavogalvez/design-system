@@ -36,7 +36,7 @@
  * basta para el resto.
  */
 
-import { focusable, lockScroll, trapTab, unlockScroll } from "./_shared.js";
+import { lockScroll, trapTab, unlockScroll } from "./_shared.js";
 
 const RAIL_SELECTOR = ".m3-navigation-rail";
 const TOGGLE_SELECTOR = "[data-navigation-rail-toggle]";
@@ -70,7 +70,9 @@ export function initNavigationRail(root, options = {}) {
 
   const settings = {
     collapseOnEscape: options.collapseOnEscape !== false,
-    focusFirstItemOnExpand: options.focusFirstItemOnExpand !== false,
+    /* Expandir no roba el foco: M3 lo deja en el menú y Tab entra en los
+     * destinos. El modal sí lo lleva dentro porque es un diálogo. */
+    focusFirstItemOnExpand: options.focusFirstItemOnExpand === true,
   };
 
   const container = root.closest(MODAL_SELECTOR);
@@ -103,11 +105,36 @@ export function initNavigationRail(root, options = {}) {
   let opener = null;
   let exitTimer = 0;
   let scrollLocked = false;
+  /** Hermanos del contenedor a los que se les puso `inert` al abrir el modal. */
+  let isolatedBackground = [];
+  let backgroundIsolated = false;
+
+  function isolateBackground() {
+    if (backgroundIsolated) return;
+    const parent = container?.parentElement;
+    if (!parent) return;
+    isolatedBackground = [...parent.children].filter(
+      (el) => el !== container && !el.hasAttribute("inert"),
+    );
+    for (const el of isolatedBackground) el.setAttribute("inert", "");
+    backgroundIsolated = true;
+  }
+
+  function releaseBackground() {
+    for (const el of isolatedBackground) el.removeAttribute("inert");
+    isolatedBackground = [];
+    backgroundIsolated = false;
+  }
 
   function syncToggle() {
     for (const toggle of toggles) {
       toggle.setAttribute("aria-expanded", String(open));
-      if (!toggle.dataset.navigationRailLabel) {
+      /* `data-navigation-rail-label="Texto"` fija la etiqueta accesible; sin
+       * atributo se gestiona sola (Expandir/Contraer). */
+      const fixed = toggle.dataset.navigationRailLabel;
+      if (fixed) {
+        toggle.setAttribute("aria-label", fixed);
+      } else {
         toggle.setAttribute(
           "aria-label",
           open ? "Contraer navegación" : "Expandir navegación",
@@ -144,10 +171,13 @@ export function initNavigationRail(root, options = {}) {
       if (Number.isNaN(n)) return 0;
       return v.endsWith("ms") ? n : n * 1000;
     };
-    const max = (list) => Math.max(0, ...list.split(",").map(toMs));
+    const durations = style.transitionDuration.split(",").map(toMs);
+    const delays = style.transitionDelay.split(",").map(toMs);
+    /* Se suma duración + retardo **por propiedad**: el retardo de `visibility`
+     * no se acumula con el del `translate`. */
     return Math.max(
       0,
-      max(style.transitionDuration) + max(style.transitionDelay),
+      ...durations.map((d, i) => d + (delays[i] ?? delays[0] ?? 0)),
     );
   }
 
@@ -164,11 +194,20 @@ export function initNavigationRail(root, options = {}) {
           scrollLocked = true;
         }
         applyState();
-        if (focusFirst || settings.focusFirstItemOnExpand) {
-          items()[0]?.focus({ preventScroll: true });
+        isolateBackground();
+        /* El modal es un diálogo: el foco entra siempre en el panel. */
+        const first = items()[0];
+        if (first) {
+          first.focus({ preventScroll: true });
+        } else if (!root.hasAttribute("tabindex")) {
+          root.setAttribute("tabindex", "-1");
+          root.focus({ preventScroll: true });
         }
       } else {
         applyState();
+        /* La página vuelve a estar disponible antes de devolver el foco: el
+         * disparador externo estaba en `inert` como fondo del modal. */
+        releaseBackground();
         /* El foco sale **antes** de `inert`, y siempre a un disparador externo:
          * el menú de dentro queda inerte y `body` no es un destino útil. */
         const usable = opener instanceof HTMLElement &&
@@ -196,8 +235,15 @@ export function initNavigationRail(root, options = {}) {
       }
     } else {
       applyState();
-      if (open && (focusFirst || settings.focusFirstItemOnExpand)) {
-        items()[0]?.focus({ preventScroll: true });
+      if (open) {
+        if (focusFirst || settings.focusFirstItemOnExpand) {
+          items()[0]?.focus({ preventScroll: true });
+        }
+      } else if (root.contains(document.activeElement)) {
+        /* Al contraer, el foco vuelve al menú (convención de M3 y promesa del
+         * preview): el destino contraído sigue visible, pero el control que
+         * cambió el modo es el menú. */
+        [...toggles][0]?.focus({ preventScroll: true });
       }
     }
 
@@ -254,7 +300,12 @@ export function initNavigationRail(root, options = {}) {
     }
     event.preventDefault();
     if (index === -1) {
-      list[0].focus({ preventScroll: true });
+      /* Desde el menú/FAB: ↓ y Home entran por el primero, ↑ y End por el último. */
+      const target =
+        event.key === "End" || event.key === "ArrowUp"
+          ? list[list.length - 1]
+          : list[0];
+      target.focus({ preventScroll: true });
       return;
     }
     const last = list.length - 1;
@@ -312,6 +363,7 @@ export function initNavigationRail(root, options = {}) {
         unlockScroll(document);
         scrollLocked = false;
       }
+      releaseBackground();
       instances.delete(root);
     },
   };
@@ -327,20 +379,19 @@ export function initNavigationRail(root, options = {}) {
  * @param {NavigationRailOptions} [options]
  */
 export function initNavigationRails(root = document, options = {}) {
-  const scope = root instanceof Document ? root : root.ownerDocument ?? document;
+  /* Un `Element` acota la búsqueda a su subárbol (antes se inicializaba todo el
+   * documento por error); un `Document` cubre todo. */
+  const scope = root instanceof Element ? root : document;
   const rails = new Set(scope.querySelectorAll(RAIL_SELECTOR));
-  if (isElement(root)) rails.add(root);
+  if (scope instanceof Element && scope.matches(RAIL_SELECTOR)) {
+    rails.add(scope);
+  }
   return [...rails]
     .filter(
       (rail) =>
         rail.querySelector(TOGGLE_SELECTOR) || rail.closest(MODAL_SELECTOR),
     )
     .map((rail) => initNavigationRail(rail, options));
-}
-
-/** @param {unknown} value */
-function isElement(value) {
-  return value instanceof Element && value.matches(RAIL_SELECTOR);
 }
 
 if (typeof document !== "undefined" && !globalThis.__M3_MANUAL_INIT__) {

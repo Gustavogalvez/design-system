@@ -161,16 +161,24 @@
   display: inline;
 }
 
-/* FAB anclado al rail: descansa en elevación 0 (M3, FAB anidado). */
+/* FAB anclado al rail: descansa en elevación 0 (M3, FAB anidado). La elevación
+ * se queda en 0 en todos los estados: el feedback lo da la capa de estado. */
 .m3-navigation-rail__fab.m3-fab {
   --m3-fab-elevation: var(--md-sys-elevation-level-0);
 
+  interpolate-size: allow-keywords;
   overflow: clip;
   transition:
     inline-size var(--md-sys-motion-spatial-default),
     padding-inline var(--md-sys-motion-spatial-default),
     gap var(--md-sys-motion-spatial-default),
     border-radius var(--md-sys-motion-spatial-default);
+}
+
+.m3-navigation-rail__fab.m3-fab:hover:not(:disabled),
+.m3-navigation-rail__fab.m3-fab:focus-visible:not(:disabled),
+.m3-navigation-rail__fab.m3-fab:active:not(:disabled) {
+  --m3-fab-elevation: var(--md-sys-elevation-level-0);
 }
 
 /* La etiqueta solo existe en la variante expandida: al expandir, el FAB pasa a
@@ -180,9 +188,10 @@
   white-space: nowrap;
 }
 
-.m3-navigation-rail--expanded .m3-navigation-rail__fab.m3-fab {
-  interpolate-size: allow-keywords;
-
+/* Solo morpha el FAB que declara etiqueta: un `.m3-fab--small` o un FAB sin
+ * etiqueta conserva su geometría al expandir. */
+.m3-navigation-rail--expanded
+  .m3-navigation-rail__fab.m3-fab:has(> .m3-navigation-rail__fab-label) {
   inline-size: auto;
   padding-inline: var(--space-4);
   gap: var(--space-2);
@@ -523,8 +532,9 @@
   inset-block-start: var(--space-1);
   /* Anclado por el borde **final** del icono (su esquina superior derecha):
    * un `999+` crece hacia dentro del rail. Con el anclaje por el inicio crecía
-   * hacia el borde y a 200 % se salía 19,5 px (27,5 en `--narrow`). */
-  inset-inline-end: calc(50% - 12px);
+   * hacia el borde y a 200 % se salía 19,5 px (27,5 en `--narrow`). El medio
+   * ancho sale del token del icono, no de un 12 fijo. */
+  inset-inline-end: calc(50% - var(--m3-navigation-rail-icon-size) / 2);
   z-index: 2;
   display: inline-flex;
   pointer-events: none;
@@ -586,12 +596,21 @@
   border-start-end-radius: var(--md-sys-shape-corner-large);
   border-end-end-radius: var(--md-sys-shape-corner-large);
   box-shadow: var(--md-sys-elevation-level-2);
+  /* Fuera de pantalla y fuera del orden de tabulación cuando está cerrado,
+   * también sin JavaScript: la visibilidad se retrasa lo que dura la salida. */
+  visibility: hidden;
   translate: var(--_m3-navigation-rail-shift) 0;
-  transition: translate var(--md-sys-motion-spatial-default);
+  transition:
+    translate var(--md-sys-motion-spatial-default),
+    visibility 0s linear var(--md-sys-motion-duration-long);
 }
 
 .m3-navigation-rail-container--open .m3-navigation-rail--modal {
+  visibility: visible;
   translate: 0 0;
+  transition:
+    translate var(--md-sys-motion-spatial-default),
+    visibility 0s linear 0s;
 }
 
 :dir(rtl) .m3-navigation-rail--modal {
@@ -670,7 +689,9 @@
   }
 
   .m3-navigation-rail--expanded .m3-navigation-rail__item:focus-visible {
-    outline-color: Highlight;
+    /* El anillo del activo cae sobre la píldora `Highlight`: tiene que ser un
+     * color del sistema que contraste con ella, no otro `Highlight` (1:1). */
+    outline-color: CanvasText;
   }
 }
 
