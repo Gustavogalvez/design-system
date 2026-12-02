@@ -309,9 +309,12 @@
   text-decoration: none;
 }
 
-.m3-date-picker--month-change .m3-date-picker__row {
+.m3-date-picker__row {
   align-items: center;
   min-block-size: var(--m3-date-picker-target);
+}
+
+.m3-date-picker--month-change .m3-date-picker__row {
   /* Entrada del mes, solo al navegar: la clase `--month-change` la pone el
   * behavior y la retira a los 420 ms. Antes colgaba del montaje de nodos, así
   * que abrir el modal disparaba 15 animaciones y tres clics seguidos reiniciaban

@@ -952,8 +952,13 @@ export class DatePicker {
       offset,
     );
     /* La clase va antes de reconstruir la rejilla y se retira cuando la
-     * animación (350 ms) ya terminó; así el resto de renders no animan. */
-    this.root.classList.add(MONTH_CHANGE_CLASS);
+     * animación (350 ms) ya terminó; así el resto de renders no animan.
+     * En una ráfaga de clics no se vuelve a poner: cada reconstrucción crea
+     * nodos nuevos, y con la clase puesta la animación arrancaría de 0 en cada
+     * clic (medido: un fotograma a opacidad 0 por clic). */
+    const bursting = this.root.classList.contains(MONTH_CHANGE_CLASS);
+    this.root.classList.remove(MONTH_CHANGE_CLASS);
+    if (!bursting) this.root.classList.add(MONTH_CHANGE_CLASS);
     clearTimeout(this._monthTimer);
     this._monthTimer = setTimeout(() => {
       this.root.classList.remove(MONTH_CHANGE_CLASS);
