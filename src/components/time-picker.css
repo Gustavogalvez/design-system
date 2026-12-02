@@ -181,8 +181,12 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-.m3-time-picker__time:hover:not(:disabled)::before {
-  opacity: var(--state-hover);
+/* El hover exige cursor: en táctil la capa se quedaba pegada tras el toque.
+   Misma guarda que Button, Card y Date picker. */
+@media (hover: hover) {
+  .m3-time-picker__time:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
 }
 
 .m3-time-picker__time:focus-visible::before {
@@ -286,8 +290,10 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-.m3-time-picker__period-button:hover:not(:disabled)::before {
-  opacity: var(--state-hover);
+@media (hover: hover) {
+  .m3-time-picker__period-button:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
 }
 
 .m3-time-picker__period-button:focus-visible::before {
@@ -403,6 +409,8 @@
   /* Físico: el centrado se combina con `translate: -50%`, que también lo es.
      Con `inset-inline-start` en RTL el anillo se descentraba y rotaba. */
   left: 50%;
+  /* La capa de estado se apila sobre el relleno del handle y bajo el dígito. */
+  isolation: isolate;
   display: grid;
   place-items: center;
   inline-size: var(--m3-time-picker-handle-size);
@@ -427,6 +435,35 @@
   transition:
     background-color var(--md-sys-motion-effects-fast),
     color var(--md-sys-motion-effects-fast);
+}
+
+/* Hover 8 %, foco 10 %, pulsado 10 % — los números de la esfera eran el único
+   control del archivo sin capa de estado. Con `currentColor` la capa sirve
+   igual sobre el dial que sobre el handle seleccionado (`primary`). */
+.m3-time-picker__number::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+@media (hover: hover) {
+  .m3-time-picker__number:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-time-picker__number:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-time-picker__number:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
 }
 
 .m3-time-picker__number[aria-pressed="true"] {
@@ -494,12 +531,17 @@
   color: var(--md-sys-color-on-primary-container);
 }
 
-.m3-time-picker__input:hover:not(:disabled):not(:focus) {
-  background: color-mix(
-    in oklab,
-    var(--md-sys-color-surface-container-highest) 92%,
-    var(--md-sys-color-on-surface)
-  );
+/* 8 % de on-surface sobre surface-container-highest: la misma mezcla que la
+   capa de estado del resto del archivo, aquí como color de fondo porque el
+   campo no tiene ::before (el foco ya pinta contorno y relleno propios). */
+@media (hover: hover) {
+  .m3-time-picker__input:hover:not(:disabled):not(:focus) {
+    background: color-mix(
+      in oklab,
+      var(--md-sys-color-surface-container-highest) 92%,
+      var(--md-sys-color-on-surface)
+    );
+  }
 }
 
 .m3-time-picker__input[aria-invalid="true"] {
@@ -590,8 +632,10 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-.m3-time-picker__icon-button:hover:not(:disabled)::before {
-  opacity: var(--state-hover);
+@media (hover: hover) {
+  .m3-time-picker__icon-button:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
 }
 
 .m3-time-picker__icon-button:focus-visible::before {
@@ -656,8 +700,10 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-.m3-time-picker__action:hover:not(:disabled)::before {
-  opacity: var(--state-hover);
+@media (hover: hover) {
+  .m3-time-picker__action:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
 }
 
 .m3-time-picker__action:focus-visible::before {
@@ -682,6 +728,14 @@
    Solo se estiliza la superficie, el scrim y la entrada. */
 
 .m3-time-picker-dialog {
+  /* `display` y `overlay` son discretas y no se interpolan: necesitan una
+     duración suelta (los tokens de motion son un par duración + curva y no
+     valen como retardo). Se retrasan lo que tarda la opacidad, no lo que tarda
+     el spring espacial de la escala; si no, el <dialog> seguía en el top layer
+     —sin recibir clics— 200 ms después de ser invisible. Misma corrección que
+     dialog.css. */
+  --m3-time-picker-duration-effects: 150ms;
+
   position: fixed;
   inset: 0;
   box-sizing: border-box;
@@ -704,8 +758,8 @@
   transition:
     opacity var(--md-sys-motion-effects-fast),
     scale var(--md-sys-motion-spatial-fast),
-    display var(--md-sys-motion-spatial-fast),
-    overlay var(--md-sys-motion-spatial-fast);
+    display 0s linear var(--m3-time-picker-duration-effects),
+    overlay 0s linear var(--m3-time-picker-duration-effects);
   transition-behavior: allow-discrete;
 }
 
@@ -772,9 +826,16 @@
 @media (prefers-reduced-motion: reduce) {
   .m3-time-picker__track,
   .m3-time-picker__time,
+  .m3-time-picker__time::before,
   .m3-time-picker__number,
+  .m3-time-picker__number::before,
   .m3-time-picker__period-button,
+  .m3-time-picker__period-button::before,
   .m3-time-picker__input,
+  .m3-time-picker__action,
+  .m3-time-picker__action::before,
+  .m3-time-picker__icon-button,
+  .m3-time-picker__icon-button::before,
   .m3-time-picker-dialog,
   .m3-time-picker-dialog::backdrop {
     transition: none;
@@ -851,6 +912,7 @@
   .m3-time-picker__action::before,
   .m3-time-picker__icon-button::before,
   .m3-time-picker__time::before,
+  .m3-time-picker__number::before,
   .m3-time-picker__period-button::before {
     display: none;
   }

@@ -179,6 +179,21 @@ export function initTimePicker(root, options = {}) {
   const minuteIndex = () => Math.round(state.minutes / MINUTE_STEP) % 12;
   const activeIndex = () => (field === "hour" ? hourIndex() : minuteIndex());
 
+  /* Ángulo acumulado de la manecilla. Sin esto la transición de `rotate`
+     interpola el número tal cual y 55 → 00 (330° → 0°) gira 330° hacia atrás
+     en vez de 30° hacia delante. Se guarda sin normalizar para que la
+     interpolación de CSS tome siempre el camino corto. Solo afecta a la
+     animación: el valor de la hora no se toca. */
+  let dialAngle = null;
+
+  function shortAngle(target) {
+    if (dialAngle === null) return target; // primer render: sin giro de entrada
+    let delta = (((target - dialAngle) % 360) + 540) % 360 - 180;
+    /* En el empate exacto (180°) se sigue hacia delante, como las agujas. */
+    if (delta === -180) delta = 180;
+    return dialAngle + delta;
+  }
+
   /**
    * Pinta el estado en todas las representaciones. `syncInputs: false` evita
    * pisar lo que la persona está escribiendo.
@@ -239,8 +254,9 @@ export function initTimePicker(root, options = {}) {
         "aria-label",
         isMinute ? "Esfera de minutos" : "Esfera de horas",
       );
-      const angle = isMinute ? state.minutes * 6 : hourIndex() * 30;
-      dial.style.setProperty("--m3-time-picker-angle", `${angle}deg`);
+      const target = isMinute ? state.minutes * 6 : hourIndex() * 30;
+      dialAngle = shortAngle(target);
+      dial.style.setProperty("--m3-time-picker-angle", `${dialAngle}deg`);
     }
 
     for (const button of periodButtons) {
