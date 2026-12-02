@@ -79,20 +79,30 @@
         font-family: var(--md-ref-typeface-mono);
       }
 
-      /* Estados simulados con los valores reales del componente. */
-      .demo-hover {
-        box-shadow: inset 0 0 0 999px color-mix(in oklab, currentColor 8%, transparent);
+      /* Estados simulados con la misma capa ::before del componente. */
+      .m3-segmented-button__segment.demo-hover::before {
+        opacity: var(--state-hover);
       }
 
-      .demo-focus {
-        box-shadow: inset 0 0 0 999px color-mix(in oklab, currentColor 10%, transparent);
+      .m3-segmented-button__segment.demo-focus::before {
+        opacity: var(--state-focus);
+      }
+
+      .m3-segmented-button__segment.demo-focus {
         outline: 3px solid var(--md-sys-color-primary);
         outline-offset: 2px;
         z-index: 1;
       }
 
-      .demo-pressed {
-        box-shadow: inset 0 0 0 999px color-mix(in oklab, currentColor 10%, transparent);
+      .m3-segmented-button__segment.demo-pressed::before {
+        opacity: var(--state-pressed);
+      }
+
+      /* El morph al pulsar solo se ve con el ratón; aquí queda el resultado
+       * estático en el extremo del grupo. */
+      .m3-segmented-button__segment.demo-pressed:last-child {
+        border-start-end-radius: var(--m3-segmented-button-pressed-radius);
+        border-end-end-radius: var(--m3-segmented-button-pressed-radius);
       }
 
       .zoom {
@@ -199,9 +209,10 @@
           </button>
         </div>
         <p class="m3-type-body-medium note">
-          Al seleccionar, el icono de reposo sale girando y entra el check en la
-          misma celda de 18 px. Ambos viven en el markup y son decorativos; el
-          nombre accesible es la etiqueta.
+          Al seleccionar, el icono de reposo se desvanece y el check entra en la
+          misma celda de 18 px, con escala y opacidad. Ambos viven en el markup y
+          son decorativos; el nombre accesible es la etiqueta, y la etiqueta no se
+          mueve ni un píxel.
         </p>
       </section>
 
@@ -361,7 +372,9 @@
           Los estados con capa son una simulación estática; los reales aparecen
           con ratón y teclado. Solo hay una capa a la vez: el foco (10 %) gana al
           hover (8 %). El segmento seleccionado mezcla
-          <code>on-secondary-container</code> al 8 % sobre su contenedor.
+          <code>on-secondary-container</code> al 8 % sobre su contenedor. Al
+          pulsar, las esquinas de fuera del grupo morphan de 20 a 4 px; las
+          interiores se quedan a 0 para no abrir muescas contra el vecino.
         </p>
       </section>
 
