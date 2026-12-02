@@ -6,6 +6,10 @@
    56 × 32 (CornerFull) con el icono de 24; la etiqueta label-medium va debajo.
    El target de cada destino ocupa el ancho completo del rail, no solo la
    píldora. Sin JavaScript.
+
+   Movimiento: la píldora entra desde el centro del icono (forma con spring
+   espacial, opacidad con uno de efectos); los colores de icono y etiqueta van
+   con efectos. Mismo reparto que navigation-bar.css y tabs.css.
    ========================================================================== */
 
 .m3-navigation-rail {
@@ -75,17 +79,37 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Capa de estado sobre la píldora (56×32), no sobre el destino completo: el
- * target es mayor que la capa, como pide interaction.md. */
-.m3-navigation-rail__indicator::before {
+/* --- Píldora: relleno y capa de estado -----------------------------------
+   Dos capas con la geometría del indicador (56 × 32), como en la barra de
+   navegación: ::before es el relleno secondary-container y ::after la capa de
+   estado, que toma el currentColor del contenido. El target del enlace (96 ×
+   64) es mayor que la capa, como pide interaction.md. El relleno solo se
+   dibuja en el destino activo y entra expandiéndose desde el centro del
+   icono: transform con spring espacial, opacity con spring de efectos. */
+
+.m3-navigation-rail__indicator::before,
+.m3-navigation-rail__indicator::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 0;
   border-radius: inherit;
+  pointer-events: none;
+}
+
+.m3-navigation-rail__indicator::before {
+  background: var(--md-sys-color-secondary-container);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: center;
+  transition:
+    transform var(--md-sys-motion-spatial-fast),
+    opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-navigation-rail__indicator::after {
   background: currentColor;
   opacity: 0;
-  pointer-events: none;
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
@@ -101,12 +125,11 @@
   block-size: var(--m3-navigation-rail-indicator-height);
   border-radius: var(--md-sys-shape-corner-full); /* ActiveIndicatorShape: CornerFull */
   background: transparent;
-  transition: background-color var(--md-sys-motion-effects-default);
 }
 
 .m3-navigation-rail__indicator .m3-icon {
   position: relative;
-  z-index: 1; /* por encima de la capa de estado */
+  z-index: 1; /* por encima del relleno y de la capa de estado */
   display: block;
   flex: none;
   inline-size: 1em;
@@ -115,7 +138,7 @@
   font-size: var(--m3-navigation-rail-icon-size);
   line-height: 1;
   color: inherit;
-  transition: color var(--md-sys-motion-effects-default);
+  transition: color var(--md-sys-motion-effects-fast);
 }
 
 /* --- Etiqueta ------------------------------------------------------------ */
@@ -138,54 +161,68 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
   hyphens: auto;
+  transition: color var(--md-sys-motion-effects-fast);
 }
 
-/* --- Estados ------------------------------------------------------------- */
+/* --- Estados -------------------------------------------------------------
+   Un solo estado a la vez: hover < foco < pulsado. La capa vive sobre la
+   píldora, con el currentColor del contenido (on surface variant en reposo,
+   on secondary container con el destino activo), nunca sobre los 96 del
+   target. */
 
 @media (hover: hover) {
-  .m3-navigation-rail__item:hover .m3-navigation-rail__indicator::before {
+  .m3-navigation-rail__item:hover .m3-navigation-rail__indicator::after {
     opacity: var(--state-hover);
   }
 }
 
+/* El anillo rodea la píldora, no el ítem de 64: deja aire arriba y abajo y
+   coincide con la barra de navegación y las tabs. */
 .m3-navigation-rail__item:focus-visible {
-  outline: 3px solid var(--md-sys-color-primary);
-  /* Dentro del rail: el anillo no puede quedar fuera del borde de 96. */
-  outline-offset: -3px;
-  border-radius: var(--md-sys-shape-corner-none);
+  outline: none;
 }
 
-.m3-navigation-rail__item:focus-visible .m3-navigation-rail__indicator::before {
+.m3-navigation-rail__item:focus-visible .m3-navigation-rail__indicator {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.m3-navigation-rail__item:focus-visible .m3-navigation-rail__indicator::after {
   opacity: var(--state-focus);
 }
 
-.m3-navigation-rail__item:active .m3-navigation-rail__indicator::before {
+.m3-navigation-rail__item:active .m3-navigation-rail__indicator::after {
   opacity: var(--state-pressed);
 }
 
-/* --- Destino activo ------------------------------------------------------ */
-
-/* `aria-current` es el estado real del enlace; «false» no selecciona. La
- * segunda señal es la etiqueta en bold y el icono relleno; la tercera, el
- * color de la etiqueta. */
-.m3-navigation-rail__item[aria-current="page"] {
-  color: var(--md-sys-color-secondary);
-}
+/* --- Destino activo ------------------------------------------------------
+   `aria-current` es el estado real del enlace; «false» no selecciona. Tres
+   señales, no solo color: píldora secondary-container, icono relleno y
+   etiqueta en bold. El color del ítem no cambia: el icono usa on secondary
+   container (y arrastra la capa de estado de la píldora) y la etiqueta
+   secundaria, que en los ítems verticales pasa de on surface variant a
+   secondary. */
 
 .m3-navigation-rail__item[aria-current="page"]
   .m3-navigation-rail__indicator {
-  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-navigation-rail__item[aria-current="page"]
+  .m3-navigation-rail__indicator::before {
+  opacity: 1;
+  transform: scaleX(1);
 }
 
 .m3-navigation-rail__item[aria-current="page"]
   .m3-navigation-rail__indicator
   .m3-icon {
-  color: var(--md-sys-color-on-secondary-container);
   font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
 }
 
 .m3-navigation-rail__item[aria-current="page"]
   .m3-navigation-rail__label {
+  color: var(--md-sys-color-secondary);
   font-weight: var(--md-sys-typescale-emphasized-label-medium-weight);
   letter-spacing: var(--md-sys-typescale-emphasized-label-medium-tracking);
 }
@@ -193,8 +230,9 @@
 /* --- Alto contraste ------------------------------------------------------ */
 
 @media (forced-colors: active) {
-  /* La capa de estado no aporta información cuando el sistema fuerza colores. */
-  .m3-navigation-rail__indicator::before {
+  /* La capa de estado no aporta información cuando el sistema fuerza colores;
+     el relleno sí, porque es la señal de selección. */
+  .m3-navigation-rail__indicator::after {
     content: none;
   }
 
@@ -203,23 +241,46 @@
     border-inline-end: 1px solid CanvasText;
   }
 
-  .m3-navigation-rail__item {
+  .m3-navigation-rail__item,
+  .m3-navigation-rail__item[aria-current="page"] .m3-navigation-rail__label {
     color: CanvasText;
   }
 
-  /* Sin color de fondo fiable: el destino activo se marca con contorno. */
+  /* El relleno pasa a Highlight y el icono activo a HighlightText: la
+     selección no depende de los colores tonales. La negrita de la etiqueta la
+     mantiene aunque Highlight y CanvasText coincidan. */
   .m3-navigation-rail__item[aria-current="page"]
-    .m3-navigation-rail__indicator {
-    border: 1px solid Highlight;
-    outline: 2px solid Highlight;
-    outline-offset: -3px;
+    .m3-navigation-rail__indicator::before {
+    opacity: 1;
+    transform: none;
+    background: Highlight;
   }
 
-  .m3-navigation-rail__item:focus-visible {
+  .m3-navigation-rail__item[aria-current="page"]
+    .m3-navigation-rail__indicator
+    .m3-icon {
+    color: HighlightText;
+  }
+
+  .m3-navigation-rail__item:focus-visible .m3-navigation-rail__indicator {
     outline-color: Highlight;
   }
 }
 
-/* Sin movimiento propio: base.css ya reduce las transiciones a 1 ms con
- * `prefers-reduced-motion`. Color y opacidad usan springs de efectos, sin
- * overshoot; mover la píldora entre destinos requeriría JavaScript. */
+/* --- Movimiento reducido -------------------------------------------------
+   base.css ya recorta las transiciones globalmente; aquí se anulan además las
+   de la píldora y de los colores para que no quede un salto de 1 ms. */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-navigation-rail__indicator::before,
+  .m3-navigation-rail__indicator::after,
+  .m3-navigation-rail__indicator .m3-icon,
+  .m3-navigation-rail__label {
+    transition: none;
+  }
+}
+
+/* La píldora no se desliza de un destino a otro: con un <a> por destino no hay
+   elemento que recorrer y hacerlo exigiría JavaScript o un indicador único
+   compartido. Entra y sale desde el centro del icono con spring espacial, el
+   mismo patrón que la barra de navegación y las tabs. */
