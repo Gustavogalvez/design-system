@@ -295,6 +295,21 @@
   block-size: auto;
 }
 
+/* En horizontal el ancho es `auto` en los dos estados, así que no hay
+ * `inline-size` que interpolar: la entrada se hace con márgenes (40 % → 100 %
+ * del destino), centrada y sin deformar el estadio. */
+.m3-navigation-bar--horizontal .m3-navigation-bar__destination::before {
+  margin-inline: 30%;
+  transition:
+    margin-inline var(--md-sys-motion-spatial-fast),
+    opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-navigation-bar--horizontal
+  .m3-navigation-bar__destination[aria-current="page"]::before {
+  margin-inline: 0;
+}
+
 .m3-navigation-bar--horizontal .m3-navigation-bar__icon {
   inline-size: var(--m3-navigation-bar-icon-size);
   block-size: var(--m3-navigation-bar-icon-size);
