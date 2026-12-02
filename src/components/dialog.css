@@ -82,26 +82,30 @@
   /* Entrada desde el 90 %; la salida reutiliza la misma transición. */
   opacity: 0;
   scale: 0.9;
+  /* La columna va en la base y no solo en `[open]`: al cerrar, `[open]` deja de
+     coincidir en el primer fotograma y la caja caía a `row`, con el panel
+     pasando de 248 a 176 px de alto y el contenido solapándose durante toda la
+     salida. */
+  flex-direction: column;
   transition:
     opacity var(--md-sys-motion-effects-fast),
     scale var(--md-sys-motion-spatial-fast),
     /* `display` y `overlay` son discretas y no se interpolan. Con 0s + retardo
-       el valor cambia al final del recorrido espacial: el panel sigue pintado
-       (y en el top layer) mientras la escala termina de volver. Con una
-       duración normal el navegador las voltea a mitad de camino —medido a
-       ~90 ms de 350— y el cierre cortaba la salida dejándola en escala 0.91. */
-    display 0s linear var(--m3-dialog-duration-spatial),
-    overlay 0s linear var(--m3-dialog-duration-spatial);
+       cambian al final del recorrido. El retardo va con la opacidad (150 ms) y
+       no con la escala: a los 150 ms el panel ya es invisible, así que
+       esperar 350/500 solo lo dejaba pintado —y sin recibir clics— 233/366 ms
+       de más. */
+    display 0s linear var(--md-sys-motion-effects-fast),
+    overlay 0s linear var(--md-sys-motion-effects-fast);
   /* Sin allow-discrete el cierre sería instantáneo: el diálogo saldría del top
      layer antes de que el retardo de `display`/`overlay` se cumpla. */
   transition-behavior: allow-discrete;
 }
 
-/* Abierto: `showModal()` añade `open`. Flex en columna deja que el cuerpo
-   encoja y scrollee mientras la cabecera y las acciones quedan fijas. */
+/* Abierto: `showModal()` añade `open`. La columna ya está en la base; aquí solo
+   se cambia el modo de pantalla. */
 .m3-dialog[open] {
   display: flex;
-  flex-direction: column;
   opacity: 1;
   scale: 1;
 
@@ -568,7 +572,12 @@
 /* --- Fondo bloqueado -----------------------------------------------------
    M3: un diálogo nunca desplaza el contenido de detrás. `:modal` solo aplica a
    los abiertos con `showModal()`, así que la página no se bloquea por un
-   diálogo que esté en el DOM sin abrir. */
+   diálogo que esté en el DOM sin abrir.
+   `scrollbar-gutter: stable` evita que, al abrir o cerrar, la barra de scroll
+   aparezca o desaparezca: sin él `:modal` deja de coincidir al empezar el
+   cierre, la barra vuelve y la página se recompone 7,5 px con el panel aún
+   visible. */
 :root:has(dialog:modal) {
   overflow: hidden;
+  scrollbar-gutter: stable;
 }
