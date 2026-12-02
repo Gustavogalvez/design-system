@@ -186,8 +186,8 @@
                   y navegación opcional.
                 </p>
                 <p class="m3-type-body-small">
-                  El subtítulo mantiene la barra en 64: 28 + 16 de texto y 8 de
-                  relleno arriba y abajo.
+                  Título 28 + subtítulo 16 y 8 de relleno arriba y abajo suman
+                  60; el mínimo de 64 completa la altura.
                 </p>
               </div>
             </div>
@@ -216,6 +216,38 @@
                 <p class="m3-type-body-medium">
                   Sin <code>.m3-app-bar__leading</code>, el título arranca a 16
                   del borde y el espacio queda para el contenido.
+                </p>
+              </div>
+            </div>
+          </figure>
+
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Avatar de 32 en las acciones
+            </figcaption>
+            <div class="screen">
+              <header class="m3-app-bar m3-app-bar--small">
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Aurora</h2>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Cuenta de Gus"
+                  >
+                    <img
+                      class="m3-app-bar__avatar"
+                      alt=""
+                      src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20fill='%23d0bcff'/%3E%3Ccircle%20cx='16'%20cy='12'%20r='6'%20fill='%23381e72'/%3E%3Cpath%20d='M4%2032a12%2012%200%200%201%2024%200z'%20fill='%23381e72'/%3E%3C/svg%3E"
+                    />
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  <code>AvatarSize</code> 32 centrado en el target de 48. No
+                  encoge: si falta ancho, cede la columna del título.
                 </p>
               </div>
             </div>
@@ -263,12 +295,15 @@
             <p>
               En reposo el contenedor es <code>surface</code>; al desplazar pasa a
               <code>surface-container</code> y aplica la elevación 2 del token
-              <code>OnScrollContainerElevation</code>.
+              <code>OnScrollContainerElevation</code>. La transición es
+              <code>effects default</code> (200 ms) sobre color y sombra, sin
+              <code>all</code>: la altura no se anima.
             </p>
             <p>
               La guía de M3 Expressive pide separar solo con color, sin sombra. Si
-              el producto sigue la guía, sobrescribe
-              <code>box-shadow: none</code>.
+              el producto sigue la guía, pone
+              <code>--m3-app-bar-scrolled-elevation: none</code> y la barra sigue
+              cambiando de color.
             </p>
           </div>
         </div>
@@ -587,11 +622,65 @@
                 <p class="m3-type-body-medium">
                   Pasa el cursor y recorre con <kbd>Tab</kbd>: capa al 8 % en
                   hover, 10 % en foco con anillo dentro del target, 10 % al
-                  pulsar. El icono deshabilitado baja al 38 %.
+                  pulsar. Al pulsar, la caja pierde el círculo y toma esquina de
+                  8 (<code>PressedContainerShape</code>) con spring espacial; el
+                  icono deshabilitado baja al 38 %.
                 </p>
                 <p class="m3-type-body-small">
                   M3 pide retirar la acción no disponible en vez de mostrarla
                   apagada; el estilo existe para casos heredados.
+                </p>
+              </div>
+            </div>
+          </figure>
+
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Acción alternable · seleccionada
+            </figcaption>
+            <div class="screen">
+              <header class="m3-app-bar m3-app-bar--small">
+                <div class="m3-app-bar__leading">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Atrás"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">arrow_back</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Recetario</h2>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Guardada"
+                    aria-pressed="true"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">bookmark</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Fijar"
+                    aria-pressed="false"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">push_pin</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  <code>aria-pressed="true"</code>: forma 12
+                  (<code>SelectedContainerShapeRound</code>), icono
+                  <code>primary</code> y glifo relleno con <code>FILL 1</code>. El
+                  FILL entra en 150 ms mientras la forma tarda 350.
+                </p>
+                <p class="m3-type-body-small">
+                  El consumidor cambia el atributo al pulsar; no hay clase de
+                  selección ni runtime.
                 </p>
               </div>
             </div>
@@ -601,7 +690,8 @@
           <span class="m3-type-body-medium">Reposo: icono on-surface-variant</span>
           <span class="m3-type-body-medium">Hover: 8 %</span>
           <span class="m3-type-body-medium">Foco: 10 % + anillo 3 px</span>
-          <span class="m3-type-body-medium">Pulsado: 10 %</span>
+          <span class="m3-type-body-medium">Pulsado: 10 % + forma 8</span>
+          <span class="m3-type-body-medium">Seleccionado: forma 12 + FILL 1 + primary</span>
           <span class="m3-type-body-medium">Deshabilitado: 38 %</span>
         </div>
       </section>
