@@ -9,6 +9,10 @@
    transición). El tiempo en pantalla también es suyo: M3 pide 4–10 s solo
    cuando no hay acción y no cerrar automáticamente las accionables.
 
+   Movimiento: el desplazamiento de 8 px usa el muelle espacial por defecto
+   (`spatial-default`, 500 ms); la opacidad, `effects-fast` (150 ms). La salida
+   reutiliza la misma curva y `display` se retira al terminar el fundido.
+
    Contrato: `.m3-snackbar-region` (opcional, posiciona) >
    `.m3-snackbar[role="status"]` > `__text` (+ `__message` interno) +
    `__action` (+ `__action-label` interno) + `__close`.
@@ -28,18 +32,24 @@
   inset-block-end: calc(var(--m3-snackbar-edge) + env(safe-area-inset-bottom));
   box-sizing: border-box;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  /* La guía permite una sola snackbar, pero si el consumidor inserta dos no
+     deben solaparse: en columna se apilan hacia arriba sin saltos de posición.
+     `align-items` las centra en el eje transversal y `justify-content` las
+     pega al borde inferior. */
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
   padding-inline: var(--m3-snackbar-edge);
   pointer-events: none;
 }
 
 .m3-snackbar-region--start {
-  justify-content: flex-start;
+  align-items: flex-start;
 }
 
 .m3-snackbar-region--end {
-  justify-content: flex-end;
+  align-items: flex-end;
 }
 
 /* --- Contenedor ---------------------------------------------------------- */
@@ -51,7 +61,11 @@
   --m3-snackbar-icon-size: 24px; /* Snackbar.IconSize */
 
   box-sizing: border-box;
-  display: flex;
+  /* Cerrada por defecto, fuera del layout, del foco y del árbol de
+     accesibilidad. `display` entra en la transición con `allow-discrete`
+     (el navegador mantiene el valor de partida mientras dura el fundido), así
+     que el nodo sigue pintado durante la salida y desaparece al terminar. */
+  display: none;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
@@ -75,16 +89,18 @@
   letter-spacing: var(--md-sys-typescale-body-medium-tracking);
   font-weight: var(--md-sys-typescale-body-medium-weight);
   text-align: start;
-  pointer-events: auto;
-  /* Estado cerrado por defecto. `visibility` además saca del foco y del
-     árbol de accesibilidad a los botones mientras está oculta. */
-  visibility: hidden;
   opacity: 0;
   translate: 0 8px; /* entrada desde abajo; M3 no publica la distancia */
+  /* El desplazamiento va con el muelle espacial por defecto (500 ms), no con
+     `spatial-fast`: es un movimiento de contenedor, no de un control. La
+     opacidad se resuelve antes (`effects-fast`); el fundido es lo que se
+     percibe y el resto del recorrido lo acompaña. `display` se apaga al
+     terminar el fundido, no al principio. */
   transition:
     opacity var(--md-sys-motion-effects-fast),
-    translate var(--md-sys-motion-spatial-fast),
-    visibility 0s linear 150ms;
+    translate var(--md-sys-motion-spatial-default),
+    display var(--md-sys-motion-effects-fast);
+  transition-behavior: allow-discrete;
 }
 
 /* Compacto (ancho de ventana < 600 px): M3 mantiene una distancia fija a
@@ -96,20 +112,32 @@
 }
 
 /* Abierta: el consumidor añade `--open` al mostrarla. Al quitarla, el
- * fundido de salida dura 150 ms y después se oculta de verdad. */
+ * fundido de salida dura 150 ms y después `display` la retira. */
 .m3-snackbar--open {
-  visibility: visible;
+  display: flex;
+  /* La región no intercepta el puntero (`pointer-events: none`); la snackbar
+     abierta sí, o sus botones no serían clicables. Cerrada no existe: `display`
+     la retira del layout y del hit-testing. */
+  pointer-events: auto;
   opacity: 1;
   translate: 0 0;
   transition:
     opacity var(--md-sys-motion-effects-fast),
-    translate var(--md-sys-motion-spatial-fast),
-    visibility 0s linear 0s;
+    translate var(--md-sys-motion-spatial-default),
+    display var(--md-sys-motion-effects-fast);
+  transition-behavior: allow-discrete;
+
+  /* Si el consumidor inserta el nodo ya con `--open` (el contrato lo permite),
+     el primer fotograma parte del estado cerrado en vez de aparecer de golpe
+     en su posición final. */
+  @starting-style {
+    opacity: 0;
+    translate: 0 8px;
+  }
 }
 
-/* `hidden` es la alternativa sin transición: mantiene el nodo fuera del
- * layout, del foco y del árbol de accesibilidad. Debe declararse porque el
- * `display: flex` de arriba anularía el estilo del navegador. */
+/* `hidden` gana sobre `--open` (especificidad de atributo) y fuerza el cierre
+ * sin transición: fuera del layout, del foco y del árbol de accesibilidad. */
 .m3-snackbar[hidden] {
   display: none;
 }
@@ -177,13 +205,21 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-.m3-snackbar__action:hover:not(:disabled)::before,
-.m3-snackbar__close:hover:not(:disabled)::before {
-  opacity: var(--state-hover);
+/* Solo con puntero fino y capacidad de hover: en táctil el `:hover` se queda
+ * pegado después del toque y la snackbar parecería pulsada. M3: +8 %. */
+@media (hover: hover) and (pointer: fine) {
+  .m3-snackbar__action:hover:not(:disabled)::before,
+  .m3-snackbar__close:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
 }
 
-.m3-snackbar__action:focus-visible::before,
-.m3-snackbar__close:focus-visible::before {
+/* Misma especificidad que la capa de hover para ganarle cuando el puntero
+ * descansa sobre un botón ya enfocado: M3 pide una sola capa y el foco (10 %)
+ * pesa más que el hover (8 %). `:not(:disabled)` es inerte aquí —un botón
+ * deshabilitado no recibe foco— y solo iguala la cuenta. */
+.m3-snackbar__action:focus-visible:not(:disabled)::before,
+.m3-snackbar__close:focus-visible:not(:disabled)::before {
   opacity: var(--state-focus);
 }
 
@@ -194,6 +230,10 @@
 
 .m3-snackbar__action {
   padding-inline: 12px; /* decisión propia: text button compacto */
+  /* La acción es texto, no un botón independiente: target de 48 × 48 con la
+     forma del contenedor (4 dp), no una píldora que compita con el mensaje.
+     El cierre sí conserva la forma completa porque es un icon button. */
+  border-radius: var(--md-sys-shape-corner-extra-small);
   color: var(--md-sys-color-inverse-primary); /* ActionColor */
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-label-large-size);
@@ -269,13 +309,15 @@
 }
 
 /* --- Movimiento reducido -------------------------------------------------
-   base.css ya recorta las transiciones; aquí además se elimina la entrada
-   desde abajo para que no haya salto de posición. */
+   base.css ya recorta las transiciones a 1 ms; aquí se anula la transición del
+   todo (como en Dialog): sin desplazamiento, sin fundido y con `display` fuera
+   del layout en el mismo fotograma del cierre. */
 
 @media (prefers-reduced-motion: reduce) {
   .m3-snackbar,
   .m3-snackbar--open {
     translate: none;
+    transition: none;
   }
 }
 
