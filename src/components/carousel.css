@@ -14,9 +14,9 @@
 
 .m3-carousel {
   /* --- Tokens del componente --------------------------------------------
-     Radios: M3 publica 28 para el elemento de carrusel. Multi-browse usa 16
-     porque sus elementos son pequeños y 28 se come la imagen; el resto
-     conserva los 28 publicados. Ambos son sobrescribibles. */
+     Radio: M3 publica 28 para el elemento en todos los layouts —multi-browse,
+     uncontained y hero comparten la misma tabla (containment.md). Es
+     sobrescribible. */
   --m3-carousel-item-shape: var(--md-sys-shape-corner-extra-large); /* 28dp */
   --m3-carousel-gap: 8px; /* PaddingBetweenElements 8.0.dp */
   --m3-carousel-padding-inline: 16px; /* Leading/TrailingPadding 16.0.dp */
@@ -33,7 +33,11 @@
   --m3-carousel-item-max: var(--m3-carousel-hero-max);
   --m3-carousel-item-block-size: 220px; /* altura base; el consumidor la ajusta */
 
-  /* Puntos de posición: 8 de marca, 24 la activa; la caja táctil, 48. */
+  /* Puntos de posición: 8 de marca, 24 la activa y 8 entre cajas. La caja
+     táctil mide 48 (target mínimo), así que la marca va centrada en ella.
+     Los puntos son una extensión propia: containment.md no publica
+     indicadores para el carrusel. */
+  --m3-carousel-dot-gap: 8px;
   --m3-carousel-dot-size: 8px;
   --m3-carousel-dot-active-size: 24px;
   --m3-carousel-dot-color: var(--md-sys-color-on-surface-variant);
@@ -79,8 +83,17 @@
   display: none;
 }
 
+/* Solo si el consumidor hace enfocable la región desplazable (tabindex="0") o
+   el navegador la incluye en el orden de tabulación, el anillo va dentro: el
+   `overflow` del scroller recortaría el de fuera. Mismo criterio que Tabs. */
+.m3-carousel__scroller:focus-visible {
+  outline-offset: -3px;
+}
+
 /* --- Elemento -------------------------------------------------------------
    Ancho por variante; alto mínimo, no fijo, para que el texto crezca al 200 %.
+   M3 no publica alto ni proporción de ítem para ningún layout (containment.md,
+   Gaps): la altura la decide el consumidor con `--m3-carousel-item-block-size`.
    `.m3-carousel__item` es el destino de la alineación del snap y el que
    recorta la imagen con el radio. */
 
@@ -140,14 +153,16 @@
   pointer-events: none;
 }
 
-/* Capa de estado sobre la imagen. */
+/* Capa de estado sobre la imagen. `currentColor` es el mismo color que el
+   contenido (interaction.md): sigue al texto si el consumidor lo retiñe, como
+   en Card, en vez de fijar `on-surface`. */
 .m3-carousel__link::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--md-sys-color-on-surface);
+  background: currentColor;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--md-sys-motion-effects-fast);
@@ -229,11 +244,8 @@
 /* --- Multi-browse ---------------------------------------------------------
    Al menos un elemento grande, uno mediano y uno pequeño a la vez. Los anchos
    son porcentajes del contenido del scroller con tope: en compacto caben los
-   tres y el pequeño asoma recortado; en ancho caben más. */
-
-.m3-carousel--multi-browse .m3-carousel__item {
-  --m3-carousel-item-shape: var(--md-sys-shape-corner-large); /* 16 */
-}
+   tres y el pequeño asoma recortado; en ancho caben más. El radio es el 28
+   publicado para este layout, igual que en hero y uncontained. */
 
 .m3-carousel--multi-browse .m3-carousel__item--large {
   --m3-carousel-item-size: 52%;
@@ -284,7 +296,10 @@
 
 /* --- Estados -------------------------------------------------------------- */
 
-@media (hover: hover) {
+/* Hover solo con puntero fino: en táctil `:hover` se queda pegado tras el
+   toque y la capa no baja hasta tocar otra zona. Misma guarda que Card. Los
+   ítems deshabilitados no la heredan: su enlace no recibe puntero. */
+@media (hover: hover) and (pointer: fine) {
   .m3-carousel__link:hover::before {
     opacity: var(--state-hover);
   }
@@ -328,13 +343,18 @@
 /* --- Puntos de posición (opcional) ----------------------------------------
    Son enlaces ancla: sin JS, el navegador desplaza el scroller hasta el
    elemento con `:target` y el snap lo alinea. La caja táctil mide 48; la marca
-   visible, 8 (24 la activa). Sincronizar `aria-current` al desplazar a mano
-   requiere JS. */
+   visible, 8 (24 la activa), separada 8 de la siguiente caja. El color va con
+   effects (no es geometría); el tamaño, con spatial. Sincronizar
+   `aria-current` al desplazar a mano requiere JS. */
 
 .m3-carousel__dots {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  /* Gap de 8, pero cede en compacto: cinco cajas de 48 más 4 × 8 son 272 y a
+     320 px el carrusel puede quedarse en 270. Desde 400 px de ventana son 8
+     exactos. */
+  gap: clamp(4px, 2vw, var(--m3-carousel-dot-gap));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -351,23 +371,31 @@
   transition: color var(--md-sys-motion-effects-fast);
 }
 
+/* La marca cuelga de `currentColor`, así que el color ya lo anima la caja:
+   una transición propia de `background-color` no tendría efecto. El tamaño
+   es geometría y sí lleva spring. */
 .m3-carousel__dot-mark {
   display: block;
   inline-size: var(--m3-carousel-dot-size);
   block-size: var(--m3-carousel-dot-size);
   border-radius: var(--md-sys-shape-corner-full);
   background: currentColor;
-  transition:
-    inline-size var(--md-sys-motion-spatial-fast),
-    background-color var(--md-sys-motion-effects-fast);
+  /* Salida: effects, sin rebote. Un spring aquí bajaría de 8 antes de parar
+     (medido 6.5 px) y la marca casi desaparecía al deseleccionar. */
+  transition: inline-size var(--md-sys-motion-effects-fast);
 }
 
 .m3-carousel__dot[aria-current="true"] {
   color: var(--m3-carousel-dot-active-color);
 }
 
+/* Entrada: el tamaño es espacial y el elemento es pequeño, así que usa fast
+   (350 ms y 8.6 % de rebote, ~1.5 px sobre los 24). La fila no se mueve: la
+   marca vive centrada en una caja fija de 48 × 48, así que no cambia la
+   altura ni empuja a los puntos vecinos. */
 .m3-carousel__dot[aria-current="true"] .m3-carousel__dot-mark {
   inline-size: var(--m3-carousel-dot-active-size);
+  transition: inline-size var(--md-sys-motion-spatial-fast);
 }
 
 /* --- Pie ------------------------------------------------------------------
@@ -388,9 +416,13 @@
     scroll-behavior: auto;
   }
 
+  /* La marca activa declara su propio spring y tiene más especificidad que
+     `.m3-carousel__dot-mark`: hay que nombrarla también aquí. */
   .m3-carousel__link,
   .m3-carousel__link::before,
-  .m3-carousel__dot-mark {
+  .m3-carousel__dot,
+  .m3-carousel__dot-mark,
+  .m3-carousel__dot[aria-current="true"] .m3-carousel__dot-mark {
     transition: none;
   }
 
@@ -419,12 +451,41 @@
     color: CanvasText;
   }
 
+  /* `currentColor` se fuerza a Canvas y el estado desaparecería: CanvasText
+     respeta el tema forzado claro u oscuro y conserva el 8/10 %, como en
+     Card. */
   .m3-carousel__link::before {
-    display: none;
+    background: CanvasText;
+    forced-color-adjust: none;
   }
 
   .m3-carousel__link:focus-visible {
     outline-color: Highlight;
+  }
+
+  /* La región desplazable también es un target de teclado: mismo Highlight
+     que el enlace, como en Tabs. */
+  .m3-carousel__scroller:focus-visible {
+    outline-color: Highlight;
+  }
+
+  /* Deshabilitado: el gris del sistema en vez de la opacidad del 38 %, que
+     sobre Canvas queda por debajo del contraste legible (como Checkbox,
+     Radio y Card). */
+  .m3-carousel__link[aria-disabled="true"],
+  .m3-carousel__link:disabled,
+  .m3-carousel__item[aria-disabled="true"] .m3-carousel__link {
+    opacity: 1;
+    color: GrayText;
+  }
+
+  .m3-carousel__link[aria-disabled="true"] .m3-carousel__title,
+  .m3-carousel__link[aria-disabled="true"] .m3-carousel__label,
+  .m3-carousel__link:disabled .m3-carousel__title,
+  .m3-carousel__link:disabled .m3-carousel__label,
+  .m3-carousel__item[aria-disabled="true"] .m3-carousel__title,
+  .m3-carousel__item[aria-disabled="true"] .m3-carousel__label {
+    color: GrayText;
   }
 
   .m3-carousel__dot {
