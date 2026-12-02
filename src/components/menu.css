@@ -132,9 +132,10 @@
    primavera expresiva). La salida usa `effects-fast` en ambas: cerrar un menú
    es una acción de descarte y no debe hacer esperar medio segundo.
 
-   `menu.js` marca el lado (`data-m3-menu-side`) antes de mostrar el panel, de
-   modo que el `transform` nace en la esquina del ancla y el primer fotograma
-   no salta al corregirse el origen a mitad de la animación.
+   `menu.js` marca el lado de bloque (`data-m3-menu-side`) antes de mostrar el
+   panel y completa el eje de línea (`data-m3-menu-side-inline`) al medirlo, en
+   la misma tarea y antes del primer pintado: el `transform` nace en la esquina
+   real del ancla y el primer fotograma no salta.
 
    `display` y `overlay` van con `allow-discrete`: sin ellos el navegador saca
    el popover del top layer en el mismo instante en que se cierra y la salida
@@ -156,8 +157,9 @@
   @supports selector(:popover-open) {
     .m3-menu[popover] {
       /* Menú debajo del ancla: entra desde arriba y crece desde su esquina
-       * superior. El eje inline se queda en la izquierda física porque es la
-       * esquina que el panel comparte con el disparador en LTR y en RTL. */
+       * superior. El eje de línea se queda en la izquierda física, que es el
+       * borde declarado con `position-area`; `data-m3-menu-side-inline` lo
+       * mueve al otro lado si el navegador voltea el panel o la raíz es RTL. */
       --m3-menu-enter-shift: -4px;
       opacity: 0;
       transform: translateY(var(--m3-menu-enter-shift)) scale(0.98);
@@ -174,6 +176,18 @@
     .m3-menu[popover][data-m3-menu-side="above"] {
       --m3-menu-enter-shift: 4px;
       transform-origin: 0 100%;
+    }
+
+    /* El borde del panel que comparte con el disparador, medido por el
+     * behavior. `transform-origin` es físico, así que el valor también lo es:
+     * con `flip-inline`, o con `dir="rtl"` en la raíz, el borde compartido es
+     * el derecho y el origen tiene que moverse con él. */
+    .m3-menu[popover][data-m3-menu-side-inline="right"] {
+      transform-origin: 100% 0;
+    }
+
+    .m3-menu[popover][data-m3-menu-side="above"][data-m3-menu-side-inline="right"] {
+      transform-origin: 100% 100%;
     }
 
     .m3-menu[popover]:popover-open {
