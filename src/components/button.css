@@ -121,8 +121,10 @@
   box-shadow: var(--md-sys-elevation-level-1);
 }
 
-.m3-button--elevated:hover:not(:disabled) {
-  box-shadow: var(--md-sys-elevation-level-2);
+@media (hover: hover) {
+  .m3-button--elevated:hover:not(:disabled) {
+    box-shadow: var(--md-sys-elevation-level-2);
+  }
 }
 
 /* ElevatedButton PressedContainerElevation es Level1. Con ratón `:active` y
@@ -168,10 +170,14 @@
   box-shadow: var(--md-sys-elevation-level-0);
 }
 
-/* Hover de las variantes con contenedor: nivel 1 (tokens Filled/Tonal). */
-.m3-button--filled:not(:disabled):hover,
-.m3-button--tonal:not(:disabled):hover {
-  box-shadow: var(--md-sys-elevation-level-1);
+/* Hover de las variantes con contenedor: nivel 1 (tokens Filled/Tonal). Solo
+ * con puntero fino: en táctil `:hover` se queda pegado tras el toque y la
+ * sombra no baja. */
+@media (hover: hover) {
+  .m3-button--filled:not(:disabled):hover,
+  .m3-button--tonal:not(:disabled):hover {
+    box-shadow: var(--md-sys-elevation-level-1);
+  }
 }
 
 /* Al pulsar, el token vuelve a nivel 0. */

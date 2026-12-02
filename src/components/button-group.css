@@ -83,6 +83,15 @@
  * interior de 8. Un borde claro sobre `primary-container` no alcanza 3:1, y un
  * borde oscuro sobre `secondary-container` tampoco. */
 
+/* En un grupo conectado la silueta es una sola: un segmento no se eleva por su
+ * cuenta al pasar el puntero, o el borde superior se rompe. */
+@media (hover: hover) {
+  .m3-button-group--connected
+    > .m3-button:is(.m3-button--filled, .m3-button--tonal):not(:disabled):hover {
+    box-shadow: none;
+  }
+}
+
 /* .m3-button cambia el radio al pulsar; en connected el radio interior debe
  * seguir siendo el del grupo (8) para no abrir muescas contra los vecinos. La
  * especificidad (4) supera a .m3-button:active:not(:disabled) (3). */
