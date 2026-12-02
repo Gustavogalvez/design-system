@@ -233,6 +233,10 @@ El input nativo da teclado, formularios y estado. No requiere JavaScript.
 </div>
 ```
 
+`placeholder=" "` (un espacio) es **obligatorio**: la etiqueta flotante se
+detecta con `:placeholder-shown`, y sin el atributo el navegador considera que
+siempre hay texto, así que la etiqueta queda arriba incluso en un campo vacío.
+
 Error: `m3-field--error` + `aria-invalid="true"` en el input.
 Deshabilitado: el atributo nativo `disabled` en el input (la clase
 `m3-field--disabled` existe para contenedores no nativos, pero no deshabilita
