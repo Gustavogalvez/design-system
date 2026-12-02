@@ -14,6 +14,10 @@
   --m3-fab-shape: var(--md-sys-shape-corner-large); /* FabBaseline ContainerShape */
   --m3-fab-container: var(--md-sys-color-primary-container);
   --m3-fab-on-container: var(--md-sys-color-on-primary-container);
+  /* Borde real de la caja: 0 salvo en colores forzados. El target de `::after`
+   * se mide contra el padding box, así que sin este dato un borde de 1 px
+   * encogía el target 2 px en cada eje. */
+  --m3-fab-border-width: 0px;
 
   /* Internos: la interacción los cambia. Se pueden fijar en línea para
    * congelar hover o pressed en documentación y capturas. */
@@ -74,11 +78,15 @@
 }
 
 /* Target mínimo de 48 × 48. En small (40) el área sensible crece 4 px por
- * lado; en 56 y 96 la caja ya lo supera y no se toca. */
+ * lado; en 56, 80 y 96 la caja ya lo supera y no se toca. El inset parte del
+ * padding box, de ahí que descuente el borde por los dos lados. */
 .m3-fab::after {
   content: "";
   position: absolute;
-  inset: min(0px, calc((var(--m3-fab-size) - 48px) / 2));
+  inset: min(
+    calc(-1 * var(--m3-fab-border-width)),
+    calc((var(--m3-fab-size) - 2 * var(--m3-fab-border-width) - 48px) / 2)
+  );
 }
 
 /* --- Estados -------------------------------------------------------------- */
@@ -159,21 +167,34 @@
  * primario como valor por defecto, y los tres roles plenos. Los sufijos
  * `-container` explicitan la matriz; `-filled` es el par de rol pleno
  * (primary/on-primary), que aquí no puede llamarse `--primary` sin cambiar el
- * significado de `--secondary` y `--tertiary`, ya públicas como contenedores. */
+ * significado de `--secondary` y `--tertiary`, ya públicas como contenedores.
+ *
+ * Orden: primero los alias heredados (`--secondary`, `--tertiary`), después
+ * las clases explícitas y al final los roles plenos. Así, si un consumidor
+ * combina una clase vieja con una nueva, gana la nueva en vez de depender de
+ * que el alias estuviera declarado más abajo. */
+
+.m3-fab--secondary {
+  --m3-fab-container: var(--md-sys-color-secondary-container);
+  --m3-fab-on-container: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-fab--tertiary {
+  --m3-fab-container: var(--md-sys-color-tertiary-container);
+  --m3-fab-on-container: var(--md-sys-color-on-tertiary-container);
+}
 
 .m3-fab--primary-container {
   --m3-fab-container: var(--md-sys-color-primary-container);
   --m3-fab-on-container: var(--md-sys-color-on-primary-container);
 }
 
-.m3-fab--secondary-container,
-.m3-fab--secondary {
+.m3-fab--secondary-container {
   --m3-fab-container: var(--md-sys-color-secondary-container);
   --m3-fab-on-container: var(--md-sys-color-on-secondary-container);
 }
 
-.m3-fab--tertiary-container,
-.m3-fab--tertiary {
+.m3-fab--tertiary-container {
   --m3-fab-container: var(--md-sys-color-tertiary-container);
   --m3-fab-on-container: var(--md-sys-color-on-tertiary-container);
 }
@@ -229,6 +250,7 @@
  * la forma y el anillo de foco usa el color de resaltado del sistema. */
 @media (forced-colors: active) {
   .m3-fab {
+    --m3-fab-border-width: 1px;
     border: 1px solid ButtonText;
     box-shadow: none;
   }
