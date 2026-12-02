@@ -95,7 +95,7 @@
  * × `ItemOneLineContainerHeight 56`. Solo aplica a una/dos líneas: en tres
  * líneas manda el `padding-block: 12px` de su regla (0,2,0), que esta regla
  * pisaría por especificidad. */
-.m3-list__item:not(.m3-list__item--three-line)
+.m3-list__item:not(.m3-list__item--three-line, .m3-list__item--two-line)
   > .m3-list__row:has(> .m3-list__leading .m3-list__media) {
   padding-block: 0;
 }

@@ -284,8 +284,9 @@
 /* Sin desplazamiento ni giro: el indeterminado se comunica con un segmento
  * fijo que pulsa en opacidad. El pulso dura 1.5 ciclos (decisión propia) para
  * que sea lento y no parezca un parpadeo. No se anuncia ningún porcentaje.
- * Mismos valores que Loading indicator (arco fijo de 30/100, opacidad
- * 0.45–1, ease-in-out) para que la familia de espera se lea igual. */
+ * Misma receta que Loading indicator (arco fijo, opacidad 0.45–1, ease-in-out,
+ * 1.5 ciclos), pero cada componente conserva su ritmo: aquí 3 s y allí 2,25 s,
+ * porque el ciclo base difiere (2 s de barrido frente a 1,5 s de giro). */
 @media (prefers-reduced-motion: reduce) {
   /* En tres reglas y no en una agrupada: un selector inválido para el motor
    * (::-moz-progress-bar en Chromium) invalida **todo** el grupo, y el valor
