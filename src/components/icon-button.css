@@ -163,6 +163,14 @@
   color: var(--md-sys-color-inverse-on-surface);
 }
 
+/* buttons.md §2: las acciones por defecto van con el icono **relleno**; solo
+ * los toggles alternan contorno → relleno. Se declara en el componente base y
+ * no en cada contenedor (toolbar, app bar, menús) para que no haya dos fuentes
+ * de verdad. */
+.m3-icon-button .m3-icon {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0;
+}
+
 /* Outlined cuando no está seleccionado, filled cuando sí. Si el icono es un
  * SVG, el consumidor debe aportar su variante rellena.
  * La lista no incluye `opsz`: lo resuelve `font-optical-sizing: auto` de

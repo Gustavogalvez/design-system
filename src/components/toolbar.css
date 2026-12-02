@@ -54,10 +54,13 @@
      poder pintar fuera de su caja. El título trunca por su cuenta. */
   overflow: visible;
   /* El contenedor puede cambiar de esquema (`--vibrant`) o de elevación
-     (override del consumidor) en caliente; color y sombra son efectos, así
-     que usan el spring de effects de 200 ms, igual que la app bar. */
+     (override del consumidor) en caliente; color de fondo, color del texto y
+     sombra son efectos, así que usan el spring de effects de 200 ms, igual que
+     la app bar. Sin `color` en la lista, al pasar a `--vibrant` el texto
+     saltaba y quedaba 1,06:1 durante el fundido del fondo. */
   transition:
     background-color var(--md-sys-motion-effects-default),
+    color var(--md-sys-motion-effects-default),
     box-shadow var(--md-sys-motion-effects-default);
 }
 
@@ -159,7 +162,11 @@
    encoge su contenido. */
 .m3-toolbar__center {
   flex: 1 1 auto;
-  justify-content: center;
+  /* `safe` es obligatorio: con `center` y desbordamiento, el contenido se
+   * recortaba por los dos extremos y la acción enfocada podía quedar a −50 px
+   * sin pintar ni un píxel de anillo. Con `safe center` el desbordamiento cae
+   * solo al final y lo primero siempre es alcanzable. */
+  justify-content: safe center;
   overflow: clip;
   /* El slot mide 48: 40 de caja + 4 de margen por lado. El anillo global mide
      3 de trazo con offset 2, es decir 5 px fuera de la caja y 1 px fuera del
@@ -196,15 +203,9 @@
   margin: 4px 8px;
 }
 
-/* Icono de las acciones estándar: relleno. buttons.md §Icon button pide
- * «Default icon buttons should use filled icons»; icons.css deja FILL 0 por
- * defecto y el contorno solo describe una acción conmutable sin seleccionar.
- * La regla excluye `[aria-pressed]` a propósito: en una conmutable el par
- * contorno/relleno lo dibuja icon-button.css desde ese atributo y fijarlo aquí
- * sería una segunda fuente de verdad que se desincroniza. */
-.m3-toolbar__action:not([aria-pressed]) .m3-icon {
-  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0;
-}
+/* El relleno de las acciones estándar ya lo declara `.m3-icon-button` en su
+ * componente base (buttons.md §Icon button), así que aquí no se duplica: una
+ * sola fuente de verdad para toolbar, app bar y cualquier contenedor. */
 
 /* Vibrant: la guía de toolbars mapea el icon button estándar a
    On primary container. Las variantes filled/tonal/outlined conservan su
