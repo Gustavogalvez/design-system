@@ -263,7 +263,10 @@
   }
   100% {
     stroke-dasharray: 2 100;
-    stroke-dashoffset: -100;
+    /* −102 y no −100: con −100 el arco cerraba justo encima de su punto de
+     * partida y el remate redondo se recortaba en la costura (−28 % de área
+     * pintada). Una vuelta exacta del patrón deja el punto completo. */
+    stroke-dashoffset: -102;
   }
 }
 
@@ -284,7 +287,7 @@
 /* Sin desplazamiento ni giro: el indeterminado se comunica con un segmento
  * fijo que pulsa en opacidad. El pulso dura 1.5 ciclos (decisión propia) para
  * que sea lento y no parezca un parpadeo. No se anuncia ningún porcentaje.
- * Misma receta que Loading indicator (arco fijo, opacidad 0.45–1, ease-in-out,
+ * Misma receta que Loading indicator (arco fijo, opacidad 0.75–1, ease-in-out,
  * 1.5 ciclos), pero cada componente conserva su ritmo: aquí 3 s y allí 2,25 s,
  * porque el ciclo base difiere (2 s de barrido frente a 1,5 s de giro). */
 @media (prefers-reduced-motion: reduce) {
@@ -323,7 +326,8 @@
 @keyframes m3-progress-pulse {
   0%,
   100% {
-    opacity: 0.45;
+    /* Suelo 0.75: con 0.45 el segmento bajaba por debajo de 3:1 en el mínimo. */
+  opacity: 0.75;
   }
   50% {
     opacity: 1;

@@ -188,7 +188,7 @@
 
 /* --- Movimiento reducido -------------------------------------------------
    Sin giro ni crecimiento: arco fijo de 30/100 que pulsa en opacidad entre
-   0.45 y 1. El pulso dura 1.5 ciclos = 2.25 s (~0.44 Hz, muy por debajo de
+   0.75 y 1 (el suelo garantiza 3:1 en el mínimo). El pulso dura 1.5 ciclos = 2.25 s (~0.44 Hz, muy por debajo de
    los 3 Hz que marcan el riesgo fotosensible) y usa ease-in-out, así que no
    hay escalón ni parpadeo: es un latido lento. Son los valores comunes de la
    familia de espera; Progress declara exactamente los mismos.
@@ -212,7 +212,9 @@
 @keyframes m3-loading-indicator-pulse {
   0%,
   100% {
-    opacity: 0.45;
+    /* Suelo 0.75 y no 0.45: con 0.45 el arco bajaba a 1,91-2,06:1 en el mínimo del
+   * pulso, por debajo del 3:1 de contraste para elementos no textuales. */
+  opacity: 0.75;
   }
   50% {
     opacity: 1;
