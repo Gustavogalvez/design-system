@@ -126,7 +126,8 @@
 
       /* Posiciones preajustadas: 52 % y casi todo el alto disponible. */
       .stage--preset .m3-bottom-sheet--modal {
-        --m3-bottom-sheet-max-block-size: min(52%, 300px);
+        --m3-bottom-sheet-collapsed-block-size: min(52%, 300px);
+        --m3-bottom-sheet-max-block-size: 100%;
       }
 
       .stage--preset .m3-bottom-sheet--modal.m3-bottom-sheet--expanded {
@@ -518,8 +519,9 @@
           superior (72 px; 56 px con ventana &gt; 640). El handle alterna entre
           las dos alturas con clic, <span class="key">Enter</span> o
           <span class="key">Espacio</span>: es la alternativa de un solo puntero
-          que M3 exige cuando hay handle. La transición de
-          <code>max-block-size</code> usa el spring espacial.
+          que M3 exige cuando hay handle. La transición del alto
+          (<code>block-size</code>) usa el spring espacial al expandir y una
+          curva sin rebote al contraer.
         </p>
         <div class="demo-grid">
           <figure class="demo-figure">
