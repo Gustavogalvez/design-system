@@ -210,15 +210,21 @@
 
 /* --- Indicador activo ----------------------------------------------------
    Primario: 3 de alto, 2 de sangría por lado (ancho mínimo de la pestaña 48
-   deja 44, por encima del mínimo publicado de 24) y esquinas redondeadas.
-   Entra con spring espacial; el color de la capa, con uno de efectos. */
+   deja 44, por encima del mínimo publicado de 24) y esquinas superiores
+   redondeadas. Entra y sale con spring espacial; la opacidad va con uno de
+   efectos, que no rebota. */
 
 .m3-tabs__indicator {
   position: absolute;
   inset-inline: var(--m3-tabs-indicator-inset);
   inset-block-end: 0;
   block-size: var(--m3-tabs-indicator-height);
-  border-radius: 3px; /* ActiveIndicatorShape RoundedCornerShape(3.0.dp) */
+  /* ActiveIndicatorShape: 3, 3, 0, 0 (navigation.md, Measurements). Es un
+     subrayado que nace del divisor: solo se redondean las esquinas
+     superiores. Con los 3 de abajo, una barra de 3 de alto quedaba con los
+     extremos en media luna y el divisor asomaba por las esquinas. El
+     RoundedCornerShape(3.0.dp) del volcado de tokens no recoge ese 0. */
+  border-radius: 3px 3px 0 0;
   background: var(--md-sys-color-primary); /* Primary */
   pointer-events: none;
   opacity: 0;
@@ -301,8 +307,8 @@
 
 /* --- Alto contraste ------------------------------------------------------
    Sin sombra: el divisor pasa a borde. El indicador usa Highlight y el texto
-   activo también; el inactivo, CanvasText. El peso y la barra mantienen la
-   selección aunque Highlight y CanvasText coincidan. */
+   activo también; el inactivo, CanvasText. La barra (y el glifo relleno, si
+   hay icono) mantiene la selección aunque Highlight y CanvasText coincidan. */
 
 @media (forced-colors: active) {
   .m3-tabs__scroller {
@@ -324,6 +330,12 @@
   }
 
   .m3-tabs__tab:focus-visible {
+    outline-color: Highlight;
+  }
+
+  /* La región desplazable también es un target de teclado: su anillo usa el
+     mismo Highlight que el de la pestaña, no el color de texto del sistema. */
+  .m3-tabs__scroller:focus-visible {
     outline-color: Highlight;
   }
 }
