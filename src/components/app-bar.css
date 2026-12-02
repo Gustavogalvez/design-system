@@ -270,8 +270,13 @@
   color: var(--md-sys-color-primary); /* standard, seleccionado */
 }
 
-/* El relleno de las acciones simples ya lo declara `.m3-icon-button` en su
-   componente base (buttons.md §Icon button); solo los toggles alternan. */
+/* El relleno de las acciones simples va aquí y no se hereda de `.m3-icon-button`
+   porque este botón es una copia propia de la app bar (ver cabecera del bloque):
+   sin esta regla, las 31 acciones volvían a contorno y se separaban de Toolbar.
+   Solo los toggles alternan. */
+.m3-app-bar__icon-button .m3-icon {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0;
+}
 
 .m3-app-bar__icon-button[aria-pressed] .m3-icon {
   font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0;

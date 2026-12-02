@@ -318,7 +318,10 @@
 .m3-navigation-bar--horizontal .m3-navigation-bar__destination:focus-visible {
   border-radius: var(--md-sys-shape-corner-full);
   outline: 3px solid var(--md-sys-color-primary);
-  outline-offset: -3px;
+  /* −4 y no −3: en la píldora horizontal, con −3 el anillo caía 1 px fuera en
+     las caras superior e inferior, sobre Canvas, donde `HighlightText` da 1:1.
+     Con −4 (radio 20 = 24 − 4) el anillo va entero sobre `Highlight`. */
+  outline-offset: -4px;
 }
 
 .m3-navigation-bar--horizontal

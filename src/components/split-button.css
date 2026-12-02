@@ -310,12 +310,14 @@
 /* --- Estados -------------------------------------------------------------- */
 
 @media (hover: hover) {
+  /* `md.comp.split-button.small` publica esquina interior 12 en hover (y en
+   * pulsado): el pase anterior la había bajado a 8, más cerrada que el token. */
   .m3-split-button__main:hover:not(:disabled) {
-    --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-small);
+    --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-medium);
   }
 
   .m3-split-button__toggle:hover:not(:disabled) {
-    --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-small);
+    --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-medium);
   }
 
   .m3-split-button__toggle:hover:not(:disabled)::before {
@@ -343,18 +345,17 @@
   opacity: var(--state-focus); /* 10 % */
 }
 
-/* Al pulsar la mitad se vuelve más cuadrada, como el resto de botones M3: sus
- * cuatro radios bajan a CornerSmall (8). La esquina exterior morpha 20 -> 8 y
- * la interior 4/8 -> 8. No se usa CornerMedium (12): la esquina interior
- * quedaría más recortada que en hover y abriría una muesca mayor contra la
- * mitad vecina. El borde, el padding y la caja no cambian: solo el radio. */
+/* Al pulsar la mitad se vuelve más cuadrada, como el resto de botones M3: el
+ * radio exterior baja a CornerSmall (8) y el interior sube a CornerMedium (12),
+ * que es lo que publican `pressed.inner.corner.size` y `hovered`. El borde, el
+ * padding y la caja no cambian: solo el radio. */
 .m3-split-button__main:active:not(:disabled) {
-  --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-small);
+  --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-medium);
   --m3-split-button-main-outer-radius: var(--md-sys-shape-corner-small);
 }
 
 .m3-split-button__toggle:active:not(:disabled) {
-  --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-small);
+  --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-medium);
   --m3-split-button-toggle-outer-radius: var(--md-sys-shape-corner-small);
 }
 
