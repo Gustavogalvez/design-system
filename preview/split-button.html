@@ -182,33 +182,26 @@
         line-height: 1.6;
       }
 
-      /* Estados simulados con los mismos valores que el componente. */
-      .demo-hover::before {
+      /* Estados simulados con los mismos valores que el componente. El kit
+         publica hover y pulsado con la misma capa (Opacity-08) y el mismo
+         cambio de forma: solo la esquina interior, el exterior no se toca. */
+      .demo-hover::before,
+      .demo-pressed::before {
         opacity: var(--state-hover);
       }
 
-      .demo-pressed::before {
-        opacity: var(--state-pressed);
-      }
-
-      /* Hover: solo la esquina interior morpha a CornerSmall (8). */
-      .demo-hover.m3-split-button__main {
-        --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-small);
-      }
-
-      .demo-hover.m3-split-button__toggle {
-        --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-small);
-      }
-
-      /* Pulsado: los cuatro radios de la mitad bajan a 8, exterior incluido. */
+      .demo-hover.m3-split-button__main,
       .demo-pressed.m3-split-button__main {
-        --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-small);
-        --m3-split-button-main-outer-radius: var(--md-sys-shape-corner-small);
+        --m3-split-button-main-inner-radius: var(
+          --m3-split-button-inner-radius-active
+        );
       }
 
+      .demo-hover.m3-split-button__toggle,
       .demo-pressed.m3-split-button__toggle {
-        --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-small);
-        --m3-split-button-toggle-outer-radius: var(--md-sys-shape-corner-small);
+        --m3-split-button-toggle-inner-radius: var(
+          --m3-split-button-inner-radius-active
+        );
       }
     </style>
   </head>
@@ -219,9 +212,11 @@
         <h1 class="m3-type-headline-medium m3-type--emphasized">Split button</h1>
         <p class="m3-type-body-large lede">
           Acción principal más un menú de acciones relacionadas. La etiqueta
-          reusa <code>.m3-button</code>; la flecha es un botón propio de 48 × 40
-          con icono de 22. Entre las dos hay 2 px: no comparten borde, comparten
-          intención.
+          reusa <code>.m3-button</code>; la flecha es un botón propio que mide
+          48 × 40 en las tallas pequeñas y un cuadrado de la altura en las
+          grandes. Entre las dos hay 2 px: no comparten borde, comparten
+          intención. Cinco tallas y cuatro colores, con la flecha en reposo,
+          hover, pulsado o seleccionada.
         </p>
       </header>
 
@@ -235,14 +230,21 @@
         <p>
           El desplegable es el de <code>menu.css</code> y lo gobierna
           <code>src/behaviors/menu.js</code>. El anillo de foco es interior para
-          no pegarse al de la parte vecina.
+          no pegarse al de la parte vecina: el kit lo dibuja exterior y lo oculta
+          tras la mitad vecina, algo que <code>outline</code> no puede hacer.
+        </p>
+        <p>
+          <strong>Tallas:</strong> la clase de talla va en la mitad principal
+          (<code>m3-button--md</code>, <code>--lg</code>, <code>--xl</code>) y el
+          contenedor la lee con <code>:has()</code>. XSmall conserva el atajo
+          <code>m3-split-button--sm</code> en el contenedor.
         </p>
       </div>
 
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Variantes</h2>
         <div class="row">
-          <div class="m3-split-button m3-split-button--filled">
+          <div class="m3-split-button m3-split-button--filled" role="group">
             <button class="m3-button m3-split-button__main" type="button">
               <span class="m3-icon m3-icon--20" aria-hidden="true">send</span>
               <span class="m3-button__label">Enviar</span>
@@ -285,7 +287,7 @@
             </div>
           </div>
 
-          <div class="m3-split-button m3-split-button--tonal">
+          <div class="m3-split-button m3-split-button--tonal" role="group">
             <button class="m3-button m3-split-button__main" type="button">
               <span class="m3-button__label">Descargar</span>
             </button>
@@ -321,7 +323,7 @@
             </div>
           </div>
 
-          <div class="m3-split-button m3-split-button--outlined">
+          <div class="m3-split-button m3-split-button--outlined" role="group">
             <button class="m3-button m3-split-button__main" type="button">
               <span class="m3-button__label">Compartir</span>
             </button>
@@ -363,7 +365,7 @@
             </div>
           </div>
 
-          <div class="m3-split-button m3-split-button--elevated">
+          <div class="m3-split-button m3-split-button--elevated" role="group">
             <button class="m3-button m3-split-button__main" type="button">
               <span class="m3-button__label">Responder</span>
             </button>
@@ -411,7 +413,7 @@
           Menú abierto
         </h2>
         <div class="stage stage--open">
-          <div class="m3-split-button m3-split-button--filled">
+          <div class="m3-split-button m3-split-button--filled" role="group">
             <button class="m3-button m3-split-button__main" type="button">
               <span class="m3-button__label">Crear aviso</span>
             </button>
@@ -481,13 +483,15 @@
       </section>
 
       <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">
-          Tamaños y medidas
-        </h2>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tallas</h2>
         <div class="row">
-          <div class="m3-split-button m3-split-button--filled m3-split-button--sm">
+          <div
+            class="m3-split-button m3-split-button--filled m3-split-button--sm"
+            role="group"
+            data-size="xs"
+          >
             <button class="m3-button m3-split-button__main" type="button">
-              <span class="m3-button__label">Pequeño</span>
+              <span class="m3-button__label">XS</span>
             </button>
             <button
               class="m3-split-button__toggle"
@@ -495,34 +499,33 @@
               data-m3-menu-trigger
               aria-haspopup="menu"
               aria-expanded="false"
-              aria-controls="menu-sm-filled"
-              aria-label="Más opciones del botón pequeño"
+              aria-controls="menu-talla-xs"
+              aria-label="Más opciones de la talla extra pequeña"
             >
               <span class="m3-icon" aria-hidden="true">expand_more</span>
             </button>
             <div
               class="m3-menu"
-              id="menu-sm-filled"
+              id="menu-talla-xs"
               role="menu"
               popover="manual"
-              aria-label="Más opciones del botón pequeño"
+              aria-label="Más opciones de la talla extra pequeña"
             >
               <button class="m3-menu__item" type="button" role="menuitem">
                 <span class="m3-menu__text">
-                  <span class="m3-menu__label">Opción A</span>
-                </span>
-              </button>
-              <button class="m3-menu__item" type="button" role="menuitem">
-                <span class="m3-menu__text">
-                  <span class="m3-menu__label">Opción B</span>
+                  <span class="m3-menu__label">Opción</span>
                 </span>
               </button>
             </div>
           </div>
 
-          <div class="m3-split-button m3-split-button--outlined m3-split-button--sm">
+          <div
+            class="m3-split-button m3-split-button--filled"
+            role="group"
+            data-size="s"
+          >
             <button class="m3-button m3-split-button__main" type="button">
-              <span class="m3-button__label">Pequeño</span>
+              <span class="m3-button__label">S</span>
             </button>
             <button
               class="m3-split-button__toggle"
@@ -530,21 +533,132 @@
               data-m3-menu-trigger
               aria-haspopup="menu"
               aria-expanded="false"
-              aria-controls="menu-sm-outlined"
-              aria-label="Más opciones del botón pequeño de contorno"
+              aria-controls="menu-talla-s"
+              aria-label="Más opciones de la talla pequeña"
             >
               <span class="m3-icon" aria-hidden="true">expand_more</span>
             </button>
             <div
               class="m3-menu"
-              id="menu-sm-outlined"
+              id="menu-talla-s"
               role="menu"
               popover="manual"
-              aria-label="Más opciones del botón pequeño de contorno"
+              aria-label="Más opciones de la talla pequeña"
             >
               <button class="m3-menu__item" type="button" role="menuitem">
                 <span class="m3-menu__text">
-                  <span class="m3-menu__label">Opción A</span>
+                  <span class="m3-menu__label">Opción</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="m3-split-button m3-split-button--filled"
+            role="group"
+            data-size="md"
+          >
+            <button
+              class="m3-button m3-button--md m3-split-button__main"
+              type="button"
+            >
+              <span class="m3-button__label">M</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-talla-md"
+              aria-label="Más opciones de la talla mediana"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-talla-md"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones de la talla mediana"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Opción</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="m3-split-button m3-split-button--filled"
+            role="group"
+            data-size="lg"
+          >
+            <button
+              class="m3-button m3-button--lg m3-split-button__main"
+              type="button"
+            >
+              <span class="m3-button__label">L</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-talla-lg"
+              aria-label="Más opciones de la talla grande"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-talla-lg"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones de la talla grande"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Opción</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="m3-split-button m3-split-button--filled"
+            role="group"
+            data-size="xl"
+          >
+            <button
+              class="m3-button m3-button--xl m3-split-button__main"
+              type="button"
+            >
+              <span class="m3-button__label">XL</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-talla-xl"
+              aria-label="Más opciones de la talla extra grande"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-talla-xl"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones de la talla extra grande"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Opción</span>
                 </span>
               </button>
             </div>
@@ -553,49 +667,26 @@
 
         <div class="stack">
           <div class="measure">
-            <div class="m3-split-button m3-split-button--filled">
-              <button class="m3-button m3-split-button__main" type="button">
-                <span class="m3-button__label">40 · 16/12 · flecha 48</span>
-              </button>
-              <button
-                class="m3-split-button__toggle"
-                type="button"
-                data-m3-menu-trigger
-                aria-haspopup="menu"
-                aria-expanded="false"
-                aria-controls="menu-medida-40"
-                aria-label="Más opciones de la medida 40"
-              >
-                <span class="m3-icon" aria-hidden="true">expand_more</span>
-              </button>
-              <div
-                class="m3-menu"
-                id="menu-medida-40"
-                role="menu"
-                popover="manual"
-                aria-label="Más opciones de la medida 40"
-              >
-                <button class="m3-menu__item" type="button" role="menuitem">
-                  <span class="m3-menu__text">
-                    <span class="m3-menu__label">Opción</span>
-                  </span>
-                </button>
-              </div>
-            </div>
-            <code>Separación 2 · radio interior 4 · icono 22</code>
+            <code>XSmall · alto 32 · padding 12/10 · flecha 48 · icono 22 · interior 4 → 8</code>
+            <code>Small · alto 40 · padding 16/12 · flecha 48 · icono 22 · interior 4 → 12</code>
+            <code>Medium · alto 56 · padding 24/24 · flecha 56 · icono 26 · interior 4 → 12</code>
+            <code>Large · alto 96 · padding 48/48 · flecha 96 · icono 38 · interior 8 → 20</code>
+            <code>XLarge · alto 136 · padding 64/64 · flecha 136 · icono 50 · interior 12 → 20</code>
+            <code>Entre las dos mitades 2 · radio exterior media altura · borde outlined 1</code>
           </div>
         </div>
         <p class="m3-type-body-medium note">
-          <code>--sm</code> es X-Small: alto 32, paddings 12 / 10. La flecha
-          mantiene sus 48 de ancho y estira su target a 48 de alto con un
-          <code>::after</code> invisible.
+          El interior es la esquina que da al hueco. En hover y pulsado sube al
+          segundo valor; el exterior se queda en la media altura, también al
+          pulsar. Los cinco pares son los del kit: 4 → 8, 4 → 12, 4 → 12,
+          8 → 20 y 12 → 20.
         </p>
       </section>
 
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Estados</h2>
         <div class="row">
-          <div class="m3-split-button m3-split-button--filled">
+          <div class="m3-split-button m3-split-button--filled" role="group">
             <button class="m3-button m3-split-button__main" type="button">
               <span class="m3-button__label">Reposo</span>
             </button>
@@ -625,7 +716,7 @@
             </div>
           </div>
 
-          <div class="m3-split-button m3-split-button--filled">
+          <div class="m3-split-button m3-split-button--filled" role="group">
             <button
               class="m3-button m3-split-button__main demo-hover"
               type="button"
@@ -658,12 +749,12 @@
             </div>
           </div>
 
-          <div class="m3-split-button m3-split-button--filled">
+          <div class="m3-split-button m3-split-button--filled" role="group">
             <button
               class="m3-button m3-split-button__main demo-pressed"
               type="button"
             >
-              <span class="m3-button__label">Pulsado</span>
+              <span class="m3-button__label">Pulsado 8 %</span>
             </button>
             <button
               class="m3-split-button__toggle demo-pressed"
@@ -690,11 +781,28 @@
               </button>
             </div>
           </div>
+
+          <div class="m3-split-button m3-split-button--filled" role="group">
+            <button class="m3-button m3-split-button__main" type="button">
+              <span class="m3-button__label">Seleccionado 10 %</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              aria-pressed="true"
+              aria-label="Formato seleccionado"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+          </div>
         </div>
         <p class="m3-type-body-medium note">
           Hover y pulsado son simulaciones con los mismos valores que el CSS: la
           capa real solo aparece con el ratón o el teclado. Tabulá para ver el
-          anillo interior y comprobá que no toca la parte vecina.
+          anillo interior y comprobá que no toca la parte vecina. La flecha
+          seleccionada (<code>aria-pressed="true"</code>) sube los cuatro radios
+          a la media altura y pinta al 10 %, igual que el estado
+          <em>Selected</em> del kit y que abrir el menú.
         </p>
       </section>
 
@@ -703,7 +811,7 @@
           Deshabilitados
         </h2>
         <div class="row">
-          <div class="m3-split-button m3-split-button--filled">
+          <div class="m3-split-button m3-split-button--filled" role="group">
             <button
               class="m3-button m3-split-button__main"
               type="button"
@@ -737,7 +845,7 @@
             </div>
           </div>
 
-          <div class="m3-split-button m3-split-button--tonal">
+          <div class="m3-split-button m3-split-button--tonal" role="group">
             <button
               class="m3-button m3-split-button__main"
               type="button"
@@ -771,7 +879,7 @@
             </div>
           </div>
 
-          <div class="m3-split-button m3-split-button--outlined">
+          <div class="m3-split-button m3-split-button--outlined" role="group">
             <button
               class="m3-button m3-split-button__main"
               type="button"
@@ -815,7 +923,7 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
         <div class="row" dir="rtl" lang="ar">
-          <div class="m3-split-button m3-split-button--filled">
+          <div class="m3-split-button m3-split-button--filled" role="group">
             <button class="m3-button m3-split-button__main" type="button">
               <span class="m3-icon m3-icon--20" aria-hidden="true">send</span>
               <span class="m3-button__label">إرسال</span>
@@ -846,7 +954,7 @@
             </div>
           </div>
 
-          <div class="m3-split-button m3-split-button--outlined">
+          <div class="m3-split-button m3-split-button--outlined" role="group">
             <button class="m3-button m3-split-button__main" type="button">
               <span class="m3-button__label">مشاركة</span>
             </button>
@@ -887,7 +995,7 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
         <div class="surface" data-mode="light">
           <div class="row">
-            <div class="m3-split-button m3-split-button--filled">
+            <div class="m3-split-button m3-split-button--filled" role="group">
               <button class="m3-button m3-split-button__main" type="button">
                 <span class="m3-button__label">Relleno</span>
               </button>
@@ -917,7 +1025,7 @@
               </div>
             </div>
 
-            <div class="m3-split-button m3-split-button--tonal">
+            <div class="m3-split-button m3-split-button--tonal" role="group">
               <button class="m3-button m3-split-button__main" type="button">
                 <span class="m3-button__label">Tonal</span>
               </button>
@@ -947,7 +1055,7 @@
               </div>
             </div>
 
-            <div class="m3-split-button m3-split-button--outlined">
+            <div class="m3-split-button m3-split-button--outlined" role="group">
               <button class="m3-button m3-split-button__main" type="button">
                 <span class="m3-button__label">Contorno</span>
               </button>
@@ -991,7 +1099,7 @@
           La página no debe generar scroll horizontal a 320 px.
         </p>
         <div class="frame-320">
-          <div class="m3-split-button m3-split-button--filled">
+          <div class="m3-split-button m3-split-button--filled" role="group">
             <button class="m3-button m3-split-button__main" type="button">
               <span class="m3-button__label">Programar envío para mañana</span>
             </button>
@@ -1027,8 +1135,8 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
         <pre
           class="code"
-        ><code>&lt;div class="m3-split-button m3-split-button--filled"&gt;
-  &lt;button class="m3-button m3-split-button__main" type="button"&gt;
+        ><code>&lt;div class="m3-split-button m3-split-button--filled" role="group"&gt;
+  &lt;button class="m3-button m3-button--md m3-split-button__main" type="button"&gt;
     &lt;span class="m3-button__label"&gt;Enviar&lt;/span&gt;
   &lt;/button&gt;
 
@@ -1043,6 +1151,14 @@
     &lt;button class="m3-menu__item" type="button" role="menuitem"&gt;…&lt;/button&gt;
   &lt;/div&gt;
 &lt;/div&gt;</code></pre>
+        <p class="m3-type-body-medium note">
+          Sin <code>m3-button--md</code> la talla es Small (40). XSmall se pide
+          con <code>m3-split-button--sm</code> en el contenedor; Medium, Large y
+          XLarge, con la clase de talla en la mitad principal. Para usar la
+          flecha como alternancia en lugar de como disparador del menú, marcala
+          con <code>aria-pressed="true"</code>: recibe la forma y la capa del
+          estado <em>Selected</em> sin abrir nada.
+        </p>
       </section>
     </main>
 
