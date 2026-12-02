@@ -146,6 +146,21 @@
   padding-inline: var(--m3-navigation-rail-leading-space);
 }
 
+/* El icono del menú cambia al expandir: M3 pide que represente que se puede
+ * contraer. Se declaran los dos glifos y se alterna su visibilidad; si el
+ * consumidor solo pone uno, no pasa nada. */
+.m3-navigation-rail__menu-icon--collapse {
+  display: none;
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__menu-icon--expand {
+  display: none;
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__menu-icon--collapse {
+  display: inline;
+}
+
 /* FAB anclado al rail: descansa en elevación 0 (M3, FAB anidado). */
 .m3-navigation-rail__fab.m3-fab {
   --m3-fab-elevation: var(--md-sys-elevation-level-0);
@@ -474,7 +489,10 @@
   }
 }
 
-/* El anillo sigue la píldora: radio completo y 4 de recorte (64 − 56 / 2). */
+/* El anillo rodea el **ítem** (target de todo el ancho) con el radio de la
+ * píldora y 4 de recorte vertical (64 − 56 / 2). Queda 12 px más ancho que la
+ * píldora por lado; es la consecuencia de que el target abarque todo el ancho,
+ * como pide la guía, y de que `outline-offset` sea uniforme. */
 .m3-navigation-rail--expanded .m3-navigation-rail__item:focus-visible {
   outline: 3px solid var(--md-sys-color-primary);
   outline-offset: calc(
@@ -578,6 +596,18 @@
 
 :dir(rtl) .m3-navigation-rail--modal {
   --_m3-navigation-rail-shift: 100%;
+}
+
+@media (forced-colors: active) {
+  /* El scrim se pinta con el color del sistema; sin esto el fondo se aplana a
+   * `Canvas` y el velo desaparece (medido: píxeles idénticos con y sin abrir). */
+  .m3-navigation-rail__scrim {
+    forced-color-adjust: none;
+  }
+
+  .m3-navigation-rail--modal {
+    border: 1px solid CanvasText;
+  }
 }
 
 /* --- Alto contraste ------------------------------------------------------ */

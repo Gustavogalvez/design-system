@@ -46,8 +46,6 @@ const SCRIM_SELECTOR = "[data-navigation-rail-scrim]";
 const EXPANDED_CLASS = "m3-navigation-rail--expanded";
 const OPEN_CLASS = "m3-navigation-rail-container--open";
 const CLOSING_CLASS = "m3-navigation-rail-container--closing";
-/* Margen de la salida del panel: `spatial-default` (500 ms). */
-const EXIT_MS = 520;
 
 const instances = new WeakMap();
 
@@ -95,11 +93,16 @@ export function initNavigationRail(root, options = {}) {
   const scrim = isModal ? container.querySelector(SCRIM_SELECTOR) : null;
   const items = () => [...root.querySelectorAll(ITEM_SELECTOR)];
 
+  /* El rail modal es un diálogo modal de facto: se lo decimos a la tecnología
+   * de asistencia (el consumidor puede añadir `role="dialog"` en el marcado). */
+  if (isModal) root.setAttribute("aria-modal", "true");
+
   let open = isModal
     ? container.classList.contains(OPEN_CLASS)
     : root.classList.contains(EXPANDED_CLASS);
   let opener = null;
   let exitTimer = 0;
+  let scrollLocked = false;
 
   function syncToggle() {
     for (const toggle of toggles) {
@@ -132,6 +135,22 @@ export function initNavigationRail(root, options = {}) {
     syncToggle();
   }
 
+  /** Duración real de la transición de salida (con reduced-motion es ~1 ms). */
+  function transitionMs(element) {
+    const style = getComputedStyle(element);
+    const toMs = (value) => {
+      const v = value.trim();
+      const n = parseFloat(v);
+      if (Number.isNaN(n)) return 0;
+      return v.endsWith("ms") ? n : n * 1000;
+    };
+    const max = (list) => Math.max(0, ...list.split(",").map(toMs));
+    return Math.max(
+      0,
+      max(style.transitionDuration) + max(style.transitionDelay),
+    );
+  }
+
   function setOpen(next, { focusFirst = false, returnFocus = false } = {}) {
     if (open === next) return;
     open = next;
@@ -140,31 +159,40 @@ export function initNavigationRail(root, options = {}) {
     if (isModal) {
       if (open) {
         opener = document.activeElement;
-        lockScroll(document);
+        if (!scrollLocked) {
+          lockScroll(document);
+          scrollLocked = true;
+        }
         applyState();
         if (focusFirst || settings.focusFirstItemOnExpand) {
           items()[0]?.focus({ preventScroll: true });
         }
       } else {
-        unlockScroll(document);
         applyState();
-        /* El panel sigue visible mientras se desplaza: `inert` se retrasa. */
+        /* El foco sale **antes** de `inert`, y siempre a un disparador externo:
+         * el menú de dentro queda inerte y `body` no es un destino útil. */
+        const usable = opener instanceof HTMLElement &&
+          opener !== document.body &&
+          opener.isConnected &&
+          !root.contains(opener);
+        const external = [...toggles].find((node) => !root.contains(node));
+        const target = usable ? opener : external ?? [...toggles][0];
+        target?.focus({ preventScroll: true });
+        /* Inerte de inmediato: quita el panel del orden de tabulación y del
+         * árbol mientras se va; el puntero lo sigue bloqueando `--closing` y el
+         * scrim, que cubre el contenedor. */
+        root.setAttribute("inert", "");
+        root.setAttribute("aria-hidden", "true");
+
+        const exit = Math.max(transitionMs(root), 1);
         exitTimer = window.setTimeout(() => {
           if (open) return;
           container.classList.remove(CLOSING_CLASS);
-          root.toggleAttribute("inert", true);
-          root.setAttribute("aria-hidden", "true");
-        }, EXIT_MS);
-        if (returnFocus) {
-          const usable = opener instanceof HTMLElement &&
-            opener !== document.body &&
-            opener.isConnected;
-          /* Si el abridor no sirve, el foco va a un disparador externo al panel:
-             el de dentro está en `inert` mientras la hoja está cerrada. */
-          const external = [...toggles].find((node) => !root.contains(node));
-          const target = usable ? opener : external ?? [...toggles][0];
-          target?.focus({ preventScroll: true });
-        }
+          if (scrollLocked) {
+            unlockScroll(document);
+            scrollLocked = false;
+          }
+        }, exit);
       }
     } else {
       applyState();
@@ -280,7 +308,10 @@ export function initNavigationRail(root, options = {}) {
       scrim?.removeEventListener("click", onScrimClick);
       document.removeEventListener("keydown", onDocumentKeydown);
       root.removeEventListener("keydown", onKeydown);
-      if (isModal && open) unlockScroll(document);
+      if (scrollLocked) {
+        unlockScroll(document);
+        scrollLocked = false;
+      }
       instances.delete(root);
     },
   };

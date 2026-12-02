@@ -479,10 +479,11 @@
       </p>
 
       <div class="shell">
-        <nav class="m3-navigation-rail m3-navigation-rail--expanded" aria-label="Navegación expandida">
+        <nav class="m3-navigation-rail m3-navigation-rail--expanded" data-navigation-rail aria-label="Navegación expandida">
           <div class="m3-navigation-rail__header">
             <button class="m3-navigation-rail__menu m3-icon-button" type="button"
-                    aria-label="Contraer navegación" aria-expanded="true">
+                    aria-label="Contraer navegación" aria-expanded="true"
+                    data-navigation-rail-toggle>
               <span class="m3-icon" aria-hidden="true">menu_open</span>
             </button>
           </div>
@@ -537,7 +538,8 @@
             <button class="m3-navigation-rail__menu m3-icon-button" type="button"
                     aria-expanded="false" aria-label="Expandir navegación"
                     data-navigation-rail-toggle>
-              <span class="m3-icon" aria-hidden="true">menu</span>
+              <span class="m3-icon m3-navigation-rail__menu-icon--expand" aria-hidden="true">menu</span>
+              <span class="m3-icon m3-navigation-rail__menu-icon--collapse" aria-hidden="true">menu_open</span>
             </button>
             <a class="m3-navigation-rail__fab m3-fab" href="#crear" aria-label="Crear">
               <span class="m3-icon" aria-hidden="true">add</span>
@@ -617,7 +619,8 @@
               <div class="m3-navigation-rail__header">
                 <button class="m3-navigation-rail__menu m3-icon-button" type="button"
                         aria-label="Expandir navegación" aria-expanded="false">
-                  <span class="m3-icon" aria-hidden="true">menu</span>
+                  <span class="m3-icon m3-navigation-rail__menu-icon--expand" aria-hidden="true">menu</span>
+                  <span class="m3-icon m3-navigation-rail__menu-icon--collapse" aria-hidden="true">menu_open</span>
                 </button>
               </div>
               <a class="m3-navigation-rail__item" href="#estrecho" aria-current="page">
@@ -655,7 +658,8 @@
           <button class="m3-icon-button" type="button" aria-expanded="false"
                   aria-label="Expandir navegación" aria-controls="rail-modal"
                   data-navigation-rail-toggle>
-            <span class="m3-icon" aria-hidden="true">menu</span>
+            <span class="m3-icon m3-navigation-rail__menu-icon--expand" aria-hidden="true">menu</span>
+            <span class="m3-icon m3-navigation-rail__menu-icon--collapse" aria-hidden="true">menu_open</span>
           </button>
           <p class="m3-type-body-medium" style="margin-block-start: 16px">
             Pulsa el menú: el panel entra desde el borde de inicio.
@@ -666,12 +670,13 @@
       <div class="m3-navigation-rail-container" data-navigation-rail-modal>
         <div class="m3-navigation-rail__scrim" data-navigation-rail-scrim></div>
         <nav class="m3-navigation-rail m3-navigation-rail--expanded m3-navigation-rail--modal"
-             id="rail-modal" data-navigation-rail aria-label="Navegación modal">
+             id="rail-modal" role="dialog" aria-modal="true" data-navigation-rail aria-label="Navegación modal">
           <div class="m3-navigation-rail__header">
             <button class="m3-navigation-rail__menu m3-icon-button" type="button"
                     aria-expanded="false" aria-label="Contraer navegación"
-                    data-navigation-rail-toggle>
-              <span class="m3-icon" aria-hidden="true">menu_open</span>
+                    aria-controls="rail-modal" data-navigation-rail-toggle>
+              <span class="m3-icon m3-navigation-rail__menu-icon--expand" aria-hidden="true">menu</span>
+              <span class="m3-icon m3-navigation-rail__menu-icon--collapse" aria-hidden="true">menu_open</span>
             </button>
           </div>
           <a class="m3-navigation-rail__item" href="#modal" aria-current="page">

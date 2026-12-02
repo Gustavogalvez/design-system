@@ -5,7 +5,8 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## 0.3.0 — 2026-12-02
 
-Navigation rail completo según la guía de M3 Expressive. Sin cambios de clases
+Navigation rail Expressive (collapsed, expanded y modal) según la guía de M3.
+Sin cambios de clases
 ni de markup existentes: la variante colapsada sigue igual y todo lo nuevo es
 aditivo.
 

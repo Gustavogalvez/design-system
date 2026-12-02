@@ -285,6 +285,20 @@ behavior añade menú, flechas y modal.
 - Sin `--expanded`, el rail reserva `TopSpace` (44). Con header, esa franja es
   el header y crece con el menú y el FAB.
 
+Límites y equivalencias:
+
+- La variante colapsada es el **equivalente funcional al baseline** de M3, que
+  la guía ya no recomienda; el paquete conserva ese comportamiento.
+- El **expanded sustituye al navigation drawer**. Su píldora ocupa todo el
+  ancho, que es la configuración que la guía permite («to resemble the baseline
+  navigation drawer»); la que abraza solo la etiqueta necesitaría otro markup.
+- **«Hide when collapsed»** se resuelve con la variante modal y un disparador
+  externo, no con otro estado.
+- El cambio **collapsed ↔ expanded es instantáneo**: M3 no publica tokens para
+  esa transición y animar solo el ancho deja la etiqueta en un layout inválido.
+- El **icono del menú** cambia de glifo al expandir con
+  `m3-navigation-rail__menu-icon--expand` y `--collapse` (dos `<span>`).
+
 ### Superficie
 
 `m3-surface` + `--surface|lowest|low|container|high|highest`,
