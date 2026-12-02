@@ -200,11 +200,15 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: var(--space-3);
+        /* El hueco mínimo para que dos targets de 48 no se solapen es
+         * max(48, ancho) − ancho: 8 en S (40), 16 en XS (32) y 20 en XS
+         * Narrow (28). 24 cubre las tres filas de la demostración. */
+        gap: var(--space-5);
       }
 
       .widths__label {
-        min-inline-size: 9rem;
+        /* 9rem fijos desbordaban la columna a 320 con el texto al 200 %. */
+        min-inline-size: min(9rem, 100%);
         color: var(--md-sys-color-on-surface-variant);
       }
 
@@ -912,10 +916,12 @@
         <p class="m3-type-body-medium note">
           El marco discontinuo marca el target real. En Small el
           <code>::after</code> lo amplía 4 px por lado sin cambiar el layout; en
-          XS, 8 px. Cuando la caja supera 48 (Wide de S en adelante, M, L y XL),
-          el target es la propia caja: por eso el <code>::after</code> calcula
-          cada eje por separado. Dejar 8 px entre botones Small (16 px entre XS)
-          para que los targets no se solapen.
+          XS, 8 px (10 si la caja es estrecha). Cuando la caja supera 48 (Wide de
+          S en adelante, M, L y XL), el target es la propia caja: por eso el
+          <code>::after</code> calcula cada eje por separado. El hueco mínimo
+          entre dos botones para que los targets no se solapen es
+          <code>max(48, ancho) − ancho</code>: 8 px en Small, 16 en XS y 20 en
+          XS Narrow.
         </p>
       </section>
 

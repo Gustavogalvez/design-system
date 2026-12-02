@@ -342,6 +342,14 @@
     border: 1px solid ButtonText;
   }
 
+  /* Los dos estados que ponen la variable a 0 fuera de este modo (outlined
+   * seleccionado y su deshabilitado) sí pintan el borde de 1 aquí; si no, el
+   * `::after` resuelve los insets con 0 y el target mide 46 en vez de 48. */
+  .m3-icon-button[aria-pressed="true"],
+  .m3-icon-button[aria-pressed="true"]:disabled {
+    --m3-icon-button-border-width: 1px;
+  }
+
   .m3-icon-button[aria-pressed="true"] {
     border-color: Highlight;
   }
