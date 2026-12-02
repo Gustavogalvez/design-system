@@ -1,8 +1,17 @@
 /* Card — Material 3 Expressive.
- * 12dp de radio, 16dp de padding y 8dp entre tarjetas.
- * Elevada: 1 → hover 2 → pressed 1. Rellena y contorno: 0 → hover 1 → pressed 0.
- * La capa de estado (hover 8 %, focus 10 %, pressed 10 %) va en un ::before
- * bajo el contenido, para que funcione en cualquier variante y elemento.
+ * Geometría (containment.md, Cards): radio 12dp (CornerMedium del token
+ * `ContainerShape`) y 16dp de padding; los 8dp entre tarjetas los pone la
+ * colección (grid, lista o carrusel), no la tarjeta. No hay token de altura
+ * mínima: la caja mide lo que mide su contenido.
+ * Elevación (component-tokens.md, FilledCard / ElevatedCard / OutlinedCard):
+ *   elevada   1 → hover 2 → pressed 1
+ *   rellena   0 → hover 1 → pressed 0
+ *   contorno  0 → hover 1 → pressed 0 (OutlineWidth 1.0.dp, sin sombra)
+ * El foco no mueve la elevación: FocusContainerElevation es el nivel de reposo
+ * en las tres variantes.
+ * La capa de estado (hover 8 %, focus 10 %, pressed 10 %; interaction.md)
+ * toma el color del contenido y va en un ::before bajo el contenido, para que
+ * funcione en cualquier variante y elemento.
  */
 
 .m3-card {
@@ -13,13 +22,22 @@
   padding: var(--space-4);
   border: 1px solid transparent; /* OutlineWidth 1.0.dp (solo outlined) */
   border-radius: var(--md-sys-shape-corner-medium);
+  /* El contenedor siempre lo pinta la variante; sin esto un <button> sin
+   * variante arrastraría el ButtonFace del navegador. */
+  background-color: transparent;
   color: inherit;
   text-align: start;
   text-decoration: none;
-  /* Recorta media a sangre en la esquina; no recorta foco ni sombra. */
+  appearance: none;
+  /* Recorta media a sangre en la esquina; no recorta foco ni sombra: el
+   * `overflow` de un elemento no recorta su propio outline/box-shadow. */
   overflow: clip;
   /* URLs, hashes y correos largos no deben romper la contención. */
   overflow-wrap: anywhere;
+  /* La sombra no es geometría, así que va con el spring de efectos (sin
+   * rebote): con `spatial` el overshoot (1.21–1.67) pasaría del nivel y
+   * volvería, y la tarjeta temblaría al elevarse. Sin `all`: el tamaño, el
+   * padding y el radio no animan nunca. */
   transition:
     box-shadow var(--md-sys-motion-effects-default),
     opacity var(--md-sys-motion-effects-fast);
@@ -52,6 +70,8 @@
 
 .m3-card--interactive {
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .m3-card--interactive::before {
@@ -60,43 +80,55 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--md-sys-color-on-surface);
+  /* interaction.md: la capa de estado se tiñe con el color del contenido. El
+   * contenedor hereda `color`, así que en la práctica es on-surface. */
+  background: currentColor;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-.m3-card--interactive:hover::before {
-  opacity: var(--state-hover);
+/* Hover solo con puntero fino: en táctil `:hover` se queda pegado tras el
+ * toque y ni la capa ni la sombra bajan. Misma guarda que el resto del
+ * paquete (navigation-drawer, snackbar); las tarjetas deshabilitadas no
+ * heredan estado (interaction.md). */
+@media (hover: hover) and (pointer: fine) {
+  .m3-card--interactive:hover:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+
+  .m3-card--elevated.m3-card--interactive:hover:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled) {
+    box-shadow: var(--md-sys-elevation-level-2);
+  }
+
+  .m3-card--filled.m3-card--interactive:hover:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled),
+  .m3-card--outlined.m3-card--interactive:hover:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled) {
+    box-shadow: var(--md-sys-elevation-level-1);
+  }
 }
 
 .m3-card--interactive:focus-visible::before {
   opacity: var(--state-focus);
 }
 
-.m3-card--interactive:active::before {
+.m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled)::before {
   opacity: var(--state-pressed);
 }
 
-.m3-card--elevated.m3-card--interactive:hover {
-  box-shadow: var(--md-sys-elevation-level-2);
-}
-
-.m3-card--filled.m3-card--interactive:hover,
-.m3-card--outlined.m3-card--interactive:hover {
+/* El pulsado vuelve al nivel de reposo del token, y va después del hover con
+ * la misma especificidad: con ratón `:active` y `:hover` coinciden. */
+.m3-card--elevated.m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled) {
   box-shadow: var(--md-sys-elevation-level-1);
 }
 
-.m3-card--elevated.m3-card--interactive:active {
-  box-shadow: var(--md-sys-elevation-level-1);
-}
-
-.m3-card--filled.m3-card--interactive:active,
-.m3-card--outlined.m3-card--interactive:active {
+.m3-card--filled.m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled),
+.m3-card--outlined.m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled) {
   box-shadow: var(--md-sys-elevation-level-0);
 }
 
-/* El foco conserva el radio de la tarjeta; base.css usa 4px para el genérico. */
+/* El foco conserva la forma de la tarjeta: base.css ya no fuerza radio en el
+ * anillo y el outline sigue el `border-radius`. 3dp a 2dp de distancia, el
+ * mismo anillo que el resto del paquete. */
 .m3-card--interactive:focus-visible {
   outline: 3px solid var(--md-sys-color-primary);
   outline-offset: 2px;
@@ -104,8 +136,9 @@
 
 /* --- Deshabilitada -------------------------------------------------------- */
 
-/* M3 publica 0.38 para el contenedor. `pointer-events` no quita el foco:
- * el consumidor debe quitar href/tabindex o poner tabindex="-1". */
+/* M3 publica 0.38 para el contenedor y las tres variantes mantienen su
+ * elevación de reposo (DisabledContainerElevation). `pointer-events` no quita
+ * el foco: el consumidor debe quitar href/tabindex o poner tabindex="-1". */
 .m3-card--disabled,
 .m3-card[aria-disabled="true"],
 .m3-card:disabled {
@@ -122,6 +155,33 @@
   .m3-card {
     border-color: CanvasText;
     box-shadow: none;
+  }
+
+  /* La capa de estado perdería el color (forced-colors la fuerza a Canvas) y
+   * el hover dejaría de verse. CanvasText respeta el tema forzado claro u
+   * oscuro y conserva el 8/10 %. */
+  .m3-card--interactive::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .m3-card--disabled,
+  .m3-card[aria-disabled="true"],
+  .m3-card:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
+/* --- Movimiento reducido -------------------------------------------------
+   base.css ya recorta todo; se declara aquí para que el componente sea
+   autónomo, como el resto del paquete. La elevación y la capa dejan de animar
+   y cambian de golpe. */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-card,
+  .m3-card--interactive::before {
+    transition: none;
   }
 }
 
