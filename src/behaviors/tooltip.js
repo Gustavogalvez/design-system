@@ -51,6 +51,12 @@ const openInstances = new Set();
 const VIEWPORT_MARGIN = 8;
 const ARROW_MARGIN = 12;
 
+/* Cuánto vive la clase `--persist`. Son los 1,5 s de M3 más el fundido de
+   salida (`--md-sys-motion-effects-fast`, 150 ms): si la clase se retirara a
+   los 1500 ms, la regla que corta la transición para `Esc` entraría justo
+   cuando el fundido arranca y el cierre por API se vería como un corte seco. */
+const PERSIST_MS = 1650;
+
 const OPPOSITE = {
   top: "bottom",
   bottom: "top",
@@ -129,6 +135,27 @@ function overflow(rect, maxX, maxY) {
 }
 
 /**
+ * Rectángulo de la burbuja sin su escala de entrada. Cerrada vale 0,96, y
+ * `getBoundingClientRect()` incluye ese escalado: medir así dejaría el ajuste
+ * al viewport un 4 % corto justo cuando la burbuja toca un borde. Se anula la
+ * escala solo durante la medida y se restaura en el mismo turno, antes de que
+ * el navegador pinte, así que no arranca ni corta ninguna transición.
+ *
+ * @param {HTMLElement} tooltip
+ * @returns {DOMRect}
+ */
+function layoutRect(tooltip) {
+  const style = tooltip.style;
+  const scale = style.getPropertyValue("scale");
+  const priority = style.getPropertyPriority("scale");
+  style.setProperty("scale", "1");
+  const rect = tooltip.getBoundingClientRect();
+  if (scale) style.setProperty("scale", scale, priority);
+  else style.removeProperty("scale");
+  return rect;
+}
+
+/**
  * Coloca la burbuja: elige el lado que cabe, la centra en el disparador y la
  * desplaza solo lo necesario para que quepa en el viewport.
  *
@@ -157,7 +184,7 @@ function place(instance) {
   const requested = baseSide(tooltip);
   tooltip.dataset.side = requested;
 
-  let rect = tooltip.getBoundingClientRect();
+  let rect = layoutRect(tooltip);
   if (rect.width === 0 || rect.height === 0) return;
 
   const maxX = vw - VIEWPORT_MARGIN;
@@ -168,7 +195,7 @@ function place(instance) {
      que menos se sale y el ajuste posterior la mantiene dentro. */
   if (overflow(rect, maxX, maxY) > 0) {
     tooltip.dataset.side = OPPOSITE[requested];
-    const flipped = tooltip.getBoundingClientRect();
+    const flipped = layoutRect(tooltip);
     if (overflow(flipped, maxX, maxY) < overflow(rect, maxX, maxY)) {
       rect = flipped;
     } else {
@@ -334,7 +361,7 @@ export function initTooltip(root) {
     const timer = view.setTimeout(() => {
       persistTimers.delete(timer);
       anchor.classList.remove(PERSIST_CLASS);
-    }, 1500);
+    }, PERSIST_MS);
     persistTimers.add(timer);
   }
 

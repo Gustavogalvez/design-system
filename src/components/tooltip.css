@@ -14,6 +14,15 @@
    y las variables `--m3-tooltip-shift-*`. Sin ese archivo estas reglas no se
    activan y todo funciona igual.
 
+   Movimiento (M3 no publica tokens de motion para el tooltip): entra con
+   fundido `effects-fast` y una escala leve `spatial-fast` desde 0,96; sale con
+   `effects-fast` en ambas porque cerrar es una acción de descarte. El origen
+   del escalado es el borde que mira al disparador y se resuelve por lado
+   (clase o `data-side`) antes de que arranque la transición, así que no cambia
+   entre fotogramas. La burbuja nunca sale del layout (`visibility`), de modo
+   que la transición arranca desde su propio estado cerrado y no hace falta
+   `@starting-style`.
+
    Contrato: el disparador y el tooltip son hijos directos de
    `.m3-tooltip-anchor`, y el disparador apunta al tooltip con
    `aria-describedby`.
@@ -48,6 +57,12 @@
   --m3-tooltip-shift-y: 0px;
   --m3-tooltip-arrow-shift-inline: 0px;
   --m3-tooltip-arrow-shift-block: 0px;
+  /* Origen del escalado, en coordenadas de la propia burbuja: el borde que
+     mira al disparador. Por defecto la burbuja va encima, así que crece desde
+     su borde inferior; los modificadores de posición y `data-side` lo mueven.
+     Son dos variables porque el eje depende de la orientación del lado. */
+  --m3-tooltip-origin-inline: 50%;
+  --m3-tooltip-origin-block: 100%;
 
   position: absolute;
   /* Por encima de la capa de overlay: la región de snackbar usa el mismo
@@ -89,35 +104,63 @@
   overflow-wrap: break-word;
   /* Decorativo para el puntero: nunca intercepta hover, clic ni selección. */
   pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
   /* M3: la burbuja sigue visible 1,5 s después de que el puntero o el foco se
      vayan. Ese retardo solo lo activa el behavior (`--persist`), porque en CSS
      puro haría que dos anclas vecinas solaparan sus burbujas. */
   --m3-tooltip-persist: 1500ms;
   --m3-tooltip-close-delay: 150ms;
-  transition:
+  /* Retardo de aparición, solo con puntero: al cruzar una fila de iconos evita
+     el destello de cada burbuja. El foco de teclado no lo hereda (ver
+     «Visibilidad»). Decisión propia: M3 no publica un retardo de apertura. */
+  --m3-tooltip-open-delay: 300ms;
+  /* Entrada: el fundido manda (`effects-fast`, 150 ms, sin rebote) y la escala
+     usa la primavera espacial (`spatial-fast`, 350 ms). A 0,96 el rebote de la
+     curva no llega al 1 % de tamaño, así que se lee como un crecimiento. */
+  --m3-tooltip-enter:
+    opacity var(--md-sys-motion-effects-fast),
+    scale var(--md-sys-motion-spatial-fast),
+    visibility 0s linear;
+  /* Salida: `effects-fast` en las dos propiedades y, después del retardo de
+     cierre, la visibilidad cambia cuando el fundido ya terminó. */
+  --m3-tooltip-exit:
     opacity var(--md-sys-motion-effects-fast) var(--m3-tooltip-close-delay),
+    scale var(--md-sys-motion-effects-fast) var(--m3-tooltip-close-delay),
     visibility 0s linear calc(var(--m3-tooltip-close-delay) + 150ms);
+  transform-origin: var(--m3-tooltip-origin-inline) var(--m3-tooltip-origin-block);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.96;
+  transition: var(--m3-tooltip-exit);
 }
 
 /* --- Visibilidad ---------------------------------------------------------
    Hover solo donde el puntero puede reposar de verdad: en táctil, `:hover`
    se queda pegado tras el toque y dejaría una burbuja colgada. El foco de
-   teclado funciona siempre. */
+   teclado funciona siempre y sin retardo.
+
+   La burbuja no tiene regla `:hover` propia: `pointer-events: none` hace que
+   nunca reciba el puntero, así que la región que mantiene el tooltip es el
+   ancla. Tampoco hay regla de hover sin guarda: la única que existe vive en
+   `@media (hover: hover)`. */
 
 @media (hover: hover) {
   .m3-tooltip-anchor:hover > .m3-tooltip {
     opacity: 1;
     visibility: visible;
-    transition-delay: 0s;
+    scale: 1;
+    transition: var(--m3-tooltip-enter);
+    /* Un único valor para las tres propiedades: el fundido, la escala y la
+       visibilidad esperan lo mismo. */
+    transition-delay: var(--m3-tooltip-open-delay);
   }
 }
 
 .m3-tooltip-anchor:has(:focus-visible) > .m3-tooltip {
   opacity: 1;
   visibility: visible;
-  transition-delay: 0s;
+  scale: 1;
+  /* Restablece también el `transition-delay` del hover: el foco entra ya. */
+  transition: var(--m3-tooltip-enter);
 }
 
 /* Un disparador deshabilitado no recibe foco: si el tooltip se abriera con el
@@ -126,6 +169,7 @@
 .m3-tooltip-anchor:has(> :disabled) > .m3-tooltip {
   opacity: 0;
   visibility: hidden;
+  scale: 0.96;
 }
 
 /* Disparador sin límite visual (texto, enlace en línea): M3 pide 8 dp. */
@@ -139,7 +183,8 @@
 .m3-tooltip--open {
   opacity: 1;
   visibility: visible;
-  transition-delay: 0s;
+  scale: 1;
+  transition: var(--m3-tooltip-enter);
 }
 
 /* --- Estado del comportamiento (src/behaviors/tooltip.js) ----------------
@@ -151,7 +196,8 @@
 .m3-tooltip-anchor.m3-tooltip-anchor--visible > .m3-tooltip {
   opacity: 1;
   visibility: visible;
-  transition-delay: 0s;
+  scale: 1;
+  transition: var(--m3-tooltip-enter);
 }
 
 /* Con `--persist` el cierre respeta el retardo de 1,5 s; sin él (Esc) es
@@ -160,6 +206,7 @@
   > .m3-tooltip {
   opacity: 0;
   visibility: hidden;
+  scale: 0.96;
   /* Sin transición: cambiar el retardo no reprograma un cierre ya iniciado, y
      la burbuja anterior seguía visible 155 ms durante el cruce. */
   transition: none;
@@ -169,6 +216,7 @@
   > .m3-tooltip {
   opacity: 0;
   visibility: hidden;
+  scale: 0.96;
 }
 
 /* Persistencia de 1,5 s gestionada por el behavior: al ocultar añade esta
@@ -191,21 +239,28 @@
 .m3-tooltip--top {
   inset-block-start: auto;
   inset-block-end: calc(100% + var(--m3-tooltip-offset));
+  --m3-tooltip-origin-inline: 50%;
+  --m3-tooltip-origin-block: 100%;
 }
 
 /* Debajo: el caso de los elementos de app bar. */
 .m3-tooltip--bottom {
   inset-block-start: calc(100% + var(--m3-tooltip-offset));
   inset-block-end: auto;
+  --m3-tooltip-origin-inline: 50%;
+  --m3-tooltip-origin-block: 0%;
 }
 
-/* Al inicio (izquierda en LTR, derecha en RTL), centrado en vertical. */
+/* Al inicio (izquierda en LTR, derecha en RTL), centrado en vertical. El
+   origen cae en el borde de fin, que es el que toca el disparador. */
 .m3-tooltip--start {
   inset-block-start: 50%;
   inset-block-end: auto;
   translate: var(--m3-tooltip-shift-x) calc(-50% + var(--m3-tooltip-shift-y));
   inset-inline-start: auto;
   inset-inline-end: calc(100% + var(--m3-tooltip-offset));
+  --m3-tooltip-origin-inline: 100%;
+  --m3-tooltip-origin-block: 50%;
 }
 
 /* Al final, centrado en vertical. */
@@ -215,22 +270,44 @@
   translate: var(--m3-tooltip-shift-x) calc(-50% + var(--m3-tooltip-shift-y));
   inset-inline-start: calc(100% + var(--m3-tooltip-offset));
   inset-inline-end: auto;
+  --m3-tooltip-origin-inline: 0%;
+  --m3-tooltip-origin-block: 50%;
+}
+
+/* En RTL el borde que mira al disparador es el físico contrario. */
+:dir(rtl) .m3-tooltip--start {
+  --m3-tooltip-origin-inline: 0%;
+}
+
+:dir(rtl) .m3-tooltip--end {
+  --m3-tooltip-origin-inline: 100%;
 }
 
 /* Alineación de borde para `--top` / `--bottom`: en lugar de centrar, la
    burbuja crece hacia dentro desde el borde de inicio o de fin del
    disparador. Es la forma de evitar recortes en la primera y la última
-   columna sin JavaScript (ver "Límites" en el doc). */
+   columna sin JavaScript (ver "Límites" en el doc). El escalado nace en esa
+   misma esquina, no en el centro. */
 .m3-tooltip--align-start {
   inset-inline-start: 0;
   inset-inline-end: auto;
   translate: var(--m3-tooltip-shift-x) var(--m3-tooltip-shift-y);
+  --m3-tooltip-origin-inline: 0%;
 }
 
 .m3-tooltip--align-end {
   inset-inline-start: auto;
   inset-inline-end: 0;
   translate: var(--m3-tooltip-shift-x) var(--m3-tooltip-shift-y);
+  --m3-tooltip-origin-inline: 100%;
+}
+
+:dir(rtl) .m3-tooltip--align-start {
+  --m3-tooltip-origin-inline: 100%;
+}
+
+:dir(rtl) .m3-tooltip--align-end {
+  --m3-tooltip-origin-inline: 0%;
 }
 
 /* --- Flecha opcional -----------------------------------------------------
@@ -304,23 +381,30 @@
    en el que cabe de verdad, más los desplazamientos de ajuste. El selector de
    atributo gana por especificidad a los modificadores de posición y a las
    alineaciones de borde, sin `!important` y sin depender del orden. Sin JS el
-   atributo no existe y mandan las clases. */
+   atributo no existe y mandan las clases.
+
+   El origen del escalado también sigue al lado efectivo: se escribe en el
+   mismo gesto que `data-side`, antes de que el navegador recalcule y arranque
+   la transición, así que no salta a mitad de la entrada. */
 
 .m3-tooltip[data-side="top"],
 .m3-tooltip[data-side="bottom"] {
   inset-inline-start: 50%;
   inset-inline-end: auto;
   translate: calc(-50% + var(--m3-tooltip-shift-x)) var(--m3-tooltip-shift-y);
+  --m3-tooltip-origin-inline: 50%;
 }
 
 .m3-tooltip[data-side="top"] {
   inset-block-start: auto;
   inset-block-end: calc(100% + var(--m3-tooltip-offset));
+  --m3-tooltip-origin-block: 100%;
 }
 
 .m3-tooltip[data-side="bottom"] {
   inset-block-start: calc(100% + var(--m3-tooltip-offset));
   inset-block-end: auto;
+  --m3-tooltip-origin-block: 0%;
 }
 
 /* En RTL el 50 % lógico cae en el borde derecho. */
@@ -334,16 +418,29 @@
   inset-block-start: 50%;
   inset-block-end: auto;
   translate: var(--m3-tooltip-shift-x) calc(-50% + var(--m3-tooltip-shift-y));
+  --m3-tooltip-origin-block: 50%;
 }
 
 .m3-tooltip[data-side="start"] {
   inset-inline-start: auto;
   inset-inline-end: calc(100% + var(--m3-tooltip-offset));
+  --m3-tooltip-origin-inline: 100%;
 }
 
 .m3-tooltip[data-side="end"] {
   inset-inline-start: calc(100% + var(--m3-tooltip-offset));
   inset-inline-end: auto;
+  --m3-tooltip-origin-inline: 0%;
+}
+
+/* El origen lateral se refleja con el eje: en RTL `start` deja el ancla a la
+   izquierda de la burbuja y `end` a la derecha. */
+:dir(rtl) .m3-tooltip[data-side="start"] {
+  --m3-tooltip-origin-inline: 0%;
+}
+
+:dir(rtl) .m3-tooltip[data-side="end"] {
+  --m3-tooltip-origin-inline: 100%;
 }
 
 /* La punta sigue el lado efectivo, no el modificador del markup. El `border`
@@ -453,7 +550,16 @@
   text-wrap: pretty;
 }
 
-/* `prefers-reduced-motion` ya lo cubre base.css (transición global a 1 ms). */
+/* --- Movimiento reducido -------------------------------------------------
+   base.css ya recorta toda duración a 1 ms; aquí se quita además la escala
+   propia para que la burbuja no cambie de tamaño en absoluto. El retardo de
+   cierre se conserva: es la persistencia de 1,5 s que pide M3, no movimiento. */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-tooltip {
+    scale: 1;
+  }
+}
 
 /* --- Alto contraste ------------------------------------------------------
    En modo de colores forzados los fondos se aplanan: el borde mantiene la
