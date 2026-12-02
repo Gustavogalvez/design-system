@@ -4,6 +4,12 @@
    Variantes: completa (100%), inset (16/0), middle-inset (16/16) y vertical.
    Es un elemento decorativo: no tiene estados, no tiene target y no entra en
    el orden de tabulación.
+
+   Fuente: containment.md § Divider (full-width 100 %, inset 16/0,
+   middle-inset 16/16, vertical, color role "Outline variant", "decorative
+   elements, which have no contrast minimums") y component-tokens.md § Divider,
+   que solo publica `Thickness 1.0.dp`: el componente no tiene color propio, ni
+   forma, ni tokens de movimiento.
    ========================================================================== */
 
 .m3-divider {
@@ -12,15 +18,19 @@
   --m3-divider-inset-start: var(--space-4); /* Inset left margin 16dp */
   --m3-divider-inset-end: var(--space-4); /* Middle-inset right margin 16dp */
 
-  /* En grid se estira en la celda; en flujo normal y en columna flex, el ancho
-     automático ya lo llena. En fila flex hace falta `--grow` (ver abajo). */
+  /* Se estira en los dos ejes con el tamaño automático; `justify-self` y
+     `align-self: stretch` lo mantienen a todo el ancho y alto aunque el
+     contenedor alinee sus ítems al centro. La cruz de la horizontal mide 0, así
+     que en una fila flex ese `align-self` la ancla al inicio en vez de seguir
+     al `align-items` del padre: para centrarla hay que devolverle
+     `align-self: center`. */
   justify-self: stretch;
   align-self: stretch;
   display: block;
   flex: none;
   box-sizing: border-box;
   /* La línea es un borde, no un fondo: así se imprime aunque el navegador no
-     pinte fondos, y el alto contraste la adapta solo. */
+     pinte fondos, y el alto contraste la adapta solo (ver más abajo). */
   block-size: 0;
   margin: 0;
   border: 0;
@@ -47,20 +57,26 @@
 
 /* Vertical: 1dp de ancho. No tiene equivalente nativo: se marca con
    <div role="separator" aria-orientation="vertical">.
-   Se estira con el contenedor flex/grid; si el padre no lo estira, fija
-   --m3-divider-length. */
+   `block-size: auto` deja que flex y grid lo estiren con `align-self`;
+   `min-block-size: 100%` cubre el flujo de bloque, donde no existe stretch:
+   con un padre de alto definido la línea llega a todo el alto, igual que la
+   horizontal llega a todo el ancho. Si el padre no tiene alto no hay nada que
+   separar y mide 0. `--m3-divider-length` manda en ambos casos (así lo usa
+   toolbar.css, que lo fija en 24 y lo centra). */
 .m3-divider--vertical {
   align-self: stretch;
   inline-size: 0;
   block-size: var(--m3-divider-length, auto);
+  min-block-size: var(--m3-divider-length, 100%);
   border: 0;
   border-inline-start: var(--m3-divider-thickness) solid
     var(--md-sys-color-outline-variant);
   margin: 0;
 }
 
-/* En un contenedor flex, el divisor no tiene tamaño intrínseco: crece con esta
-   utilidad. Sirve para la horizontal en fila y para la vertical en columna. */
+/* En una fila flex el divisor horizontal no tiene tamaño intrínseco y mide 0
+   de ancho: crece con esta utilidad. La vertical ya se estira sola por la cruz
+   de la fila, así que aquí solo hace falta para la horizontal. */
 .m3-divider--grow {
   flex: 1 1 auto;
 }
@@ -71,13 +87,20 @@
   margin-inline: 0;
 }
 
-/* Sin movimiento: no hay transición ni animación que reduzca, así que
-   `prefers-reduced-motion` no requiere reglas propias. */
+/* Sin movimiento: M3 no define transición ni animación para el divisor (su
+   único token es el grosor), así que no hay nada que animar ni que reducir y
+   `prefers-reduced-motion` no necesita regla. Medido en Chromium: ni
+   `transition` ni `animation` declaradas, `getAnimations()` vacío en reposo y
+   con movimiento reducido. */
 
-/* Alto contraste: la línea es un `border`, y el modo forzado ya reescribe su
-   color a un color de sistema (CanvasText). No hace falta regla propia; la que
-   había pintaba un `background` sobre una caja de 0 de alto y de 0 de ancho en
-   la vertical, así que nunca se veía. */
+/* Alto contraste: no necesita regla propia, y está comprobado con emulación
+   real (`forced-colors: active`, paleta forzada oscura): la línea se pinta en
+   CanvasText sobre Canvas y conserva el grosor. Por dos motivos: `border-color`
+   es una de las propiedades que el modo forzado reescribe (CSS Color Adjust,
+   "Forced Colors Mode") y la línea es un `border`, no un `background` (un fondo
+   sí desaparecería). Los divisores internos de menu.css y side-sheet.css
+   repiten `border-block-start-color: CanvasText`: es redundante, pero si algún
+   día cambia el mecanismo hay que alinearlos. */
 
 /* En impresión el navegador puede aclarar los colores para ahorrar tinta. */
 @media print {
