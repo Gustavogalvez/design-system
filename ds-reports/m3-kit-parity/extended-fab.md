@@ -10,6 +10,8 @@ color. La geometría interior (padding, hueco, icono y radio) y la tipografía
 pasan a ser las del kit.
 
 Fecha: 2026-12-02 · Rama `feat/m3-kit-parity` · Base `568dc56`.
+Re-verificación adversaria: §8 (commit auditado `09fb5ba`, corrección
+`f035308`, sin push).
 Fuente: espejo `figma/material3` — página **Buttons** (`55141:14168`),
 `COMPONENT_SET` «Extended FAB» (`57998:43095`, 72 variantes = 3 tallas × 6
 colores × 4 estados). Consultas con `figma-local.mjs` (`tree`, `node`, `var`) y
@@ -152,7 +154,7 @@ kit («Label»):
 La diferencia (0,33 – 3,66 px) está entera en el avance tipográfico: el preview
 carga Roboto Flex variable y Figma usa Roboto estático. Padding, hueco, icono y
 alto coinciden al píxel, así que no es una desviación de geometría del
-componente (ver §6.2).
+componente (ver §6.2 y la descomposición medida en §8.2).
 
 ### Consumidores
 
@@ -165,8 +167,10 @@ componente (ver §6.2).
 | FAB expandido | 98,86 × 56 · r16 · hueco 8 · etiqueta 14/20·500 | idéntico |
 | Vuelta a reposo | 56 × 56 | idéntico |
 
-El rail no carga `extended-fab.css`: morpha el `.m3-fab` con sus propias reglas
-en `navigation-rail.css` y la etiqueta `label-large`. No se tocó.
+El rail no carga reglas del Extended FAB: `src/index.css` importa
+`extended-fab.css` para todos los previews (§8.5), pero el FAB del rail lleva
+`.m3-fab` y sus propias reglas en `navigation-rail.css`, y la etiqueta
+`label-large`. No se tocó.
 
 ## 5. Verificación
 
@@ -203,7 +207,10 @@ los FAB se apilan sin desbordar.
    medium/large. La geometría interior no cambia; solo el ancho HUG.
 3. **Tracking del small.** El kit mide 0,15 px; el token
    `--md-sys-typescale-title-medium-tracking` es `0.0125em` → 0,2 px a 16 px.
-   Diferencia de 0,05 px, propiedad de la escala tipográfica, no del componente.
+   La diferencia no es 0,05 px sueltos: `letter-spacing` se aplica a cada uno de
+   los cinco caracteres de «Label», así que son 0,25 px (medido en §8.2) y
+   explican el 76 % del +0,33 px del small. Es propiedad de la escala
+   tipográfica, no del componente.
 4. **Anillo de foco `primary`, no `secondary`.** El kit dibuja el indicador con
    `secondary`; sobre el FAB secondary-container sería el mismo color (1:1) y el
    anillo desaparecería. Se mantiene el anillo global del paquete (`primary`,
@@ -252,3 +259,263 @@ Queda para la campaña de docs, como en `fab.md`.
 - `ds-reports/m3-kit-parity/extended-fab.md` — este informe.
 - `tools/probes/extended-fab-kit.js` y `tools/probes/extended-fab-rail.js` —
   medición (viven fuera del paquete, como los probes anteriores).
+
+## 8. Re-verificación adversaria
+
+Ataqué `09fb5ba` con medición propia, no con el probe del autor: 18 cajas
+(3 tallas × 6 `Color` del kit) bajo seis combinaciones de pseudo-clase forzadas
+con `CSS.forcePseudoState` (`hover`, `focus-visible`, `active` y sus cruces),
+ratón real por `Input.dispatchMouseEvent`, `forced-colors` emulado, texto al
+200 % de verdad (`--root-font 32`) y consulta al árbol de accesibilidad.
+
+**Veredicto: se mantiene «paridad alta».** Ningún valor de geometría, color,
+tipografía o estado necesita cambio: lo que aparece en esta pasada es de
+demostración y de redacción, no de comportamiento. Dos correcciones
+(`f035308`), ninguna toca una declaración de estilo: el preview no renderizaba
+dos de las seis clases nuevas y un comentario describía mal la precedencia.
+
+### 8.1 Tipografía y caja real del texto
+
+El rol ligado a cada talla sale del CSS y se mide sobre el `TEXT` real, no
+sobre tokens:
+
+| Talla | Rol | `font` | Caja de la etiqueta | Caja del botón | Holgura vertical | Recorte |
+|---|---|---|---:|---:|---:|---|---|
+| Small | `title-medium` | 16/24 · 500 · 0,2 px | 40,33 × 24 | 104,33 × 56 | 32 px (16+16) | no |
+| Medium | `title-large` | 22/28 · 400 · 0 | 51,25 × 28 | 143,25 × 80 | 52 px (26+26) | no |
+| Large | `headline-small` | 24/32 · 400 · 0 | 55,34 × 32 | 163,34 × 96 | **64 px dentro de 96** | no |
+
+`labelInside`, `labelFitsLine` y `clipped` dan `true/true/false` en las tres:
+la caja de línea (`line-height`) es exactamente la del rol, está centrada en el
+alto y no se recorta pese a `overflow: hidden`. El ancho de la etiqueta, medido
+con `getBoundingClientRect`, es el avance del texto: no hay padding de más (ver
+§8.2). La única desviación de rol es el tracking del small: 0,2 px frente a
+0,15 px del kit.
+
+**200 % de texto** (tokens del rol duplicados, y también `--root-font 32`
+sobre la página real):
+
+| Talla | Rol ×2 | Caja del botón | Etiqueta | Líneas | Holgura por lado | Recorte |
+|---|---:|---:|---:|---:|---:|---|
+| Small | 32/48 | 139,64 × 56 | 75,64 × 48 | 1 | 4 px | no |
+| Medium | 44/56 | 185,30 × 80 | 93,30 × 56 | 1 | 12 px | no |
+| Large | 48/64 | 208,78 × 96 | 100,78 × 64 | 1 | 16 px | no |
+
+Con `--root-font 32` (200 % real de zoom) a 1280 × 900: 293,80 × 56,
+398,83 × 80 y 439,63 × 96, `clipped = 0`, `overflow = 0` y el icono sigue
+centrado (0,0 px de desvío). Forzando `max-inline-size: 120px` la etiqueta
+envuelve (2/5/5 líneas) y el botón crece en alto (96/280/320) sin recortar: es
+lo que documenta la desviación §6.10.
+
+### 8.2 HUG: la geometría interior es exacta y el ancho lo mueve la fuente
+
+La suma interior del paquete es la del kit, sin sobrantes:
+
+| Talla | `padding + icono + hueco` (paquete) | `caja − etiqueta` (kit) | Etiqueta forzada al ancho del kit | Caja resultante / kit |
+|---|---:|---:|---:|---:|
+| Small | 16+16+24+8 = **64** | 104−40 = **64** | 40 px | **104 / 104** |
+| Medium | 26+26+28+12 = **92** | 146−54 = **92** | 54 px | **146 / 146** |
+| Large | 28+28+36+16 = **108** | 167−59 = **108** | 59 px | **167 / 167** |
+
+Con la etiqueta del kit, la caja es el ancho del kit al píxel: lo que queda en
+la tabla de §4 es avance de glifo. Descompuesto midiendo el mismo texto con y
+sin cada eje:
+
+| Talla | Δ caja | `letter-spacing` | Eje óptico (`opsz`) | Familia y métricas | Σ |
+|---|---:|---:|---:|---:|---:|
+| Small | +0,33 | **+0,25** (5 × 0,05) | −0,31 | +0,39 | +0,33 |
+| Medium | −2,75 | 0 | **−2,13** | −0,62 | −2,75 |
+| Large | −3,66 | 0 | **−2,88** | −0,78 | −3,66 |
+
+El eje óptico es el factor dominante en medium y large: con
+`font-optical-sizing: auto` la variable dibuja el glifo con el trazo de 24 px,
+más estrecho que el Roboto estático del kit; al fijar el eje
+(`font-variation-settings: normal; font-optical-sizing: none`) la etiqueta sube
+a 53,38 y 58,22, casi el valor del kit. En el small ese −0,31 y el +0,39 de
+familia se cancelan casi del todo, y el +0,33 es tracking. No se toca: el
+paquete usa la misma familia con el mismo ajuste en botones, app bar y el resto
+de la escala, y forzar el ancho con padding sería alejarse del kit.
+**Descartado como defecto.**
+
+### 8.3 Colores: nueve clases, sin ambigüedad
+
+Las nueve clases y sus pares, medidos en claro y oscuro (12/12 fondo y tinta
+iguales al rol):
+
+| Clase | Contenedor | Contenido |
+|---|---|---|
+| (base) / `--primary` / `--primary-container` | `primary-container` | `on-primary-container` |
+| `--secondary` / `--secondary-container` | `secondary-container` | `on-secondary-container` |
+| `--tertiary` / `--tertiary-container` | `tertiary-container` | `on-tertiary-container` |
+| `--primary-filled` | `primary` | `on-primary` |
+| `--secondary-filled` | `secondary` | `on-secondary` |
+| `--tertiary-filled` | `tertiary` | `on-tertiary` |
+
+Las 20 parejas posibles de dos clases (10 sin orden × los dos órdenes en el
+atributo `class`) dan siempre el mismo resultado: **rol pleno → contenedor
+explícito → alias**. No hay ambigüedad ni dependencia del orden del HTML; la
+precedencia es el orden de declaración en el archivo, porque las tres familias
+pesan una sola clase. El comentario del CSS decía «la clase más específica
+gana» y se corrigió.
+
+Contraste (texto e icono, que heredan el mismo `color` en 12/12):
+
+| Modo | Reposo | Hover (capa 8 %) | Foco/pulsado (capa 10 %) |
+|---|---|---|---|
+| Oscuro (6 colores) | 6,04 – 6,10 | 5,28 – 5,47 | 5,07 – 5,31 |
+| Claro (6 colores) | 6,05 – 6,11 | 5,05 – 5,48 | **4,84 – 5,33** |
+
+Todo ≥ 4,5, incluido el peor caso (claro, `tertiary-filled` enfocado, 4,84).
+La capa de estado es `currentColor` en las 12 combinaciones, así que no hay
+capa blanca ni color fijo.
+
+Anillo: `primary` contra la superficie del preview da **13,06** (oscuro) y
+**6,09** (claro), y contra `surface-container-low` 12,52 / 5,78. Sí coincide
+con el relleno cuando el FAB es del mismo rol (`primary` = 1,00; contra
+`primary-container` 1,15 en oscuro), pero el `outline-offset: 2px` deja una
+franja de superficie entre contenedor y anillo, así que el anillo no toca el
+relleno. Elegir `secondary` (lo que hace el kit) no arregla ese caso: chocaría
+igual con `secondary-container`. La decisión de §6.4 se mantiene; lo que se
+corrige es el motivo, no la elección.
+
+### 8.4 Estados: pseudo-clases reales
+
+18 cajas × 6 combinaciones (108 celdas) más el deshabilitado y el «sin icono»,
+forzando la pseudo-clase en el motor y repitiendo con ratón real sobre dos FAB
+del preview:
+
+| Combinación | Capa | Elevación | Anillo |
+|---|---:|---|---|
+| Reposo | 0 | 3 | — |
+| `:hover` | **0,08** | **4** | — |
+| `:focus-visible` | **0,10** | 3 | 3 px `primary`, offset 2 |
+| `:active` | **0,10** | 3 | — |
+| `:hover` + `:focus-visible` | 0,10 | **3** | 3 px `primary`, offset 2 |
+| `:hover` + `:active` | 0,10 | **3** | — |
+| Deshabilitado (+ `:hover` forzado) | 0 | `none` | — |
+
+Con ratón real: reposo 0/3 → hover 0,08/4 → pulsado 0,10/3 → foco 0,10/3 +
+anillo. Es decir, **el hover sí sube a nivel 4 cuando está solo** (es lo que
+publica el kit para `Hovered`) y **no sube cuando coincide con foco o pulsado**,
+porque la regla de nivel 3 se declara después con la misma especificidad. Las
+dos lecturas posibles del brief quedan cubiertas.
+
+En `forced-colors: active`: fondo `Canvas` (#000), tinta `CanvasText` (#FFF),
+borde `1 px solid ButtonText`, sombra `none`, anillo **`3 px solid Highlight`
+(#1AEBFF) con offset 2** y capa 0,10. El borde suma 2 px al ancho HUG
+(104,33 → **106,33**) y al cuadrado colapsado (56 → 58); es el precio de
+conservar la silueta cuando el relleno y la sombra desaparecen, y ya estaba
+antes de `09fb5ba`. Deshabilitado en colores forzados: tinta `GrayText`.
+
+Árbol de accesibilidad: un FAB `--collapsed` **sin `aria-label`** conserva el
+nombre (`button`, «Crear aviso») aunque la etiqueta esté a ancho 0 y opacidad 0,
+así que el `aria-label` del contrato es una recomendación y no la única fuente
+del nombre.
+
+### 8.5 Consumidores: el rail no cambia
+
+`preview/navigation-rail.html`, mismo probe: 56 × 56, radio 16, padding 16/16,
+icono 24, sin sombra, capa 0 → 98,86 × 56, radio 16, hueco 8, etiqueta
+14/20 · 500 → 56 × 56 al volver. Idéntico a §4.
+
+La frase «el rail no carga `extended-fab.css`» era falsa: `src/index.css:18` lo
+importa para todos los previews. No hay fuga porque el FAB del rail lleva
+`.m3-navigation-rail__fab` + `.m3-fab` y ninguna clase `m3-extended-fab*`; se
+comprobó el `className` medido y las seis reglas nuevas no lo alcanzan.
+
+### 8.6 Regresión
+
+| Página (320 × 800) | Desborde | Consola |
+|---|---:|---|
+| `preview/extended-fab.html` | 0 | 0 |
+| `preview/fab.html` | 0 | 0 |
+| `preview/fab-menu.html` | 0 | 0 |
+| `preview/navigation-rail.html` | 0 | 0 |
+| `gallery.html` | 0 | 0 |
+
+`css-audit`: 42 archivos, `PROBLEMAS: 0`, ningún selector en varios archivos.
+`motion-audit`: 37 archivos, P1 0; los P2/P3 son previos y de otros archivos
+(button-group, checkbox, divider, field, list, search, surface); el Extended FAB
+no aparece.
+
+320 px **y** 200 % de texto a la vez: la página desborda 89 px, pero el commit
+base `568dc56` da exactamente los mismos 89 px. La causa es el `min-content` del
+`h1` (361,27 px), no el componente: las etiquetas de las tres tallas envuelven
+(2 líneas en medium y large), `clipped = 0` y ningún FAB se sale de su sección.
+Fuera del alcance de esta rama.
+
+### 8.7 Correcciones a este informe
+
+1. §4 «El rail no carga `extended-fab.css`» → lo importa `index.css`; lo que
+   evita la fuga es el prefijo de clase. Corregido en el texto.
+2. §6.3 «Diferencia de 0,05 px» → son 0,25 px (5 caracteres × 0,05), el 76 % del
+   +0,33 del small. Corregido en el texto.
+3. §4 avance de la etiqueta: queda descompuesto por eje óptico, tracking y
+   métricas (§8.2). La conclusión no cambia.
+4. §1 y §4 anillo: el indicador del kit es una caja de 108 × 60 con trazo de
+   3 px centrado, o sea una banda de 0,5 a 3,5 px por fuera; el anillo global
+   del paquete va de 2 a 5 px por fuera. El radio coincide (`radio + offset` =
+   18/22/30, el radio + 2 del kit). Equivalente, no idéntico.
+5. §3 «primera fila con los tres contenedores» → el preview usaba los alias y
+   `--secondary-container`/`--tertiary-container` **no se renderizaban en
+   ninguna parte** (solo los construía el probe). Corregido en `f035308`: las
+   filas de «Seis colores» y «Tema claro» usan los seis nombres explícitos y
+   los alias siguen en el resto de la página.
+6. §3 precedencia: el comentario decía «gana la clase más específica»; las tres
+   familias pesan lo mismo y gana la última declarada. Corregido.
+
+### 8.8 Sospechas descartadas, con la medida
+
+| Sospecha | Resultado |
+|---|---|
+| El kit liga el small a `label-large` | No: el `TEXT` es Roboto Medium 16/24, `letterSpacing` 0,15, peso 500 → `title-medium` |
+| Medium a `title-medium` o Large a `title-large` | No: 22/28 · 400 y 24/32 · 400, leídos del `TEXT` de cada variante |
+| 32 px de interlínea recortados dentro de 96 | No: sobran 32 px por lado; al 200 % (64) sobran 16 y el botón no crece |
+| Hay padding de más en el HUG | No: 64/92/108 interiores = `caja − etiqueta` del kit; con la etiqueta del kit la caja da 104/146/167 exactos |
+| Dos clases de color son ambiguas | No: 20 parejas × 2 órdenes, siempre rol pleno → contenedor → alias |
+| El texto o el icono bajan de 4,5 con la capa de estado | No: mínimo 4,84 (claro, tertiary, enfocado) |
+| El anillo desaparece sobre algún color | No contra la superficie (13,06/6,09); coincide con el relleno del mismo rol (1,00) pero el offset de 2 px lo separa |
+| El hover sube de nivel un FAB enfocado o pulsado | No: 0,10 y nivel 3 en los cruces; solo sube a 4 cuando está solo |
+| `forced-colors` pierde el borde, la sombra o el anillo | Conserva borde `ButtonText`, quita la sombra y pinta el anillo `Highlight` de 3 px |
+| El colapsado sin `aria-label` queda sin nombre | No: el árbol de accesibilidad conserva «Crear aviso» |
+| Las clases nuevas se filtran al FAB del rail | No: el rail solo lleva `.m3-fab`; 56 → 98,86 → 56, icono 24, sin sombra |
+| El cambio mueve `fab`, `fab-menu` o `gallery` | No: 0 desborde y consola limpia en las cinco páginas |
+
+### 8.9 Verificación
+
+    node tools/serve.js design-system 8137
+    node tools/cdp-states.js --url http://127.0.0.1:8137/preview/extended-fab.html \
+      --width 1280 --height 900 --setup tools/probes/extended-fab-adv.js --json efab.json
+    # 20 nodos × 6 estados: reposo 0/3 · hover 0,08/4 · foco 0,10/3+anillo
+    # pulsado 0,10/3 · hover+foco 0,10/3 · hover+pulsado 0,10/3
+    # deshabilitado 0/none · AX «Crear aviso» en el colapsado sin aria-label
+
+    node tools/adv-run.js --url http://127.0.0.1:8137/preview/extended-fab.html \
+      --media "forced-colors=active" \
+      --force "main .m3-extended-fab--primary:focus-visible" \
+      --eval tools/probes/extended-fab-adv-media.js
+    # borde 1 ButtonText · sombra none · anillo 3 Highlight offset 2 · 106 × 56
+
+    node tools/adv-run.js --url http://127.0.0.1:8137/preview/extended-fab.html \
+      --root-font 32 --eval tools/probes/extended-fab-text200.js
+    # 200 %: 3 tallas, 1 línea, clipped 0, overflow 0, icono centrado
+
+    .\tools\ds-probe.ps1 -Page preview/extended-fab.html -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\extended-fab-kit.js
+    # checks=430 failures=0 · consola 0
+
+    .\tools\ds-probe.ps1 -Page preview/extended-fab.html,preview/fab.html,preview/fab-menu.html,preview/navigation-rail.html,gallery.html -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\overflow-320.js
+    # overflow 0 en las cinco · consola 0
+
+    node tools/css-audit.js design-system    # 42 archivos · PROBLEMAS: 0
+    node tools/motion-audit.js design-system # 37 archivos · P1 0
+
+### 8.10 Archivos de la corrección
+
+- `preview/extended-fab.html` — las filas de seis colores usan `--*-container`.
+- `src/components/extended-fab.css` — solo el comentario de precedencia.
+- `ds-reports/m3-kit-parity/extended-fab.md` — esta sección y las correcciones
+  de §4, §6.3 y §7.
+- `tools/probes/extended-fab-adv.js`, `extended-fab-adv-media.js` y
+  `extended-fab-text200.js` — medición de esta pasada.
+- `ds-docs/extended-fab.md` **no se toca**: sigue como deuda P2 de la campaña
+  de docs.
