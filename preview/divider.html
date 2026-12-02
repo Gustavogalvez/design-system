@@ -89,6 +89,21 @@
         display: grid;
         gap: var(--space-4);
       }
+      .flex-col {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+      .flex-row-demo {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+      }
+      /* En una fila flex la horizontal se ancla al inicio de la cruz (mide 0 de
+         alto), así que se centra a mano para la muestra. */
+      .flex-row-demo .m3-divider {
+        align-self: center;
+      }
     </style>
   </head>
   <body>
@@ -213,7 +228,37 @@
           </div>
         </div>
         <p class="medida">
-          inline-size: 1dp · block-size: se estira (o --m3-divider-length)
+          inline-size: 1dp · block-size: todo el alto del padre (o
+          --m3-divider-length)
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          En flex y grid
+        </h2>
+        <p class="m3-type-body-medium muted">
+          En una columna flex y en una celda de grid el divisor se estira solo.
+          En una fila flex no tiene tamaño intrínseco: mide 0 de ancho hasta que
+          se le da <code>--grow</code>, que lo hace crecer con el espacio que
+          sobra.
+        </p>
+        <div class="demo-row">
+          <div class="panel flex-col">
+            <p class="m3-type-title-small">Columna flex</p>
+            <hr class="m3-divider" />
+            <p class="m3-type-body-small muted">
+              Ocupa el ancho de la columna sin ninguna utilidad extra.
+            </p>
+          </div>
+          <div class="panel flex-row-demo">
+            <span class="m3-type-label-large">Fila</span>
+            <hr class="m3-divider m3-divider--grow" />
+            <span class="m3-type-label-large">con --grow</span>
+          </div>
+        </div>
+        <p class="medida">
+          columna: 100% del ancho · fila: 0 sin --grow · con --grow: el resto
         </p>
       </section>
 
