@@ -8,6 +8,16 @@
    Geometría publicada: contenedor de 360 de ancho y 100 % de alto, indicador
    activo de 56 de alto (336 de ancho dentro de 360), CornerFull, icono de 24,
    contenido a 28 del borde y destinos con target de ancho completo.
+
+   Movimiento: el panel modal se desplaza desde su borde de anclaje con la
+   duración de `spatial-default` (500 ms) y el scrim funde con
+   `effects-default` (200 ms). La entrada no usa la curva del muelle espacial
+   porque su rebote (1.21) dejaba 5 px de scrim al descubierto en el borde de
+   anclaje; se usa la curva enfatizada, que aterriza a ras. El indicador activo
+   entra creciendo en ancho desde el icono (56 → 336) con la duración de
+   `spatial-default` y su opacidad con `effects-fast`, el mismo reparto que
+   navigation-rail.css y navigation-bar.css. Sin `scaleX` sobre el radio 999:
+   el estadio se mantiene circular en todo el recorrido.
    ========================================================================== */
 
 .m3-navigation-drawer {
@@ -24,6 +34,15 @@
   --m3-navigation-drawer-background: var(--md-sys-color-surface-container-low);
   --m3-navigation-drawer-elevation: var(--md-sys-elevation-level-0);
   --m3-navigation-drawer-shift: -100%; /* fuera de pantalla por el borde inicial (LTR) */
+  /* Entrada del panel modal: misma duración que `spatial-default` (500 ms, la
+     del spring espacial) pero con la curva enfatizada (0.2, 0, 0, 1), que no
+     rebasa el destino. El spring espacial (`tokens.md`: 0.38, 1.21, 0.22, 1)
+     pasa de largo el 0 y deja 5,01 px de scrim a la vista en el borde de
+     anclaje; en un panel pegado al borde ese hueco se lee como un corte. La
+     salida conserva el spring espacial porque el rebote cae fuera de pantalla
+     (medido: −365,01 px), donde el contenedor lo recorta. */
+  --m3-navigation-drawer-motion-enter: var(--md-sys-motion-duration-long)
+    var(--md-sys-motion-easing-emphasized);
 
   position: relative;
   box-sizing: border-box;
@@ -67,8 +86,12 @@
   z-index: 1;
   block-size: 100%;
   max-block-size: 100%;
-  transform: translateX(var(--m3-navigation-drawer-shift));
-  transition: transform var(--md-sys-motion-spatial-default);
+  /* `translate` y no `transform`: el desplazamiento no pisa las
+     transformaciones que el consumidor aplique al panel (mismo criterio que
+     bottom-sheet.css). */
+  translate: var(--m3-navigation-drawer-shift);
+  /* Transición de salida. La entrada la declara el estado abierto. */
+  transition: translate var(--md-sys-motion-spatial-default);
 }
 
 /* RTL: el panel entra desde el borde derecho. :dir() cubre el dir heredado;
@@ -97,6 +120,13 @@
   /* Sin interacción mientras está cerrado, aunque el panel siga en el DOM
      para poder animar la salida. */
   pointer-events: none;
+  /* `visibility` es discreta: se queda en `hidden` durante toda la salida y
+     cambia cuando el panel ya llegó a su posición cerrada. El retardo iguala
+     la duración del desplazamiento (500 ms = spatial-default); sin él el nodo
+     desaparecería en el primer fotograma y cortaría el cierre. Se prefiere
+     esto a `display: none` + `allow-discrete` porque un drawer presente en el
+     HTML ya abierto (contrato permitido) se animaría solo al cargar la
+     página. */
   transition: visibility 0s linear var(--md-sys-motion-duration-long);
 }
 
@@ -120,7 +150,9 @@
 }
 
 .m3-navigation-drawer-container--open .m3-navigation-drawer--modal {
-  transform: translateX(0);
+  translate: 0;
+  /* Entrada sin rebote: ver --m3-navigation-drawer-motion-enter. */
+  transition: translate var(--m3-navigation-drawer-motion-enter);
 }
 
 /* --- Contenido con scroll ------------------------------------------------
@@ -220,6 +252,10 @@
 
 /* --- Indicador, icono y etiqueta ---------------------------------------- */
 
+/* La caja del indicador es la píldora completa (336 × 56 dentro de un destino
+   de 360). El relleno y la capa de estado viven en pseudoelementos, como en
+   navigation-rail.css y navigation-bar.css: así el relleno puede animar su
+   ancho sin tocar el contenido ni la geometría del target. */
 .m3-navigation-drawer__indicator {
   position: relative;
   z-index: 1;
@@ -232,20 +268,48 @@
   padding-inline: var(--m3-navigation-drawer-content-inset);
   border-radius: var(--m3-navigation-drawer-indicator-shape);
   background: transparent;
-  transition: background-color var(--md-sys-motion-effects-default);
 }
 
-/* Capa de estado: mismo color que el contenido, sobre la píldora, nunca
-   sobre el target completo. Una sola capa a la vez. */
-.m3-navigation-drawer__indicator::before {
+/* Relleno y capa de estado comparten la geometría de la píldora. */
+.m3-navigation-drawer__indicator::before,
+.m3-navigation-drawer__indicator::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset-block: 0;
   z-index: 0;
   border-radius: inherit;
+  pointer-events: none;
+}
+
+/* El relleno solo se dibuja en el destino activo (secondary-container). Entra
+   creciendo en ancho desde un círculo de 56 —el alto de la píldora— pegado al
+   icono, hasta los 336 del ancho completo.
+   *
+   * No se usa `scaleX`: sobre un radio 999 el computed sigue en 999 pero el
+   * navegador recorta el radio a 28 por eje y la escala lo convierte en una
+   * elipse (medido en el rail: 9,5 de radio horizontal frente a 15 vertical).
+   * Animar `inline-size` mantiene rx = ry en todo el recorrido, como ya se
+   * resolvió en navigation-rail.css:100-114 y navigation-bar.css:112-123.
+   * La curva es `spatial-default`, no `spatial-fast`: el rebote de la rápida
+   * (9,21 % del recorrido, medido) llevaría el ancho a 361,8 px y el
+   * `overflow: clip` del panel lo cortaría en 360; la de por defecto rebasa
+   * solo el 1,39 % (339,9 px), dentro de los 12 px de relleno lateral. */
+.m3-navigation-drawer__indicator::before {
+  inset-inline-start: 0;
+  inline-size: var(--m3-navigation-drawer-indicator-height);
+  background: var(--md-sys-color-secondary-container);
+  opacity: 0;
+  transition:
+    inline-size var(--md-sys-motion-spatial-default),
+    opacity var(--md-sys-motion-effects-fast);
+}
+
+/* Capa de estado: mismo color que el contenido, sobre la píldora, nunca sobre
+   el target completo. Una sola capa a la vez. */
+.m3-navigation-drawer__indicator::after {
+  inset-inline: 0;
   background: currentColor;
   opacity: 0;
-  pointer-events: none;
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
@@ -260,7 +324,7 @@
   color: inherit;
   font-size: var(--m3-navigation-drawer-icon-size);
   line-height: 1;
-  transition: color var(--md-sys-motion-effects-default);
+  transition: color var(--md-sys-motion-effects-fast);
 }
 
 .m3-navigation-drawer__label {
@@ -279,13 +343,16 @@
      perder texto con zoom al 200 %: el destino crece en vertical. Decisión
      propia, documentada en docs/navigation-drawer.md. */
   overflow-wrap: anywhere;
+  transition: color var(--md-sys-motion-effects-fast);
 }
 
 /* --- Estados ------------------------------------------------------------- */
 
-@media (hover: hover) {
+/* Solo con puntero fino: en táctil el `:hover` se queda pegado tras el toque y
+   el destino parecería pulsado (mismo criterio que snackbar.css). */
+@media (hover: hover) and (pointer: fine) {
   .m3-navigation-drawer__item:hover
-    .m3-navigation-drawer__indicator::before {
+    .m3-navigation-drawer__indicator::after {
     opacity: var(--state-hover);
   }
 }
@@ -303,11 +370,11 @@
 }
 
 .m3-navigation-drawer__item:focus-visible
-  .m3-navigation-drawer__indicator::before {
+  .m3-navigation-drawer__indicator::after {
   opacity: var(--state-focus);
 }
 
-.m3-navigation-drawer__item:active .m3-navigation-drawer__indicator::before {
+.m3-navigation-drawer__item:active .m3-navigation-drawer__indicator::after {
   opacity: var(--state-pressed);
 }
 
@@ -321,8 +388,10 @@
 }
 
 .m3-navigation-drawer__item[aria-current="page"]
-  .m3-navigation-drawer__indicator {
-  background: var(--md-sys-color-secondary-container);
+  .m3-navigation-drawer__indicator::before {
+  /* 100 % del indicador = 336, el ActiveIndicatorWidth publicado. */
+  opacity: 1;
+  inline-size: 100%;
 }
 
 .m3-navigation-drawer__item[aria-current="page"]
@@ -341,8 +410,9 @@
 /* --- Alto contraste ------------------------------------------------------ */
 
 @media (forced-colors: active) {
-  /* La capa de estado no aporta información cuando el sistema fuerza colores. */
-  .m3-navigation-drawer__indicator::before {
+  /* La capa de estado no aporta información cuando el sistema fuerza colores;
+     el relleno sí, porque es la señal de selección. */
+  .m3-navigation-drawer__indicator::after {
     content: none;
   }
 
@@ -354,19 +424,27 @@
   .m3-navigation-drawer__item,
   .m3-navigation-drawer__headline,
   .m3-navigation-drawer__section,
-  .m3-navigation-drawer__item[aria-current="page"],
-  .m3-navigation-drawer__item[aria-current="page"]
-    .m3-navigation-drawer__indicator
-    .m3-icon {
+  .m3-navigation-drawer__item[aria-current="page"] {
     color: CanvasText;
   }
 
-  /* Sin color de fondo fiable: el destino activo se marca con contorno. */
+  /* El relleno pasa a Highlight y el contenido activo a HighlightText: la
+     selección no depende de los colores tonales, que el sistema aplana.
+     Mismo reparto que navigation-rail.css y navigation-bar.css. */
   .m3-navigation-drawer__item[aria-current="page"]
-    .m3-navigation-drawer__indicator {
-    border: 1px solid Highlight;
-    outline: 2px solid Highlight;
-    outline-offset: -3px;
+    .m3-navigation-drawer__indicator::before {
+    opacity: 1;
+    inline-size: 100%;
+    background: Highlight;
+  }
+
+  .m3-navigation-drawer__item[aria-current="page"]
+    .m3-navigation-drawer__indicator
+    .m3-icon,
+  .m3-navigation-drawer__item[aria-current="page"]
+    .m3-navigation-drawer__indicator
+    .m3-navigation-drawer__label {
+    color: HighlightText;
   }
 
   .m3-navigation-drawer__item:focus-visible
@@ -395,8 +473,8 @@
   .m3-navigation-drawer-container,
   .m3-navigation-drawer--modal,
   .m3-navigation-drawer__scrim,
-  .m3-navigation-drawer__indicator,
   .m3-navigation-drawer__indicator::before,
+  .m3-navigation-drawer__indicator::after,
   .m3-navigation-drawer__indicator .m3-icon,
   .m3-navigation-drawer__label {
     transition: none;
