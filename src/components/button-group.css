@@ -1,8 +1,13 @@
 /* Button group — M3 Expressive.
  * Agrupa .m3-button existentes: no reimplementa el botón ni gestiona selección.
- * Solo aporta separación (8 en M, 12 en S), radios de extremo y, en
- * --connected, la separación de 2 dp entre segmentos con radios interiores de
- * 8 y exteriores a media altura (20 / 16).
+ * Solo aporta separación, radios de extremo y, en --connected, la separación de
+ * 2 dp entre segmentos con radios interiores por talla.
+ *
+ * El kit separa los botones del grupo estándar con un hueco que escala con la
+ * talla (XSmall 18, Small 12, Medium/Large/XLarge 8) y une los del conectado
+ * con 2 dp, radios exteriores a media altura y un radio interior por talla
+ * (XSmall 4, Small 8, Medium 8, Large 16, XLarge 20). El grupo lee la talla de
+ * sus botones, así que el hueco y el radio no se desincronizan.
  *
  * Las clases de posición (__item--line-start / __item--line-end) marcan los
  * extremos de cada línea visual cuando el grupo se envuelve; ver docs.
@@ -15,11 +20,15 @@
  */
 
 .m3-button-group {
-  /* Separación entre botones. M3: 8 dp en tamaño M (default) y 12 dp en S. */
-  --m3-button-group-gap: var(--space-2);
-  /* Radio interior de los segmentos en --connected. M3 lo publica por tamaño
-   * (XS 4, S 8, M 8, L 16, XL 20): 8 para S y M. */
+  /* Separación entre botones. Small es el valor por defecto porque es la talla
+   * base del botón; el resto se resuelve más abajo leyendo la talla. */
+  --m3-button-group-gap: var(--space-3);
+  /* Radio interior de los segmentos en --connected. M3 lo publica por talla
+   * (XS 4, S 8, M 8, L 16, XL 20): 8 para Small y Medium. */
   --m3-button-group-inner-radius: var(--md-sys-shape-corner-small);
+  /* Radio al que baja el extremo exterior al pulsar. También va por talla
+   * (12 · 12 · 16 · 28 · 32 en el kit); 12 para XSmall y Small. */
+  --m3-button-group-pressed-radius: var(--md-sys-shape-corner-medium);
 
   display: flex;
   flex-wrap: wrap;
@@ -30,17 +39,52 @@
   max-inline-size: 100%;
 }
 
-/* El grupo no toca la altura: la aporta .m3-button (40 / 32 con --sm). */
+/* El grupo no toca la altura: la aporta .m3-button (32 · 40 · 56 · 96 · 136
+ * según su talla). */
 .m3-button-group > .m3-button {
   max-inline-size: 100%;
 }
 
+/* Atajos de talla. Medium, Large y XLarge comparten los 8 dp del kit. */
 .m3-button-group--md {
   --m3-button-group-gap: var(--space-2);
 }
 
 .m3-button-group--sm {
-  --m3-button-group-gap: var(--space-3);
+  --m3-button-group-gap: 18px; /* XSmall */
+}
+
+/* El hueco y los radios se leen de la talla de los botones, no de una clase del
+ * contenedor: así el grupo no puede quedarse con las medidas de otra talla. Las
+ * clases de arriba quedan como atajo explícito del hueco. */
+.m3-button-group:has(
+    > :is(.m3-button--xs, .m3-button--sm, .m3-icon-button--xs)
+  ) {
+  --m3-button-group-gap: 18px; /* XSmall: 9 de padding + 9 entre botones */
+  --m3-button-group-inner-radius: var(--md-sys-shape-corner-extra-small); /* 4 */
+}
+
+.m3-button-group:has(
+    > :is(.m3-button--md, .m3-button--lg, .m3-button--xl),
+    > :is(.m3-icon-button--md, .m3-icon-button--lg, .m3-icon-button--xl)
+  ) {
+  --m3-button-group-gap: var(--space-2); /* 8: Medium, Large y XLarge */
+}
+
+.m3-button-group:has(> .m3-button--md) {
+  --m3-button-group-pressed-radius: var(--md-sys-shape-corner-large); /* 16 */
+}
+
+.m3-button-group:has(> :is(.m3-button--lg, .m3-icon-button--lg)) {
+  --m3-button-group-inner-radius: var(--md-sys-shape-corner-large); /* 16 */
+  --m3-button-group-pressed-radius: var(--md-sys-shape-corner-extra-large); /* 28 */
+}
+
+/* 20 y 32 son los valores de XLarge en el kit; los tokens más cercanos de la
+ * escala son CornerLargeIncreased y CornerExtraLargeIncreased. */
+.m3-button-group:has(> .m3-button--xl) {
+  --m3-button-group-inner-radius: var(--md-sys-shape-corner-large-increased);
+  --m3-button-group-pressed-radius: var(--md-sys-shape-corner-extra-large-increased);
 }
 
 /* --- Connected ------------------------------------------------------------ */
@@ -48,7 +92,7 @@
 /* BetweenSpace 2.0.dp en todos los tamaños (ConnectedButtonGroupSmall). Los
  * segmentos no comparten borde: cada uno conserva el suyo y la separación de
  * 2 dp los deja leer como un solo control. La separación vertical sigue la del
- * grupo (8 / 12) para que las líneas envueltas no se confundan entre sí.
+ * grupo (18 / 12 / 8) para que las líneas envueltas no se confundan entre sí.
  *
  * En colores forzados no hay nada que corregir: los fondos colapsan, pero el
  * borde de 1 px de button.css (promovido a ButtonText) y el hueco de 2 dp
@@ -65,11 +109,13 @@
   --_m3-bg-outer-radius: calc(var(--m3-button-height, 40px) / 2);
   /* Target mínimo de 48 aunque la etiqueta sea de un carácter (medía 42). */
   min-inline-size: 48px;
-  /* Radios interiores: M3 los publica por tamaño; 8 en S y M. */
+  /* Radios interiores: el kit los publica por talla (4 · 8 · 8 · 16 · 20) y el
+   * grupo los resuelve en --m3-button-group-inner-radius. */
   --_m3-bg-radius-start: var(--m3-button-group-inner-radius);
   --_m3-bg-radius-end: var(--m3-button-group-inner-radius);
-  /* Al pulsar solo morpha el extremo exterior (CornerSmall, 8). El interior
-   * se queda como está: subirlo abriría una muesca contra el vecino. */
+  /* Al pulsar solo morpha el extremo exterior, al radio pulsado de la talla
+   * (12 · 12 · 16 · 28 · 32 en el kit). El interior se queda como está:
+   * subirlo abriría una muesca contra el vecino. */
   --_m3-bg-radius-pressed-start: var(--m3-button-group-inner-radius);
   --_m3-bg-radius-pressed-end: var(--m3-button-group-inner-radius);
 
@@ -82,12 +128,12 @@
 /* Un grupo de una sola línea no necesita clases de posición. */
 .m3-button-group--connected > .m3-button:first-child {
   --_m3-bg-radius-start: var(--_m3-bg-outer-radius);
-  --_m3-bg-radius-pressed-start: var(--md-sys-shape-corner-small);
+  --_m3-bg-radius-pressed-start: var(--m3-button-group-pressed-radius);
 }
 
 .m3-button-group--connected > .m3-button:last-child {
   --_m3-bg-radius-end: var(--_m3-bg-outer-radius);
-  --_m3-bg-radius-pressed-end: var(--md-sys-shape-corner-small);
+  --_m3-bg-radius-pressed-end: var(--m3-button-group-pressed-radius);
 }
 
 /* Extremos de línea. Se aplican al primer y último botón de cada línea visual;
@@ -95,12 +141,12 @@
  * --line-start es el borde derecho y sigue al primer botón del DOM. */
 .m3-button-group--connected > .m3-button-group__item--line-start {
   --_m3-bg-radius-start: var(--_m3-bg-outer-radius);
-  --_m3-bg-radius-pressed-start: var(--md-sys-shape-corner-small);
+  --_m3-bg-radius-pressed-start: var(--m3-button-group-pressed-radius);
 }
 
 .m3-button-group--connected > .m3-button-group__item--line-end {
   --_m3-bg-radius-end: var(--_m3-bg-outer-radius);
-  --_m3-bg-radius-pressed-end: var(--md-sys-shape-corner-small);
+  --_m3-bg-radius-pressed-end: var(--m3-button-group-pressed-radius);
 }
 
 /* En filled/tonal no se tiñe ningún borde: la separación la da el hueco de
@@ -128,7 +174,8 @@
 
 /* .m3-button cambia los cuatro radios al pulsar (shorthand). Aquí se reponen
  * por esquina: el interior conserva el suyo para no abrir muescas y el exterior
- * baja a 8. La especificidad (4) supera a .m3-button:active:not(:disabled) (3).
+ * baja al radio pulsado de la talla. La especificidad (4) supera a
+ * .m3-button:active:not(:disabled) (3).
  * La curva es la del botón (--md-sys-motion-spatial-fast), así que el morph
  * dura lo mismo que en un botón suelto y se apaga con prefers-reduced-motion. */
 .m3-button-group--connected > .m3-button:active:not(:disabled) {
@@ -154,6 +201,7 @@
   inset-inline: -2px;
 }
 
-.m3-button-group--connected > .m3-button--sm::after {
+.m3-button-group--connected > .m3-button--sm::after,
+.m3-button-group--connected > .m3-button--xs::after {
   inset-block: calc(-8px - var(--m3-button-border-width, 0px));
 }
