@@ -172,6 +172,12 @@
   pointer-events: none;
 }
 
+/* `hidden` manda sobre el `display: flex` del contenedor; sin esta regla el
+   atributo no ocultaba nada. */
+.m3-bottom-sheet-container[hidden] {
+  display: none;
+}
+
 .m3-bottom-sheet-container--open {
   pointer-events: auto;
 }

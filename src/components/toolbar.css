@@ -168,8 +168,10 @@
      `hidden` deja que el foco desplace el contenido. El `padding-block` de 1 px
      da al anillo (5 px fuera de la caja de 40, dentro de un slot de 48) el
      espacio que el recorte le quitaba. */
+  /* El anillo de las acciones y del chip del slot mide 5 px fuera de su caja:
+     con 1 px de holgura se recortaba y solo se veían los arcos de esquina. */
   overflow: hidden;
-  padding-block: 1px;
+  padding: 5px;
 }
 
 /* Acciones al extremo final. En una barra que solo tiene acciones, usa el
