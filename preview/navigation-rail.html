@@ -175,7 +175,9 @@
           Rail colapsado de 96 sobre <code>&lt;nav&gt;</code> y enlaces
           <code>&lt;a&gt;</code>. El indicador activo es una píldora de 56 × 32;
           el destino completo, de ancho 96, es el target. Pasa el cursor y tabula
-          para ver hover, foco y pulsado.
+          para ver hover, foco y pulsado. La píldora entra desde el centro del
+          icono con un spring espacial (350 ms) y los colores de icono y etiqueta
+          cambian con uno de efectos (150 ms).
         </p>
       </header>
 
@@ -435,9 +437,11 @@
             </div>
           </div>
           <p class="hint m3-type-body-small">
-            Alto contraste: con <code>forced-colors</code> el activo se marca con
-            un contorno <code>Highlight</code> y el rail dibuja un borde de
-            sistema.
+            Alto contraste: con <code>forced-colors</code> el relleno del activo
+            pasa a <code>Highlight</code> con el icono en
+            <code>HighlightText</code>, y el rail dibuja un borde de sistema.
+            La etiqueta en bold mantiene la selección aunque
+            <code>Highlight</code> y <code>CanvasText</code> coincidan.
           </p>
         </div>
       </section>
