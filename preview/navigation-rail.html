@@ -23,9 +23,16 @@
 
       .page {
         display: grid;
+        /* `minmax(0, 1fr)` y no la columna implícita `auto`: con `auto` los
+         * hijos no bajan de su min-content y la página desbordaba a 320. */
+        grid-template-columns: minmax(0, 1fr);
         gap: clamp(2rem, 4vw, 3rem);
         max-inline-size: 1120px;
         margin-inline: auto;
+      }
+
+      .page > * {
+        min-inline-size: 0;
       }
 
       .page section {
@@ -160,6 +167,16 @@
 
         .shell__body {
           padding: var(--space-4);
+        }
+
+        /* El rail expandido (260) más el cuerpo no caben en 320: se apilan. */
+        .shell:has(.m3-navigation-rail--expanded) {
+          flex-direction: column;
+          block-size: auto;
+        }
+
+        .shell:has(.m3-navigation-rail--expanded) .shell__body {
+          inline-size: 100%;
         }
       }
     </style>

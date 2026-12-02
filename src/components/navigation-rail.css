@@ -18,6 +18,17 @@
    Movimiento: la píldora entra desde el centro del icono (forma con spring
    espacial, opacidad con uno de efectos); los colores de icono y etiqueta van
    con efectos. Mismo reparto que navigation-bar.css y tabs.css.
+
+   Decisiones propias documentadas:
+   · El cambio collapsed ↔ expanded es **instantáneo**. M3 no publica tokens
+     para esa transición y animar solo el ancho deja el ítem en un layout
+     inválido (una fila con etiqueta dentro de 96 px); se prefiere el cambio
+     limpio a una animación que se rompe a mitad.
+   · «Hide when collapsed» se cubre con la variante modal más un disparador
+     externo, no con otro estado.
+   · La píldora del expandido ocupa todo el ancho (configuración que la guía
+     permite, «to resemble the baseline navigation drawer»); la variante que
+     abraza la etiqueta exigiría moverla dentro del indicador.
    ========================================================================== */
 
 .m3-navigation-rail {
@@ -416,6 +427,14 @@
   line-height: var(--md-sys-typescale-label-large-line);
   letter-spacing: var(--md-sys-typescale-label-large-tracking);
   font-weight: var(--md-sys-typescale-label-large-weight);
+}
+
+.m3-navigation-rail--expanded
+  .m3-navigation-rail__item[aria-current="page"] {
+  /* La capa de estado (`::after`) toma `currentColor`: en el ítem activo tiene
+   * que ser la tinta de la píldora, no `on-surface-variant`. El icono y la
+   * etiqueta ya declaran ese color por su cuenta. */
+  color: var(--md-sys-color-on-secondary-container);
 }
 
 .m3-navigation-rail--expanded
