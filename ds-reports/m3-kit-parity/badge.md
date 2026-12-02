@@ -5,6 +5,11 @@ tres desviaciones aceptadas y argumentadas (ancho máximo, familia tipográfica 
 *números tabulares*), más dos extras del paquete que el kit no publica (entrada
 animada y bloque de alto contraste).
 
+> Re-verificación adversaria (§8, 2026-12-02): el anclaje vertical y el del
+> punto de `dfdc248` son correctos, pero el horizontal crecía **sobre** el icono
+> y lo tapaba con dos o más caracteres (P1). Corregido en un commit aparte:
+> el ancho se ancla por el borde de inicio, como la instancia del kit.
+
 Fecha: 2026-12-02 · Rama `feat/m3-kit-parity` · Base `b3b7bbe`
 Fuente: espejo `figma/material3` — página **Badges** (`55141:14167`),
 `COMPONENT_SET` «Badges» (`51592:4768`) e instancias de icono de las páginas
@@ -80,8 +85,12 @@ desplazamientos hacia fuera (8 y 3), que es el origen de la diferencia.
 
 El ancho crece hacia la derecha en Figma porque la caja está anclada por la
 izquierda; el kit no instancia ninguna etiqueta larga sobre un icono (la única
-de varias letras, «New» 31 × 16, vive en un ítem de menú sin icono), así que la
-dirección de crecimiento no está definida por el kit.
+de varias letras, «New» 31 × 16, vive en un ítem de menú sin icono). La
+dirección **sí** queda definida por la instancia: `layoutPositioning:
+ABSOLUTE` con `constraints {vertical: TOP, horizontal: LEFT}`,
+`layoutSizingHorizontal: HUG` y `maxWidth: 34`, o sea borde de inicio clavado
+en 12 y crecimiento hacia el borde de cierre. La re-verificación adversaria
+(§8) corrigió el paquete en ese punto.
 
 ## 2. Diferencias encontradas
 
@@ -229,3 +238,147 @@ con la geometría nueva. `tabs.css` (comentario del bloque de badge) afirma que
 `.m3-badge--dot` conserva el mínimo de 16 de alto, que `badge.css` ya no hace.
 Este commit solo toca el componente, su preview, el probe y este informe; los
 dos comentarios quedan para la pasada de documentación.
+
+## 8. Re-verificación adversaria
+
+Fecha: 2026-12-02 · Base revisada `dfdc248` · Corrección en `fix(badge): ancla
+el ancho por el borde de inicio y recorta el punto con etiqueta`.
+
+**Veredicto sobre `dfdc248`: con reservas.** La forma, el color, la tipografía,
+el anclaje vertical (−2) y el del punto (0 / 0) son correctos: coinciden con
+las coordenadas de las instancias del kit y con la especificación publicada.
+Lo que no cuadra es el **anclaje horizontal del contador**: al fijar el borde de
+cierre, cualquier etiqueta de dos o más caracteres crece hacia el icono y lo
+tapa (P1). Corregido. Con la corrección, **apto**.
+
+### 8.1 Fuente: qué dicen el kit y la especificación
+
+Se re-derivaron las medidas sin mirar el informe anterior:
+
+- 137 instancias de «Badges» ancladas a un icono de 24 en el espejo. Las 56 del
+  tamaño grande miden 16 × 16 y están en **dx +12, dy −2**: 48 en el icon
+  button de 56 × 56, el nav item de 92 × 40 y el de 56 × 32; las otras 8 van en
+  un contenedor de 123 × 56 con dx +75, fuera de la esquina. Los 81 puntos:
+  73 en **dx +18, dy 0**, 4 en +18,13 (redondeo del espejo) y 4 en dy +5, que
+  son otro contexto.
+- La instancia del badge (`58016:36554`) es `layoutPositioning: ABSOLUTE`,
+  `constraints {vertical: TOP, horizontal: LEFT}`,
+  `layoutSizingHorizontal: HUG`, `minWidth 16`, `maxWidth 34`. El borde de
+  **inicio** queda clavado y la caja se ensancha hacia fuera.
+- Especificación M3 (m3.material.io/components/badges/specs): «Large badge:
+  distance from top trailing icon corner to bottom leading badge corner
+  (HxW) 14x12dp». Es decir: la esquina inferior **de inicio** del badge queda
+  12 hacia dentro y 14 hacia abajo desde la esquina superior de cierre del
+  icono. El solape con la caja del icono es 12 × 14 y el badge asoma 4 por el
+  cierre y 2 por arriba. La lectura del informe anterior es correcta.
+
+### 8.2 P1 — el ancho crecía sobre el icono
+
+Con el borde de cierre fijo en +4 (estado de `dfdc248`), el borde de inicio se
+mueve hacia atrás a medida que la etiqueta crece. Medido en el DOM (icono de
+24, caja de tinta de 20):
+
+| Etiqueta | Ancho | Borde de inicio | Caja del icono tapada | Tinta tapada |
+|---|---|---|---|---|
+| `3` | 16 | 12 | 12 × 14 (50 %) | 10 × 12 |
+| `12` | 21,63 | **6,37** | **17,62 × 14 (73 %)** | **15,62 × 12** |
+| `128` | 28,44 | **−0,44** | **24 × 14 (100 %)** | 20 × 12 |
+| `999+` | 35 | **−7** | 24 × 14 + 7 por el otro lado | 20 × 12 |
+
+En `preview/badge.html` eso deja el icono del destino reducido a una franja en
+«Comentarios 128» y **desaparecido** en «Seguidores 999+»: el badge ocupa toda
+la caja del icono. El fallo se veía en la propia sección «Anclaje sobre el
+icono» que añadió el commit.
+
+Corregido anclando por el borde de inicio (`inset-inline-start: 50%`, que para
+un icono de 24 son los 12 del kit). El solape pasa a ser constante:
+
+| Etiqueta | Antes: inicio · tapado | Después: inicio · tapado | Asoma por el cierre |
+|---|---|---|---|
+| `3` | 12 · 12 × 14 | 12 · 12 × 14 | 4 |
+| `12` | 6,37 · 17,62 × 14 | 12 · 12 × 14 | 9,63 |
+| `128` | −0,44 · 24 × 14 | 12 · 12 × 14 | 16,44 |
+| `999+` | −7 · 24 × 14 | 12 · 12 × 14 | 23 |
+
+El punto no cambia: borde de inicio `auto` y de cierre 0, 6 × 6 de solape.
+
+`tools/probes/badge-kit.js` (el probe del commit anterior) sigue pasando, antes
+y después: solo mide el caso de una cifra (`3`), donde los dos anclajes dan lo
+mismo (16 de ancho, inicio 12, cierre +4).
+
+### 8.3 P2 — punto con etiqueta
+
+`.m3-badge--dot` impone 6 de ancho, así que un `12` dentro medía
+`scrollWidth` 10 en un `clientWidth` 6: los dígitos se derramaban 2 por cada
+lado, en `on-error` sobre el fondo, justo encima del icono. Se añadió
+`overflow: clip`; el punto sigue midiendo 6 × 6 y el texto deja de sangrar.
+No se convierte en pastilla porque `:empty` no distingue un punto vacío de uno
+con espacios, y esa conversión rompería el caso normal.
+
+### 8.4 Otros casos extremos medidos
+
+| Caso | Medida | Resultado |
+|---|---|---|
+| `999+` | 35 × 16 | sin recorte; ver 8.6 |
+| `+` | 16 × 16 | correcto |
+| Etiqueta vacía (`:empty`) | `display: none` | correcto |
+| Etiqueta con solo espacios | 16 × 16, `display: flex` | no se oculta: `:empty` exige el nodo sin nodos de texto. Anotado en el preview; no es corregible en CSS |
+| `--dot` con etiqueta | 6 × 6, texto recortado | corregido en 8.3 |
+| `--hidden` y `hidden` | `display: none` | correcto en ambos |
+| `--small` con texto | no existe como variante | el punto es `--dot`; no hay clase `--small` que probar |
+| Zoom 200 % (640 × 450) | sin desborde, caja intacta | correcto |
+| `forced-colors: active` | `CanvasText` sobre `Canvas`, 21:1 | correcto; el punto se ve |
+| Movimiento reducido | `animation: none`, `transform: none` | correcto |
+
+### 8.5 Accesibilidad medida
+
+- **Nombre accesible (árbol AX de Chrome, no `innerText`).** En
+  `preview/badge.html` los nombres son exactamente los `aria-label`
+  («Bandeja de entrada, 12 sin leer»): el badge con `aria-hidden` no entra.
+- **Puntero.** `elementFromPoint` sobre el centro del badge devuelve el icono o
+  el propio destino; el badge nunca es el que recibe el clic.
+- **Contraste contra el fondo real** (no contra `surface` genérico): texto
+  6,03:1 en oscuro y 6,05:1 en claro; contenedor 7,17:1 / 6,46:1 en oscuro y
+  5,5:1 en claro, también sobre `secondary-container`. Todos por encima de
+  4,5:1 y 3:1.
+- **Reserva, fuera de `badge.css`.** En `preview/tabs.html` y
+  `preview/navigation-bar.html` el badge va dentro del ancla del icono, que
+  precede a la etiqueta, así que el árbol AX lee **«12 Bandeja»** y
+  **«4 Avisos»**: el número antes del destino, al revés de lo que dice
+  `ds-docs/badge.md` («se lee después del destino»). Es markup anterior a este
+  commit y de otros componentes; queda para la pasada de documentación.
+
+### 8.6 Descartado, con medición
+
+- **Imponer el ancho máximo de 34.** Se midió también con cifras
+  proporcionales: `999+` da **34,75** (35 con `tabular-nums`). Los 34 del kit
+  no son un ancho natural: con `clipsContent` recortan medio píxel por lado y
+  cortarían el `+`. Se mantiene D1 (no se recorta; el dato se trunca antes).
+- **Volver a −8 arriba.** El kit y la especificación dicen 14 × 12 hacia
+  dentro; −8 dejaba el solape en 12 × 8.
+- **Volver a 3 / 3 en el punto.** El kit lo sienta en 0 / 0, con 6 × 6.
+- **Hacer que el crecimiento no se salga nunca del contenedor.** Con el borde
+  de inicio en el centro, un `999+` asoma 23 por el cierre: en una caja de 56
+  son 7 de recorte si el consumidor tiene `overflow: hidden` (medido). En los
+  contenedores reales del paquete —caja del icono de 56 × 32, tab, celda de
+  90— el recorte medido es **0**; ningún preview desborda a 320.
+- **Cambiar los previews de tabs y navigation-bar** para arreglar el orden del
+  nombre accesible: son otros componentes y el defecto es previo a este commit.
+
+### 8.7 Regresión medida
+
+| Página | 320 × 800 | Consola |
+|---|---|---|
+| `preview/badge.html` | sin desborde (`scrollWidth = clientWidth`); badge 12 asoma 9,63 por el cierre dentro de su celda | `[]` |
+| `preview/tabs.html` | badge 12 asoma 9,63; recorte del `scroller` **0** y sin ancho extra de scroll | `[]` |
+| `preview/navigation-bar.html` | «4» sigue en 16 × 16 con 4 de asomo; «12» asoma 9,63; recorte del teléfono 0 | `[]` |
+| `preview/icon-button.html` | no enlaza `badge.css` ni monta ningún badge; sin desborde ni cambios | `[]` |
+
+`node tools/css-audit.js design-system` → `PROBLEMAS: 0`.
+`node tools/motion-audit.js design-system` → `P1 0`; ninguna línea de badge.
+
+Instrumentos (fuera del repo, junto a `tools/`): `tools/probes/badge-adversary.js`
+(geometría, casos límite, contraste y puntero, con animaciones terminadas antes
+de medir), `tools/ax-runner.js` (emulación de `forced-colors` y
+`prefers-reduced-motion` más árbol AX) y `tools/probes/badge-edge-mount.js`
+(los casos límite montados para revisarlos a ojo).

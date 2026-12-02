@@ -77,13 +77,18 @@
 
 /* Punto: círculo vacío, sin etiqueta. Repite el mínimo en los dos ejes: el
    `min-block-size: 16` de la base también se aplica al punto y, sin
-   resetearlo, salía 6 × 16 (una elipse). */
+   resetearlo, salía 6 × 16 (una elipse).
+   `overflow: clip` cubre el error de uso: un punto con etiqueta (no debería
+   tenerla) medía 10 de texto en una caja de 6 y los dígitos se derramaban 2
+   por cada lado, en `on-error` sobre el fondo, encima del icono. Se recortan y
+   el punto sigue siendo un punto. */
 .m3-badge--dot {
   inline-size: 6px; /* Size */
   block-size: 6px; /* Size */
   min-inline-size: 6px; /* Size */
   min-block-size: 6px; /* Size */
   padding: 0;
+  overflow: clip;
 }
 
 /* Oculto: contador en cero o destino seleccionado. Se conserva en el DOM para
@@ -105,20 +110,24 @@
    para iconos de 20 o 32. El destino que la contiene aporta el target 48.
 
    Medidas del kit (`COMPONENT_SET` «Badges», 51592:4768, sobre iconos de 24):
-   el contenedor de 16 deja 2 por encima del borde superior del icono y 4 por
-   fuera del borde de cierre, de modo que solapa su caja 12 × 14 dp. Son las
-   distancias 12 y 14 que publica M3 contadas desde la esquina del icono
-   hacia dentro, no hacia fuera: el badge cubre la esquina del glifo, como en
-   el kit. El punto de 6 se ancla en la esquina sin sobresalir (6 × 6 de
-   solape).
+   el borde de inicio del badge cae en el centro del icono (12) y su borde
+   inferior queda 14 por debajo del borde superior, de modo que solapa la caja
+   del icono 12 × 14, asoma 4 por el borde de cierre y 2 por arriba. Son las
+   distancias 12 y 14 que publica M3 contadas desde la esquina del icono hacia
+   dentro: el badge cubre la esquina del glifo, como en el kit. El punto de 6
+   se ancla a la esquina sin sobresalir (6 × 6 de solape).
 
-   Al fijar el borde de cierre, el ancho crece hacia el icono y no hacia el
-   destino vecino: un `999+` (35 px) centrado en la esquina invadía 10,8 px
-   el destino siguiente y se recortaba en contenedores con `overflow: hidden`.
+   El ancho crece hacia el borde de cierre, no hacia el icono: en el kit la
+   instancia del badge es `layoutPositioning: ABSOLUTE` con `constraints`
+   LEFT/TOP y `maxWidth` 34, es decir, el borde de inicio queda clavado y la
+   caja se ensancha hacia fuera. Con el borde de cierre fijo (lo anterior), un
+   `12` (21,63) ya empezaba 6,37 por dentro del icono y lo tapaba 17,62 de 24;
+   un `128` (28,44) lo tapaba entero y un `999+` (35) invadía además 7 por el
+   lado contrario.
 
-   `inset-inline-end` es lógico: en RTL el badge salta al borde izquierdo sin
-   reglas extra, sin `translate` y sin depender de `:dir()`, que no sigue una
-   `direction` puesta por CSS. */
+   `inset-inline-start` es lógico: en RTL el badge salta al borde derecho y
+   crece hacia la izquierda sin reglas extra, sin `translate` y sin depender
+   de `:dir()`, que no sigue una `direction` puesta por CSS. */
 
 .m3-badge-anchor {
   position: relative;
@@ -131,13 +140,15 @@
 .m3-badge-anchor > .m3-badge {
   position: absolute;
   inset-block-start: -2px;
-  inset-inline-end: -4px;
+  inset-inline-start: 50%;
   z-index: 1;
 }
 
-/* El punto mide 6 y el kit lo sienta dentro de la esquina del icono. */
+/* El punto no crece: se ancla a la esquina de cierre del icono con el 0/0 del
+   kit. `inset-inline-start` vuelve a `auto` para no quedar sobre-restringido. */
 .m3-badge-anchor > .m3-badge--dot {
   inset-block-start: 0;
+  inset-inline-start: auto;
   inset-inline-end: 0;
 }
 

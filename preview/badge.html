@@ -302,7 +302,9 @@
           <p class="m3-type-body-medium demo-note">
             Izquierda: punto con <code>m3-badge--hidden</code>, contador en cero.
             Derecha: badge grande sin etiqueta; <code>:empty</code> lo deja de
-            pintar. El nodo sigue en el DOM para poder alternarlo.
+            pintar, pero un badge con solo espacios no es <code>:empty</code>:
+            recorta el dato antes de pintarlo. El nodo sigue en el DOM para
+            poder alternarlo.
           </p>
         </div>
       </section>
@@ -401,8 +403,11 @@
           encima del borde superior y 4 dp por fuera del borde de cierre. El
           punto de 6 se sienta dentro de la esquina, con 6 × 6 dp de solape. Son
           las medidas del kit, que cuenta hacia dentro las distancias 12 y 14
-          que publica M3. El ancho máximo publicado es 34 dp para cuatro
-          caracteres; el paquete no recorta: trunca el dato antes de pintarlo.
+          que publica M3. El ancho crece hacia el borde de cierre, como la
+          instancia del kit (<code>constraints</code> LEFT/TOP), para que un
+          contador largo no se coma el icono. El máximo publicado es 34 dp para
+          cuatro caracteres; el paquete no recorta: trunca el dato antes de
+          pintarlo.
         </p>
       </section>
 
