@@ -16,8 +16,14 @@
   --m3-app-bar-icon-size: 24px; /* IconSize 24.0.dp */
   --m3-app-bar-icon-button-size: 48px; /* target interactivo 48; la capa mide 40 */
   --m3-app-bar-state-layer-size: 40px; /* State layer 40.0.dp */
+  --m3-app-bar-pressed-shape: var(--md-sys-shape-corner-small); /* PressedContainerShape 8.0.dp */
   --m3-app-bar-icon-space: 0px; /* IconButtonSpace 0.0.dp */
   --m3-app-bar-avatar-size: 32px; /* AvatarSize 32.0.dp */
+  --m3-app-bar-elevation: var(--md-sys-elevation-level-0); /* ContainerElevation Level0 */
+  /* OnScrollContainerElevation = Level2 en la tabla de Compose. La guía de
+     Expressive pide separar solo con color y sin sombra: quien la siga pone
+     `--m3-app-bar-scrolled-elevation: none` en el tema. */
+  --m3-app-bar-scrolled-elevation: var(--md-sys-elevation-level-2);
   --m3-app-bar-padding-block: var(--space-2); /* 8; decisión (small) */
   /* M3 publica la altura total, no el reparto interno. Decisiones propias:
      small deja 8 arriba y abajo; medium/large/flexible 4 arriba (LeadingSpace)
@@ -44,11 +50,22 @@
   inline-size: 100%;
   min-block-size: var(--m3-app-bar-height);
   padding-block: var(--m3-app-bar-padding-block);
-  padding-inline: var(--m3-app-bar-leading-space) var(--m3-app-bar-trailing-space);
+  /* Las muescas laterales (móvil en horizontal) no deben tapar el botón de
+     navegación ni la última acción. En pantallas sin muesca, `env()` vale 0 y
+     quedan los 4 de Leading/TrailingSpace. */
+  padding-inline:
+    max(var(--m3-app-bar-leading-space), env(safe-area-inset-left, 0px))
+    max(var(--m3-app-bar-trailing-space), env(safe-area-inset-right, 0px));
   border-radius: var(--md-sys-shape-corner-none); /* ContainerShape CornerNone */
-  background: var(--md-sys-color-surface); /* Surface en reposo */
+  background-color: var(--md-sys-color-surface); /* Surface en reposo */
+  /* Nivel 0 explícito: la transición necesita un valor de partida, no `none`
+     implícito, y el consumidor puede subirlo por token. */
+  box-shadow: var(--m3-app-bar-elevation);
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-ref-typeface-plain);
+  /* Solo color y sombra: un `all` animaría también la altura y la tipografía
+     al cambiar de variante. Effects default (200 ms, sin rebote) es el token
+     que M3 reserva para color y opacidad. */
   transition:
     background-color var(--md-sys-motion-effects-default),
     box-shadow var(--md-sys-motion-effects-default);
@@ -172,11 +189,16 @@
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--md-sys-motion-effects-fast);
+  /* El color no cambia entre estados (lo hace la capa), pero el radio sí: al
+     pulsar, el icon button expresivo pasa de círculo a CornerSmall (8). */
+  transition:
+    color var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast);
 }
 
 /* Capa de estado de 40 centrada en el target de 48. Solo una capa a la vez:
-   el orden de las reglas deja ganar a focus-visible y active sobre hover. */
+   el orden de las reglas deja ganar a focus-visible y active sobre hover.
+   Hereda el radio del botón para que la forma pulsada mueva las dos a la vez. */
 .m3-app-bar__icon-button::before {
   content: "";
   position: absolute;
@@ -185,7 +207,7 @@
   margin: auto;
   inline-size: var(--m3-app-bar-state-layer-size);
   block-size: var(--m3-app-bar-state-layer-size);
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: inherit;
   background: currentColor;
   opacity: 0;
   pointer-events: none;
@@ -199,14 +221,22 @@
 }
 
 .m3-app-bar__icon-button:focus-visible {
-  border-radius: var(--md-sys-shape-corner-full);
+  /* Sin `border-radius`: el anillo sigue la forma del botón (círculo, o 8 al
+     pulsar con el teclado), igual que `.m3-icon-button`. */
   outline: 3px solid var(--md-sys-color-primary);
-  /* Dentro del target: un anillo exterior se saldría del padding de 4. */
+  /* Dentro del target: un anillo exterior se saldría del padding de 4. El
+     resultado queda a 42–48, pegado a la capa de 40 como en M3. */
   outline-offset: -3px;
 }
 
 .m3-app-bar__icon-button:focus-visible:not(:disabled)::before {
   opacity: var(--state-focus);
+}
+
+/* PressedContainerShape: la caja pierde el círculo mientras se pulsa. El
+   spring espacial de 350 ms da el rebote; la capa lo hereda. */
+.m3-app-bar__icon-button:active:not(:disabled) {
+  border-radius: var(--m3-app-bar-pressed-shape);
 }
 
 .m3-app-bar__icon-button:active:not(:disabled)::before {
@@ -235,8 +265,11 @@
   line-height: 1;
 }
 
-/* Imagen o logo del producto: 32 dentro del target de 48. */
+/* Imagen o logo del producto: 32 dentro del target de 48. No encoge: a 320 px
+   o al 200 % la columna del título cede, el avatar no. */
 .m3-app-bar__avatar {
+  display: block;
+  flex: none;
   inline-size: var(--m3-app-bar-avatar-size); /* AvatarSize 32.0.dp */
   block-size: var(--m3-app-bar-avatar-size);
   border-radius: var(--md-sys-shape-corner-full);
@@ -300,15 +333,17 @@
 }
 
 /* --- Estado desplazado ---------------------------------------------------
-   M3 cambia el contenedor a surface-container al hacer scroll. El listener o
-   módulo de comportamiento añade `--scrolled`; el CSS no puede detectarlo.
-   La guía de M3 Expressive pide separar solo con color (sin sombra); la tabla
-   de tokens publica OnScrollContainerElevation = Level2. Se aplica el token y
-   el consumidor puede sobrescribir `box-shadow: none`. */
+   M3 cambia el contenedor de surface a surface-container al hacer scroll; el
+   listener o módulo de comportamiento añade `--scrolled`, porque el CSS no
+   puede detectarlo. La transición es effects default (200 ms): color y sombra
+   sin rebote, y sin `all`, para no arrastrar la altura.
+   La guía de Expressive pide separar solo con color, sin sombra; la tabla de
+   tokens publica OnScrollContainerElevation = Level2. Se aplica el token por
+   defecto y quien siga la guía pone `--m3-app-bar-scrolled-elevation: none`. */
 
 .m3-app-bar--scrolled {
-  background: var(--md-sys-color-surface-container);
-  box-shadow: var(--md-sys-elevation-level-2); /* OnScrollContainerElevation Level2 */
+  background-color: var(--md-sys-color-surface-container);
+  box-shadow: var(--m3-app-bar-scrolled-elevation); /* OnScrollContainerElevation Level2 */
 }
 
 /* --- Posicionamiento sticky (opt-in) -------------------------------------
@@ -343,7 +378,7 @@
   }
 
   .m3-app-bar--scrolled {
-    background: Canvas;
+    background-color: Canvas;
   }
 
   .m3-app-bar__icon-button {
