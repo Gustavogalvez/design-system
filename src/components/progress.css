@@ -287,8 +287,18 @@
  * Mismos valores que Loading indicator (arco fijo de 30/100, opacidad
  * 0.45–1, ease-in-out) para que la familia de espera se lea igual. */
 @media (prefers-reduced-motion: reduce) {
-  .m3-progress__bar::-webkit-progress-value,
-  .m3-progress__bar::-moz-progress-bar,
+  /* En tres reglas y no en una agrupada: un selector inválido para el motor
+   * (::-moz-progress-bar en Chromium) invalida **todo** el grupo, y el valor
+   * lineal seguía animando 500 ms con rebote porque `*` de base.css no
+   * alcanza a los pseudoelementos del motor. */
+  .m3-progress__bar::-webkit-progress-value {
+    transition: none !important;
+  }
+
+  .m3-progress__bar::-moz-progress-bar {
+    transition: none !important;
+  }
+
   .m3-progress__ring .m3-progress__ring-active {
     transition: none !important;
   }

@@ -401,8 +401,16 @@
  * seguía declarando 350 ms. La capa y el anillo se apagan también para que el
  * cambio de estado sea instantáneo. */
 @media (prefers-reduced-motion: reduce) {
-  .m3-slider__input::-webkit-slider-thumb,
-  .m3-slider__input::-moz-range-thumb,
+  /* En reglas separadas: un selector de otro motor invalida todo el grupo y
+   * el bloque entero se descartaba, así que el handle seguía con 350 ms. */
+  .m3-slider__input::-webkit-slider-thumb {
+    transition: none;
+  }
+
+  .m3-slider__input::-moz-range-thumb {
+    transition: none;
+  }
+
   .m3-slider__state,
   .m3-slider__rail::after {
     transition: none;
