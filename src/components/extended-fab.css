@@ -25,6 +25,14 @@
   gap: var(--m3-extended-fab-gap);
   min-block-size: var(--m3-extended-fab-height);
   min-inline-size: 80px; /* ContainerWidth mínima de la especificación baseline */
+  /* Tope al ancho disponible: sin esto, al expandir con la etiqueta todavía en
+   * nowrap el inline-size `auto` se resuelve a max-content, desborda la caja y
+   * a los 500 ms cae al ancho envuelto. */
+  max-inline-size: 100%;
+  /* El alto acompaña al reflow de la etiqueta cuando esta envuelve. 350 ms =
+   * el cambio de white-space (300 ms) más un fotograma de margen. */
+  block-size: auto;
+  --m3-extended-fab-height-delay: 350ms;
   padding-block: 0;
   padding-inline: var(--m3-extended-fab-leading) var(--m3-extended-fab-trailing);
   overflow: hidden;
@@ -52,6 +60,8 @@
     min-inline-size var(--md-sys-motion-spatial-default),
     padding-inline var(--md-sys-motion-spatial-default),
     gap var(--md-sys-motion-spatial-default),
+    block-size var(--md-sys-motion-duration-medium)
+      var(--md-sys-motion-easing-emphasized) var(--m3-extended-fab-height-delay),
     background-color var(--md-sys-motion-effects-fast),
     box-shadow var(--md-sys-motion-effects-default),
     color var(--md-sys-motion-effects-fast);
@@ -72,9 +82,11 @@
 }
 
 /* Hover solo con puntero real: en táctil el :hover se queda pegado tras el
- * toque y dejaría el FAB con la capa encendida. */
+ * toque y dejaría el FAB con la capa encendida. `:where()` iguala la
+ * especificidad con el foco: si no, el ratón bajaba un FAB enfocado del 10 %
+ * al 8 %. */
 @media (hover: hover) {
-  .m3-extended-fab:hover:not(:disabled)::before {
+  .m3-extended-fab:where(:hover):not(:disabled)::before {
     opacity: var(--state-hover);
   }
 }
@@ -89,9 +101,10 @@
 
 /* --- Elevación ------------------------------------------------------------ */
 
-/* Hover con puntero real, como la capa de estado. */
+/* Hover con puntero real, como la capa de estado. Misma especificidad que el
+ * foco para que este gane cuando coinciden. */
 @media (hover: hover) {
-  .m3-extended-fab:hover:not(:disabled) {
+  .m3-extended-fab:where(:hover):not(:disabled) {
     box-shadow: var(--md-sys-elevation-level-4); /* HoverContainerElevation */
   }
 }
@@ -123,21 +136,21 @@
      permite envolver y el botón crece en alto. */
   white-space: normal;
   overflow-wrap: anywhere;
-  /* Al expandir, el contenedor tarda el spring espacial completo; la etiqueta
-   * reaparece al final (M3: forma, luego icono, luego texto) y conserva
-   * `nowrap` hasta que el ancho está completo. Sin esa espera la etiqueta se
-   * parte en varias líneas a mitad de animación y el botón salta de 56 a
-   * 100 px de alto. */
-  transition: opacity var(--md-sys-motion-effects-fast) var(--md-sys-motion-duration-medium);
+  /* Al expandir, el ancho llega a su tope en ~200 ms (el spring espacial se
+   * adelanta); la etiqueta reaparece después (M3: forma, icono y texto) y
+   * conserva `nowrap` hasta que el contenedor ya tiene su ancho final. Sin esa
+   * espera la etiqueta se parte en varias líneas a mitad de animación y el
+   * botón salta de alto. */
+  transition: opacity var(--md-sys-motion-effects-fast) var(--m3-extended-fab-height-delay);
 }
 
 /* `white-space` es discreta: con allow-discrete el valor del estado colapsado
- * se mantiene durante el retardo y solo cambia al terminar el crecimiento. */
+ * se mantiene durante el retardo y solo cambia cuando el ancho ya es final. */
 @supports (transition-behavior: allow-discrete) {
   .m3-extended-fab__label {
     transition:
-      opacity var(--md-sys-motion-effects-fast) var(--md-sys-motion-duration-medium),
-      white-space 0s var(--md-sys-motion-duration-long) allow-discrete;
+      opacity var(--md-sys-motion-effects-fast) var(--m3-extended-fab-height-delay),
+      white-space 0s var(--md-sys-motion-duration-medium) allow-discrete;
   }
 }
 
@@ -204,17 +217,32 @@
  * (el consumidor la pone siempre; ver docs). La etiqueta se oculta a la vista,
  * no del árbol de accesibilidad, por si el consumidor no usa aria-label. */
 .m3-extended-fab--collapsed {
+  /* El alto vuelve sin transición: al pasar la etiqueta a `nowrap` su altura
+   * envuelta desaparece y el FAB recupera su cuadrado. Animar `block-size`
+   * desde `auto` aquí no es fiable: el valor de partida se recalcula con el
+   * texto ya en una línea. */
   inline-size: var(--m3-extended-fab-height);
   min-inline-size: var(--m3-extended-fab-height);
+  block-size: var(--m3-extended-fab-height);
   gap: 0;
   padding-inline: calc(
     (var(--m3-extended-fab-height) - var(--m3-extended-fab-icon-size)) / 2
   );
+  transition:
+    inline-size var(--md-sys-motion-spatial-default),
+    min-inline-size var(--md-sys-motion-spatial-default),
+    padding-inline var(--md-sys-motion-spatial-default),
+    gap var(--md-sys-motion-spatial-default),
+    background-color var(--md-sys-motion-effects-fast),
+    box-shadow var(--md-sys-motion-effects-default),
+    color var(--md-sys-motion-effects-fast);
 }
 
 /* La etiqueta sigue en flujo y se encoge a 0: así el ancho del botón se anima
  * de verdad. Sacarla del flujo (position: absolute) hacía que el primer
- * fotograma saltara 47 px y solo se animaran los últimos 4. */
+ * fotograma saltara 47 px y solo se animaran los últimos 4. Al colapsar vuelve
+ * a `nowrap` en el primer fotograma: la altura envuelta se recorta dentro del
+ * FAB mientras el ancho baja. */
 .m3-extended-fab--collapsed .m3-extended-fab__label {
   position: static;
   inline-size: 0;
@@ -265,7 +293,8 @@
 @media (prefers-reduced-motion: reduce) {
   .m3-extended-fab,
   .m3-extended-fab::before,
-  .m3-extended-fab__label {
+  .m3-extended-fab__label,
+  .m3-extended-fab--collapsed .m3-extended-fab__label {
     transition: none;
   }
 }
