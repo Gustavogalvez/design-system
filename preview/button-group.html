@@ -156,9 +156,9 @@
         </p>
         <h1 class="m3-type-display-small m3-type--emphasized">Button group</h1>
         <p class="m3-type-body-large note">
-          Contenedor para varios <code>.m3-button</code>. Separa 8 px por
-          defecto y, en <strong>connected</strong>, pega los botones, comparte un
-          borde de 1 px y redondea solo los extremos de cada línea. No
+          Contenedor para varios <code>.m3-button</code>. Separa 8 px (12 px en
+          <code>--sm</code>) y, en <strong>connected</strong>, deja 2 px entre
+          segmentos, con radio interior de 8 y extremos a media altura. No
           reimplementa el botón ni gestiona selección.
         </p>
       </header>
@@ -227,14 +227,17 @@
           </button>
         </div>
         <p class="m3-type-body-medium note">
-          Sin separación: los segmentos se tocan y la separación la da el radio
-          interior de 8 px. En <code>filled</code>/<code>tonal</code> no hay
-          borde teñido; el contorno exterior lo dibuja el radio de 20.
-          El
-          primer y el último botón reciben el radio de 20 px automáticamente. En
-          una línea no hacen falta clases de posición. El grupo no marca
-          selección: para un control segmentado, <code>aria-pressed</code> sigue
-          siendo responsabilidad del consumidor, como en el ejemplo de arriba.
+          Separación de 2 px (<code>BetweenSpace</code> de M3) con el borde de
+          cada segmento intacto: no hay borde compartido. El radio interior es
+          de 8 px y el exterior es media altura (20 px, o 16 px en
+          <code>--sm</code>). En <code>filled</code>/<code>tonal</code> no se
+          tiñe ningún borde: la separación la da el hueco. El primer y el último
+          botón reciben el radio exterior automáticamente; en una línea no hacen
+          falta clases de posición. Al pulsar solo morpha el extremo exterior
+          (20 → 8) y el interior no se mueve, así que no se abre muesca contra
+          el vecino. El grupo no marca selección: para un control segmentado,
+          <code>aria-pressed</code> sigue siendo responsabilidad del consumidor,
+          como en el ejemplo de arriba.
         </p>
       </section>
 
@@ -285,7 +288,7 @@
                 <span class="m3-button__label">Mes</span>
               </button>
             </div>
-            <code>connected --sm · altura 32 · radios de extremo 20</code>
+            <code>connected --sm · altura 32 · radios de extremo 16</code>
           </div>
         </div>
         <p class="m3-type-body-medium note">
@@ -375,10 +378,10 @@
           </div>
         </div>
         <p class="m3-type-body-medium note">
-          Los estados son los del botón. Al pulsar un botón connected se
-          conservan los radios de la línea (0 en los interiores): el morph no
-          abre muescas. Los tres últimos son una simulación con los valores del
-          CSS; tabulá para ver el foco real.
+          Los estados son los del botón. Al pulsar un botón connected los radios
+          interiores se quedan en 8 y solo el extremo exterior baja a 8: el morph
+          no abre muescas ni mueve al vecino. Los tres últimos son una
+          simulación con los valores del CSS; tabulá para ver el foco real.
         </p>
       </section>
 
@@ -473,7 +476,7 @@
           </div>
         </div>
         <p class="m3-type-body-medium note">
-          Los radios y el borde compartido usan propiedades lógicas: el extremo
+          Los radios y la separación usan propiedades lógicas: el extremo
           redondeado sigue al primer y al último botón del DOM, que en RTL
           quedan a la derecha y a la izquierda.
         </p>
