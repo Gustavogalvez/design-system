@@ -352,8 +352,9 @@
   flex-wrap: wrap;
   justify-content: center;
   /* Gap de 8, pero cede en compacto: cinco cajas de 48 más 4 × 8 son 272 y a
-     320 px el carrusel puede quedarse en 270. Desde 400 px de ventana son 8
-     exactos. */
+     320 px el carrusel puede quedarse en 270 (medido: con 8 exactos los cinco
+     puntos pasan a dos filas por 2 px). Desde 400 px de ventana son 8 exactos.
+     Desviación consciente del token para no romper el target de 48 ni la fila. */
   gap: clamp(4px, 2vw, var(--m3-carousel-dot-gap));
   margin: 0;
   padding: 0;
