@@ -1,7 +1,7 @@
 /* ==========================================================================
    FAB — M3 Expressive
    Acción principal flotante. Caja cuadrada, icono centrado y elevación 3.
-   Tamaños: 40 (small), 56 (por defecto) y 96 (large).
+   Tamaños: 40 (small), 56 (Default del kit), 80 (medium) y 96 (large).
    El componente no impone posición: ver «Colocación» en docs/fab.md.
    ========================================================================== */
 
@@ -97,9 +97,12 @@
 .m3-fab:focus-visible:not(:disabled) {
   --m3-fab-state-opacity: var(--state-focus);
   --m3-fab-elevation: var(--md-sys-elevation-level-3);
-  /* El anillo global usa `primary`, que sobre *-container pierde contraste.
-   * `on-surface` contrasta con la superficie en claro y en oscuro. Grosor y
-   * separación son decisión propia, no un token publicado. */
+  /* El anillo del kit mide 3 por fuera con el radio + 2, igual que este.
+   * Su color es `secondary`, que sobre el contenedor `secondary` del kit
+   * desaparece (mismo relleno) y sobre `on-secondary` de los roles plenos
+   * pierde el contraste; `on-surface` contrasta con la superficie y con el
+   * hueco de 2 px en claro y en oscuro. Grosor y separación son decisión
+   * propia, no un token publicado. */
   outline: 3px solid var(--md-sys-color-on-surface);
   outline-offset: 2px;
 }
@@ -127,31 +130,67 @@
 
 /* --- Tamaños -------------------------------------------------------------- */
 
+/* `small` (40) no forma parte del set «FAB» del kit, cuya talla menor mide 56.
+ * Se conserva porque ya era pública y no hay un valor del kit que la sustituya. */
 .m3-fab--small {
   --m3-fab-size: 40px; /* FabSmall ContainerHeight/Width 40.0.dp */
   --m3-fab-icon-size: 24px; /* FabSmall IconSize 24.0.dp */
   --m3-fab-shape: var(--md-sys-shape-corner-medium); /* FabSmall ContainerShape */
 }
 
-/* El tamaño por defecto (56) es el «medium» de este encargo; no necesita
- * modificador. M3 Expressive llama medium FAB al de 80 dp, que no se incluye. */
+/* El tamaño por defecto es el «Default» del kit (56 dp, radio 16 e icono 24). */
+.m3-fab--medium {
+  --m3-fab-size: 80px; /* Size=Medium ContainerHeight/Width 80.0.dp */
+  --m3-fab-icon-size: 28px; /* Size=Medium IconSize 28.0.dp */
+  --m3-fab-icon-optical-size: 28;
+  --m3-fab-shape: var(--md-sys-shape-corner-large-increased); /* 20.0.dp */
+}
+
 .m3-fab--large {
   --m3-fab-size: 96px; /* FabLarge ContainerHeight/Width 96.0.dp */
-  --m3-fab-icon-size: 36px; /* FabLarge IconSize 32.0.dp: se usa 36 por encargo */
+  --m3-fab-icon-size: 36px; /* FabLarge IconSize 36.0.dp */
   --m3-fab-icon-optical-size: 36;
   --m3-fab-shape: var(--md-sys-shape-corner-extra-large); /* FabLarge ContainerShape */
 }
 
 /* --- Color ---------------------------------------------------------------- */
 
+/* El kit publica seis valores de `Color`: los tres `*-container`, con el de
+ * primario como valor por defecto, y los tres roles plenos. Los sufijos
+ * `-container` explicitan la matriz; `-filled` es el par de rol pleno
+ * (primary/on-primary), que aquí no puede llamarse `--primary` sin cambiar el
+ * significado de `--secondary` y `--tertiary`, ya públicas como contenedores. */
+
+.m3-fab--primary-container {
+  --m3-fab-container: var(--md-sys-color-primary-container);
+  --m3-fab-on-container: var(--md-sys-color-on-primary-container);
+}
+
+.m3-fab--secondary-container,
 .m3-fab--secondary {
   --m3-fab-container: var(--md-sys-color-secondary-container);
   --m3-fab-on-container: var(--md-sys-color-on-secondary-container);
 }
 
+.m3-fab--tertiary-container,
 .m3-fab--tertiary {
   --m3-fab-container: var(--md-sys-color-tertiary-container);
   --m3-fab-on-container: var(--md-sys-color-on-tertiary-container);
+}
+
+.m3-fab--primary-filled {
+  --m3-fab-container: var(--md-sys-color-primary);
+  --m3-fab-on-container: var(--md-sys-color-on-primary);
+}
+
+.m3-fab--secondary-filled {
+  --m3-fab-container: var(--md-sys-color-secondary);
+  --m3-fab-on-container: var(--md-sys-color-on-secondary);
+}
+
+.m3-fab--tertiary-filled {
+  --m3-fab-container: var(--md-sys-color-tertiary);
+  --m3-fab-on-container: var(--md-sys-color-on-tertiary);
 }
 
 /* --- Icono ---------------------------------------------------------------- */
