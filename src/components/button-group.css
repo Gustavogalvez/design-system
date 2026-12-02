@@ -87,7 +87,11 @@
  * cuenta al pasar el puntero, o el borde superior se rompe. */
 @media (hover: hover) {
   .m3-button-group--connected
-    > .m3-button:is(.m3-button--filled, .m3-button--tonal):not(:disabled):hover {
+    > .m3-button:is(
+      .m3-button--filled,
+      .m3-button--tonal,
+      .m3-button--elevated
+    ):not(:disabled):hover {
     box-shadow: none;
   }
 }
