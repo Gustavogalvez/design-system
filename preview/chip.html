@@ -108,25 +108,30 @@
         font-family: var(--md-ref-typeface-mono);
       }
 
-      /* Estados simulados con los valores del componente. */
-      .demo-hover {
-        background: color-mix(in oklab, currentColor 8%, transparent);
+      /* Estados simulados sobre la misma capa ::before del componente. */
+      .demo-hover::before {
+        opacity: var(--state-hover);
+      }
+
+      .demo-focus::before {
+        opacity: var(--state-focus);
       }
 
       .demo-focus {
-        box-shadow: inset 0 0 0 999px color-mix(in oklab, currentColor 10%, transparent);
         outline: 3px solid var(--md-sys-color-primary);
         outline-offset: 2px;
       }
 
-      .demo-pressed {
-        border-radius: var(--md-sys-shape-corner-small);
-        box-shadow: inset 0 0 0 999px color-mix(in oklab, currentColor 10%, transparent);
+      .demo-pressed::before {
+        opacity: var(--state-pressed);
       }
 
-      .demo-hover--selected {
-        box-shadow: inset 0 0 0 999px
-          color-mix(in oklab, var(--md-sys-color-on-secondary-container) 8%, transparent);
+      .demo-pressed {
+        border-radius: var(--m3-chip-pressed-radius);
+      }
+
+      .demo-hover--selected::before {
+        opacity: var(--state-hover);
       }
     </style>
   </head>
@@ -141,7 +146,8 @@
           Opción contextual sobre <code>&lt;button&gt;</code>: filtra, sugiere o
           representa un dato. Alto 32, radio 12 sin seleccionar y completo al
           seleccionar; el pulsado baja a 8. La selección cambia forma y color, y
-          el check lo aporta el markup.
+          el check lo aporta el markup y entra con los springs de escala y
+          opacidad.
         </p>
       </header>
 
@@ -235,7 +241,7 @@
           </button>
 
           <button class="m3-chip demo-pressed" type="button">
-            <span class="m3-chip__label">Pulsado 12 % + radio 8</span>
+            <span class="m3-chip__label">Pulsado 10 % + radio 8</span>
           </button>
         </div>
 
@@ -256,8 +262,9 @@
         </div>
         <p class="m3-type-body-medium note">
           Los estados con capa son una simulación; los reales aparecen con ratón
-          y teclado. El chip seleccionado mezcla el 8 % de
-          <code>on-secondary-container</code> sobre su contenedor.
+          y teclado. La capa es <code>::before</code> con <code>currentColor</code>:
+          en el seleccionado se mezcla sobre <code>secondary-container</code> y
+          nunca se apilan dos estados.
         </p>
       </section>
 
@@ -281,9 +288,9 @@
           </button>
         </div>
         <p class="m3-type-body-medium note">
-          El CSS baja el chip completo al 38 % y no distingue seleccionado de no
-          seleccionado más allá del color base. M3 usa 0.10 para el borde y 0.12
-          para el contenedor seleccionado.
+          El texto baja al 38 % y el borde al 12 %; el seleccionado deshabilitado
+          conserva su contenedor al 12 %. No se aplica opacidad al chip entero,
+          que dejaría la etiqueta ilegible en claro.
         </p>
       </section>
 
