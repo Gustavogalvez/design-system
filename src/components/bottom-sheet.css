@@ -98,47 +98,98 @@
 
 .m3-bottom-sheet--modal {
   --m3-bottom-sheet-content-max-block-size: 100%;
+  /* Tope duro de la hoja: el hueco que deja el margen superior (72; 56 con
+     ventana > 640). Solo lo alcanza un contenido enorme, que entonces
+     scrollea dentro. */
+  --m3-bottom-sheet-max-block-size: calc(
+    100dvh - var(--m3-bottom-sheet-top-margin, 72px)
+  );
+  /* Alto de partida de la animación: el contenido, acotado al 50 % de la
+     ventana. Con ventanas muy bajas se garantiza el mínimo que mantiene
+     handle, contenido y acciones a la vista: 196 = 48 + 60 + 32 + 56. */
+  --m3-bottom-sheet-min-block-size: 196px;
+  --m3-bottom-sheet-collapsed-block-size: max(
+    var(--m3-bottom-sheet-min-block-size),
+    min(50dvh, var(--m3-bottom-sheet-max-block-size))
+  );
 
-  position: relative;
+  /* Fuera del flujo: así el alto puede interpolarse con `calc-size` (no se
+     resuelve en el eje principal de un flex item). El pie y el centrado los
+     dan los inset y los márgenes automáticos. */
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: var(--m3-bottom-sheet-side-margin, 0px);
   z-index: 1;
   /* Cerrada no se renderiza: fuera del layout, del foco y del árbol de
      accesibilidad. Es su propio `display` el que cambia al abrir, así que
      `@starting-style` sí puede dar el estilo de origen de la subida. */
   display: none;
-  flex: none;
-  /* Alto inicial: como mucho la mitad de la ventana y nunca más que el hueco
-     que deja el margen superior (72; 56 con ventana > 640). Con ventanas muy
-     bajas se garantiza el mínimo que mantiene handle, contenido y acciones a
-     la vista: 196 = 48 + 60 + 32 + 56. */
-  --m3-bottom-sheet-min-block-size: 196px;
-  --m3-bottom-sheet-max-block-size: max(
-    var(--m3-bottom-sheet-min-block-size),
-    min(
-      50dvh,
-      calc(100dvh - var(--m3-bottom-sheet-top-margin, 72px))
-    )
-  );
-
-  max-block-size: var(--m3-bottom-sheet-max-block-size);
+  inline-size: auto;
+  margin-block: 0;
+  margin-inline: auto;
+  /* Fallback sin `calc-size`: el alto se acota con `max-block-size` (sin
+     spring de altura). El bloque @supports de abajo anima el alto real. */
+  max-block-size: var(--m3-bottom-sheet-collapsed-block-size);
+  /* El alto visible, no un tope, es la propiedad animada: `size` es el alto
+     natural del contenido y se acota a 50 % al replegar y al disponible al
+     expandir. Así el spring recorre la altura real en vez de agotarse en el
+     primer tramo y dejar el resto inmóvil con un tope que el contenido ya no
+     alcanza. */
+  interpolate-size: allow-keywords;
   translate: 0 100%;
   transition:
-    translate var(--md-sys-motion-spatial-default),
-    max-block-size var(--md-sys-motion-spatial-default),
+    /* Contraer entra aquí (el estado destino es este): sin overshoot, la
+       altura baja de forma monótona y no se queda por debajo del reposo. */
+    block-size var(--md-sys-motion-easing-decelerate)
+      var(--md-sys-motion-duration-long),
+    /* El spring del translate sobrepasa el 0 y levantaría la hoja del borde
+       inferior: la curva sin overshoot la deja a ras en todo el recorrido. */
+    translate var(--md-sys-motion-easing-decelerate)
+      var(--md-sys-motion-duration-long),
     /* `display` es discreta: con allow-discrete la hoja sigue pintada hasta
        terminar la salida y después desaparece. La espera es la duración del
-       spring espacial (500 ms), no la de la propiedad: una duración en
-       `display` la haría saltar a la mitad del progreso de la curva y podría
-       cortar el cierre a media subida. `overlay` no entra: la hoja es un
-       contenedor fijo, no vive en el top layer. */
+       movimiento (500 ms), no la de la propiedad: una duración en `display`
+       la haría saltar a la mitad del progreso de la curva. `overlay` no
+       entra: la hoja es un contenedor fijo, no vive en el top layer. */
     display 0s linear var(--md-sys-motion-duration-long);
   transition-behavior: allow-discrete;
 }
 
-/* Altura expandida (segunda posición preajustada del handle). */
+/* Altura expandida (segunda posición preajustada del handle): el alto natural
+   del contenido, con el spring espacial visible. */
 .m3-bottom-sheet--modal.m3-bottom-sheet--expanded {
-  --m3-bottom-sheet-max-block-size: calc(
-    100dvh - var(--m3-bottom-sheet-top-margin, 72px)
-  );
+  /* Fallback sin `calc-size`: se libera el tope replegado. */
+  max-block-size: var(--m3-bottom-sheet-max-block-size);
+  transition:
+    /* Expandir entra aquí (el estado destino es el expandido, y el resorte se
+       ve durante todo el recorrido, incluido el sobrepaso). */
+    block-size var(--md-sys-motion-spatial-default),
+    translate var(--md-sys-motion-easing-decelerate)
+      var(--md-sys-motion-duration-long),
+    display 0s linear var(--md-sys-motion-duration-long);
+  transition-behavior: allow-discrete;
+}
+
+/* El alto real se anima con `calc-size`: replegado = min(contenido, 50 %) y
+   expandido = min(contenido, alto disponible). Sin `max-block-size`, el
+   sobrepaso del spring no lo recorta el tope y la hoja llega a moverse (y
+   rebotar) durante todo el recorrido. */
+@supports (block-size: calc-size(auto, size)) {
+  .m3-bottom-sheet--modal {
+    max-block-size: none;
+    block-size: calc-size(
+      auto,
+      min(size, var(--m3-bottom-sheet-collapsed-block-size))
+    );
+  }
+
+  .m3-bottom-sheet--modal.m3-bottom-sheet--expanded {
+    max-block-size: none;
+    block-size: calc-size(
+      auto,
+      min(size, var(--m3-bottom-sheet-max-block-size))
+    );
+  }
 }
 
 /* --- Capa modal: contenedor + scrim --------------------------------------
@@ -273,7 +324,7 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .m3-bottom-sheet__handle:is(button):hover:not(:disabled)::before {
     opacity: var(--state-hover);
   }
@@ -372,7 +423,7 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .m3-bottom-sheet__close:hover:not(:disabled)::before {
     opacity: var(--state-hover);
   }
