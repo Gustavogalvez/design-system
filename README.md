@@ -298,6 +298,10 @@ Límites y equivalencias:
   esa transición y animar solo el ancho deja la etiqueta en un layout inválido.
 - El **icono del menú** cambia de glifo al expandir con
   `m3-navigation-rail__menu-icon--expand` y `--collapse` (dos `<span>`).
+- Si ocultas la etiqueta visual, el destino necesita **`aria-label`**: el
+  nombre accesible no puede depender de un texto oculto.
+- El **badge** no debe entrar en el nombre accesible: márcalo `aria-hidden` o
+  describe el estado en el `aria-label` del destino.
 
 ### Superficie
 

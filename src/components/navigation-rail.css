@@ -186,11 +186,18 @@
   }
 }
 
-/* La etiqueta solo existe en la variante expandida: al expandir, el FAB pasa a
-   Extended FAB (M3) y el ancho crece desde los 56 del colapsado. */
+/* La etiqueta solo se ve en la variante expandida. No se usa `display: none`:
+ * al colapsar desaparecía en el primer fotograma y el ancho de `auto` se
+ * re-resolvía por debajo de los 56 (medido 48). Con `max-inline-size` la
+ * etiqueta se recorta mientras el FAB se encoge y el morph es reversible. */
 .m3-navigation-rail__fab-label {
-  display: none;
+  max-inline-size: 0;
+  overflow: hidden;
+  opacity: 0;
   white-space: nowrap;
+  transition:
+    max-inline-size var(--md-sys-motion-spatial-default),
+    opacity var(--md-sys-motion-effects-fast);
 }
 
 /* Solo morpha el FAB que declara etiqueta: un `.m3-fab--small` o un FAB sin
@@ -204,7 +211,8 @@
 }
 
 .m3-navigation-rail--expanded .m3-navigation-rail__fab-label {
-  display: block;
+  max-inline-size: 30ch;
+  opacity: 1;
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-label-large-size);
   line-height: var(--md-sys-typescale-label-large-line);
