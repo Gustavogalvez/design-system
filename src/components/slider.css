@@ -2,12 +2,33 @@
  *
  * Geometría (tokens de componente, talla XS):
  *   pista 16 · handle 4×44 · capa de estado 40 · target 48 · stop 4.
+ * Son ActiveTrackHeight 16 y HandleHeight 44, no la pista de 4 dp con pomo de
+ * 20 del slider web anterior: esos valores no están en `### Slider` y además
+ * romperían la familia de pistas (Progress usa 4 dp de grosor con los mismos
+ * papeles secondary-container / primary).
+ *
+ * Movimiento: el ancho del handle es geometría y se declara con el spring
+ * espacial fast (350 ms); su color y la opacidad de capa y anillo son efectos
+ * fast (150 ms, sin rebote), igual que Switch, Checkbox y Radio. Ninguna
+ * transición usa `all`. La pista no transiciona: el relleno sigue al valor
+ * nativo y un fundido lo separaría del pomo durante el arrastre. Blink no
+ * interpola los pseudoelementos UA del range, así que allí el estrechado del
+ * handle es instantáneo (medido: 4→2 en el primer fotograma, 0 eventos).
  *
  * El relleno activo y la posición de la capa de estado se dibujan con
  * --m3-slider-value (0–100, sin unidad), que el consumidor sincroniza con
  * `value`: CSS no puede leer el valor vivo de un range. Ver docs/slider.md. */
 
 .m3-slider {
+  /* 38 % de on-surface: contenido deshabilitado. Se declara una vez y lo
+   * reutilizan pista, handle, stop y textos. Se mezcla con `transparent` (no
+   * con surface) para conservar el fondo real del contenedor. */
+  --_disabled-38: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 38%,
+    transparent
+  );
+
   /* Colores por rol. El estado deshabilitado los sustituye más abajo. */
   --_on-text: var(--md-sys-color-on-surface);
   --_muted: var(--md-sys-color-on-surface-variant);
@@ -117,6 +138,8 @@
   cursor: pointer;
 }
 
+/* FocusHandleWidth (2 dp) no se aplica en web: el anillo de 48 px ya comunica
+ * el foco y estrechar el handle se reserva para pulsado. */
 .m3-slider__input:focus-visible {
   outline: none; /* el foco se dibuja como anillo alrededor del handle */
 }
@@ -147,15 +170,20 @@
 .m3-slider__input::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  inline-size: 4px; /* HandleWidth */
+  width: 4px; /* HandleWidth: física, el ancho del pomo no se espeja */
   block-size: 44px; /* HandleHeight */
   margin-block-start: -14px; /* (16 − 44) / 2, centra el handle en la pista */
   border: 0;
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--_handle);
+  /* El ancho es geometría → spring espacial fast; el color es un efecto →
+   * effects fast, a la velocidad de los demás controles pequeños. Blink no
+   * ejecuta transiciones en este pseudo UA (medido: 4→2 en el primer
+   * fotograma, sin eventos de transición), así que allí el morph es
+   * instantáneo; la declaración queda para los motores que sí interpolan. */
   transition:
-    inline-size var(--md-sys-motion-spatial-fast),
-    background-color var(--md-sys-motion-effects-default);
+    width var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-fast);
 }
 
 /* RTL: el rango nativo se refleja; el degradado también. `:dir()` resuelve la
@@ -204,11 +232,16 @@
 }
 
 .m3-slider__input::-moz-range-thumb {
-  inline-size: 4px;
+  width: 4px;
   block-size: 44px;
   border: 0;
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--_handle);
+  /* Mismo par de springs que WebKit: el handle se estrecha al pulsar y el
+   * color no rebota. */
+  transition:
+    width var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-fast);
 }
 
 .m3-slider__input::-moz-focus-outer {
@@ -220,8 +253,12 @@
 .m3-slider__state {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: calc(
-    20px + (100% - 40px) * var(--m3-slider-value, 50) / 100
+  /* Mismo modelo que el centro del handle (20 → ancho − 20) y clampado como
+   * el relleno: un valor fuera de 0–100 no debe sacar la capa del rail. */
+  inset-inline-start: clamp(
+    20px,
+    calc(20px + (100% - 40px) * var(--m3-slider-value, 50) / 100),
+    calc(100% - 20px)
   );
   inline-size: 40px; /* StateLayerSize */
   block-size: 40px;
@@ -240,8 +277,10 @@
   position: absolute;
   box-sizing: border-box;
   inset-block-start: 50%;
-  inset-inline-start: calc(
-    20px + (100% - 40px) * var(--m3-slider-value, 50) / 100
+  inset-inline-start: clamp(
+    20px,
+    calc(20px + (100% - 40px) * var(--m3-slider-value, 50) / 100),
+    calc(100% - 20px)
   );
   inline-size: 48px;
   block-size: 48px;
@@ -254,8 +293,13 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-.m3-slider__input:not(:disabled):hover ~ .m3-slider__state {
-  opacity: var(--state-hover);
+/* Solo hay una capa de estado a la vez: hover 8 %, foco 10 %, pulsado 10 %.
+ * El hover exige puntero fino: en táctil el `:hover` se queda pegado tras el
+ * toque y la capa no baja hasta tocar fuera. */
+@media (hover: hover) and (pointer: fine) {
+  .m3-slider__input:not(:disabled):hover ~ .m3-slider__state {
+    opacity: var(--state-hover);
+  }
 }
 
 .m3-slider__input:focus-visible ~ .m3-slider__state {
@@ -281,28 +325,20 @@
 
 /* PressedHandleWidth: el handle se estrecha al pulsar. */
 .m3-slider__input:not(:disabled):active::-webkit-slider-thumb {
-  inline-size: 2px;
+  width: 2px;
 }
 
 .m3-slider__input:not(:disabled):active::-moz-range-thumb {
-  inline-size: 2px;
+  width: 2px;
 }
 
 /* --- Deshabilitado -------------------------------------------------------- */
 
-.m3-slider:has(.m3-slider__input:disabled) {
-  --_disabled-38: color-mix(
-    in oklab,
-    var(--md-sys-color-on-surface) 38%,
-    transparent
-  );
-
-  --_on-text: var(--_disabled-38);
-  --_muted: color-mix(
-    in oklab,
-    var(--md-sys-color-on-surface-variant) 38%,
-    transparent
-  );
+/* La paleta de pista, handle y stop vive en el propio input: sus
+ * pseudo-elementos heredan las variables, así que el deshabilitado se pinta
+ * también en motores sin :has. El texto (etiqueta y valor) queda fuera del
+ * input y sigue necesitando :has. */
+.m3-slider__input:disabled {
   --_track-active: var(--_disabled-38);
   --_track-inactive: color-mix(
     in oklab,
@@ -311,10 +347,17 @@
   );
   --_handle: var(--_disabled-38);
   --_stop: var(--_disabled-38);
+
+  cursor: not-allowed;
 }
 
-.m3-slider__input:disabled {
-  cursor: not-allowed;
+.m3-slider:has(.m3-slider__input:disabled) {
+  --_on-text: var(--_disabled-38);
+  --_muted: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface-variant) 38%,
+    transparent
+  );
 }
 
 /* --- Alto contraste ------------------------------------------------------- */
@@ -325,6 +368,43 @@
     -webkit-appearance: auto;
     appearance: auto;
     accent-color: Highlight;
+    /* Con el rango nativo no hay hueco de 18 px que respetar. */
     padding-inline: 0;
+  }
+
+  /* Capa y anillo se posicionan con el modelo de 18/20 px; el pomo nativo,
+   * sin padding, recorre todo el ancho y mide ~14 px, así que en los extremos
+   * quedaban 12 px descentrados. Se apagan y el foco lo dibuja el sistema
+   * sobre el control completo, que es la geometría real del range nativo. */
+  .m3-slider__state,
+  .m3-slider__rail::after {
+    display: none;
+  }
+
+  .m3-slider__input:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  /* La etiqueta y el valor deshabilitados conservan el gris del sistema: el
+   * color-mix con alfa no se atenúa solo en modo forzado. */
+  .m3-slider:has(.m3-slider__input:disabled) {
+    --_on-text: GrayText;
+    --_muted: GrayText;
+  }
+}
+
+/* --- Movimiento reducido -------------------------------------------------- */
+
+/* base.css recorta `*::before/::after`, pero no alcanza los pseudoelementos
+ * del motor (::-webkit-slider-thumb, ::-moz-range-thumb): sin esto el handle
+ * seguía declarando 350 ms. La capa y el anillo se apagan también para que el
+ * cambio de estado sea instantáneo. */
+@media (prefers-reduced-motion: reduce) {
+  .m3-slider__input::-webkit-slider-thumb,
+  .m3-slider__input::-moz-range-thumb,
+  .m3-slider__state,
+  .m3-slider__rail::after {
+    transition: none;
   }
 }
