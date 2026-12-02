@@ -147,7 +147,11 @@
    Decisión propia. */
 @media (forced-colors: active) {
   .m3-badge {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
+    /* En forzados el relleno se aplana a `Canvas` y el punto quedaba como un
+     * aro hueco de 1 px. Se pintan los colores del sistema de forma explícita:
+     * cuerpo `CanvasText` y texto `Canvas`. */
+    background: CanvasText;
+    color: Canvas;
+    outline: none;
   }
 }

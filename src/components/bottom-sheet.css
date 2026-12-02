@@ -560,7 +560,11 @@
    espera de `display` y el desplazamiento de entrada/salida para que no haya
    salto de posición. */
 @media (prefers-reduced-motion: reduce) {
-  .m3-bottom-sheet--modal {
+  .m3-bottom-sheet--modal,
+  /* Misma especificidad que la regla de `--expanded` (0,2,0): sin esto, la
+     hoja expandida conservaba la transición y el retardo de 500 ms, y con
+     movimiento reducido seguía visible y quieta medio segundo al cerrar. */
+  .m3-bottom-sheet--modal.m3-bottom-sheet--expanded {
     translate: none;
     /* Sin espera de `display` ni subida: abrir y cerrar son inmediatos. */
     transition: none;
