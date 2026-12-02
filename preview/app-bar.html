@@ -252,6 +252,39 @@
               </div>
             </div>
           </figure>
+
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Título centrado · configuración Small-centered
+            </figcaption>
+            <div class="screen">
+              <header class="m3-app-bar m3-app-bar--small m3-app-bar--centered">
+                <div class="m3-app-bar__leading">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Abrir navegación"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">menu</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Ajustes</h2>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button type="button" class="m3-app-bar__icon-button" aria-label="Buscar">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">search</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  <code>--centered</code> centra el titular en la barra; la
+                  navegación y las acciones siguen en los bordes.
+                </p>
+              </div>
+            </div>
+          </figure>
         </div>
       </section>
 
@@ -294,16 +327,16 @@
           <div class="notes m3-type-body-medium">
             <p>
               En reposo el contenedor es <code>surface</code>; al desplazar pasa a
-              <code>surface-container</code> y aplica la elevación 2 del token
-              <code>OnScrollContainerElevation</code>. La transición es
+              <code>surface-container</code>, sin sombra: es la variante
+              <em>On-scroll</em> del kit. La transición es
               <code>effects default</code> (200 ms) sobre color y sombra, sin
               <code>all</code>: la altura no se anima.
             </p>
             <p>
-              La guía de M3 Expressive pide separar solo con color, sin sombra. Si
-              el producto sigue la guía, pone
-              <code>--m3-app-bar-scrolled-elevation: none</code> y la barra sigue
-              cambiando de color.
+              Quien venga de la tabla de Compose
+              (<code>OnScrollContainerElevation</code> = Level2) sube la sombra
+              con <code>--m3-app-bar-scrolled-elevation:
+              var(--md-sys-elevation-level-2)</code>; el color no cambia.
             </p>
           </div>
         </div>
@@ -314,7 +347,7 @@
         <div class="frames">
           <figure class="specimen">
             <figcaption class="specimen__label m3-type-label-large">
-              Baseline · headline-small
+              Titular headline-medium, apoyado abajo
             </figcaption>
             <div class="screen screen--wide">
               <header class="m3-app-bar m3-app-bar--medium">
@@ -342,8 +375,8 @@
               <div class="screen__body">
                 <p class="m3-type-body-medium">
                   Dos filas: 48 de navegación y acciones arriba, titular
-                  <code>headline-small</code> apoyado abajo. Baseline: M3
-                  Expressive recomienda la flexible.
+                  <code>headline-medium</code> (28 / 36) apoyado a 12 del borde.
+                  Es el Medium del kit; la flexible añade subtítulo.
                 </p>
               </div>
             </div>
@@ -401,11 +434,11 @@
       </section>
 
       <section>
-        <h2 class="m3-type-title-large m3-type--emphasized">Large · 152</h2>
+        <h2 class="m3-type-title-large m3-type--emphasized">Large · 120</h2>
         <div class="frames">
           <figure class="specimen">
             <figcaption class="specimen__label m3-type-label-large">
-              Baseline · headline-medium
+              Titular display-small
             </figcaption>
             <div class="screen screen--wide">
               <header class="m3-app-bar m3-app-bar--large">
@@ -429,8 +462,9 @@
               </header>
               <div class="screen__body">
                 <p class="m3-type-body-medium">
-                  El titular se apoya en el borde inferior con 28 de relleno; el
-                  resto de la altura es aire sobre la navegación.
+                  Titular <code>display-small</code> (36 / 44) a 12 del borde
+                  inferior. El resto de la altura es aire sobre la navegación,
+                  como el Large del kit.
                 </p>
               </div>
             </div>
@@ -802,10 +836,11 @@
             menús y no marca destinos activos.
           </p>
           <p>
-            No incluye search app bar ni configuración de título centrado. Las
-            variantes baseline <code>medium</code> y <code>large</code> se
-            mantienen por compatibilidad, con la nota de que M3 Expressive
-            recomienda las flexibles.
+            No incluye search app bar ni la configuración <em>Small-image</em>
+            del kit (imagen en lugar del titular). El título centrado se activa
+            con <code>--centered</code>. La barra inferior del kit
+            (<em>Bottom app bar</em>) es otro conjunto, con FAB y su propia
+            anatomía, y no forma parte de esta clase.
           </p>
           <p>
             Las alturas son mínimas: al 200 %, con texto largo o con traducciones,
