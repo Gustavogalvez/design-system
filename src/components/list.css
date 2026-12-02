@@ -92,8 +92,11 @@
 
 /* La imagen líder mide exactamente la altura de la fila de una línea: el
  * colchón vertical la hacía crecer a 64 y rompía `ItemLeadingImageHeight 56`
- * × `ItemOneLineContainerHeight 56`. */
-.m3-list__row:has(> .m3-list__leading .m3-list__media) {
+ * × `ItemOneLineContainerHeight 56`. Solo aplica a una/dos líneas: en tres
+ * líneas manda el `padding-block: 12px` de su regla (0,2,0), que esta regla
+ * pisaría por especificidad. */
+.m3-list__item:not(.m3-list__item--three-line)
+  > .m3-list__row:has(> .m3-list__leading .m3-list__media) {
   padding-block: 0;
 }
 

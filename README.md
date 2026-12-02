@@ -95,6 +95,23 @@ const { initAllMenus } = await import("@gustavogalveza/design-system/src/behavio
 initAllMenus(document.querySelector("#mi-zona"));
 ```
 
+### Tipos
+
+El paquete incluye las declaraciones de los doce módulos
+(`src/behaviors/*.d.ts`), así que en TypeScript hay autocompletado y
+comprobación de opciones y eventos sin escribir nada:
+
+```ts
+import { initTabs } from "@gustavogalveza/design-system/src/behaviors/tabs.js";
+import type { TabsOptions } from "@gustavogalveza/design-system/src/behaviors/tabs.js";
+
+const options: TabsOptions = { activation: "automatic" };
+initTabs(document.body, options);
+```
+
+Una opción que no exista falla en compilación (`TS2322`); el runtime es el
+mismo JavaScript de siempre.
+
 ## Aviso
 
 Implementación independiente y **no oficial** de las guías públicas de Material
