@@ -116,6 +116,35 @@
     transform var(--md-sys-motion-effects-fast);
 }
 
+/* Guion del estado mixto. Vive en `::before` y no en `::after` para que al
+ * salir de indeterminado el `content` no cambie: compartiendo seudoelemento, el
+ * check sustituía al guion en el primer fotograma y se veía un check
+ * desvaneciéndose 150 ms. Mismas métricas que el check. */
+.m3-checkbox__box::before {
+  content: "remove";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px; /* IconSize 18dp */
+  font-family: "Material Symbols Outlined";
+  font-size: 18px; /* IconSize 18dp */
+  font-weight: normal;
+  font-style: normal;
+  line-height: 18px;
+  letter-spacing: normal;
+  text-align: center;
+  font-feature-settings: "liga";
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+  color: var(--m3-checkbox-icon-color);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  transform-origin: center;
+  transition:
+    color var(--md-sys-motion-effects-default),
+    opacity var(--md-sys-motion-effects-fast),
+    transform var(--md-sys-motion-effects-fast);
+}
+
 /* Texto adyacente: seleccionable y con el mismo color en todos los estados. */
 .m3-checkbox__text {
   display: grid;
@@ -143,8 +172,12 @@
   background: var(--m3-checkbox-container-color);
 }
 
-.m3-checkbox__input:checked ~ .m3-checkbox__box::after,
-.m3-checkbox__input:indeterminate ~ .m3-checkbox__box::after {
+.m3-checkbox__input:checked ~ .m3-checkbox__box::after {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.m3-checkbox__input:indeterminate ~ .m3-checkbox__box::before {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
 }
@@ -152,17 +185,16 @@
 /* Entrada del check: 350 ms de forma (spring spatial) frente a los 150 ms de
  * salida. Con :where() la especificidad queda en la de la regla base, así el
  * bloque de movimiento reducido la sigue pudiendo anular. */
-:where(.m3-checkbox__input:checked, .m3-checkbox__input:indeterminate)
-  ~ .m3-checkbox__box::after {
+:where(.m3-checkbox__input:checked) ~ .m3-checkbox__box::after,
+:where(.m3-checkbox__input:indeterminate) ~ .m3-checkbox__box::before {
   transition:
     color var(--md-sys-motion-effects-default),
     opacity var(--md-sys-motion-effects-fast),
     transform var(--md-sys-motion-spatial-fast);
 }
 
-.m3-checkbox__input:indeterminate ~ .m3-checkbox__box::after {
-  content: "remove"; /* guion del estado mixto */
-}
+/* El guion no comparte `content` con el check: al deseleccionar, `::after`
+ * vuelve a "check" y se desvanece; `::before` sigue siendo el guion. */
 
 /* --- Error (M3 lo contempla: no seleccionado, seleccionado e indeterminado) - */
 
@@ -187,11 +219,15 @@
 /* Solo hay una capa de estado a la vez: hover 8 %, foco 10 %, pulsado 10 %.
    :where() iguala la especificidad para que el orden del archivo decida. */
 
-.m3-checkbox:where(:hover)
-  .m3-checkbox__input:not(:disabled)
-  ~ .m3-checkbox__box
-  .m3-checkbox__state {
-  opacity: var(--state-hover);
+/* El hover exige puntero fino: en táctil el `:hover` se queda pegado tras el
+ * toque y dejaba la capa al 8 % hasta tocar fuera. */
+@media (hover: hover) {
+  .m3-checkbox:where(:hover)
+    .m3-checkbox__input:not(:disabled)
+    ~ .m3-checkbox__box
+    .m3-checkbox__state {
+    opacity: var(--state-hover);
+  }
 }
 
 .m3-checkbox .m3-checkbox__input:focus-visible ~ .m3-checkbox__box .m3-checkbox__state {
@@ -205,13 +241,21 @@
   opacity: var(--state-pressed);
 }
 
-/* Contorno sin seleccionar en hover, foco y pulsado: on-surface en vez de
- * on-surface-variant (md.comp.checkbox.unselected.*.outline.color). El borde ya
+/* Contorno sin seleccionar en pulsado; el hover va aparte porque solo aplica
+ * con puntero fino (md.comp.checkbox.unselected.*.outline.color). El borde ya
  * transiciona con effects-default, así que el cambio no salta. */
-.m3-checkbox:not(.m3-checkbox--error):where(:hover, :active)
+.m3-checkbox:not(.m3-checkbox--error):where(:active)
   .m3-checkbox__input:not(:disabled, :checked, :indeterminate)
   ~ .m3-checkbox__box {
   border-color: var(--m3-checkbox-outline-emphasis-color);
+}
+
+@media (hover: hover) {
+  .m3-checkbox:not(.m3-checkbox--error):where(:hover)
+    .m3-checkbox__input:not(:disabled, :checked, :indeterminate)
+    ~ .m3-checkbox__box {
+    border-color: var(--m3-checkbox-outline-emphasis-color);
+  }
 }
 
 .m3-checkbox:not(.m3-checkbox--error):has(
@@ -267,7 +311,8 @@
 }
 
 .m3-checkbox__input:disabled:checked ~ .m3-checkbox__box::after,
-.m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::after {
+.m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::after,
+.m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::before {
   color: var(--md-sys-color-surface);
 }
 
@@ -302,6 +347,7 @@
 @media (prefers-reduced-motion: reduce) {
   .m3-checkbox__box,
   .m3-checkbox__box::after,
+  .m3-checkbox__box::before,
   .m3-checkbox__state {
     transition: none;
   }
@@ -332,8 +378,15 @@
   }
 
   .m3-checkbox__input:checked ~ .m3-checkbox__box::after,
-  .m3-checkbox__input:indeterminate ~ .m3-checkbox__box::after {
+  .m3-checkbox__input:indeterminate ~ .m3-checkbox__box::after,
+  .m3-checkbox__input:indeterminate ~ .m3-checkbox__box::before {
     color: HighlightText;
+  }
+
+  /* El anillo de foco tiene que ser un color del sistema: con `primary` daba
+   * 1,48:1 sobre Canvas. */
+  .m3-checkbox__input:focus-visible ~ .m3-checkbox__box {
+    outline-color: CanvasText;
   }
 
   .m3-checkbox__input:disabled ~ .m3-checkbox__box {
@@ -348,7 +401,8 @@
   }
 
   .m3-checkbox__input:disabled:checked ~ .m3-checkbox__box::after,
-  .m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::after {
+  .m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::after,
+  .m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::before {
     color: Canvas;
   }
 }
