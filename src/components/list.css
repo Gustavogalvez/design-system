@@ -5,13 +5,19 @@
    Alturas: 56 (una línea), 72 (dos) y 88 (tres). Las tres son mínimos: el
    contenido puede crecer con el zoom de texto.
    Forma expresiva: 4 en reposo, 12 al pasar el cursor, 16 en foco, pulsado y
-   seleccionado. Los estados usan una capa `currentColor` bajo el contenido.
+   seleccionado. Solo cambia el radio: la caja no se mueve ni el texto se
+   recompone (0 px de layout). El morph va por `motion-spatial-fast`; color y
+   capa, por `motion-effects-fast`.
+   Los estados usan una capa `currentColor` bajo el contenido.
    ========================================================================== */
 
 .m3-list {
   /* --- Tokens del componente -------------------------------------------- */
   --m3-list-leading-space: 16px; /* ItemLeadingSpace 16.0.dp */
-  --m3-list-trailing-padding: 24px; /* Trailing element right padding 24dp */
+  /* ItemTrailingSpace 16.0.dp: el contenido y el divisor acaban en el mismo
+   * borde. El diagrama baseline de lists pide 24dp a la derecha, pero el token
+   * v29 lo baja a 16 y el divisor ya va a 16; se sigue el token. */
+  --m3-list-trailing-padding: 16px;
   --m3-list-gap: 16px; /* hueco leading/contenido/trailing: no publicado (decisión) */
   --m3-list-divider-inset: 16px; /* DividerLeadingSpace / DividerTrailingSpace 16.0.dp */
   --m3-list-shape: var(--md-sys-shape-corner-extra-small); /* ItemContainerExpressiveShape: CornerExtraSmall (4) */
@@ -55,7 +61,10 @@
   box-sizing: border-box;
   min-block-size: var(--m3-list-item-height);
   margin: 0;
-  padding-block: 0;
+  /* 4 de colchón vertical: con texto al 200 % la fila crece y el contenido no
+   * llega a tocar la esquina redondeada del estado. A 56/72/88 no cambia nada
+   * (la altura es un mínimo y el contenido cabe). */
+  padding-block: var(--space-1);
   padding-inline: var(--m3-list-leading-space) var(--m3-list-leading-space);
   border: 0;
   border-radius: var(--m3-list-shape);
@@ -64,14 +73,18 @@
   font: inherit;
   text-align: start;
   text-decoration: none;
+  /* Forma y color se mueven por separado: el radio es espacial (rebote
+   * expresivo), el relleno y la tinta son de efectos (sin sobreimpulso). */
   transition:
     background-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast),
     border-radius var(--md-sys-motion-spatial-fast),
     opacity var(--md-sys-motion-effects-fast);
 }
 
-/* Con trailing, el borde derecho del elemento queda a 24 (guía de lista).
- * La sangría izquierda sigue en 16 (label left padding 16dp). */
+/* Con trailing, el contenido acaba en el mismo borde que el divisor. Hoy vale
+ * lo mismo que la sangría inicial (16), pero el slot conserva su propio token
+ * para poder retunarlo sin tocar la fila base. */
 .m3-list__row:has(> .m3-list__trailing) {
   padding-inline-end: var(--m3-list-trailing-padding);
 }
@@ -184,7 +197,8 @@
   font-weight: var(--md-sys-typescale-label-medium-weight);
 }
 
-/* La etiqueta hereda el color de la fila: on-surface o on-primary-container. */
+/* La etiqueta hereda el color de la fila: on-surface o
+ * on-secondary-container cuando el ítem está seleccionado. */
 .m3-list__label {
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-body-large-size);
@@ -228,6 +242,9 @@ button.m3-list__row {
 }
 
 @media (hover: hover) {
+  /* Solo con puntero que puede posarse: en táctil el hover se queda pegado
+   * tras el toque. Las dos señales del hover (forma y capa) van en el mismo
+   * bloque y con la misma guarda de deshabilitado. */
   :is(a, button).m3-list__row:hover:not([aria-disabled="true"]):not(:disabled) {
     border-radius: var(--m3-list-shape-hover);
   }
@@ -266,10 +283,14 @@ button.m3-list__row {
   --m3-list-shape-hover: var(--md-sys-shape-corner-large);
 }
 
+/* `secondary-container` y no `primary-container`: es el relleno que usan
+ * navigation-drawer y navigation-rail para el destino activo, así que una fila
+ * seleccionada significa lo mismo en toda la biblioteca. La capa de estado
+ * hereda `on-secondary-container` por `currentColor`. */
 .m3-list__row[aria-current],
 .m3-list__item--selected .m3-list__row {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
 }
 
 .m3-list__row[aria-current]
@@ -358,5 +379,6 @@ button.m3-list__row {
   display: none;
 }
 
-/* Sin movimiento propio: `prefers-reduced-motion` ya recorta las transiciones
- * de la forma y de la capa desde base.css. */
+/* Sin movimiento propio: base.css ya deja `transition-duration: 1ms` en todo
+ * con `prefers-reduced-motion: reduce`, así que el morph de forma y la capa
+ * cambian de estado sin animar. Medido: 0.001s en la fila y en `::before`. */
