@@ -146,22 +146,19 @@
   padding-inline: var(--m3-navigation-rail-leading-space);
 }
 
-/* El icono del menú cambia al expandir: M3 pide que represente que se puede
- * contraer. Se declaran los dos glifos y se alterna su visibilidad; si el
- * consumidor solo pone uno, no pasa nada. La especificidad incluye el header
- * para ganar a `.m3-icon` sin depender del orden de las hojas. */
-.m3-navigation-rail__header .m3-navigation-rail__menu-icon--collapse {
+/* El icono del menú cambia con el estado. Se basa en `aria-expanded` del propio
+ * disparador, así funciona dentro y fuera del rail (el disparador externo del
+ * modal). Sin JS, el marcado debe traer el valor inicial correcto. */
+[data-navigation-rail-toggle] .m3-navigation-rail__menu-icon--collapse {
   display: none;
 }
 
-.m3-navigation-rail--expanded
-  .m3-navigation-rail__header
+[data-navigation-rail-toggle][aria-expanded="true"]
   .m3-navigation-rail__menu-icon--expand {
   display: none;
 }
 
-.m3-navigation-rail--expanded
-  .m3-navigation-rail__header
+[data-navigation-rail-toggle][aria-expanded="true"]
   .m3-navigation-rail__menu-icon--collapse {
   display: inline-flex;
 }

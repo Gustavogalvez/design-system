@@ -53,7 +53,7 @@ const instances = new WeakMap();
  * @typedef {object} NavigationRailOptions
  * @property {boolean} [collapseOnEscape=true] Escape contrae o cierra y
  *   devuelve el foco al abridor.
- * @property {boolean} [focusFirstItemOnExpand=true] Al expandir (o abrir el
+ * @property {boolean} [focusFirstItemOnExpand=false] Al expandir (o abrir el
  *   modal), lleva el foco al primer destino.
  */
 
