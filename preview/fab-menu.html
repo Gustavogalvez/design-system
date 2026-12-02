@@ -100,6 +100,15 @@
 
       .stage--narrow {
         inline-size: min(100%, 320px);
+        /* El escenario emula un viewport de 320: la lista se mide contra su
+           caja (100cqw), no contra la ventana. Sin esto, a 1280 las etiquetas
+           largas dan una lista de 389 px que se sale del escenario e invade el
+           vecino. A 320 el tope coincide con el que ya impone el componente. */
+        container-type: inline-size;
+      }
+
+      .stage--narrow .m3-fab-menu__list {
+        max-inline-size: 100cqw;
       }
 
       .stage--light {
@@ -777,7 +786,7 @@
               <div><dt><kbd>↑</kbd> / <kbd>↓</kbd></dt><dd>Recorre los ítems habilitados, con vuelta</dd></div>
               <div><dt><kbd>Home</kbd> / <kbd>End</kbd></dt><dd>Primer o último ítem</dd></div>
               <div><dt><kbd>Esc</kbd></dt><dd>Cierra y devuelve el foco al disparador</dd></div>
-              <div><dt><kbd>Tab</kbd></dt><dd>Sale del menú; el orden es superior → inferior → disparador</dd></div>
+              <div><dt><kbd>Tab</kbd></dt><dd>Cierra el menú y sigue el orden desde el disparador: el siguiente elemento o, con <kbd>Mayús</kbd>, el anterior</dd></div>
             </dl>
           </div>
         </div>

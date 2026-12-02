@@ -184,7 +184,13 @@ export class FabMenu {
           ? opener
           : this.trigger;
       target.focus({ preventScroll: true });
-    } else if (this.root.contains(document.activeElement)) {
+    } else if (
+      this.root.contains(document.activeElement) &&
+      document.activeElement !== this.trigger
+    ) {
+      /* Sin `restoreFocus` el foco no debe quedarse dentro de una lista que
+         se cierra; el disparador es la excepción: `Tab` lo deja anclado para
+         que el navegador continúe desde ahí. */
       document.activeElement.blur();
     }
 
@@ -208,6 +214,7 @@ export class FabMenu {
     cancelFocusFrame(this);
     this.root.classList.remove(OPEN_CLASS);
     this.root.classList.remove(BELOW_CLASS);
+    this.list.inert = false;
     this.trigger.setAttribute("aria-expanded", "false");
     this._opener = null;
     instances.delete(this.root);
@@ -221,6 +228,12 @@ export class FabMenu {
     if (!this.trigger.hasAttribute("aria-haspopup")) {
       this.trigger.setAttribute("aria-haspopup", "menu");
     }
+    /* La lista cerrada sale del orden de tabulación y del árbol de
+       accesibilidad en el mismo fotograma. `visibility` se demora lo que dura
+       la salida (hasta 350 ms) y, en ese hueco, ítems ya invisibles seguían
+       recibiendo `Tab`. `inert` no afecta a la pintura, así que la cascada de
+       salida se sigue viendo. */
+    this.list.inert = !this.isOpen;
   }
 
   _items() {
@@ -356,9 +369,12 @@ export class FabMenu {
       return;
     }
 
-    /* APG: `Tab` sale del menú. Se cierra sin devolver el foco para que la
-       tabulación siga su curso natural. */
+    /* APG: `Tab` sale del menú y sigue el orden de tabulación. El foco se
+       ancla en el disparador antes del desplazamiento por defecto: la lista
+       queda `inert` al cerrar y, sin el ancla, el navegador enfocaba un ítem
+       que dejaba de verse y terminaba devolviendo el foco a `body`. */
     if (event.key === "Tab" && this.isOpen) {
+      this.trigger.focus({ preventScroll: true });
       this.close({ restoreFocus: false });
       return;
     }

@@ -160,10 +160,12 @@
   /* 8 px de respiro para las sombras de nivel 3 y para el desplazamiento de
      salida; los márgenes negativos devuelven la alineación con el disparador,
      así que el hueco visible sigue siendo CloseButtonBetweenSpace (8 px) y la
-     caja de la lista no invade el disparador. `hidden` (y no `visible`)
-     conserva la posición de scroll de una lista que ya venía desplazada. */
-  padding: var(--space-2);
-  margin: calc(-1 * var(--space-2));
+     caja de la lista no invade el disparador. En píxeles, no en `--space-2`:
+     el hueco es un dp del componente y a 200 % de texto no debe doblarse.
+     `hidden` (y no `visible`) conserva la posición de scroll de una lista que
+     ya venía desplazada. */
+  padding: 8px;
+  margin: -8px;
   overflow-block: hidden;
   overflow-inline: hidden;
   overscroll-behavior-block: contain;
