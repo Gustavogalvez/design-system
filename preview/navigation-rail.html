@@ -605,6 +605,61 @@
       </div>
     </section>
 
+<section id="modal">
+      <h2 class="m3-type-title-large m3-type--emphasized">Modal</h2>
+      <p class="hint m3-type-body-medium">
+        El rail expandido modal flota sobre el contenido con radio
+        <code>large</code>, elevación 2 y scrim. Se abre desde un icono de menú
+        (aquí en el contenido, como si fuera la app bar), atrapa el foco,
+        bloquea el scroll y cierra con <code>Escape</code> o con el scrim.
+      </p>
+
+      <div class="shell shell--short">
+        <div class="shell__body">
+          <button class="m3-icon-button" type="button" aria-expanded="false"
+                  aria-label="Expandir navegación" aria-controls="rail-modal"
+                  data-navigation-rail-toggle>
+            <span class="m3-icon" aria-hidden="true">menu</span>
+          </button>
+          <p class="m3-type-body-medium" style="margin-block-start: 16px">
+            Pulsa el menú: el panel entra desde el borde de inicio.
+          </p>
+        </div>
+      </div>
+
+      <div class="m3-navigation-rail-container" data-navigation-rail-modal>
+        <div class="m3-navigation-rail__scrim" data-navigation-rail-scrim></div>
+        <nav class="m3-navigation-rail m3-navigation-rail--expanded m3-navigation-rail--modal"
+             id="rail-modal" data-navigation-rail aria-label="Navegación modal">
+          <div class="m3-navigation-rail__header">
+            <button class="m3-navigation-rail__menu m3-icon-button" type="button"
+                    aria-expanded="false" aria-label="Contraer navegación"
+                    data-navigation-rail-toggle>
+              <span class="m3-icon" aria-hidden="true">menu_open</span>
+            </button>
+          </div>
+          <a class="m3-navigation-rail__item" href="#modal" aria-current="page">
+            <span class="m3-navigation-rail__indicator">
+              <span class="m3-icon" aria-hidden="true">home</span>
+            </span>
+            <span class="m3-navigation-rail__label">Inicio</span>
+          </a>
+          <a class="m3-navigation-rail__item" href="#expandido">
+            <span class="m3-navigation-rail__indicator">
+              <span class="m3-icon" aria-hidden="true">explore</span>
+            </span>
+            <span class="m3-navigation-rail__label">Explorar</span>
+          </a>
+          <a class="m3-navigation-rail__item" href="#menu">
+            <span class="m3-navigation-rail__indicator">
+              <span class="m3-icon" aria-hidden="true">bookmark</span>
+            </span>
+            <span class="m3-navigation-rail__label">Guardados</span>
+          </a>
+        </nav>
+      </div>
+    </section>
+
     </main>
 
     <script type="module">

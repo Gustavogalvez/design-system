@@ -435,6 +435,67 @@
   opacity: var(--state-pressed);
 }
 
+/* --- Variante modal ------------------------------------------------------
+   El rail expandido modal flota sobre el contenido: se abre desde un icono de
+   menú (normalmente en la app bar), oscurece el fondo con un scrim y lleva
+   radio *large* y elevación 2 en el borde que mira al contenido. El
+   contenedor es quien tiene estado (`--open`); el panel se desplaza desde el
+   borde de inicio. */
+.m3-navigation-rail-container {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  justify-content: flex-start;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.m3-navigation-rail-container--open {
+  pointer-events: auto;
+}
+
+/* Durante la salida el panel aún se ve: el contenedor sigue bloqueando el
+ * puntero para que un clic no active lo de debajo. */
+.m3-navigation-rail-container--closing {
+  pointer-events: auto;
+}
+
+.m3-navigation-rail__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--md-sys-color-scrim);
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-effects-default);
+}
+
+.m3-navigation-rail-container--open .m3-navigation-rail__scrim {
+  opacity: 0.32;
+}
+
+.m3-navigation-rail--modal {
+  --_m3-navigation-rail-shift: -100%;
+
+  position: relative;
+  z-index: 1;
+  flex: none;
+  block-size: 100%;
+  /* El borde interior es el que se redondea (lógico, se espeja en RTL). */
+  border-start-end-radius: var(--md-sys-shape-corner-large);
+  border-end-end-radius: var(--md-sys-shape-corner-large);
+  box-shadow: var(--md-sys-elevation-level-2);
+  translate: var(--_m3-navigation-rail-shift) 0;
+  transition: translate var(--md-sys-motion-spatial-default);
+}
+
+.m3-navigation-rail-container--open .m3-navigation-rail--modal {
+  translate: 0 0;
+}
+
+:dir(rtl) .m3-navigation-rail--modal {
+  --_m3-navigation-rail-shift: 100%;
+}
+
 /* --- Alto contraste ------------------------------------------------------ */
 
 @media (forced-colors: active) {

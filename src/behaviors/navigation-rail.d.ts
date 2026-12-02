@@ -6,9 +6,9 @@
  */
 
 export interface NavigationRailOptions {
-  /** Escape contrae el rail y devuelve el foco al menú. Por defecto `true`. */
+  /** Escape contrae el rail o cierra el modal y devuelve el foco. Por defecto `true`. */
   readonly collapseOnEscape?: boolean;
-  /** Al expandir, lleva el foco al primer destino (rail modal). Por defecto `false`. */
+  /** Al expandir u abrir, lleva el foco al primer destino. Por defecto `true`. */
   readonly focusFirstItemOnExpand?: boolean;
 }
 
