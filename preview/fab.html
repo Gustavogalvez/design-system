@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FAB — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/fab.css" />
+    <style>
+      /* Solo andamiaje de la vista previa; no forma parte del componente. */
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .preview {
+        max-inline-size: 1100px;
+        margin-inline: auto;
+        display: grid;
+        /* Una pista de 0 permite que los bloques de código encojan y
+           desplacen dentro de su caja en vez de desbordar la página. */
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(2rem, 5vw, 3rem);
+      }
+
+      .preview__head {
+        display: grid;
+        gap: var(--space-3);
+      }
+
+      .preview__lead,
+      .muted {
+        max-inline-size: 68ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .preview section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .stage {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: center;
+        gap: clamp(2rem, 6vw, 4rem);
+        padding: var(--space-6);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .stage--tight {
+        gap: var(--space-6);
+        padding: var(--space-5);
+      }
+
+      .cell {
+        display: grid;
+        justify-items: center;
+        gap: var(--space-3);
+      }
+
+      .caption {
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-label-small-size);
+        line-height: var(--md-sys-typescale-label-small-line);
+        color: var(--md-sys-color-on-surface-variant);
+        /* Los nombres de clase son LTR: aíslalos del panel RTL. */
+        direction: ltr;
+        unicode-bidi: isolate;
+        text-align: center;
+      }
+
+      .caption strong {
+        color: var(--md-sys-color-on-surface);
+        font-weight: 500;
+      }
+
+      /* Pantalla de mentira para enseñar la colocación sin fijar el FAB a la
+         ventana del preview. El componente no trae posición. */
+      .screen {
+        position: relative;
+        display: grid;
+        align-content: start;
+        gap: var(--space-3);
+        inline-size: min(100%, 26rem);
+        min-block-size: 19rem;
+        padding: var(--space-4);
+        /* Hueco reservado: 56 de FAB + 16 arriba + 16 abajo + aire. */
+        padding-block-end: calc(56px + var(--space-6));
+        overflow: hidden;
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .screen__bar {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-block-size: 3rem;
+        padding-inline: var(--space-3);
+        border-radius: var(--md-sys-shape-corner-small);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .screen__line {
+        block-size: 0.75rem;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: var(--md-sys-color-surface-container-highest);
+      }
+
+      .screen__line--short {
+        inline-size: 62%;
+      }
+
+      .screen__fab {
+        position: absolute;
+        inset-block-end: var(--space-4);
+        inset-inline-end: var(--space-4);
+      }
+
+      .demo-panel {
+        display: grid;
+        gap: var(--space-4);
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .demo-panel .muted {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .nota {
+        display: grid;
+        gap: var(--space-2);
+        max-inline-size: 68ch;
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .nota p {
+        margin: 0;
+      }
+
+      .nota strong {
+        color: var(--md-sys-color-primary);
+      }
+
+      .demo-code {
+        margin: 0;
+        padding: var(--space-4);
+        max-inline-size: 100%;
+        overflow: auto;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+
+      .key {
+        display: inline-block;
+        padding: 0 0.35em;
+        border: 1px solid var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-extra-small);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125em;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="preview">
+      <header class="preview__head">
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Material 3 Expressive · CSS
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">FAB</h1>
+        <p class="m3-type-body-large preview__lead">
+          Botón de acción flotante: 40, 56 (por defecto) y 96 px, con tres
+          colores de contenedor y elevación 3. El CSS no impone posición; la
+          sección de colocación enseña un dock con márgenes y safe area.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tamaños</h2>
+        <p class="m3-type-body-medium muted">
+          Small de 40, medium de 56 (clase base, sin modificador) y large de 96.
+          El icono mide 24 en small y medium, y 36 en large. El radio es 12 en
+          small y 16 en los otros dos.
+        </p>
+        <div class="stage">
+          <div class="cell">
+            <button
+              class="m3-fab m3-fab--small"
+              type="button"
+              aria-label="Añadir un elemento"
+            >
+              <span class="m3-icon" aria-hidden="true">add</span>
+            </button>
+            <span class="caption"><strong>small</strong><br />40 · icono 24 · r12</span>
+          </div>
+
+          <div class="cell">
+            <button class="m3-fab" type="button" aria-label="Añadir un elemento">
+              <span class="m3-icon" aria-hidden="true">add</span>
+            </button>
+            <span class="caption"><strong>medium (defecto)</strong><br />56 · icono 24 · r16</span>
+          </div>
+
+          <div class="cell">
+            <button
+              class="m3-fab m3-fab--large"
+              type="button"
+              aria-label="Añadir un elemento"
+            >
+              <span class="m3-icon" aria-hidden="true">add</span>
+            </button>
+            <span class="caption"><strong>large</strong><br />96 · icono 36 · r28</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Color</h2>
+        <p class="m3-type-body-medium muted">
+          Primary container por defecto; secondary y tertiary con el modificador.
+          El icono usa el <code>on-*-container</code> correspondiente y la capa
+          de estado toma ese mismo color.
+        </p>
+        <div class="stage">
+          <div class="cell">
+            <button class="m3-fab" type="button" aria-label="Redactar un mensaje">
+              <span class="m3-icon" aria-hidden="true">edit</span>
+            </button>
+            <span class="caption"><strong>primary</strong><br />.m3-fab</span>
+          </div>
+
+          <div class="cell">
+            <button
+              class="m3-fab m3-fab--secondary"
+              type="button"
+              aria-label="Compartir el documento"
+            >
+              <span class="m3-icon" aria-hidden="true">share</span>
+            </button>
+            <span class="caption"><strong>secondary</strong><br />--secondary</span>
+          </div>
+
+          <div class="cell">
+            <button
+              class="m3-fab m3-fab--tertiary"
+              type="button"
+              aria-label="Descargar el informe"
+            >
+              <span class="m3-icon" aria-hidden="true">download</span>
+            </button>
+            <span class="caption"><strong>tertiary</strong><br />--tertiary</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Estados</h2>
+        <p class="m3-type-body-medium muted">
+          Reposo con elevación 3; hover con 8 % y elevación 4; pressed con 10 % y
+          elevación 3. La capa cubre la caja, no el target. Hover y pressed se
+          congelan aquí con las variables internas para poder verlos en una
+          captura; en uso real los dispara el puntero.
+        </p>
+        <div class="stage stage--tight">
+          <div class="cell">
+            <button class="m3-fab" type="button" aria-label="Estado en reposo">
+              <span class="m3-icon" aria-hidden="true">bolt</span>
+            </button>
+            <span class="caption"><strong>reposo</strong><br />elevación 3</span>
+          </div>
+
+          <div class="cell">
+            <button
+              class="m3-fab"
+              type="button"
+              aria-label="Estado en hover (demostración)"
+              style="
+                --m3-fab-state-opacity: var(--state-hover);
+                --m3-fab-elevation: var(--md-sys-elevation-level-4);
+              "
+            >
+              <span class="m3-icon" aria-hidden="true">bolt</span>
+            </button>
+            <span class="caption"><strong>hover</strong><br />8 % · elevación 4</span>
+          </div>
+
+          <div class="cell">
+            <button
+              class="m3-fab"
+              type="button"
+              aria-label="Estado pressed (demostración)"
+              style="
+                --m3-fab-state-opacity: var(--state-pressed);
+                --m3-fab-elevation: var(--md-sys-elevation-level-3);
+              "
+            >
+              <span class="m3-icon" aria-hidden="true">bolt</span>
+            </button>
+            <span class="caption"><strong>pressed</strong><br />10 % · elevación 3</span>
+          </div>
+
+          <div class="cell">
+            <button
+              class="m3-fab"
+              type="button"
+              aria-label="Estado deshabilitado (demostración)"
+              disabled
+            >
+              <span class="m3-icon" aria-hidden="true">bolt</span>
+            </button>
+            <span class="caption"><strong>deshabilitado</strong><br />elevación 0</span>
+          </div>
+        </div>
+
+        <div class="nota">
+          <p class="m3-type-body-medium">
+            <strong>M3 no recomienda deshabilitar un FAB.</strong> Si la acción
+            no está disponible, quita el FAB; el estado deshabilitado existe solo
+            para el contrato del sistema y no hereda hover ni pressed.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Colocación</h2>
+        <p class="m3-type-body-medium muted">
+          El componente no trae <code>position</code>. En una pantalla real se
+          envuelve en un dock fijo con 16 px de margen y
+          <code>safe-area-inset</code>, y el contenido reserva el hueco. Aquí el
+          dock es <code>absolute</code> dentro de la maqueta para no tapar el
+          resto de la vista previa.
+        </p>
+        <div class="stage">
+          <div class="screen">
+            <div class="screen__bar m3-type-label-medium">Bandeja de entrada</div>
+            <div class="screen__line"></div>
+            <div class="screen__line screen__line--short"></div>
+            <div class="screen__line"></div>
+            <div class="screen__line screen__line--short"></div>
+            <button
+              class="m3-fab screen__fab"
+              type="button"
+              aria-label="Redactar un mensaje"
+            >
+              <span class="m3-icon" aria-hidden="true">edit</span>
+            </button>
+          </div>
+
+          <div class="cell" style="max-inline-size: 22rem">
+            <span class="caption">
+              <strong>dock</strong><br />16 dp · lógico · safe area
+            </span>
+            <p class="m3-type-body-medium muted" style="margin: 0; text-align: center">
+              El contenido termina antes del FAB: el hueco está reservado en el
+              padding inferior de la pantalla.
+            </p>
+          </div>
+        </div>
+
+        <pre class="demo-code"><code>.mi-fab-dock {
+  position: fixed;
+  inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
+  inset-inline-end: calc(16px + env(safe-area-inset-right, 0px));
+  z-index: var(--z-overlay);
+}
+
+/* El contenido deja el hueco: 56 + 16 + 16. */
+.page { padding-block-end: 88px; }</code></pre>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Foco y teclado</h2>
+        <p class="m3-type-body-medium muted">
+          Pulsa <span class="key">Tab</span> hasta el FAB: el anillo de 3 px usa
+          <code>on-surface</code>, no <code>primary</code>, para no perderse
+          sobre el contenedor. <span class="key">Enter</span> y
+          <span class="key">Espacio</span> lo activan. El small mide 40 visibles,
+          pero su área sensible llega a 48.
+        </p>
+        <div class="stage">
+          <div class="cell">
+            <button class="m3-fab" type="button" aria-label="Favorito">
+              <span class="m3-icon" aria-hidden="true">favorite</span>
+            </button>
+            <span class="caption"><strong>Tab</strong><br />foco visible</span>
+          </div>
+
+          <div class="cell">
+            <button
+              class="m3-fab m3-fab--small"
+              type="button"
+              aria-label="Enviar (small, target 48)"
+            >
+              <span class="m3-icon" aria-hidden="true">send</span>
+            </button>
+            <span class="caption"><strong>small + target</strong><br />40 visibles · 48 sensibles</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro y RTL</h2>
+
+        <div class="demo-panel" data-mode="light">
+          <p class="m3-type-body-medium muted">
+            Claro: los tres contenedores mantienen el par
+            <code>on-*-container</code> y el icono sigue por encima de 6:1.
+          </p>
+          <div
+            class="stage stage--tight"
+            style="background: var(--md-sys-color-surface-container-low)"
+          >
+            <button class="m3-fab" type="button" aria-label="Añadir (claro)">
+              <span class="m3-icon" aria-hidden="true">add</span>
+            </button>
+            <button
+              class="m3-fab m3-fab--secondary"
+              type="button"
+              aria-label="Compartir (claro)"
+            >
+              <span class="m3-icon" aria-hidden="true">share</span>
+            </button>
+            <button
+              class="m3-fab m3-fab--tertiary"
+              type="button"
+              aria-label="Descargar (claro)"
+            >
+              <span class="m3-icon" aria-hidden="true">download</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="demo-panel" dir="rtl" lang="ar">
+          <p class="m3-type-body-medium muted">
+            RTL: la caja y el icono están centrados; el dock usa
+            <code>inset-inline-end</code> y cae a la izquierda. El icono
+            direccional se espeja con <code>m3-fab__icon--mirror</code>.
+          </p>
+          <div class="stage stage--tight" style="background: var(--md-sys-color-surface-container-low)">
+            <div class="cell">
+              <button class="m3-fab m3-fab--small" type="button" aria-label="إضافة عنصر">
+                <span class="m3-icon" aria-hidden="true">add</span>
+              </button>
+              <span class="caption"><strong>small</strong><br />40</span>
+            </div>
+
+            <div class="cell">
+              <button class="m3-fab" type="button" aria-label="كتابة رسالة">
+                <span class="m3-icon" aria-hidden="true">edit</span>
+              </button>
+              <span class="caption"><strong>medium</strong><br />56</span>
+            </div>
+
+            <div class="cell">
+              <button class="m3-fab m3-fab--large" type="button" aria-label="متابعة">
+                <span
+                  class="m3-icon m3-fab__icon--mirror"
+                  aria-hidden="true"
+                >arrow_forward</span>
+              </button>
+              <span class="caption"><strong>large + mirror</strong><br />96 · icono 36</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
+
+        <pre class="demo-code"><code>&lt;button class="m3-fab" type="button" aria-label="Redactar un mensaje"&gt;
+  &lt;span class="m3-icon" aria-hidden="true"&gt;edit&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;!-- secondary / tertiary --&gt;
+&lt;button class="m3-fab m3-fab--secondary" type="button" aria-label="Compartir"&gt;
+  &lt;span class="m3-icon" aria-hidden="true"&gt;share&lt;/span&gt;
+&lt;/button&gt;</code></pre>
+
+        <pre class="demo-code"><code>&lt;!-- Icono direccional: se espeja solo en RTL --&gt;
+&lt;span class="m3-icon m3-fab__icon--mirror" aria-hidden="true"&gt;arrow_forward&lt;/span&gt;</code></pre>
+
+        <p class="m3-type-body-medium muted">
+          <code>type="button"</code> y <code>aria-label</code> son obligatorios.
+          El icono lleva <code>aria-hidden="true"</code>: el nombre accesible es
+          la acción, no el dibujo.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

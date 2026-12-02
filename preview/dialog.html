@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dialog — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/dialog.css" />
+    <style>
+      /* Solo andamiaje de la vista previa; no forma parte del componente. */
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .preview {
+        max-inline-size: 1100px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 5vw, 3rem);
+      }
+
+      .preview__head {
+        display: grid;
+        gap: var(--space-3);
+        min-inline-size: 0;
+      }
+
+      /* A 200 % de texto un `code` largo no debe imponer su min-content. */
+      .preview__head > *,
+      .preview code {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .preview__lead,
+      .muted {
+        max-inline-size: 68ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .preview section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .demo-grid {
+        display: grid;
+        gap: var(--space-5);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      }
+
+      .demo-figure {
+        display: grid;
+        align-content: start;
+        gap: var(--space-3);
+        margin: 0;
+      }
+
+      .caption {
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-label-small-size);
+        line-height: var(--md-sys-typescale-label-small-line);
+        color: var(--md-sys-color-on-surface-variant);
+        /* Los nombres de clase son LTR: aíslalos del panel RTL. */
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+
+      .nota {
+        display: grid;
+        gap: var(--space-2);
+        max-inline-size: 68ch;
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .nota p {
+        margin: 0;
+      }
+
+      .nota strong {
+        color: var(--md-sys-color-primary);
+      }
+
+      /* --- Escenario -------------------------------------------------------
+         Un transform crea containing block: el diálogo, que es position: fixed,
+         se centra en el escenario en vez de en la ventana. El fondo imita el
+         scrim del modo modal. */
+
+      .stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-block-size: 21rem;
+        padding: var(--space-4);
+        overflow: clip;
+        border-radius: var(--md-sys-shape-corner-large);
+        background:
+          linear-gradient(
+            color-mix(in oklab, var(--md-sys-color-scrim) 32%, transparent),
+            color-mix(in oklab, var(--md-sys-color-scrim) 32%, transparent)
+          ),
+          var(--md-sys-color-surface);
+        transform: translateZ(0);
+      }
+
+      .stage--scroll {
+        block-size: 26rem;
+      }
+
+      /* En la maqueta el tope de alto es el escenario, no la ventana. */
+      .stage--scroll .m3-dialog:not(:modal) {
+        max-block-size: calc(100% - 2 * var(--space-4));
+      }
+
+      .stage__page {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        align-content: start;
+        gap: var(--space-2);
+        padding: var(--space-4);
+        color: var(--md-sys-color-on-surface-variant);
+        opacity: 0.55;
+        pointer-events: none;
+      }
+
+      .stage__page::before,
+      .stage__page::after {
+        content: "";
+        block-size: 0.75rem;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: currentColor;
+      }
+
+      .stage__page::before {
+        inline-size: 45%;
+      }
+
+      .stage__page::after {
+        inline-size: 70%;
+        opacity: 0.6;
+      }
+
+      /* --- Marco de teléfono ---------------------------------------------- */
+
+      .phone {
+        position: relative;
+        inline-size: min(100%, 22.5rem); /* 360 */
+        block-size: 40rem; /* 640 */
+        margin-inline: auto;
+        overflow: clip;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background: var(--md-sys-color-surface);
+        transform: translateZ(0);
+      }
+
+      /* El diálogo ocupa el marco, no el viewport. */
+      .phone .m3-dialog:not(:modal) {
+        block-size: 100%;
+        max-block-size: 100%;
+      }
+
+      .phone__bar {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-3) 0;
+        border-block-end: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .phone__pill {
+        block-size: 0.5rem;
+        inline-size: 4rem;
+        margin-inline: auto;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: var(--md-sys-color-on-surface-variant);
+      }
+
+      .demo-form {
+        display: grid;
+        gap: var(--space-4);
+      }
+
+      .demo-form fieldset {
+        display: grid;
+        gap: var(--space-4);
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+
+      .demo-form legend {
+        margin-block-end: var(--space-2);
+        padding: 0;
+        color: var(--md-sys-color-primary);
+        font-family: var(--md-ref-typeface-plain);
+        font-size: var(--md-sys-typescale-title-small-size);
+        line-height: var(--md-sys-typescale-title-small-line);
+        font-weight: var(--md-sys-typescale-emphasized-title-small-weight);
+      }
+
+      .demo-code {
+        margin: 0;
+        padding: var(--space-4);
+        overflow: auto;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+        /* Sin esto el `pre` impone su min-content a la rejilla y desborda a
+           200 % de texto. */
+        min-inline-size: 0;
+      }
+
+      /* Un hijo de grid con contenido ancho (código, tabla) desbordaría. */
+      .preview > *,
+      .preview section > * {
+        min-inline-size: 0;
+      }
+
+      .key {
+        display: inline-block;
+        padding: 0 0.35em;
+        border: 1px solid var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-extra-small);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125em;
+      }
+
+      .actions-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="preview">
+      <header class="preview__head">
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Material 3 Expressive · CSS
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Dialog</h1>
+        <p class="m3-type-body-large preview__lead">
+          Ventana modal delante del contenido. Pide una decisión, bloquea el
+          resto de la interfaz y no se va hasta que se confirma, se descarta o
+          se cierra. Dos variantes: básica, centrada, y a pantalla completa.
+        </p>
+        <div class="nota">
+          <p class="m3-type-body-medium">
+            <strong>Sin JavaScript en el componente.</strong> Todo el
+            comportamiento es nativo: <code>showModal()</code> atrapa el foco,
+            <code>Esc</code> cierra y <code>::backdrop</code> pinta el scrim.
+            Las maquetas de esta página son <code>&lt;dialog open&gt;</code> no
+            modales dentro de un escenario con <code>transform</code>; el botón
+            «Abrir como modal» llama a <code>showModal()</code> y muestra el
+            comportamiento real.
+          </p>
+        </div>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Básico: icono y número de acciones
+        </h2>
+        <p class="m3-type-body-medium muted">
+          Contenedor <code>surface-container-high</code>, radio de 28 dp,
+          elevación de nivel 3 y 24 dp de padding. El icono es opcional y, si
+          está, el titular se centra. Las acciones van al borde de fin: la
+          confirmación es la última del DOM. Un ancho mínimo de 280 dp y uno
+          máximo de 560 dp se acotan además al viewport, así que a 320 px mide
+          272 px y no desborda.
+        </p>
+
+        <div class="demo-grid">
+          <figure class="demo-figure">
+            <div class="stage">
+              <div class="stage__page" aria-hidden="true"></div>
+              <dialog
+                class="m3-dialog"
+                role="alertdialog"
+                id="basico-1"
+                open
+                data-gallery
+                aria-labelledby="basico-1-titulo"
+                aria-describedby="basico-1-texto"
+              >
+                <h2 class="m3-dialog__headline" id="basico-1-titulo">
+                  Cambios sincronizados
+                </h2>
+                <div class="m3-dialog__body" id="basico-1-texto">
+                  <p>El cuaderno está al día en los tres dispositivos.</p>
+                </div>
+                <div class="m3-dialog__actions">
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Entendido
+                  </button>
+                </div>
+              </dialog>
+            </div>
+            <figcaption class="caption">
+              una acción (acuse) · sin icono
+            </figcaption>
+            <div class="actions-row">
+              <button
+                class="m3-button m3-button--tonal"
+                type="button"
+                data-dialog="#basico-1"
+              >
+                Abrir como modal
+              </button>
+            </div>
+          </figure>
+
+          <figure class="demo-figure">
+            <div class="stage">
+              <div class="stage__page" aria-hidden="true"></div>
+              <dialog
+                class="m3-dialog"
+                role="alertdialog"
+                id="basico-2"
+                open
+                data-gallery
+                aria-labelledby="basico-2-titulo"
+                aria-describedby="basico-2-texto"
+              >
+                <h2 class="m3-dialog__headline" id="basico-2-titulo">
+                  Descartar el borrador
+                </h2>
+                <div class="m3-dialog__body" id="basico-2-texto">
+                  <p>
+                    Se perderán los cambios sin guardar de esta sesión. El
+                    documento original no se toca.
+                  </p>
+                </div>
+                <div class="m3-dialog__actions">
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Cancelar
+                  </button>
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Descartar
+                  </button>
+                </div>
+              </dialog>
+            </div>
+            <figcaption class="caption">
+              dos acciones · sin icono · titular a la izquierda
+            </figcaption>
+            <div class="actions-row">
+              <button
+                class="m3-button m3-button--tonal"
+                type="button"
+                data-dialog="#basico-2"
+              >
+                Abrir como modal
+              </button>
+            </div>
+          </figure>
+
+          <figure class="demo-figure">
+            <div class="stage">
+              <div class="stage__page" aria-hidden="true"></div>
+              <dialog
+                class="m3-dialog"
+                role="alertdialog"
+                id="basico-3"
+                open
+                data-gallery
+                aria-labelledby="basico-3-titulo"
+                aria-describedby="basico-3-texto"
+              >
+                <span class="m3-icon m3-dialog__icon" aria-hidden="true">
+                  delete
+                </span>
+                <h2 class="m3-dialog__headline" id="basico-3-titulo">
+                  ¿Eliminar el proyecto?
+                </h2>
+                <div class="m3-dialog__body" id="basico-3-texto">
+                  <p>
+                    Se borrarán 24 archivos y no se podrán recuperar. Los
+                    enlaces compartidos dejarán de funcionar.
+                  </p>
+                </div>
+                <div class="m3-dialog__actions">
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Ahora no
+                  </button>
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Eliminar
+                  </button>
+                </div>
+              </dialog>
+            </div>
+            <figcaption class="caption">
+              con icono · titular centrado · dos acciones
+            </figcaption>
+            <div class="actions-row">
+              <button
+                class="m3-button m3-button--tonal"
+                type="button"
+                data-dialog="#basico-3"
+              >
+                Abrir como modal
+              </button>
+            </div>
+          </figure>
+
+          <figure class="demo-figure">
+            <div class="stage">
+              <div class="stage__page" aria-hidden="true"></div>
+              <dialog
+                class="m3-dialog"
+                role="alertdialog"
+                id="basico-4"
+                open
+                data-gallery
+                aria-labelledby="basico-4-titulo"
+                aria-describedby="basico-4-texto"
+              >
+                <span class="m3-icon m3-dialog__icon" aria-hidden="true">
+                  task_alt
+                </span>
+                <h2 class="m3-dialog__headline" id="basico-4-titulo">
+                  Copia de seguridad terminada
+                </h2>
+                <div class="m3-dialog__body" id="basico-4-texto">
+                  <p>2,4 GB guardados en el disco externo.</p>
+                </div>
+                <div class="m3-dialog__actions">
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Aceptar
+                  </button>
+                </div>
+              </dialog>
+            </div>
+            <figcaption class="caption">
+              con icono · una acción (acuse)
+            </figcaption>
+            <div class="actions-row">
+              <button
+                class="m3-button m3-button--tonal"
+                type="button"
+                data-dialog="#basico-4"
+              >
+                Abrir como modal
+              </button>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Cuerpo largo con scroll interno
+        </h2>
+        <p class="m3-type-body-medium muted">
+          La cabecera y las acciones quedan fijas; solo scrollea el cuerpo. El
+          conjunto no pasa de <code>min(100dvh − 48px, 90dvh)</code> y el
+          cuerpo descuenta la cabecera y las acciones con
+          <code>max-block-size</code>. Aquí el tope es el escenario, no la
+          ventana.
+        </p>
+        <div class="stage stage--scroll">
+          <div class="stage__page" aria-hidden="true"></div>
+          <dialog
+            class="m3-dialog"
+            role="alertdialog"
+            id="largo"
+            open
+            data-gallery
+            aria-labelledby="largo-titulo"
+            aria-describedby="largo-texto"
+          >
+            <h2 class="m3-dialog__headline" id="largo-titulo">
+              Condiciones del servicio
+            </h2>
+            <div class="m3-dialog__body" id="largo-texto">
+              <p>
+                1. El servicio se presta tal cual. El equipo mantiene copias
+                diarias, pero no garantiza la recuperación de archivos
+                eliminados por la persona usuaria.
+              </p>
+              <p>
+                2. Los datos se procesan en la Unión Europea. Los registros de
+                acceso se conservan 30 días y después se anonimizan.
+              </p>
+              <p>
+                3. Puedes exportar todo tu contenido en cualquier momento desde
+                Ajustes → Datos. La exportación tarda menos de una hora en
+                cuentas de hasta 50 GB.
+              </p>
+              <p>
+                4. El uso automatizado está limitado a 600 peticiones por hora.
+                Si lo superas, la API responde 429 con la cabecera
+                <code>Retry-After</code>.
+              </p>
+              <p>
+                5. Las cuentas inactivas durante 18 meses se archivan y, a los
+                24, se eliminan con un aviso previo por correo.
+              </p>
+              <p>
+                6. El soporte responde en horario laboral de lunes a viernes.
+                Las incidencias críticas tienen guardia fuera de horario.
+              </p>
+              <p>
+                7. El servicio puede cambiar de precio con 60 días de aviso. Si
+                no estás de acuerdo, puedes cancelar sin coste antes de la
+                fecha de renovación.
+              </p>
+              <p>
+                8. Las integraciones de terceros se rigen por sus propias
+                condiciones. No nos hacemos responsables de los datos que
+                envíes a esos servicios.
+              </p>
+              <p>
+                9. Este resumen no sustituye al contrato completo, disponible
+                en la carpeta legal de la cuenta.
+              </p>
+            </div>
+            <div class="m3-dialog__actions">
+              <button class="m3-dialog__action" type="button" data-close>
+                Cerrar
+              </button>
+              <button class="m3-dialog__action" type="button" data-close>
+                Aceptar
+              </button>
+            </div>
+          </dialog>
+        </div>
+        <p class="caption">
+          el cuerpo scrollea · la cabecera y las acciones no se mueven
+        </p>
+        <div class="actions-row">
+          <button
+            class="m3-button m3-button--tonal"
+            type="button"
+            data-dialog="#largo"
+          >
+            Abrir como modal
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Pantalla completa
+        </h2>
+        <p class="m3-type-body-medium muted">
+          Ocupa el viewport, radio 0 y app bar de 56 dp con el cierre como única
+          navegación y una acción de texto. El cuerpo scrollea por dentro. M3
+          la reserva para compacto: en medium y expanded usa el básico. Es el
+          único diálogo sobre el que puede aparecer otro diálogo (por ejemplo,
+          si el guardado falla).
+        </p>
+        <div class="demo-grid">
+          <figure class="demo-figure">
+            <div class="phone">
+              <dialog
+                class="m3-dialog m3-dialog--full-screen"
+                id="fs"
+                open
+                data-gallery
+                aria-labelledby="fs-titulo"
+              >
+                <header class="m3-dialog__app-bar">
+                  <button
+                    class="m3-dialog__icon-button"
+                    type="button"
+                    aria-label="Cerrar"
+                    data-close
+                  >
+                    <span class="m3-icon" aria-hidden="true">close</span>
+                  </button>
+                  <h2 class="m3-dialog__headline" id="fs-titulo">
+                    Nuevo evento
+                  </h2>
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Guardar
+                  </button>
+                </header>
+                <div class="m3-dialog__body">
+                  <div class="demo-form">
+                    <fieldset>
+                      <legend>Detalles</legend>
+                      <div class="m3-field">
+                        <div class="m3-field__control">
+                          <input
+                            class="m3-field__input"
+                            id="fs-titulo-campo"
+                            placeholder=" "
+                            value="Revisión de diseño"
+                          />
+                          <label class="m3-field__label" for="fs-titulo-campo">
+                            Título
+                          </label>
+                        </div>
+                      </div>
+                      <div class="m3-field">
+                        <div class="m3-field__control">
+                          <input
+                            class="m3-field__input"
+                            id="fs-fecha"
+                            placeholder=" "
+                            value="Jueves 4 de diciembre"
+                          />
+                          <label class="m3-field__label" for="fs-fecha">
+                            Fecha
+                          </label>
+                        </div>
+                      </div>
+                    </fieldset>
+                  </div>
+                </div>
+                <div class="m3-dialog__footer">
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Cancelar
+                  </button>
+                </div>
+              </dialog>
+            </div>
+            <figcaption class="caption">
+              app bar + cuerpo + pie opcional
+            </figcaption>
+            <div class="actions-row">
+              <button
+                class="m3-button m3-button--tonal"
+                type="button"
+                data-dialog="#fs"
+              >
+                Abrir a pantalla completa
+              </button>
+            </div>
+          </figure>
+
+          <figure class="demo-figure">
+            <div class="phone">
+              <dialog
+                class="m3-dialog m3-dialog--full-screen"
+                id="fs-form"
+                open
+                data-gallery
+                aria-labelledby="fs-form-titulo"
+              >
+                <header class="m3-dialog__app-bar">
+                  <button
+                    class="m3-dialog__icon-button"
+                    type="button"
+                    aria-label="Cerrar"
+                    data-close
+                  >
+                    <span class="m3-icon" aria-hidden="true">close</span>
+                  </button>
+                  <h2 class="m3-dialog__headline" id="fs-form-titulo">
+                    Ficha de contacto
+                  </h2>
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Guardar
+                  </button>
+                </header>
+                <div class="m3-dialog__body">
+                  <div class="demo-form">
+                    <fieldset>
+                      <legend>Identidad</legend>
+                      <div class="m3-field">
+                        <div class="m3-field__control">
+                          <input
+                            class="m3-field__input"
+                            id="form-nombre"
+                            placeholder=" "
+                            value="Gustavo Gálvez"
+                          />
+                          <label class="m3-field__label" for="form-nombre">
+                            Nombre
+                          </label>
+                        </div>
+                      </div>
+                      <div class="m3-field">
+                        <div class="m3-field__control">
+                          <input
+                            class="m3-field__input"
+                            id="form-correo"
+                            placeholder=" "
+                            value="ejemplo@dominio.test"
+                          />
+                          <label class="m3-field__label" for="form-correo">
+                            Correo
+                          </label>
+                        </div>
+                      </div>
+                      <div class="m3-field">
+                        <div class="m3-field__control">
+                          <input
+                            class="m3-field__input"
+                            id="form-telefono"
+                            placeholder=" "
+                            value="+56 9 1234 5678"
+                          />
+                          <label class="m3-field__label" for="form-telefono">
+                            Teléfono
+                          </label>
+                        </div>
+                      </div>
+                      <div class="m3-field">
+                        <div class="m3-field__control">
+                          <input
+                            class="m3-field__input"
+                            id="form-organizacion"
+                            placeholder=" "
+                          />
+                          <label
+                            class="m3-field__label"
+                            for="form-organizacion"
+                          >
+                            Organización
+                          </label>
+                        </div>
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend>Dirección</legend>
+                      <div class="m3-field">
+                        <div class="m3-field__control">
+                          <input
+                            class="m3-field__input"
+                            id="form-calle"
+                            placeholder=" "
+                          />
+                          <label class="m3-field__label" for="form-calle">
+                            Calle y número
+                          </label>
+                        </div>
+                      </div>
+                      <div class="m3-field">
+                        <div class="m3-field__control">
+                          <input
+                            class="m3-field__input"
+                            id="form-ciudad"
+                            placeholder=" "
+                          />
+                          <label class="m3-field__label" for="form-ciudad">
+                            Ciudad
+                          </label>
+                        </div>
+                      </div>
+                      <div class="m3-field">
+                        <div class="m3-field__control">
+                          <input
+                            class="m3-field__input"
+                            id="form-cp"
+                            placeholder=" "
+                          />
+                          <label class="m3-field__label" for="form-cp">
+                            Código postal
+                          </label>
+                        </div>
+                      </div>
+                      <div class="m3-field">
+                        <div class="m3-field__control">
+                          <input
+                            class="m3-field__input"
+                            id="form-pais"
+                            placeholder=" "
+                          />
+                          <label class="m3-field__label" for="form-pais">
+                            País
+                          </label>
+                        </div>
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend>Preferencias</legend>
+                      <div class="m3-field">
+                        <div class="m3-field__control">
+                          <input
+                            class="m3-field__input"
+                            id="form-horario"
+                            placeholder=" "
+                          />
+                          <label class="m3-field__label" for="form-horario">
+                            Horario preferido
+                          </label>
+                        </div>
+                      </div>
+                      <p class="m3-type-body-medium muted">
+                        El cuerpo scrollea: la app bar y el pie no se mueven. El
+                        formulario largo es el caso canónico de la variante a
+                        pantalla completa.
+                      </p>
+                    </fieldset>
+                  </div>
+                </div>
+                <div class="m3-dialog__footer">
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Cancelar
+                  </button>
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Guardar
+                  </button>
+                </div>
+              </dialog>
+            </div>
+            <figcaption class="caption">
+              formulario largo: el cuerpo scrollea, pie con acciones
+            </figcaption>
+            <div class="actions-row">
+              <button
+                class="m3-button m3-button--tonal"
+                type="button"
+                data-dialog="#fs-form"
+              >
+                Abrir formulario
+              </button>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
+        <p class="m3-type-body-medium muted">
+          Los roles cambian con el tema sin tocar el componente. Medido con la
+          paleta del paquete: titular 10.4:1, cuerpo 5.24:1, acción 5.23:1 e
+          icono 5.25:1 en claro; 13.07, 7.14, 11.06 y 9.59 en oscuro.
+        </p>
+        <div class="stage" data-mode="light">
+          <div class="stage__page" aria-hidden="true"></div>
+          <dialog
+            class="m3-dialog"
+            role="alertdialog"
+            id="claro"
+            open
+            data-gallery
+            aria-labelledby="claro-titulo"
+            aria-describedby="claro-texto"
+          >
+            <span class="m3-icon m3-dialog__icon" aria-hidden="true">
+              alarm
+            </span>
+            <h2 class="m3-dialog__headline" id="claro-titulo">
+              ¿Posponer el recordatorio?
+            </h2>
+            <div class="m3-dialog__body" id="claro-texto">
+              <p>Volverá a avisar mañana a las 9:00.</p>
+            </div>
+            <div class="m3-dialog__actions">
+              <button class="m3-dialog__action" type="button" data-close>
+                Ahora no
+              </button>
+              <button class="m3-dialog__action" type="button" data-close>
+                Posponer
+              </button>
+            </div>
+          </dialog>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
+        <p class="m3-type-body-medium muted">
+          Todo el layout usa propiedades lógicas. En RTL las acciones se alinean
+          al borde izquierdo y la confirmación queda pegada a ese borde sin
+          ninguna regla extra. El icono sigue centrado.
+        </p>
+        <div class="stage" dir="rtl" lang="ar">
+          <div class="stage__page" aria-hidden="true"></div>
+          <dialog
+            class="m3-dialog"
+            role="alertdialog"
+            id="rtl"
+            open
+            data-gallery
+            aria-labelledby="rtl-titulo"
+            aria-describedby="rtl-texto"
+          >
+            <span class="m3-icon m3-dialog__icon" aria-hidden="true">
+              delete
+            </span>
+            <h2 class="m3-dialog__headline" id="rtl-titulo">
+              هل تريد حذف المشروع؟
+            </h2>
+            <div class="m3-dialog__body" id="rtl-texto">
+              <p>سيتم حذف ٢٤ ملفًا ولا يمكن استعادتها.</p>
+            </div>
+            <div class="m3-dialog__actions">
+              <button class="m3-dialog__action" type="button" data-close>
+                إلغاء
+              </button>
+              <button class="m3-dialog__action" type="button" data-close>
+                حذف
+              </button>
+            </div>
+          </dialog>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Estados de las acciones
+        </h2>
+        <p class="m3-type-body-medium muted">
+          El contenedor no hereda estados: M3 excluye los diálogos de hover,
+          foco y pulsado. Las acciones sí: capa al 8 % en hover y al 10 % en
+          foco y pulsado, con el anillo global de 3 px y, al pulsar, la píldora
+          se estrecha a 8 dp. Pasa el puntero y recorre con
+          <span class="key">Tab</span>. La confirmación puede deshabilitarse
+          hasta que haya una elección; la acción dismissiva nunca.
+        </p>
+        <div class="demo-grid">
+          <figure class="demo-figure">
+            <div class="stage">
+              <div class="stage__page" aria-hidden="true"></div>
+              <dialog
+                class="m3-dialog"
+                role="alertdialog"
+                id="estado"
+                open
+                data-gallery
+                aria-labelledby="estado-titulo"
+                aria-describedby="estado-texto"
+              >
+                <h2 class="m3-dialog__headline" id="estado-titulo">
+                  Acepta las condiciones
+                </h2>
+                <div class="m3-dialog__body" id="estado-texto">
+                  <p>
+                    La confirmación queda deshabilitada hasta que marques la
+                    casilla. Descartar sigue disponible.
+                  </p>
+                </div>
+                <div class="m3-dialog__actions">
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Cancelar
+                  </button>
+                  <button
+                    class="m3-dialog__action"
+                    type="button"
+                    disabled
+                    data-close
+                  >
+                    Continuar
+                  </button>
+                </div>
+              </dialog>
+            </div>
+            <figcaption class="caption">
+              confirmación deshabilitada · descarte activo
+            </figcaption>
+            <div class="actions-row">
+              <button
+                class="m3-button m3-button--tonal"
+                type="button"
+                data-dialog="#estado"
+              >
+                Abrir como modal
+              </button>
+            </div>
+          </figure>
+
+          <figure class="demo-figure">
+            <div class="stage">
+              <div class="stage__page" aria-hidden="true"></div>
+              <dialog
+                class="m3-dialog"
+                role="alertdialog"
+                id="estado-2"
+                open
+                data-gallery
+                aria-labelledby="estado-2-titulo"
+                aria-describedby="estado-2-texto"
+              >
+                <h2 class="m3-dialog__headline" id="estado-2-titulo">
+                  Etiquetas largas
+                </h2>
+                <div class="m3-dialog__body" id="estado-2-texto">
+                  <p>
+                    Con etiquetas largas las acciones envuelven en lugar de
+                    desbordar. Por debajo de 360 px se apilan a ancho completo,
+                    con la confirmación arriba.
+                  </p>
+                </div>
+                <div class="m3-dialog__actions">
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Seguir editando
+                  </button>
+                  <button class="m3-dialog__action" type="button" data-close>
+                    Descartar los cambios
+                  </button>
+                </div>
+              </dialog>
+            </div>
+            <figcaption class="caption">
+              dos acciones con etiquetas largas
+            </figcaption>
+            <div class="actions-row">
+              <button
+                class="m3-button m3-button--tonal"
+                type="button"
+                data-dialog="#estado-2"
+              >
+                Abrir como modal
+              </button>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
+
+        <pre class="demo-code"><code>&lt;dialog class="m3-dialog" aria-labelledby="t" aria-describedby="d"&gt;
+  &lt;span class="m3-icon m3-dialog__icon" aria-hidden="true"&gt;delete&lt;/span&gt;
+  &lt;h2 class="m3-dialog__headline" id="t"&gt;¿Eliminar el proyecto?&lt;/h2&gt;
+  &lt;div class="m3-dialog__body" id="d"&gt;…&lt;/div&gt;
+  &lt;div class="m3-dialog__actions"&gt;
+    &lt;button class="m3-dialog__action" type="button"&gt;Cancelar&lt;/button&gt;
+    &lt;button class="m3-dialog__action" type="button"&gt;Eliminar&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/dialog&gt;</code></pre>
+
+        <pre class="demo-code"><code>&lt;dialog class="m3-dialog m3-dialog--full-screen" aria-labelledby="t"&gt;
+  &lt;header class="m3-dialog__app-bar"&gt;
+    &lt;button class="m3-dialog__icon-button" type="button" aria-label="Cerrar"&gt;
+      &lt;span class="m3-icon" aria-hidden="true"&gt;close&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;h2 class="m3-dialog__headline" id="t"&gt;Nuevo evento&lt;/h2&gt;
+    &lt;button class="m3-dialog__action" type="submit" form="f"&gt;Guardar&lt;/button&gt;
+  &lt;/header&gt;
+  &lt;div class="m3-dialog__body"&gt;
+    &lt;form id="f" method="dialog"&gt;…&lt;/form&gt;
+  &lt;/div&gt;
+  &lt;footer class="m3-dialog__footer"&gt;…&lt;/footer&gt; &lt;!-- opcional --&gt;
+&lt;/dialog&gt;</code></pre>
+
+        <pre class="demo-code"><code>// El componente no trae comportamiento: abrir y cerrar son del consumidor.
+const dialogo = document.querySelector("#borrar");
+dialogo.showModal();      // modal: foco atrapado, Esc, backdrop, top layer
+dialogo.close("cancel");  // returnValue para saber qué acción se eligió
+
+// Un formulario con method="dialog" cierra solo al enviarse, sin listeners.</code></pre>
+
+        <p class="m3-type-body-medium muted">
+          Máximo dos acciones y la confirmación la última del DOM. El botón de
+          cierre de la pantalla completa necesita un listener (o un
+          <code>form method="dialog"</code>). El backdrop no cierra al pulsarlo:
+          el light dismiss solo existe en <code>&lt;popover&gt;</code>.
+        </p>
+      </section>
+    </main>
+
+    <script>
+      // Andaime exclusivo de esta vista previa: el paquete no incluye JS.
+      const galeria = document.querySelectorAll("dialog[data-gallery]");
+
+      document.addEventListener("click", (evento) => {
+        const abrir = evento.target.closest("[data-dialog]");
+        if (abrir) {
+          const dialogo = document.querySelector(abrir.dataset.dialog);
+          if (!dialogo) return;
+          // showModal() exige que no esté abierto en modo no modal. Se deja
+          // pasar un frame completo para que el cierre por atributo se pinte
+          // y la entrada se anime de verdad.
+          dialogo.open = false;
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => dialogo.showModal());
+          });
+          return;
+        }
+
+        const cerrar = evento.target.closest("[data-close]");
+        if (cerrar) cerrar.closest("dialog")?.close(cerrar.dataset.close ?? "");
+      });
+
+      galeria.forEach((dialogo) => {
+        // Tras cerrar el modal, la maqueta vuelve a su escenario. Se espera a
+        // que termine la salida más larga (500 ms).
+        dialogo.addEventListener("close", () => {
+          setTimeout(() => {
+            dialogo.open = true;
+          }, 550);
+        });
+      });
+    </script>
+  </body>
+</html>

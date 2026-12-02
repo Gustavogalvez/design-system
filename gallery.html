@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Galería — Material 3 Expressive</title>
+    <link rel="stylesheet" href="./src/index.css" />
+    <style>
+      body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+      .top { padding: 32px 24px 16px; }
+      .top h1 { font: 600 40px/1.1 var(--md-ref-typeface-brand); margin: 0 0 8px; }
+      .top p { max-width: 60ch; color: var(--md-sys-color-on-surface-variant); margin: 0; }
+      .nav { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px;
+             padding: 10px 24px; background: var(--md-sys-color-surface-container);
+             border-block: 1px solid var(--md-sys-color-outline-variant); }
+      .nav a { font: 500 12px/1 var(--md-ref-typeface-plain); color: var(--md-sys-color-primary);
+               text-decoration: none; padding: 8px 10px; border-radius: 999px; }
+      .nav a:hover, .nav a:focus-visible { background: var(--md-sys-color-primary-container);
+               color: var(--md-sys-color-on-primary-container); }
+      .entries { display: grid; gap: 24px; padding: 24px; }
+      .entry { border: 1px solid var(--md-sys-color-outline-variant); border-radius: 16px; overflow: hidden;
+               background: var(--md-sys-color-surface-container-low); scroll-margin-top: 64px; }
+      .entry__head { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+                     padding: 12px 16px; }
+      .entry__head h2 { margin: 0; font: 600 20px/1.2 var(--md-ref-typeface-brand); }
+      .entry__open { font: 500 14px/1 var(--md-ref-typeface-plain); color: var(--md-sys-color-primary); }
+      .entry__frame { display: block; inline-size: 100%; block-size: 760px; border: 0;
+                      border-block-start: 1px solid var(--md-sys-color-outline-variant); background: #000; }
+      @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Galería de componentes</h1>
+      <p>
+        Los 36 componentes de Material 3 Expressive del paquete, cada uno con su
+        demo real. Se cargan a medida que bajas. Cada bloque enlaza a su página
+        suelta.
+      </p>
+    </header>
+    <nav class="nav" aria-label="Componentes">
+        <a href="#c-app-bar">App Bar</a>
+        <a href="#c-badge">Badge</a>
+        <a href="#c-bottom-sheet">Bottom Sheet</a>
+        <a href="#c-button">Button</a>
+        <a href="#c-button-group">Button Group</a>
+        <a href="#c-card">Card</a>
+        <a href="#c-carousel">Carousel</a>
+        <a href="#c-checkbox">Checkbox</a>
+        <a href="#c-chip">Chip</a>
+        <a href="#c-date-picker">Date Picker</a>
+        <a href="#c-dialog">Dialog</a>
+        <a href="#c-divider">Divider</a>
+        <a href="#c-extended-fab">Extended Fab</a>
+        <a href="#c-fab">Fab</a>
+        <a href="#c-fab-menu">Fab Menu</a>
+        <a href="#c-field">Field</a>
+        <a href="#c-icon-button">Icon Button</a>
+        <a href="#c-list">List</a>
+        <a href="#c-loading-indicator">Loading Indicator</a>
+        <a href="#c-menu">Menu</a>
+        <a href="#c-navigation-bar">Navigation Bar</a>
+        <a href="#c-navigation-drawer">Navigation Drawer</a>
+        <a href="#c-navigation-rail">Navigation Rail</a>
+        <a href="#c-progress">Progress</a>
+        <a href="#c-radio">Radio</a>
+        <a href="#c-search">Search</a>
+        <a href="#c-segmented-button">Segmented Button</a>
+        <a href="#c-side-sheet">Side Sheet</a>
+        <a href="#c-slider">Slider</a>
+        <a href="#c-snackbar">Snackbar</a>
+        <a href="#c-split-button">Split Button</a>
+        <a href="#c-switch">Switch</a>
+        <a href="#c-tabs">Tabs</a>
+        <a href="#c-time-picker">Time Picker</a>
+        <a href="#c-toolbar">Toolbar</a>
+        <a href="#c-tooltip">Tooltip</a>
+    </nav>
+    <main class="entries">
+      <section class="entry" id="c-app-bar">
+        <header class="entry__head">
+          <h2>App Bar</h2>
+          <a class="entry__open" href="./preview/app-bar.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/app-bar.html" loading="lazy" title="Demo de App Bar"></iframe>
+      </section>
+      <section class="entry" id="c-badge">
+        <header class="entry__head">
+          <h2>Badge</h2>
+          <a class="entry__open" href="./preview/badge.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/badge.html" loading="lazy" title="Demo de Badge"></iframe>
+      </section>
+      <section class="entry" id="c-bottom-sheet">
+        <header class="entry__head">
+          <h2>Bottom Sheet</h2>
+          <a class="entry__open" href="./preview/bottom-sheet.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/bottom-sheet.html" loading="lazy" title="Demo de Bottom Sheet"></iframe>
+      </section>
+      <section class="entry" id="c-button">
+        <header class="entry__head">
+          <h2>Button</h2>
+          <a class="entry__open" href="./preview/button.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/button.html" loading="lazy" title="Demo de Button"></iframe>
+      </section>
+      <section class="entry" id="c-button-group">
+        <header class="entry__head">
+          <h2>Button Group</h2>
+          <a class="entry__open" href="./preview/button-group.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/button-group.html" loading="lazy" title="Demo de Button Group"></iframe>
+      </section>
+      <section class="entry" id="c-card">
+        <header class="entry__head">
+          <h2>Card</h2>
+          <a class="entry__open" href="./preview/card.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/card.html" loading="lazy" title="Demo de Card"></iframe>
+      </section>
+      <section class="entry" id="c-carousel">
+        <header class="entry__head">
+          <h2>Carousel</h2>
+          <a class="entry__open" href="./preview/carousel.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/carousel.html" loading="lazy" title="Demo de Carousel"></iframe>
+      </section>
+      <section class="entry" id="c-checkbox">
+        <header class="entry__head">
+          <h2>Checkbox</h2>
+          <a class="entry__open" href="./preview/checkbox.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/checkbox.html" loading="lazy" title="Demo de Checkbox"></iframe>
+      </section>
+      <section class="entry" id="c-chip">
+        <header class="entry__head">
+          <h2>Chip</h2>
+          <a class="entry__open" href="./preview/chip.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/chip.html" loading="lazy" title="Demo de Chip"></iframe>
+      </section>
+      <section class="entry" id="c-date-picker">
+        <header class="entry__head">
+          <h2>Date Picker</h2>
+          <a class="entry__open" href="./preview/date-picker.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/date-picker.html" loading="lazy" title="Demo de Date Picker"></iframe>
+      </section>
+      <section class="entry" id="c-dialog">
+        <header class="entry__head">
+          <h2>Dialog</h2>
+          <a class="entry__open" href="./preview/dialog.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/dialog.html" loading="lazy" title="Demo de Dialog"></iframe>
+      </section>
+      <section class="entry" id="c-divider">
+        <header class="entry__head">
+          <h2>Divider</h2>
+          <a class="entry__open" href="./preview/divider.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/divider.html" loading="lazy" title="Demo de Divider"></iframe>
+      </section>
+      <section class="entry" id="c-extended-fab">
+        <header class="entry__head">
+          <h2>Extended Fab</h2>
+          <a class="entry__open" href="./preview/extended-fab.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/extended-fab.html" loading="lazy" title="Demo de Extended Fab"></iframe>
+      </section>
+      <section class="entry" id="c-fab">
+        <header class="entry__head">
+          <h2>Fab</h2>
+          <a class="entry__open" href="./preview/fab.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/fab.html" loading="lazy" title="Demo de Fab"></iframe>
+      </section>
+      <section class="entry" id="c-fab-menu">
+        <header class="entry__head">
+          <h2>Fab Menu</h2>
+          <a class="entry__open" href="./preview/fab-menu.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/fab-menu.html" loading="lazy" title="Demo de Fab Menu"></iframe>
+      </section>
+      <section class="entry" id="c-field">
+        <header class="entry__head">
+          <h2>Field</h2>
+          <a class="entry__open" href="./preview/field.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/field.html" loading="lazy" title="Demo de Field"></iframe>
+      </section>
+      <section class="entry" id="c-icon-button">
+        <header class="entry__head">
+          <h2>Icon Button</h2>
+          <a class="entry__open" href="./preview/icon-button.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/icon-button.html" loading="lazy" title="Demo de Icon Button"></iframe>
+      </section>
+      <section class="entry" id="c-list">
+        <header class="entry__head">
+          <h2>List</h2>
+          <a class="entry__open" href="./preview/list.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/list.html" loading="lazy" title="Demo de List"></iframe>
+      </section>
+      <section class="entry" id="c-loading-indicator">
+        <header class="entry__head">
+          <h2>Loading Indicator</h2>
+          <a class="entry__open" href="./preview/loading-indicator.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/loading-indicator.html" loading="lazy" title="Demo de Loading Indicator"></iframe>
+      </section>
+      <section class="entry" id="c-menu">
+        <header class="entry__head">
+          <h2>Menu</h2>
+          <a class="entry__open" href="./preview/menu.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/menu.html" loading="lazy" title="Demo de Menu"></iframe>
+      </section>
+      <section class="entry" id="c-navigation-bar">
+        <header class="entry__head">
+          <h2>Navigation Bar</h2>
+          <a class="entry__open" href="./preview/navigation-bar.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/navigation-bar.html" loading="lazy" title="Demo de Navigation Bar"></iframe>
+      </section>
+      <section class="entry" id="c-navigation-drawer">
+        <header class="entry__head">
+          <h2>Navigation Drawer</h2>
+          <a class="entry__open" href="./preview/navigation-drawer.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/navigation-drawer.html" loading="lazy" title="Demo de Navigation Drawer"></iframe>
+      </section>
+      <section class="entry" id="c-navigation-rail">
+        <header class="entry__head">
+          <h2>Navigation Rail</h2>
+          <a class="entry__open" href="./preview/navigation-rail.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/navigation-rail.html" loading="lazy" title="Demo de Navigation Rail"></iframe>
+      </section>
+      <section class="entry" id="c-progress">
+        <header class="entry__head">
+          <h2>Progress</h2>
+          <a class="entry__open" href="./preview/progress.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/progress.html" loading="lazy" title="Demo de Progress"></iframe>
+      </section>
+      <section class="entry" id="c-radio">
+        <header class="entry__head">
+          <h2>Radio</h2>
+          <a class="entry__open" href="./preview/radio.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/radio.html" loading="lazy" title="Demo de Radio"></iframe>
+      </section>
+      <section class="entry" id="c-search">
+        <header class="entry__head">
+          <h2>Search</h2>
+          <a class="entry__open" href="./preview/search.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/search.html" loading="lazy" title="Demo de Search"></iframe>
+      </section>
+      <section class="entry" id="c-segmented-button">
+        <header class="entry__head">
+          <h2>Segmented Button</h2>
+          <a class="entry__open" href="./preview/segmented-button.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/segmented-button.html" loading="lazy" title="Demo de Segmented Button"></iframe>
+      </section>
+      <section class="entry" id="c-side-sheet">
+        <header class="entry__head">
+          <h2>Side Sheet</h2>
+          <a class="entry__open" href="./preview/side-sheet.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/side-sheet.html" loading="lazy" title="Demo de Side Sheet"></iframe>
+      </section>
+      <section class="entry" id="c-slider">
+        <header class="entry__head">
+          <h2>Slider</h2>
+          <a class="entry__open" href="./preview/slider.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/slider.html" loading="lazy" title="Demo de Slider"></iframe>
+      </section>
+      <section class="entry" id="c-snackbar">
+        <header class="entry__head">
+          <h2>Snackbar</h2>
+          <a class="entry__open" href="./preview/snackbar.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/snackbar.html" loading="lazy" title="Demo de Snackbar"></iframe>
+      </section>
+      <section class="entry" id="c-split-button">
+        <header class="entry__head">
+          <h2>Split Button</h2>
+          <a class="entry__open" href="./preview/split-button.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/split-button.html" loading="lazy" title="Demo de Split Button"></iframe>
+      </section>
+      <section class="entry" id="c-switch">
+        <header class="entry__head">
+          <h2>Switch</h2>
+          <a class="entry__open" href="./preview/switch.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/switch.html" loading="lazy" title="Demo de Switch"></iframe>
+      </section>
+      <section class="entry" id="c-tabs">
+        <header class="entry__head">
+          <h2>Tabs</h2>
+          <a class="entry__open" href="./preview/tabs.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/tabs.html" loading="lazy" title="Demo de Tabs"></iframe>
+      </section>
+      <section class="entry" id="c-time-picker">
+        <header class="entry__head">
+          <h2>Time Picker</h2>
+          <a class="entry__open" href="./preview/time-picker.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/time-picker.html" loading="lazy" title="Demo de Time Picker"></iframe>
+      </section>
+      <section class="entry" id="c-toolbar">
+        <header class="entry__head">
+          <h2>Toolbar</h2>
+          <a class="entry__open" href="./preview/toolbar.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/toolbar.html" loading="lazy" title="Demo de Toolbar"></iframe>
+      </section>
+      <section class="entry" id="c-tooltip">
+        <header class="entry__head">
+          <h2>Tooltip</h2>
+          <a class="entry__open" href="./preview/tooltip.html" target="_blank" rel="noopener">Abrir sola</a>
+        </header>
+        <iframe class="entry__frame" src="./preview/tooltip.html" loading="lazy" title="Demo de Tooltip"></iframe>
+      </section>
+    </main>
+  </body>
+</html>

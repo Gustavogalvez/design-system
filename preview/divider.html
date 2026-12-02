@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Divider — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/divider.css" />
+    <style>
+      /* Solo andamiaje de la vista previa; no forma parte del componente. */
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+      .preview {
+        max-width: 880px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 5vw, 3rem);
+      }
+      .preview section {
+        display: grid;
+        gap: var(--space-4);
+        padding-top: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .preview h2 + p {
+        margin-top: calc(var(--space-2) * -1);
+      }
+      .muted {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .panel {
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container);
+      }
+      .demo-row {
+        display: flex;
+        gap: var(--space-4);
+        align-items: stretch;
+        min-height: 120px;
+      }
+      .demo-row > .panel {
+        flex: 1;
+      }
+      .list {
+        display: grid;
+      }
+      .list__item {
+        display: grid;
+        gap: 2px;
+        padding: var(--space-3) var(--space-4);
+      }
+      .list__meta {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-4);
+      }
+      .list code {
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-body-small-size);
+      }
+      .nota {
+        display: grid;
+        gap: var(--space-2);
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--md-sys-shape-corner-small);
+        background: var(--md-sys-color-surface-container-high);
+      }
+      .nota p {
+        margin: 0;
+      }
+      .medida {
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-label-small-size);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .stack {
+        display: grid;
+        gap: var(--space-4);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="preview">
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Material 3 Expressive · CSS
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Divider</h1>
+        <p class="m3-type-body-large muted">
+          Línea de 1dp en <code>outline-variant</code>, sin sombra. Agrupa
+          secciones y crea jerarquía; no separa elementos sueltos y no es
+          interactiva.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Completa</h2>
+        <p class="m3-type-body-medium muted">
+          Separa contenido no relacionado. Ocupa el 100% del contenedor. Markup
+          nativo: <code>&lt;hr class="m3-divider"&gt;</code>.
+        </p>
+        <div class="stack">
+          <p class="m3-type-title-medium">Estado del servidor</p>
+          <hr class="m3-divider" />
+          <p class="m3-type-body-medium muted">
+            Contenedores, salud HTTP y extensiones se revisan una vez por hora.
+          </p>
+          <hr class="m3-divider" />
+          <p class="m3-type-title-medium">Copias de seguridad</p>
+          <p class="m3-type-body-medium muted">
+            Última copia hace 6 horas, 1,8 GB.
+          </p>
+        </div>
+        <p class="medida">
+          grosor 1dp · color outline-variant · margen vertical 0dp
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Inset</h2>
+        <p class="m3-type-body-medium muted">
+          16dp al inicio, 0dp al final: alinea con el texto y sigue tocando el
+          borde. Para contenido relacionado.
+        </p>
+        <div class="panel stack">
+          <p class="m3-type-title-small">Sala de estar</p>
+          <hr class="m3-divider m3-divider--inset" />
+          <p class="m3-type-body-medium">
+            Dos altavoces emparejados y la TV TCL por Cast.
+          </p>
+          <hr class="m3-divider m3-divider--inset" />
+          <p class="m3-type-body-medium muted">
+            Volumen del grupo: 35%.
+          </p>
+        </div>
+        <p class="medida">margin-inline-start: 16dp · margin-inline-end: 0</p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Middle inset</h2>
+        <p class="m3-type-body-medium muted">
+          16dp por ambos lados. Separa contenido relacionado dentro de una misma
+          sección; el panel es solo decoración de la muestra.
+        </p>
+        <div class="panel stack">
+          <p class="m3-type-body-large">
+            El proxy de imágenes cachea las miniaturas de Civitai para que la
+            galería no dependa de la red.
+          </p>
+          <hr class="m3-divider m3-divider--middle-inset" />
+          <div>
+            <span class="m3-type-label-large">Filtros</span>
+            <p class="m3-type-body-small muted">
+              Todos, Retrato, Paisaje, Ilustración.
+            </p>
+          </div>
+        </div>
+        <p class="medida">margin-inline: 16dp 16dp</p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Vertical</h2>
+        <p class="m3-type-body-medium muted">
+          Coloca contenido en paralelo en pantallas grandes. No hay
+          <code>&lt;hr&gt;</code> vertical: se usa un div con
+          <code>role="separator"</code> y <code>aria-orientation="vertical"</code>.
+        </p>
+        <div class="demo-row">
+          <div class="panel">
+            <p class="m3-type-title-small">Texto</p>
+            <p class="m3-type-body-medium muted">
+              Un párrafo de ejemplo que ocupa varias líneas para que la vertical
+              tenga altura real. La línea se estira con el contenedor flexible.
+            </p>
+          </div>
+          <div
+            class="m3-divider m3-divider--vertical"
+            role="separator"
+            aria-orientation="vertical"
+          ></div>
+          <div class="panel">
+            <p class="m3-type-title-small">Medios</p>
+            <p class="m3-type-body-medium muted">
+              Hueco reservado para imagen o vídeo. Mismo alto que la columna
+              vecina, sin sombra ni elevación en la línea.
+            </p>
+          </div>
+        </div>
+        <div class="demo-row">
+          <div class="panel">
+            <p class="m3-type-body-medium">
+              Sin divisor: el contenido de dos columnas contiguas se lee como un
+              solo bloque.
+            </p>
+          </div>
+          <div class="panel">
+            <p class="m3-type-body-medium">
+              Con espacio en blanco entre bloques basta cuando no hay dos
+              regiones distintas.
+            </p>
+          </div>
+        </div>
+        <p class="medida">
+          inline-size: 1dp · block-size: se estira (o --m3-divider-length)
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Dentro de una lista
+        </h2>
+        <p class="m3-type-body-medium muted">
+          En listas no contenedas el divisor va entre <em>grupos</em>, no entre
+          cada ítem, con sangrado de 16dp para alinear con el texto.
+        </p>
+        <ul class="list" aria-label="Sesiones activas">
+          <li class="list__item">
+            <span class="m3-type-body-large">el servidor de ejemplo</span>
+            <span class="list__meta m3-type-body-small muted">
+              <span>Docker · 4 contenedores</span>
+              <span>en línea</span>
+            </span>
+          </li>
+          <li class="list__item">
+            <span class="m3-type-body-large">el equipo de pruebas</span>
+            <span class="list__meta m3-type-body-small muted">
+              <span>ComfyUI · GPU local</span>
+              <span>en línea</span>
+            </span>
+          </li>
+          <li aria-hidden="true">
+            <hr class="m3-divider m3-divider--inset" />
+          </li>
+          <li class="list__item">
+            <span class="m3-type-body-large">respaldo</span>
+            <span class="list__meta m3-type-body-small muted">
+              <span>Almacenamiento externo</span>
+              <span>hace 6 h</span>
+            </span>
+          </li>
+        </ul>
+        <div class="nota">
+          <p class="m3-type-title-small">Por qué el &lt;li&gt; lleva aria-hidden</p>
+          <p class="m3-type-body-medium muted">
+            El divisor es decoración del grupo. El <code>&lt;li&gt;</code> que lo
+            envuelve no aporta un ítem de lista, así que se oculta al lector de
+            pantalla para no añadir un elemento vacío a la lista.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Semántica y estados
+        </h2>
+        <div class="nota">
+          <p class="m3-type-title-small">Decorativo por defecto</p>
+          <p class="m3-type-body-medium muted">
+            M3 considera el divisor decorativo y no le exige contraste. Cuando sí
+            separa secciones con significado, <code>&lt;hr&gt;</code> ya expone
+            <code>role="separator"</code>. Si no debe anunciarse, se marca
+            <code>role="presentation"</code> o <code>aria-hidden="true"</code>.
+          </p>
+        </div>
+        <hr class="m3-divider" />
+        <div class="nota">
+          <p class="m3-type-title-small">Sin hover, foco ni deshabilitado</p>
+          <p class="m3-type-body-medium muted">
+            No es interactivo: no recibe punteros, no entra en el orden de
+            tabulación y no tiene target de 48dp. Tampoco existe una variante
+            deshabilitada; un divisor atenuado seguiría siendo una guía visual
+            neutra y confundiría la jerarquía.
+          </p>
+        </div>
+        <p class="medida">
+          verificable: 0 elementos focusables · 1px de grosor · outline-variant
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

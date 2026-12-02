@@ -1,0 +1,453 @@
+/* ==========================================================================
+   Carousel — Material 3 Expressive
+   Lista horizontal de elementos visuales (imagen o vídeo) con etiqueta breve.
+
+   Variantes: multi-browse (varios elementos asomando), hero (uno grande con
+   asomo del siguiente) y uncontained (tamaño único que fluye hasta el borde).
+
+   Sin JavaScript: el desplazamiento es el nativo de un scroller con
+   `overflow-x: auto` + scroll-snap. Rueda, trackpad, táctil y Tab funcionan
+   solos; el navegador lleva el elemento enfocado a la vista y el snap lo
+   alinea. Avance automático, paginación con botones, sincronía de los puntos
+   y morphing de tamaño necesitan JS (ver docs/carousel.md).
+   ========================================================================== */
+
+.m3-carousel {
+  /* --- Tokens del componente --------------------------------------------
+     Radios: M3 publica 28 para el elemento de carrusel. Multi-browse usa 16
+     porque sus elementos son pequeños y 28 se come la imagen; el resto
+     conserva los 28 publicados. Ambos son sobrescribibles. */
+  --m3-carousel-item-shape: var(--md-sys-shape-corner-extra-large); /* 28dp */
+  --m3-carousel-gap: 8px; /* PaddingBetweenElements 8.0.dp */
+  --m3-carousel-padding-inline: 16px; /* Leading/TrailingPadding 16.0.dp */
+  --m3-carousel-padding-block: 8px; /* Top/BottomPadding 8.0.dp */
+  --m3-carousel-small-size: 48px; /* Small item 40–56dp; 48 = target mínimo */
+
+  /* Anchos de los elementos. M3 los deja dinámicos; el máximo del grande es
+     ajustable y es el mando fino de toda la composición. */
+  --m3-carousel-large-max: 360px; /* Large item max width, ajustable */
+  --m3-carousel-medium-max: 220px;
+  --m3-carousel-hero-max: 560px; /* hero: ancho máximo del elemento grande */
+  --m3-carousel-uncontained-max: 360px;
+  --m3-carousel-item-size: 80%; /* navegación por defecto: hero sin variante */
+  --m3-carousel-item-max: var(--m3-carousel-hero-max);
+  --m3-carousel-item-block-size: 220px; /* altura base; el consumidor la ajusta */
+
+  /* Puntos de posición: 8 de marca, 24 la activa; la caja táctil, 48. */
+  --m3-carousel-dot-size: 8px;
+  --m3-carousel-dot-active-size: 24px;
+  --m3-carousel-dot-color: var(--md-sys-color-on-surface-variant);
+  --m3-carousel-dot-active-color: var(--md-sys-color-primary);
+
+  /* Velo del texto: `surface` opaco abajo y transparente arriba. Garantiza
+     contraste sobre cualquier imagen en claro y en oscuro sin literales. */
+  --m3-carousel-scrim: var(--md-sys-color-surface);
+  --m3-carousel-container-color: var(--md-sys-color-surface); /* Container — Surface */
+
+  display: block;
+  background: var(--m3-carousel-container-color);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+}
+
+/* --- Scroller -------------------------------------------------------------
+   El viewport del desplazamiento. El padding lateral es el publicado y se
+   repite en `scroll-padding-inline` para que el snap alinee el primer elemento
+   exactamente donde empieza el contenido. La barra se oculta para que el
+   componente mida lo que dice medir; la señal de overflow es el elemento
+   siguiente, que siempre queda parcialmente visible. */
+
+.m3-carousel__scroller {
+  display: flex;
+  align-items: center;
+  gap: var(--m3-carousel-gap);
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: var(--m3-carousel-padding-block) var(--m3-carousel-padding-inline);
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--m3-carousel-padding-inline);
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+
+.m3-carousel__scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* --- Elemento -------------------------------------------------------------
+   Ancho por variante; alto mínimo, no fijo, para que el texto crezca al 200 %.
+   `.m3-carousel__item` es el destino de la alineación del snap y el que
+   recorta la imagen con el radio. */
+
+.m3-carousel__item {
+  position: relative;
+  flex: 0 0 var(--m3-carousel-item-size);
+  max-inline-size: var(--m3-carousel-item-max);
+  min-inline-size: 48px; /* target mínimo */
+  border-radius: var(--m3-carousel-item-shape);
+  background: var(--md-sys-color-surface-container); /* Container de cada elemento */
+  color: var(--md-sys-color-on-surface);
+  overflow: clip;
+  scroll-snap-align: start;
+}
+
+/* --- Enlace / botón -------------------------------------------------------
+   La tarjeta entera es el objetivo. El media y la capa de estado viven detrás
+   del contenido con z-index negativo, dentro del contexto aislado del enlace;
+   así el estado cubre la imagen y el texto queda siempre encima. */
+
+.m3-carousel__link {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--m3-carousel-item-block-size);
+  margin: 0;
+  padding: var(--space-3); /* 12: no publicado; decisión propia */
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  overflow: clip;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--md-sys-motion-spatial-fast);
+}
+
+/* Imagen a sangre: cubre el elemento y el recorte de la esquina lo hace el
+   contenedor. Decorativa dentro de un enlace: alt="" salvo que aporte datos
+   que el título no diga. */
+.m3-carousel__media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+/* Capa de estado sobre la imagen. */
+.m3-carousel__link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--md-sys-color-on-surface);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+/* --- Contenido y texto ----------------------------------------------------
+   El velo sangra hasta el borde inferior y los laterales con márgenes
+   negativos iguales al padding del enlace. Arriba se difumina a transparente
+   con `color-mix`, sin color literal. */
+
+.m3-carousel__content {
+  --m3-carousel-content-inset: var(--space-3);
+
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2px; /* no publicado; decisión propia */
+  margin: 0 calc(var(--m3-carousel-content-inset) * -1)
+    calc(var(--m3-carousel-content-inset) * -1);
+  padding: var(--space-6) var(--m3-carousel-content-inset)
+    var(--m3-carousel-content-inset);
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+  background: linear-gradient(
+    to top,
+    var(--m3-carousel-scrim) 0%,
+    color-mix(in oklab, var(--m3-carousel-scrim) 88%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+/* Título y etiqueta: M3 no publica roles de tipografía para el carrusel; se
+   usa `title-medium` + `label-medium`, ambos breves por definición. */
+.m3-carousel__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; /* máximo dos líneas en compacto */
+  line-clamp: 2;
+  overflow: hidden;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+}
+
+.m3-carousel__label {
+  overflow: hidden;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap; /* el texto pequeño abrevia con puntos suspensivos */
+}
+
+/* Un elemento mediano oculta el título y uno pequeño oculta el bloque entero,
+   como pide M3. No se borran del árbol accesible: el nombre del enlace sigue
+   siendo el título, aunque la tarjeta sea solo imagen. */
+.m3-carousel__item--medium .m3-carousel__title,
+.m3-carousel__item--small .m3-carousel__content {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.m3-carousel__item--small .m3-carousel__link {
+  padding: 0;
+}
+
+/* --- Multi-browse ---------------------------------------------------------
+   Al menos un elemento grande, uno mediano y uno pequeño a la vez. Los anchos
+   son porcentajes del contenido del scroller con tope: en compacto caben los
+   tres y el pequeño asoma recortado; en ancho caben más. */
+
+.m3-carousel--multi-browse .m3-carousel__item {
+  --m3-carousel-item-shape: var(--md-sys-shape-corner-large); /* 16 */
+}
+
+.m3-carousel--multi-browse .m3-carousel__item--large {
+  --m3-carousel-item-size: 52%;
+  --m3-carousel-item-max: var(--m3-carousel-large-max);
+}
+
+.m3-carousel--multi-browse .m3-carousel__item--medium {
+  --m3-carousel-item-size: 34%;
+  --m3-carousel-item-max: var(--m3-carousel-medium-max);
+}
+
+.m3-carousel--multi-browse .m3-carousel__item--small {
+  --m3-carousel-item-size: var(--m3-carousel-small-size);
+  --m3-carousel-item-max: var(--m3-carousel-small-size);
+  --m3-carousel-item-block-size: 180px;
+}
+
+/* --- Hero -----------------------------------------------------------------
+   Un elemento grande por vista con el siguiente asomando. M3 pide un elemento
+   grande y uno pequeño: sin morphing, el asomo del siguiente hace ese papel.
+   `scroll-snap-stop: always` obliga a recorrerlos de uno en uno. */
+
+.m3-carousel--hero {
+  --m3-carousel-item-size: 80%;
+  --m3-carousel-item-max: var(--m3-carousel-hero-max);
+  --m3-carousel-item-block-size: 280px;
+}
+
+.m3-carousel--hero .m3-carousel__item {
+  scroll-snap-stop: always;
+}
+
+/* --- Uncontained ----------------------------------------------------------
+   Tamaño único y flujo hasta el borde: sin padding final. M3 admite aquí el
+   desplazamiento por defecto; se usa snap de proximidad para que suavice sin
+   secuestrar el gesto. */
+
+.m3-carousel--uncontained {
+  --m3-carousel-item-size: clamp(220px, 62%, var(--m3-carousel-uncontained-max));
+  --m3-carousel-item-max: none;
+  --m3-carousel-item-block-size: 240px;
+}
+
+.m3-carousel--uncontained .m3-carousel__scroller {
+  padding-inline-end: 0;
+  scroll-snap-type: x proximity;
+}
+
+/* --- Estados -------------------------------------------------------------- */
+
+@media (hover: hover) {
+  .m3-carousel__link:hover::before {
+    opacity: var(--state-hover);
+  }
+}
+
+/* El anillo va dentro: el scroller y el recorte del elemento no lo cortan. */
+.m3-carousel__link:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: -3px;
+}
+
+.m3-carousel__link:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+/* Forma que se aprieta un poco al pulsar, como pide M3 para el elemento. */
+.m3-carousel__link:active::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-carousel__link:active {
+  transform: scale(0.98);
+}
+
+/* Deshabilitado: M3 publica 0.38 para el contenedor. `pointer-events: none`
+   no quita el foco, así que el consumidor debe quitar href o poner
+   tabindex="-1" en el enlace. */
+.m3-carousel__link[aria-disabled="true"],
+.m3-carousel__link:disabled,
+.m3-carousel__item[aria-disabled="true"] .m3-carousel__link {
+  opacity: 0.38;
+  pointer-events: none;
+  cursor: default;
+}
+
+.m3-carousel__link[aria-disabled="true"]:active,
+.m3-carousel__link:disabled:active {
+  transform: none;
+}
+
+/* --- Puntos de posición (opcional) ----------------------------------------
+   Son enlaces ancla: sin JS, el navegador desplaza el scroller hasta el
+   elemento con `:target` y el snap lo alinea. La caja táctil mide 48; la marca
+   visible, 8 (24 la activa). Sincronizar `aria-current` al desplazar a mano
+   requiere JS. */
+
+.m3-carousel__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.m3-carousel__dot {
+  display: grid;
+  place-items: center;
+  inline-size: 48px; /* target mínimo */
+  block-size: 48px;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--m3-carousel-dot-color);
+  text-decoration: none;
+  transition: color var(--md-sys-motion-effects-fast);
+}
+
+.m3-carousel__dot-mark {
+  display: block;
+  inline-size: var(--m3-carousel-dot-size);
+  block-size: var(--m3-carousel-dot-size);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: currentColor;
+  transition:
+    inline-size var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-fast);
+}
+
+.m3-carousel__dot[aria-current="true"] {
+  color: var(--m3-carousel-dot-active-color);
+}
+
+.m3-carousel__dot[aria-current="true"] .m3-carousel__dot-mark {
+  inline-size: var(--m3-carousel-dot-active-size);
+}
+
+/* --- Pie ------------------------------------------------------------------
+   M3 pide que el botón «Ver todo» (o la flecha junto al encabezado) vaya
+   fuera del carrusel, nunca encima ni al lado, con 4 de separación. */
+
+.m3-carousel__footer {
+  padding-block-start: 4px; /* 4.0.dp entre carrusel y Show all */
+  padding-inline: var(--m3-carousel-padding-inline);
+}
+
+/* --- Movimiento reducido --------------------------------------------------
+   Sin scroll suave y sin la pulsación que encoge. El snap se queda: no es una
+   animación, es la alineación del reposo. */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-carousel__scroller {
+    scroll-behavior: auto;
+  }
+
+  .m3-carousel__link,
+  .m3-carousel__link::before,
+  .m3-carousel__dot-mark {
+    transition: none;
+  }
+
+  .m3-carousel__link:active {
+    transform: none;
+  }
+}
+
+/* --- Alto contraste -------------------------------------------------------
+   El borde sustituye al contenedor y el velo pasa a `Canvas` sólido, así el
+   texto no depende de la imagen. La marca del punto usa el color del texto. */
+
+@media (forced-colors: active) {
+  /* Contorno, no borde: no suma al ancho ni encoge el objetivo de 48. */
+  .m3-carousel__item {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .m3-carousel__content {
+    background: Canvas;
+  }
+
+  .m3-carousel__title,
+  .m3-carousel__label {
+    color: CanvasText;
+  }
+
+  .m3-carousel__link::before {
+    display: none;
+  }
+
+  .m3-carousel__link:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .m3-carousel__dot {
+    color: ButtonText;
+  }
+
+  .m3-carousel__dot[aria-current="true"] {
+    color: Highlight;
+  }
+
+  /* `currentColor` se fuerza a negro sobre Canvas negro: la posición y el
+     punto activo desaparecían. */
+  .m3-carousel__dot-mark {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .m3-carousel__dot[aria-current="true"] .m3-carousel__dot-mark {
+    background: Highlight;
+  }
+}
+
+/* `hidden` manda sobre el `display: block` del carrusel. */
+.m3-carousel[hidden] {
+  display: none;
+}

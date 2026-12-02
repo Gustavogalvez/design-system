@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkbox — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/checkbox.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .page {
+        max-width: 900px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 4vw, 2.5rem);
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-4);
+        padding-top: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .page h1,
+      .page h2 {
+        margin: 0;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-5) var(--space-6);
+      }
+
+      .stack {
+        display: grid;
+        gap: var(--space-2);
+        justify-items: start;
+      }
+
+      .note {
+        color: var(--md-sys-color-on-surface-variant);
+        max-width: 62ch;
+      }
+
+      .surface {
+        padding: var(--space-5);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .measure {
+        border: 1px dashed var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-small);
+        padding: var(--space-4);
+        display: grid;
+        gap: var(--space-3);
+        justify-items: start;
+      }
+
+      .measure :is(code) {
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-body-small-size);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="page__header">
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Material 3 Expressive · CSS
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Checkbox</h1>
+        <p class="m3-type-body-large note">
+          Control de selección múltiple sobre <code>&lt;input type="checkbox"&gt;</code>
+          nativo. Sin JavaScript: el navegador ya resuelve teclado, foco y
+          accesibilidad. El estado mixto es la propiedad <code>indeterminate</code>,
+          que fija el consumidor por JS.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Selección</h2>
+        <div class="row">
+          <label class="m3-checkbox">
+            <input class="m3-checkbox__input" type="checkbox" />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">Sin marcar</span>
+            </span>
+          </label>
+
+          <label class="m3-checkbox">
+            <input class="m3-checkbox__input" type="checkbox" checked />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">Marcado</span>
+            </span>
+          </label>
+
+          <label class="m3-checkbox">
+            <input class="m3-checkbox__input" type="checkbox" data-indeterminate />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">Indeterminado</span>
+            </span>
+          </label>
+        </div>
+        <p class="m3-type-body-medium note">
+          Pasa el cursor y tabula para ver hover (8 %), foco (anillo + 10 %) y
+          pulsado (10 %). Una sola capa de estado a la vez.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Grupo y padre mixto</h2>
+        <p class="m3-type-body-medium note">
+          <code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code> nombran el
+          grupo. El padre refleja si todos, algunos o ninguno de los hijos están
+          marcados.
+        </p>
+        <fieldset class="m3-checkbox-group" id="destinos">
+          <legend>Destinos de respaldo</legend>
+
+          <label class="m3-checkbox">
+            <input class="m3-checkbox__input" type="checkbox" id="destinos-todos" />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">Seleccionar todos</span>
+            </span>
+          </label>
+
+          <label class="m3-checkbox">
+            <input class="m3-checkbox__input" type="checkbox" name="destino" value="el equipo de pruebas" />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">el equipo de pruebas</span>
+              <span class="m3-checkbox__support">ComfyUI y modelos locales.</span>
+            </span>
+          </label>
+
+          <label class="m3-checkbox">
+            <input class="m3-checkbox__input" type="checkbox" name="destino" value="el servidor de ejemplo" checked />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">Servidor de ejemplo</span>
+              <span class="m3-checkbox__support">SillyTavern y el panel.</span>
+            </span>
+          </label>
+
+          <label class="m3-checkbox">
+            <input class="m3-checkbox__input" type="checkbox" name="destino" value="externo" />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">Copia externa</span>
+              <span class="m3-checkbox__support">Fuera de la red local.</span>
+            </span>
+          </label>
+        </fieldset>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Error</h2>
+        <div class="row">
+          <label class="m3-checkbox m3-checkbox--error">
+            <input class="m3-checkbox__input" type="checkbox" aria-invalid="true" aria-describedby="err-sin" />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">Sin marcar</span>
+              <span class="m3-checkbox__support" id="err-sin">Debes aceptar para continuar.</span>
+            </span>
+          </label>
+
+          <label class="m3-checkbox m3-checkbox--error">
+            <input class="m3-checkbox__input" type="checkbox" checked aria-invalid="true" />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">Marcado</span>
+            </span>
+          </label>
+
+          <label class="m3-checkbox m3-checkbox--error">
+            <input class="m3-checkbox__input" type="checkbox" data-indeterminate aria-invalid="true" />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">Indeterminado</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Deshabilitado</h2>
+        <div class="row">
+          <label class="m3-checkbox">
+            <input class="m3-checkbox__input" type="checkbox" disabled />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">Sin marcar</span>
+            </span>
+          </label>
+
+          <label class="m3-checkbox">
+            <input class="m3-checkbox__input" type="checkbox" checked disabled />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">Marcado</span>
+            </span>
+          </label>
+
+          <label class="m3-checkbox">
+            <input class="m3-checkbox__input" type="checkbox" data-indeterminate disabled />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">Indeterminado</span>
+            </span>
+          </label>
+        </div>
+        <p class="m3-type-body-medium note">
+          El deshabilitado no hereda hover, foco ni pulsado, y el icono pasa a
+          color de superficie sobre el 38 % de <code>on-surface</code>.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Anatomía y medidas</h2>
+        <div class="stack">
+          <div class="measure">
+            <label class="m3-checkbox">
+              <input class="m3-checkbox__input" type="checkbox" checked />
+              <span class="m3-checkbox__box" aria-hidden="true">
+                <span class="m3-checkbox__state"></span>
+              </span>
+              <span class="m3-checkbox__text">
+                <span class="m3-checkbox__label">Contenedor 18 · radio 2 · icono 18</span>
+              </span>
+            </label>
+            <code>capa de estado 40 · target 48 · separación 12</code>
+          </div>
+          <div class="measure">
+            <label class="m3-checkbox">
+              <input class="m3-checkbox__input" type="checkbox" data-indeterminate checked />
+              <span class="m3-checkbox__box" aria-hidden="true">
+                <span class="m3-checkbox__state"></span>
+              </span>
+              <span class="m3-checkbox__text">
+                <span class="m3-checkbox__label">Indeterminado con checked (gana :indeterminate)</span>
+              </span>
+            </label>
+            <code>content: "remove" · contenedor primary</code>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Modo claro</h2>
+        <div class="surface" data-mode="light">
+          <div class="row">
+            <label class="m3-checkbox">
+              <input class="m3-checkbox__input" type="checkbox" />
+              <span class="m3-checkbox__box" aria-hidden="true">
+                <span class="m3-checkbox__state"></span>
+              </span>
+              <span class="m3-checkbox__text">
+                <span class="m3-checkbox__label">Sin marcar</span>
+              </span>
+            </label>
+
+            <label class="m3-checkbox">
+              <input class="m3-checkbox__input" type="checkbox" checked />
+              <span class="m3-checkbox__box" aria-hidden="true">
+                <span class="m3-checkbox__state"></span>
+              </span>
+              <span class="m3-checkbox__text">
+                <span class="m3-checkbox__label">Marcado</span>
+              </span>
+            </label>
+
+            <label class="m3-checkbox m3-checkbox--error">
+              <input class="m3-checkbox__input" type="checkbox" checked aria-invalid="true" />
+              <span class="m3-checkbox__box" aria-hidden="true">
+                <span class="m3-checkbox__state"></span>
+              </span>
+              <span class="m3-checkbox__text">
+                <span class="m3-checkbox__label">Error marcado</span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      /* Solo demo: el componente no necesita JS. `indeterminate` no tiene
+         atributo HTML, así que se fija por propiedad. */
+      document
+        .querySelectorAll("[data-indeterminate]")
+        .forEach((input) => (input.indeterminate = true));
+
+      /* Padre → hijos y hijos → padre, el patrón que pide M3. */
+      const group = document.querySelector("#destinos");
+      const parent = group.querySelector("#destinos-todos");
+      const children = [...group.querySelectorAll('input[name="destino"]')];
+
+      function syncParent() {
+        const selected = children.filter((child) => child.checked).length;
+        parent.checked = selected === children.length;
+        parent.indeterminate = selected > 0 && selected < children.length;
+      }
+
+      children.forEach((child) => child.addEventListener("change", syncParent));
+      parent.addEventListener("change", () => {
+        children.forEach((child) => (child.checked = parent.checked));
+        syncParent();
+      });
+
+      syncParent();
+    </script>
+  </body>
+</html>

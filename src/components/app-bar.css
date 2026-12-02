@@ -1,0 +1,365 @@
+/* ==========================================================================
+   App bar — Material 3 Expressive
+   Barra superior sobre <header> nativo: título, subtítulo opcional, botón de
+   navegación (opcional) y hasta dos acciones. Sin JavaScript.
+   Alturas: 64 / 112 / 112–136 / 152 / 120–152.
+   Fondo surface en reposo y surface-container al desplazar (clase de estado).
+   El colapso al hacer scroll NO es CSS: requiere un listener o un módulo de
+   comportamiento (ver docs/app-bar.md).
+   ========================================================================== */
+
+.m3-app-bar {
+  /* --- Tokens comunes (AppBar 14_0_0) ----------------------------------- */
+  --m3-app-bar-height: 64px; /* AppBarSmall ContainerHeight 64.0.dp */
+  --m3-app-bar-leading-space: 4px; /* LeadingSpace 4.0.dp */
+  --m3-app-bar-trailing-space: 4px; /* TrailingSpace 4.0.dp */
+  --m3-app-bar-icon-size: 24px; /* IconSize 24.0.dp */
+  --m3-app-bar-icon-button-size: 48px; /* target interactivo 48; la capa mide 40 */
+  --m3-app-bar-state-layer-size: 40px; /* State layer 40.0.dp */
+  --m3-app-bar-icon-space: 0px; /* IconButtonSpace 0.0.dp */
+  --m3-app-bar-avatar-size: 32px; /* AvatarSize 32.0.dp */
+  --m3-app-bar-padding-block: var(--space-2); /* 8; decisión (small) */
+  /* M3 publica la altura total, no el reparto interno. Decisiones propias:
+     small deja 8 arriba y abajo; medium/large/flexible 4 arriba (LeadingSpace)
+     y 4 abajo, con 12 de relleno inferior del título (16 en total). */
+  --m3-app-bar-title-inset: 16px; /* 16 desde el círculo visible; 12 desde el target de 48 */
+  --m3-app-bar-title-block-end: 12px;
+  --m3-app-bar-title-family: var(--md-ref-typeface-brand);
+  --m3-app-bar-title-size: var(--md-sys-typescale-title-large-size);
+  --m3-app-bar-title-line: var(--md-sys-typescale-title-large-line);
+  --m3-app-bar-title-tracking: var(--md-sys-typescale-title-large-tracking);
+  --m3-app-bar-title-weight: var(--md-sys-typescale-title-large-weight);
+  --m3-app-bar-subtitle-family: var(--md-ref-typeface-plain);
+  --m3-app-bar-subtitle-size: var(--md-sys-typescale-label-medium-size);
+  --m3-app-bar-subtitle-line: var(--md-sys-typescale-label-medium-line);
+  --m3-app-bar-subtitle-tracking: var(--md-sys-typescale-label-medium-tracking);
+  --m3-app-bar-subtitle-weight: var(--md-sys-typescale-label-medium-weight);
+
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "leading title actions";
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: var(--m3-app-bar-height);
+  padding-block: var(--m3-app-bar-padding-block);
+  padding-inline: var(--m3-app-bar-leading-space) var(--m3-app-bar-trailing-space);
+  border-radius: var(--md-sys-shape-corner-none); /* ContainerShape CornerNone */
+  background: var(--md-sys-color-surface); /* Surface en reposo */
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  transition:
+    background-color var(--md-sys-motion-effects-default),
+    box-shadow var(--md-sys-motion-effects-default);
+}
+
+/* --- Variantes -----------------------------------------------------------
+   small es el valor por defecto del bloque base; se declara igualmente para
+   que el markup sea explícito. medium y large son las variantes baseline que
+   M3 Expressive ya no recomienda: se mantienen por compatibilidad. */
+
+.m3-app-bar--small {
+  --m3-app-bar-height: 64px; /* AppBarSmall ContainerHeight 64.0.dp */
+}
+
+.m3-app-bar--medium {
+  --m3-app-bar-height: 112px; /* AppBarMedium ContainerHeight 112.0.dp */
+  --m3-app-bar-title-size: var(--md-sys-typescale-headline-small-size);
+  --m3-app-bar-title-line: var(--md-sys-typescale-headline-small-line);
+  --m3-app-bar-title-tracking: var(--md-sys-typescale-headline-small-tracking);
+  --m3-app-bar-title-weight: var(--md-sys-typescale-headline-small-weight);
+}
+
+.m3-app-bar--medium-flexible {
+  --m3-app-bar-height: 112px; /* AppBarMediumFlexible ContainerHeight 112.0.dp */
+  --m3-app-bar-title-size: var(--md-sys-typescale-headline-medium-size);
+  --m3-app-bar-title-line: var(--md-sys-typescale-headline-medium-line);
+  --m3-app-bar-title-tracking: var(--md-sys-typescale-headline-medium-tracking);
+  --m3-app-bar-title-weight: var(--md-sys-typescale-headline-medium-weight);
+  --m3-app-bar-subtitle-size: var(--md-sys-typescale-label-large-size);
+  --m3-app-bar-subtitle-line: var(--md-sys-typescale-label-large-line);
+  --m3-app-bar-subtitle-tracking: var(--md-sys-typescale-label-large-tracking);
+  --m3-app-bar-subtitle-weight: var(--md-sys-typescale-label-large-weight);
+}
+
+.m3-app-bar--large {
+  --m3-app-bar-height: 152px; /* AppBarLarge ContainerHeight 152.0.dp */
+  --m3-app-bar-title-size: var(--md-sys-typescale-headline-medium-size);
+  --m3-app-bar-title-line: var(--md-sys-typescale-headline-medium-line);
+  --m3-app-bar-title-tracking: var(--md-sys-typescale-headline-medium-tracking);
+  --m3-app-bar-title-weight: var(--md-sys-typescale-headline-medium-weight);
+  --m3-app-bar-title-block-end: 24px; /* 28 en total con el padding del contenedor */
+}
+
+.m3-app-bar--large-flexible {
+  --m3-app-bar-height: 120px; /* AppBarLargeFlexible ContainerHeight 120.0.dp */
+  --m3-app-bar-title-size: var(--md-sys-typescale-display-small-size);
+  --m3-app-bar-title-line: var(--md-sys-typescale-display-small-line);
+  --m3-app-bar-title-tracking: var(--md-sys-typescale-display-small-tracking);
+  --m3-app-bar-title-weight: var(--md-sys-typescale-display-small-weight);
+  --m3-app-bar-subtitle-family: var(--md-ref-typeface-plain);
+  --m3-app-bar-subtitle-size: var(--md-sys-typescale-title-medium-size);
+  --m3-app-bar-subtitle-line: var(--md-sys-typescale-title-medium-line);
+  --m3-app-bar-subtitle-tracking: var(--md-sys-typescale-title-medium-tracking);
+  --m3-app-bar-subtitle-weight: var(--md-sys-typescale-title-medium-weight);
+}
+
+/* --- Medium y large: dos filas -------------------------------------------
+   Fila superior de 48 con navegación y acciones; el título ocupa la fila
+   inferior y se apoya en el borde, como en la especificación. */
+
+.m3-app-bar--medium,
+.m3-app-bar--medium-flexible,
+.m3-app-bar--large,
+.m3-app-bar--large-flexible {
+  --m3-app-bar-padding-block: var(--m3-app-bar-leading-space);
+  --m3-app-bar-title-inset: 12px; /* 4 del contenedor + 12 = 16 desde el borde */
+
+  grid-template-areas:
+    "leading . actions"
+    "title title title";
+  grid-template-rows: var(--m3-app-bar-icon-button-size) minmax(0, 1fr);
+  align-items: start;
+}
+
+/* Flexible: la barra abraza el texto. Con subtítulo sube a LargeContainerHeight
+   (136 en medium flexible, 152 en large flexible); sin él se queda en la altura
+   base. `:has` es solo una garantía de altura mínima: sin soporte, la barra
+   crece igualmente porque la altura es mínima, no fija. */
+.m3-app-bar--medium-flexible:has(.m3-app-bar__subtitle) {
+  min-block-size: 136px; /* AppBarMediumFlexible LargeContainerHeight 136.0.dp */
+}
+
+.m3-app-bar--large-flexible:has(.m3-app-bar__subtitle) {
+  min-block-size: 152px; /* AppBarLargeFlexible LargeContainerHeight 152.0.dp */
+}
+
+/* --- Navegación y acciones ----------------------------------------------- */
+
+.m3-app-bar__leading {
+  grid-area: leading;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-inline-size: 0;
+}
+
+.m3-app-bar__actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--m3-app-bar-icon-space); /* IconButtonSpace 0.0.dp */
+  min-inline-size: 0;
+}
+
+.m3-app-bar__icon-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--m3-app-bar-icon-button-size); /* target 48 */
+  block-size: var(--m3-app-bar-icon-button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--md-sys-motion-effects-fast);
+}
+
+/* Capa de estado de 40 centrada en el target de 48. Solo una capa a la vez:
+   el orden de las reglas deja ganar a focus-visible y active sobre hover. */
+.m3-app-bar__icon-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1; /* sobre el fondo del botón, bajo el icono */
+  inset: 0;
+  margin: auto;
+  inline-size: var(--m3-app-bar-state-layer-size);
+  block-size: var(--m3-app-bar-state-layer-size);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+@media (hover: hover) {
+  .m3-app-bar__icon-button:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-app-bar__icon-button:focus-visible {
+  border-radius: var(--md-sys-shape-corner-full);
+  outline: 3px solid var(--md-sys-color-primary);
+  /* Dentro del target: un anillo exterior se saldría del padding de 4. */
+  outline-offset: -3px;
+}
+
+.m3-app-bar__icon-button:focus-visible:not(:disabled)::before {
+  opacity: var(--state-focus);
+}
+
+.m3-app-bar__icon-button:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+/* DisabledOpacity 0.38. M3 recomienda retirar una acción no disponible en
+   lugar de mostrarla apagada; el estilo existe para casos heredados. */
+.m3-app-bar__icon-button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.m3-app-bar__icon-button:disabled::before {
+  opacity: 0;
+}
+
+/* El glifo de Material Symbols mide 1em; sin límite, la ligadura ensancha la
+   caja cuando la fuente no ha cargado. */
+.m3-app-bar__icon-button .m3-icon {
+  display: block;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
+  font-size: var(--m3-app-bar-icon-size);
+  line-height: 1;
+}
+
+/* Imagen o logo del producto: 32 dentro del target de 48. */
+.m3-app-bar__avatar {
+  inline-size: var(--m3-app-bar-avatar-size); /* AvatarSize 32.0.dp */
+  block-size: var(--m3-app-bar-avatar-size);
+  border-radius: var(--md-sys-shape-corner-full);
+  object-fit: cover;
+}
+
+/* --- Título y subtítulo -------------------------------------------------- */
+
+.m3-app-bar__title-group {
+  grid-area: title;
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  min-inline-size: 0;
+  padding-inline: var(--m3-app-bar-title-inset);
+  text-align: start;
+}
+
+/* small: el contenedor ya aporta 4 de padding; el título debe arrancar en 16,
+ * así que el inset propio es 12. */
+.m3-app-bar--small .m3-app-bar__title-group {
+  padding-inline-start: calc(
+    var(--m3-app-bar-title-inset) - var(--m3-app-bar-leading-space)
+  );
+}
+
+/* En medium/large el título ocupa toda la fila inferior y se apoya abajo. */
+.m3-app-bar--medium .m3-app-bar__title-group,
+.m3-app-bar--medium-flexible .m3-app-bar__title-group,
+.m3-app-bar--large .m3-app-bar__title-group,
+.m3-app-bar--large-flexible .m3-app-bar__title-group {
+  align-self: end;
+  padding-block-end: var(--m3-app-bar-title-block-end);
+}
+
+.m3-app-bar__title {
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--m3-app-bar-title-family);
+  font-size: var(--m3-app-bar-title-size);
+  line-height: var(--m3-app-bar-title-line);
+  letter-spacing: var(--m3-app-bar-title-tracking);
+  font-weight: var(--m3-app-bar-title-weight);
+  /* No se trunca: si no cabe, envuelve y la barra crece (la altura es mínima). */
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.m3-app-bar__subtitle {
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--m3-app-bar-subtitle-family);
+  font-size: var(--m3-app-bar-subtitle-size);
+  line-height: var(--m3-app-bar-subtitle-line);
+  letter-spacing: var(--m3-app-bar-subtitle-tracking);
+  font-weight: var(--m3-app-bar-subtitle-weight);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+/* --- Estado desplazado ---------------------------------------------------
+   M3 cambia el contenedor a surface-container al hacer scroll. El listener o
+   módulo de comportamiento añade `--scrolled`; el CSS no puede detectarlo.
+   La guía de M3 Expressive pide separar solo con color (sin sombra); la tabla
+   de tokens publica OnScrollContainerElevation = Level2. Se aplica el token y
+   el consumidor puede sobrescribir `box-shadow: none`. */
+
+.m3-app-bar--scrolled {
+  background: var(--md-sys-color-surface-container);
+  box-shadow: var(--md-sys-elevation-level-2); /* OnScrollContainerElevation Level2 */
+}
+
+/* --- Posicionamiento sticky (opt-in) -------------------------------------
+   En flujo normal la barra no tapa contenido. Con `--sticky` se queda arriba
+   al desplazar; el consumidor debe reservar el hueco de los anclajes con
+   `scroll-padding-block-start` (ver docs). */
+
+.m3-app-bar--sticky {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-bar);
+}
+
+/* --- Movimiento reducido ------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-app-bar,
+  .m3-app-bar__icon-button,
+  .m3-app-bar__icon-button::before {
+    transition: none;
+  }
+}
+
+/* --- Alto contraste ------------------------------------------------------
+   Sin fondos tonales ni sombra: un borde inferior separa la barra del
+   contenido. El foco usa Highlight y el deshabilitado, GrayText del sistema. */
+
+@media (forced-colors: active) {
+  .m3-app-bar {
+    border-block-end: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .m3-app-bar--scrolled {
+    background: Canvas;
+  }
+
+  .m3-app-bar__icon-button {
+    color: ButtonText;
+  }
+
+  .m3-app-bar__icon-button:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .m3-app-bar__icon-button::before {
+    display: none;
+  }
+
+  .m3-app-bar__icon-button:disabled {
+    color: GrayText;
+    opacity: 1;
+  }
+}

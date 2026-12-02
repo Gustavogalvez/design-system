@@ -1,0 +1,518 @@
+/* ==========================================================================
+   Bottom sheet — Material 3 Expressive (standard y modal)
+   Superficie que muestra contenido y acciones complementarios, anclada al
+   borde inferior. Dos variantes con la misma geometría:
+   - Standard: vive en el flujo, sin scrim; convive con el contenido principal.
+   - Modal: encima de un scrim, role="dialog" aria-modal="true", con foco
+     atrapado. Su comportamiento está en src/behaviors/bottom-sheet.js.
+
+   Geometría publicada (SheetBottom v0_210 + guía de bottom sheets):
+   radio 28 solo en las esquinas superiores, ancho completo hasta 640, handle
+   de 32 × 4 con target de 48 (22 arriba + 4 + 22 abajo), color de contenedor
+   surface-container-low, handle en on-surface-variant, elevación 1 y scrim
+   en modal. La hoja modal arranca como máximo al 50 % del alto de la ventana.
+   ========================================================================== */
+
+/* --- Contenedor común -----------------------------------------------------
+   Todas las medidas se exponen como custom properties para que el consumidor
+   las ajuste sin tocar reglas. Los valores de M3 van comentados con su token.
+   ------------------------------------------------------------------------- */
+
+.m3-bottom-sheet {
+  /* --- Tokens del componente -------------------------------------------- */
+  --m3-bottom-sheet-max-inline-size: 640px; /* max-width de la guía */
+  --m3-bottom-sheet-shape: var(--md-sys-shape-corner-extra-large); /* CornerExtraLargeTop 28 */
+  /* Padding del contenido: 16 en bloque y 24 en línea. M3 no publica el
+     padding interno de la hoja; el 24 coincide con el de las side sheets y
+     el 16 con la retícula base de 4. */
+  --m3-bottom-sheet-padding-block: var(--space-4);
+  --m3-bottom-sheet-padding-inline: var(--space-5);
+  --m3-bottom-sheet-handle-width: 32px; /* DockedDragHandleWidth 32.0.dp */
+  --m3-bottom-sheet-handle-height: 4px; /* DockedDragHandleHeight 4.0.dp */
+  --m3-bottom-sheet-handle-target: 48px; /* target accesible 48 */
+  --m3-bottom-sheet-close-size: 48px; /* target de icon button 48 */
+  --m3-bottom-sheet-handle-color: var(--md-sys-color-on-surface-variant);
+  --m3-bottom-sheet-icon-size: 24px; /* IconSize 24.0.dp */
+  --m3-bottom-sheet-state-layer: 40px; /* StateLayerSize 40.0.dp */
+  --m3-bottom-sheet-background: var(--md-sys-color-surface-container-low);
+  --m3-bottom-sheet-elevation: var(--md-sys-elevation-level-1); /* DockedContainerElevation Level1 */
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: min(var(--m3-bottom-sheet-max-inline-size), 100%);
+  margin: 0;
+  padding: 0;
+  /* Recorta el scroll interno contra la curva superior. El scroll es del
+     hijo __content, no del contenedor. */
+  overflow: clip;
+  border: 0;
+  /* Solo las esquinas superiores: la hoja toca el borde inferior de la
+     ventana. Propiedades lógicas: en vertical-writing rotan con el flujo. */
+  border-start-start-radius: var(--m3-bottom-sheet-shape);
+  border-start-end-radius: var(--m3-bottom-sheet-shape);
+  border-end-start-radius: var(--md-sys-shape-corner-none);
+  border-end-end-radius: var(--md-sys-shape-corner-none);
+  background: var(--m3-bottom-sheet-background);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--m3-bottom-sheet-elevation);
+  font-family: var(--md-ref-typeface-plain);
+}
+
+/* --- Standard: en flujo --------------------------------------------------
+   No es `position: fixed`: el consumidor la coloca como último hijo de la
+   columna de la pantalla. `margin-block-start: auto` la empuja al fondo si el
+   padre es flex/grid; en flujo de bloque simplemente se queda donde está.
+   Para dejarla fija mientras la columna scrollea, añade `--docked`.
+   ------------------------------------------------------------------------- */
+
+.m3-bottom-sheet--standard {
+  /* El contenido se desplaza dentro de la hoja en vez de estirarla más allá
+     de la mitad de la ventana. Sobrescribible por el consumidor. */
+  --m3-bottom-sheet-content-max-block-size: 50dvh;
+
+  flex: none;
+  margin-block-start: auto;
+  margin-inline: auto;
+}
+
+/* Anclada al borde inferior mientras se desplaza su contenedor de scroll. */
+.m3-bottom-sheet--docked {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--z-bar);
+}
+
+/* --- Modal: hoja sobre scrim ---------------------------------------------
+   `translate` (no `transform`) para que el desplazamiento no interfiera con
+   transformaciones del consumidor. Estado cerrado: justo debajo de la
+   ventana. El alto inicial se limita al 50 % de la ventana, como pide M3.
+   ------------------------------------------------------------------------- */
+
+.m3-bottom-sheet--modal {
+  --m3-bottom-sheet-content-max-block-size: 100%;
+
+  position: relative;
+  z-index: 1;
+  /* Cerrada no se renderiza: fuera del layout, del foco y del árbol de
+     accesibilidad. Es su propio `display` el que cambia al abrir, así que
+     `@starting-style` sí puede dar el estilo de origen de la subida. */
+  display: none;
+  flex: none;
+  /* Alto inicial: como mucho la mitad de la ventana y nunca más que el hueco
+     que deja el margen superior (72; 56 con ventana > 640). Con ventanas muy
+     bajas se garantiza el mínimo que mantiene handle, contenido y acciones a
+     la vista: 196 = 48 + 60 + 32 + 56. */
+  --m3-bottom-sheet-min-block-size: 196px;
+  --m3-bottom-sheet-max-block-size: max(
+    var(--m3-bottom-sheet-min-block-size),
+    min(
+      50dvh,
+      calc(100dvh - var(--m3-bottom-sheet-top-margin, 72px))
+    )
+  );
+
+  max-block-size: var(--m3-bottom-sheet-max-block-size);
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  translate: 0 100%;
+  transition:
+    translate var(--md-sys-motion-spatial-default),
+    max-block-size var(--md-sys-motion-spatial-default),
+    display 0s linear var(--md-sys-motion-duration-long);
+  /* `display` es discreta: con allow-discrete la hoja sigue visible hasta que
+     termina la salida y después desaparece. */
+  transition-behavior: allow-discrete;
+}
+
+/* Altura expandida (segunda posición preajustada del handle). */
+.m3-bottom-sheet--modal.m3-bottom-sheet--expanded {
+  --m3-bottom-sheet-max-block-size: calc(
+    100dvh - var(--m3-bottom-sheet-top-margin, 72px)
+  );
+}
+
+/* --- Capa modal: contenedor + scrim --------------------------------------
+   El rol de diálogo vive en la hoja, no aquí: el scrim es decorativo. La
+   capa se enciende con `--open`. Cerrada no intercepta el puntero y la hoja
+   es `display: none`, así que sus controles quedan fuera del foco y del
+   árbol de accesibilidad (el behavior añade `inert` como refuerzo).
+   ------------------------------------------------------------------------- */
+
+.m3-bottom-sheet-container {
+  --m3-bottom-sheet-top-margin: 72px; /* TopMargin 72.0.dp */
+  --m3-bottom-sheet-side-margin: 0px; /* compacto: ancho completo */
+  --m3-bottom-sheet-scrim-color: var(--md-sys-color-scrim);
+  /* Opacidad del scrim: M3 la delega en el sistema; 0.32 como el resto del
+     paquete. */
+  --m3-bottom-sheet-scrim-opacity: 0.32;
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-block-start: var(--m3-bottom-sheet-top-margin);
+  padding-block-end: 0;
+  padding-inline: var(--m3-bottom-sheet-side-margin);
+  overflow: clip;
+  /* Cerrada no intercepta el puntero; la hoja y el scrim se apagan solos. */
+  pointer-events: none;
+}
+
+.m3-bottom-sheet-container--open {
+  pointer-events: auto;
+}
+
+/* Ventana > 640: el sheet deja 56 arriba y 56 a los lados. */
+@media (width >= 640px) {
+  .m3-bottom-sheet-container {
+    --m3-bottom-sheet-top-margin: 56px; /* TopMargin (> 640) 56.0.dp */
+    --m3-bottom-sheet-side-margin: 56px; /* Start/end margin 56.0.dp */
+  }
+}
+
+.m3-bottom-sheet__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--m3-bottom-sheet-scrim-color);
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-effects-default);
+}
+
+.m3-bottom-sheet-container--open .m3-bottom-sheet__scrim {
+  opacity: var(--m3-bottom-sheet-scrim-opacity);
+}
+
+.m3-bottom-sheet-container--open .m3-bottom-sheet--modal {
+  display: flex;
+  translate: 0 0;
+  /* Al abrir, ninguno de los tres cambios espera. */
+  transition-delay: 0s;
+}
+
+/* Entrada: la hoja pasa de display:none a flex, así que cuenta como recién
+   renderizada y el estilo de origen de la subida existe. Sin este bloque la
+   transición no tendría estado de partida y aparecería ya colocada. */
+@starting-style {
+  .m3-bottom-sheet-container--open .m3-bottom-sheet--modal {
+    translate: 0 100%;
+  }
+}
+
+/* --- Drag handle ---------------------------------------------------------
+   Affordance opcional. Geometría 32 × 4 centrada dentro de un target de
+   48 × 48: 22 arriba + 4 + 22 abajo, los paddings que publica M3. Si el
+   elemento es un <button> (hoja redimensionable) hereda estados y foco; si es
+   un <div> (hoja estática) es decorativo y se marca aria-hidden.
+   ------------------------------------------------------------------------- */
+
+.m3-bottom-sheet__handle {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: center; /* Drag handle alignment (horizontal): Center */
+  inline-size: var(--m3-bottom-sheet-handle-target);
+  block-size: var(--m3-bottom-sheet-handle-target);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--m3-bottom-sheet-handle-color);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.m3-bottom-sheet__handle:is(button) {
+  border-radius: var(--md-sys-shape-corner-full);
+  font: inherit;
+  cursor: pointer;
+  isolation: isolate;
+  touch-action: manipulation;
+  transition: color var(--md-sys-motion-effects-fast);
+}
+
+/* Capa de estado de 40 centrada en el target de 48. `z-index: -1` la deja
+   sobre el fondo transparente del botón y bajo la barra. */
+.m3-bottom-sheet__handle:is(button)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  margin: auto;
+  inline-size: var(--m3-bottom-sheet-state-layer);
+  block-size: var(--m3-bottom-sheet-state-layer);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+@media (hover: hover) {
+  .m3-bottom-sheet__handle:is(button):hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-bottom-sheet__handle:is(button):focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  /* Dentro del target: fuera se saldría de la hoja. */
+  outline-offset: -3px;
+}
+
+.m3-bottom-sheet__handle:is(button):focus-visible:not(:disabled)::before {
+  opacity: var(--state-focus);
+}
+
+.m3-bottom-sheet__handle:is(button):active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-bottom-sheet__handle-bar {
+  display: block;
+  inline-size: var(--m3-bottom-sheet-handle-width);
+  block-size: var(--m3-bottom-sheet-handle-height);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--m3-bottom-sheet-handle-color);
+}
+
+/* --- Cabecera opcional ---------------------------------------------------
+   Título a la izquierda y cierre opcional a la derecha (propiedades lógicas:
+   en RTL se intercambian). M3 no publica el rol tipográfico del título de una
+   hoja; se usa title-large con el peso enfatizado de Expressive. M3 pide
+   mostrar un cierre en las hojas modales a pantalla completa.
+   ------------------------------------------------------------------------- */
+
+.m3-bottom-sheet__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-3) 0;
+  padding-inline: var(--m3-bottom-sheet-padding-inline);
+}
+
+.m3-bottom-sheet__headline {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-brand);
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line);
+  letter-spacing: var(--md-sys-typescale-emphasized-title-large-tracking);
+  font-weight: var(--md-sys-typescale-emphasized-title-large-weight);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* Icon button de 48 × 48 con capa de estado de 40, igual que en el app bar. */
+.m3-bottom-sheet__close {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--m3-bottom-sheet-close-size);
+  block-size: var(--m3-bottom-sheet-close-size);
+  /* Alineación óptica: el glifo de 24 queda a 24 del borde, sobre la misma
+     guía que el texto, sin recortar el target. (48 − 24) / 2 = 12. */
+  margin-inline-end: calc(
+    -1 * (var(--m3-bottom-sheet-close-size) - var(--m3-bottom-sheet-icon-size)) / 2
+  );
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--md-sys-motion-effects-fast);
+}
+
+.m3-bottom-sheet__close::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  margin: auto;
+  inline-size: var(--m3-bottom-sheet-state-layer);
+  block-size: var(--m3-bottom-sheet-state-layer);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+@media (hover: hover) {
+  .m3-bottom-sheet__close:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-bottom-sheet__close:focus-visible {
+  border-radius: var(--md-sys-shape-corner-full);
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: -3px;
+}
+
+.m3-bottom-sheet__close:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-bottom-sheet__close:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-bottom-sheet__close:disabled {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+
+.m3-bottom-sheet__close:disabled::before {
+  opacity: 0;
+}
+
+/* El glifo mide 1em: sin límite, la ligadura ensancha la caja si la fuente
+   Material Symbols no ha cargado. */
+.m3-bottom-sheet__close .m3-icon {
+  display: block;
+  inline-size: var(--m3-bottom-sheet-icon-size);
+  block-size: var(--m3-bottom-sheet-icon-size);
+  overflow: hidden;
+  font-size: var(--m3-bottom-sheet-icon-size);
+  line-height: 1;
+}
+
+/* --- Contenido desplazable -----------------------------------------------
+   El scroll es interno y no encadena con la página. `max-block-size` lo pone
+   la variante: 50dvh en standard, 100 % de la hoja (ya limitada) en modal.
+   ------------------------------------------------------------------------- */
+
+.m3-bottom-sheet__content {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  max-block-size: var(--m3-bottom-sheet-content-max-block-size, none);
+  box-sizing: border-box;
+  padding-block: var(--m3-bottom-sheet-padding-block);
+  padding-inline: var(--m3-bottom-sheet-padding-inline);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+/* Para listas, divisores y medios: el contenido pega al borde y cada pieza
+   aporta su propia sangría (las listas usan 16). */
+.m3-bottom-sheet__content--flush {
+  padding-inline: 0;
+}
+
+/* --- Acciones ------------------------------------------------------------
+   Fila de acciones al final de la hoja, fuera del área que scrollea. El
+   consumidor coloca `.m3-button`; aquí solo se reparte el espacio.
+   ------------------------------------------------------------------------- */
+
+.m3-bottom-sheet__actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding-block: 0 var(--m3-bottom-sheet-padding-block);
+  padding-inline: var(--m3-bottom-sheet-padding-inline);
+}
+
+/* --- Alto contraste ------------------------------------------------------
+   Los fondos se aplanan: el borde y los colores de sistema conservan el
+   límite y la lectura. Decisión propia.
+   ------------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .m3-bottom-sheet {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  /* La capa de estado no aporta información cuando el sistema fuerza colores. */
+  .m3-bottom-sheet__handle:is(button)::before,
+  .m3-bottom-sheet__close::before {
+    content: none;
+  }
+
+  .m3-bottom-sheet__handle-bar {
+    background: CanvasText;
+  }
+
+  .m3-bottom-sheet__headline,
+  .m3-bottom-sheet__content {
+    color: CanvasText;
+  }
+
+  .m3-bottom-sheet__close {
+    color: ButtonText;
+  }
+
+  .m3-bottom-sheet__handle:is(button):focus-visible,
+  .m3-bottom-sheet__close:focus-visible {
+    outline-color: Highlight;
+  }
+
+  /* El scrim se vuelve opaco para separar la hoja del contenido de fondo. */
+  .m3-bottom-sheet-container {
+    --m3-bottom-sheet-scrim-opacity: 0.5;
+  }
+
+  .m3-bottom-sheet__scrim {
+    background: CanvasText;
+  }
+}
+
+/* --- Movimiento reducido -------------------------------------------------
+   base.css recorta las duraciones, pero no los retardos: aquí se elimina la
+   espera de `display` y el desplazamiento de entrada/salida para que no haya
+   salto de posición. */
+@media (prefers-reduced-motion: reduce) {
+  .m3-bottom-sheet--modal {
+    translate: none;
+    /* Sin espera de `display` ni subida: abrir y cerrar son inmediatos. */
+    transition: none;
+  }
+
+  .m3-bottom-sheet__scrim {
+    transition: none;
+  }
+
+  .m3-bottom-sheet__handle:is(button),
+  .m3-bottom-sheet__handle:is(button)::before,
+  .m3-bottom-sheet__close,
+  .m3-bottom-sheet__close::before {
+    transition: none;
+  }
+}
+
+/* `hidden` manda sobre el `display: flex` de la hoja en flujo. La modal no lo
+ * necesita: se abre y se cierra con `--open` en el contenedor. */
+.m3-bottom-sheet[hidden] {
+  display: none;
+}

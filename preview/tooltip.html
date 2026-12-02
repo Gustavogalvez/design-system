@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tooltip — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/tooltip.css" />
+    <style>
+      /* Solo andamiaje de la vista previa; no forma parte del componente. */
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .preview {
+        max-inline-size: 1100px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 5vw, 3rem);
+      }
+
+      .preview__head {
+        display: grid;
+        gap: var(--space-3);
+      }
+
+      .preview__lead,
+      .muted {
+        max-inline-size: 68ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .preview section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      /* Escenario: deja aire arriba y abajo para que la burbuja no tape el
+         texto de la sección. */
+      .stage {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-5);
+        padding-block: 5rem;
+        padding-inline: var(--space-5);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .stage--wide {
+        gap: clamp(5rem, 12vw, 10rem);
+      }
+
+      .stage--tall {
+        padding-block: 8rem;
+      }
+
+      .cell {
+        display: grid;
+        justify-items: center;
+        gap: var(--space-2);
+      }
+
+      .caption {
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-label-small-size);
+        line-height: var(--md-sys-typescale-label-small-line);
+        color: var(--md-sys-color-on-surface-variant);
+        /* Los nombres de clase son LTR: aíslalos del panel RTL. */
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+
+      /* Disparador solo-icono de la demo. En el sistema de diseño real sería
+         el icon button; aquí solo hace falta el target de 48 px. */
+      .demo-icon-button {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        inline-size: 48px;
+        block-size: 48px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: transparent;
+        color: var(--md-sys-color-on-surface-variant);
+        cursor: pointer;
+        isolation: isolate;
+      }
+
+      .demo-icon-button::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: currentColor;
+        opacity: 0;
+        transition: opacity var(--md-sys-motion-effects-fast);
+      }
+
+      .demo-icon-button:hover:not(:disabled)::before {
+        opacity: var(--state-hover);
+      }
+
+      .demo-icon-button:focus-visible::before {
+        opacity: var(--state-focus);
+      }
+
+      .demo-icon-button:active:not(:disabled)::before {
+        opacity: var(--state-pressed);
+      }
+
+      .demo-icon-button:disabled {
+        opacity: 0.38;
+        cursor: not-allowed;
+      }
+
+      .nota {
+        display: grid;
+        gap: var(--space-2);
+        max-inline-size: 68ch;
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .nota p {
+        margin: 0;
+      }
+
+      .nota strong {
+        color: var(--md-sys-color-primary);
+      }
+
+      .demo-panel {
+        display: grid;
+        gap: var(--space-4);
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container);
+      }
+
+      .demo-code {
+        margin: 0;
+        padding: var(--space-4);
+        overflow: auto;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+
+      .inline-demo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+        margin: 0;
+      }
+
+      /* Escenario de los cuatro bordes del viewport. Solo demo del behavior:
+         el escenario se pinta fijo para que los anclajes toquen los bordes
+         reales y el volteo se pueda comprobar en cualquier tamaño. */
+      .edge-control {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      .edge-control input {
+        inline-size: 20px;
+        block-size: 20px;
+        accent-color: var(--md-sys-color-primary);
+      }
+
+      .edge-control label {
+        color: var(--md-sys-color-on-surface);
+        cursor: pointer;
+      }
+
+      .edge-stage {
+        position: fixed;
+        inset: 0;
+        z-index: var(--z-overlay);
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity var(--md-sys-motion-effects-fast);
+      }
+
+      .edge-control:has(.edge-toggle:checked) ~ .edge-stage {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .edge-slot {
+        position: absolute;
+      }
+
+      .edge-slot--top {
+        inset-block-start: 8px;
+        inset-inline-start: 50%;
+        translate: -50% 0;
+      }
+
+      .edge-slot--bottom {
+        inset-block-end: 8px;
+        inset-inline-start: 50%;
+        translate: -50% 0;
+      }
+
+      .edge-slot--start {
+        inset-inline-start: 8px;
+        inset-block-start: 50%;
+        translate: 0 -50%;
+      }
+
+      .edge-slot--end {
+        inset-inline-end: 8px;
+        inset-block-start: 50%;
+        translate: 0 -50%;
+      }
+
+      .edge-stage .demo-icon-button {
+        pointer-events: auto;
+        background: var(--md-sys-color-surface-container-high);
+        box-shadow: var(--md-sys-elevation-level-1);
+      }
+
+      .key {
+        display: inline-block;
+        padding: 0 0.35em;
+        border: 1px solid var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-extra-small);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125em;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="preview">
+      <header class="preview__head">
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Material 3 Expressive · CSS
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Tooltip</h1>
+        <p class="m3-type-body-large preview__lead">
+          Burbuja de una línea que etiqueta un control sin texto o aclara un
+          icono. Aparece al pasar el puntero y al llegar con el teclado; no
+          acepta puntero, no se enfoca y no tapa al disparador. Recorre la página
+          con el ratón o con <span class="key">Tab</span> para verla.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Simple</h2>
+        <p class="m3-type-body-medium muted">
+          Variante por defecto: texto de una línea sobre
+          <code>inverse-surface</code>, radio de 4 dp y alto mínimo de 24 dp.
+          Colocación por defecto, encima del disparador. El botón lleva
+          <code>aria-label</code> como nombre y <code>aria-describedby</code>
+          hacia el tooltip.
+        </p>
+        <div class="stage stage--wide">
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Favorito"
+                aria-describedby="tt-favorito"
+              >
+                <span class="m3-icon" aria-hidden="true">bookmark</span>
+              </button>
+              <span class="m3-tooltip" role="tooltip" id="tt-favorito">
+                Guardar en favoritos
+              </span>
+            </span>
+            <span class="caption">sin modificador</span>
+          </div>
+
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Compartir"
+                aria-describedby="tt-compartir"
+              >
+                <span class="m3-icon" aria-hidden="true">share</span>
+              </button>
+              <span class="m3-tooltip" role="tooltip" id="tt-compartir">
+                Compartir con el equipo
+              </span>
+            </span>
+            <span class="caption">texto de una línea</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Posiciones</h2>
+        <p class="m3-type-body-medium muted">
+          Cuatro modificadores con propiedades lógicas: en RTL «inicio» pasa a la
+          derecha sin escribir una regla nueva. Todos dejan el hueco publicado de
+          4 dp y se centran respecto al disparador.
+        </p>
+        <div class="stage stage--wide">
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Mover arriba"
+                aria-describedby="tt-top"
+              >
+                <span class="m3-icon" aria-hidden="true">north</span>
+              </button>
+              <span class="m3-tooltip m3-tooltip--top" role="tooltip" id="tt-top">
+                Mover arriba
+              </span>
+            </span>
+            <span class="caption">--top</span>
+          </div>
+
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Mover abajo"
+                aria-describedby="tt-bottom"
+              >
+                <span class="m3-icon" aria-hidden="true">south</span>
+              </button>
+              <span class="m3-tooltip m3-tooltip--bottom" role="tooltip" id="tt-bottom">
+                Mover abajo
+              </span>
+            </span>
+            <span class="caption">--bottom</span>
+          </div>
+
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Mover al inicio"
+                aria-describedby="tt-start"
+              >
+                <span class="m3-icon" aria-hidden="true">west</span>
+              </button>
+              <span class="m3-tooltip m3-tooltip--start" role="tooltip" id="tt-start">
+                Mover al inicio
+              </span>
+            </span>
+            <span class="caption">--start</span>
+          </div>
+
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Mover al final"
+                aria-describedby="tt-end"
+              >
+                <span class="m3-icon" aria-hidden="true">east</span>
+              </button>
+              <span class="m3-tooltip m3-tooltip--end" role="tooltip" id="tt-end">
+                Mover al final
+              </span>
+            </span>
+            <span class="caption">--end</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Flecha y alineación de borde</h2>
+        <p class="m3-type-body-medium muted">
+          La flecha es opcional y no existe en M3: triángulo de bordes de 8 × 4 dp.
+          Ocupa la mitad del hueco, así que con flecha el hueco sube a 8 dp y la
+          punta queda a los 4 dp publicados. <code>--align-start</code> y
+          <code>--align-end</code> hacen crecer la burbuja hacia dentro para no
+          salirse en la primera y la última columna.
+        </p>
+        <div class="stage stage--wide">
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Anclar"
+                aria-describedby="tt-arrow-top"
+              >
+                <span class="m3-icon" aria-hidden="true">push_pin</span>
+              </button>
+              <span
+                class="m3-tooltip m3-tooltip--top m3-tooltip--arrow"
+                role="tooltip"
+                id="tt-arrow-top"
+              >
+                Anclar arriba
+              </span>
+            </span>
+            <span class="caption">--top --arrow</span>
+          </div>
+
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Filtros"
+                aria-describedby="tt-arrow-start"
+              >
+                <span class="m3-icon" aria-hidden="true">filter_list</span>
+              </button>
+              <span
+                class="m3-tooltip m3-tooltip--start m3-tooltip--arrow"
+                role="tooltip"
+                id="tt-arrow-start"
+              >
+                Filtrar la lista
+              </span>
+            </span>
+            <span class="caption">--start --arrow</span>
+          </div>
+
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Añadir"
+                aria-describedby="tt-align-end"
+              >
+                <span class="m3-icon" aria-hidden="true">add</span>
+              </button>
+              <span
+                class="m3-tooltip m3-tooltip--bottom m3-tooltip--align-end"
+                role="tooltip"
+                id="tt-align-end"
+              >
+                Añadir una sección nueva
+              </span>
+            </span>
+            <span class="caption">--bottom --align-end</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Foco por teclado</h2>
+        <p class="m3-type-body-medium muted">
+          El tooltip se abre con <code>:has(:focus-visible)</code> sobre el
+          anclaje: al llegar con <span class="key">Tab</span> aparece al instante,
+          sin retardo, y se cierra al perder el foco. También funciona en un
+          enlace, que es un disparador nativo igual de válido.
+        </p>
+        <div class="stage">
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Notificaciones"
+                aria-describedby="tt-teclado"
+              >
+                <span class="m3-icon" aria-hidden="true">notifications</span>
+              </button>
+              <span class="m3-tooltip m3-tooltip--top" role="tooltip" id="tt-teclado">
+                Tres avisos sin leer
+              </span>
+            </span>
+            <span class="caption">Tab hasta el botón</span>
+          </div>
+
+          <div class="cell">
+            <span class="m3-tooltip-anchor m3-tooltip-anchor--loose">
+              <a href="#informe" aria-describedby="tt-enlace">Informe mensual</a>
+              <span class="m3-tooltip m3-tooltip--top" role="tooltip" id="tt-enlace">
+                CSV, 128 KB · actualizado hoy
+              </span>
+            </span>
+            <span class="caption">anclaje --loose (8 dp)</span>
+          </div>
+        </div>
+
+        <div class="nota">
+          <p class="m3-type-body-medium">
+            <strong>Sin JS, sin <span class="key">Esc</span>.</strong> Cerrar con
+            Escape exige escuchar la tecla: no se puede hacer con CSS. Al salir
+            del disparador con <span class="key">Tab</span> el tooltip se cierra
+            solo, así que nunca atrapa el foco. La sección «Comportamiento
+            opcional» conecta el módulo que añade <span class="key">Esc</span>.
+          </p>
+        </div>
+      </section>
+
+      <section id="comportamiento">
+        <h2 class="m3-type-headline-small m3-type--emphasized">Comportamiento opcional (JS)</h2>
+        <p class="m3-type-body-medium muted">
+          <code>src/behaviors/tooltip.js</code> añade el volteo y el cierre con
+          <span class="key">Esc</span> sin cambiar el markup ni las clases. Sin
+          el módulo, todo lo anterior sigue funcionando con el CSS. Pasa el
+          puntero por este disparador y pulsa <span class="key">Esc</span>: la
+          burbuja se descarta aunque no muevas el foco. Vuelve a entrar para
+          verla otra vez.
+        </p>
+        <div class="stage">
+          <div class="cell">
+            <span class="m3-tooltip-anchor" data-m3-tooltip>
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Guardar"
+                aria-describedby="tt-esc"
+              >
+                <span class="m3-icon" aria-hidden="true">bookmark_add</span>
+              </button>
+              <span class="m3-tooltip m3-tooltip--top" role="tooltip" id="tt-esc">
+                Pulsa Esc para cerrarlo
+              </span>
+            </span>
+            <span class="caption">hover o Tab + Esc</span>
+          </div>
+        </div>
+
+        <div class="nota">
+          <p class="m3-type-body-medium">
+            <strong>Los cuatro bordes.</strong> Activa el escenario y pasa el
+            puntero o llega con <span class="key">Tab</span> a cada botón: los de
+            arriba y abajo usan <code>--top</code> / <code>--bottom</code>, y los
+            laterales <code>--start</code> / <code>--end</code>. En los cuatro
+            casos la burbuja se voltea al lado en el que cabe y la punta sigue
+            apuntando al disparador.
+          </p>
+        </div>
+
+        <div class="edge-control">
+          <input type="checkbox" id="edge-toggle" class="edge-toggle" />
+          <label for="edge-toggle">Mostrar los cuatro bordes del viewport</label>
+        </div>
+
+        <div class="edge-stage">
+          <div class="edge-slot edge-slot--top">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Borde superior"
+                aria-describedby="tt-edge-top"
+              >
+                <span class="m3-icon" aria-hidden="true">north</span>
+              </button>
+              <span
+                class="m3-tooltip m3-tooltip--top m3-tooltip--arrow"
+                role="tooltip"
+                id="tt-edge-top"
+              >
+                Arriba: voltea abajo
+              </span>
+            </span>
+          </div>
+
+          <div class="edge-slot edge-slot--bottom">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Borde inferior"
+                aria-describedby="tt-edge-bottom"
+              >
+                <span class="m3-icon" aria-hidden="true">south</span>
+              </button>
+              <span
+                class="m3-tooltip m3-tooltip--bottom m3-tooltip--arrow"
+                role="tooltip"
+                id="tt-edge-bottom"
+              >
+                Abajo: voltea arriba
+              </span>
+            </span>
+          </div>
+
+          <div class="edge-slot edge-slot--start">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Borde de inicio"
+                aria-describedby="tt-edge-start"
+              >
+                <span class="m3-icon" aria-hidden="true">west</span>
+              </button>
+              <span
+                class="m3-tooltip m3-tooltip--start m3-tooltip--arrow"
+                role="tooltip"
+                id="tt-edge-start"
+              >
+                Inicio: voltea al final
+              </span>
+            </span>
+          </div>
+
+          <div class="edge-slot edge-slot--end">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Borde final"
+                aria-describedby="tt-edge-end"
+              >
+                <span class="m3-icon" aria-hidden="true">east</span>
+              </button>
+              <span
+                class="m3-tooltip m3-tooltip--end m3-tooltip--arrow"
+                role="tooltip"
+                id="tt-edge-end"
+              >
+                Final: voltea al inicio
+              </span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Rico, de solo lectura</h2>
+        <p class="m3-type-body-medium muted">
+          Subhead opcional y párrafo sobre <code>surface-container</code>, con
+          elevación 2 y radio de 12 dp. Sin enlaces ni botones: con acciones el
+          tooltip tendría que quedarse abierto mientras se interactúa con él, y eso
+          necesita JavaScript. El segundo ejemplo está forzado con
+          <code>--open</code> para verlo sin interactuar.
+        </p>
+        <div class="stage stage--tall">
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Atajos de teclado"
+                aria-describedby="tt-rico"
+              >
+                <span class="m3-icon" aria-hidden="true">keyboard</span>
+              </button>
+              <span
+                class="m3-tooltip m3-tooltip--rich m3-tooltip--bottom m3-tooltip--align-end"
+                role="tooltip"
+                id="tt-rico"
+              >
+                <span class="m3-tooltip__subhead">Atajos de teclado</span>
+                <span class="m3-tooltip__text">
+                  K abre la búsqueda; G y luego I salta a la bandeja de entrada.
+                </span>
+              </span>
+            </span>
+            <span class="caption">--rich --bottom --align-end</span>
+          </div>
+
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Límite de cuota"
+                aria-describedby="tt-rico-open"
+              >
+                <span class="m3-icon" aria-hidden="true">cloud</span>
+              </button>
+              <span
+                class="m3-tooltip m3-tooltip--rich m3-tooltip--top m3-tooltip--arrow m3-tooltip--open"
+                role="tooltip"
+                id="tt-rico-open"
+              >
+                <span class="m3-tooltip__subhead">Cuota de noviembre</span>
+                <span class="m3-tooltip__text">
+                  Has usado el 82 % del espacio. Se renueva el día 1.
+                </span>
+              </span>
+            </span>
+            <span class="caption">--rich --top --arrow --open</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Disparador deshabilitado</h2>
+        <p class="m3-type-body-medium muted">
+          Un control deshabilitado no recibe foco: si el tooltip apareciera con el
+          puntero, el ratón tendría información que el teclado no alcanza. Se
+          suprime. Si hay que explicar el motivo, va en línea, no en un tooltip.
+        </p>
+        <div class="stage">
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Sincronizar"
+                aria-describedby="tt-disabled"
+                disabled
+              >
+                <span class="m3-icon" aria-hidden="true">sync</span>
+              </button>
+              <span class="m3-tooltip" role="tooltip" id="tt-disabled">
+                Sincronizar ahora
+              </span>
+            </span>
+            <span class="caption">no se muestra</span>
+          </div>
+          <p class="m3-type-body-medium muted" style="max-inline-size: 34ch; margin: 0">
+            «Sincronizar ahora» explica por qué está deshabilitado en el texto de
+            al lado: «Sin conexión. Se reintentará solo».
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro y RTL</h2>
+        <div class="demo-panel" data-mode="light">
+          <p class="m3-type-body-medium muted">
+            Tema claro: el tooltip simple pasa a fondo casi blanco con texto
+            oscuro; el rico, a un contenedor claro.
+          </p>
+          <div class="stage" style="background: var(--md-sys-color-surface-container)">
+            <div class="cell">
+              <span class="m3-tooltip-anchor">
+                <button
+                  class="demo-icon-button"
+                  type="button"
+                  aria-label="Descargar"
+                  aria-describedby="tt-claro"
+                >
+                  <span class="m3-icon" aria-hidden="true">download</span>
+                </button>
+                <span
+                  class="m3-tooltip m3-tooltip--top m3-tooltip--arrow"
+                  role="tooltip"
+                  id="tt-claro"
+                >
+                  Descargar el informe
+                </span>
+              </span>
+              <span class="caption">claro</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-panel" dir="rtl" lang="ar">
+          <p class="m3-type-body-medium muted">
+            RTL: <code>--start</code> aparece a la derecha y la flecha apunta hacia
+            el disparador sin reglas extra.
+          </p>
+          <div class="stage" style="background: var(--md-sys-color-surface-container)">
+            <div class="cell">
+              <span class="m3-tooltip-anchor">
+                <button
+                  class="demo-icon-button"
+                  type="button"
+                  aria-label="المفضلة"
+                  aria-describedby="tt-rtl-start"
+                >
+                  <span class="m3-icon" aria-hidden="true">bookmark</span>
+                </button>
+                <span
+                  class="m3-tooltip m3-tooltip--start m3-tooltip--arrow"
+                  role="tooltip"
+                  id="tt-rtl-start"
+                >
+                  حفظ في المفضلة
+                </span>
+              </span>
+              <span class="caption">--start --arrow</span>
+            </div>
+
+            <div class="cell">
+              <span class="m3-tooltip-anchor">
+                <button
+                  class="demo-icon-button"
+                  type="button"
+                  aria-label="مشاركة"
+                  aria-describedby="tt-rtl-top"
+                >
+                  <span class="m3-icon" aria-hidden="true">share</span>
+                </button>
+                <span class="m3-tooltip m3-tooltip--top" role="tooltip" id="tt-rtl-top">
+                  مشاركة مع الفريق
+                </span>
+              </span>
+              <span class="caption">--top</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
+
+        <pre class="demo-code"><code>&lt;span class="m3-tooltip-anchor"&gt;
+  &lt;button class="mi-icon-button" type="button"
+          aria-label="Favorito" aria-describedby="tt-favorito"&gt;
+    &lt;span class="m3-icon" aria-hidden="true"&gt;bookmark&lt;/span&gt;
+  &lt;/button&gt;
+  &lt;span class="m3-tooltip m3-tooltip--arrow" role="tooltip" id="tt-favorito"&gt;
+    Guardar en favoritos
+  &lt;/span&gt;
+&lt;/span&gt;</code></pre>
+
+        <pre class="demo-code"><code>&lt;!-- disparador de texto: 8 dp de hueco --&gt;
+&lt;span class="m3-tooltip-anchor m3-tooltip-anchor--loose"&gt;
+  &lt;a href="/informe.csv" aria-describedby="tt-formato"&gt;Informe&lt;/a&gt;
+  &lt;span class="m3-tooltip m3-tooltip--arrow" role="tooltip" id="tt-formato"&gt;
+    CSV, 128 KB
+  &lt;/span&gt;
+&lt;/span&gt;</code></pre>
+
+        <pre class="demo-code"><code>&lt;span class="m3-tooltip m3-tooltip--rich m3-tooltip--bottom m3-tooltip--align-end"
+      role="tooltip" id="tt-atajos"&gt;
+  &lt;span class="m3-tooltip__subhead"&gt;Atajos&lt;/span&gt;
+  &lt;span class="m3-tooltip__text"&gt;K abre la búsqueda.&lt;/span&gt;
+&lt;/span&gt;</code></pre>
+
+        <p class="m3-type-body-medium muted">
+          No añadas <code>hidden</code>, <code>display: none</code> ni
+          <code>tabindex</code>: el estado cerrado es solo CSS
+          (<code>visibility</code>) y el nodo debe seguir en el DOM para que
+          <code>aria-describedby</code> resuelva la descripción.
+        </p>
+      </section>
+    </main>
+
+    <script type="module">
+      import { initAllTooltips } from "../src/behaviors/tooltip.js";
+
+      /* Solo esta sección: el resto de la página demuestra el CSS sin JS y la
+         mejora progresiva. La llamada es idempotente con la autoinicialización
+         de `[data-m3-tooltip]`. */
+      initAllTooltips(document.querySelector("#comportamiento"));
+    </script>
+  </body>
+</html>

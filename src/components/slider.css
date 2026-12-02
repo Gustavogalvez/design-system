@@ -1,0 +1,330 @@
+/* Slider — M3 Expressive. Markup nativo: <input type="range">, sin JavaScript.
+ *
+ * Geometría (tokens de componente, talla XS):
+ *   pista 16 · handle 4×44 · capa de estado 40 · target 48 · stop 4.
+ *
+ * El relleno activo y la posición de la capa de estado se dibujan con
+ * --m3-slider-value (0–100, sin unidad), que el consumidor sincroniza con
+ * `value`: CSS no puede leer el valor vivo de un range. Ver docs/slider.md. */
+
+.m3-slider {
+  /* Colores por rol. El estado deshabilitado los sustituye más abajo. */
+  --_on-text: var(--md-sys-color-on-surface);
+  --_muted: var(--md-sys-color-on-surface-variant);
+  --_track-active: var(--md-sys-color-primary);
+  --_track-inactive: var(--md-sys-color-secondary-container);
+  --_handle: var(--md-sys-color-primary);
+  --_stop: var(--md-sys-color-on-secondary-container);
+  --_state: var(--md-sys-color-primary);
+
+  display: grid;
+  gap: var(--space-1);
+  color: var(--_on-text);
+}
+
+/* --- Etiqueta y valor visible --------------------------------------------- */
+
+.m3-slider__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.m3-slider__label,
+.m3-slider__value {
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+}
+
+.m3-slider__label {
+  color: var(--_on-text);
+}
+
+.m3-slider__value {
+  color: var(--_muted);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* --- Fila con iconos fuera del control ------------------------------------ */
+
+.m3-slider__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.m3-slider__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 24px; /* IconSize */
+  block-size: 24px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--_muted);
+}
+
+/* --- Pista y control ------------------------------------------------------ */
+
+.m3-slider__rail {
+  position: relative;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* La variable debe ser un número sin unidad. Registrarla evita que un `50%`
+ * invalide el degradado entero: un valor inválido cae al inicial. */
+@property --m3-slider-value {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 50;
+}
+
+.m3-slider__input {
+  /* Hueco de 6 dp a cada lado del handle (ActiveHandleLeadingSpace /
+     ActiveHandleTrailingSpace) más los 2 dp de medio handle. */
+  --_value: var(--m3-slider-value, 50);
+  --_thumb-center: calc(2px + (100% - 4px) * var(--_value) / 100);
+  --_active-end: clamp(0px, calc(var(--_thumb-center) - 8px), 100%);
+  --_inactive-start: clamp(0px, calc(var(--_thumb-center) + 8px), 100%);
+  /* El stop de extremo desaparece cuando el hueco del handle lo alcanza,
+     igual que M3 deja de dibujar la pista inactiva al llegar al máximo. */
+  --_stop-alpha: clamp(0, calc((95 - var(--_value)) / 5), 1);
+  --_stop-color: color-mix(
+    in oklab,
+    var(--_stop) calc(var(--_stop-alpha) * 100%),
+    transparent
+  );
+
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 48px; /* InteractiveTargetSize */
+  /* 18 px = StateLayerSize / 2 − StopIndicatorSize / 2: la capa de 40 dp
+     cabe entera dentro del target (equivalente al track padding de la web). */
+  padding-inline: 18px;
+  margin: 0;
+  background: transparent;
+  accent-color: var(--md-sys-color-primary);
+  cursor: pointer;
+}
+
+.m3-slider__input:focus-visible {
+  outline: none; /* el foco se dibuja como anillo alrededor del handle */
+}
+
+/* Pista: tres capas. Arriba el relleno activo, en medio el stop de extremo y
+   abajo la pista inactiva. El hueco entre activo e inactivo deja ver el fondo. */
+.m3-slider__input::-webkit-slider-runnable-track {
+  block-size: 16px; /* ActiveTrackHeight / InactiveTrackHeight */
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: transparent;
+  background-image:
+    linear-gradient(
+      to right,
+      var(--_track-active) 0 var(--_active-end),
+      transparent var(--_active-end)
+    ),
+    radial-gradient(circle, var(--_stop-color) 0 2px, transparent 2px),
+    linear-gradient(
+      to right,
+      transparent 0 var(--_inactive-start),
+      var(--_track-inactive) var(--_inactive-start)
+    );
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 4px 4px, 100% 100%;
+  background-position: 0 0, calc(100% - 6px) 50%, 0 0;
+}
+
+.m3-slider__input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: 4px; /* HandleWidth */
+  block-size: 44px; /* HandleHeight */
+  margin-block-start: -14px; /* (16 − 44) / 2, centra el handle en la pista */
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--_handle);
+  transition:
+    inline-size var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-default);
+}
+
+/* RTL: el rango nativo se refleja; el degradado también. `:dir()` resuelve la
+ * dirección efectiva, incluidas las islas; con solo `direction` por CSS el
+ * degradado no se espeja (límite documentado). */
+.m3-slider__input:dir(rtl)::-webkit-slider-runnable-track {
+  background-image:
+    linear-gradient(
+      to left,
+      var(--_track-active) 0 var(--_active-end),
+      transparent var(--_active-end)
+    ),
+    radial-gradient(circle, var(--_stop-color) 0 2px, transparent 2px),
+    linear-gradient(
+      to left,
+      transparent 0 var(--_inactive-start),
+      var(--_track-inactive) var(--_inactive-start)
+    );
+  background-position: 0 0, 6px 50%, 0 0;
+}
+
+/* Firefox: la pista y el progreso son elementos separados; el progreso
+   sigue al valor solo, así que allí no hace falta --m3-slider-value. */
+.m3-slider__input::-moz-range-track {
+  block-size: 16px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--_track-inactive);
+  background-image: radial-gradient(
+    circle,
+    var(--_stop-color) 0 2px,
+    transparent 2px
+  );
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+  background-position: calc(100% - 6px) 50%;
+}
+
+.m3-slider__input:dir(rtl)::-moz-range-track {
+  background-position: 6px 50%;
+}
+
+.m3-slider__input::-moz-range-progress {
+  block-size: 16px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--_track-active);
+}
+
+.m3-slider__input::-moz-range-thumb {
+  inline-size: 4px;
+  block-size: 44px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--_handle);
+}
+
+.m3-slider__input::-moz-focus-outer {
+  border: 0;
+}
+
+/* --- Capa de estado y anillo de foco -------------------------------------- */
+
+.m3-slider__state {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(
+    20px + (100% - 40px) * var(--m3-slider-value, 50) / 100
+  );
+  inline-size: 40px; /* StateLayerSize */
+  block-size: 40px;
+  margin-block-start: -20px;
+  margin-inline-start: -20px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--_state);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+/* Anillo de 48 px (target) alrededor del handle, solo con teclado. */
+.m3-slider__rail::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  inset-block-start: 50%;
+  inset-inline-start: calc(
+    20px + (100% - 40px) * var(--m3-slider-value, 50) / 100
+  );
+  inline-size: 48px;
+  block-size: 48px;
+  margin-block-start: -24px;
+  margin-inline-start: -24px;
+  border: 3px solid var(--_state);
+  border-radius: var(--md-sys-shape-corner-full);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-slider__input:not(:disabled):hover ~ .m3-slider__state {
+  opacity: var(--state-hover);
+}
+
+.m3-slider__input:focus-visible ~ .m3-slider__state {
+  opacity: var(--state-focus);
+}
+
+.m3-slider__input:not(:disabled):active ~ .m3-slider__state {
+  opacity: var(--state-pressed);
+}
+
+.m3-slider__rail:has(.m3-slider__input:focus-visible)::after {
+  opacity: 1;
+}
+
+/* Sin :has el anillo sintético no se dibuja y `outline: none` dejaría el foco
+ * de teclado invisible: se devuelve el anillo del navegador. */
+@supports not selector(:has(*)) {
+  .m3-slider__input:focus-visible {
+    outline: 3px solid var(--_state);
+    outline-offset: 2px;
+  }
+}
+
+/* PressedHandleWidth: el handle se estrecha al pulsar. */
+.m3-slider__input:not(:disabled):active::-webkit-slider-thumb {
+  inline-size: 2px;
+}
+
+.m3-slider__input:not(:disabled):active::-moz-range-thumb {
+  inline-size: 2px;
+}
+
+/* --- Deshabilitado -------------------------------------------------------- */
+
+.m3-slider:has(.m3-slider__input:disabled) {
+  --_disabled-38: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 38%,
+    transparent
+  );
+
+  --_on-text: var(--_disabled-38);
+  --_muted: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface-variant) 38%,
+    transparent
+  );
+  --_track-active: var(--_disabled-38);
+  --_track-inactive: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 12%,
+    transparent
+  );
+  --_handle: var(--_disabled-38);
+  --_stop: var(--_disabled-38);
+}
+
+.m3-slider__input:disabled {
+  cursor: not-allowed;
+}
+
+/* --- Alto contraste ------------------------------------------------------- */
+/* En forced-colors los degradados se anulan y el control queda vacío. Se
+ * devuelve el range nativo: conserva pista, progreso y pomo del sistema. */
+@media (forced-colors: active) {
+  .m3-slider__input {
+    -webkit-appearance: auto;
+    appearance: auto;
+    accent-color: Highlight;
+    padding-inline: 0;
+  }
+}

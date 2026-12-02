@@ -1,0 +1,404 @@
+/* ==========================================================================
+   Navigation drawer — Material 3 Expressive (standard y modal)
+   Panel de navegación principal anclado al borde inicial (izquierda en LTR,
+   derecha en RTL). Dos variantes:
+   - Standard: permanente, dentro del layout, elevación 0.
+   - Modal: sobre un scrim, elevación 1, se abre y cierra con
+     src/behaviors/navigation-drawer.js.
+   Geometría publicada: contenedor de 360 de ancho y 100 % de alto, indicador
+   activo de 56 de alto (336 de ancho dentro de 360), CornerFull, icono de 24,
+   contenido a 28 del borde y destinos con target de ancho completo.
+   ========================================================================== */
+
+.m3-navigation-drawer {
+  /* --- Tokens del componente -------------------------------------------- */
+  --m3-navigation-drawer-width: 360px; /* ContainerWidth 360.0.dp */
+  --m3-navigation-drawer-indicator-height: 56px; /* ActiveIndicatorHeight 56.0.dp */
+  --m3-navigation-drawer-indicator-inset: 12px; /* Active indicator padding 12dp */
+  --m3-navigation-drawer-content-inset: 16px; /* 28 − 12: Left/Right padding 28dp */
+  --m3-navigation-drawer-indicator-shape: var(--md-sys-shape-corner-full); /* ActiveIndicatorShape CornerFull */
+  --m3-navigation-drawer-icon-size: 24px; /* IconSize 24.0.dp */
+  --m3-navigation-drawer-icon-label-space: var(--space-3); /* M3 no publica el hueco icono-etiqueta */
+  /* CornerLargeEnd: el borde final se redondea 16; el de anclaje va recto. */
+  --m3-navigation-drawer-end-radius: var(--md-sys-shape-corner-large);
+  --m3-navigation-drawer-background: var(--md-sys-color-surface-container-low);
+  --m3-navigation-drawer-elevation: var(--md-sys-elevation-level-0);
+  --m3-navigation-drawer-shift: -100%; /* fuera de pantalla por el borde inicial (LTR) */
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: var(--m3-navigation-drawer-width);
+  block-size: 100%;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  /* Recorta el scroll interno contra las esquinas del borde final sin
+     convertirse en contenedor de scroll: ese papel es del hijo __scroll. */
+  overflow: clip;
+  background: var(--m3-navigation-drawer-background);
+  color: var(--md-sys-color-on-surface-variant);
+  box-shadow: var(--m3-navigation-drawer-elevation);
+  /* El standard va sin radio; el modal deja recto el borde de anclaje y
+     redondea el que mira al contenido. Propiedades lógicas: en RTL se
+     intercambian solas. */
+  border-start-start-radius: var(--md-sys-shape-corner-none);
+  border-start-end-radius: var(--m3-navigation-drawer-end-radius);
+  border-end-start-radius: var(--md-sys-shape-corner-none);
+  border-end-end-radius: var(--m3-navigation-drawer-end-radius);
+  font-family: var(--md-ref-typeface-plain);
+}
+
+/* --- Variantes ----------------------------------------------------------- */
+
+.m3-navigation-drawer--standard {
+  /* StandardContainerElevation: Level0. Permanentemente visible: el
+     consumidor lo coloca como primer hijo de la cáscara, no flota. */
+  --m3-navigation-drawer-elevation: var(--md-sys-elevation-level-0);
+}
+
+.m3-navigation-drawer--modal {
+  /* ModalContainerElevation: Level1. */
+  --m3-navigation-drawer-elevation: var(--md-sys-elevation-level-1);
+  position: relative;
+  z-index: 1;
+  block-size: 100%;
+  max-block-size: 100%;
+  transform: translateX(var(--m3-navigation-drawer-shift));
+  transition: transform var(--md-sys-motion-spatial-default);
+}
+
+/* RTL: el panel entra desde el borde derecho. :dir() cubre el dir heredado;
+   el selector de atributo mantiene compatibilidad con navegadores antiguos. */
+:dir(rtl) .m3-navigation-drawer--modal,
+[dir="rtl"] .m3-navigation-drawer--modal {
+  --m3-navigation-drawer-shift: 100%;
+}
+
+/* --- Scrim y capa modal --------------------------------------------------
+   El contenedor es la capa fija que agrupa scrim y panel. El rol de diálogo
+   vive en el panel (role="dialog" aria-modal="true"), no aquí: el scrim es
+   decorativo y se anuncia como tal. --open enciende ambos. */
+
+.m3-navigation-drawer-container {
+  --m3-navigation-drawer-scrim-color: var(--md-sys-color-scrim);
+  --m3-navigation-drawer-scrim-opacity: 0.32; /* scrim de M3; no está en tokens */
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: stretch;
+  overflow: clip;
+  visibility: hidden;
+  /* Sin interacción mientras está cerrado, aunque el panel siga en el DOM
+     para poder animar la salida. */
+  pointer-events: none;
+  transition: visibility 0s linear var(--md-sys-motion-duration-long);
+}
+
+.m3-navigation-drawer-container--open {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.m3-navigation-drawer__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--m3-navigation-drawer-scrim-color);
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-effects-default);
+}
+
+.m3-navigation-drawer-container--open .m3-navigation-drawer__scrim {
+  opacity: var(--m3-navigation-drawer-scrim-opacity);
+}
+
+.m3-navigation-drawer-container--open .m3-navigation-drawer--modal {
+  transform: translateX(0);
+}
+
+/* --- Contenido con scroll ------------------------------------------------
+   La lista scrollea dentro del panel; el resto de la pantalla no se mueve. */
+
+.m3-navigation-drawer__scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+  /* En móvil, el panel llega al borde de la ventana: respeta el notch y la
+     barra inferior. En escritorio, env() vale 0 y mandan los tokens. */
+  padding-block: max(var(--space-2), env(safe-area-inset-top, 0px))
+    max(var(--space-3), env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* --- Cabecera y secciones ------------------------------------------------ */
+
+.m3-navigation-drawer__headline {
+  flex: none;
+  margin: 0;
+  padding-block: var(--space-4) var(--space-2);
+  padding-inline: 28px; /* Left/Right padding 28dp */
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  /* El titular es la única línea enfatizada del panel. Decisión propia:
+     M3 no publica su rol tipográfico. */
+  font-weight: var(--md-sys-typescale-emphasized-title-small-weight);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.m3-navigation-drawer__section {
+  flex: none;
+  margin: 0;
+  padding-block: var(--space-3) var(--space-1);
+  padding-inline: 28px; /* Left/Right padding 28dp */
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* Separador a todo el ancho del panel. La línea la pone .m3-divider; aquí
+   solo se reserva el aire vertical. M3 pide separadores full-width entre
+   grupos, no entre destinos sueltos. */
+.m3-navigation-drawer__divider {
+  flex: none;
+  margin-block: var(--space-2);
+}
+
+/* --- Lista de destinos --------------------------------------------------- */
+
+.m3-navigation-drawer__list {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.m3-navigation-drawer__list > li {
+  display: block;
+}
+
+/* El enlace es el target completo: ancho del panel (hasta 360) × 56 de alto
+   como mínimo. El relleno lateral de 12 deja el indicador en 336 en un panel
+   de 360. */
+.m3-navigation-drawer__item {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--m3-navigation-drawer-indicator-height);
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--m3-navigation-drawer-indicator-inset);
+  border: 0;
+  background: none;
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --- Indicador, icono y etiqueta ---------------------------------------- */
+
+.m3-navigation-drawer__indicator {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--m3-navigation-drawer-icon-label-space);
+  inline-size: 100%;
+  min-block-size: var(--m3-navigation-drawer-indicator-height);
+  padding-inline: var(--m3-navigation-drawer-content-inset);
+  border-radius: var(--m3-navigation-drawer-indicator-shape);
+  background: transparent;
+  transition: background-color var(--md-sys-motion-effects-default);
+}
+
+/* Capa de estado: mismo color que el contenido, sobre la píldora, nunca
+   sobre el target completo. Una sola capa a la vez. */
+.m3-navigation-drawer__indicator::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-navigation-drawer__indicator .m3-icon {
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
+  color: inherit;
+  font-size: var(--m3-navigation-drawer-icon-size);
+  line-height: 1;
+  transition: color var(--md-sys-motion-effects-default);
+}
+
+.m3-navigation-drawer__label {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  color: inherit;
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  text-align: start;
+  /* M3 pide truncar antes que envolver. Aquí se permite envolver para no
+     perder texto con zoom al 200 %: el destino crece en vertical. Decisión
+     propia, documentada en docs/navigation-drawer.md. */
+  overflow-wrap: anywhere;
+}
+
+/* --- Estados ------------------------------------------------------------- */
+
+@media (hover: hover) {
+  .m3-navigation-drawer__item:hover
+    .m3-navigation-drawer__indicator::before {
+    opacity: var(--state-hover);
+  }
+}
+
+/* El anillo de foco se dibuja sobre la píldora, no sobre el target completo:
+   queda dentro del panel y no se confunde con el borde de la ventana. */
+.m3-navigation-drawer__item:focus-visible {
+  z-index: 2;
+  outline: none;
+}
+
+.m3-navigation-drawer__item:focus-visible .m3-navigation-drawer__indicator {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.m3-navigation-drawer__item:focus-visible
+  .m3-navigation-drawer__indicator::before {
+  opacity: var(--state-focus);
+}
+
+.m3-navigation-drawer__item:active .m3-navigation-drawer__indicator::before {
+  opacity: var(--state-pressed);
+}
+
+/* --- Destino activo ------------------------------------------------------ */
+
+/* aria-current="page" es el estado real del enlace; «false» no selecciona.
+   Tres señales: relleno del indicador, color del contenido e icono relleno.
+   El peso de la etiqueta añade una cuarta señal no cromática. */
+.m3-navigation-drawer__item[aria-current="page"] {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-navigation-drawer__item[aria-current="page"]
+  .m3-navigation-drawer__indicator {
+  background: var(--md-sys-color-secondary-container);
+}
+
+.m3-navigation-drawer__item[aria-current="page"]
+  .m3-navigation-drawer__indicator
+  .m3-icon {
+  color: var(--md-sys-color-on-secondary-container);
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+.m3-navigation-drawer__item[aria-current="page"]
+  .m3-navigation-drawer__label {
+  font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
+  letter-spacing: var(--md-sys-typescale-emphasized-label-large-tracking);
+}
+
+/* --- Alto contraste ------------------------------------------------------ */
+
+@media (forced-colors: active) {
+  /* La capa de estado no aporta información cuando el sistema fuerza colores. */
+  .m3-navigation-drawer__indicator::before {
+    content: none;
+  }
+
+  /* Separa el panel del contenido: ambos son Canvas si no se dibuja el borde. */
+  .m3-navigation-drawer {
+    border-inline-end: 1px solid CanvasText;
+  }
+
+  .m3-navigation-drawer__item,
+  .m3-navigation-drawer__headline,
+  .m3-navigation-drawer__section,
+  .m3-navigation-drawer__item[aria-current="page"],
+  .m3-navigation-drawer__item[aria-current="page"]
+    .m3-navigation-drawer__indicator
+    .m3-icon {
+    color: CanvasText;
+  }
+
+  /* Sin color de fondo fiable: el destino activo se marca con contorno. */
+  .m3-navigation-drawer__item[aria-current="page"]
+    .m3-navigation-drawer__indicator {
+    border: 1px solid Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  .m3-navigation-drawer__item:focus-visible
+    .m3-navigation-drawer__indicator {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  /* El scrim sí puede ser sólido: el sistema no lo reemplaza si se pide un
+     color de sistema con opacidad. La opacidad se cambia en el contenedor
+     para que la regla de apertura (más específica) también la use. */
+  .m3-navigation-drawer-container {
+    --m3-navigation-drawer-scrim-opacity: 0.5;
+  }
+
+  .m3-navigation-drawer__scrim {
+    background: CanvasText;
+  }
+}
+
+/* --- Movimiento reducido -------------------------------------------------
+   base.css recorta las duraciones globales, pero no los retardos: aquí se
+   elimina también la espera de visibilidad y el deslizamiento del panel. */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-navigation-drawer-container,
+  .m3-navigation-drawer--modal,
+  .m3-navigation-drawer__scrim,
+  .m3-navigation-drawer__indicator,
+  .m3-navigation-drawer__indicator::before,
+  .m3-navigation-drawer__indicator .m3-icon,
+  .m3-navigation-drawer__label {
+    transition: none;
+  }
+}

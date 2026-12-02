@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>App bar — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/app-bar.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .page {
+        max-inline-size: 1080px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 4vw, 3rem);
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .page h1,
+      .page h2,
+      .page p,
+      .page figure {
+        margin: 0;
+      }
+
+      .page > header {
+        display: grid;
+        gap: var(--space-2);
+      }
+
+      .eyebrow {
+        color: var(--md-sys-color-primary);
+      }
+
+      .frames {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-5);
+        align-items: flex-start;
+      }
+
+      .specimen {
+        display: grid;
+        gap: var(--space-2);
+        max-inline-size: 100%;
+      }
+
+      .specimen__label {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .screen {
+        inline-size: min(100%, 440px);
+        overflow: clip;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background: var(--md-sys-color-surface);
+        box-shadow: var(--md-sys-elevation-level-1);
+      }
+
+      .screen--wide {
+        inline-size: min(100%, 760px);
+      }
+
+      .screen__body {
+        display: grid;
+        align-content: start;
+        gap: var(--space-2);
+        padding: var(--space-5);
+      }
+
+      .screen__body p:last-child {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      /* Demostración de sticky con scroll propio. El hueco de los anclajes se
+         reserva con scroll-padding-block-start. */
+      .screen--scroll {
+        block-size: 360px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scroll-padding-block-start: 64px;
+      }
+
+      .screen--scroll .screen__body {
+        gap: var(--space-4);
+        min-block-size: 720px;
+      }
+
+      .notes {
+        display: grid;
+        gap: var(--space-2);
+        max-inline-size: 76ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .notes code {
+        font-family: var(--md-ref-typeface-mono);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .states {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-5);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      @media (max-width: 560px) {
+        .screen,
+        .screen--wide {
+          inline-size: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large eyebrow">Contención · Material 3 Expressive</p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">App bar</h1>
+        <p class="m3-type-body-large">
+          Barra superior sobre <code>&lt;header&gt;</code>: título, subtítulo
+          opcional, botón de navegación y hasta dos acciones. Small, medium,
+          large y las flexibles, con estado desplazado y sticky. Sin JavaScript.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Small · 64</h2>
+        <div class="frames">
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Con navegación, subtítulo y dos acciones
+            </figcaption>
+            <div class="screen">
+              <header class="m3-app-bar m3-app-bar--small">
+                <div class="m3-app-bar__leading">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Abrir navegación"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">menu</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Bandeja de entrada</h2>
+                  <p class="m3-app-bar__subtitle">12 sin leer</p>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button type="button" class="m3-app-bar__icon-button" aria-label="Buscar">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">search</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Más opciones"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">more_vert</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  Título <code>title-large</code>, subtítulo <code>label-medium</code>
+                  y navegación opcional.
+                </p>
+                <p class="m3-type-body-small">
+                  El subtítulo mantiene la barra en 64: 28 + 16 de texto y 8 de
+                  relleno arriba y abajo.
+                </p>
+              </div>
+            </div>
+          </figure>
+
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Sin navegación · una acción
+            </figcaption>
+            <div class="screen">
+              <header class="m3-app-bar m3-app-bar--small">
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Notas</h2>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Nueva nota"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  Sin <code>.m3-app-bar__leading</code>, el título arranca a 16
+                  del borde y el espacio queda para el contenido.
+                </p>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Estado desplazado</h2>
+        <div class="frames">
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              <code>--scrolled</code> · surface-container
+            </figcaption>
+            <div class="screen">
+              <header class="m3-app-bar m3-app-bar--small m3-app-bar--scrolled">
+                <div class="m3-app-bar__leading">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Abrir navegación"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">menu</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Archivo</h2>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button type="button" class="m3-app-bar__icon-button" aria-label="Buscar">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">search</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  La clase la añade el consumidor con un listener. El CSS no
+                  detecta el scroll.
+                </p>
+              </div>
+            </div>
+          </figure>
+
+          <div class="notes m3-type-body-medium">
+            <p>
+              En reposo el contenedor es <code>surface</code>; al desplazar pasa a
+              <code>surface-container</code> y aplica la elevación 2 del token
+              <code>OnScrollContainerElevation</code>.
+            </p>
+            <p>
+              La guía de M3 Expressive pide separar solo con color, sin sombra. Si
+              el producto sigue la guía, sobrescribe
+              <code>box-shadow: none</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Medium · 112</h2>
+        <div class="frames">
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Baseline · headline-small
+            </figcaption>
+            <div class="screen screen--wide">
+              <header class="m3-app-bar m3-app-bar--medium">
+                <div class="m3-app-bar__leading">
+                  <button type="button" class="m3-app-bar__icon-button" aria-label="Atrás">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">arrow_back</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Detalle del pedido</h2>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button type="button" class="m3-app-bar__icon-button" aria-label="Buscar">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">search</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Compartir"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">share</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  Dos filas: 48 de navegación y acciones arriba, titular
+                  <code>headline-small</code> apoyado abajo. Baseline: M3
+                  Expressive recomienda la flexible.
+                </p>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Medium flexible · 112 / 136
+        </h2>
+        <div class="frames">
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Con subtítulo · 136
+            </figcaption>
+            <div class="screen screen--wide">
+              <header class="m3-app-bar m3-app-bar--medium-flexible">
+                <div class="m3-app-bar__leading">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Abrir navegación"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">menu</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Panel de control</h2>
+                  <p class="m3-app-bar__subtitle">Última sincronización hace 5 min</p>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button type="button" class="m3-app-bar__icon-button" aria-label="Buscar">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">search</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Notificaciones"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">notifications</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  Titular <code>headline-medium</code> y subtítulo
+                  <code>label-large</code>. La barra abraza el texto y llega a
+                  <code>LargeContainerHeight</code> (136).
+                </p>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Large · 152</h2>
+        <div class="frames">
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Baseline · headline-medium
+            </figcaption>
+            <div class="screen screen--wide">
+              <header class="m3-app-bar m3-app-bar--large">
+                <div class="m3-app-bar__leading">
+                  <button type="button" class="m3-app-bar__icon-button" aria-label="Atrás">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">arrow_back</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Biblioteca</h2>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Compartir"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">share</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  El titular se apoya en el borde inferior con 28 de relleno; el
+                  resto de la altura es aire sobre la navegación.
+                </p>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Large flexible · 120 / 152
+        </h2>
+        <div class="frames">
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Sin subtítulo · 120
+            </figcaption>
+            <div class="screen screen--wide">
+              <header class="m3-app-bar m3-app-bar--large-flexible">
+                <div class="m3-app-bar__leading">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Abrir navegación"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">menu</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Colección</h2>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button type="button" class="m3-app-bar__icon-button" aria-label="Buscar">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">search</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  Titular <code>display-small</code> (36 / 44). Sin subtítulo usa
+                  <code>ContainerHeight</code> (120).
+                </p>
+              </div>
+            </div>
+          </figure>
+
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Con subtítulo · 152
+            </figcaption>
+            <div class="screen screen--wide">
+              <header class="m3-app-bar m3-app-bar--large-flexible">
+                <div class="m3-app-bar__leading">
+                  <button type="button" class="m3-app-bar__icon-button" aria-label="Atrás">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">arrow_back</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Recetario de otoño</h2>
+                  <p class="m3-app-bar__subtitle">38 recetas guardadas</p>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Guardar"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">bookmark</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  Subtítulo <code>title-medium</code> y
+                  <code>LargeContainerHeight</code> (152). El texto puede envolver
+                  a dos líneas sin truncarse.
+                </p>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Sticky</h2>
+        <div class="frames">
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              <code>--sticky</code> · desplaza dentro del marco
+            </figcaption>
+            <div class="screen screen--scroll" tabindex="0" aria-label="Ejemplo de app bar sticky">
+              <header class="m3-app-bar m3-app-bar--small m3-app-bar--sticky">
+                <div class="m3-app-bar__leading">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Abrir navegación"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">menu</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Tareas</h2>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button type="button" class="m3-app-bar__icon-button" aria-label="Buscar">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">search</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  Desplaza este marco: la barra se queda arriba y las acciones
+                  siguen accesibles.
+                </p>
+                <p class="m3-type-body-medium">
+                  Al seguir en el flujo, la barra reserva su altura y no tapa
+                  contenido en reposo. El contenido pasa por debajo al desplazar,
+                  que es el comportamiento esperado.
+                </p>
+                <p class="m3-type-body-medium">
+                  El contenedor de scroll reserva el hueco de los anclajes con
+                  <code>scroll-padding-block-start: 64px</code>.
+                </p>
+                <p class="m3-type-body-medium">
+                  Para que la barra cambie de color, el consumidor añade
+                  <code>--scrolled</code>; sticky no lo hace solo.
+                </p>
+                <p class="m3-type-body-medium">
+                  Aquí no hay colapso de variante: eso requiere un listener.
+                </p>
+                <p class="m3-type-body-medium">
+                  Fin del contenido de ejemplo. La barra sigue arriba.
+                </p>
+              </div>
+            </div>
+          </figure>
+
+          <div class="notes m3-type-body-medium">
+            <p>
+              <strong>Colapso:</strong> medium flexible y large flexible deben
+              comprimirse a small al desplazar. El CSS no conoce la posición de
+              scroll: hace falta un listener o un módulo de comportamiento que
+              cambie la clase de variante. Esta entrega no incluye JavaScript.
+            </p>
+            <p>
+              Si usas una barra fija, reserva su altura con
+              <code>padding-block-start</code> en el contenido.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Estados</h2>
+        <div class="frames">
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Acción deshabilitada · no recomendado por M3
+            </figcaption>
+            <div class="screen">
+              <header class="m3-app-bar m3-app-bar--small">
+                <div class="m3-app-bar__leading">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Abrir navegación"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">menu</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Sincronización</h2>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button type="button" class="m3-app-bar__icon-button" aria-label="Buscar">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">search</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Sincronizar (no disponible)"
+                    disabled
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">cloud_off</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  Pasa el cursor y recorre con <kbd>Tab</kbd>: capa al 8 % en
+                  hover, 10 % en foco con anillo dentro del target, 10 % al
+                  pulsar. El icono deshabilitado baja al 38 %.
+                </p>
+                <p class="m3-type-body-small">
+                  M3 pide retirar la acción no disponible en vez de mostrarla
+                  apagada; el estilo existe para casos heredados.
+                </p>
+              </div>
+            </div>
+          </figure>
+        </div>
+        <div class="states">
+          <span class="m3-type-body-medium">Reposo: icono on-surface-variant</span>
+          <span class="m3-type-body-medium">Hover: 8 %</span>
+          <span class="m3-type-body-medium">Foco: 10 % + anillo 3 px</span>
+          <span class="m3-type-body-medium">Pulsado: 10 %</span>
+          <span class="m3-type-body-medium">Deshabilitado: 38 %</span>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Tema claro</h2>
+        <div class="frames">
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Medium flexible con subtítulo
+            </figcaption>
+            <div class="screen screen--wide" data-mode="light">
+              <header class="m3-app-bar m3-app-bar--medium-flexible">
+                <div class="m3-app-bar__leading">
+                  <button type="button" class="m3-app-bar__icon-button" aria-label="Atrás">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">arrow_back</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Proyecto Aurora</h2>
+                  <p class="m3-app-bar__subtitle">3 colaboradores</p>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Añadir persona"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">person_add</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Más opciones"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">more_vert</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  Los roles se resuelven con <code>data-mode</code>: el componente
+                  no fija colores. Título y acciones mantienen el contraste.
+                </p>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">RTL</h2>
+        <div class="frames">
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              La rejilla se espeja · flecha de atrás hacia la derecha
+            </figcaption>
+            <div class="screen" dir="rtl" lang="ar">
+              <header class="m3-app-bar m3-app-bar--small">
+                <div class="m3-app-bar__leading">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="رجوع"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">arrow_forward</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">لوحة المهام</h2>
+                  <p class="m3-app-bar__subtitle">٤ مهام اليوم</p>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="بحث"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">search</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="إشعارات"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">notifications</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  Las propiedades lógicas mantienen la navegación a la derecha y
+                  las acciones a la izquierda. Los iconos direccionales se
+                  espejan en el consumidor.
+                </p>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Límites</h2>
+        <div class="notes m3-type-body-medium">
+          <p>
+            Esta entrega es <strong>CSS + HTML nativo, sin JavaScript</strong>: no
+            detecta scroll, no colapsa medium/large flexible en small, no abre
+            menús y no marca destinos activos.
+          </p>
+          <p>
+            No incluye search app bar ni configuración de título centrado. Las
+            variantes baseline <code>medium</code> y <code>large</code> se
+            mantienen por compatibilidad, con la nota de que M3 Expressive
+            recomienda las flexibles.
+          </p>
+          <p>
+            Las alturas son mínimas: al 200 %, con texto largo o con traducciones,
+            la barra crece y el título envuelve. Nunca se recorta con puntos
+            suspensivos.
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

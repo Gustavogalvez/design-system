@@ -1,0 +1,182 @@
+/* Button — M3 Expressive.
+ * Variantes: filled, tonal, outlined, text, elevated. Alturas: 40 / 32 (sm).
+ * States layer con ::before; target táctil 48 con ::after en puntero grueso. */
+
+.m3-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px; /* ButtonSmall ContainerHeight */
+  padding-inline: var(--space-4); /* ButtonSmall Leading/TrailingSpace 16dp */
+  border: 1px solid transparent;
+  /* El borde reduce la caja de padding: el target de `::after` lo descuenta. */
+  --m3-button-border-width: 1px;
+  border-radius: var(--md-sys-shape-corner-full);
+  text-decoration: none;
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  cursor: pointer;
+  isolation: isolate;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    border-color var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast),
+    box-shadow var(--md-sys-motion-effects-default),
+    color var(--md-sys-motion-effects-fast);
+}
+
+.m3-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-button:hover:not(:disabled)::before {
+  opacity: var(--state-hover);
+}
+
+.m3-button:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-button:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+/* M3 Expressive: al pulsar cambia la forma, no se encoge. */
+.m3-button:active:not(:disabled) {
+  border-radius: var(--md-sys-shape-corner-small);
+}
+
+.m3-button:disabled {
+  cursor: not-allowed;
+}
+
+.m3-button--sm {
+  min-height: 32px;
+  padding-inline: var(--space-4);
+}
+
+.m3-button__label {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.m3-button--filled {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.m3-button--tonal {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-button--elevated {
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-primary);
+  box-shadow: var(--md-sys-elevation-level-1);
+}
+
+.m3-button--elevated:hover:not(:disabled) {
+  box-shadow: var(--md-sys-elevation-level-2);
+}
+
+.m3-button--outlined {
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  border-color: var(--md-sys-color-outline);
+}
+
+.m3-button--text {
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  padding-inline: var(--space-3);
+  /* Sin borde: en forced-colors el `transparent` de la base se promueve a
+   * ButtonText y el botón de texto se confundiría con outlined. */
+  border-width: 0;
+  --m3-button-border-width: 0px;
+}
+
+/* --- Deshabilitado -------------------------------------------------------- */
+
+/* El contenedor baja al 10 % y la etiqueta al 38 % (M3), en lugar de aplicar
+ * opacidad al botón entero, que dejaba el texto ilegible en claro. */
+.m3-button--filled:disabled {
+  background: color-mix(in oklab, var(--md-sys-color-primary) 10%, transparent);
+  /* on-surface al 38 %, no on-primary: sobre el fondo claro se perdía (1.06:1). */
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.m3-button--tonal:disabled {
+  background: color-mix(in oklab, var(--md-sys-color-secondary-container) 10%, transparent);
+  color: color-mix(in oklab, var(--md-sys-color-on-secondary-container) 38%, transparent);
+}
+
+.m3-button--elevated:disabled {
+  background: color-mix(in oklab, var(--md-sys-color-surface-container-low) 10%, transparent);
+  color: color-mix(in oklab, var(--md-sys-color-primary) 38%, transparent);
+  box-shadow: var(--md-sys-elevation-level-0);
+}
+
+/* Hover de las variantes con contenedor: nivel 1 (tokens Filled/Tonal). */
+.m3-button--filled:not(:disabled):hover,
+.m3-button--tonal:not(:disabled):hover {
+  box-shadow: var(--md-sys-elevation-level-1);
+}
+
+/* Al pulsar, el token vuelve a nivel 0. */
+.m3-button--filled:not(:disabled):active,
+.m3-button--tonal:not(:disabled):active {
+  box-shadow: var(--md-sys-elevation-level-0);
+}
+
+.m3-button--outlined:disabled {
+  border-color: color-mix(in oklab, var(--md-sys-color-outline) 12%, transparent);
+  color: color-mix(in oklab, var(--md-sys-color-on-surface-variant) 38%, transparent);
+}
+
+.m3-button--text:disabled {
+  color: color-mix(in oklab, var(--md-sys-color-primary) 38%, transparent);
+}
+
+/* --- Alto contraste ------------------------------------------------------- */
+
+/* En colores forzados las variantes colapsan; un borde conserva la forma.
+ * `--text` no lo lleva: se confundiría con outlined. */
+@media (forced-colors: active) {
+  .m3-button:not(.m3-button--text) {
+    border: 1px solid ButtonText;
+  }
+
+  /* El relleno y el color deshabilitados son `color-mix`, que en colores
+   * forzados cae a Canvas/CanvasText: sin GrayText el botón deshabilitado se
+   * lee igual que el habilitado. */
+  .m3-button:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
+@media (pointer: coarse) {
+  .m3-button::after {
+    content: "";
+    position: absolute;
+    inset: calc(-4px - var(--m3-button-border-width, 0px));
+  }
+
+  .m3-button--sm::after {
+    inset: calc(-8px - var(--m3-button-border-width, 0px));
+  }
+}

@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Extended FAB — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/extended-fab.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .page {
+        max-inline-size: 960px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 4vw, 2.5rem);
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .page h1,
+      .page h2 {
+        margin: 0;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4) var(--space-5);
+      }
+
+      .stack {
+        display: grid;
+        gap: var(--space-3);
+        justify-items: start;
+      }
+
+      .note {
+        max-inline-size: 65ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .surface {
+        padding: var(--space-5);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .measure {
+        display: grid;
+        gap: var(--space-2);
+        justify-items: start;
+        padding: var(--space-4);
+        border: 1px dashed var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-small);
+      }
+
+      .measure code {
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-body-small-size);
+      }
+
+      .code {
+        margin: 0;
+        padding: var(--space-4);
+        overflow: auto;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+
+      code {
+        font-family: var(--md-ref-typeface-mono);
+      }
+
+      /* Estados simulados: replican los valores del componente para verlos sin
+         mantener el ratón encima. */
+      .demo-hover::before {
+        opacity: var(--state-hover);
+      }
+
+      .demo-hover {
+        box-shadow: var(--md-sys-elevation-level-4);
+      }
+
+      .demo-focus::before {
+        opacity: var(--state-focus);
+      }
+
+      .demo-focus {
+        outline: 3px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+
+      .demo-pressed::before {
+        opacity: var(--state-pressed);
+      }
+
+      /* 200 % de texto: duplica el tamaño de label-large sin tocar la geometría. */
+      .texto-200 {
+        --md-sys-typescale-label-large-size: 1.75rem;
+        --md-sys-typescale-label-large-line: 2.5rem;
+      }
+
+      /* Demostración del colapso por scroll en un contenedor propio. */
+      .scroller-wrap {
+        position: relative;
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .scroller {
+        max-block-size: 360px;
+        overflow-y: auto;
+        padding: var(--space-5);
+        padding-block-end: 96px;
+        border-radius: inherit;
+        scrollbar-width: thin;
+      }
+
+      .scroller p + p {
+        margin-block-start: var(--space-3);
+      }
+
+      .scroller__fab {
+        position: absolute;
+        inset-block-end: var(--space-4);
+        inset-inline-end: var(--space-4);
+      }
+
+      .scroll-hint {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-3);
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-body-small-size);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Material 3 Expressive · CSS
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Extended FAB</h1>
+        <p class="m3-type-body-large note">
+          Acción principal con etiqueta sobre <code>&lt;button&gt;</code> nativo.
+          Tres colores, tres alturas (56 / 80 / 96) y un estado colapsado a FAB
+          que muestra solo el icono. La etiqueta usa <code>label-large</code> en
+          el tamaño de 56; el icono mide 24 dp y es decorativo.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Tres colores
+        </h2>
+        <div class="row">
+          <button
+            class="m3-extended-fab m3-extended-fab--primary"
+            type="button"
+            aria-label="Crear un aviso"
+          >
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+            <span class="m3-extended-fab__label">Crear</span>
+          </button>
+
+          <button class="m3-extended-fab m3-extended-fab--secondary" type="button">
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">edit</span>
+            <span class="m3-extended-fab__label">Editar</span>
+          </button>
+
+          <button class="m3-extended-fab m3-extended-fab--tertiary" type="button">
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">send</span>
+            <span class="m3-extended-fab__label">Enviar</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Primary container es el estilo por defecto de M3; secondary y tertiary
+          container son las otras dos parejas del baseline. La capa de estado
+          toma el color del contenido (<code>currentColor</code>), no un blanco
+          fijo.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Tamaños y sin icono
+        </h2>
+        <div class="row">
+          <div class="measure">
+            <button class="m3-extended-fab m3-extended-fab--primary" type="button">
+              <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+              <span class="m3-extended-fab__label">56 · 24 · hueco 12</span>
+            </button>
+            <code>padding 16/20 · radio 16 · label-large</code>
+          </div>
+
+          <div class="measure">
+            <button
+              class="m3-extended-fab m3-extended-fab--primary m3-extended-fab--medium"
+              type="button"
+            >
+              <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+              <span class="m3-extended-fab__label">80 · 28 · hueco 16</span>
+            </button>
+            <code>padding 26 · radio 16 · title-medium</code>
+          </div>
+
+          <div class="measure">
+            <button
+              class="m3-extended-fab m3-extended-fab--primary m3-extended-fab--large"
+              type="button"
+            >
+              <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+              <span class="m3-extended-fab__label">96 · 32 · hueco 20</span>
+            </button>
+            <code>padding 28 · radio 28 · title-large</code>
+          </div>
+        </div>
+        <div class="row">
+          <button class="m3-extended-fab m3-extended-fab--secondary" type="button">
+            <span class="m3-extended-fab__label">Sin icono</span>
+          </button>
+          <button class="m3-extended-fab m3-extended-fab--tertiary m3-extended-fab--large" type="button">
+            <span class="m3-extended-fab__label">Suscribirme</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          El icono es opcional, pero el texto nunca: un extended FAB no puede
+          quedar solo con icono salvo en el estado colapsado. El ancho es
+          dinámico con mínimo de 80 px, así que la etiqueta crece sin truncarse.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Colapsado a FAB
+        </h2>
+        <div class="row">
+          <button
+            class="m3-extended-fab m3-extended-fab--primary m3-extended-fab--collapsed"
+            type="button"
+            aria-label="Crear un aviso"
+          >
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+            <span class="m3-extended-fab__label">Crear</span>
+          </button>
+
+          <button
+            class="m3-extended-fab m3-extended-fab--secondary m3-extended-fab--medium m3-extended-fab--collapsed"
+            type="button"
+            aria-label="Editar el aviso"
+          >
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">edit</span>
+            <span class="m3-extended-fab__label">Editar</span>
+          </button>
+
+          <button
+            class="m3-extended-fab m3-extended-fab--tertiary m3-extended-fab--large m3-extended-fab--collapsed"
+            type="button"
+            aria-label="Enviar el aviso"
+          >
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">send</span>
+            <span class="m3-extended-fab__label">Enviar</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          <code>--collapsed</code> es estático: 56 × 56, 80 × 80 y 96 × 96. La
+          etiqueta se oculta a la vista y el nombre accesible queda en
+          <code>aria-label</code>. Probá con Tab: el foco y el nombre se
+          conservan.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Colapso al hacer scroll
+        </h2>
+        <div class="scroller-wrap">
+          <div
+            class="scroller"
+            id="demo-scroller"
+            role="region"
+            aria-label="Demostración del colapso al hacer scroll"
+            tabindex="0"
+          >
+            <p class="m3-type-body-medium">
+              Bajá dentro de este panel: el extended FAB se convierte en FAB y
+              vuelve a mostrar la etiqueta al subir.
+            </p>
+            <p class="m3-type-body-medium">
+              M3 describe el cambio en tres pasos: primero cambia la forma del
+              contenedor, luego el icono se acomoda y por último la etiqueta
+              aparece con un fundido. Acá el contenedor anima su ancho con
+              <code>interpolate-size</code> y la etiqueta se oculta con
+              <code>clip-path</code>.
+            </p>
+            <p class="m3-type-body-medium">
+              Este listener no es parte del CSS: el paquete no trae runtime. El
+              contrato completo, con umbral y detección del final del contenido,
+              está en la guía interna del componente.
+            </p>
+            <p class="m3-type-body-medium">
+              Al llegar al final del contenido la etiqueta vuelve, aunque el
+              último gesto haya sido hacia abajo: es la regla de M3 para no
+              esconder la acción justo cuando la persona terminó de leer.
+            </p>
+            <p class="m3-type-body-medium">
+              La etiqueta oculta sigue en el DOM con <code>clip-path</code>, así
+              que un lector de pantalla conserva el nombre aunque el consumidor
+              olvide el <code>aria-label</code>; aun así, el contrato lo exige.
+            </p>
+            <p class="m3-type-body-medium">
+              El icono no se mueve de sitio: el contenedor se estrecha y el
+              icono queda centrado en el cuadrado. Ese es el gesto de M3: el
+              extended FAB se transforma en el FAB con el que empareja.
+            </p>
+            <p class="m3-type-body-medium">
+              El ancho mínimo del estado expandido es de 80 px; el colapsado usa
+              el alto como ancho. En medium y large el cuadrado crece a 80 × 80
+              y 96 × 96.
+            </p>
+            <p class="m3-type-body-medium">
+              Seguí bajando para ver el final del panel. El FAB permanece
+              anclado abajo a la derecha, sin moverse con el contenido, y al
+              llegar al final recupera la etiqueta.
+            </p>
+            <p class="m3-type-body-medium">
+              Nota de layout: el FAB va en el borde final del panel con 16 px de
+              margen, como pide M3 para ventanas compactas y medianas. En una
+              ventana grande, M3 admite también la esquina superior izquierda
+              dentro del navigation rail.
+            </p>
+            <p class="m3-type-body-medium">
+              El fondo del panel es <code>surface-container-low</code>, no
+              <code>surface</code>: así se ve que el contenedor y su sombra se
+              separan de la superficie que hay detrás, que es el requisito de
+              contraste de M3.
+            </p>
+            <p class="m3-type-body-medium">
+              Este panel no es una tarjeta: el extended FAB nunca debe colocarse
+              dentro de una card ni de un diálogo, sino flotando sobre el
+              contenido de la pantalla.
+            </p>
+            <p class="m3-type-body-medium">
+              Si la acción no está disponible, no se deshabilita: se retira. El
+              estado deshabilitado del design system existe solo para mantener
+              la coherencia con el resto de componentes.
+            </p>
+          </div>
+          <button
+            class="m3-extended-fab m3-extended-fab--primary scroller__fab"
+            id="scroll-fab"
+            type="button"
+            aria-label="Crear un aviso"
+          >
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+            <span class="m3-extended-fab__label">Crear</span>
+          </button>
+        </div>
+        <div class="scroll-hint">
+          <span>scroll del panel, no de la página</span>
+          <span id="scroll-state">expandido</span>
+        </div>
+        <p class="m3-type-body-medium note">
+          El umbral de 8 px evita el parpadeo por micro-scroll. El listener usa
+          <code>requestAnimationFrame</code> y <code>{ passive: true }</code>.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Estados</h2>
+        <div class="row">
+          <button class="m3-extended-fab m3-extended-fab--primary" type="button">
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+            <span class="m3-extended-fab__label">Habilitado</span>
+          </button>
+
+          <button
+            class="m3-extended-fab m3-extended-fab--primary demo-hover"
+            type="button"
+          >
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+            <span class="m3-extended-fab__label">Hover 8 % · nivel 4</span>
+          </button>
+
+          <button
+            class="m3-extended-fab m3-extended-fab--primary demo-focus"
+            type="button"
+          >
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+            <span class="m3-extended-fab__label">Foco 10 % + anillo</span>
+          </button>
+
+          <button
+            class="m3-extended-fab m3-extended-fab--primary demo-pressed"
+            type="button"
+          >
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+            <span class="m3-extended-fab__label">Pulsado 10 % · nivel 3</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Los tres últimos son una simulación con los valores del CSS: la capa
+          real solo aparece con el ratón o el teclado. El componente no cambia
+          de forma al pulsar, a diferencia del button.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Deshabilitado
+        </h2>
+        <div class="row">
+          <button class="m3-extended-fab m3-extended-fab--primary" type="button" disabled>
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+            <span class="m3-extended-fab__label">Crear</span>
+          </button>
+          <button
+            class="m3-extended-fab m3-extended-fab--secondary m3-extended-fab--collapsed"
+            type="button"
+            aria-label="Editar el aviso"
+            disabled
+          >
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">edit</span>
+            <span class="m3-extended-fab__label">Editar</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          M3 desaconseja deshabilitar un FAB: si la acción no existe, el FAB no
+          debería mostrarse. El estado existe en el design system por
+          consistencia (contenedor al 10 %, contenido al 38 %, sin sombra), pero
+          en producto es preferible retirar el componente.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
+        <div class="surface" data-mode="light">
+          <div class="row">
+            <button class="m3-extended-fab m3-extended-fab--primary" type="button">
+              <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+              <span class="m3-extended-fab__label">Crear</span>
+            </button>
+            <button class="m3-extended-fab m3-extended-fab--secondary" type="button">
+              <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">edit</span>
+              <span class="m3-extended-fab__label">Editar</span>
+            </button>
+            <button class="m3-extended-fab m3-extended-fab--tertiary" type="button">
+              <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">send</span>
+              <span class="m3-extended-fab__label">Enviar</span>
+            </button>
+            <button class="m3-extended-fab m3-extended-fab--primary" type="button" disabled>
+              <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+              <span class="m3-extended-fab__label">Crear</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          El modo claro permite revisar el contraste del contenido al 38 % y la
+          sombra nivel 3 sobre <code>surface-container-low</code>.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
+        <div class="row" dir="rtl">
+          <button
+            class="m3-extended-fab m3-extended-fab--primary"
+            type="button"
+            aria-label="إنشاء إشعار"
+          >
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+            <span class="m3-extended-fab__label">إنشاء</span>
+          </button>
+          <button
+            class="m3-extended-fab m3-extended-fab--tertiary m3-extended-fab--collapsed"
+            type="button"
+            aria-label="إرسال الإشعار"
+          >
+            <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">send</span>
+            <span class="m3-extended-fab__label">إرسال</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          El orden del DOM no cambia: el icono sigue antes que la etiqueta y el
+          layout lo espeja solo. El padding 16/20 también se espeja porque usa
+          propiedades lógicas.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          200 % de texto
+        </h2>
+        <div class="texto-200">
+          <div class="row">
+            <button class="m3-extended-fab m3-extended-fab--primary" type="button">
+              <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+              <span class="m3-extended-fab__label">Crear</span>
+            </button>
+            <button class="m3-extended-fab m3-extended-fab--secondary" type="button">
+              <span class="m3-extended-fab__label">Suscribirme</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          Se duplican los tokens de <code>label-large</code>, no la geometría. El
+          contenedor crece en horizontal y no recorta el texto; en un viewport de
+          320 px la etiqueta tiene que seguir siendo de una o dos palabras.
+        </p>
+      </section>
+
+      <section id="contrato">
+        <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
+        <pre class="code"><code>&lt;button class="m3-extended-fab m3-extended-fab--primary"
+        type="button" aria-label="Crear un aviso"&gt;
+  &lt;span class="m3-icon m3-extended-fab__icon" aria-hidden="true"&gt;add&lt;/span&gt;
+  &lt;span class="m3-extended-fab__label"&gt;Crear&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;button class="m3-extended-fab m3-extended-fab--primary m3-extended-fab--collapsed"
+        type="button" aria-label="Crear un aviso"&gt;
+  &lt;span class="m3-icon m3-extended-fab__icon" aria-hidden="true"&gt;add&lt;/span&gt;
+  &lt;span class="m3-extended-fab__label"&gt;Crear&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;!-- 80 dp y 96 dp --&gt;
+&lt;button class="m3-extended-fab m3-extended-fab--secondary m3-extended-fab--medium" …&gt;
+&lt;button class="m3-extended-fab m3-extended-fab--tertiary m3-extended-fab--large" …&gt;</code></pre>
+      </section>
+    </main>
+
+    <script type="module">
+      const fab = document.querySelector("#scroll-fab");
+      const panel = document.querySelector("#demo-scroller");
+      const estado = document.querySelector("#scroll-state");
+      const UMBRAL = 8;
+
+      let ultimoY = panel.scrollTop;
+      let frame = 0;
+
+      function sincronizar() {
+        frame = 0;
+        const y = Math.max(0, panel.scrollTop);
+        const alFinal = y + panel.clientHeight >= panel.scrollHeight - 2;
+
+        if (alFinal || y < ultimoY - UMBRAL) {
+          fab.classList.remove("m3-extended-fab--collapsed");
+        } else if (y > ultimoY + UMBRAL) {
+          fab.classList.add("m3-extended-fab--collapsed");
+        }
+
+        estado.textContent = fab.classList.contains("m3-extended-fab--collapsed")
+          ? "colapsado"
+          : "expandido";
+        ultimoY = y;
+      }
+
+      panel.addEventListener(
+        "scroll",
+        () => {
+          if (!frame) frame = requestAnimationFrame(sincronizar);
+        },
+        { passive: true },
+      );
+
+      sincronizar();
+    </script>
+  </body>
+</html>

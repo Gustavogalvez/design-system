@@ -1,0 +1,218 @@
+/* Switch — M3. Markup nativo: input checkbox + label, sin JavaScript.
+ * Track 52×32, handle 16/24/28, capa de estado 40, deshabilitado 12 %/38 %. */
+
+.m3-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) 0;
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+}
+
+.m3-switch__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.m3-switch__input:focus {
+  outline: none;
+}
+
+.m3-switch__track {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-highest);
+  transition:
+    background-color var(--md-sys-motion-effects-default),
+    border-color var(--md-sys-motion-effects-default);
+}
+
+.m3-switch__state {
+  position: absolute;
+  top: 50%;
+  /* Centro a 14px del borde lógico: 14 − 20 de radio = borde en −6. Así el
+   * espejado en RTL sale del inset lógico, sin `translate` horizontal ni
+   * selectores de dirección. */
+  inset-inline-start: -6px;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-on-surface);
+  opacity: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition:
+    inset-inline-start var(--md-sys-motion-spatial-fast),
+    opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-switch__thumb {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-outline);
+  transform: translateY(-50%);
+  transition:
+    inset-inline-start var(--md-sys-motion-spatial-fast),
+    width var(--md-sys-motion-spatial-fast),
+    height var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-default);
+}
+
+/* Seleccionado */
+.m3-switch__input:checked ~ .m3-switch__track {
+  background: var(--md-sys-color-primary);
+  border-color: var(--md-sys-color-primary);
+}
+
+.m3-switch__input:checked ~ .m3-switch__track .m3-switch__state {
+  inset-inline-start: 14px;
+}
+
+.m3-switch__input:checked ~ .m3-switch__track .m3-switch__thumb {
+  inset-inline-start: 22px;
+  width: 24px;
+  height: 24px;
+  background: var(--md-sys-color-on-primary);
+}
+
+/* Estados */
+.m3-switch:hover .m3-switch__input:not(:disabled) ~ .m3-switch__track .m3-switch__state {
+  opacity: var(--state-hover);
+}
+
+.m3-switch__input:focus-visible ~ .m3-switch__track {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.m3-switch__input:focus-visible ~ .m3-switch__track .m3-switch__state {
+  opacity: var(--state-focus);
+}
+
+.m3-switch:active .m3-switch__input:not(:disabled) ~ .m3-switch__track .m3-switch__state {
+  opacity: var(--state-pressed);
+}
+
+.m3-switch:active .m3-switch__input:not(:disabled) ~ .m3-switch__track .m3-switch__thumb {
+  inset-inline-start: 0;
+  width: 28px;
+  height: 28px;
+}
+
+.m3-switch:active
+  .m3-switch__input:not(:disabled):checked
+  ~ .m3-switch__track
+  .m3-switch__thumb {
+  inset-inline-start: 20px;
+}
+
+/* Deshabilitado */
+.m3-switch:has(.m3-switch__input:disabled) {
+  cursor: not-allowed;
+}
+
+.m3-switch__input:disabled ~ .m3-switch__track {
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-surface-container-highest) 12%,
+    var(--md-sys-color-surface)
+  );
+  border-color: color-mix(
+    in oklab,
+    var(--md-sys-color-outline) 12%,
+    var(--md-sys-color-surface)
+  );
+}
+
+.m3-switch__input:disabled ~ .m3-switch__track .m3-switch__thumb {
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-outline) 38%,
+    var(--md-sys-color-surface)
+  );
+}
+
+.m3-switch__input:disabled:checked ~ .m3-switch__track {
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-primary) 12%,
+    var(--md-sys-color-surface)
+  );
+  border-color: transparent;
+}
+
+.m3-switch__input:disabled:checked ~ .m3-switch__track .m3-switch__thumb {
+  /* DisabledSelectedHandleOpacity = 1.0: el pomo mantiene el color, solo el
+   * track baja al 12 %. */
+  background: var(--md-sys-color-on-primary);
+}
+
+.m3-switch__input:disabled ~ .m3-switch__text {
+  opacity: 0.38;
+}
+
+/* Texto */
+.m3-switch__text {
+  display: grid;
+  gap: 2px;
+}
+
+.m3-switch__support {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* --- Alto contraste ------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .m3-switch__track {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  .m3-switch__input:checked ~ .m3-switch__track {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .m3-switch__thumb {
+    background: CanvasText;
+  }
+
+  .m3-switch__input:checked ~ .m3-switch__track .m3-switch__thumb {
+    background: HighlightText;
+  }
+
+  /* El deshabilitado debe seguir viéndose: Gris del sistema en ambos estados. */
+  .m3-switch__input:disabled ~ .m3-switch__track {
+    background: Canvas;
+    border-color: GrayText;
+  }
+
+  .m3-switch__input:disabled ~ .m3-switch__track .m3-switch__thumb {
+    background: GrayText;
+  }
+
+  .m3-switch__input:disabled:checked ~ .m3-switch__track {
+    background: GrayText;
+    border-color: GrayText;
+  }
+
+  .m3-switch__input:disabled:checked ~ .m3-switch__track .m3-switch__thumb {
+    background: Canvas;
+  }
+}

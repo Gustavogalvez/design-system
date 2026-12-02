@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Menu — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/menu.css" />
+    <style>
+      body {
+        padding: clamp(1rem, 4vw, 2.5rem);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .page {
+        max-inline-size: 1120px;
+        margin-inline: auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(1.75rem, 4vw, 3rem);
+      }
+
+      .page header {
+        display: grid;
+        gap: var(--space-2);
+      }
+
+      .page h1,
+      .page h2,
+      .page h3,
+      .page p {
+        margin: 0;
+      }
+
+      .eyebrow {
+        color: var(--md-sys-color-primary);
+      }
+
+      .lede {
+        max-inline-size: 74ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .notes {
+        display: grid;
+        gap: var(--space-2);
+        max-inline-size: 78ch;
+        padding: var(--space-4);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .notes code {
+        font-family: var(--md-ref-typeface-mono);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .page > * {
+        min-inline-size: 0;
+      }
+
+      .notes code,
+      .lede code {
+        overflow-wrap: anywhere;
+      }
+
+      .demos {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+        align-items: start;
+      }
+
+      @media (min-width: 720px) {
+        .demos {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 1040px) {
+        .demos {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .demo {
+        display: grid;
+        min-inline-size: 0;
+        overflow: clip;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .demo__head {
+        display: grid;
+        gap: var(--space-1);
+        min-inline-size: 0;
+        padding: var(--space-4) var(--space-5) 0;
+      }
+
+      .demo__head p {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .demo__stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-4);
+        min-inline-size: 0;
+        min-block-size: 380px;
+        padding: var(--space-5);
+      }
+
+      .demo__stage--end {
+        align-items: flex-end;
+      }
+
+      .demo__state {
+        margin-block-start: auto;
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: var(--md-sys-typescale-body-small-size);
+        line-height: var(--md-sys-typescale-body-small-line);
+        letter-spacing: var(--md-sys-typescale-body-small-tracking);
+      }
+
+      .demo[data-mode="light"] {
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .field-demo {
+        inline-size: 100%;
+        max-inline-size: 340px;
+      }
+
+      .wide {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-3);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .frame-320 {
+        inline-size: 100%;
+        max-inline-size: 320px;
+        overflow: clip;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface);
+      }
+
+      .frame-320__stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        min-block-size: 360px;
+        padding: var(--space-4);
+      }
+
+      .hint {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .rtl-note {
+        color: var(--md-sys-color-on-surface-variant);
+        text-align: start;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large eyebrow">
+          Superficies · Material 3 Expressive
+        </p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">Menu</h1>
+        <p class="m3-type-body-large lede">
+          Superficie temporal de acciones sobre <code>popover</code>, con
+          selección, grupos, atajos y estados deshabilitados. Los menús abiertos
+          de esta página están anclados con CSS Anchor Positioning; el
+          comportamiento es el de <code>src/behaviors/menu.js</code>.
+        </p>
+      </header>
+
+      <div class="notes m3-type-body-medium">
+        <p>
+          <strong>Teclado:</strong> <code>Enter</code>/<code>Espacio</code> abre;
+          <code>↑</code>/<code>↓</code> mueven; <code>Home</code>/<code>End</code>
+          van a los extremos; <code>Tab</code> cierra; <code>Esc</code> cierra y
+          devuelve el foco al disparador.
+        </p>
+        <p>
+          Cierra un menú y vuelve a abrirlo para comprobar foco, hover, pressed y
+          la devolución del foco. Los ítems deshabilitados se enfocan pero no se
+          activan.
+        </p>
+      </div>
+
+      <div class="demos">
+        <section class="demo">
+          <div class="demo__head">
+            <h2 class="m3-type-title-medium">Menú de acciones</h2>
+            <p class="m3-type-body-medium">
+              Icono, atajo, texto de apoyo y un ítem deshabilitado.
+            </p>
+          </div>
+          <div class="demo__stage">
+            <div class="m3-menu-anchor">
+              <button
+                class="m3-menu__trigger m3-button m3-button--outlined"
+                type="button"
+                data-m3-menu-trigger
+                data-demo-open
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-acciones"
+              >
+                <span class="m3-button__label">Acciones</span>
+              </button>
+
+              <div
+                class="m3-menu"
+                id="menu-acciones"
+                role="menu"
+                popover="manual"
+                aria-label="Acciones del documento"
+              >
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitem"
+                  aria-keyshortcuts="Control+E"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-icon" aria-hidden="true">edit</span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Editar</span>
+                  </span>
+                  <span class="m3-menu__shortcut" aria-hidden="true"
+                    >Ctrl+E</span
+                  >
+                </button>
+
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitem"
+                  aria-keyshortcuts="Control+D"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-icon" aria-hidden="true"
+                      >content_copy</span
+                    >
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Duplicar</span>
+                  </span>
+                  <span class="m3-menu__shortcut" aria-hidden="true"
+                    >Ctrl+D</span
+                  >
+                </button>
+
+                <button class="m3-menu__item" type="button" role="menuitem">
+                  <span class="m3-menu__leading">
+                    <span class="m3-icon" aria-hidden="true">link</span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label"
+                      >Copiar enlace con permisos de edición</span
+                    >
+                    <span class="m3-menu__supporting"
+                      >Cualquiera con el enlace puede verlo.</span
+                    >
+                  </span>
+                </button>
+
+                <div class="m3-menu__divider" role="separator"></div>
+
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitem"
+                  aria-disabled="true"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-icon" aria-hidden="true">delete</span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Mover a la papelera</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <p class="demo__state" id="acciones-estado" aria-live="polite">
+              Sin acciones todavía.
+            </p>
+          </div>
+        </section>
+
+        <section class="demo">
+          <div class="demo__head">
+            <h2 class="m3-type-title-medium">Selección</h2>
+            <p class="m3-type-body-medium">
+              <code>menuitemradio</code>, <code>aria-checked</code> y check
+              visible.
+            </p>
+          </div>
+          <div class="demo__stage">
+            <div class="m3-menu-anchor">
+              <button
+                class="m3-menu__trigger m3-icon-button m3-button--outlined"
+                type="button"
+                data-m3-menu-trigger
+                data-demo-open
+                aria-label="Densidad de la lista"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-densidad"
+              >
+                <span class="m3-icon" aria-hidden="true">tune</span>
+              </button>
+
+              <div
+                class="m3-menu m3-menu--selectable"
+                id="menu-densidad"
+                role="menu"
+                popover="manual"
+                data-m3-menu-select="single"
+                aria-label="Densidad de la lista"
+              >
+                <div
+                  class="m3-menu__group"
+                  role="group"
+                  aria-labelledby="menu-densidad-grupo"
+                >
+                  <div class="m3-menu__header" id="menu-densidad-grupo">
+                    Densidad
+                  </div>
+                  <button
+                    class="m3-menu__item"
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked="true"
+                  >
+                    <span class="m3-menu__leading">
+                      <span class="m3-menu__check">
+                        <span class="m3-icon" aria-hidden="true">check</span>
+                      </span>
+                    </span>
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Compacta</span>
+                    </span>
+                  </button>
+                  <button
+                    class="m3-menu__item"
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked="false"
+                  >
+                    <span class="m3-menu__leading">
+                      <span class="m3-menu__check">
+                        <span class="m3-icon" aria-hidden="true">check</span>
+                      </span>
+                    </span>
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Cómoda</span>
+                    </span>
+                  </button>
+                  <button
+                    class="m3-menu__item"
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked="false"
+                  >
+                    <span class="m3-menu__leading">
+                      <span class="m3-menu__check">
+                        <span class="m3-icon" aria-hidden="true">check</span>
+                      </span>
+                    </span>
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Amplia</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p class="demo__state" id="seleccion-estado" aria-live="polite">
+              Densidad seleccionada: Compacta.
+            </p>
+          </div>
+        </section>
+
+        <section class="demo">
+          <div class="demo__head">
+            <h2 class="m3-type-title-medium">Exposed dropdown</h2>
+            <p class="m3-type-body-medium">
+              El campo es el disparador; la superficie es el mismo menú.
+            </p>
+          </div>
+          <div class="demo__stage">
+            <div class="m3-menu-anchor m3-menu-anchor--block field-demo">
+              <button
+                class="m3-menu__field m3-menu__trigger"
+                type="button"
+                data-m3-menu-trigger
+                data-demo-open
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-orden"
+              >
+                <span class="m3-menu__field-value" id="orden-valor"
+                  >Relevancia</span
+                >
+                <span class="m3-icon" aria-hidden="true">arrow_drop_down</span>
+              </button>
+
+              <div
+                class="m3-menu m3-menu--selectable"
+                id="menu-orden"
+                role="menu"
+                popover="manual"
+                data-m3-menu-select="single"
+                aria-label="Ordenar por"
+              >
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked="true"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-menu__check">
+                      <span class="m3-icon" aria-hidden="true">check</span>
+                    </span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Relevancia</span>
+                  </span>
+                </button>
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked="false"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-menu__check">
+                      <span class="m3-icon" aria-hidden="true">check</span>
+                    </span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Más recientes</span>
+                  </span>
+                </button>
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked="false"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-menu__check">
+                      <span class="m3-icon" aria-hidden="true">check</span>
+                    </span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Alfabético</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <p class="demo__state" id="orden-estado" aria-live="polite">
+              Orden actual: Relevancia.
+            </p>
+          </div>
+        </section>
+
+        <section class="demo">
+          <div class="demo__head">
+            <h2 class="m3-type-title-medium">Agrupado</h2>
+            <p class="m3-type-body-medium">
+              Encabezados de grupo y divisores; nada de foco en ellos.
+            </p>
+          </div>
+          <div class="demo__stage">
+            <div class="m3-menu-anchor">
+              <button
+                class="m3-menu__trigger m3-button m3-button--tonal"
+                type="button"
+                data-m3-menu-trigger
+                data-demo-open
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-agrupado"
+              >
+                <span class="m3-button__label">Compartir</span>
+              </button>
+
+              <div
+                class="m3-menu"
+                id="menu-agrupado"
+                role="menu"
+                popover="manual"
+                aria-label="Opciones para compartir"
+              >
+                <div
+                  class="m3-menu__group"
+                  role="group"
+                  aria-labelledby="menu-agrupado-doc"
+                >
+                  <div class="m3-menu__header" id="menu-agrupado-doc">
+                    Documento
+                  </div>
+                  <button class="m3-menu__item" type="button" role="menuitem">
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Renombrar</span>
+                    </span>
+                  </button>
+                  <button class="m3-menu__item" type="button" role="menuitem">
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Mover a una carpeta</span>
+                    </span>
+                    <span class="m3-menu__trailing">
+                      <span class="m3-icon" aria-hidden="true"
+                        >chevron_right</span
+                      >
+                    </span>
+                  </button>
+                </div>
+
+                <div class="m3-menu__divider" role="separator"></div>
+
+                <div
+                  class="m3-menu__group"
+                  role="group"
+                  aria-labelledby="menu-agrupado-compartir"
+                >
+                  <div class="m3-menu__header" id="menu-agrupado-compartir">
+                    Compartir
+                  </div>
+                  <button class="m3-menu__item" type="button" role="menuitem">
+                    <span class="m3-menu__leading">
+                      <span class="m3-icon" aria-hidden="true">link</span>
+                    </span>
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Copiar enlace</span>
+                    </span>
+                  </button>
+                  <button class="m3-menu__item" type="button" role="menuitem">
+                    <span class="m3-menu__leading">
+                      <span class="m3-icon" aria-hidden="true">person_add</span>
+                    </span>
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Invitar personas</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p class="demo__state">
+              Los encabezados no se enfocan; el divisor tampoco.
+            </p>
+          </div>
+        </section>
+
+        <section class="demo" data-mode="light">
+          <div class="demo__head">
+            <h2 class="m3-type-title-medium">Tema claro</h2>
+            <p class="m3-type-body-medium">
+              La superficie y el popover heredan <code>data-mode="light"</code>.
+            </p>
+          </div>
+          <div class="demo__stage">
+            <div class="m3-menu-anchor">
+              <button
+                class="m3-menu__trigger m3-button m3-button--filled"
+                type="button"
+                data-m3-menu-trigger
+                data-demo-open
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-claro"
+              >
+                <span class="m3-button__label">Abrir en claro</span>
+              </button>
+
+              <div
+                class="m3-menu m3-menu--selectable"
+                id="menu-claro"
+                role="menu"
+                popover="manual"
+                data-m3-menu-select="single"
+                aria-label="Tema"
+              >
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked="true"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-menu__check">
+                      <span class="m3-icon" aria-hidden="true">check</span>
+                    </span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Claro</span>
+                  </span>
+                </button>
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked="false"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-menu__check">
+                      <span class="m3-icon" aria-hidden="true">check</span>
+                    </span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Oscuro</span>
+                  </span>
+                </button>
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked="false"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-menu__check">
+                      <span class="m3-icon" aria-hidden="true">check</span>
+                    </span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Sistema</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <p class="demo__state">
+              Mismos roles de color, resueltos con la paleta clara.
+            </p>
+          </div>
+        </section>
+
+        <section class="demo" dir="rtl" lang="ar">
+          <div class="demo__head">
+            <h2 class="m3-type-title-medium">RTL</h2>
+            <p class="m3-type-body-medium rtl-note">
+              Check, iconos y atajos se reflejan con propiedades lógicas.
+            </p>
+          </div>
+          <div class="demo__stage demo__stage--end">
+            <div class="m3-menu-anchor">
+              <button
+                class="m3-menu__trigger m3-button m3-button--outlined"
+                type="button"
+                data-m3-menu-trigger
+                data-demo-open
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-rtl"
+              >
+                <span class="m3-button__label">خيارات</span>
+              </button>
+
+              <div
+                class="m3-menu m3-menu--selectable"
+                id="menu-rtl"
+                role="menu"
+                popover="manual"
+                data-m3-menu-select="single"
+                aria-label="خيارات"
+              >
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked="true"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-menu__check">
+                      <span class="m3-icon" aria-hidden="true">check</span>
+                    </span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">افتراضي</span>
+                  </span>
+                  <span class="m3-menu__shortcut" aria-hidden="true"
+                    >Ctrl+D</span
+                  >
+                </button>
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked="false"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-menu__check">
+                      <span class="m3-icon" aria-hidden="true">check</span>
+                    </span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">مضغوط</span>
+                  </span>
+                </button>
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked="false"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-menu__check">
+                      <span class="m3-icon" aria-hidden="true">check</span>
+                    </span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">واسع</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <p class="demo__state">
+              El menú se alinea al borde del disparador y se voltea si no cabe.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <section class="wide">
+        <h2 class="m3-type-title-large">320 px</h2>
+        <p class="m3-type-body-medium hint">
+          El ancho se limita a <code>min(280px, 100dvw - 32px)</code> y las
+          etiquetas envuelven. La página no debe generar scroll horizontal a
+          320 px.
+        </p>
+
+        <div class="frame-320">
+          <div class="frame-320__stage">
+            <div class="m3-menu-anchor">
+              <button
+                class="m3-menu__trigger m3-button m3-button--outlined"
+                type="button"
+                data-m3-menu-trigger
+                data-demo-open
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-320"
+              >
+                <span class="m3-button__label">Acciones</span>
+              </button>
+
+              <div
+                class="m3-menu"
+                id="menu-320"
+                role="menu"
+                popover="manual"
+                aria-label="Acciones a 320 px"
+              >
+                <button class="m3-menu__item" type="button" role="menuitem">
+                  <span class="m3-menu__leading">
+                    <span class="m3-icon" aria-hidden="true">edit</span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Editar</span>
+                  </span>
+                </button>
+                <button class="m3-menu__item" type="button" role="menuitem">
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label"
+                      >Copiar enlace con permisos de edición</span
+                    >
+                  </span>
+                </button>
+                <div class="m3-menu__divider" role="separator"></div>
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitem"
+                  aria-disabled="true"
+                >
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Mover a la papelera</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <p class="demo__state">
+              Ancho de referencia: 320 px. Sin desbordamiento horizontal.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module">
+      import { initAllMenus } from "../src/behaviors/menu.js";
+
+      const controllers = initAllMenus(document);
+      const byTrigger = new Map(controllers.map((c) => [c.trigger, c]));
+
+      for (const trigger of document.querySelectorAll("[data-demo-open]")) {
+        byTrigger.get(trigger)?.open({ focus: false });
+      }
+
+      const acciones = document.querySelector("#menu-acciones");
+      const accionesEstado = document.querySelector("#acciones-estado");
+      acciones?.addEventListener("m3-menu-select", (event) => {
+        accionesEstado.textContent = `Última acción: ${event.detail.value}.`;
+      });
+
+      const seleccion = document.querySelector("#menu-densidad");
+      const seleccionEstado = document.querySelector("#seleccion-estado");
+      seleccion?.addEventListener("m3-menu-select", (event) => {
+        seleccionEstado.textContent = `Densidad seleccionada: ${event.detail.value}.`;
+      });
+
+      const orden = document.querySelector("#menu-orden");
+      const ordenValor = document.querySelector("#orden-valor");
+      const ordenEstado = document.querySelector("#orden-estado");
+      orden?.addEventListener("m3-menu-select", (event) => {
+        ordenValor.textContent = event.detail.value;
+        ordenEstado.textContent = `Orden actual: ${event.detail.value}.`;
+      });
+    </script>
+  </body>
+</html>

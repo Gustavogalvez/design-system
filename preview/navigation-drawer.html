@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Navigation drawer — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/navigation-drawer.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .page {
+        display: grid;
+        gap: clamp(2rem, 4vw, 3rem);
+        max-inline-size: 1120px;
+        margin-inline: auto;
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-block-start: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .page h1,
+      .page h2,
+      .page h3,
+      .page p {
+        margin: 0;
+      }
+
+      .hint {
+        max-inline-size: 68ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      code {
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.9em;
+      }
+
+      /* --- Cáscaras de demostración -------------------------------------- */
+
+      .shell {
+        display: flex;
+        align-items: stretch;
+        block-size: 32rem;
+        overflow: clip;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .shell--short {
+        block-size: 22rem;
+      }
+
+      .shell--compact {
+        block-size: 20rem;
+      }
+
+      .shell__content {
+        display: grid;
+        flex: 1 1 auto;
+        align-content: start;
+        gap: var(--space-3);
+        min-inline-size: 0;
+        padding: clamp(1.25rem, 4vw, 2.5rem);
+        overflow: auto;
+      }
+
+      .shell__eyebrow {
+        color: var(--md-sys-color-primary);
+      }
+
+      .shell__blocks {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+        gap: var(--space-3);
+      }
+
+      .shell__block {
+        display: grid;
+        gap: var(--space-1);
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container);
+      }
+
+      .shell__block strong {
+        font-weight: var(--md-sys-typescale-emphasized-title-small-weight);
+      }
+
+      /* Dos drawers pequeños, uno por estado activo. */
+      .drawer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+        gap: var(--space-4);
+      }
+
+      .drawer-grid .shell {
+        block-size: auto;
+      }
+
+      .drawer-grid .shell__content {
+        align-content: center;
+        font-size: var(--md-sys-typescale-body-medium-size);
+        line-height: var(--md-sys-typescale-body-medium-line);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      /* --- Escenario para el modal ---------------------------------------
+         Un transform crea containing block: el contenedor position: fixed
+         del drawer se limita al escenario en vez de tapar toda la página. */
+
+      .stage {
+        position: relative;
+        isolation: isolate;
+        overflow: clip;
+        block-size: 34rem;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        /* Sin radio: simula el borde de la ventana. Un stage redondeado
+           recortaría el borde de anclaje del panel y falsearía su forma. */
+        border-radius: var(--md-sys-shape-corner-none);
+        background: var(--md-sys-color-surface-container);
+        transform: translateZ(0);
+      }
+
+      .stage__content {
+        display: grid;
+        align-content: start;
+        gap: var(--space-3);
+        block-size: 100%;
+        padding: clamp(1.25rem, 4vw, 2.5rem);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .stage__blocks {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+        gap: var(--space-3);
+        margin-block-start: var(--space-2);
+      }
+
+      .stage__block {
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container-high);
+      }
+
+      .trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        inline-size: fit-content;
+        min-block-size: 48px;
+        padding-inline: var(--space-5);
+        border: 0;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: var(--md-sys-color-primary);
+        color: var(--md-sys-color-on-primary);
+        font-family: var(--md-ref-typeface-plain);
+        font-size: var(--md-sys-typescale-label-large-size);
+        line-height: var(--md-sys-typescale-label-large-line);
+        letter-spacing: var(--md-sys-typescale-label-large-tracking);
+        font-weight: var(--md-sys-typescale-label-large-weight);
+        cursor: pointer;
+      }
+
+      .trigger:hover {
+        box-shadow: var(--md-sys-elevation-level-1);
+      }
+
+      .status {
+        min-block-size: 1.5rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      /* --- Tema claro dentro de una página oscura ------------------------ */
+
+      .theme-panel {
+        display: grid;
+        gap: var(--space-4);
+        padding: clamp(1.25rem, 4vw, 2rem);
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      /* --- Texto al 200 % ------------------------------------------------
+         Se duplican los roles tipográficos que usa el drawer. Así se prueba
+         el crecimiento en vertical sin tocar el resto de la página. */
+
+      .text-200 {
+        --md-sys-typescale-label-large-size: 1.75rem;
+        --md-sys-typescale-label-large-line: 2.5rem;
+        --md-sys-typescale-title-small-size: 1.75rem;
+        --md-sys-typescale-title-small-line: 2.5rem;
+      }
+
+      .text-200 .shell {
+        block-size: 28rem;
+      }
+
+      @media (max-width: 40rem) {
+        .shell,
+        .stage {
+          block-size: 28rem;
+        }
+
+        .shell--short,
+        .shell--compact {
+          block-size: 22rem;
+        }
+
+        .shell__content,
+        .stage__content {
+          padding: var(--space-4);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p
+          class="m3-type-label-large"
+          style="color: var(--md-sys-color-primary)"
+        >
+          Navegación · Material 3 Expressive
+        </p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">
+          Navigation drawer
+        </h1>
+        <p class="m3-type-body-large">
+          Panel de 360 en el borde inicial. <strong>Standard</strong> vive en el
+          layout con elevación 0; <strong>modal</strong> flota sobre un scrim con
+          elevación 1 y se controla con
+          <code>src/behaviors/navigation-drawer.js</code>. Tabula y pulsa para
+          ver hover, foco y pulsado.
+        </p>
+      </header>
+
+      <!-- ==================================================================
+           1. Standard permanente
+           ================================================================== -->
+      <section id="standard">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Standard permanente
+        </h2>
+        <p class="hint m3-type-body-medium">
+          El <code>&lt;nav&gt;</code> es el panel: ancho máximo 360, alto 100 %
+          de la cáscara y relleno <code>surface-container-low</code>. Indicador
+          de 56 de alto, icono de 24 y contenido a 28 del borde. Solo un
+          <code>aria-current="page"</code>.
+        </p>
+
+        <div class="shell">
+          <nav
+            class="m3-navigation-drawer m3-navigation-drawer--standard"
+            aria-labelledby="drawer-standard-title"
+          >
+            <div class="m3-navigation-drawer__scroll">
+              <h3
+                class="m3-navigation-drawer__headline"
+                id="drawer-standard-title"
+              >
+                Correo
+              </h3>
+              <ul class="m3-navigation-drawer__list">
+                <li>
+                  <a
+                    class="m3-navigation-drawer__item"
+                    href="#standard"
+                    aria-current="page"
+                  >
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">inbox</span>
+                      <span class="m3-navigation-drawer__label"
+                        >Bandeja de entrada</span
+                      >
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#standard">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">star</span>
+                      <span class="m3-navigation-drawer__label"
+                        >Destacados</span
+                      >
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#standard">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">send</span>
+                      <span class="m3-navigation-drawer__label">Enviados</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#standard">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">draft</span>
+                      <span class="m3-navigation-drawer__label">Borradores</span>
+                    </span>
+                  </a>
+                </li>
+              </ul>
+
+              <hr class="m3-divider m3-navigation-drawer__divider" />
+
+              <h4
+                class="m3-navigation-drawer__section"
+                id="drawer-standard-labels"
+              >
+                Etiquetas
+              </h4>
+              <ul
+                class="m3-navigation-drawer__list"
+                aria-labelledby="drawer-standard-labels"
+              >
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#standard">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">label</span>
+                      <span class="m3-navigation-drawer__label">Trabajo</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#standard">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">label</span>
+                      <span class="m3-navigation-drawer__label">Personal</span>
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </nav>
+
+          <div class="shell__content">
+            <p class="shell__eyebrow m3-type-label-large">Correo</p>
+            <h3 class="m3-type-headline-small m3-type--emphasized">
+              Bandeja de entrada
+            </h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              El destino activo combina relleno
+              <code>secondary-container</code>, contenido
+              <code>on-secondary-container</code>, icono relleno y etiqueta
+              enfatizada. Ninguna de las cuatro señales es solo color.
+            </p>
+            <div class="shell__blocks">
+              <div class="shell__block">
+                <span
+                  class="m3-type-label-medium"
+                  style="color: var(--md-sys-color-on-surface-variant)"
+                  >Sin leer</span
+                >
+                <strong class="m3-type-title-medium">8 mensajes</strong>
+              </div>
+              <div class="shell__block">
+                <span
+                  class="m3-type-label-medium"
+                  style="color: var(--md-sys-color-on-surface-variant)"
+                  >Almacenamiento</span
+                >
+                <strong class="m3-type-title-medium">42 %</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           2. Secciones, separador y scroll interno
+           ================================================================== -->
+      <section id="secciones">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Secciones, separador y scroll
+        </h2>
+        <p class="hint m3-type-body-medium">
+          Un separador <code>.m3-divider</code> a todo el ancho separa grupos,
+          nunca destinos sueltos. La cáscara mide 22 rem: la lista scrollea
+          dentro del panel y el contenido de la derecha no se mueve.
+        </p>
+
+        <div class="shell shell--short">
+          <nav
+            class="m3-navigation-drawer m3-navigation-drawer--standard"
+            aria-labelledby="drawer-scroll-title"
+          >
+            <div class="m3-navigation-drawer__scroll">
+              <h3
+                class="m3-navigation-drawer__headline"
+                id="drawer-scroll-title"
+              >
+                Espacio de trabajo
+              </h3>
+              <ul class="m3-navigation-drawer__list">
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#secciones">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">home</span>
+                      <span class="m3-navigation-drawer__label">Inicio</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#secciones">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">folder</span>
+                      <span class="m3-navigation-drawer__label">Proyectos</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="m3-navigation-drawer__item"
+                    href="#secciones"
+                    aria-current="page"
+                  >
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">group</span>
+                      <span class="m3-navigation-drawer__label">Equipo</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#secciones">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">calendar_today</span>
+                      <span class="m3-navigation-drawer__label">Calendario</span>
+                    </span>
+                  </a>
+                </li>
+              </ul>
+
+              <hr class="m3-divider m3-navigation-drawer__divider" />
+
+              <h4
+                class="m3-navigation-drawer__section"
+                id="drawer-scroll-labels"
+              >
+                Etiquetas
+              </h4>
+              <ul
+                class="m3-navigation-drawer__list"
+                aria-labelledby="drawer-scroll-labels"
+              >
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#secciones">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">flag</span>
+                      <span class="m3-navigation-drawer__label">Prioridad</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#secciones">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">bookmark</span>
+                      <span class="m3-navigation-drawer__label">Guardados</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#secciones">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">archive</span>
+                      <span class="m3-navigation-drawer__label">Archivados</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#secciones">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">delete</span>
+                      <span class="m3-navigation-drawer__label">Papelera</span>
+                    </span>
+                  </a>
+                </li>
+              </ul>
+
+              <hr class="m3-divider m3-navigation-drawer__divider" />
+
+              <h4
+                class="m3-navigation-drawer__section"
+                id="drawer-scroll-admin"
+              >
+                Administrar
+              </h4>
+              <ul
+                class="m3-navigation-drawer__list"
+                aria-labelledby="drawer-scroll-admin"
+              >
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#secciones">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">settings</span>
+                      <span class="m3-navigation-drawer__label"
+                        >Configuración</span
+                      >
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#secciones">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">help</span>
+                      <span class="m3-navigation-drawer__label">Ayuda</span>
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </nav>
+
+          <div class="shell__content">
+            <h3 class="m3-type-headline-small m3-type--emphasized">Equipo</h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              El panel conserva la cabecera y las secciones; solo la lista
+              scrollea. <code>overscroll-behavior: contain</code> evita que el
+              scroll se propague a la página.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           3. Estado activo
+           ================================================================== -->
+      <section id="activo">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Activo en distintos destinos
+        </h2>
+        <p class="hint m3-type-body-medium">
+          El dibujo depende de <code>[aria-current="page"]</code>, no de una
+          clase. Un drawer nunca muestra dos destinos activos.
+        </p>
+
+        <div class="drawer-grid">
+          <div class="shell shell--compact">
+            <nav
+              class="m3-navigation-drawer m3-navigation-drawer--standard"
+              aria-labelledby="drawer-active-a-title"
+            >
+              <div class="m3-navigation-drawer__scroll">
+                <h3
+                  class="m3-navigation-drawer__headline"
+                  id="drawer-active-a-title"
+                >
+                  Inicio
+                </h3>
+                <ul class="m3-navigation-drawer__list">
+                  <li>
+                    <a
+                      class="m3-navigation-drawer__item"
+                      href="#activo"
+                      aria-current="page"
+                    >
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">home</span>
+                        <span class="m3-navigation-drawer__label">Inicio</span>
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#activo">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">explore</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Explorar</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#activo">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">person</span>
+                        <span class="m3-navigation-drawer__label">Perfil</span>
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </nav>
+            <div class="shell__content">Activo: Inicio</div>
+          </div>
+
+          <div class="shell shell--compact">
+            <nav
+              class="m3-navigation-drawer m3-navigation-drawer--standard"
+              aria-labelledby="drawer-active-b-title"
+            >
+              <div class="m3-navigation-drawer__scroll">
+                <h3
+                  class="m3-navigation-drawer__headline"
+                  id="drawer-active-b-title"
+                >
+                  Perfil
+                </h3>
+                <ul class="m3-navigation-drawer__list">
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#activo">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">home</span>
+                        <span class="m3-navigation-drawer__label">Inicio</span>
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#activo">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">explore</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Explorar</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      class="m3-navigation-drawer__item"
+                      href="#activo"
+                      aria-current="page"
+                    >
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">person</span>
+                        <span class="m3-navigation-drawer__label">Perfil</span>
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </nav>
+            <div class="shell__content">Activo: Perfil</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           4. Modal abierto
+           ================================================================== -->
+      <section id="modal-abierto">
+        <h2 class="m3-type-title-large m3-type--emphasized">Modal abierto</h2>
+        <p class="hint m3-type-body-medium">
+          El panel lleva <code>role="dialog"</code> y
+          <code>aria-modal="true"</code>; el scrim está detrás y el contenedor
+          tiene <code>--open</code>. Pulsa <kbd>Esc</kbd> para cerrarlo: el foco
+          vuelve al disparador que hay bajo el scrim. El escenario usa
+          <code>transform</code> para contener el <code>position: fixed</code>.
+        </p>
+
+        <div class="stage">
+          <div class="stage__content">
+            <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+              Bandeja de entrada
+            </p>
+            <h3 class="m3-type-headline-small m3-type--emphasized">
+              Panel modal sobre scrim
+            </h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              Este contenido queda bloqueado mientras el drawer está abierto.
+            </p>
+            <button
+              class="trigger"
+              type="button"
+              data-navigation-drawer-toggle="drawer-open"
+            >
+              <span class="m3-icon m3-icon--20" aria-hidden="true">menu</span>
+              Reabrir drawer
+            </button>
+            <div class="stage__blocks">
+              <div class="stage__block m3-type-body-medium">Mensaje 1</div>
+              <div class="stage__block m3-type-body-medium">Mensaje 2</div>
+              <div class="stage__block m3-type-body-medium">Mensaje 3</div>
+              <div class="stage__block m3-type-body-medium">Mensaje 4</div>
+            </div>
+          </div>
+
+          <div
+            class="m3-navigation-drawer-container m3-navigation-drawer-container--open"
+            id="drawer-open"
+            data-navigation-drawer
+            data-navigation-drawer-lock-scroll="false"
+          >
+            <div
+              class="m3-navigation-drawer__scrim"
+              data-navigation-drawer-scrim
+              aria-hidden="true"
+            ></div>
+            <div
+              class="m3-navigation-drawer m3-navigation-drawer--modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="drawer-open-title"
+              tabindex="-1"
+            >
+              <div class="m3-navigation-drawer__scroll">
+                <h3
+                  class="m3-navigation-drawer__headline"
+                  id="drawer-open-title"
+                >
+                  Correo
+                </h3>
+                <ul class="m3-navigation-drawer__list">
+                  <li>
+                    <a
+                      class="m3-navigation-drawer__item"
+                      href="#modal-abierto"
+                      aria-current="page"
+                    >
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">inbox</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Bandeja de entrada</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#modal-abierto">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">star</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Destacados</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#modal-abierto">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">send</span>
+                        <span class="m3-navigation-drawer__label">Enviados</span>
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#modal-abierto">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">draft</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Borradores</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+
+                <hr class="m3-divider m3-navigation-drawer__divider" />
+
+                <h4
+                  class="m3-navigation-drawer__section"
+                  id="drawer-open-labels"
+                >
+                  Etiquetas
+                </h4>
+                <ul
+                  class="m3-navigation-drawer__list"
+                  aria-labelledby="drawer-open-labels"
+                >
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#modal-abierto">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">label</span>
+                        <span class="m3-navigation-drawer__label">Trabajo</span>
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#modal-abierto">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">settings</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Configuración</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           5. Modal interactivo: foco, Esc, scrim y retorno
+           ================================================================== -->
+      <section id="modal-interactivo">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Modal interactivo
+        </h2>
+        <p class="hint m3-type-body-medium">
+          Abre con el botón de abajo y prueba: <kbd>Tab</kbd> no sale del panel,
+          <kbd>Esc</kbd> cierra, el scrim cierra y el foco vuelve al botón.
+          <kbd>↑</kbd>/<kbd>↓</kbd>, <kbd>Home</kbd> y <kbd>End</kbd> recorren
+          los destinos.
+        </p>
+
+        <p class="status m3-type-body-small" id="drawer-status" role="status">
+          Drawer interactivo cerrado. El módulo ESM está conectado.
+        </p>
+
+        <div class="stage">
+          <div class="stage__content">
+            <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+              Demostración
+            </p>
+            <h3 class="m3-type-headline-small m3-type--emphasized">
+              Foco y teclado
+            </h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              El foco inicial cae en el primer destino, como pide M3. Al cerrar,
+              vuelve al disparador.
+            </p>
+            <button
+              class="trigger"
+              type="button"
+              data-navigation-drawer-toggle="drawer-interactive"
+            >
+              <span class="m3-icon m3-icon--20" aria-hidden="true">menu</span>
+              Abrir drawer
+            </button>
+          </div>
+
+          <div
+            class="m3-navigation-drawer-container"
+            id="drawer-interactive"
+            data-navigation-drawer
+            data-navigation-drawer-lock-scroll="false"
+          >
+            <div
+              class="m3-navigation-drawer__scrim"
+              data-navigation-drawer-scrim
+              aria-hidden="true"
+            ></div>
+            <div
+              class="m3-navigation-drawer m3-navigation-drawer--modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="drawer-interactive-title"
+              tabindex="-1"
+            >
+              <div class="m3-navigation-drawer__scroll">
+                <h3
+                  class="m3-navigation-drawer__headline"
+                  id="drawer-interactive-title"
+                >
+                  Biblioteca
+                </h3>
+                <ul class="m3-navigation-drawer__list">
+                  <li>
+                    <a
+                      class="m3-navigation-drawer__item"
+                      href="#modal-interactivo"
+                      aria-current="page"
+                    >
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">library_music</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Escuchar ahora</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      class="m3-navigation-drawer__item"
+                      href="#modal-interactivo"
+                    >
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">album</span>
+                        <span class="m3-navigation-drawer__label">Álbumes</span>
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      class="m3-navigation-drawer__item"
+                      href="#modal-interactivo"
+                    >
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">artist</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Artistas</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      class="m3-navigation-drawer__item"
+                      href="#modal-interactivo"
+                    >
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true"
+                          >playlist_play</span
+                        >
+                        <span class="m3-navigation-drawer__label"
+                          >Listas de reproducción</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+
+                <hr class="m3-divider m3-navigation-drawer__divider" />
+
+                <h4
+                  class="m3-navigation-drawer__section"
+                  id="drawer-interactive-section"
+                >
+                  Cuenta
+                </h4>
+                <ul
+                  class="m3-navigation-drawer__list"
+                  aria-labelledby="drawer-interactive-section"
+                >
+                  <li>
+                    <a
+                      class="m3-navigation-drawer__item"
+                      href="#modal-interactivo"
+                    >
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">person</span>
+                        <span class="m3-navigation-drawer__label">Perfil</span>
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      class="m3-navigation-drawer__item"
+                      href="#modal-interactivo"
+                    >
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">logout</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Cerrar sesión</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           6. Tema claro
+           ================================================================== -->
+      <section id="claro">
+        <h2 class="m3-type-title-large m3-type--emphasized">Tema claro</h2>
+        <p class="hint m3-type-body-medium">
+          La página es oscura; este panel fija <code>data-mode="light"</code>.
+          Los roles del componente no cambian: solo cambian sus valores.
+        </p>
+
+        <div class="theme-panel" data-mode="light">
+          <div class="shell shell--compact">
+            <nav
+              class="m3-navigation-drawer m3-navigation-drawer--standard"
+              aria-labelledby="drawer-light-title"
+            >
+              <div class="m3-navigation-drawer__scroll">
+                <h3
+                  class="m3-navigation-drawer__headline"
+                  id="drawer-light-title"
+                >
+                  Correo
+                </h3>
+                <ul class="m3-navigation-drawer__list">
+                  <li>
+                    <a
+                      class="m3-navigation-drawer__item"
+                      href="#claro"
+                      aria-current="page"
+                    >
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">inbox</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Bandeja de entrada</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#claro">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">star</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Destacados</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#claro">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">settings</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Configuración</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </nav>
+            <div class="shell__content">
+              <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+                Modo claro
+              </p>
+              <h3 class="m3-type-headline-small m3-type--emphasized">
+                Mismos roles, otros valores
+              </h3>
+              <p
+                class="m3-type-body-medium"
+                style="color: var(--md-sys-color-on-surface-variant)"
+              >
+                <code>surface-container-low</code> se separa de
+                <code>surface</code>; el indicador
+                <code>secondary-container</code> mantiene el contraste.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           7. RTL
+           ================================================================== -->
+      <section id="rtl">
+        <h2 class="m3-type-title-large m3-type--emphasized">RTL</h2>
+        <p class="hint m3-type-body-medium">
+          Todo usa propiedades lógicas: en <code>dir="rtl"</code> el panel queda
+          en el borde derecho, el icono va antes que el texto según la dirección
+          y las esquinas redondeadas pasan al borde izquierdo.
+        </p>
+
+        <div class="shell shell--compact" dir="rtl" lang="ar">
+          <nav
+            class="m3-navigation-drawer m3-navigation-drawer--standard"
+            aria-labelledby="drawer-rtl-title"
+          >
+            <div class="m3-navigation-drawer__scroll">
+              <h3 class="m3-navigation-drawer__headline" id="drawer-rtl-title">
+                البريد
+              </h3>
+              <ul class="m3-navigation-drawer__list">
+                <li>
+                  <a
+                    class="m3-navigation-drawer__item"
+                    href="#rtl"
+                    aria-current="page"
+                  >
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">inbox</span>
+                      <span class="m3-navigation-drawer__label"
+                        >البريد الوارد</span
+                      >
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#rtl">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">star</span>
+                      <span class="m3-navigation-drawer__label"
+                        >المميّزة</span
+                      >
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#rtl">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">send</span>
+                      <span class="m3-navigation-drawer__label"
+                        >المُرسَلة</span
+                      >
+                    </span>
+                  </a>
+                </li>
+              </ul>
+
+              <hr class="m3-divider m3-navigation-drawer__divider" />
+
+              <h4
+                class="m3-navigation-drawer__section"
+                id="drawer-rtl-labels"
+              >
+                التسميات
+              </h4>
+              <ul
+                class="m3-navigation-drawer__list"
+                aria-labelledby="drawer-rtl-labels"
+              >
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#rtl">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">label</span>
+                      <span class="m3-navigation-drawer__label">العمل</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="m3-navigation-drawer__item" href="#rtl">
+                    <span class="m3-navigation-drawer__indicator">
+                      <span class="m3-icon" aria-hidden="true">label</span>
+                      <span class="m3-navigation-drawer__label">شخصي</span>
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </nav>
+          <div class="shell__content" lang="es" dir="rtl">
+            <h3 class="m3-type-headline-small m3-type--emphasized">
+              RTL con panel estándar
+            </h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              El panel es el primer hijo del flex y queda a la derecha sin reglas
+              específicas de dirección.
+            </p>
+          </div>
+        </div>
+
+        <div class="stage" dir="rtl" lang="ar">
+          <div class="stage__content" lang="es">
+            <h3 class="m3-type-headline-small m3-type--emphasized">
+              Modal en RTL
+            </h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              El panel entra desde el borde derecho y se detiene en el derecho.
+            </p>
+            <button
+              class="trigger"
+              type="button"
+              data-navigation-drawer-toggle="drawer-rtl-modal"
+            >
+              <span class="m3-icon m3-icon--20" aria-hidden="true">menu</span>
+              Abrir modal RTL
+            </button>
+          </div>
+
+          <div
+            class="m3-navigation-drawer-container"
+            id="drawer-rtl-modal"
+            data-navigation-drawer
+            data-navigation-drawer-lock-scroll="false"
+          >
+            <div
+              class="m3-navigation-drawer__scrim"
+              data-navigation-drawer-scrim
+              aria-hidden="true"
+            ></div>
+            <div
+              class="m3-navigation-drawer m3-navigation-drawer--modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="drawer-rtl-modal-title"
+              tabindex="-1"
+            >
+              <div class="m3-navigation-drawer__scroll">
+                <h3
+                  class="m3-navigation-drawer__headline"
+                  id="drawer-rtl-modal-title"
+                >
+                  البريد
+                </h3>
+                <ul class="m3-navigation-drawer__list">
+                  <li>
+                    <a
+                      class="m3-navigation-drawer__item"
+                      href="#rtl"
+                      aria-current="page"
+                    >
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">inbox</span>
+                        <span class="m3-navigation-drawer__label"
+                          >البريد الوارد</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#rtl">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">star</span>
+                        <span class="m3-navigation-drawer__label"
+                          >المميّزة</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#rtl">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">send</span>
+                        <span class="m3-navigation-drawer__label"
+                          >المُرسَلة</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           8. Texto al 200 %
+           ================================================================== -->
+      <section id="zoom">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Texto al 200 %
+        </h2>
+        <p class="hint m3-type-body-medium">
+          Con los roles tipográficos al doble, la etiqueta envuelve y el destino
+          crece en vertical; no hay alturas fijas ni elipsis. El panel mantiene
+          su ancho y no desborda la cáscara.
+        </p>
+
+        <div class="text-200">
+          <div class="shell">
+            <nav
+              class="m3-navigation-drawer m3-navigation-drawer--standard"
+              aria-labelledby="drawer-zoom-title"
+            >
+              <div class="m3-navigation-drawer__scroll">
+                <h3
+                  class="m3-navigation-drawer__headline"
+                  id="drawer-zoom-title"
+                >
+                  Correo
+                </h3>
+                <ul class="m3-navigation-drawer__list">
+                  <li>
+                    <a
+                      class="m3-navigation-drawer__item"
+                      href="#zoom"
+                      aria-current="page"
+                    >
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">inbox</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Bandeja de entrada</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#zoom">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">schedule</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Mensajes programados</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="m3-navigation-drawer__item" href="#zoom">
+                      <span class="m3-navigation-drawer__indicator">
+                        <span class="m3-icon" aria-hidden="true">label</span>
+                        <span class="m3-navigation-drawer__label"
+                          >Etiquetas y filtros guardados</span
+                        >
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </nav>
+            <div class="shell__content">
+              <h3 class="m3-type-headline-small m3-type--emphasized">
+                Zoom de texto
+              </h3>
+              <p
+                class="m3-type-body-medium"
+                style="color: var(--md-sys-color-on-surface-variant)"
+              >
+                El ancho se queda en 360 y la altura del destino crece con las
+                líneas. El scroll interno evita que el panel desborde la cáscara.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           9. Notas
+           ================================================================== -->
+      <section id="notas">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Límites y decisiones
+        </h2>
+        <ul
+          class="m3-type-body-medium"
+          style="
+            display: grid;
+            gap: var(--space-2);
+            padding-inline-start: 1.25rem;
+            list-style: disc;
+            color: var(--md-sys-color-on-surface-variant);
+          "
+        >
+          <li>
+            <strong>Shape:</strong> M3 publica <code>CornerLargeEnd</code> (16)
+            en el borde final, y el componente lo aplica en ambas variantes. Se
+            puede cambiar con <code>--m3-navigation-drawer-end-radius</code>.
+          </li>
+          <li>
+            <strong>Etiquetas:</strong> M3 pide truncar antes que envolver. Aquí
+            se permite envolver para conservar el texto al 200 %. El destino
+            crece en vez de mostrar elipsis.
+          </li>
+          <li>
+            <strong>Sin estado deshabilitado:</strong> M3 no lo publica para
+            destinos de navegación. Si un destino no está disponible, se quita.
+          </li>
+          <li>
+            <strong>Alto contraste:</strong> con <code>forced-colors</code> el
+            panel dibuja un borde <code>CanvasText</code>, el activo un contorno
+            <code>Highlight</code> y el scrim pasa a <code>CanvasText</code> al
+            50 %.
+          </li>
+          <li>
+            <strong>Movimiento reducido:</strong> con
+            <code>prefers-reduced-motion</code> desaparecen el deslizamiento y
+            la espera de visibilidad; el panel aparece y desaparece sin animar.
+          </li>
+          <li>
+            <strong>El modal necesita JavaScript:</strong> foco inicial, trampa,
+            <kbd>Esc</kbd>, retorno del foco e <code>inert</code> viven en
+            <code>src/behaviors/navigation-drawer.js</code>. Ábrelo con un
+            servidor estático para que el módulo ESM cargue.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <script type="module">
+      import { initNavigationDrawers } from "../src/behaviors/navigation-drawer.js";
+
+      /* El módulo ya se autoinicializa al importarse. La llamada explícita
+         devuelve las instancias existentes y documenta la API. */
+      initNavigationDrawers();
+      const status = document.getElementById("drawer-status");
+
+      document.addEventListener("navigation-drawer:open", (event) => {
+        const { drawer } = event.detail;
+        status.textContent = `Abierto: ${drawer.id}. Esc, el scrim o un destino lo cierran.`;
+      });
+
+      document.addEventListener("navigation-drawer:close", (event) => {
+        const { drawer } = event.detail;
+        status.textContent = `Cerrado: ${drawer.id}. El foco vuelve al disparador.`;
+      });
+    </script>
+  </body>
+</html>

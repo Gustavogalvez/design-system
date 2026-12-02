@@ -1,0 +1,28 @@
+/* Surface — contenedores tonales y utilidades de forma/espaciado. */
+
+.m3-surface {
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-surface--surface { background: var(--md-sys-color-surface); }
+.m3-surface--lowest { background: var(--md-sys-color-surface-container-lowest); }
+.m3-surface--low { background: var(--md-sys-color-surface-container-low); }
+.m3-surface--container { background: var(--md-sys-color-surface-container); }
+.m3-surface--high { background: var(--md-sys-color-surface-container-high); }
+.m3-surface--highest { background: var(--md-sys-color-surface-container-highest); }
+
+.m3-surface--shape-none { border-radius: var(--md-sys-shape-corner-none); }
+.m3-surface--shape-extra-small { border-radius: var(--md-sys-shape-corner-extra-small); }
+.m3-surface--shape-small { border-radius: var(--md-sys-shape-corner-small); }
+.m3-surface--shape-medium { border-radius: var(--md-sys-shape-corner-medium); }
+.m3-surface--shape-large { border-radius: var(--md-sys-shape-corner-large); }
+.m3-surface--shape-large-increased { border-radius: var(--md-sys-shape-corner-large-increased); }
+.m3-surface--shape-extra-large { border-radius: var(--md-sys-shape-corner-extra-large); }
+.m3-surface--shape-extra-large-increased { border-radius: var(--md-sys-shape-corner-extra-large-increased); }
+.m3-surface--shape-extra-extra-large { border-radius: var(--md-sys-shape-corner-extra-extra-large); }
+.m3-surface--shape-full { border-radius: var(--md-sys-shape-corner-full); }
+
+.m3-surface--pad-none { padding: 0; }
+.m3-surface--pad-sm { padding: var(--space-3); }
+.m3-surface--pad-md { padding: var(--space-4); }
+.m3-surface--pad-lg { padding: var(--space-6); }

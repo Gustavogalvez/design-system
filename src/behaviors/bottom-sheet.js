@@ -1,0 +1,436 @@
+/**
+ * Bottom sheet — comportamiento del modal (ESM, sin dependencias).
+ *
+ * El CSS dibuja y anima; este módulo resuelve lo que el navegador no da hecho
+ * para una hoja modal: abrir y cerrar, cierre por scrim, Esc y por el botón de
+ * cierre, foco inicial, trampa de foco, devolución del foco al disparador,
+ * bloqueo del scroll de la página y la alternancia de altura desde el handle
+ * (alternativa de un solo puntero a arrastrar). También apaga la capa con
+ * `inert` mientras está cerrada.
+ *
+ * Contrato de markup (ver docs/bottom-sheet.md):
+ *
+ *   <div class="m3-bottom-sheet-container" id="hoja" data-bottom-sheet>
+ *     <div class="m3-bottom-sheet__scrim"
+ *          data-bottom-sheet-scrim aria-hidden="true"></div>
+ *     <div class="m3-bottom-sheet m3-bottom-sheet--modal"
+ *          role="dialog" aria-modal="true"
+ *          aria-labelledby="hoja-titulo" tabindex="-1">
+ *       <button class="m3-bottom-sheet__handle" type="button"
+ *               data-bottom-sheet-handle aria-label="Cambiar altura">
+ *         <span class="m3-bottom-sheet__handle-bar"></span>
+ *       </button>
+ *       <div class="m3-bottom-sheet__header">
+ *         <h2 class="m3-bottom-sheet__headline" id="hoja-titulo">…</h2>
+ *         <button class="m3-bottom-sheet__close" type="button"
+ *                 data-bottom-sheet-close aria-label="Cerrar">…</button>
+ *       </div>
+ *       <div class="m3-bottom-sheet__content">…</div>
+ *     </div>
+ *   </div>
+ *
+ *   <button type="button" data-bottom-sheet-toggle="hoja">Abrir</button>
+ *
+ * `data-bottom-sheet-close` cierra desde cualquier descendiente de la hoja.
+ * El módulo se autoinicializa sobre los `[data-bottom-sheet]` que existan al
+ * cargarse; también se puede instanciar a mano con `initBottomSheet(root)`.
+ */
+
+import {
+  cancelFocusFrame,
+  closeOthers,
+  focusWhenReady,
+  focusable,
+  lockScroll,
+  syncToggles,
+  trapTab,
+  unlockScroll,
+} from "./_shared.js";
+
+const OPEN_CLASS = "m3-bottom-sheet-container--open";
+const EXPANDED_CLASS = "m3-bottom-sheet--expanded";
+const TOGGLE_ATTR = "data-bottom-sheet-toggle";
+
+const instances = new Map();
+
+function hasAccessibleName(element) {
+  if (!element) return false;
+  return Boolean(
+    element.getAttribute("aria-label") ||
+      element.getAttribute("aria-labelledby") ||
+      element.textContent.trim(),
+  );
+}
+
+export class BottomSheet {
+  /**
+   * @param {HTMLElement} root Capa con `data-bottom-sheet`.
+   * @param {object} [options]
+   * @param {string | null} [options.initialFocus] Selector del elemento que
+   *   recibe el foco al abrir. Por defecto, el primer elemento enfocable.
+   * @param {boolean} [options.returnFocus=true] Devuelve el foco al disparador.
+   * @param {boolean} [options.lockScroll=true] Bloquea el scroll de la página.
+   * @param {boolean} [options.returnFocusOnScrim=true] Cerrar con el scrim
+   *   devuelve el foco al disparador.
+   */
+  constructor(root, options = {}) {
+    if (!(root instanceof HTMLElement)) {
+      throw new TypeError("BottomSheet necesita un elemento raíz.");
+    }
+
+    /* Reinstanciar el mismo panel devuelve el existente: si no, cada clic
+       abriría y cerraría a la vez por listeners duplicados. */
+    const previous = instances.get(root);
+    if (previous) return previous;
+
+    const dialog = root.matches('[role="dialog"]')
+      ? root
+      : root.querySelector('[role="dialog"]');
+
+    if (!dialog) {
+      throw new Error(
+        "BottomSheet: falta el contenedor [role='dialog'] dentro del root.",
+      );
+    }
+
+    this.root = root;
+    this.dialog = dialog;
+    this.scrim =
+      root.querySelector("[data-bottom-sheet-scrim]") ||
+      root.querySelector(".m3-bottom-sheet__scrim");
+
+    /* Un handle <div> es decorativo (hoja estática): solo un <button> tiene
+       la alternativa de un solo puntero para cambiar de altura. */
+    const handle =
+      dialog.querySelector("[data-bottom-sheet-handle]") ||
+      dialog.querySelector(".m3-bottom-sheet__handle");
+    this.handle = handle instanceof HTMLButtonElement ? handle : null;
+
+    if (!dialog.hasAttribute("tabindex")) {
+      dialog.setAttribute("tabindex", "-1");
+    }
+    if (!dialog.hasAttribute("aria-modal")) {
+      dialog.setAttribute("aria-modal", "true");
+    }
+
+    if (!root.id) {
+      root.id = `m3-bottom-sheet-${instances.size + 1}`;
+    }
+    this.id = root.id;
+
+    this.options = {
+      initialFocus: null,
+      returnFocus: true,
+      lockScroll: true,
+      returnFocusOnScrim: true,
+      ...options,
+    };
+
+    if (root.dataset.bottomSheetLockScroll === "false") {
+      this.options.lockScroll = false;
+    }
+    if (root.dataset.bottomSheetReturnFocus === "false") {
+      this.options.returnFocus = false;
+    }
+    if (root.dataset.bottomSheetInitialFocus) {
+      this.options.initialFocus = root.dataset.bottomSheetInitialFocus;
+    }
+
+    this.isOpen = root.classList.contains(OPEN_CLASS);
+    this._opener = null;
+    this._scrollLocked = false;
+    this._focusFrame = null;
+    this._destroyed = false;
+
+    if (!hasAccessibleName(dialog)) {
+      console.warn(
+        "[bottom-sheet] La hoja modal necesita nombre accesible: aria-labelledby al título o aria-label.",
+      );
+    }
+    if (this.handle && !hasAccessibleName(this.handle)) {
+      console.warn(
+        "[bottom-sheet] El handle es un botón y necesita aria-label (por ejemplo «Cambiar altura»).",
+      );
+    }
+
+    this._onDocumentClick = this._onDocumentClick.bind(this);
+    this._onKeydown = this._onKeydown.bind(this);
+    this._onScrimClick = this._onScrimClick.bind(this);
+    this._onDialogClick = this._onDialogClick.bind(this);
+    this._onHandleClick = this._onHandleClick.bind(this);
+
+    document.addEventListener("click", this._onDocumentClick);
+    document.addEventListener("keydown", this._onKeydown);
+    this.scrim?.addEventListener("click", this._onScrimClick);
+    this.dialog.addEventListener("click", this._onDialogClick);
+    this.handle?.addEventListener("click", this._onHandleClick);
+
+    this._syncOpenState();
+    this._syncToggles();
+    this._syncHandle();
+
+    if (this.isOpen) {
+      this._lockScroll();
+    }
+
+    instances.set(root, this);
+  }
+
+  /* --- API pública ------------------------------------------------------- */
+
+  /**
+   * Abre la hoja. Solo una puede estar abierta a la vez.
+   * @param {HTMLElement | null} [opener] Elemento que recupera el foco al
+   *   cerrar. Por defecto, el elemento activo.
+   */
+  open(opener = document.activeElement) {
+    if (this._destroyed || this.isOpen) return this;
+
+    closeOthers(instances, this);
+
+    this._opener = opener instanceof HTMLElement ? opener : null;
+    this.isOpen = true;
+    this.root.classList.add(OPEN_CLASS);
+    /* La posición inicial es la replegada: M3 limita la hoja modal al 50 %
+       del alto de la ventana hasta que la persona la expande. */
+    this._setExpanded(false);
+    this._syncOpenState();
+    this._syncToggles();
+    this._lockScroll();
+    this._moveInitialFocus();
+    this._emit("bottom-sheet:open");
+    return this;
+  }
+
+  /**
+   * Cierra la hoja.
+   * @param {{ restoreFocus?: boolean }} [options]
+   */
+  close({ restoreFocus = this.options.returnFocus } = {}) {
+    if (this._destroyed || !this.isOpen) return this;
+
+    this.isOpen = false;
+    this.root.classList.remove(OPEN_CLASS);
+    this._syncToggles();
+    this._unlockScroll();
+
+    const opener = this._opener;
+    this._opener = null;
+
+    /* Primero el foco, después `inert`: `inert` lo expulsaría de todos modos
+       y aria-hidden con el foco dentro dispara un aviso en consola. */
+    if (restoreFocus && opener?.isConnected) {
+      opener.focus({ preventScroll: true });
+    } else if (this.dialog.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+
+    this._syncOpenState();
+    this._emit("bottom-sheet:close");
+    return this;
+  }
+
+  toggle(opener = document.activeElement) {
+    return this.isOpen ? this.close() : this.open(opener);
+  }
+
+  /** @returns {boolean} */
+  get isExpanded() {
+    return this.dialog.classList.contains(EXPANDED_CLASS);
+  }
+
+  /**
+   * Alterna entre las dos alturas preajustadas (50 % ↔ alto disponible).
+   * Es la alternativa de un solo puntero que M3 exige cuando hay handle.
+   * @param {boolean} [force]
+   */
+  toggleExpanded(force) {
+    if (!this.handle) return this;
+    const expanded = typeof force === "boolean" ? force : !this.isExpanded;
+    this._setExpanded(expanded);
+    this._emit("bottom-sheet:expand", { expanded });
+    return this;
+  }
+
+  destroy() {
+    if (this._destroyed) return;
+    this._destroyed = true;
+    this.isOpen = false;
+
+    document.removeEventListener("click", this._onDocumentClick);
+    document.removeEventListener("keydown", this._onKeydown);
+    this.scrim?.removeEventListener("click", this._onScrimClick);
+    this.dialog.removeEventListener("click", this._onDialogClick);
+    this.handle?.removeEventListener("click", this._onHandleClick);
+
+    cancelFocusFrame(this);
+    this._unlockScroll();
+    this.root.classList.remove(OPEN_CLASS);
+    this.dialog.classList.remove(EXPANDED_CLASS);
+    this.handle?.removeAttribute("aria-expanded");
+    this.root.removeAttribute("inert");
+    this.root.removeAttribute("aria-hidden");
+    this._opener = null;
+    syncToggles(TOGGLE_ATTR, this.id, false);
+    instances.delete(this.root);
+  }
+
+  /* --- Estado ------------------------------------------------------------ */
+
+  _setExpanded(expanded) {
+    this.dialog.classList.toggle(EXPANDED_CLASS, expanded);
+    this._syncHandle();
+  }
+
+  _syncHandle() {
+    if (!this.handle) return;
+    this.handle.setAttribute("aria-expanded", String(this.isExpanded));
+  }
+
+  _syncOpenState() {
+    if (this.isOpen) {
+      this.root.removeAttribute("inert");
+      this.root.removeAttribute("aria-hidden");
+    } else {
+      this.root.setAttribute("inert", "");
+      this.root.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  _syncToggles() {
+    const toggles = syncToggles(TOGGLE_ATTR, this.id, this.isOpen);
+    /* Una hoja que nace abierta usa su disparador como punto de retorno. */
+    if (this.isOpen && !this._opener && toggles.length > 0) {
+      this._opener = toggles[0];
+    }
+  }
+
+  _lockScroll() {
+    if (!this.options.lockScroll || this._scrollLocked) return;
+    lockScroll(this.root.ownerDocument);
+    this._scrollLocked = true;
+  }
+
+  _unlockScroll() {
+    if (!this._scrollLocked) return;
+    unlockScroll(this.root.ownerDocument);
+    this._scrollLocked = false;
+  }
+
+  _emit(name, detail = {}) {
+    this.root.dispatchEvent(
+      new CustomEvent(name, {
+        bubbles: true,
+        detail: { sheet: this, ...detail },
+      }),
+    );
+  }
+
+  /* --- Foco -------------------------------------------------------------- */
+
+  _focusable() {
+    return focusable(this.dialog);
+  }
+
+  _moveInitialFocus() {
+    const preferred = this.options.initialFocus
+      ? this.dialog.querySelector(this.options.initialFocus)
+      : null;
+    const target = preferred || this._focusable()[0] || this.dialog;
+
+    /* Si el navegador aún no considera visible la hoja en el mismo frame,
+       el helper reintenta en el siguiente. */
+    focusWhenReady(this, target);
+  }
+
+  _trapTab(event) {
+    /* Al envolver, el destino tiene que quedar a la vista, no dentro de un
+       contenido desplazado. */
+    trapTab(this.dialog, event, { scrollIntoView: true });
+  }
+
+  /* --- Eventos ----------------------------------------------------------- */
+
+  _onDocumentClick(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const toggle = target.closest(`[${TOGGLE_ATTR}]`);
+    if (toggle && toggle.getAttribute(TOGGLE_ATTR) === this.id) {
+      this.toggle(toggle);
+    }
+  }
+
+  _onScrimClick() {
+    if (!this.isOpen) return;
+    this.close({ restoreFocus: this.options.returnFocusOnScrim });
+  }
+
+  _onDialogClick(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest("[data-bottom-sheet-close]")) {
+      this.close();
+    }
+  }
+
+  _onHandleClick() {
+    this.toggleExpanded();
+  }
+
+  _onKeydown(event) {
+    if (!this.isOpen || this._destroyed) return;
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+      this.close();
+      return;
+    }
+
+    if (event.key === "Tab") {
+      this._trapTab(event);
+    }
+  }
+}
+
+/**
+ * Inicializa (o devuelve) la instancia de una hoja.
+ * @param {HTMLElement | null} root
+ * @param {ConstructorParameters<typeof BottomSheet>[1]} [options]
+ * @returns {BottomSheet | null}
+ */
+export function initBottomSheet(root, options) {
+  if (!root) return null;
+  const existing = instances.get(root);
+  if (existing) return existing;
+
+  return new BottomSheet(root, options);
+}
+
+/**
+ * Inicializa todas las hojas de un ámbito (el documento por defecto).
+ * @param {ParentNode} [scope]
+ * @returns {BottomSheet[]}
+ */
+export function initBottomSheets(scope = document) {
+  return [...scope.querySelectorAll("[data-bottom-sheet]")]
+    .map((root) => {
+      try {
+        return initBottomSheet(root);
+      } catch (error) {
+        /* Una hoja mal formada no debe impedir que se inicialicen las demás. */
+        console.error("[bottom-sheet]", error);
+        return null;
+      }
+    })
+    .filter(Boolean);
+}
+
+if (typeof document !== "undefined" && !globalThis.__M3_MANUAL_INIT__) {
+  const boot = () => initBottomSheets();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
+  } else {
+    boot();
+  }
+}

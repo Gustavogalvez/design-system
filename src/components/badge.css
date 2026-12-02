@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Badge — M3 Expressive
+   Punto pequeño (6 dp) y badge grande (16 dp de alto) con etiqueta de hasta
+   cuatro caracteres. Contenedor error / etiqueta on error.
+   No es interactivo: M3 no le hereda hover, foco, pressed, arrastre ni
+   deshabilitado (ver interaction.md, matriz de herencia de estados).
+   ========================================================================== */
+
+.m3-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-block-size: 16px; /* LargeSize */
+  min-inline-size: 16px; /* LargeSize */
+  padding-inline: 4px; /* LargeBadge: 4 dp entre etiqueta y contenedor */
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-error);
+  color: var(--md-sys-color-on-error);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-small-size);
+  line-height: var(--md-sys-typescale-label-small-line);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+  font-weight: var(--md-sys-typescale-label-small-weight);
+  font-variant-numeric: tabular-nums; /* los dígitos no bailan al cambiar */
+  white-space: nowrap;
+  vertical-align: middle;
+  pointer-events: none; /* el objetivo táctil es el destino, no el badge */
+  /* Escala con spring espacial; opacidad con spring de efectos (sin rebote). */
+  animation:
+    m3-badge-enter-scale var(--md-sys-motion-spatial-fast) both,
+    m3-badge-enter-fade var(--md-sys-motion-effects-fast) both;
+}
+
+/* Entrada: M3 no define animación de entrada; es decisión propia. El tamaño
+ * usa el spring espacial y la opacidad el de efectos, porque M3 prohíbe que
+ * color y opacidad reboten. */
+@keyframes m3-badge-enter-scale {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes m3-badge-enter-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-badge {
+    animation: none;
+  }
+}
+
+/* Alias explícito: `.m3-badge` por sí solo ya es la variante grande. */
+.m3-badge--large {
+  min-block-size: 16px; /* LargeSize */
+  min-inline-size: 16px; /* LargeSize */
+  padding-inline: 4px; /* LargeBadge: 4 dp entre etiqueta y contenedor */
+}
+
+/* Punto: círculo vacío, sin etiqueta. Repite el mínimo en los dos ejes: el
+   `min-block-size` de 16 del badge grande no se hereda por clase y, sin
+   resetearlo, el punto salía 6 × 16 (una elipse). */
+.m3-badge--dot {
+  inline-size: 6px; /* Size */
+  block-size: 6px; /* Size */
+  min-inline-size: 6px; /* Size */
+  min-block-size: 6px; /* Size */
+  padding: 0;
+}
+
+/* Oculto: contador en cero o destino seleccionado. Se conserva en el DOM para
+   que el consumidor pueda alternar la clase sin recomponer el markup. */
+.m3-badge--hidden,
+.m3-badge[hidden] {
+  display: none;
+}
+
+/* Un badge grande sin etiqueta no informa nada: no se pinta.
+   El punto se queda vacío a propósito, así que queda excluido. */
+.m3-badge:not(.m3-badge--dot):empty {
+  display: none;
+}
+
+/* --- Anclaje -------------------------------------------------------------
+   El badge se superpone a la esquina superior de cierre del icono. El ancla
+   mide lo que mida el icono (24 dp con `.m3-icon`), así que también sirve
+   para iconos de 20 o 32. El destino que la contiene aporta el target 48. */
+
+.m3-badge-anchor {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  vertical-align: middle;
+}
+
+.m3-badge-anchor > .m3-badge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  /* Centrado en la esquina: 50 % del propio badge hacia fuera. */
+  translate: 50% -50%;
+}
+
+/* En RTL `inset-inline-end` ya es el borde izquierdo; el desplazamiento
+   tiene que seguirlo. M3 pide espejar la posición del badge. */
+.m3-badge-anchor > .m3-badge:dir(rtl) {
+  translate: -50% -50%;
+}
+
+/* `:dir()` responde a la dirección calculada, venga del atributo o de un
+ * `direction` puesto por CSS. El selector de atributo es el respaldo para
+ * navegadores sin `:dir()`: solo cubre el atributo, no el CSS. */
+[dir="rtl"] .m3-badge-anchor > .m3-badge {
+  translate: -50% -50%;
+}
+
+/* --- Alto contraste ------------------------------------------------------ */
+/* En modo de colores forzados el fondo se aplana; el borde mantiene el
+   contenedor legible. Decisión propia. */
+@media (forced-colors: active) {
+  .m3-badge {
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,131 @@
+/* Button group — M3 Expressive.
+ * Agrupa .m3-button existentes: no reimplementa el botón ni gestiona selección.
+ * Solo aporta separación (8 por defecto), radios de extremo y, en --connected,
+ * bordes de 1 px con radios interiores de 8.
+ *
+ * Las clases de posición (__item--line-start / __item--line-end) marcan los
+ * extremos de cada línea visual cuando el grupo se envuelve; ver docs. */
+
+.m3-button-group {
+  /* Separación entre botones. M3: 8 dp en tamaño M (default) y 12 dp en S. */
+  --m3-button-group-gap: var(--space-2);
+  /* Radio de los extremos de cada línea. 20 dp = CornerLargeIncreased. */
+  --m3-button-group-outer-radius: var(--md-sys-shape-corner-large-increased);
+  --m3-button-group-inner-radius: var(--md-sys-shape-corner-small); /* 8 */
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--m3-button-group-gap);
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* El grupo no toca la altura: la aporta .m3-button (40 / 32 con --sm). */
+.m3-button-group > .m3-button {
+  max-inline-size: 100%;
+}
+
+.m3-button-group--md {
+  --m3-button-group-gap: var(--space-2);
+}
+
+.m3-button-group--sm {
+  --m3-button-group-gap: var(--space-3);
+}
+
+/* --- Connected ------------------------------------------------------------ */
+
+/* Sin separación horizontal: los botones comparten el borde de 1 px. La
+ * separación vertical crece a una línea para que las líneas envueltas no se
+ * confundan con una sola forma. */
+.m3-button-group--connected {
+  gap: var(--m3-button-group-gap) 0;
+}
+
+.m3-button-group--connected > .m3-button {
+  /* Radio interior: M3 lo publica entre 4 y 20 según el tamaño. 8 separa los
+     segmentos por forma, sin depender de un borde de bajo contraste. */
+  --_m3-bg-radius-start: var(--m3-button-group-inner-radius);
+  --_m3-bg-radius-end: var(--m3-button-group-inner-radius);
+
+  border-start-start-radius: var(--_m3-bg-radius-start);
+  border-end-start-radius: var(--_m3-bg-radius-start);
+  border-start-end-radius: var(--_m3-bg-radius-end);
+  border-end-end-radius: var(--_m3-bg-radius-end);
+  border-inline-start-width: 0;
+}
+
+/* Un grupo de una sola línea no necesita clases de posición. */
+.m3-button-group--connected > .m3-button:first-child {
+  --_m3-bg-radius-start: var(--m3-button-group-outer-radius);
+  border-inline-start-width: 1px;
+}
+
+.m3-button-group--connected > .m3-button:last-child {
+  --_m3-bg-radius-end: var(--m3-button-group-outer-radius);
+}
+
+/* Extremos de línea. Se aplican al primer y último botón de cada línea visual;
+ * un botón solo en su línea lleva las dos clases. En RTL siguen siendo lógicas:
+ * --line-start es el borde derecho y sigue al primer botón del DOM. */
+.m3-button-group--connected > .m3-button-group__item--line-start {
+  --_m3-bg-radius-start: var(--m3-button-group-outer-radius);
+  border-inline-start-width: 1px;
+}
+
+.m3-button-group--connected > .m3-button-group__item--line-end {
+  --_m3-bg-radius-end: var(--m3-button-group-outer-radius);
+}
+
+/* En filled/tonal no se tiñe ningún borde: la separación la da el radio
+ * interior de 8. Un borde claro sobre `primary-container` no alcanza 3:1, y un
+ * borde oscuro sobre `secondary-container` tampoco. */
+
+/* .m3-button cambia el radio al pulsar; en connected el radio interior debe
+ * seguir siendo el del grupo (8) para no abrir muescas contra los vecinos. La
+ * especificidad (4) supera a .m3-button:active:not(:disabled) (3). */
+.m3-button-group--connected > .m3-button:active:not(:disabled) {
+  border-start-start-radius: var(--_m3-bg-radius-start);
+  border-end-start-radius: var(--_m3-bg-radius-start);
+  border-start-end-radius: var(--_m3-bg-radius-end);
+  border-end-end-radius: var(--_m3-bg-radius-end);
+}
+
+/* El anillo de foco (3 px, offset 2) se dibuja sobre los vecinos pegados. */
+.m3-button-group--connected > .m3-button:focus-visible {
+  z-index: 1;
+}
+
+/* El target de 48 de cada botón crece en vertical, no en horizontal: con los
+ * segmentos pegados, invadir 4 px al vecino hacía que tocar dentro de uno
+ * activara el siguiente. El borde del botón se descuenta igual que en la base. */
+.m3-button-group--connected > .m3-button::after {
+  inset-block: calc(-4px - var(--m3-button-border-width, 0px));
+  inset-inline: 0;
+  margin-inline: auto;
+  min-inline-size: 48px;
+}
+
+.m3-button-group--connected > .m3-button--sm::after {
+  inset-block: calc(-8px - var(--m3-button-border-width, 0px));
+}
+
+/* --- Alto contraste ------------------------------------------------------- */
+
+/* En colores forzados los fondos colapsan: el borde de 1 px es lo que separa
+ * los botones pegados. Se conserva el borde compartido y no se duplica. */
+@media (forced-colors: active) {
+  .m3-button-group--connected > .m3-button:not(.m3-button--text) {
+    border-color: ButtonText;
+    border-inline-start-width: 0;
+  }
+
+  .m3-button-group--connected
+    > .m3-button:not(.m3-button--text):first-child,
+  .m3-button-group--connected
+    > .m3-button:not(.m3-button--text).m3-button-group__item--line-start {
+    border-inline-start-width: 1px;
+  }
+}

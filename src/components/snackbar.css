@@ -1,0 +1,306 @@
+/* ==========================================================================
+   Snackbar — M3 Expressive
+   Mensaje breve y no modal sobre algo que la app ha hecho o va a hacer.
+   Aparece abajo, delante del contenido, sin robar el foco y sin bloquear la
+   página. Solo puede haber una a la vez.
+
+   Sin JavaScript: la visibilidad la controla el consumidor con la clase
+   `--open` (entra y sale con transición) o con el atributo `hidden` (sin
+   transición). El tiempo en pantalla también es suyo: M3 pide 4–10 s solo
+   cuando no hay acción y no cerrar automáticamente las accionables.
+
+   Contrato: `.m3-snackbar-region` (opcional, posiciona) >
+   `.m3-snackbar[role="status"]` > `__text` (+ `__message` interno) +
+   `__action` (+ `__action-label` interno) + `__close`.
+   ========================================================================== */
+
+/* --- Región de posicionamiento -------------------------------------------
+   Fija la snackbar al borde inferior de la ventana. Por defecto se centra;
+   `--start` y `--end` la llevan a una esquina. No intercepta el puntero:
+   solo la snackbar (y sus botones) lo reciben. */
+
+.m3-snackbar-region {
+  --m3-snackbar-edge: 16px; /* distancia a los bordes; M3 no la publica */
+
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset-inline: 0;
+  inset-block-end: calc(var(--m3-snackbar-edge) + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-inline: var(--m3-snackbar-edge);
+  pointer-events: none;
+}
+
+.m3-snackbar-region--start {
+  justify-content: flex-start;
+}
+
+.m3-snackbar-region--end {
+  justify-content: flex-end;
+}
+
+/* --- Contenedor ---------------------------------------------------------- */
+
+.m3-snackbar {
+  /* Valores que M3 no publica como token de componente; ver docs/snackbar.md. */
+  --m3-snackbar-min-inline-size: 344px;
+  --m3-snackbar-max-inline-size: 672px;
+  --m3-snackbar-icon-size: 24px; /* Snackbar.IconSize */
+
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  /* Se ajusta al contenido y se limita a la ventana: en compacto el 100 %
+     es el ancho de la región menos sus márgenes. */
+  inline-size: max-content;
+  min-inline-size: min(var(--m3-snackbar-min-inline-size), 100%);
+  max-inline-size: min(var(--m3-snackbar-max-inline-size), 100%);
+  min-block-size: 48px; /* Snackbar.SingleLineContainerHeight */
+  padding-inline: var(--space-4);
+  border: 0;
+  /* M3 no quiere una forma muy redondeada aquí: la snackbar no debe
+     parecer un botón ni un diálogo. */
+  border-radius: var(--md-sys-shape-corner-extra-small); /* ContainerShape */
+  background: var(--md-sys-color-inverse-surface); /* ContainerColor */
+  color: var(--md-sys-color-inverse-on-surface); /* SupportingTextColor */
+  box-shadow: var(--md-sys-elevation-level-3); /* ContainerElevation */
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+  text-align: start;
+  pointer-events: auto;
+  /* Estado cerrado por defecto. `visibility` además saca del foco y del
+     árbol de accesibilidad a los botones mientras está oculta. */
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 8px; /* entrada desde abajo; M3 no publica la distancia */
+  transition:
+    opacity var(--md-sys-motion-effects-fast),
+    translate var(--md-sys-motion-spatial-fast),
+    visibility 0s linear 150ms;
+}
+
+/* Compacto (ancho de ventana < 600 px): M3 mantiene una distancia fija a
+ * los bordes de inicio, fin e inferior, así que ocupa todo el ancho útil. */
+@media (width < 600px) {
+  .m3-snackbar {
+    inline-size: 100%;
+  }
+}
+
+/* Abierta: el consumidor añade `--open` al mostrarla. Al quitarla, el
+ * fundido de salida dura 150 ms y después se oculta de verdad. */
+.m3-snackbar--open {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--md-sys-motion-effects-fast),
+    translate var(--md-sys-motion-spatial-fast),
+    visibility 0s linear 0s;
+}
+
+/* `hidden` es la alternativa sin transición: mantiene el nodo fuera del
+ * layout, del foco y del árbol de accesibilidad. Debe declararse porque el
+ * `display: flex` de arriba anularía el estilo del navegador. */
+.m3-snackbar[hidden] {
+  display: none;
+}
+
+/* --- Texto de apoyo ------------------------------------------------------
+   Una o dos líneas como máximo. `padding-block` derivado de los tokens de
+   alto: (48 − 20) / 2 = 14 dp con una línea, (68 − 40) / 2 = 14 con dos.
+   Si el texto supera las dos líneas se recorta con puntos suspensivos; el
+   contenido completo sigue en el DOM para el lector de pantalla. */
+
+.m3-snackbar__text {
+  /* base 0: el mensaje se mide por el hueco disponible, no por su max-content;
+   * así una línea de texto no empuja la acción a otra fila. */
+  flex: 1 1 0;
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: 14px;
+}
+
+/* El recorte vive en un nodo interno: el padding del contenedor no se suma a
+ * las dos líneas y la tercera no sangra por el borde. */
+.m3-snackbar__message {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* --- Acción y cierre: botones de texto ----------------------------------
+   Ambos son transparentes: M3 prohíbe botones rellenos o elevados dentro de
+   una snackbar. El target es 48 × 48 sin trucos de `::after`, y la capa de
+   estado usa el color del contenido (M3: +8 / +10 / +10 %). */
+
+.m3-snackbar__action,
+.m3-snackbar__close {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 48px; /* target 48 × 48 */
+  min-block-size: 48px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  cursor: pointer;
+  isolation: isolate;
+  transition: color var(--md-sys-motion-effects-fast);
+}
+
+.m3-snackbar__action::before,
+.m3-snackbar__close::before {
+  content: "";
+  position: absolute;
+  /* Bajo la etiqueta: el `isolation` del botón acota el contexto y la capa
+     queda sobre el fondo transparente, no encima del texto. */
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-snackbar__action:hover:not(:disabled)::before,
+.m3-snackbar__close:hover:not(:disabled)::before {
+  opacity: var(--state-hover);
+}
+
+.m3-snackbar__action:focus-visible::before,
+.m3-snackbar__close:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-snackbar__action:active:not(:disabled)::before,
+.m3-snackbar__close:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-snackbar__action {
+  padding-inline: 12px; /* decisión propia: text button compacto */
+  color: var(--md-sys-color-inverse-primary); /* ActionColor */
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  /* Una acción muy larga trunca en vez de dejar el mensaje a 0 px. */
+  max-inline-size: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Alineación óptica: el último control queda a 8 px del borde. El padding
+ * interno (12) más ese margen dejan 20 px entre la etiqueta y el borde sin
+ * recortar el target. Es una decisión propia. */
+.m3-snackbar__action:last-child,
+.m3-snackbar__close {
+  margin-inline-end: -8px;
+}
+
+.m3-snackbar__close {
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  color: var(--md-sys-color-inverse-on-surface); /* Inverse on surface */
+}
+
+.m3-snackbar__icon {
+  inline-size: var(--m3-snackbar-icon-size);
+  block-size: var(--m3-snackbar-icon-size);
+  font-size: var(--m3-snackbar-icon-size);
+}
+
+/* El anillo global usa `primary`, que sobre `inverse-surface` pierde
+ * contraste en ambos temas. Aquí se usa el rol inverso correspondiente. */
+.m3-snackbar__action:focus-visible {
+  outline-color: var(--md-sys-color-inverse-primary);
+}
+
+.m3-snackbar__close:focus-visible {
+  outline-color: var(--md-sys-color-inverse-on-surface);
+}
+
+/* El anillo va por dentro: fuera del contenedor se sale de la snackbar y pierde
+ * contraste contra la página. */
+.m3-snackbar__action:focus-visible,
+.m3-snackbar__close:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Sin estado deshabilitado en M3: si la acción no está disponible, se omite
+ * la acción (o la snackbar). El estilo existe para que un `disabled`
+ * accidental no parezca pulsable. */
+.m3-snackbar__action:disabled {
+  cursor: not-allowed;
+  color: color-mix(in oklab, var(--md-sys-color-inverse-primary) 38%, transparent);
+}
+
+/* La elipsis necesita un bloque: el botón es inline-flex y el texto suelto no
+ * trunca. El consumidor envuelve la etiqueta en este span. */
+.m3-snackbar__action-label {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m3-snackbar__close:disabled {
+  cursor: not-allowed;
+  color: color-mix(in oklab, var(--md-sys-color-inverse-on-surface) 38%, transparent);
+}
+
+/* --- Movimiento reducido -------------------------------------------------
+   base.css ya recorta las transiciones; aquí además se elimina la entrada
+   desde abajo para que no haya salto de posición. */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-snackbar,
+  .m3-snackbar--open {
+    translate: none;
+  }
+}
+
+/* --- Alto contraste ------------------------------------------------------
+   En colores forzados los fondos se aplanan: el borde conserva el límite y
+   cada texto toma un color de sistema. Decisión propia. */
+
+@media (forced-colors: active) {
+  .m3-snackbar {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  .m3-snackbar__action {
+    color: LinkText;
+  }
+
+  .m3-snackbar__close {
+    color: ButtonText;
+  }
+
+  .m3-snackbar__action:focus-visible,
+  .m3-snackbar__close:focus-visible {
+    outline-color: Highlight;
+  }
+}

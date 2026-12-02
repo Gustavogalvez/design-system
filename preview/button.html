@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Button — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/button.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .page {
+        max-inline-size: 960px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 4vw, 2.5rem);
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .page h1,
+      .page h2 {
+        margin: 0;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4) var(--space-5);
+      }
+
+      .stack {
+        display: grid;
+        gap: var(--space-3);
+        justify-items: start;
+      }
+
+      .note {
+        max-inline-size: 65ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .surface {
+        padding: var(--space-5);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .dialog {
+        display: grid;
+        gap: var(--space-4);
+        inline-size: min(100%, 460px);
+        padding: var(--space-5);
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background: var(--md-sys-color-surface-container-high);
+      }
+
+      .dialog__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--space-2);
+      }
+
+      .measure {
+        display: grid;
+        gap: var(--space-3);
+        justify-items: start;
+        padding: var(--space-4);
+        border: 1px dashed var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-small);
+      }
+
+      .measure code {
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-body-small-size);
+      }
+
+      .code {
+        margin: 0;
+        padding: var(--space-4);
+        overflow: auto;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+
+      code {
+        font-family: var(--md-ref-typeface-mono);
+      }
+
+      /* Estados simulados: copian los valores del componente para poder verlos
+         sin mantener el ratón encima. */
+      .demo-hover::before {
+        opacity: var(--state-hover);
+      }
+
+      .demo-focus::before {
+        opacity: var(--state-focus);
+      }
+
+      .demo-focus {
+        outline: 3px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+
+      .demo-pressed::before {
+        opacity: var(--state-pressed);
+      }
+
+      .demo-pressed {
+        border-radius: var(--md-sys-shape-corner-small);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Material 3 Expressive · CSS
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Button</h1>
+        <p class="m3-type-body-large note">
+          Acción discreta sobre <code>&lt;button&gt;</code> nativo. Cinco colores,
+          dos alturas y cambio de forma al pulsar. La etiqueta usa
+          <code>label-large</code>; el icono guía mide 20 dp y es decorativo.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Variantes</h2>
+        <div class="row">
+          <button class="m3-button m3-button--filled" type="button">
+            <span class="m3-icon m3-icon--20" aria-hidden="true">add</span>
+            <span class="m3-button__label">Relleno</span>
+          </button>
+
+          <button class="m3-button m3-button--tonal" type="button">
+            <span class="m3-button__label">Tonal</span>
+          </button>
+
+          <button class="m3-button m3-button--elevated" type="button">
+            <span class="m3-button__label">Elevado</span>
+          </button>
+
+          <button class="m3-button m3-button--outlined" type="button">
+            <span class="m3-button__label">Contorno</span>
+          </button>
+
+          <button class="m3-button m3-button--text" type="button">
+            <span class="m3-button__label">Texto</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          El relleno es la acción principal; tonal y contorno bajan el énfasis;
+          texto es la acción opcional. Elevado solo se justifica sobre un fondo
+          cargado.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Tamaños e icono
+        </h2>
+        <div class="row">
+          <button class="m3-button m3-button--tonal" type="button">
+            <span class="m3-icon m3-icon--20" aria-hidden="true">download</span>
+            <span class="m3-button__label">Descargar</span>
+          </button>
+
+          <button class="m3-button m3-button--outlined m3-button--sm" type="button">
+            <span class="m3-button__label">Pequeño</span>
+          </button>
+
+          <button class="m3-button m3-button--filled m3-button--sm" type="button">
+            <span class="m3-icon m3-icon--20" aria-hidden="true">check</span>
+            <span class="m3-button__label">Pequeño con icono</span>
+          </button>
+
+          <a class="m3-button m3-button--outlined" href="#contrato">
+            <span class="m3-button__label">Enlace con forma de botón</span>
+          </a>
+        </div>
+        <div class="stack">
+          <div class="measure">
+            <button class="m3-button m3-button--filled" type="button">
+              <span class="m3-icon m3-icon--20" aria-hidden="true">save</span>
+              <span class="m3-button__label">40 · padding 16 · icono 20</span>
+            </button>
+            <code>gap 8 · radio full · pulsado radio 8</code>
+          </div>
+          <div class="measure">
+            <button class="m3-button m3-button--outlined m3-button--sm" type="button">
+              <span class="m3-button__label">32 · padding 12 (decisión propia)</span>
+            </button>
+            <code>ButtonXSmall: alto 32; M3 pide 16 de padding</code>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Estados</h2>
+        <div class="row">
+          <button class="m3-button m3-button--filled" type="button">
+            <span class="m3-button__label">Habilitado</span>
+          </button>
+
+          <button class="m3-button m3-button--filled demo-hover" type="button">
+            <span class="m3-button__label">Hover 8 %</span>
+          </button>
+
+          <button class="m3-button m3-button--filled demo-focus" type="button">
+            <span class="m3-button__label">Foco 10 % + anillo</span>
+          </button>
+
+          <button class="m3-button m3-button--filled demo-pressed" type="button">
+            <span class="m3-button__label">Pulsado 10 % + radio 8</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Los tres últimos son una simulación con los mismos valores del CSS: la
+          capa real solo aparece con el ratón o el teclado. Tabulá por la página
+          para comprobar el foco nativo y mantené pulsado un botón para ver el
+          cambio de forma.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Deshabilitados
+        </h2>
+        <div class="row">
+          <button class="m3-button m3-button--filled" type="button" disabled>
+            <span class="m3-button__label">Relleno</span>
+          </button>
+
+          <button class="m3-button m3-button--tonal" type="button" disabled>
+            <span class="m3-button__label">Tonal</span>
+          </button>
+
+          <button class="m3-button m3-button--elevated" type="button" disabled>
+            <span class="m3-button__label">Elevado</span>
+          </button>
+
+          <button class="m3-button m3-button--outlined" type="button" disabled>
+            <span class="m3-button__label">Contorno</span>
+          </button>
+
+          <button class="m3-button m3-button--text" type="button" disabled>
+            <span class="m3-button__label">Texto</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Contenedor al 10 % y etiqueta al 38 %. El elevado conserva la sombra de
+          nivel 1 y mezcla el contenedor al 38 %: es una desviación conocida
+          frente a M3, que pide elevación 0 y contenedor al 10 %.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">En contexto</h2>
+        <div class="dialog">
+          <p class="m3-type-title-medium m3-type--emphasized">
+            ¿Eliminar el modelo?
+          </p>
+          <p class="m3-type-body-medium">
+            Se borrarán los pesos descargados de el equipo de pruebas. La acción no se puede
+            deshacer.
+          </p>
+          <div class="dialog__actions">
+            <button class="m3-button m3-button--text" type="button">
+              <span class="m3-button__label">Cancelar</span>
+            </button>
+            <button class="m3-button m3-button--outlined" type="button">
+              <span class="m3-button__label">Mover</span>
+            </button>
+            <button class="m3-button m3-button--filled" type="button">
+              <span class="m3-button__label">Eliminar</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          En un diálogo, las acciones de texto se alinean al borde final. La
+          acción destructiva no se convierte en la más llamativa sin querer: si
+          es la principal, el relleno va en ella y el resto baja de énfasis.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
+        <div class="row" dir="rtl">
+          <button class="m3-button m3-button--filled" type="button">
+            <span class="m3-icon m3-icon--20" aria-hidden="true">arrow_forward</span>
+            <span class="m3-button__label">متابعة</span>
+          </button>
+          <button class="m3-button m3-button--outlined" type="button">
+            <span class="m3-button__label">إلغاء</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          El orden del DOM no cambia: el icono sigue antes que la etiqueta y el
+          layout lo espeja solo.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
+        <div class="surface" data-mode="light">
+          <div class="row">
+            <button class="m3-button m3-button--filled" type="button">
+              <span class="m3-icon m3-icon--20" aria-hidden="true">check</span>
+              <span class="m3-button__label">Relleno</span>
+            </button>
+            <button class="m3-button m3-button--tonal" type="button">
+              <span class="m3-button__label">Tonal</span>
+            </button>
+            <button class="m3-button m3-button--outlined" type="button">
+              <span class="m3-button__label">Contorno</span>
+            </button>
+            <button class="m3-button m3-button--text" type="button">
+              <span class="m3-button__label">Texto</span>
+            </button>
+            <button class="m3-button m3-button--filled" type="button" disabled>
+              <span class="m3-button__label">Deshabilitado</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          El modo claro permite revisar el contraste de la capa deshabilitada y
+          del borde de contorno sobre <code>surface-container-low</code>.
+        </p>
+      </section>
+
+      <section id="contrato">
+        <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
+        <pre class="code"><code>&lt;button class="m3-button m3-button--filled" type="button"&gt;
+  &lt;span class="m3-icon m3-icon--20" aria-hidden="true"&gt;add&lt;/span&gt;
+  &lt;span class="m3-button__label"&gt;Nuevo aviso&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;a class="m3-button m3-button--outlined" href="/documentos"&gt;
+  &lt;span class="m3-button__label"&gt;Ver documentos&lt;/span&gt;
+&lt;/a&gt;</code></pre>
+      </section>
+    </main>
+  </body>
+</html>

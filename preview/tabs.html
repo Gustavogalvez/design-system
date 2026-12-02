@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tabs — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/tabs.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .page {
+        max-inline-size: 1080px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 4vw, 3rem);
+      }
+
+      .page header {
+        display: grid;
+        gap: var(--space-2);
+      }
+
+      .page h1,
+      .page h2,
+      .page p {
+        margin: 0;
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-3);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .eyebrow {
+        color: var(--md-sys-color-primary);
+      }
+
+      .hint {
+        max-inline-size: 72ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .frame {
+        min-inline-size: 0; /* el grid no fuerza el ancho de contenido */
+        overflow: clip;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface);
+      }
+
+      .frame--narrow {
+        max-inline-size: 420px;
+      }
+
+      .frame__note {
+        display: grid;
+        gap: var(--space-1);
+        padding: var(--space-4) var(--space-5) var(--space-2);
+      }
+
+      .frame__note p:last-child {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .demo-panel {
+        padding-inline: var(--space-5);
+        padding-block-end: var(--space-5);
+      }
+
+      .demo-panel p + p {
+        margin-block-start: var(--space-2);
+      }
+
+      .demo-state {
+        padding: 0 var(--space-5) var(--space-4);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .notes {
+        display: grid;
+        gap: var(--space-2);
+        max-inline-size: 76ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .notes code {
+        font-family: var(--md-ref-typeface-mono);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .states {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-5);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large eyebrow">Navegación · Material 3 Expressive</p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">Tabs</h1>
+        <p class="m3-type-body-large hint">
+          Pestañas primarias y secundarias sobre <code>&lt;div role="tablist"&gt;</code>,
+          <code>&lt;button role="tab"&gt;</code> y <code>&lt;div role="tabpanel"&gt;</code>.
+          Indicador primario de 3 con spring espacial, secundario de 2, icono y badge
+          opcionales, scroll horizontal, teclado con el behavior y CSS que funciona solo.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Primarias</h2>
+        <p class="m3-type-body-medium hint">
+          Secciones iguales, alto de 48, indicador de 3 con 2 de sangría y etiqueta activa
+          <code>primary</code>. Pasa el cursor o recorre con <kbd>Tab</kbd>.
+        </p>
+        <div class="frame">
+          <div class="m3-tabs">
+            <div class="m3-tabs__scroller">
+              <div class="m3-tabs__list" role="tablist" aria-label="Secciones del viaje">
+                <button class="m3-tabs__tab" role="tab" aria-selected="true">
+                  <span class="m3-tabs__label">Resumen</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__label">Itinerario</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__label">Costos</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Primarias con icono</h2>
+        <p class="m3-type-body-medium hint">
+          Icono de 24 apilado sobre la etiqueta; el contenedor sube a 64. El icono activo
+          usa <code>m3-icon--filled</code>. No mezcles pestañas con y sin icono.
+        </p>
+        <div class="frame">
+          <div class="m3-tabs">
+            <div class="m3-tabs__scroller">
+              <div class="m3-tabs__list" role="tablist" aria-label="Secciones de la cuenta">
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">home</span>
+                  </span>
+                  <span class="m3-tabs__label">Inicio</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="true">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24 m3-icon--filled" aria-hidden="true"
+                      >map</span
+                    >
+                  </span>
+                  <span class="m3-tabs__label">Mapa</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">photo_library</span>
+                  </span>
+                  <span class="m3-tabs__label">Fotos</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">person</span>
+                  </span>
+                  <span class="m3-tabs__label">Perfil</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Badges</h2>
+        <p class="m3-type-body-medium hint">
+          Badge grande superpuesto al icono, badge de punto y badge en línea tras la
+          etiqueta con los 4 publicados. Máximo cuatro caracteres.
+        </p>
+        <div class="frame">
+          <div class="m3-tabs">
+            <div class="m3-tabs__scroller">
+              <div class="m3-tabs__list" role="tablist" aria-label="Bandeja de entrada">
+                <button class="m3-tabs__tab" role="tab" aria-selected="true">
+                  <span class="m3-tabs__icon m3-badge-anchor">
+                    <span class="m3-icon m3-icon--24 m3-icon--filled" aria-hidden="true"
+                      >inbox</span
+                    >
+                    <span class="m3-badge">12</span>
+                  </span>
+                  <span class="m3-tabs__label">Bandeja</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__icon m3-badge-anchor">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">notifications</span>
+                    <span class="m3-badge m3-badge--dot" aria-hidden="true"></span>
+                  </span>
+                  <span class="m3-tabs__label">Avisos</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__label">Mensajes</span>
+                  <span class="m3-badge">4</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Primarias y secundarias</h2>
+        <p class="m3-type-body-medium hint">
+          Las secundarias van siempre debajo. Su indicador mide 2 y ocupa todo el ancho; la
+          etiqueta activa es <code>on-surface</code>, no <code>primary</code>. No llevan
+          icono.
+        </p>
+        <div class="frame">
+          <div class="m3-tabs">
+            <div class="m3-tabs__scroller">
+              <div class="m3-tabs__list" role="tablist" aria-label="Reservas">
+                <button class="m3-tabs__tab" role="tab" aria-selected="true">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24 m3-icon--filled" aria-hidden="true"
+                      >flight</span
+                    >
+                  </span>
+                  <span class="m3-tabs__label">Vuelos</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">hotel</span>
+                  </span>
+                  <span class="m3-tabs__label">Hoteles</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">directions_car</span>
+                  </span>
+                  <span class="m3-tabs__label">Autos</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="m3-tabs m3-tabs--secondary">
+            <div class="m3-tabs__scroller">
+              <div class="m3-tabs__list" role="tablist" aria-label="Filtro de vuelos">
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__label">Todos</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="true">
+                  <span class="m3-tabs__label">Sin escala</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__label">Baratos</span>
+                  <span class="m3-badge">2</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Desplazable</h2>
+        <p class="m3-type-body-medium hint">
+          Ancho por contenido y scroll horizontal. El contenedor lleva
+          <code>tabindex="0"</code> y un nombre accesible para poder desplazarlo con el
+          teclado aunque no haya JS. Pruébalo en una ventana estrecha.
+        </p>
+        <div class="frame frame--narrow">
+          <div class="m3-tabs m3-tabs--scrollable">
+            <div
+              class="m3-tabs__scroller"
+              role="group"
+              aria-label="Categorías desplazables"
+              tabindex="0"
+            >
+              <div class="m3-tabs__list" role="tablist" aria-label="Categorías">
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__label">Todas</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__label">Tecnología</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="true">
+                  <span class="m3-tabs__label">Diseño</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__label">Ciencia</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__label">Cultura</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__label">Viajes</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__label">Gastronomía</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__label">Deportes</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Con el behavior conectado
+        </h2>
+        <p class="m3-type-body-medium hint">
+          Este conjunto lleva <code>data-m3-tabs</code> y paneles reales. Las flechas mueven
+          el foco, <code>Enter</code> o <code>Espacio</code> activan, <code>Home</code> y
+          <code>End</code> van a los extremos. El evento <code>m3-tab-change</code>
+          actualiza la línea de estado.
+        </p>
+        <div class="frame">
+          <div class="m3-tabs" id="tabs-demo">
+            <div class="m3-tabs__scroller">
+              <div
+                class="m3-tabs__list"
+                role="tablist"
+                aria-label="Detalle del viaje"
+                data-m3-tabs
+              >
+                <button
+                  class="m3-tabs__tab"
+                  role="tab"
+                  id="demo-tab-resumen"
+                  aria-controls="demo-panel-resumen"
+                  aria-selected="true"
+                >
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24 m3-icon--filled" aria-hidden="true"
+                      >article</span
+                    >
+                  </span>
+                  <span class="m3-tabs__label">Resumen</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button
+                  class="m3-tabs__tab"
+                  role="tab"
+                  id="demo-tab-itinerario"
+                  aria-controls="demo-panel-itinerario"
+                  aria-selected="false"
+                >
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">map</span>
+                  </span>
+                  <span class="m3-tabs__label">Itinerario</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button
+                  class="m3-tabs__tab"
+                  role="tab"
+                  id="demo-tab-costos"
+                  aria-controls="demo-panel-costos"
+                  aria-selected="false"
+                >
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">payments</span>
+                  </span>
+                  <span class="m3-tabs__label">Costos</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+            <div
+              class="m3-tabs__panel demo-panel"
+              role="tabpanel"
+              id="demo-panel-resumen"
+              aria-labelledby="demo-tab-resumen"
+              tabindex="0"
+            >
+              <p class="m3-type-title-small">Resumen</p>
+              <p class="m3-type-body-medium">
+                Tres días en Oaxaca: llegada el viernes, mercado el sábado y regreso el
+                domingo por la tarde. El panel enfocado con <kbd>Tab</kbd> recibe el anillo
+                del sistema.
+              </p>
+            </div>
+            <div
+              class="m3-tabs__panel demo-panel"
+              role="tabpanel"
+              id="demo-panel-itinerario"
+              aria-labelledby="demo-tab-itinerario"
+              tabindex="0"
+              hidden
+            >
+              <p class="m3-type-title-small">Itinerario</p>
+              <p class="m3-type-body-medium">
+                Viernes 18:00 · llegada. Sábado 09:00 · Zócalo y mercados. Domingo 15:00 ·
+                vuelo de regreso.
+              </p>
+            </div>
+            <div
+              class="m3-tabs__panel demo-panel"
+              role="tabpanel"
+              id="demo-panel-costos"
+              aria-labelledby="demo-tab-costos"
+              tabindex="0"
+              hidden
+            >
+              <p class="m3-type-title-small">Costos</p>
+              <p class="m3-type-body-medium">
+                Vuelos 3.480 · alojamiento 2.100 · comida y transporte 1.260. Total
+                6.840.
+              </p>
+            </div>
+          </div>
+          <p class="m3-type-body-small demo-state" id="tabs-demo-state" role="status">
+            Seleccionada: Resumen
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Tema claro</h2>
+        <p class="m3-type-body-medium hint">
+          Los roles se invierten solos: el componente no fija colores. La etiqueta activa
+          conserva el contraste sobre <code>surface</code>.
+        </p>
+        <div class="frame" data-mode="light">
+          <div class="m3-tabs">
+            <div class="m3-tabs__scroller">
+              <div class="m3-tabs__list" role="tablist" aria-label="Secciones de la cuenta">
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">home</span>
+                  </span>
+                  <span class="m3-tabs__label">Inicio</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">map</span>
+                  </span>
+                  <span class="m3-tabs__label">Mapa</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="true">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24 m3-icon--filled" aria-hidden="true"
+                      >photo_library</span
+                    >
+                  </span>
+                  <span class="m3-tabs__label">Fotos</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">person</span>
+                  </span>
+                  <span class="m3-tabs__label">Perfil</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">RTL</h2>
+        <p class="m3-type-body-medium hint">
+          Propiedades lógicas y flex: el orden se espeja solo, el indicador sigue centrado
+          y el behavior invierte las flechas.
+        </p>
+        <div class="frame" dir="rtl" lang="ar">
+          <div class="m3-tabs">
+            <div class="m3-tabs__scroller">
+              <div class="m3-tabs__list" role="tablist" aria-label="أقسام الحساب">
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">home</span>
+                  </span>
+                  <span class="m3-tabs__label">الرئيسية</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="true">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24 m3-icon--filled" aria-hidden="true"
+                      >search</span
+                    >
+                  </span>
+                  <span class="m3-tabs__label">بحث</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+                <button class="m3-tabs__tab" role="tab" aria-selected="false">
+                  <span class="m3-tabs__icon">
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">person</span>
+                  </span>
+                  <span class="m3-tabs__label">الملف</span>
+                  <span class="m3-tabs__indicator" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Estados y límites</h2>
+        <div class="states">
+          <span class="m3-type-body-medium">Hover: capa 8 %</span>
+          <span class="m3-type-body-medium">Foco: capa 10 % + anillo interior</span>
+          <span class="m3-type-body-medium">Pulsado: capa 10 %</span>
+          <span class="m3-type-body-medium">Activo: indicador + color + icono relleno</span>
+        </div>
+        <div class="notes m3-type-body-medium">
+          <p>
+            En los ejemplos estáticos sin behavior, <kbd>Tab</kbd> recorre todas las
+            pestañas y los estados de hover, foco y pressed se ven, pero el clic no cambia
+            de panel. Solo el conjunto de “Con el behavior conectado” tiene paneles y
+            navegación por flechas.
+          </p>
+          <p>
+            Las tabs <strong>no heredan deshabilitado</strong> (matriz de
+            <code>interaction.md</code>): si un destino no está disponible, se elimina del
+            conjunto en vez de mostrarlo apagado.
+          </p>
+          <p>
+            El indicador de cada pestaña entra con spring espacial desde el centro; no es
+            un elemento compartido que se desplace. Así funciona con conjuntos
+            desplazables o generados sin medir posiciones y sin JS.
+          </p>
+          <p>
+            Con <code>prefers-reduced-motion</code> se apagan el spring y el scroll suave;
+            en <code>forced-colors</code> el divisor pasa a borde y el indicador usa
+            <code>Highlight</code>. A 200 % la etiqueta envuelve y la pestaña crece en alto.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script type="module">
+      import { initAllTabs } from "../src/behaviors/tabs.js";
+
+      initAllTabs();
+
+      const demo = document.querySelector("#tabs-demo");
+      const state = document.querySelector("#tabs-demo-state");
+
+      demo.addEventListener("m3-tab-change", (event) => {
+        const label = event.detail.tab.querySelector(".m3-tabs__label");
+        state.textContent = `Seleccionada: ${label ? label.textContent.trim() : event.detail.tab.id}`;
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,214 @@
+/* Radio button — M3. Markup nativo: input radio + label, sin JavaScript.
+ * Icono 20, capa de estado 40, target 48, punto interior 10, línea 2.
+ * Grupo: fieldset + legend. */
+
+/* --- Grupo ---------------------------------------------------------------- */
+
+.m3-radio-group {
+  display: grid;
+  gap: 0;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.m3-radio-group__legend {
+  margin-block-end: var(--space-1);
+  padding: 0;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+}
+
+.m3-radio-group__support {
+  margin-block-start: var(--space-1);
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+}
+
+/* Extensión: M3 no define estado de error para radio buttons. */
+.m3-radio-group--error .m3-radio-group__support {
+  color: var(--md-sys-color-error);
+}
+
+/* --- Fila ----------------------------------------------------------------- */
+
+.m3-radio {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+}
+
+.m3-radio__input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* El foco se dibuja sobre el icono, no sobre el input invisible. */
+.m3-radio__input:focus-visible {
+  outline: none;
+}
+
+.m3-radio__label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-inline-size: 0;
+  cursor: pointer;
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-radio__text {
+  padding-inline-end: var(--space-2);
+  overflow-wrap: anywhere;
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+}
+
+/* --- Control -------------------------------------------------------------- */
+
+.m3-radio__control {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 48px; /* Target 48 */
+  block-size: 48px; /* Target 48 */
+  color: var(--md-sys-color-on-surface-variant);
+  transition: color var(--md-sys-motion-effects-default);
+}
+
+/* Estado layer: círculo de 40 dp centrado en el target. */
+.m3-radio__control::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 40px; /* StateLayerSize */
+  block-size: 40px; /* StateLayerSize */
+  border-radius: var(--md-sys-shape-corner-full);
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+/* Icono: círculo de 20 dp con línea de 2 dp sin seleccionar. */
+.m3-radio__control::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 20px; /* IconSize */
+  block-size: 20px; /* IconSize */
+  border: 2px solid currentColor; /* UnselectedOutlineWidth */
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  transition:
+    background-color var(--md-sys-motion-effects-default),
+    border-color var(--md-sys-motion-effects-default);
+}
+
+.m3-radio__dot {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 1;
+  inline-size: 10px; /* Selected dot: 20 dp − 2 × 5 dp */
+  block-size: 10px; /* Selected dot: 20 dp − 2 × 5 dp */
+  border-radius: var(--md-sys-shape-corner-full);
+  background: currentColor;
+  transform: scale(0);
+  transition:
+    transform var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-default);
+}
+
+/* --- Seleccionado --------------------------------------------------------- */
+/* M3 dibuja anillo y punto del mismo color (primary); no rellena el círculo. */
+
+.m3-radio__input:checked ~ .m3-radio__label .m3-radio__control {
+  color: var(--md-sys-color-primary);
+}
+
+.m3-radio__input:checked ~ .m3-radio__label .m3-radio__dot {
+  transform: scale(1);
+}
+
+/* --- Estados -------------------------------------------------------------- */
+
+/* Hover: 8 % del color del contenido. */
+.m3-radio__input:not(:disabled) ~ .m3-radio__label:hover .m3-radio__control::before {
+  opacity: var(--state-hover);
+}
+
+/* Foco: anillo de teclado + 10 % de capa de estado. */
+.m3-radio__input:not(:disabled):focus-visible ~ .m3-radio__label .m3-radio__control::after {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 3px;
+}
+
+.m3-radio__input:not(:disabled):focus-visible ~ .m3-radio__label .m3-radio__control::before {
+  opacity: var(--state-focus);
+}
+
+/* Pressed: ripple sólido al 10 %, sin cambiar el tamaño del icono. */
+.m3-radio__input:not(:disabled) ~ .m3-radio__label:active .m3-radio__control::before {
+  opacity: var(--state-pressed);
+}
+
+/* --- Deshabilitado -------------------------------------------------------- */
+
+.m3-radio__input:disabled ~ .m3-radio__label {
+  cursor: not-allowed;
+  opacity: 0.38; /* DisabledSelected/UnselectedIconOpacity */
+}
+
+/* --- Error (extensión) ---------------------------------------------------- */
+
+/* El selector iguala en especificidad al de seleccionado y va después, así
+ * que también pinta el círculo relleno. */
+.m3-radio-group--error .m3-radio__input ~ .m3-radio__label .m3-radio__control {
+  color: var(--md-sys-color-error);
+}
+
+/* --- Alto contraste ------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .m3-radio__control::after {
+    border-color: CanvasText;
+  }
+
+  .m3-radio__input:checked ~ .m3-radio__label .m3-radio__control::after {
+    border-color: Highlight;
+  }
+
+  .m3-radio__input:checked ~ .m3-radio__label .m3-radio__dot {
+    background: Highlight;
+  }
+}
+
+/* --- Movimiento reducido -------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-radio__control,
+  .m3-radio__control::before,
+  .m3-radio__control::after,
+  .m3-radio__dot {
+    transition: none;
+  }
+}

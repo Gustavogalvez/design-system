@@ -1,0 +1,875 @@
+/* ==========================================================================
+   Time picker — Material 3 Expressive
+   Selector de hora con dos entradas conmutables: esfera de reloj (dial) y
+   campos de texto. Se usa acoplado (docked) en una página o dentro de un
+   diálogo modal con scrim.
+
+   Geometría publicada (component-tokens.md, TimePicker / TimeInput v0_210):
+     contenedor padding 24 · radio extra-large · elevación level 3
+     selector de hora 96×80 · separador · periodo 52 de ancho
+     esfera 256 · manecilla 2 · centro 8 · handle 48
+     campo de texto 96×72 · foco 2
+   Lo que M3 no publica va marcado como decisión propia.
+
+   Contrato resumido:
+     .m3-time-picker[data-m3-time-picker] > .m3-time-picker__header
+                                          > .m3-time-picker__view--dial
+                                          > .m3-time-picker__view--input
+                                          > .m3-time-picker__actions
+
+   Esfera sin SVG: cada número vive en un contenedor giratorio de 360° y se
+   contragira para que el dígito quede recto. La manecilla se pinta con un
+   div de 2 px que rota sobre el centro de la esfera.
+
+   Sin JavaScript: los números son <button> reales, los campos son <input>
+   reales con min/max nativos y el periodo son dos botones. El behavior
+   (`src/behaviors/time-picker.js`) añade la selección, el cambio de vista y
+   los eventos.
+   ========================================================================== */
+
+.m3-time-picker {
+  /* --- Contenedor ------------------------------------------------------- */
+  --m3-time-picker-width: 328px; /* 24 + 280 + 24: el selector necesita 280 */
+  --m3-time-picker-padding: 24px; /* Container padding 24.0.dp */
+  --m3-time-picker-gap: 16px; /* decisión propia: ritmo vertical del bloque */
+
+  /* --- Selector de hora -------------------------------------------------- */
+  --m3-time-picker-time-width: 96px; /* TimeSelectorContainerWidth 96.0.dp */
+  --m3-time-picker-time-height: 80px; /* TimeSelectorContainerHeight 80.0.dp */
+  --m3-time-picker-separator-width: 8px; /* decisión propia; M3 no publica ancho */
+
+  /* --- Selector de periodo ----------------------------------------------
+     2 × 48: el target mínimo manda sobre los 80.0.dp publicados. */
+  --m3-time-picker-period-width: 52px; /* PeriodSelectorContainerWidth 52.0.dp */
+  --m3-time-picker-period-height: 96px;
+
+  /* --- Esfera ------------------------------------------------------------ */
+  --m3-time-picker-dial-size: 256px; /* ClockDialContainerSize 256.0.dp */
+  --m3-time-picker-dial-inset: 8px; /* decisión propia: aire del handle al borde */
+  --m3-time-picker-handle-size: 48px; /* ClockDialSelectorHandleContainerSize 48.0.dp */
+  --m3-time-picker-track-width: 2px; /* ClockDialSelectorTrackContainerWidth 2.0.dp */
+  --m3-time-picker-center-size: 8px; /* ClockDialSelectorCenterContainerSize 8.0.dp */
+  --m3-time-picker-radius: calc(
+    50% - var(--m3-time-picker-handle-size) / 2 - var(--m3-time-picker-dial-inset)
+  );
+
+  /* --- Entrada de texto -------------------------------------------------- */
+  --m3-time-picker-field-width: 96px; /* TimeFieldContainerWidth 96.0.dp */
+  --m3-time-picker-field-height: 72px; /* TimeFieldContainerHeight 72.0.dp */
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--m3-time-picker-gap);
+  /* `fit-content` + mínimo publicado: a 200 % de texto el bloque crece en vez
+     de recortar los dígitos; a 320 px de ventana manda el 100 %. */
+  inline-size: fit-content;
+  min-inline-size: min(var(--m3-time-picker-width), 100%);
+  max-inline-size: 100%;
+  padding: var(--m3-time-picker-padding);
+  border-radius: var(--md-sys-shape-corner-extra-large); /* CornerExtraLarge 28dp */
+  background: var(--md-sys-color-surface-container-high); /* ContainerColor */
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level-3); /* ContainerElevation Level3 */
+  font-family: var(--md-ref-typeface-plain);
+  text-align: start;
+}
+
+/* Acoplado: la misma superficie sin elección modal ni scrim. M3 no publica
+   una elevación para docked; se aplana y se separa con el contorno. */
+.m3-time-picker--docked {
+  box-shadow: none;
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+/* --- Cabecera ------------------------------------------------------------- */
+
+.m3-time-picker__header {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.m3-time-picker__label {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant); /* Label (headline) */
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+  overflow-wrap: break-word;
+}
+
+/* --- Vistas --------------------------------------------------------------- */
+
+.m3-time-picker__view {
+  display: grid;
+  gap: var(--m3-time-picker-gap);
+  min-inline-size: 0;
+}
+
+/* `hidden` gana al display de la vista. */
+.m3-time-picker__view[hidden] {
+  display: none;
+}
+
+/* Sin JavaScript la conmutación no existe: se muestran las dos entradas para
+   que la esfera y los campos sigan siendo usables. */
+@media (scripting: none) {
+  .m3-time-picker__view[hidden] {
+    display: grid;
+  }
+}
+
+.m3-time-picker__selector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+/* --- Hora grande (entrada dial) ------------------------------------------ */
+
+.m3-time-picker__time {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  min-inline-size: var(--m3-time-picker-time-width);
+  inline-size: auto;
+  min-block-size: var(--m3-time-picker-time-height);
+  block-size: auto;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-small); /* CornerSmall 8dp */
+  background: var(--md-sys-color-surface-container-highest); /* Input field */
+  color: var(--md-sys-color-on-surface); /* Input text */
+  font-family: var(--md-ref-typeface-brand);
+  font-size: var(--md-sys-typescale-display-large-size);
+  line-height: var(--md-sys-typescale-display-large-line);
+  letter-spacing: var(--md-sys-typescale-display-large-tracking);
+  font-weight: var(--md-sys-typescale-display-large-weight);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast);
+}
+
+/* Campo activo: el que edita la esfera. */
+.m3-time-picker__time[aria-pressed="true"] {
+  background: var(--md-sys-color-primary-container); /* Input field (selected) */
+  color: var(--md-sys-color-on-primary-container); /* Input text (selected) */
+}
+
+.m3-time-picker__time::before {
+  content: "";
+  position: absolute;
+  z-index: -1; /* sobre el fondo, bajo el dígito */
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-time-picker__time:hover:not(:disabled)::before {
+  opacity: var(--state-hover);
+}
+
+.m3-time-picker__time:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-time-picker__time:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+/* M3 Expressive: al pulsar la forma se estrecha. */
+.m3-time-picker__time:active:not(:disabled) {
+  border-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.m3-time-picker__time:disabled {
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+  cursor: not-allowed;
+}
+
+.m3-time-picker__separator {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--m3-time-picker-separator-width);
+  min-block-size: var(--m3-time-picker-time-height);
+  block-size: auto;
+  color: var(--md-sys-color-on-surface); /* Time selector separator */
+  font-family: var(--md-ref-typeface-brand);
+  font-size: var(--md-sys-typescale-display-large-size);
+  line-height: 1;
+  font-weight: var(--md-sys-typescale-display-large-weight);
+}
+
+/* --- Selector de periodo -------------------------------------------------- */
+
+.m3-time-picker__period {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--m3-time-picker-period-width);
+  min-block-size: var(--m3-time-picker-period-height);
+  block-size: auto;
+  border: 1px solid var(--md-sys-color-outline); /* Period selector outline */
+  border-radius: var(--md-sys-shape-corner-small);
+  background: transparent;
+}
+
+.m3-time-picker__period-button {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 0;
+  /* 96 de contenedor − 2 de borde − 1 de divisor = 46,5 por botón. El mínimo
+     táctil manda: 48, y el contenedor crece a 99. */
+  min-block-size: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface); /* Period selector text */
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  cursor: pointer;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast);
+}
+
+/* Radios solo en los extremos: el relleno seleccionado no se sale del borde. */
+.m3-time-picker__period-button:first-child {
+  border-start-start-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+  border-start-end-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+}
+
+.m3-time-picker__period-button:last-child {
+  border-end-start-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+  border-end-end-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+}
+
+.m3-time-picker__period-button + .m3-time-picker__period-button {
+  border-block-start: 1px solid var(--md-sys-color-outline);
+}
+
+.m3-time-picker__period-button[aria-pressed="true"] {
+  background: var(--md-sys-color-tertiary-container); /* Period selector (selected) */
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+.m3-time-picker__period-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-time-picker__period-button:hover:not(:disabled)::before {
+  opacity: var(--state-hover);
+}
+
+.m3-time-picker__period-button:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-time-picker__period-button:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-time-picker__period-button:disabled {
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+  cursor: not-allowed;
+}
+
+/* --- Esfera ----------------------------------------------------------------
+   La rotación se multiplica por --m3-time-picker-dir (-1 en RTL) para
+   espejar la esfera sin cambiar el markup. */
+
+.m3-time-picker__dial {
+  --m3-time-picker-dir: 1;
+  /* `min()` en vez de `max-inline-size`: en una pista `auto` el máximo no
+     aplicaba y la esfera se salía 19 px a 320. */
+  --m3-time-picker-dial-size: min(256px, 100%);
+  /* El handle escala con la esfera (48 en 256). Si no, a 220 los 12 números de
+     48 quedaban a 40 px y se solapaban. */
+  --m3-time-picker-handle-size: calc(var(--m3-time-picker-dial-size) * 0.1875);
+  /* La manecilla usa el mismo radio: sin esto se quedaba 3,4 px corta a 220. */
+  --m3-time-picker-radius: calc(
+    50% - var(--m3-time-picker-handle-size) / 2 - var(--m3-time-picker-dial-inset)
+  );
+
+  position: relative;
+  isolation: isolate;
+  inline-size: var(--m3-time-picker-dial-size);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: var(--md-sys-shape-corner-full); /* ClockDialShape CornerFull */
+  background: var(--md-sys-color-surface-container-highest); /* Clock dial */
+  /* Los contenedores de los números giran 360° y su caja sobresale del
+     círculo; se recorta para no crear scroll horizontal. El inset deja sitio
+     al anillo de foco. */
+  overflow: clip;
+  touch-action: manipulation;
+}
+
+[dir="rtl"] .m3-time-picker__dial {
+  --m3-time-picker-dir: -1;
+}
+
+/* Manecilla: nace en el centro y apunta hacia arriba; el behavior fija el
+   ángulo en --m3-time-picker-angle (0 = 12). */
+.m3-time-picker__track {
+  position: absolute;
+  z-index: 0;
+  inset-block-end: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--m3-time-picker-track-width);
+  block-size: var(--m3-time-picker-radius);
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary); /* Dial selector track */
+  rotate: calc(var(--m3-time-picker-angle, 0deg) * var(--m3-time-picker-dir));
+  pointer-events: none;
+  transition: rotate var(--md-sys-motion-spatial-fast);
+}
+
+.m3-time-picker__center {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  margin: auto;
+  inline-size: var(--m3-time-picker-center-size);
+  block-size: var(--m3-time-picker-center-size);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary); /* Clock dial selector center */
+  pointer-events: none;
+}
+
+.m3-time-picker__ticks {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+/* 12 contenedores de 360°: el número se coloca arriba y el contenedor gira. */
+.m3-time-picker__tick {
+  position: absolute;
+  inset: 0;
+  rotate: calc(
+    var(--m3-time-picker-index) * 30deg * var(--m3-time-picker-dir)
+  );
+  pointer-events: none;
+}
+
+.m3-time-picker__tick:nth-child(1) { --m3-time-picker-index: 0; }
+.m3-time-picker__tick:nth-child(2) { --m3-time-picker-index: 1; }
+.m3-time-picker__tick:nth-child(3) { --m3-time-picker-index: 2; }
+.m3-time-picker__tick:nth-child(4) { --m3-time-picker-index: 3; }
+.m3-time-picker__tick:nth-child(5) { --m3-time-picker-index: 4; }
+.m3-time-picker__tick:nth-child(6) { --m3-time-picker-index: 5; }
+.m3-time-picker__tick:nth-child(7) { --m3-time-picker-index: 6; }
+.m3-time-picker__tick:nth-child(8) { --m3-time-picker-index: 7; }
+.m3-time-picker__tick:nth-child(9) { --m3-time-picker-index: 8; }
+.m3-time-picker__tick:nth-child(10) { --m3-time-picker-index: 9; }
+.m3-time-picker__tick:nth-child(11) { --m3-time-picker-index: 10; }
+.m3-time-picker__tick:nth-child(12) { --m3-time-picker-index: 11; }
+
+.m3-time-picker__number {
+  position: absolute;
+  inset-block-start: var(--m3-time-picker-dial-inset);
+  /* Físico: el centrado se combina con `translate: -50%`, que también lo es.
+     Con `inset-inline-start` en RTL el anillo se descentraba y rotaba. */
+  left: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: var(--m3-time-picker-handle-size);
+  block-size: var(--m3-time-picker-handle-size);
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface); /* Dial label (unselected) */
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  translate: -50% 0;
+  rotate: calc(
+    var(--m3-time-picker-index) * -30deg * var(--m3-time-picker-dir)
+  );
+  pointer-events: auto;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast);
+}
+
+.m3-time-picker__number[aria-pressed="true"] {
+  background: var(--md-sys-color-primary); /* handle seleccionado */
+  color: var(--md-sys-color-on-primary); /* Dial label (selected) */
+}
+
+.m3-time-picker__number:disabled {
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+  cursor: not-allowed;
+}
+
+/* Anillo de foco por fuera del número: sobre el relleno `primary` del handle
+   seleccionado el anillo global quedaría pegado al borde, así que se separa 2. */
+.m3-time-picker__number:focus-visible {
+  outline-offset: 2px;
+}
+
+/* --- Entrada de texto ----------------------------------------------------- */
+
+.m3-time-picker__input-group {
+  display: grid;
+  justify-items: center;
+  flex: 0 1 auto;
+  inline-size: auto;
+  min-inline-size: var(--m3-time-picker-field-width);
+  gap: var(--space-2);
+}
+
+.m3-time-picker__input {
+  box-sizing: border-box;
+  inline-size: 100%; /* se encoge con el grupo; los 96 son el máximo */
+  min-inline-size: 0;
+  min-block-size: var(--m3-time-picker-field-height); /* TimeFieldContainerHeight */
+  block-size: auto;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-small); /* TimeFieldContainerShape */
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-brand);
+  font-size: var(--md-sys-typescale-display-medium-size);
+  line-height: var(--md-sys-typescale-display-medium-line);
+  letter-spacing: var(--md-sys-typescale-display-medium-tracking);
+  font-weight: var(--md-sys-typescale-display-medium-weight);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast);
+}
+
+.m3-time-picker__input::-webkit-outer-spin-button,
+.m3-time-picker__input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.m3-time-picker .m3-time-picker__input:focus {
+  outline: 2px solid var(--md-sys-color-primary); /* TimeFieldFocusOutlineWidth 2.0.dp */
+  outline-offset: -2px;
+  background: var(--md-sys-color-primary-container); /* Input field (selected) */
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.m3-time-picker__input:hover:not(:disabled):not(:focus) {
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-surface-container-highest) 92%,
+    var(--md-sys-color-on-surface)
+  );
+}
+
+.m3-time-picker__input[aria-invalid="true"] {
+  outline: 2px solid var(--md-sys-color-error);
+  outline-offset: -2px;
+}
+
+.m3-time-picker__input:disabled {
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 4%,
+    transparent
+  );
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+  cursor: not-allowed;
+}
+
+.m3-time-picker__input-label {
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+  text-align: center;
+}
+
+/* En la vista de texto el separador se alinea con las cajas, no con la
+   etiqueta que va debajo. */
+.m3-time-picker__view--input .m3-time-picker__selector {
+  align-items: flex-start;
+}
+
+.m3-time-picker__view--input .m3-time-picker__separator {
+  align-self: flex-start;
+  block-size: var(--m3-time-picker-field-height);
+}
+
+/* --- Acciones -------------------------------------------------------------- */
+
+.m3-time-picker__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.m3-time-picker__actions-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto; /* sin icon button, las acciones caen al final */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* Icon button de 48 de target con capa de 40, igual que el del diálogo. */
+.m3-time-picker__icon-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant); /* Icon button */
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--md-sys-motion-effects-fast);
+}
+
+.m3-time-picker__icon-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  margin: auto;
+  inline-size: 40px; /* State layer 40.0.dp */
+  block-size: 40px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-time-picker__icon-button:hover:not(:disabled)::before {
+  opacity: var(--state-hover);
+}
+
+.m3-time-picker__icon-button:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-time-picker__icon-button:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-time-picker__icon-button:disabled {
+  color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface-variant) 38%,
+    transparent
+  );
+  cursor: not-allowed;
+}
+
+.m3-time-picker__icon-button .m3-icon {
+  display: block;
+  font-size: 24px; /* IconSize 24.0.dp */
+}
+
+/* Text buttons de Cancelar / OK. */
+.m3-time-picker__action {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 48px;
+  min-block-size: 48px;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-primary); /* Text buttons */
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    color var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast);
+}
+
+.m3-time-picker__action::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-time-picker__action:hover:not(:disabled)::before {
+  opacity: var(--state-hover);
+}
+
+.m3-time-picker__action:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-time-picker__action:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-time-picker__action:active:not(:disabled) {
+  border-radius: var(--md-sys-shape-corner-small);
+}
+
+.m3-time-picker__action:disabled {
+  color: color-mix(in oklab, var(--md-sys-color-primary) 38%, transparent);
+  cursor: not-allowed;
+}
+
+/* --- Variante modal -------------------------------------------------------
+   <dialog> nativo: foco atrapado, Esc y top layer los pone el navegador.
+   Solo se estiliza la superficie, el scrim y la entrada. */
+
+.m3-time-picker-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  block-size: fit-content;
+  max-inline-size: calc(100vw - 2 * var(--space-4));
+  max-block-size: calc(100dvh - 2 * var(--space-4));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: none;
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity var(--md-sys-motion-effects-fast),
+    scale var(--md-sys-motion-spatial-fast),
+    display var(--md-sys-motion-spatial-fast),
+    overlay var(--md-sys-motion-spatial-fast);
+  transition-behavior: allow-discrete;
+}
+
+.m3-time-picker-dialog[open] {
+  display: block;
+  opacity: 1;
+  scale: 1;
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+.m3-time-picker-dialog > .m3-time-picker {
+  max-inline-size: 100%;
+}
+
+.m3-time-picker-dialog::backdrop {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-scrim) 32%,
+    transparent
+  );
+  transition: background-color var(--md-sys-motion-effects-default);
+
+  @starting-style {
+    background-color: transparent;
+  }
+}
+
+/* El bloqueo del scroll lo pone `:root:has(dialog:modal)` en dialog.css, que ya
+   cubre este <dialog>: repetirlo aquí duplicaba la regla. */
+
+/* --- 320 px y texto grande ------------------------------------------------
+   Por debajo de 400 la página ya come margen: el contenedor baja a 16 de
+   padding y la hora grande a display-medium para que los dos campos y el
+   periodo quepan sin desbordar. Decisión propia; M3 publica 24 fijos. */
+
+@media (width < 400px) {
+  .m3-time-picker {
+    --m3-time-picker-padding: 16px;
+    --m3-time-picker-time-width: 68px;
+    --m3-time-picker-field-width: 68px;
+  }
+
+  .m3-time-picker__time,
+  .m3-time-picker__separator {
+    font-size: var(--md-sys-typescale-display-medium-size);
+    line-height: var(--md-sys-typescale-display-medium-line);
+  }
+
+  .m3-time-picker__time {
+    padding-inline: var(--space-1);
+  }
+
+  .m3-time-picker__actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* --- Movimiento reducido -------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-time-picker__track,
+  .m3-time-picker__time,
+  .m3-time-picker__number,
+  .m3-time-picker__period-button,
+  .m3-time-picker__input,
+  .m3-time-picker-dialog,
+  .m3-time-picker-dialog::backdrop {
+    transition: none;
+  }
+
+  .m3-time-picker-dialog {
+    scale: 1;
+  }
+}
+
+/* --- Colores forzados -----------------------------------------------------
+   Los rellenos se aplanan: el estado seleccionado se conserva con Highlight
+   y se añade borde para no depender solo del color. */
+
+@media (forced-colors: active) {
+  .m3-time-picker {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .m3-time-picker__time,
+  .m3-time-picker__input {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .m3-time-picker__dial {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .m3-time-picker__track,
+  .m3-time-picker__center {
+    background: CanvasText;
+  }
+
+  .m3-time-picker__number {
+    color: CanvasText;
+  }
+
+  .m3-time-picker__number[aria-pressed="true"],
+  .m3-time-picker__time[aria-pressed="true"],
+  .m3-time-picker__period-button[aria-pressed="true"] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .m3-time-picker__time[aria-pressed="true"],
+  .m3-time-picker__period-button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .m3-time-picker__period {
+    border-color: CanvasText;
+  }
+
+  .m3-time-picker__period-button + .m3-time-picker__period-button {
+    border-block-start-color: CanvasText;
+  }
+
+  .m3-time-picker__action,
+  .m3-time-picker__icon-button {
+    color: ButtonText;
+  }
+
+  .m3-time-picker__input:focus {
+    outline-color: Highlight;
+  }
+
+  .m3-time-picker__action::before,
+  .m3-time-picker__icon-button::before,
+  .m3-time-picker__time::before,
+  .m3-time-picker__period-button::before {
+    display: none;
+  }
+
+  .m3-time-picker__action:disabled,
+  .m3-time-picker__icon-button:disabled,
+  .m3-time-picker__time:disabled,
+  .m3-time-picker__period-button:disabled,
+  .m3-time-picker__input:disabled {
+    color: GrayText;
+  }
+
+  .m3-time-picker-dialog {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+}
+
+/* `hidden` manda sobre el `display: flex` del contenedor. */
+.m3-time-picker[hidden] {
+  display: none;
+}

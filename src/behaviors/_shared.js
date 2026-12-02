@@ -1,0 +1,214 @@
+/**
+ * Utilidades internas compartidas por los behaviors del design system.
+ *
+ * No forma parte de la API pública: los módulos la importan con ruta relativa
+ * y el paquete no la documenta. Todo es DOM puro y nada toca `document` al
+ * importarse, de modo que los módulos siguen siendo seguros en SSR.
+ */
+
+/**
+ * Elementos que pueden recibir foco por tabulación. Es la misma lista en todos
+ * los paneles modales: si diverge, la trampa de foco deja huecos.
+ */
+export const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+].join(",");
+
+/**
+ * @param {Element} element
+ * @returns {boolean} `true` si el navegador le da caja (aunque sea 0×0).
+ */
+export function isVisible(element) {
+  return element.getClientRects().length > 0;
+}
+
+/**
+ * Candidatos a foco dentro de un contenedor, en orden de documento. No filtra
+ * por `tabIndex`: hay widgets con roving tabindex que lo gestionan aparte.
+ * @param {ParentNode} root
+ * @returns {HTMLElement[]}
+ */
+export function focusable(root) {
+  return [...root.querySelectorAll(FOCUSABLE_SELECTOR)].filter(isVisible);
+}
+
+/* --- Bloqueo de scroll ---------------------------------------------------- */
+
+/* Un contador por documento: dos paneles apilados (un drawer sobre un date
+ * picker, por ejemplo) no deben devolver el scroll al cerrarse el primero. */
+const scrollLocks = new WeakMap();
+
+/** @param {Document} [doc] */
+export function lockScroll(doc = document) {
+  const state = scrollLocks.get(doc) ?? { count: 0, overflow: "" };
+  if (state.count === 0) {
+    state.overflow = doc.documentElement.style.overflow;
+    doc.documentElement.style.overflow = "hidden";
+    scrollLocks.set(doc, state);
+  }
+  state.count += 1;
+}
+
+/** @param {Document} [doc] */
+export function unlockScroll(doc = document) {
+  const state = scrollLocks.get(doc);
+  if (!state) return;
+  state.count = Math.max(0, state.count - 1);
+  if (state.count > 0) return;
+  doc.documentElement.style.overflow = state.overflow;
+  scrollLocks.delete(doc);
+}
+
+/* --- Foco ----------------------------------------------------------------- */
+
+/**
+ * Cancela el reintento de foco pendiente de una instancia.
+ * @param {{ _focusFrame?: { view: Window, id: number } | null }} instance
+ */
+export function cancelFocusFrame(instance) {
+  const frame = instance._focusFrame;
+  if (!frame) return;
+  instance._focusFrame = null;
+  frame.view.cancelAnimationFrame?.(frame.id);
+}
+
+/**
+ * Enfoca ya y, si el navegador aún no aplica el foco (panel que todavía no es
+ * visible en este frame), reintenta en el siguiente. Requiere que la instancia
+ * exponga `isOpen` y `_destroyed`.
+ *
+ * @param {{ isOpen?: boolean, _destroyed?: boolean, _focusFrame?: unknown }} instance
+ * @param {HTMLElement | null} target
+ * @param {{ preventScroll?: boolean, scrollIntoView?: boolean }} [options]
+ */
+export function focusWhenReady(
+  instance,
+  target,
+  { preventScroll = true, scrollIntoView = false } = {},
+) {
+  if (!target || typeof target.focus !== "function") return;
+
+  const apply = () => {
+    if (instance._destroyed || instance.isOpen === false) return;
+    if (typeof target.isConnected === "boolean" && !target.isConnected) return;
+    target.focus({ preventScroll });
+    if (scrollIntoView) {
+      target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  };
+
+  /* Un reintento pendiente apunta a un destino anterior: se descarta siempre,
+     no solo cuando este foco falla, para no robar el foco después. */
+  cancelFocusFrame(instance);
+  apply();
+
+  const doc = target.ownerDocument;
+  if (doc && doc.activeElement === target) return;
+
+  const view = doc?.defaultView;
+  if (!view || typeof view.requestAnimationFrame !== "function") return;
+
+  const id = view.requestAnimationFrame(() => {
+    instance._focusFrame = null;
+    apply();
+  });
+  instance._focusFrame = { view, id };
+}
+
+/**
+ * Mantiene el foco dentro de un panel modal. Al envolver, el destino puede
+ * quedar fuera de la zona visible de un contenido desplazado: `scrollIntoView`
+ * lo devuelve a la vista.
+ *
+ * @param {HTMLElement} container
+ * @param {KeyboardEvent} event
+ * @param {{ scrollIntoView?: boolean }} [options]
+ */
+export function trapTab(container, event, { scrollIntoView = false } = {}) {
+  /* Solo lo que está en el orden de tabulación real: `button[tabindex="-1"]`
+     (roving, celdas de calendario) no debe ser el extremo del ciclo. */
+  const list = focusable(container).filter((el) => el.tabIndex >= 0);
+  const doc = container.ownerDocument;
+  const active = doc ? doc.activeElement : null;
+
+  if (list.length === 0) {
+    event.preventDefault();
+    container.focus({ preventScroll: true });
+    return;
+  }
+
+  const first = list[0];
+  const last = list[list.length - 1];
+  /* Fuera del ciclo: el fondo, el propio panel (`tabindex="-1"`) o cualquier
+     hijo que no sea tabulable. Sin esto, Shift+Tab escapa del panel. */
+  const outside = !container.contains(active) || !list.includes(active);
+
+  const wrap = (target) => {
+    event.preventDefault();
+    target.focus();
+    if (scrollIntoView) {
+      target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  };
+
+  if (event.shiftKey && (active === first || outside)) {
+    wrap(last);
+  } else if (!event.shiftKey && (active === last || outside)) {
+    wrap(first);
+  }
+}
+
+/* --- Disparadores --------------------------------------------------------- */
+
+/**
+ * Sincroniza los disparadores externos de un panel: `aria-controls`,
+ * `aria-expanded` y `aria-haspopup`. Devuelve los encontrados para que el
+ * llamante pueda usar el primero como punto de retorno del foco cuando el
+ * panel nace abierto.
+ *
+ * @param {string} attribute Atributo que guarda el id, sin corchetes.
+ * @param {string} id
+ * @param {boolean} isOpen
+ * @param {Document} [doc]
+ * @returns {HTMLElement[]}
+ */
+export function syncToggles(attribute, id, isOpen, doc = document) {
+  const found = [];
+  const ElementCtor = doc.defaultView?.HTMLElement ?? globalThis.HTMLElement;
+  for (const toggle of doc.querySelectorAll(`[${attribute}]`)) {
+    if (toggle.getAttribute(attribute) !== id) continue;
+
+    toggle.setAttribute("aria-controls", id);
+    toggle.setAttribute("aria-expanded", String(isOpen));
+    if (!toggle.hasAttribute("aria-haspopup")) {
+      toggle.setAttribute("aria-haspopup", "dialog");
+    }
+    if (ElementCtor && toggle instanceof ElementCtor) found.push(toggle);
+  }
+  return found;
+}
+
+/**
+ * Cierra todos los paneles abiertos del registro menos el actual. Evita que dos
+ * paneles modales compartan pantalla y suelte el scroll dos veces.
+ *
+ * @param {Map<any, any>} registry
+ * @param {any} current
+ * @param {(other: any) => boolean} [isOpen]
+ */
+export function closeOthers(
+  registry,
+  current,
+  isOpen = (other) => other.isOpen,
+) {
+  for (const other of registry.values()) {
+    if (other === current) continue;
+    if (!isOpen(other)) continue;
+    other.close({ restoreFocus: false });
+  }
+}

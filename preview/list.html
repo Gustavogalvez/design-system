@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>List — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/list.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .page {
+        max-inline-size: 1080px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 4vw, 2.5rem);
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-block-start: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .page h1,
+      .page h2,
+      .page h3 {
+        margin: 0;
+      }
+
+      .hint {
+        color: var(--md-sys-color-on-surface-variant);
+        margin: 0;
+      }
+
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: var(--space-5);
+        align-items: start;
+      }
+
+      .demo {
+        display: grid;
+        gap: var(--space-2);
+        min-inline-size: 0;
+      }
+
+      .demo__title {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .narrow {
+        max-inline-size: 20rem;
+      }
+
+      .card-demo {
+        max-inline-size: 420px;
+      }
+
+      .card-demo .m3-card__sub {
+        margin-block-end: var(--space-2);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Containment · Material 3 Expressive
+        </p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">List</h1>
+        <p class="m3-type-body-large">
+          Filas de 56, 72 y 88 dp sobre <code>&lt;ul&gt;</code>/<code>&lt;li&gt;</code>.
+          El ítem interactivo es un enlace o un botón que ocupa toda la fila; no
+          se anidan acciones. Pasa el cursor y tabula para ver hover, foco y
+          pulsado.
+        </p>
+      </header>
+
+      <section id="alturas">
+        <h2 class="m3-type-title-large m3-type--emphasized">Alturas</h2>
+        <p class="hint m3-type-body-medium">
+          La clase describe las líneas de contenido; la altura es un mínimo y la
+          fila crece con el texto.
+        </p>
+        <div class="cols">
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Una línea · 56 dp</p>
+            <ul class="m3-list">
+              <li class="m3-list__item">
+                <div class="m3-list__row">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">folder</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Documentos</span>
+                  </span>
+                  <span class="m3-list__trailing">12</span>
+                </div>
+              </li>
+              <li class="m3-list__item">
+                <div class="m3-list__row">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">music_note</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Música</span>
+                  </span>
+                  <span class="m3-list__trailing">
+                    <span class="m3-icon" aria-hidden="true">chevron_right</span>
+                  </span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Dos líneas · 72 dp</p>
+            <ul class="m3-list">
+              <li class="m3-list__item m3-list__item--two-line">
+                <div class="m3-list__row">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">backup</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Copia de seguridad</span>
+                    <span class="m3-list__supporting">Última: hoy a las 04:00</span>
+                  </span>
+                  <span class="m3-list__trailing">OK</span>
+                </div>
+              </li>
+              <li class="m3-list__item m3-list__item--two-line">
+                <div class="m3-list__row">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">cloud</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Sincronización</span>
+                    <span class="m3-list__supporting">3 dispositivos conectados</span>
+                  </span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Tres líneas · 88 dp</p>
+            <ul class="m3-list">
+              <li class="m3-list__item m3-list__item--three-line">
+                <div class="m3-list__row">
+                  <span class="m3-list__leading">
+                    <span
+                      class="m3-list__avatar"
+                      style="background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container)"
+                      >MG</span
+                    >
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__overline">Avisos</span>
+                    <span class="m3-list__label">Servidor el servidor de ejemplo</span>
+                    <span class="m3-list__supporting"
+                      >Se reinició anoche.</span
+                    >
+                  </span>
+                  <span class="m3-list__trailing">
+                    <span class="m3-icon" aria-hidden="true">chevron_right</span>
+                  </span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="leading">
+        <h2 class="m3-type-title-large m3-type--emphasized">Leading</h2>
+        <p class="hint m3-type-body-medium">
+          Icono de 24, avatar de 40 y miniatura de 56. Los iconos son
+          decorativos.
+        </p>
+        <div class="cols">
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Avatar con iniciales</p>
+            <ul class="m3-list">
+              <li class="m3-list__item m3-list__item--two-line">
+                <div class="m3-list__row">
+                  <span class="m3-list__leading">
+                    <span
+                      class="m3-list__avatar"
+                      style="background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container)"
+                      >GA</span
+                    >
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Gustavo A.</span>
+                    <span class="m3-list__supporting">Administrador</span>
+                  </span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Miniatura 56 × 56</p>
+            <ul class="m3-list">
+              <li class="m3-list__item m3-list__item--two-line">
+                <div class="m3-list__row">
+                  <span class="m3-list__leading">
+                    <span
+                      class="m3-list__media"
+                      aria-hidden="true"
+                      style="background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary))"
+                    ></span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Flujo de trabajo</span>
+                    <span class="m3-list__supporting">ComfyUI · el equipo de pruebas</span>
+                  </span>
+                  <span class="m3-list__trailing">Abrir</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="interactiva">
+        <h2 class="m3-type-title-large m3-type--emphasized">Interactiva</h2>
+        <p class="hint m3-type-body-medium">
+          Enlaces y un botón. Toda la fila es el target; no hay controles dentro.
+        </p>
+        <div class="cols">
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Enlaces</p>
+            <ul class="m3-list">
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#enlaces">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">inbox</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Bandeja de entrada</span>
+                  </span>
+                  <span class="m3-list__trailing">
+                    <span class="m3-icon" aria-hidden="true">chevron_right</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#enlaces">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">send</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Enviados</span>
+                  </span>
+                  <span class="m3-list__trailing">24</span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#enlaces">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">delete</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Papelera</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Botón</p>
+            <ul class="m3-list">
+              <li class="m3-list__item m3-list__item--two-line">
+                <button class="m3-list__row" type="button">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">restart_alt</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Reiniciar contenedor</span>
+                    <span class="m3-list__supporting"
+                      >SillyTavern en el servidor de ejemplo</span
+                    >
+                  </span>
+                  <span class="m3-list__trailing">
+                    <span class="m3-icon" aria-hidden="true">chevron_right</span>
+                  </span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="seleccionada">
+        <h2 class="m3-type-title-large m3-type--emphasized">Seleccionada</h2>
+        <p class="hint m3-type-body-medium">
+          <code>aria-current="page"</code> más el check del markup. El fondo, el
+          peso bold y el icono son tres señales, no solo color.
+        </p>
+        <div class="narrow">
+          <ul class="m3-list">
+            <li class="m3-list__item m3-list__item--selected">
+              <a class="m3-list__row" href="#seleccion" aria-current="page">
+                <span class="m3-list__leading">
+                  <span class="m3-icon m3-icon--filled" aria-hidden="true"
+                    >check</span
+                  >
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Bandeja de entrada</span>
+                </span>
+              </a>
+            </li>
+            <li class="m3-list__item">
+              <a class="m3-list__row" href="#seleccion">
+                <span class="m3-list__leading">
+                  <span class="m3-icon" aria-hidden="true">send</span>
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Enviados</span>
+                </span>
+              </a>
+            </li>
+            <li class="m3-list__item">
+              <a class="m3-list__row" href="#seleccion">
+                <span class="m3-list__leading">
+                  <span class="m3-icon" aria-hidden="true">schedule</span>
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Programados</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="deshabilitada">
+        <h2 class="m3-type-title-large m3-type--emphasized">Deshabilitada</h2>
+        <p class="hint m3-type-body-medium">
+          Opacidad 0.38, sin capa de estado ni puntero. El enlace deshabilitado va
+          sin <code>href</code> y con <code>aria-disabled</code>.
+        </p>
+        <div class="narrow">
+          <ul class="m3-list">
+            <li class="m3-list__item">
+              <button class="m3-list__row" type="button" disabled>
+                <span class="m3-list__leading">
+                  <span class="m3-icon" aria-hidden="true">cloud_off</span>
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Sincronización desactivada</span>
+                </span>
+                <span class="m3-list__trailing">Off</span>
+              </button>
+            </li>
+            <li class="m3-list__item">
+              <a
+                class="m3-list__row"
+                aria-disabled="true"
+                tabindex="-1"
+              >
+                <span class="m3-list__leading">
+                  <span class="m3-icon" aria-hidden="true">lock</span>
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Sin permiso</span>
+                </span>
+              </a>
+            </li>
+            <li class="m3-list__item m3-list__item--disabled">
+              <div class="m3-list__row">
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Fila estática deshabilitada</span>
+                </span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="separadores">
+        <h2 class="m3-type-title-large m3-type--emphasized">Separadores</h2>
+        <p class="hint m3-type-body-medium">
+          Solo en listas sin contención. Línea de 1 dp con 16 dp de sangría a
+          cada lado.
+        </p>
+        <div class="narrow">
+          <ul class="m3-list m3-list--divided">
+            <li class="m3-list__item">
+              <div class="m3-list__row">
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Panel</span>
+                </span>
+                <span class="m3-list__trailing">Hoy</span>
+              </div>
+            </li>
+            <li class="m3-list__item">
+              <div class="m3-list__row">
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Extensiones</span>
+                </span>
+                <span class="m3-list__trailing">6</span>
+              </div>
+            </li>
+            <li class="m3-list__item">
+              <div class="m3-list__row">
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Registros</span>
+                </span>
+                <span class="m3-list__trailing">Hoy</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="tarjeta">
+        <h2 class="m3-type-title-large m3-type--emphasized">Dentro de una tarjeta</h2>
+        <p class="hint m3-type-body-medium">
+          La lista no pinta fondo: hereda el contenedor de la tarjeta. Usa aire
+          entre filas en lugar de separadores.
+        </p>
+        <div class="card-demo">
+          <div class="m3-card m3-card--filled">
+            <p class="m3-type-title-medium m3-type--emphasized">Ajustes</p>
+            <p class="m3-card__sub m3-type-body-small">
+              Preferencias de la sesión actual
+            </p>
+            <ul class="m3-list">
+              <li class="m3-list__item m3-list__item--two-line">
+                <a class="m3-list__row" href="#tarjeta">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">palette</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Tema</span>
+                    <span class="m3-list__supporting">Violeta expresivo</span>
+                  </span>
+                  <span class="m3-list__trailing">
+                    <span class="m3-icon" aria-hidden="true">chevron_right</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-list__item m3-list__item--two-line">
+                <a class="m3-list__row" href="#tarjeta">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">translate</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Idioma</span>
+                    <span class="m3-list__supporting">Español (Chile)</span>
+                  </span>
+                  <span class="m3-list__trailing">
+                    <span class="m3-icon" aria-hidden="true">chevron_right</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="texto-largo">
+        <h2 class="m3-type-title-large m3-type--emphasized">Texto largo</h2>
+        <p class="hint m3-type-body-medium">
+          Sin modificador el texto envuelve y la fila crece. Con
+          <code>--truncate</code>, una línea con puntos suspensivos.
+        </p>
+        <div class="cols">
+          <div class="demo narrow">
+            <p class="demo__title m3-type-label-medium">Envolver</p>
+            <ul class="m3-list">
+              <li class="m3-list__item m3-list__item--two-line">
+                <div class="m3-list__row">
+                  <span class="m3-list__text">
+                    <span class="m3-list__label"
+                      >Un nombre de destino bastante más largo de lo habitual
+                      para comprobar el salto de línea</span
+                    >
+                    <span class="m3-list__supporting"
+                      >https://ejemplo.cl/una/ruta/extremadamente/larga/sin/espacios/que/debe/dividirse</span
+                    >
+                  </span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="demo narrow">
+            <p class="demo__title m3-type-label-medium">Truncar</p>
+            <ul class="m3-list m3-list--truncate">
+              <li class="m3-list__item m3-list__item--two-line">
+                <div class="m3-list__row">
+                  <span class="m3-list__text">
+                    <span class="m3-list__label"
+                      >Un nombre de destino bastante más largo de lo habitual
+                      para comprobar el recorte</span
+                    >
+                    <span class="m3-list__supporting"
+                      >https://ejemplo.cl/una/ruta/extremadamente/larga/sin/espacios/que/debe/dividirse</span
+                    >
+                  </span>
+                  <span class="m3-list__trailing">
+                    <span class="m3-icon" aria-hidden="true">chevron_right</span>
+                  </span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="rtl">
+        <h2 class="m3-type-title-large m3-type--emphasized">RTL</h2>
+        <p class="hint m3-type-body-medium">
+          Propiedades lógicas: leading, contenido y trailing se reflejan solos.
+          Los iconos direccionales se espejan desde el markup.
+        </p>
+        <div class="narrow" dir="rtl">
+          <ul class="m3-list m3-list--divided">
+            <li class="m3-list__item">
+              <a class="m3-list__row" href="#rtl">
+                <span class="m3-list__leading">
+                  <span class="m3-icon" aria-hidden="true">folder</span>
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Documentos</span>
+                </span>
+                <span class="m3-list__trailing">
+                  <span class="m3-icon" aria-hidden="true">chevron_left</span>
+                </span>
+              </a>
+            </li>
+            <li class="m3-list__item m3-list__item--two-line">
+              <a class="m3-list__row" href="#rtl">
+                <span class="m3-list__leading">
+                  <span class="m3-icon" aria-hidden="true">image</span>
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Imágenes generadas</span>
+                  <span class="m3-list__supporting">ComfyUI · el equipo de pruebas</span>
+                </span>
+                <span class="m3-list__trailing">12</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="texto-200">
+        <h2 class="m3-type-title-large m3-type--emphasized">Texto al 200 %</h2>
+        <p class="hint m3-type-body-medium">
+          Tokens tipográficos al doble. La altura es mínima: la fila crece y no
+          recorta. El padding de tres líneas no escala (es geometría dp).
+        </p>
+        <div class="narrow">
+          <ul
+            class="m3-list"
+            style="
+              --md-sys-typescale-body-large-size: 2rem;
+              --md-sys-typescale-body-large-line: 3rem;
+              --md-sys-typescale-body-medium-size: 1.75rem;
+              --md-sys-typescale-body-medium-line: 2.5rem;
+            "
+          >
+            <li class="m3-list__item m3-list__item--two-line">
+              <a class="m3-list__row" href="#zoom">
+                <span class="m3-list__leading">
+                  <span class="m3-icon" aria-hidden="true">zoom_in</span>
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Etiqueta grande</span>
+                  <span class="m3-list__supporting"
+                    >El supporting también crece sin solaparse.</span
+                  >
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

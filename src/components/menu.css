@@ -1,0 +1,458 @@
+/* ==========================================================================
+   Menu — Material 3 Expressive
+   Superficie temporal con acciones. Este archivo cubre el menú baseline
+   (dropdown y exposed dropdown) tal y como lo publica M3: superficie
+   `surface-container`, radio 4, elevación 2, 8 dp de padding vertical,
+   ancho 112–280, ítems de 48 con icono de 24 y etiqueta label-large.
+
+   Posicionamiento: el menú es un popover (`popover="manual"`) colocado con
+   CSS Anchor Positioning (`position-anchor` + `position-area`). Si el
+   navegador no soporta anchor positioning, el popover conserva la posición
+   centrada que le da el UA; si no soporta popover, el menú cae a
+   `position: absolute` dentro de `.m3-menu-anchor`. En ningún caso hay un
+   motor de posicionamiento en JavaScript.
+
+   JS opcional: `src/behaviors/menu.js` aporta abrir/cerrar, foco, teclado y
+   `aria-expanded`. Sin él, el CSS sigue describiendo la superficie y los
+   estados, pero el consumidor debe controlar `showPopover()`.
+
+   Contrato resumido:
+     <div class="m3-menu-anchor">
+       <button class="m3-menu__trigger" aria-haspopup="menu"
+               aria-expanded="false" aria-controls="menu-1">…</button>
+       <div class="m3-menu" id="menu-1" role="menu" popover="manual">…</div>
+     </div>
+   ========================================================================== */
+
+.m3-menu-anchor {
+  position: relative;
+  display: inline-flex;
+  max-inline-size: 100%;
+  vertical-align: middle;
+}
+
+/* El disparador ocupa el ancho de su contenedor (útil en exposed dropdown). */
+.m3-menu-anchor--block {
+  display: flex;
+  inline-size: 100%;
+}
+
+/* Nombre de ancla por defecto para páginas con un solo menú. El behavior
+ * asigna un nombre único por instancia cuando hay varios. */
+.m3-menu__trigger {
+  anchor-name: --m3-menu-anchor;
+}
+
+/* --- Superficie ---------------------------------------------------------- */
+
+.m3-menu {
+  /* --- Tokens del componente -------------------------------------------- */
+  --m3-menu-container-color: var(--md-sys-color-surface-container); /* Baseline: Surface container */
+  --m3-menu-min-inline-size: 112px; /* Container width min 112dp */
+  --m3-menu-max-inline-size: 280px; /* Container width max 280dp */
+  --m3-menu-padding-block: 8px; /* Container vertical padding 8dp */
+  --m3-menu-item-height: 48px; /* List item height 48dp */
+  --m3-menu-item-padding-block: 12px; /* Padding vertical del ítem (12/16) */
+  --m3-menu-item-padding-inline: 16px; /* Padding horizontal del ítem (12/16) */
+  --m3-menu-item-gap: 12px; /* Padding between elements within an item 12dp */
+  --m3-menu-icon-size: 24px; /* Leading/trailing icon size 24dp */
+  --m3-menu-divider-space: 8px; /* Divider top/bottom padding 8dp */
+  --m3-menu-gap: 4px; /* Separación con el ancla: decisión propia, no publicada */
+  --m3-menu-item-shape: var(--md-sys-shape-corner-extra-small); /* 4dp; inner radius del contenedor */
+
+  box-sizing: border-box;
+  inline-size: max-content;
+  min-inline-size: var(--m3-menu-min-inline-size);
+  /* 280 dp de máximo, pero nunca más ancho que el viewport con 16 dp de aire. */
+  max-inline-size: min(
+    var(--m3-menu-max-inline-size),
+    calc(100dvw - 2 * var(--space-4))
+  );
+  /* Los menús largos hacen scroll; nunca desbordan la ventana. */
+  max-block-size: calc(100dvh - 2 * var(--space-4));
+  padding-block: var(--m3-menu-padding-block);
+  padding-inline: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-extra-small); /* ContainerShape CornerExtraSmall */
+  background: var(--m3-menu-container-color);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level-2); /* ContainerElevation Level2 */
+  font-family: var(--md-ref-typeface-plain);
+  text-align: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Sin popover, el menú se ancla al wrapper con posición absoluta. No mide ni
+ * reparte colisiones: es el fallback documentado para navegadores antiguos. */
+@supports not selector(:popover-open) {
+  .m3-menu {
+    position: absolute;
+    z-index: var(--z-overlay);
+    inset-block-start: calc(100% + var(--m3-menu-gap));
+    inset-inline-start: 0;
+    display: none;
+    margin: 0;
+  }
+
+  .m3-menu[data-m3-menu-open] {
+    display: block;
+  }
+
+  .m3-menu[hidden] {
+    display: none;
+  }
+}
+
+/* Con popover + anchor positioning: debajo del disparador, alineado al inicio
+ * del eje inline. `position-try-fallbacks` deja que el navegador elija la
+ * posición de reserva si la principal no alcanza. */
+@supports (position-area: block-end) {
+  .m3-menu[popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    margin-block-start: var(--m3-menu-gap);
+    position-anchor: --m3-menu-anchor;
+    position-area: block-end span-inline-end;
+    /* Las combinaciones cubren los dos ejes: con solo flip-block o flip-inline
+       el menú se quedaba fuera del viewport en ventanas estrechas. */
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+    justify-self: start;
+    align-self: start;
+  }
+}
+
+/* Entrada sutil, solo si el sistema no pide movimiento reducido. */
+@media (prefers-reduced-motion: no-preference) {
+  .m3-menu[popover] {
+    transition:
+      opacity var(--md-sys-motion-effects-fast),
+      transform var(--md-sys-motion-spatial-fast);
+  }
+
+  @starting-style {
+    .m3-menu[popover]:popover-open {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+}
+
+/* --- Encabezado de grupo ------------------------------------------------- */
+
+.m3-menu__group {
+  display: block;
+}
+
+.m3-menu__header {
+  display: block;
+  padding-block: var(--space-2) var(--space-1);
+  padding-inline: var(--m3-menu-item-padding-inline);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-small-size);
+  line-height: var(--md-sys-typescale-label-small-line);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+  font-weight: var(--md-sys-typescale-label-small-weight);
+  overflow-wrap: anywhere;
+}
+
+/* --- Ítem ---------------------------------------------------------------- */
+
+.m3-menu__item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--m3-menu-item-gap);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--m3-menu-item-height);
+  margin: 0;
+  padding-block: var(--m3-menu-item-padding-block);
+  padding-inline: var(--m3-menu-item-padding-inline);
+  border: 0;
+  border-radius: var(--m3-menu-item-shape);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size); /* Label large */
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast);
+}
+
+/* Capa de estado bajo el contenido, como en M3 (8/10/10 %). */
+.m3-menu__item::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+/* --- Slots --------------------------------------------------------------- */
+
+.m3-menu__leading,
+.m3-menu__trailing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-menu__leading {
+  inline-size: var(--m3-menu-icon-size);
+  block-size: var(--m3-menu-icon-size);
+}
+
+.m3-menu__trailing {
+  margin-inline-start: auto;
+}
+
+/* El glifo mide 1em; se fija la caja para que la ligadura no ensanche el ítem
+ * mientras la fuente carga. */
+.m3-menu__leading .m3-icon,
+.m3-menu__trailing .m3-icon {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
+  font-size: var(--m3-menu-icon-size);
+  line-height: 1;
+}
+
+.m3-menu__text {
+  display: grid;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.m3-menu__label {
+  display: block;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.m3-menu__supporting {
+  display: block;
+  min-inline-size: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  font-weight: var(--md-sys-typescale-body-small-weight);
+  overflow-wrap: anywhere;
+}
+
+/* Atajo alineado al final del ítem. No lo anuncia el lector por sí solo: el
+ * contrato pide `aria-keyshortcuts` en el ítem. */
+.m3-menu__shortcut {
+  flex: 0 0 auto;
+  max-inline-size: 45%;
+  margin-inline-start: auto;
+  overflow: hidden;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Divider ------------------------------------------------------------- */
+
+.m3-menu__divider {
+  block-size: 0;
+  margin-block: var(--m3-menu-divider-space);
+  margin-inline: 0;
+  border: 0;
+  border-block-start: 1px solid var(--md-sys-color-outline-variant); /* Divider height 1dp */
+  pointer-events: none;
+}
+
+/* --- Selección ----------------------------------------------------------- */
+
+/* El check ocupa el slot leading y se reserva en todos los ítems del menú
+ * seleccionable (`.m3-menu--selectable`) para que el texto no se desplace. */
+.m3-menu__check {
+  visibility: hidden;
+}
+
+.m3-menu__item[aria-checked="true"] .m3-menu__check,
+.m3-menu__item--selected .m3-menu__check {
+  visibility: visible;
+}
+
+/* M3 Expressive (vertical menu, standard): tertiary-container para el ítem
+ * seleccionado. El check es la segunda señal, no solo el color. */
+.m3-menu__item[aria-checked="true"],
+.m3-menu__item--selected {
+  background: var(--md-sys-color-tertiary-container); /* Selected container */
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+.m3-menu__item[aria-checked="true"]
+  :is(.m3-menu__leading, .m3-menu__trailing, .m3-menu__supporting, .m3-menu__shortcut),
+.m3-menu__item--selected
+  :is(.m3-menu__leading, .m3-menu__trailing, .m3-menu__supporting, .m3-menu__shortcut) {
+  color: inherit;
+}
+
+/* --- Estados ------------------------------------------------------------- */
+
+@media (hover: hover) {
+  .m3-menu__item:hover:not([aria-disabled="true"]):not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-menu__item:focus-visible {
+  /* Dentro del menú desplazable, `outline-offset` positivo se recorta.
+     `on-surface` mantiene el anillo por encima de 3:1 sobre el fondo del menú
+     en claro y en oscuro. */
+  outline: 3px solid var(--md-sys-color-on-surface);
+  outline-offset: -3px;
+  border-radius: var(--m3-menu-item-shape);
+}
+
+/* Sobre el fondo del seleccionado (`tertiary-container`) el color cambia. */
+.m3-menu__item[aria-checked="true"]:focus-visible,
+.m3-menu__item--selected:focus-visible {
+  outline-color: var(--md-sys-color-on-tertiary-container);
+}
+
+.m3-menu__item:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-menu__item:active:not([aria-disabled="true"]):not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+/* --- Deshabilitado ------------------------------------------------------- */
+
+/* M3: las opciones no disponibles se muestran, no se eliminan. Se usa
+ * `aria-disabled` (no `disabled`) para que puedan recibir foco como pide M3. */
+.m3-menu__item:disabled,
+.m3-menu__item[aria-disabled="true"] {
+  opacity: 0.38; /* DisabledLabelTextOpacity / DisabledLeadingIconOpacity */
+  cursor: default;
+}
+
+.m3-menu__item:disabled::before,
+.m3-menu__item[aria-disabled="true"]::before {
+  content: none;
+}
+
+/* --- Exposed dropdown: disparador con forma de campo --------------------- */
+
+/* Variante opcional para abrir el menú desde un campo de selección. No
+ * sustituye al text field del sistema; solo dibuja el disparador. */
+.m3-menu__field {
+  display: flex;
+  align-items: center;
+  gap: var(--m3-menu-item-gap);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 56px; /* OutlinedTextField container height */
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--md-sys-color-outline); /* OutlineWidth 1dp */
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast);
+}
+
+.m3-menu__field:hover {
+  border-color: var(--md-sys-color-on-surface);
+}
+
+.m3-menu__field:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+  border-color: var(--md-sys-color-primary);
+}
+
+.m3-menu__field .m3-icon {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-menu__field-value {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Alto contraste ------------------------------------------------------ */
+
+@media (forced-colors: active) {
+  /* La sombra no se dibuja: el borde de sistema separa el menú del fondo. */
+  .m3-menu {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  .m3-menu__divider {
+    border-block-start-color: CanvasText;
+  }
+
+  /* El anillo de foco no puede ser Highlight sobre Highlight: se pierde. */
+  .m3-menu__item:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+
+  /* En el ítem seleccionado el fondo es Highlight: el anillo va en su texto. */
+  .m3-menu__item[aria-checked="true"]:focus-visible,
+  .m3-menu__item--selected:focus-visible {
+    outline-color: HighlightText;
+  }
+
+  .m3-menu__item[aria-checked="true"],
+  .m3-menu__item--selected {
+    background: Highlight;
+    color: HighlightText;
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .m3-menu__item:disabled,
+  .m3-menu__item[aria-disabled="true"] {
+    color: GrayText;
+    opacity: 1;
+  }
+}

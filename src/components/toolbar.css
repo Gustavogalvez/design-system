@@ -1,0 +1,225 @@
+/* ==========================================================================
+   Toolbar — Material 3 Expressive
+   Contenedor de acciones de la página. Dos variantes:
+
+   - Docked: ocupa todo el ancho, esquinas rectas, alto 64. Va al fondo de la
+     ventana y agrupa acciones globales que se repiten entre páginas.
+   - Floating: píldora de alto 64, CornerFull y elevación 2. Agrupa acciones
+     contextuales y flota sobre el contenido donde el consumidor la coloque.
+
+   El contenedor no tiene interacción propia: los estados viven en los
+   elementos colocados dentro (icon buttons, buttons, campos). Sin JavaScript.
+   ========================================================================== */
+
+.m3-toolbar {
+  /* --- Tokens del componente -------------------------------------------- */
+  /* Icono, caja, capa y target de las acciones los publica `.m3-icon-button`;
+     la barra solo reserva el hueco de 48 que pide su target. */
+  --m3-toolbar-height: 64px; /* DockedToolbar/FloatingToolbar ContainerHeight 64.0.dp */
+  /* FloatingToolbar ContainerBetweenSpace 4.0.dp; DockedToolbar ContainerMinSpacing
+     4.0.dp. M3 publica 32 (ContainerMaxSpacing) como separación por defecto
+     entre elementos, pero cada icon button ya aporta su propio aire dentro
+     del target de 48: con 32 la barra se deshilacha. Se usa el mínimo y se
+     deja el valor configurable. Decisión propia. */
+  --m3-toolbar-gap: 4px;
+  --m3-toolbar-inset-inline: 16px; /* DockedToolbar ContainerLeading/TrailingSpace 16.0.dp */
+  --m3-toolbar-floating-inset: 8px; /* FloatingToolbar ContainerLeading/TrailingSpace 8.0.dp */
+  --m3-toolbar-external-margin: 16px; /* FloatingToolbar ContainerExternalPadding 16.0.dp */
+  --m3-toolbar-elevation: var(--md-sys-elevation-level-0);
+
+  /* --- Color: esquema estándar ------------------------------------------ */
+  /* M3: contenedor = Surface container; título = On surface. Los icon buttons
+     conservan el color de `.m3-icon-button` (On surface variant). Vibrant
+     (abajo) cambia los dos roles del contenedor y el color de las acciones. */
+  --m3-toolbar-container: var(--md-sys-color-surface-container);
+  --m3-toolbar-content: var(--md-sys-color-on-surface);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--m3-toolbar-gap);
+  box-sizing: border-box;
+  /* Sin mínimo implícito: a 320 px una barra `--vibrant` con varias acciones
+     medía 357 y dejaba la última fuera de la ventana. */
+  min-inline-size: 0;
+  /* min-block-size, no block-size: si el texto crece (zoom de texto, 200 %),
+     la barra crece en vez de recortar los targets de 48. */
+  min-block-size: var(--m3-toolbar-height);
+  border-radius: var(--md-sys-shape-corner-none); /* DockedToolbar ContainerShape CornerNone */
+  background: var(--m3-toolbar-container);
+  box-shadow: var(--m3-toolbar-elevation);
+  color: var(--m3-toolbar-content);
+  font-family: var(--md-ref-typeface-plain);
+  /* La barra no recorta: el anillo de foco y la sombra de las acciones deben
+     poder pintar fuera de su caja. El título trunca por su cuenta. */
+  overflow: visible;
+}
+
+/* --- Variante docked -----------------------------------------------------
+   A todo el ancho y con el relleno lateral mínimo de 16. En web puede llevar
+   separador (borde superior) para despegarla del contenido. En pantallas
+   grandes M3 permite redondearla; aquí se deja recta por defecto y el
+   consumidor puede hacerlo con su propio CSS (no hay token de radio). */
+
+.m3-toolbar--docked {
+  inline-size: 100%;
+  padding-inline: var(--m3-toolbar-inset-inline);
+  /* Si el consumidor la fija al borde inferior, el área segura del dispositivo
+     se suma por debajo sin robar altura al contenido (64 interiores). */
+  padding-block: 0 env(safe-area-inset-bottom, 0px);
+  min-block-size: calc(var(--m3-toolbar-height) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Separador opcional en el borde superior: 1dp en outline-variant. */
+.m3-toolbar--docked.m3-toolbar--separated {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+}
+
+/* --- Variante floating ---------------------------------------------------
+   Píldora del tamaño de su contenido: el consumidor decide dónde va. Para
+   fijarla abajo, ver docs/toolbar.md (position: fixed + safe-area-inset); el
+   componente no fija nada por sí solo.
+   `100%` es el bloque contenedor: el viewport cuando la barra es fixed. El
+   margen externo de 16 se descuenta para que nunca toque el borde. */
+
+.m3-toolbar--floating {
+  inline-size: fit-content;
+  /* El margen externo de 16 (ContainerExternalPadding) se descuenta del bloque
+     contenedor. El segundo término (`100dvw`) evita que una pista de grid o
+     flex dimensionada por max-content ensanche la barra más que la ventana. */
+  max-inline-size: min(
+    calc(100% - 2 * var(--m3-toolbar-external-margin)),
+    calc(100dvw - 2 * var(--m3-toolbar-external-margin))
+  );
+  padding-inline: var(--m3-toolbar-floating-inset);
+  padding-block: 0;
+  border-radius: var(--md-sys-shape-corner-full); /* FloatingToolbar ContainerShape CornerFull */
+  /* M3: elevación por defecto; puede quitarse si el contenido de debajo ya es
+     visualmente distinto (--m3-toolbar-elevation: level-0). */
+  --m3-toolbar-elevation: var(--md-sys-elevation-level-2);
+}
+
+/* --- Variante vibrant (color) --------------------------------------------
+   Esquema de alta énfasis para llamar la atención sobre los controles o
+   señalar un cambio temporal de comportamiento (p. ej. modo edición).
+   Mapeo M3: contenedor = Primary container; contenido = On primary container;
+   icon button estándar = On primary container. Decisión de color: se
+   implementa con roles, sin colores literales. */
+
+.m3-toolbar--vibrant {
+  --m3-toolbar-container: var(--md-sys-color-primary-container);
+  --m3-toolbar-content: var(--md-sys-color-on-primary-container);
+}
+
+/* --- Slots ---------------------------------------------------------------
+   La barra es una fila: grupo inicial, título, slot central opcional y grupo
+   de acciones. Todos los márgenes son lógicos, así que en RTL los extremos se
+   intercambian solos. */
+
+.m3-toolbar__leading,
+.m3-toolbar__actions,
+.m3-toolbar__center {
+  display: flex;
+  align-items: center;
+  gap: var(--m3-toolbar-gap);
+  min-inline-size: 0;
+}
+
+.m3-toolbar__leading {
+  flex: 0 1 auto;
+}
+
+/* Título de la página, sin convertirlo en encabezado: el nivel semántico lo
+   decide el consumidor con la etiqueta (<h1>, <h2> o <span>). */
+.m3-toolbar__title {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Slot central: un control (segmento, campo, título) o un grupo de acciones.
+   Absorbe el espacio libre y centra su contenido; a 320 deja de crecer y
+   encoge su contenido. */
+.m3-toolbar__center {
+  flex: 1 1 auto;
+  justify-content: center;
+  overflow: clip;
+  /* El slot mide 48: 40 de caja + 4 de margen por lado. El anillo (3 px con
+     offset 2) sobresale 1 px de ese margen, así que el área de recorte se
+     amplía para no cortarlo. */
+  overflow-clip-margin: 1px;
+}
+
+/* Acciones al extremo final. En una barra que solo tiene acciones, usa el
+   slot central para repartirlas; el margen automático aquí no tiene aire que
+   empujar. */
+.m3-toolbar__actions {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* --- Acción: `.m3-icon-button` dentro de la barra ------------------------
+   La acción ES un icon button: la caja de 40, la capa de estado de 40, el
+   target de 48 con ::after, hover/foco/pressed, deshabilitado y la
+   alternancia con `aria-pressed` los pone `src/components/icon-button.css`.
+   Aquí solo se reserva el hueco de 48 que pide el target (40 + 4 de margen
+   por lado): así dos targets contiguos no se solapan aun con el gap de 4, y
+   el título sigue alineado con la caja de 40. */
+
+.m3-toolbar__action {
+  flex: none;
+  margin: 4px; /* (target 48 - caja 40) / 2 */
+}
+
+/* Con el tamaño extra pequeño (32) los targets de 48 de dos acciones contiguas
+ * se solapaban: el margen lateral sube a 8 para dejar 48 exactos. */
+.m3-toolbar__action.m3-icon-button--xs {
+  margin: 4px 8px;
+}
+
+/* Vibrant: la guía de toolbars mapea el icon button estándar a
+   On primary container. Las variantes filled/tonal/outlined conservan su
+   propio rol de color; el seleccionado sigue dibujándose con forma y glifo
+   relleno desde icon-button.css. */
+.m3-toolbar--vibrant
+  .m3-toolbar__action.m3-icon-button:not(:disabled):not(.m3-icon-button--filled):not(.m3-icon-button--tonal):not(.m3-icon-button--outlined) {
+  color: var(--md-sys-color-on-primary-container);
+}
+
+/* --- Responsive ---------------------------------------------------------
+   Compacto: la barra ocupa el ancho completo y el título trunca con elipsis.
+   Los targets de 48 no encogen. Cuando no caben más acciones, M3 manda un
+   menú de desbordamiento en el slot final, no reducir los targets. */
+
+@media (max-width: 599px) {
+  .m3-toolbar--floating {
+    /* En compacto la píldora puede acercarse más al borde sin tocarlo. */
+    --m3-toolbar-external-margin: 8px;
+  }
+}
+
+/* --- Alto contraste ------------------------------------------------------
+   El icon button ya se dibuja en colores forzados (borde ButtonText, borde
+   Highlight y glifo relleno en el seleccionado); aquí solo se conserva el
+   contenedor, que pierde su fondo. */
+
+@media (forced-colors: active) {
+  .m3-toolbar--floating {
+    border: 1px solid CanvasText;
+  }
+
+  .m3-toolbar--docked.m3-toolbar--separated {
+    border-block-start: 1px solid CanvasText;
+  }
+}
+
+/* --- Movimiento reducido -------------------------------------------------
+   La barra no transiciona nada por su cuenta: color y opacidad de las
+   acciones viven en `.m3-icon-button`, que ya neutraliza sus transiciones. */

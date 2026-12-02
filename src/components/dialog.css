@@ -1,0 +1,496 @@
+/* ==========================================================================
+   Dialog — Material 3 Expressive
+   Ventana modal delante del contenido de la app. Dos variantes: básica y a
+   pantalla completa.
+
+   El comportamiento lo pone la plataforma. El consumidor abre con
+   `dialog.showModal()` y el navegador se encarga de todo: foco atrapado,
+   `Esc` → cierre, `::backdrop`, top layer y anuncio como diálogo modal. Este
+   archivo solo estiliza el estado `[open]` y su transición de entrada/salida.
+
+   Contrato básico:
+     .m3-dialog[open] > .m3-dialog__icon? + .m3-dialog__headline
+                       + .m3-dialog__body + .m3-dialog__actions
+
+   Contrato a pantalla completa (.m3-dialog--full-screen):
+     .m3-dialog[open] > .m3-dialog__app-bar (__icon-button + __headline +
+                        __action) + .m3-dialog__body + .m3-dialog__footer?
+   ========================================================================== */
+
+/* --- Contenedor ----------------------------------------------------------- */
+
+.m3-dialog {
+  /* Geometría publicada (componente Dialog v0_210 y guía de contenedores).
+     Lo que M3 no publica va marcado como decisión propia. */
+  --m3-dialog-min-inline-size: 280px; /* ContainerWidth min 280.0.dp */
+  --m3-dialog-max-inline-size: 560px; /* ContainerWidth max 560.0.dp */
+  --m3-dialog-padding: 24px; /* Padding 24.0.dp (arriba, lados y abajo) */
+  --m3-dialog-icon-size: 24px; /* IconSize 24.0.dp */
+  --m3-dialog-gap-icon: 16px; /* Icono → titular 16.0.dp */
+  --m3-dialog-gap-title: 16px; /* Titular → cuerpo 16.0.dp */
+  --m3-dialog-gap-actions: 24px; /* Cuerpo → acciones 24.0.dp */
+  --m3-dialog-gap-buttons: 8px; /* Botón → botón 8.0.dp */
+  --m3-dialog-bar-size: 56px; /* Header / bottom action bar 56.0.dp */
+
+  /* Decisiones propias; ver docs/dialog.md. */
+  --m3-dialog-edge: 24px; /* aire mínimo entre el diálogo y la ventana */
+  --m3-dialog-bar-padding: 12px; /* 12 + 12 del text button = 24 ópticos */
+  --m3-dialog-max-block: 90dvh; /* tope de alto del conjunto */
+  --m3-dialog-chrome-block: 160px; /* cabecera + acciones, sin icono */
+  /* El notch de la etiqueta flotante del text field se pinta con el color del
+     diálogo, no con `surface`, para que no aparezca un recorte más claro. */
+  --text-field-label-background: var(--md-sys-color-surface-container-high);
+
+  box-sizing: border-box;
+  /* Cerrado por defecto. `display` entra en la transición con allow-discrete,
+     así que el navegador mantiene el diálogo pintado durante la salida. */
+  display: none;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  /* Se ajusta al contenido y se acota entre 280 y 560, como el diálogo de
+     Compose (IntrinsicSize.Max + widthIn). A 320 px de ventana nunca desborda:
+     el máximo baja a `100 % − 48px`. */
+  inline-size: fit-content;
+  min-inline-size: min(
+    var(--m3-dialog-min-inline-size),
+    calc(100% - 2 * var(--m3-dialog-edge))
+  );
+  max-inline-size: min(
+    var(--m3-dialog-max-inline-size),
+    calc(100% - 2 * var(--m3-dialog-edge))
+  );
+  max-block-size: min(
+    calc(100dvh - 2 * var(--m3-dialog-edge)),
+    var(--m3-dialog-max-block)
+  );
+  padding: var(--m3-dialog-padding);
+  /* El scroll vive en el cuerpo: aquí se recorta para respetar el radio. */
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-extra-large); /* CornerExtraLarge 28dp */
+  background: var(--md-sys-color-surface-container-high); /* ContainerColor */
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level-3); /* ContainerElevation Level3 */
+  font-family: var(--md-ref-typeface-plain);
+  text-align: start;
+  /* Entrada desde el 90 %; la salida reutiliza la misma transición. */
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity var(--md-sys-motion-effects-fast),
+    scale var(--md-sys-motion-spatial-fast),
+    display var(--md-sys-motion-spatial-fast),
+    overlay var(--md-sys-motion-spatial-fast);
+  /* `display` y `overlay` son discretas: sin esto el cierre sería instantáneo
+     y el diálogo saldría del top layer antes de terminar el fundido. */
+  transition-behavior: allow-discrete;
+}
+
+/* Abierto: `showModal()` añade `open`. Flex en columna deja que el cuerpo
+   encoja y scrollee mientras la cabecera y las acciones quedan fijas. */
+.m3-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  scale: 1;
+
+  /* Punto de partida de la entrada: se aplica solo al primer frame. Va
+     anidado para que el estado inicial viva junto al final de la misma regla. */
+  @starting-style {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+/* --- Scrim ----------------------------------------------------------------
+   `::backdrop` solo existe en modo modal; lo pinta el navegador. El 32 % de
+   negro es el velo habitual de M3 para diálogos (no publicado en la guía). */
+
+.m3-dialog::backdrop {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-scrim) 32%,
+    transparent
+  );
+  transition: background-color var(--md-sys-motion-effects-default);
+
+  @starting-style {
+    background-color: transparent;
+  }
+}
+
+/* --- Icono, titular y cuerpo ---------------------------------------------- */
+
+.m3-dialog__icon {
+  display: block;
+  /* Centrado en el eje transversal: el icono y el titular comparten eje. */
+  align-self: center;
+  margin-block-end: var(--m3-dialog-gap-icon);
+  color: var(--md-sys-color-secondary); /* IconColor Secondary */
+  font-size: var(--m3-dialog-icon-size);
+  line-height: 1;
+}
+
+.m3-dialog__headline {
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--md-sys-color-on-surface); /* HeadlineColor On surface */
+  font-family: var(--md-ref-typeface-brand);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  line-height: var(--md-sys-typescale-headline-small-line);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+  /* A 200 % el titular envuelve en lugar de truncarse. */
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+/* Con icono, la cabecera suma 24 + 16: el cuerpo descuenta 40 más. */
+.m3-dialog:has(> .m3-dialog__icon) {
+  --m3-dialog-chrome-block: 200px;
+}
+
+/* Centrado con icono, alineado al inicio sin él (la guía lo pide así). */
+.m3-dialog:has(> .m3-dialog__icon) > .m3-dialog__headline {
+  text-align: center;
+}
+
+.m3-dialog__body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  /* Tope explícito: 90dvh menos la cabecera y las acciones. En el layout flex
+     la fila ya se encoge; esto cubre a quien use el cuerpo suelto. */
+  max-block-size: calc(
+    var(--m3-dialog-max-block) - var(--m3-dialog-chrome-block)
+  );
+  margin-block-start: var(--m3-dialog-gap-title);
+  overflow: auto;
+  /* El scroll se queda dentro: no encadena con la página de detrás. */
+  overscroll-behavior: contain;
+  color: var(--md-sys-color-on-surface-variant); /* SupportingTextColor */
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.m3-dialog__body > :last-child {
+  margin-block-end: 0;
+}
+
+/* --- Acciones --------------------------------------------------------------
+   Máximo dos, alineadas al borde de fin (en LTR, la derecha) y con la
+   confirmación siempre pegada a ese borde: va la última en el DOM. */
+
+.m3-dialog__actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end; /* borde de fin; en RTL cae a la izquierda */
+  gap: var(--m3-dialog-gap-buttons);
+  margin-block-start: var(--m3-dialog-gap-actions);
+}
+
+/* Text button integrado: mismo aspecto que `.m3-button--text`, sin depender
+   de button.css. Target real de 48 × 48 (no `::after`). */
+.m3-dialog__action {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 48px; /* target 48 × 48 */
+  min-block-size: 48px;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-primary); /* ButtonLabelColor Primary */
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  text-align: center;
+  /* Una etiqueta larga envuelve antes que desbordar el contenedor. */
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    color var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast);
+}
+
+.m3-dialog__action::before {
+  content: "";
+  position: absolute;
+  z-index: -1; /* sobre el fondo, bajo la etiqueta */
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-dialog__action:hover:not(:disabled)::before {
+  opacity: var(--state-hover);
+}
+
+.m3-dialog__action:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-dialog__action:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+/* M3 Expressive: al pulsar la forma se estrecha, no se encoge. */
+.m3-dialog__action:active:not(:disabled) {
+  border-radius: var(--md-sys-shape-corner-small);
+}
+
+/* Confirmar puede estar deshabilitado hasta que haya una elección; descartar
+   nunca. El estilo existe para que un `disabled` accidental no parezca vivo. */
+.m3-dialog__action:disabled {
+  color: color-mix(in oklab, var(--md-sys-color-primary) 38%, transparent);
+  cursor: not-allowed;
+}
+
+/* Por debajo de 360 px las acciones se apilan a ancho completo, con la
+   confirmación arriba y el descarte debajo (orden visual de M3). */
+@media (width < 360px) {
+  .m3-dialog__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .m3-dialog__action {
+    inline-size: 100%;
+  }
+}
+
+/* ==========================================================================
+   Pantalla completa
+   Ocupa el viewport, radio 0 y app bar de 56 con cierre y acción. El cuerpo
+   scrollea por dentro; la cabecera y el pie no se mueven.
+   ========================================================================== */
+
+.m3-dialog--full-screen {
+  --m3-dialog-min-inline-size: 0px;
+  --m3-dialog-max-inline-size: 100%;
+  --m3-dialog-max-block: 100dvh;
+  --m3-dialog-chrome-block: 56px; /* app bar */
+  --m3-dialog-edge: 0px;
+
+  inline-size: 100%; /* ContainerWidth = viewport */
+  min-inline-size: 0;
+  block-size: 100dvh;
+  max-block-size: 100dvh;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--md-sys-shape-corner-none); /* ContainerShape 0dp */
+  /* La transformación de contenedor (FAB → pantalla completa) necesita JS;
+   * sin él, una entrada desde abajo mantiene la lectura espacial. */
+  scale: 1;
+  translate: 0 3%;
+  transition:
+    opacity var(--md-sys-motion-effects-fast),
+    translate var(--md-sys-motion-spatial-default),
+    display var(--md-sys-motion-spatial-default),
+    overlay var(--md-sys-motion-spatial-default);
+  transition-behavior: allow-discrete;
+}
+
+.m3-dialog--full-screen[open] {
+  translate: 0 0;
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 3%;
+  }
+}
+
+/* Con pie, el cuerpo descuenta también sus 56. */
+.m3-dialog--full-screen:has(> .m3-dialog__footer) {
+  --m3-dialog-chrome-block: 112px;
+}
+
+/* --- App bar --------------------------------------------------------------
+   Rejilla de tres columnas: cierre, titular y acción. Sin borde inferior:
+   M3 lo pide opcional y aquí el color del contenedor ya separa. */
+
+.m3-dialog__app-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  min-block-size: calc(var(--m3-dialog-bar-size) + env(safe-area-inset-top));
+  padding-block-start: env(safe-area-inset-top);
+  padding-inline: var(--m3-dialog-bar-padding);
+  box-sizing: border-box;
+}
+
+.m3-dialog__app-bar > .m3-dialog__headline {
+  /* En la app bar el titular baja a title-large: la guía pide frases cortas
+     aquí y el titular largo va al cuerpo. */
+  padding-inline: var(--space-1);
+  font-family: var(--md-ref-typeface-brand);
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+}
+
+/* Icon button de cierre: 48 de target y capa de estado de 40. */
+.m3-dialog__icon-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--md-sys-motion-effects-fast);
+}
+
+.m3-dialog__icon-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  margin: auto;
+  inline-size: 40px; /* State layer 40.0.dp */
+  block-size: 40px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-dialog__icon-button:hover:not(:disabled)::before {
+  opacity: var(--state-hover);
+}
+
+.m3-dialog__icon-button:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-dialog__icon-button:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-dialog__icon-button:disabled {
+  color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface-variant) 38%,
+    transparent
+  );
+  cursor: not-allowed;
+}
+
+.m3-dialog__icon-button .m3-icon {
+  display: block;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
+  font-size: var(--m3-dialog-icon-size);
+  line-height: 1;
+}
+
+/* --- Cuerpo y pie a pantalla completa ------------------------------------- */
+
+.m3-dialog--full-screen > .m3-dialog__body {
+  margin-block-start: 0;
+  padding: var(--m3-dialog-padding);
+  /* 100dvh menos la app bar (y el pie, si lo hay). */
+  max-block-size: calc(100dvh - var(--m3-dialog-chrome-block));
+}
+
+.m3-dialog__footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--m3-dialog-gap-buttons);
+  min-block-size: calc(var(--m3-dialog-bar-size) + env(safe-area-inset-bottom));
+  padding-block-end: env(safe-area-inset-bottom);
+  padding-inline: var(--m3-dialog-bar-padding);
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   Movimiento reducido, alto contraste
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-dialog,
+  .m3-dialog--full-screen {
+    scale: 1;
+    translate: none;
+    transition: none;
+  }
+
+  .m3-dialog::backdrop {
+    transition: none;
+  }
+}
+
+/* En colores forzados los rellenos se aplanan: el borde conserva el límite y
+   el scrim desaparece (el sistema también lo aplana). El foco usa Highlight. */
+@media (forced-colors: active) {
+  .m3-dialog {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  .m3-dialog__icon,
+  .m3-dialog__headline,
+  .m3-dialog__body {
+    color: CanvasText;
+  }
+
+  .m3-dialog__action,
+  .m3-dialog__icon-button {
+    color: ButtonText;
+  }
+
+  .m3-dialog__action:focus-visible,
+  .m3-dialog__icon-button:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .m3-dialog__action:disabled,
+  .m3-dialog__icon-button:disabled {
+    color: GrayText;
+  }
+
+  .m3-dialog__action::before,
+  .m3-dialog__icon-button::before {
+    display: none;
+  }
+}
+
+/* --- Fondo bloqueado -----------------------------------------------------
+   M3: un diálogo nunca desplaza el contenido de detrás. `:modal` solo aplica a
+   los abiertos con `showModal()`, así que la página no se bloquea por un
+   diálogo que esté en el DOM sin abrir. */
+:root:has(dialog:modal) {
+  overflow: hidden;
+}

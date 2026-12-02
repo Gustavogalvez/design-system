@@ -1,0 +1,362 @@
+/* ==========================================================================
+   List — Material 3 Expressive
+   Lista vertical sobre <ul>/<li> nativos. El ítem interactivo es un <a> o un
+   <button>; nunca se anidan acciones dentro de él.
+   Alturas: 56 (una línea), 72 (dos) y 88 (tres). Las tres son mínimos: el
+   contenido puede crecer con el zoom de texto.
+   Forma expresiva: 4 en reposo, 12 al pasar el cursor, 16 en foco, pulsado y
+   seleccionado. Los estados usan una capa `currentColor` bajo el contenido.
+   ========================================================================== */
+
+.m3-list {
+  /* --- Tokens del componente -------------------------------------------- */
+  --m3-list-leading-space: 16px; /* ItemLeadingSpace 16.0.dp */
+  --m3-list-trailing-padding: 24px; /* Trailing element right padding 24dp */
+  --m3-list-gap: 16px; /* hueco leading/contenido/trailing: no publicado (decisión) */
+  --m3-list-divider-inset: 16px; /* DividerLeadingSpace / DividerTrailingSpace 16.0.dp */
+  --m3-list-shape: var(--md-sys-shape-corner-extra-small); /* ItemContainerExpressiveShape: CornerExtraSmall (4) */
+  --m3-list-shape-hover: var(--md-sys-shape-corner-medium); /* ItemHoveredContainerExpressiveShape: CornerMedium (12) */
+  --m3-list-shape-active: var(--md-sys-shape-corner-large); /* focused / pressed / selected: CornerLarge (16) */
+
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* El contenedor no pinta fondo: la lista se apoya en la superficie donde vive
+ * (surface en página, surface-container-* dentro de una tarjeta). */
+
+/* --- Ítem y alturas ------------------------------------------------------ */
+
+.m3-list__item {
+  --m3-list-item-height: 56px; /* ItemOneLineContainerHeight 56.0.dp */
+
+  position: relative;
+}
+
+.m3-list__item--two-line {
+  --m3-list-item-height: 72px; /* ItemTwoLineContainerHeight 72.0.dp */
+}
+
+.m3-list__item--three-line {
+  --m3-list-item-height: 88px; /* ItemThreeLineContainerHeight 88.0.dp */
+}
+
+/* --- Fila: leading / contenido / trailing -------------------------------- */
+
+.m3-list__row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--m3-list-gap);
+  box-sizing: border-box;
+  min-block-size: var(--m3-list-item-height);
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--m3-list-leading-space) var(--m3-list-leading-space);
+  border: 0;
+  border-radius: var(--m3-list-shape);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast),
+    opacity var(--md-sys-motion-effects-fast);
+}
+
+/* Con trailing, el borde derecho del elemento queda a 24 (guía de lista).
+ * La sangría izquierda sigue en 16 (label left padding 16dp). */
+.m3-list__row:has(> .m3-list__trailing) {
+  padding-inline-end: var(--m3-list-trailing-padding);
+}
+
+/* Tres líneas o 88dp o más: alineación superior y 12dp arriba/abajo
+ * (Leading icon top padding 12dp cuando la altura es 88dp o mayor). */
+.m3-list__item--three-line > .m3-list__row {
+  align-items: start;
+  padding-block: 12px;
+}
+
+/* Una y dos líneas: alineación central, como publica M3. */
+
+/* --- Slots --------------------------------------------------------------- */
+
+.m3-list__leading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* El glifo de Material Symbols mide 1em, igual que su caja. Sin este límite,
+ * si la fuente no carga, el texto de la ligadura («music_note») ensancha el
+ * slot y estrangula el contenido. */
+.m3-list__leading .m3-icon,
+.m3-list__trailing .m3-icon {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
+}
+
+.m3-list__trailing {
+  /* Bloque, no flex: `text-overflow` no dibuja la elipsis en un contenedor flex. */
+  display: block;
+  /* No se encoge por debajo del icono; el texto largo lo corta el max-size. */
+  flex: 0 0 auto;
+  min-inline-size: 0;
+  max-inline-size: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+
+/* El icono se centra siempre; el hueco solo existe cuando comparte el slot con
+ * otro elemento (envuelve el texto en un <span> para que cuente). */
+.m3-list__trailing .m3-icon {
+  vertical-align: middle;
+}
+
+.m3-list__trailing .m3-icon:not(:only-child) {
+  margin-inline-end: var(--space-1);
+}
+
+/* Avatar 40 redondo; admite <img> o un contenedor con iniciales. */
+.m3-list__avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 40px; /* ItemLeadingAvatarSize 40.0.dp */
+  block-size: 40px;
+  flex: none;
+  overflow: clip;
+  border-radius: var(--md-sys-shape-corner-full); /* ItemLeadingAvatarShape: CornerFull */
+  object-fit: cover;
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+}
+
+/* Imagen o miniatura 56 × 56, esquinas rectas (ItemLeadingImageShape: None). */
+.m3-list__media {
+  display: block;
+  inline-size: 56px; /* ItemLeadingImageWidth 56.0.dp */
+  block-size: 56px; /* ItemLeadingImageHeight 56.0.dp */
+  flex: none;
+  border-radius: var(--md-sys-shape-corner-none);
+  object-fit: cover;
+}
+
+/* --- Texto --------------------------------------------------------------- */
+
+.m3-list__text {
+  display: grid;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.m3-list__overline,
+.m3-list__label,
+.m3-list__supporting {
+  display: block;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.m3-list__overline {
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+}
+
+/* La etiqueta hereda el color de la fila: on-surface o on-primary-container. */
+.m3-list__label {
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+}
+
+.m3-list__supporting {
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+}
+
+/* --- Ítem interactivo ---------------------------------------------------- */
+
+/* El <a> o <button> ocupa toda la fila: es el target completo del ítem. */
+:is(a, button).m3-list__row {
+  cursor: pointer;
+}
+
+button.m3-list__row {
+  inline-size: 100%;
+  appearance: none;
+}
+
+/* Capa de estado: mismo color que el contenido, bajo el texto. */
+:is(a, button).m3-list__row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+@media (hover: hover) {
+  :is(a, button).m3-list__row:hover:not([aria-disabled="true"]):not(:disabled) {
+    border-radius: var(--m3-list-shape-hover);
+  }
+
+  :is(a, button).m3-list__row:hover:not([aria-disabled="true"]):not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+}
+
+:is(a, button).m3-list__row:focus-visible {
+  border-radius: var(--m3-list-shape-active);
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+:is(a, button).m3-list__row:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+:is(a, button).m3-list__row:active:not([aria-disabled="true"]):not(:disabled) {
+  border-radius: var(--m3-list-shape-active);
+}
+
+:is(a, button).m3-list__row:active:not([aria-disabled="true"]):not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+/* --- Selección ----------------------------------------------------------- */
+
+/* `aria-current` es el estado; `--selected` es el mismo dibujo para quien no
+ * use navegación. La segunda señal es el peso de la etiqueta (emphasized) más
+ * el check que aporta el markup. */
+.m3-list__item--selected,
+.m3-list__row[aria-current] {
+  --m3-list-shape: var(--md-sys-shape-corner-large);
+  --m3-list-shape-hover: var(--md-sys-shape-corner-large);
+}
+
+.m3-list__row[aria-current],
+.m3-list__item--selected .m3-list__row {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.m3-list__row[aria-current]
+  :is(.m3-list__overline, .m3-list__supporting, .m3-list__trailing, .m3-list__leading),
+.m3-list__item--selected
+  .m3-list__row
+  :is(.m3-list__overline, .m3-list__supporting, .m3-list__trailing, .m3-list__leading) {
+  color: inherit;
+}
+
+.m3-list__row[aria-current] .m3-list__label,
+.m3-list__item--selected .m3-list__row .m3-list__label {
+  font-weight: var(--md-sys-typescale-emphasized-body-large-weight);
+}
+
+/* --- Deshabilitado ------------------------------------------------------- */
+
+/* M3 publica 0.38 por parte (etiqueta, iconos, overline, supporting). Una sola
+ * opacidad en la fila da el mismo resultado y cubre también el contenedor
+ * seleccionado, que M3 baja a 0.38. */
+.m3-list__item--disabled > .m3-list__row,
+.m3-list__item[aria-disabled="true"] > .m3-list__row,
+.m3-list__row:disabled,
+.m3-list__row[aria-disabled="true"] {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.m3-list__item--disabled .m3-list__row::before,
+.m3-list__item[aria-disabled="true"] .m3-list__row::before,
+.m3-list__row:disabled::before,
+.m3-list__row[aria-disabled="true"]::before {
+  content: none;
+}
+
+/* --- Separadores --------------------------------------------------------- */
+
+/* Solo en listas sin contención; M3 pide espacios antes que divisores. La
+ * línea va entre ítems, con 16dp de sangría en ambos extremos. */
+.m3-list--divided > .m3-list__item + .m3-list__item::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--m3-list-divider-inset);
+  block-size: 0;
+  border-block-start: 1px solid var(--md-sys-color-outline-variant); /* Divider Thickness 1.0.dp */
+  pointer-events: none;
+}
+
+/* --- Texto largo y truncado ---------------------------------------------- */
+
+/* Por defecto la etiqueta y el supporting envuelven y el ítem crece. Con
+ * `--truncate` se quedan en una línea con puntos suspensivos. */
+.m3-list--truncate .m3-list__label,
+.m3-list--truncate .m3-list__supporting {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* --- Alto contraste ------------------------------------------------------ */
+
+@media (forced-colors: active) {
+  /* La capa de estado no aporta nada cuando los colores se fuerzan. */
+  :is(a, button).m3-list__row::before {
+    content: none;
+  }
+
+  /* La selección conserva un borde de sistema (además del peso de etiqueta). */
+  .m3-list__row[aria-current],
+  .m3-list__item--selected .m3-list__row {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .m3-list__row:disabled,
+  .m3-list__row[aria-disabled="true"],
+  .m3-list__item--disabled .m3-list__row,
+  .m3-list__item[aria-disabled="true"] .m3-list__row {
+    color: GrayText;
+  }
+}
+
+/* `hidden` manda sobre el `display: block` de la lista. */
+.m3-list[hidden] {
+  display: none;
+}
+
+/* Sin movimiento propio: `prefers-reduced-motion` ya recorta las transiciones
+ * de la forma y de la capa desde base.css. */

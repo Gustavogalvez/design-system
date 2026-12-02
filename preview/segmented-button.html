@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Segmented button — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/segmented-button.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .page {
+        max-inline-size: 960px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 4vw, 2.5rem);
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .page h1,
+      .page h2 {
+        margin: 0;
+      }
+
+      .note {
+        max-inline-size: 65ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .surface {
+        padding: var(--space-5);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .narrow {
+        inline-size: min(100%, 280px);
+        padding: var(--space-4);
+        border: 1px dashed var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-small);
+      }
+
+      .stack {
+        display: grid;
+        gap: var(--space-5);
+      }
+
+      .code {
+        margin: 0;
+        padding: var(--space-4);
+        overflow: auto;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+
+      code {
+        font-family: var(--md-ref-typeface-mono);
+      }
+
+      /* Estados simulados con los valores reales del componente. */
+      .demo-hover {
+        box-shadow: inset 0 0 0 999px color-mix(in oklab, currentColor 8%, transparent);
+      }
+
+      .demo-focus {
+        box-shadow: inset 0 0 0 999px color-mix(in oklab, currentColor 10%, transparent);
+        outline: 3px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+        z-index: 1;
+      }
+
+      .demo-pressed {
+        box-shadow: inset 0 0 0 999px color-mix(in oklab, currentColor 10%, transparent);
+      }
+
+      .zoom {
+        --md-sys-typescale-label-large-size: 1.75rem;
+        --md-sys-typescale-label-large-line: 2.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Material 3 Expressive · CSS
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Segmented button</h1>
+        <p class="m3-type-body-large note">
+          Grupo de 2 a 5 botones de alternancia. El contenedor mide 40, el target
+          48; los extremos son redondos y las uniones de 1 px desaparecen junto al
+          segmento seleccionado. La selección se lee de
+          <code>aria-pressed</code>: el CSS no la cambia.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Selección única</h2>
+        <div
+          class="m3-segmented-button"
+          role="group"
+          aria-label="Ordenar por"
+          data-selection="single"
+        >
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-pressed="true"
+          >
+            <span class="m3-segmented-button__label">Relevancia</span>
+          </button>
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-pressed="false"
+          >
+            <span class="m3-segmented-button__label">Distancia</span>
+          </button>
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-pressed="false"
+          >
+            <span class="m3-segmented-button__label">Precio</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Pulsa un segmento: el script de la página pone
+          <code>aria-pressed="true"</code> en uno y <code>"false"</code> en el
+          resto. Ese cambio de estado es responsabilidad del consumidor; el
+          componente solo lo dibuja.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Icono y texto con check
+        </h2>
+        <div
+          class="m3-segmented-button"
+          role="group"
+          aria-label="Vista de la lista"
+          data-selection="single"
+        >
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-pressed="true"
+          >
+            <span class="m3-segmented-button__icon" aria-hidden="true">
+              <span class="m3-icon m3-segmented-button__glyph">view_list</span>
+              <span class="m3-icon m3-segmented-button__check">check</span>
+            </span>
+            <span class="m3-segmented-button__label">Lista</span>
+          </button>
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-pressed="false"
+          >
+            <span class="m3-segmented-button__icon" aria-hidden="true">
+              <span class="m3-icon m3-segmented-button__glyph">grid_view</span>
+              <span class="m3-icon m3-segmented-button__check">check</span>
+            </span>
+            <span class="m3-segmented-button__label">Grid</span>
+          </button>
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-pressed="false"
+          >
+            <span class="m3-segmented-button__icon" aria-hidden="true">
+              <span class="m3-icon m3-segmented-button__glyph">map</span>
+              <span class="m3-icon m3-segmented-button__check">check</span>
+            </span>
+            <span class="m3-segmented-button__label">Mapa</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Al seleccionar, el icono de reposo sale girando y entra el check en la
+          misma celda de 18 px. Ambos viven en el markup y son decorativos; el
+          nombre accesible es la etiqueta.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Selección múltiple
+        </h2>
+        <div
+          class="m3-segmented-button"
+          role="group"
+          aria-label="Filtrar por estado"
+          data-selection="multiple"
+        >
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-pressed="true"
+          >
+            <span class="m3-segmented-button__icon" aria-hidden="true">
+              <span class="m3-icon m3-segmented-button__glyph">sell</span>
+              <span class="m3-icon m3-segmented-button__check">check</span>
+            </span>
+            <span class="m3-segmented-button__label">Oferta</span>
+          </button>
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-pressed="true"
+          >
+            <span class="m3-segmented-button__icon" aria-hidden="true">
+              <span class="m3-icon m3-segmented-button__glyph">inventory_2</span>
+              <span class="m3-icon m3-segmented-button__check">check</span>
+            </span>
+            <span class="m3-segmented-button__label">Stock</span>
+          </button>
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-pressed="false"
+          >
+            <span class="m3-segmented-button__icon" aria-hidden="true">
+              <span class="m3-icon m3-segmented-button__glyph">local_shipping</span>
+              <span class="m3-icon m3-segmented-button__check">check</span>
+            </span>
+            <span class="m3-segmented-button__label">Envío</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          En múltiple no hay obligación de elegir: se puede llegar a cero
+          segmentos. Los separadores entre dos segmentos seleccionados también
+          desaparecen y el relleno se vuelve continuo.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Solo icono</h2>
+        <div
+          class="m3-segmented-button m3-segmented-button--icon-only"
+          role="group"
+          aria-label="Alineación"
+          data-selection="single"
+        >
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-label="Alinear a la izquierda"
+            aria-pressed="true"
+          >
+            <span class="m3-segmented-button__icon" aria-hidden="true">
+              <span class="m3-icon">format_align_left</span>
+            </span>
+          </button>
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-label="Centrar"
+            aria-pressed="false"
+          >
+            <span class="m3-segmented-button__icon" aria-hidden="true">
+              <span class="m3-icon">format_align_center</span>
+            </span>
+          </button>
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-label="Alinear a la derecha"
+            aria-pressed="false"
+          >
+            <span class="m3-segmented-button__icon" aria-hidden="true">
+              <span class="m3-icon">format_align_right</span>
+            </span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Icono de 24 y segmento de 50 px de ancho (24 + 12 + 12 de contenido
+          más 2 de borde). El target de 48 queda cubierto. Cada botón lleva
+          <code>aria-label</code>; el icono es decorativo. No se usa check aquí:
+          sustituiría al único icono.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Estados</h2>
+        <div class="stack">
+          <div class="m3-segmented-button" role="group" aria-label="Estados sin seleccionar">
+            <button class="m3-segmented-button__segment" type="button" aria-pressed="false">
+              <span class="m3-segmented-button__label">Normal</span>
+            </button>
+            <button
+              class="m3-segmented-button__segment demo-hover"
+              type="button"
+              aria-pressed="false"
+            >
+              <span class="m3-segmented-button__label">Hover</span>
+            </button>
+            <button
+              class="m3-segmented-button__segment demo-focus"
+              type="button"
+              aria-pressed="false"
+            >
+              <span class="m3-segmented-button__label">Foco</span>
+            </button>
+            <button
+              class="m3-segmented-button__segment demo-pressed"
+              type="button"
+              aria-pressed="false"
+            >
+              <span class="m3-segmented-button__label">Pulso</span>
+            </button>
+          </div>
+
+          <div class="m3-segmented-button" role="group" aria-label="Estados seleccionados">
+            <button
+              class="m3-segmented-button__segment"
+              type="button"
+              aria-pressed="true"
+            >
+              <span class="m3-segmented-button__label">Activo</span>
+            </button>
+            <button
+              class="m3-segmented-button__segment demo-hover"
+              type="button"
+              aria-pressed="true"
+            >
+              <span class="m3-segmented-button__label">Hover</span>
+            </button>
+            <button
+              class="m3-segmented-button__segment demo-focus"
+              type="button"
+              aria-pressed="true"
+            >
+              <span class="m3-segmented-button__label">Foco</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          Los estados con capa son una simulación estática; los reales aparecen
+          con ratón y teclado. Solo hay una capa a la vez: el foco (10 %) gana al
+          hover (8 %). El segmento seleccionado mezcla
+          <code>on-secondary-container</code> al 8 % sobre su contenedor.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Deshabilitados</h2>
+        <div class="m3-segmented-button" role="group" aria-label="Ejemplo deshabilitado">
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            disabled
+            aria-pressed="false"
+          >
+            <span class="m3-segmented-button__label">Inactivo</span>
+          </button>
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            disabled
+            aria-pressed="true"
+          >
+            <span class="m3-segmented-button__icon" aria-hidden="true">
+              <span class="m3-icon m3-segmented-button__glyph">view_list</span>
+              <span class="m3-icon m3-segmented-button__check">check</span>
+            </span>
+            <span class="m3-segmented-button__label">Activo</span>
+          </button>
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-pressed="false"
+          >
+            <span class="m3-segmented-button__label">Normal</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Borde al 12 %, texto e icono al 38 % y contenedor seleccionado al 12 %.
+          Un segmento deshabilitado no hereda hover, foco ni pulsado.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Anchos iguales con <code>--equidistant</code>
+        </h2>
+        <div class="narrow">
+          <div
+            class="m3-segmented-button m3-segmented-button--equidistant"
+            role="group"
+            aria-label="Periodo"
+          >
+            <button class="m3-segmented-button__segment" type="button" aria-pressed="true">
+              <span class="m3-segmented-button__label">Día</span>
+            </button>
+            <button
+              class="m3-segmented-button__segment"
+              type="button"
+              aria-pressed="false"
+            >
+              <span class="m3-segmented-button__label">Semana</span>
+            </button>
+            <button
+              class="m3-segmented-button__segment"
+              type="button"
+              aria-pressed="false"
+            >
+              <span class="m3-segmented-button__label">Mes</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          M3 reparte el ancho del contenedor entre todos los segmentos. Sin el
+          modificador, cada uno mide lo que su etiqueta.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Pantalla estrecha con <code>--wrap</code>
+        </h2>
+        <div class="narrow">
+          <div
+            class="m3-segmented-button m3-segmented-button--wrap"
+            role="group"
+            aria-label="Filtros de catálogo"
+            data-selection="multiple"
+          >
+            <button
+              class="m3-segmented-button__segment"
+              type="button"
+              aria-pressed="true"
+            >
+              <span class="m3-segmented-button__label">Todos</span>
+            </button>
+            <button
+              class="m3-segmented-button__segment"
+              type="button"
+              aria-pressed="true"
+            >
+              <span class="m3-segmented-button__label">Activos</span>
+            </button>
+            <button
+              class="m3-segmented-button__segment"
+              type="button"
+              aria-pressed="false"
+            >
+              <span class="m3-segmented-button__label">Con error</span>
+            </button>
+            <button
+              class="m3-segmented-button__segment"
+              type="button"
+              aria-pressed="false"
+            >
+              <span class="m3-segmented-button__label">Archivados</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          Sin runtime no se puede saber dónde acaba cada fila. Por eso
+          <code>--wrap</code> convierte cada segmento en una píldora completa y
+          separa las filas 8 px: los cuatro radios se conservan en todas las
+          líneas. Sin el modificador, el grupo no envuelve.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
+        <div
+          class="m3-segmented-button"
+          role="group"
+          aria-label="ترتيب حسب"
+          dir="rtl"
+          data-selection="single"
+        >
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-pressed="true"
+          >
+            <span class="m3-segmented-button__label">الكل</span>
+          </button>
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-pressed="false"
+          >
+            <span class="m3-segmented-button__label">نشط</span>
+          </button>
+          <button
+            class="m3-segmented-button__segment"
+            type="button"
+            aria-pressed="false"
+          >
+            <span class="m3-segmented-button__label">متوقف</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Todo usa propiedades lógicas. El primer segmento del DOM queda a la
+          derecha, con sus esquinas redondeadas en ese extremo; el orden de
+          tabulación sigue el DOM.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
+        <div class="surface" data-mode="light">
+          <div class="stack">
+            <div
+              class="m3-segmented-button"
+              role="group"
+              aria-label="Ordenar por"
+              data-selection="single"
+            >
+              <button
+                class="m3-segmented-button__segment"
+                type="button"
+                aria-pressed="true"
+              >
+                <span class="m3-segmented-button__label">Relevancia</span>
+              </button>
+              <button
+                class="m3-segmented-button__segment"
+                type="button"
+                aria-pressed="false"
+              >
+                <span class="m3-segmented-button__label">Distancia</span>
+              </button>
+            </div>
+
+            <div class="m3-segmented-button" role="group" aria-label="Deshabilitados en claro">
+              <button
+                class="m3-segmented-button__segment"
+                type="button"
+                disabled
+                aria-pressed="false"
+              >
+                <span class="m3-segmented-button__label">Inactivo</span>
+              </button>
+              <button
+                class="m3-segmented-button__segment"
+                type="button"
+                disabled
+                aria-pressed="true"
+              >
+                <span class="m3-segmented-button__label">Activo</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          Comprobar el borde <code>outline</code> sobre el fondo claro: debe
+          mantener 3:1 para que los segmentos se distingan. El seleccionado usa
+          <code>secondary-container</code> y <code>on-secondary-container</code>.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Texto al 200 %
+        </h2>
+        <div class="zoom">
+          <div class="m3-segmented-button" role="group" aria-label="Escala de texto">
+            <button
+              class="m3-segmented-button__segment"
+              type="button"
+              aria-pressed="true"
+            >
+              <span class="m3-segmented-button__label">Sí</span>
+            </button>
+            <button
+              class="m3-segmented-button__segment"
+              type="button"
+              aria-pressed="false"
+            >
+              <span class="m3-segmented-button__label">No</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          El alto es un mínimo: con la escala de etiqueta al doble, el segmento
+          crece y el grupo se estira en bloque. Con etiquetas largas, la etiqueta
+          parte en varias líneas; no se recorta.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
+        <pre class="code"><code>&lt;div class="m3-segmented-button" role="group" aria-label="Ordenar por"&gt;
+  &lt;button class="m3-segmented-button__segment" type="button" aria-pressed="true"&gt;
+    &lt;span class="m3-segmented-button__label"&gt;Relevancia&lt;/span&gt;
+  &lt;/button&gt;
+  &lt;button class="m3-segmented-button__segment" type="button" aria-pressed="false"&gt;
+    &lt;span class="m3-segmented-button__label"&gt;Distancia&lt;/span&gt;
+  &lt;/button&gt;
+&lt;/div&gt;
+
+&lt;button class="m3-segmented-button__segment" type="button" aria-pressed="true"&gt;
+  &lt;span class="m3-segmented-button__icon" aria-hidden="true"&gt;
+    &lt;span class="m3-icon m3-segmented-button__glyph"&gt;view_list&lt;/span&gt;
+    &lt;span class="m3-icon m3-segmented-button__check"&gt;check&lt;/span&gt;
+  &lt;/span&gt;
+  &lt;span class="m3-segmented-button__label"&gt;Lista&lt;/span&gt;
+&lt;/button&gt;</code></pre>
+      </section>
+    </main>
+
+    <script>
+      /* Solo demo: el componente no incluye runtime. El consumidor real
+       * actualiza aria-pressed desde su propio estado. */
+      for (const group of document.querySelectorAll("[data-selection]")) {
+        group.addEventListener("click", (event) => {
+          const segment = event.target.closest(".m3-segmented-button__segment");
+          if (!segment || segment.disabled || !group.contains(segment)) return;
+
+          if (group.dataset.selection === "single") {
+            for (const other of group.querySelectorAll(
+              ".m3-segmented-button__segment",
+            )) {
+              other.setAttribute("aria-pressed", String(other === segment));
+            }
+          } else {
+            segment.setAttribute(
+              "aria-pressed",
+              segment.getAttribute("aria-pressed") === "true" ? "false" : "true",
+            );
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

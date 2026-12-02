@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="es" data-mode="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Navigation rail — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/navigation-rail.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .page {
+        display: grid;
+        gap: clamp(2rem, 4vw, 3rem);
+        max-inline-size: 1120px;
+        margin-inline: auto;
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-block-start: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .page h1,
+      .page h2,
+      .page h3,
+      .page p {
+        margin: 0;
+      }
+
+      .hint {
+        max-inline-size: 68ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      code {
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.9em;
+      }
+
+      /* --- Cáscara de demostración ---------------------------------------- */
+
+      .shell {
+        display: flex;
+        align-items: stretch;
+        block-size: 34rem;
+        overflow: clip;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background: var(--md-sys-color-surface-container-low);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .shell__body {
+        display: grid;
+        flex: 1 1 auto;
+        align-content: start;
+        gap: var(--space-3);
+        min-inline-size: 0;
+        padding: clamp(1.25rem, 4vw, 2.5rem);
+      }
+
+      .shell__eyebrow {
+        color: var(--md-sys-color-primary);
+      }
+
+      .shell__blocks {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+        gap: var(--space-3);
+        margin-block-start: var(--space-2);
+      }
+
+      .shell__block {
+        display: grid;
+        gap: var(--space-1);
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container);
+      }
+
+      .shell__block strong {
+        font-weight: var(--md-sys-typescale-emphasized-title-small-weight);
+      }
+
+      /* Tres destinos, uno activo en cada rail. */
+      .rail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+        gap: var(--space-4);
+      }
+
+      .rail-grid .shell {
+        block-size: auto;
+      }
+
+      .rail-grid .shell__body {
+        align-content: center;
+        font-size: var(--md-sys-typescale-body-medium-size);
+        line-height: var(--md-sys-typescale-body-medium-line);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      /* Caja corta: el rail debe crecer, no repartir ni recortar. */
+      .shell--short {
+        align-items: flex-start;
+        block-size: 10rem;
+        overflow: visible;
+        border-style: dashed;
+        /* El rail sobresale 84 px por debajo; este margen deja verlo sin que
+           pise la sección siguiente. */
+        margin-block-end: 6rem;
+      }
+
+      .shell--short .shell__body {
+        block-size: 100%;
+      }
+
+      /* RTL: el rail es el primer hijo, así que queda en el borde derecho. */
+      .shell[dir="rtl"] .shell__body {
+        text-align: start;
+      }
+
+      /* Bloque oscuro dentro de una página clara. */
+      .dark-panel {
+        display: grid;
+        gap: var(--space-4);
+        padding: clamp(1.25rem, 4vw, 2rem);
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .dark-panel .shell {
+        block-size: 26rem;
+      }
+
+      .dark-panel .hint {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      @media (max-width: 40rem) {
+        .shell {
+          block-size: 28rem;
+        }
+
+        .shell__body {
+          padding: var(--space-4);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Navegación · Material 3 Expressive
+        </p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">Navigation rail</h1>
+        <p class="m3-type-body-large">
+          Rail colapsado de 96 sobre <code>&lt;nav&gt;</code> y enlaces
+          <code>&lt;a&gt;</code>. El indicador activo es una píldora de 56 × 32;
+          el destino completo, de ancho 96, es el target. Pasa el cursor y tabula
+          para ver hover, foco y pulsado.
+        </p>
+      </header>
+
+      <section id="completo">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Cáscara de altura completa
+        </h2>
+        <p class="hint m3-type-body-medium">
+          El rail llena la altura de la cáscara, arranca a 44 del borde superior
+          (<code>TopSpace</code>) y separa los destinos 4
+          (<code>ItemVerticalSpace</code>).
+        </p>
+
+        <div class="shell">
+          <nav class="m3-navigation-rail" aria-label="Navegación principal">
+            <a class="m3-navigation-rail__item" href="#completo" aria-current="page">
+              <span class="m3-navigation-rail__indicator">
+                <span class="m3-icon" aria-hidden="true">home</span>
+              </span>
+              <span class="m3-navigation-rail__label">Inicio</span>
+            </a>
+            <a class="m3-navigation-rail__item" href="#activo">
+              <span class="m3-navigation-rail__indicator">
+                <span class="m3-icon" aria-hidden="true">explore</span>
+              </span>
+              <span class="m3-navigation-rail__label">Explorar</span>
+            </a>
+            <a class="m3-navigation-rail__item" href="#corta">
+              <span class="m3-navigation-rail__indicator">
+                <span class="m3-icon" aria-hidden="true">person</span>
+              </span>
+              <span class="m3-navigation-rail__label">Perfil</span>
+            </a>
+          </nav>
+
+          <div class="shell__body">
+            <p class="shell__eyebrow m3-type-label-large">Portafolio</p>
+            <h3 class="m3-type-headline-small m3-type--emphasized">Inicio</h3>
+            <p class="m3-type-body-medium" style="color: var(--md-sys-color-on-surface-variant)">
+              Destino activo: indicador <code>secondary-container</code>, etiqueta
+              <code>secondary</code> en bold e icono relleno con
+              <code>on-secondary-container</code>. Los inactivos usan
+              <code>on-surface-variant</code>.
+            </p>
+            <div class="shell__blocks">
+              <div class="shell__block">
+                <span class="m3-type-label-medium" style="color: var(--md-sys-color-on-surface-variant)">Proyectos</span>
+                <strong class="m3-type-title-medium">12 activos</strong>
+              </div>
+              <div class="shell__block">
+                <span class="m3-type-label-medium" style="color: var(--md-sys-color-on-surface-variant)">Última entrega</span>
+                <strong class="m3-type-title-medium">Hace 2 días</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="activo">
+        <h2 class="m3-type-title-large m3-type--emphasized">Activo en cada destino</h2>
+        <p class="hint m3-type-body-medium">
+          Un solo <code>aria-current="page"</code> por rail. El estado no depende
+          solo del color: la etiqueta pasa a bold y el icono cambia de contorno a
+          relleno.
+        </p>
+
+        <div class="rail-grid">
+          <div class="shell">
+            <nav class="m3-navigation-rail" aria-label="Demostración: Inicio activo">
+              <a class="m3-navigation-rail__item" href="#activo" aria-current="page">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">home</span>
+                </span>
+                <span class="m3-navigation-rail__label">Inicio</span>
+              </a>
+              <a class="m3-navigation-rail__item" href="#activo">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">explore</span>
+                </span>
+                <span class="m3-navigation-rail__label">Explorar</span>
+              </a>
+              <a class="m3-navigation-rail__item" href="#activo">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">person</span>
+                </span>
+                <span class="m3-navigation-rail__label">Perfil</span>
+              </a>
+            </nav>
+            <div class="shell__body">Activo: Inicio</div>
+          </div>
+
+          <div class="shell">
+            <nav class="m3-navigation-rail" aria-label="Demostración: Explorar activo">
+              <a class="m3-navigation-rail__item" href="#activo">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">home</span>
+                </span>
+                <span class="m3-navigation-rail__label">Inicio</span>
+              </a>
+              <a class="m3-navigation-rail__item" href="#activo" aria-current="page">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">explore</span>
+                </span>
+                <span class="m3-navigation-rail__label">Explorar</span>
+              </a>
+              <a class="m3-navigation-rail__item" href="#activo">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">person</span>
+                </span>
+                <span class="m3-navigation-rail__label">Perfil</span>
+              </a>
+            </nav>
+            <div class="shell__body">Activo: Explorar</div>
+          </div>
+
+          <div class="shell">
+            <nav class="m3-navigation-rail" aria-label="Demostración: Perfil activo">
+              <a class="m3-navigation-rail__item" href="#activo">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">home</span>
+                </span>
+                <span class="m3-navigation-rail__label">Inicio</span>
+              </a>
+              <a class="m3-navigation-rail__item" href="#activo">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">explore</span>
+                </span>
+                <span class="m3-navigation-rail__label">Explorar</span>
+              </a>
+              <a class="m3-navigation-rail__item" href="#activo" aria-current="page">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">person</span>
+                </span>
+                <span class="m3-navigation-rail__label">Perfil</span>
+              </a>
+            </nav>
+            <div class="shell__body">Activo: Perfil</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="corta">
+        <h2 class="m3-type-title-large m3-type--emphasized">Caja corta</h2>
+        <p class="hint m3-type-body-medium">
+          La caja mide 10 rem (160 px) y el rail necesita 244 px. El rail usa
+          <code>min-block-size: min-content</code> y los destinos son
+          <code>flex: none</code>: crece por debajo de la caja en vez de repartir
+          o recortar ítems. Todos los destinos siguen visibles.
+        </p>
+
+        <div class="shell shell--short">
+          <nav class="m3-navigation-rail" aria-label="Navegación en caja corta">
+            <a class="m3-navigation-rail__item" href="#corta" aria-current="page">
+              <span class="m3-navigation-rail__indicator">
+                <span class="m3-icon" aria-hidden="true">home</span>
+              </span>
+              <span class="m3-navigation-rail__label">Inicio</span>
+            </a>
+            <a class="m3-navigation-rail__item" href="#corta">
+              <span class="m3-navigation-rail__indicator">
+                <span class="m3-icon" aria-hidden="true">explore</span>
+              </span>
+              <span class="m3-navigation-rail__label">Explorar</span>
+            </a>
+            <a class="m3-navigation-rail__item" href="#corta">
+              <span class="m3-navigation-rail__indicator">
+                <span class="m3-icon" aria-hidden="true">person</span>
+              </span>
+              <span class="m3-navigation-rail__label">Perfil</span>
+            </a>
+          </nav>
+          <div class="shell__body">
+            <p class="m3-type-body-medium">
+              Alto de la caja: <code>10rem</code>. Alto del rail: 244 px
+              (44 + 3 × 64 + 2 × 4).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="rtl">
+        <h2 class="m3-type-title-large m3-type--emphasized">RTL</h2>
+        <p class="hint m3-type-body-medium">
+          Todo el layout usa propiedades lógicas: en <code>dir="rtl"</code> el
+          rail, primer hijo del flex, queda en el borde derecho y la etiqueta se
+          alinea igual. No hay desplazamientos físicos que espejar.
+        </p>
+
+        <div class="shell" dir="rtl">
+          <nav class="m3-navigation-rail" aria-label="Navegación principal en RTL">
+            <a class="m3-navigation-rail__item" href="#rtl">
+              <span class="m3-navigation-rail__indicator">
+                <span class="m3-icon" aria-hidden="true">home</span>
+              </span>
+              <span class="m3-navigation-rail__label">Inicio</span>
+            </a>
+            <a class="m3-navigation-rail__item" href="#rtl" aria-current="page">
+              <span class="m3-navigation-rail__indicator">
+                <span class="m3-icon" aria-hidden="true">explore</span>
+              </span>
+              <span class="m3-navigation-rail__label">Explorar</span>
+            </a>
+            <a class="m3-navigation-rail__item" href="#rtl">
+              <span class="m3-navigation-rail__indicator">
+                <span class="m3-icon" aria-hidden="true">person</span>
+              </span>
+              <span class="m3-navigation-rail__label">Perfil</span>
+            </a>
+          </nav>
+          <div class="shell__body">
+            <p class="shell__eyebrow m3-type-label-large" lang="ar" dir="rtl">المحفظة</p>
+            <h3 class="m3-type-headline-small m3-type--emphasized" lang="ar" dir="rtl">استكشاف</h3>
+            <p class="m3-type-body-medium">
+              El rail se coloca en el borde inicial (derecha) sin reglas
+              específicas de dirección.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="oscuro">
+        <h2 class="m3-type-title-large m3-type--emphasized">Tema oscuro</h2>
+        <p class="hint m3-type-body-medium">
+          Los roles son los mismos; solo cambian los valores del esquema. Nada
+          del componente fija colores literales.
+        </p>
+
+        <div class="dark-panel" data-mode="dark">
+          <div class="shell">
+            <nav class="m3-navigation-rail" aria-label="Navegación en tema oscuro">
+              <a class="m3-navigation-rail__item" href="#oscuro">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">home</span>
+                </span>
+                <span class="m3-navigation-rail__label">Inicio</span>
+              </a>
+              <a class="m3-navigation-rail__item" href="#oscuro">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">explore</span>
+                </span>
+                <span class="m3-navigation-rail__label">Explorar</span>
+              </a>
+              <a class="m3-navigation-rail__item" href="#oscuro" aria-current="page">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">person</span>
+                </span>
+                <span class="m3-navigation-rail__label">Perfil</span>
+              </a>
+            </nav>
+            <div class="shell__body">
+              <p class="shell__eyebrow m3-type-label-large">Portafolio</p>
+              <h3 class="m3-type-headline-small m3-type--emphasized">Perfil</h3>
+              <p class="m3-type-body-medium" style="color: var(--md-sys-color-on-surface-variant)">
+                El destino activo conserva el indicador
+                <code>secondary-container</code> y el icono relleno.
+              </p>
+            </div>
+          </div>
+          <p class="hint m3-type-body-small">
+            Alto contraste: con <code>forced-colors</code> el activo se marca con
+            un contorno <code>Highlight</code> y el rail dibuja un borde de
+            sistema.
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

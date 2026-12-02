@@ -1,0 +1,568 @@
+/* ==========================================================================
+   Search — Material 3 Expressive
+   Dos superficies con un mismo lenguaje: la barra (`.m3-search`) y la vista
+   (`.m3-search-view`). La barra es un campo de búsqueda de 56 dp, radio full,
+   `surface-container-high` y un target de 48 por acción. La vista añade la
+   cabecera (volver + campo + cierre) y una zona de sugerencias/resultados con
+   scroll propio.
+
+   Composición: la barra reutiliza `.m3-field__input` para tipografía, caret y
+   estado deshabilitado, y `.m3-icon-button` para micrófono, limpiar, avatar,
+   volver y cerrar. Las sugerencias y resultados son `.m3-list` sin cambios; este
+   archivo solo aporta el contenedor con scroll y los encabezados de grupo.
+
+   Contrato resumido:
+     <form class="m3-search" role="search">
+       <span class="m3-search__leading"><span class="m3-icon">search</span></span>
+       <input class="m3-search__input m3-field__input" type="search" … />
+       <div class="m3-search__actions">…icon buttons…</div>
+     </form>
+
+     <section class="m3-search-view" role="dialog" aria-modal="true">
+       <header class="m3-search-view__header">
+         <button class="m3-icon-button m3-icon-button--directional">arrow_back</button>
+         <form class="m3-search m3-search--docked" role="search">…</form>
+         <button class="m3-icon-button">close</button>
+       </header>
+       <div class="m3-search-view__content">…</div>
+     </section>
+
+   JS opcional: `src/behaviors/search.js` (abrir/cerrar, Esc, foco, flechas,
+   `aria-expanded` y `search:submit`). El CSS no importa ese archivo.
+   ========================================================================== */
+
+/* --- Barra ---------------------------------------------------------------- */
+
+.m3-search {
+  /* --- Tokens del componente -------------------------------------------- */
+  --m3-search-height: 56px; /* SearchBar ContainerHeight 56.0.dp */
+  --m3-search-icon-size: 24px; /* Leading icon 24dp */
+  --m3-search-avatar-size: 30px; /* SearchBar AvatarSize 30.0.dp */
+  --m3-search-max-inline-size: 720px; /* Search bar container max 720dp */
+  --m3-search-min-inline-size: 360px; /* Search bar container min 360dp */
+  /* Decisiones propias (ver docs/search.md): aire óptico del icono y de las
+     acciones dentro del target de 48. */
+  --m3-search-leading-space: 16px;
+  --m3-search-trailing-space: 8px;
+  --m3-search-leading-gap: 8px;
+  --m3-search-actions-gap: 8px;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  inline-size: 100%;
+  /* 360 es el mínimo publicado, pero en compacto manda el ancho disponible:
+     min(360px, 100%) nunca desborda a 320. */
+  min-inline-size: min(var(--m3-search-min-inline-size), 100%);
+  max-inline-size: var(--m3-search-max-inline-size);
+  min-block-size: var(--m3-search-height);
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--m3-search-leading-space) var(--m3-search-trailing-space);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full); /* ContainerShape CornerFull */
+  background: var(--md-sys-color-surface-container-high); /* ContainerColor */
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level-3); /* ContainerElevation Level3 */
+  font-family: var(--md-ref-typeface-plain);
+}
+
+/* Incrustada: ocupa el ancho que le da su contenedor (cabecera, toolbar o
+ * tarjeta) sin imponer el mínimo de 360. */
+.m3-search--docked {
+  min-inline-size: 0;
+  max-inline-size: none;
+}
+
+/* Capa de estado bajo el contenido, como en el resto del paquete. El color de
+ * la capa es el del contenido (`on-surface`). */
+.m3-search::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+/* --- Slots ---------------------------------------------------------------- */
+
+/* Icono de lupa no interactivo: la guía pide un icono de búsqueda decorativo o
+ * un icon button de navegación. Si se necesita un botón, el consumidor pone un
+ * `.m3-icon-button` aquí. */
+.m3-search__leading {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--m3-search-icon-size);
+  block-size: var(--m3-search-icon-size);
+  margin-inline-end: var(--m3-search-leading-gap);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* El glifo mide 1em; se fija la caja para que la ligadura no ensanche el
+ * contenedor mientras carga la fuente. */
+.m3-search__leading .m3-icon {
+  display: block;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
+  font-size: var(--m3-search-icon-size);
+  line-height: 1;
+}
+
+/* --- Campo ---------------------------------------------------------------- */
+
+.m3-search__input {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-inline-size: 0;
+  padding-block: 0;
+  padding-inline: 0 var(--m3-search-trailing-space);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  caret-color: var(--md-sys-color-primary);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-large-size); /* Search input text */
+  line-height: var(--md-sys-typescale-body-large-line);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  appearance: none;
+}
+
+/* El input nativo de búsqueda dibuja su propia aspa y decoración. Se retiran:
+ * el cierre lo aporta un icon button con nombre accesible. */
+.m3-search__input::-webkit-search-cancel-button,
+.m3-search__input::-webkit-search-decoration,
+.m3-search__input::-webkit-search-results-button,
+.m3-search__input::-webkit-search-results-decoration {
+  appearance: none;
+}
+
+.m3-search__input::placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: 1;
+}
+
+.m3-search__input:focus {
+  outline: none;
+}
+
+/* Composición con `.m3-field`: se conserva su tipografía, caret y
+ * deshabilitado, y se anula la geometría de campo outlined. La especificidad
+ * (0,3,0) gana a `.m3-field__input:focus` (0,2,0) sin importar el orden de los
+ * imports. */
+.m3-search .m3-field__input,
+.m3-search .m3-field__input:hover:not(:disabled),
+.m3-search .m3-field__input:focus {
+  block-size: auto;
+  padding-block: 0;
+  padding-inline: 0 var(--m3-search-trailing-space);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.m3-search .m3-field__input:focus {
+  border: 0;
+  outline: none;
+}
+
+/* --- Acciones ------------------------------------------------------------- */
+
+/* Micrófono, limpiar y avatar. Los targets de 48 se tocan pero no se solapan:
+ * 40 de caja + 8 de hueco = 48. */
+.m3-search__actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--m3-search-actions-gap);
+}
+
+/* El botón de limpiar solo existe cuando hay texto. Sin JS: `:placeholder-shown`
+ * describe el estado vacío del input. */
+.m3-search .m3-search__clear {
+  display: none;
+}
+
+.m3-search:has(.m3-search__input:not(:placeholder-shown)) .m3-search__clear {
+  display: inline-grid;
+}
+
+/* Avatar 30 dentro de la caja de 48 que ya aporta `.m3-icon-button`. */
+.m3-search__avatar {
+  --m3-search-avatar-color: var(--md-sys-color-primary-container);
+  --m3-search-avatar-on-color: var(--md-sys-color-on-primary-container);
+}
+
+.m3-search__avatar-initials,
+.m3-search__avatar img {
+  display: grid;
+  place-items: center;
+  inline-size: var(--m3-search-avatar-size);
+  block-size: var(--m3-search-avatar-size);
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-full); /* AvatarShape CornerFull */
+  background: var(--m3-search-avatar-color);
+  color: var(--m3-search-avatar-on-color);
+  object-fit: cover;
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  pointer-events: none;
+}
+
+/* --- Estados de la barra -------------------------------------------------- */
+
+@media (hover: hover) {
+  /* La capa de la barra no se enciende si el puntero está sobre una acción:
+     el icon button ya pinta la suya y se apilaban dos 8 %. */
+  .m3-search:hover:not(:has(.m3-icon-button:hover)):not(
+      :has(.m3-search__input:disabled)
+    )::before {
+    opacity: var(--state-hover); /* 8 % */
+  }
+}
+
+/* Foco del campo: el anillo abraza la barra completa, no el input suelto. Se
+ * usa `:focus-within` (no `:focus-visible`) porque un text field muestra su
+ * indicador también al pulsar con el puntero. Si el foco está en una acción,
+ * el anillo del icon button toma el relevo y no se duplica. */
+.m3-search:focus-within {
+  outline: 2px solid var(--md-sys-color-primary); /* anillo de foco: 2 px, decisión a11y */
+  outline-offset: 2px;
+}
+
+.m3-search:has(.m3-icon-button:focus) {
+  outline: none;
+}
+
+/* Pulsado: no se activa cuando lo pulsado es una de las acciones internas. */
+.m3-search:active:not(:has(.m3-icon-button:active)):not(
+    :has(.m3-search__input:disabled)
+  )::before {
+  opacity: var(--state-pressed); /* 10 % */
+}
+
+/* Deshabilitada: una sola opacidad cubre texto, iconos y acciones. El
+ * consumidor debe deshabilitar además los icon buttons del markup; sus propios
+ * estilos de `:disabled` ya los atenúan, así que aquí se neutralizan para no
+ * multiplicar 0,38 × 0,38. */
+.m3-search:has(.m3-search__input:disabled),
+.m3-search--disabled {
+  opacity: 0.38; /* DisabledOpacity 0.38 */
+  cursor: not-allowed;
+}
+
+.m3-search:has(.m3-search__input:disabled) .m3-icon-button:disabled,
+.m3-search--disabled .m3-icon-button:disabled {
+  /* El color del icon button deshabilitado ya es un 38 % mezclado con el
+     fondo; dentro de una barra al 38 % se convertía en ~14 %. Se fija el
+     mismo tono que el texto para que la atenuación sea una sola. */
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-search:has(.m3-search__input:disabled)::before,
+.m3-search--disabled::before {
+  content: none;
+}
+
+.m3-search__input:disabled {
+  cursor: not-allowed;
+}
+
+/* --- Vista ---------------------------------------------------------------- */
+
+.m3-search-view {
+  /* --- Tokens del componente -------------------------------------------- */
+  --m3-search-view-header-height: 72px; /* FullScreenHeaderContainerHeight 72.0.dp */
+  --m3-search-view-edge: 12px; /* margen del docked: 24 → 12 al enfocar */
+  --m3-search-view-max-inline-size: 720px; /* Docked container max 720dp */
+  --m3-search-view-min-inline-size: 360px; /* Docked container min 360dp */
+  --m3-search-view-min-block-size: 240px; /* Docked container min 240dp */
+  --m3-search-view-max-block-ratio: 66.666dvh; /* Docked max: 2/3 de la pantalla */
+
+  /* `absolute` llena el contenedor posicionado (previsualizaciones, paneles).
+   * Un `<dialog>` se fija al viewport más abajo. */
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-overlay);
+  /* Grid, no flex: con alto automático + `max-block-size`, solo una fila
+   * `minmax(0, 1fr)` acota el contenido y lo hace scrollear. Un flex item con
+   * alto indefinido crece con el contenido y el recorte lo hace la vista. */
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  box-sizing: border-box;
+  inline-size: 100%;
+  /* Alto definido para que la fila `1fr` del contenido tenga contra qué
+   * repartirse; el docked lo vuelve a `auto` con su mínimo y máximo. */
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-none); /* FullScreenContainerShape CornerNone */
+  background: var(--md-sys-color-surface-container-low); /* Full-screen: surface container low */
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level-3); /* ContainerElevation Level3 */
+  font-family: var(--md-ref-typeface-plain);
+  text-align: start;
+}
+
+/* Cerrada: `hidden` para el uso como bloque; el `<dialog>` sin `open` no debe
+ * pintarse aunque la clase declare `display: flex`. */
+.m3-search-view[hidden],
+dialog.m3-search-view:not([open]) {
+  display: none;
+}
+
+dialog.m3-search-view {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+}
+
+/* La pantalla completa se fija al viewport. La variante docked conserva su
+ * propia anchura y altura: `:not()` evita que este reset las pise. */
+dialog.m3-search-view:not(.m3-search-view--docked) {
+  inline-size: 100%;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+}
+
+dialog.m3-search-view[open] {
+  display: grid;
+}
+
+/* Scrim del diálogo modal (0.32, Scrim ContainerOpacity). */
+.m3-search-view::backdrop {
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-scrim) 32%,
+    transparent
+  );
+}
+
+/* Docked: tarjeta flotante, ancho 360–720 y alto entre 240 y 2/3 de pantalla. */
+.m3-search-view--docked {
+  --m3-search-view-header-height: 56px; /* DockedHeaderContainerHeight 56.0.dp */
+
+  inset-block-start: var(--m3-search-view-edge);
+  inset-block-end: auto;
+  inset-inline: 0;
+  inline-size: min(
+    var(--m3-search-view-max-inline-size),
+    calc(100% - 2 * var(--m3-search-view-edge))
+  );
+  min-inline-size: min(
+    var(--m3-search-view-min-inline-size),
+    calc(100% - 2 * var(--m3-search-view-edge))
+  );
+  block-size: auto;
+  min-block-size: min(
+    var(--m3-search-view-min-block-size),
+    calc(100% - 2 * var(--m3-search-view-edge))
+  );
+  max-block-size: min(
+    var(--m3-search-view-max-block-ratio),
+    calc(100% - 2 * var(--m3-search-view-edge))
+  );
+  margin-inline: auto;
+  border-radius: var(--md-sys-shape-corner-extra-large); /* DockedContainerShape CornerExtraLarge */
+  background: var(--md-sys-color-surface-container-high); /* Docked: surface container high */
+}
+
+dialog.m3-search-view--docked {
+  inset-block-start: var(--m3-search-view-edge);
+  inset-block-end: auto;
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
+/* En docked la cabecera mide lo mismo que la barra: un anillo con offset
+ * positivo se recortaría contra el borde de la vista. Va por dentro. */
+.m3-search-view--docked .m3-search:focus-within {
+  outline-offset: -2px;
+}
+
+/* Entrada sutil; la salida la resuelve el cierre inmediato. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.m3-search-view[open] {
+    transition:
+      opacity var(--md-sys-motion-effects-default),
+      scale var(--md-sys-motion-spatial-fast);
+  }
+
+  @starting-style {
+    dialog.m3-search-view[open] {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
+}
+
+/* --- Cabecera ------------------------------------------------------------- */
+
+.m3-search-view__header {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  min-block-size: var(--m3-search-view-header-height);
+  padding-block: 0;
+  padding-inline: var(--space-1);
+  background: transparent;
+}
+
+/* En la vista, la barra se estira y no lleva la sombra del nivel 3: la
+ * superficie que eleva es la propia vista. */
+.m3-search-view__header > .m3-search {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  max-inline-size: none;
+  box-shadow: none;
+}
+
+/* --- Contenido ------------------------------------------------------------ */
+
+.m3-search-view__content {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  padding-block: var(--space-2) var(--space-4);
+  padding-inline: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* En pantalla completa el contenido respeta el notch inferior. */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .m3-search-view__content {
+    padding-block-end: max(var(--space-4), env(safe-area-inset-bottom));
+  }
+}
+
+.m3-search-view__section {
+  flex: none;
+  padding-block: var(--space-2);
+}
+
+/* Los grupos se separan con aire, no con divisores (guía de search). */
+.m3-search-view__section + .m3-search-view__section {
+  margin-block-start: var(--space-2);
+}
+
+.m3-search-view__heading {
+  margin: 0;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  font-weight: var(--md-sys-typescale-emphasized-title-small-weight);
+}
+
+/* Estado vacío: se centra en el espacio libre y nunca empuja la cabecera. */
+.m3-search-view__empty {
+  display: grid;
+  place-items: center;
+  gap: var(--space-2);
+  margin: auto;
+  padding: var(--space-7) var(--space-5);
+  color: var(--md-sys-color-on-surface-variant);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.m3-search-view__empty-icon {
+  font-size: 48px; /* icono ilustrativo, no publicado */
+  line-height: 1;
+}
+
+.m3-search-view__empty-title {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+}
+
+.m3-search-view__empty-text {
+  max-inline-size: 36ch; /* medida de lectura: decisión propia */
+  margin: 0;
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+
+/* --- Alto contraste ------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .m3-search {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  .m3-search::before {
+    content: none;
+  }
+
+  .m3-search:focus-within {
+    outline: 3px solid Highlight;
+  }
+
+  .m3-search__input::placeholder,
+  .m3-search__leading {
+    color: GrayText;
+  }
+
+  .m3-search:has(.m3-search__input:disabled) {
+    color: GrayText;
+  }
+
+  .m3-search-view {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  .m3-search-view::backdrop {
+    background: Canvas;
+    opacity: 0.8;
+  }
+
+  .m3-search-view__heading,
+  .m3-search-view__empty,
+  .m3-search-view__empty-text {
+    color: GrayText;
+  }
+}
+
+/* --- Movimiento reducido -------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-search,
+  .m3-search::before,
+  dialog.m3-search-view[open] {
+    transition: none;
+  }
+}

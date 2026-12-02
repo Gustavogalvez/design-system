@@ -1,0 +1,549 @@
+/**
+ * Menu — comportamiento para el menú de Material 3 Expressive.
+ *
+ * Resuelve lo que el HTML nativo no cubre: abrir/cerrar el popover, foco
+ * inicial, flechas, Home/End, Escape, Tab, clic fuera y `aria-expanded`.
+ * La superficie y los estados viven en `src/components/menu.css`; este módulo
+ * no inyecta estilos ni depende de ninguna librería.
+ *
+ * Contrato de markup:
+ *   <div class="m3-menu-anchor">
+ *     <button class="m3-menu__trigger" data-m3-menu-trigger
+ *             aria-haspopup="menu" aria-expanded="false"
+ *             aria-controls="menu-1">Acciones</button>
+ *
+ *     <div class="m3-menu" id="menu-1" role="menu" popover="manual">
+ *       <button class="m3-menu__item" type="button" role="menuitem">…</button>
+ *       <div class="m3-menu__divider" role="separator"></div>
+ *     </div>
+ *   </div>
+ *
+ * Selección: añade `data-m3-menu-select="single"` (o `"multiple"`) al menú y
+ * usa `role="menuitemradio"` / `role="menuitemcheckbox"` con `aria-checked`.
+ * El módulo mantiene `aria-checked`; el check visual lo pinta el CSS.
+ *
+ * API:
+ *   initMenu(root, options) → controlador
+ *   initAllMenus(scope)     → controladores de [data-m3-menu-trigger]
+ *
+ * Evento: `m3-menu-select` en el menú, burbujea.
+ *   detail = { item, value, checked }
+ *
+ * Sin dependencias, ESM. El CSS no importa este archivo.
+ */
+
+const REGISTRY = new WeakMap();
+const ITEM_SELECTOR =
+  '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]';
+
+let uid = 0;
+
+const supportsPopover =
+  typeof HTMLElement !== "undefined" &&
+  typeof HTMLElement.prototype.showPopover === "function";
+
+const supportsAnchor =
+  typeof CSS !== "undefined" &&
+  typeof CSS.supports === "function" &&
+  CSS.supports("position-area: block-end");
+
+function resolveTrigger(root) {
+  if (!root || typeof root.matches !== "function") return null;
+  if (root.matches("[data-m3-menu-trigger], .m3-menu__trigger")) return root;
+  return root.querySelector("[data-m3-menu-trigger], .m3-menu__trigger");
+}
+
+function resolveMenu(trigger) {
+  const id = trigger.getAttribute("aria-controls");
+  if (id) {
+    const byId = trigger.ownerDocument.getElementById(id);
+    if (byId) return byId;
+  }
+  const anchor = trigger.closest(".m3-menu-anchor");
+  return (
+    anchor?.querySelector("[popover], .m3-menu") ??
+    trigger.parentElement?.querySelector(".m3-menu") ??
+    null
+  );
+}
+
+function menuItems(menu) {
+  return [...menu.querySelectorAll(ITEM_SELECTOR)].filter(
+    (item) =>
+      item.closest('[role="menu"]') === menu && !item.hasAttribute("hidden"),
+  );
+}
+
+function isDisabled(item) {
+  return (
+    item.hasAttribute("disabled") ||
+    item.getAttribute("aria-disabled") === "true"
+  );
+}
+
+function itemValue(item) {
+  if (item.dataset.value !== undefined) return item.dataset.value;
+
+  // La etiqueta visible es el nombre accesible. Evita que la ligadura del
+  // icono (`check`, `edit`…) acabe dentro del valor del evento.
+  const label = item.querySelector(".m3-menu__label");
+  if (label) return label.textContent.trim();
+
+  const clone = item.cloneNode(true);
+  clone
+    .querySelectorAll(
+      ".m3-icon, .m3-menu__leading, .m3-menu__check, .m3-menu__trailing, .m3-menu__shortcut",
+    )
+    .forEach((node) => node.remove());
+  return clone.textContent.replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Conecta un menú. Si el disparador ya estaba inicializado devuelve el mismo
+ * controlador (nunca duplica listeners).
+ *
+ * @param {Element} root disparador o ancestro que lo contiene
+ * @param {{ }} [options] reservado
+ * @returns {{
+ *   trigger: Element,
+ *   menu: Element,
+ *   isOpen: boolean,
+ *   open: (options?: { focus?: boolean, focusLast?: boolean }) => void,
+ *   close: (options?: { returnFocus?: boolean }) => void,
+ *   toggle: () => void,
+ *   destroy: () => boolean,
+ * }}
+ */
+export function initMenu(root) {
+  const trigger = resolveTrigger(root);
+  if (!trigger) {
+    throw new TypeError(
+      "initMenu: no se encontró [data-m3-menu-trigger] ni .m3-menu__trigger",
+    );
+  }
+
+  const existing = REGISTRY.get(trigger);
+  if (existing) return existing;
+
+  const menu = resolveMenu(trigger);
+  if (!menu) {
+    throw new TypeError(
+      "initMenu: el disparador no apunta a un menú mediante aria-controls",
+    );
+  }
+
+  if (!menu.id) menu.id = `m3-menu-${++uid}`;
+  trigger.setAttribute("aria-controls", menu.id);
+  if (!trigger.hasAttribute("aria-haspopup")) {
+    trigger.setAttribute("aria-haspopup", "menu");
+  }
+  trigger.setAttribute("aria-expanded", "false");
+  if (!menu.hasAttribute("role")) menu.setAttribute("role", "menu");
+
+  let anchorName = "";
+  if (supportsPopover) {
+    // El behavior es dueño del ciclo de vida: manual, sin light dismiss.
+    menu.setAttribute("popover", "manual");
+  } else {
+    // Sin popover el menú es un bloque normal: se oculta hasta abrirlo.
+    menu.hidden = true;
+  }
+
+  if (supportsAnchor) {
+    anchorName = `--m3-menu-${++uid}`;
+    trigger.style.setProperty("anchor-name", anchorName);
+    menu.style.setProperty("position-anchor", anchorName);
+  }
+
+  let open = false;
+  let documentListening = false;
+
+  function attachDocumentListeners() {
+    if (documentListening) return;
+    documentListening = true;
+    trigger.ownerDocument.addEventListener("pointerdown", onPointerDown, true);
+    trigger.ownerDocument.addEventListener("keydown", onDocumentKeyDown, true);
+  }
+
+  function detachDocumentListeners() {
+    if (!documentListening) return;
+    documentListening = false;
+    trigger.ownerDocument.removeEventListener("pointerdown", onPointerDown, true);
+    trigger.ownerDocument.removeEventListener(
+      "keydown",
+      onDocumentKeyDown,
+      true,
+    );
+  }
+
+  function focusItem(position) {
+    /* Los `disabled` nativos no pueden recibir foco: si el primero o el último
+       lo está, el foco se quedaba en el disparador. */
+    const items = menuItems(menu).filter((el) => !el.hasAttribute("disabled"));
+    if (items.length === 0) {
+      menu.tabIndex = -1;
+      menu.focus();
+      return;
+    }
+    let index = position === "last" ? items.length - 1 : 0;
+    if (typeof position === "number") {
+      index = (position + items.length) % items.length;
+    }
+    items[index].focus();
+  }
+
+  function openMenu({ focus = true, focusLast = false } = {}) {
+    if (open) return;
+
+    open = true;
+    trigger.setAttribute("aria-expanded", "true");
+
+    if (supportsPopover) {
+      try {
+        if (!menu.matches(":popover-open")) menu.showPopover();
+      } catch {
+        // showPopover lanza si el elemento no está conectado o ya está abierto.
+      }
+    } else {
+      menu.hidden = false;
+      menu.setAttribute("data-m3-menu-open", "");
+    }
+
+    attachDocumentListeners();
+
+    /* Acota el menú al espacio real: el ancho publicado (280) no cabe en
+       ventanas de 320 y el alto de 20 ítems se sale por abajo. Los fallbacks
+       de CSS solo voltean, no encogen. */
+    fitToViewport();
+
+    if (focus) focusItem(focusLast ? "last" : 0);
+  }
+
+  function fitToViewport() {
+    const margin = 8;
+    const gap = 4;
+    const view = menu.ownerDocument.defaultView ?? globalThis;
+
+    menu.style.removeProperty("max-inline-size");
+    menu.style.removeProperty("max-block-size");
+    menu.style.removeProperty("translate");
+
+    /* 1) Ancho: nunca más que la ventana. */
+    const available = view.innerWidth - margin * 2;
+    if (menu.offsetWidth > available) {
+      menu.style.maxInlineSize = `${available}px`;
+    }
+
+    /* 2) Lado: se elige el que deja más hueco. Con el disparador pegado al
+       borde inferior, el hueco de abajo puede ser de 8 px y el menú quedaba en
+       16 px, sin ítems. */
+    const triggerRect = trigger.getBoundingClientRect();
+    const roomBelow = view.innerHeight - margin - triggerRect.bottom - gap;
+    const roomAbove = triggerRect.top - margin - gap;
+    const useAbove = roomAbove > roomBelow;
+    const room = Math.max(0, useAbove ? roomAbove : roomBelow);
+
+    if (room > 0 && menu.offsetHeight > room) {
+      menu.style.maxBlockSize = `${Math.round(room)}px`;
+    }
+
+    /* 3) Si el CSS no lo dejó en ese lado, se coloca con `translate`. */
+    const rect = menu.getBoundingClientRect();
+    let dx = 0;
+    if (rect.left < margin) dx = margin - rect.left;
+    else if (rect.right > view.innerWidth - margin) {
+      dx = view.innerWidth - margin - rect.right;
+    }
+
+    let dy = 0;
+    if (room > 0) {
+      const targetTop = useAbove
+        ? triggerRect.top - gap - menu.offsetHeight
+        : triggerRect.bottom + gap;
+      dy = targetTop - rect.top;
+    }
+
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+      menu.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`;
+    }
+  }
+
+  function closeMenu({ returnFocus = true } = {}) {
+    if (!open) return;
+
+    open = false;
+    trigger.setAttribute("aria-expanded", "false");
+
+    if (supportsPopover) {
+      try {
+        if (menu.matches(":popover-open")) menu.hidePopover();
+      } catch {
+        // `hidePopover()` lanza si el elemento ya salió del top layer.
+      }
+    } else {
+      menu.hidden = true;
+      menu.removeAttribute("data-m3-menu-open");
+    }
+
+    /* El búfer de type-ahead no sobrevive al cierre. */
+    clearTimeout(typeTimer);
+    typeBuffer = "";
+
+    detachDocumentListeners();
+    if (returnFocus) trigger.focus();
+  }
+
+  function activate(item) {
+    const role = item.getAttribute("role");
+    const mode = menu.dataset.m3MenuSelect;
+
+    if (
+      mode === "single" &&
+      (role === "menuitemradio" || role === "menuitemcheckbox")
+    ) {
+      for (const other of menuItems(menu)) {
+        if (other.getAttribute("role") === role) {
+          other.setAttribute("aria-checked", other === item ? "true" : "false");
+        }
+      }
+    } else if (mode === "multiple" && role === "menuitemcheckbox") {
+      const checked = item.getAttribute("aria-checked") === "true";
+      item.setAttribute("aria-checked", checked ? "false" : "true");
+    }
+
+    const checkedAttr = item.getAttribute("aria-checked");
+    menu.dispatchEvent(
+      new CustomEvent("m3-menu-select", {
+        bubbles: true,
+        detail: {
+          item,
+          value: itemValue(item),
+          checked: checkedAttr === null ? undefined : checkedAttr === "true",
+        },
+      }),
+    );
+
+    // Multiselección: el menú sigue abierto y el foco no se mueve.
+    if (mode === "multiple") {
+      item.focus();
+      return;
+    }
+    closeMenu();
+  }
+
+  // --- Listeners ---------------------------------------------------------
+
+  function onTriggerClick(event) {
+    if (isDisabled(trigger)) {
+      event.preventDefault();
+      return;
+    }
+    // Un disparador <a href> no debe navegar: solo abre el menú.
+    event.preventDefault();
+    if (open) closeMenu();
+    else openMenu();
+  }
+
+  function onTriggerKeyDown(event) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    if (!open) openMenu({ focusLast: event.key === "ArrowUp" });
+    else focusItem(event.key === "ArrowUp" ? "last" : 0);
+  }
+
+  /* El icono es una ligadura dentro del texto: para el type-ahead se usa solo
+     la etiqueta. */
+  function labelText(el) {
+    const label = el.querySelector(".m3-menu__label");
+    return (label ? label.textContent : el.textContent || "")
+      .trim()
+      .toLowerCase();
+  }
+
+  /* Búfer del type-ahead por instancia: dos menús no deben compartir las
+     letras tecleadas ni el temporizador de 500 ms. */
+  let typeBuffer = "";
+  let typeTimer = 0;
+
+  function onMenuKeyDown(event) {
+    if (!open || event.defaultPrevented) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+    // Tab cierra y deja que el foco siga su orden natural desde el disparador.
+    if (event.key === "Tab") {
+      closeMenu();
+      return;
+    }
+
+    /* Type-ahead de M3: una letra salta al primer ítem que empieza por ella y
+       las siguientes se acumulan durante 500 ms. */
+    if (event.key.length === 1 && event.key !== " ") {
+      typeBuffer += event.key.toLowerCase();
+      clearTimeout(typeTimer);
+      typeTimer = setTimeout(() => {
+        typeBuffer = "";
+      }, 500);
+
+      const candidates = menuItems(menu).filter(
+        (el) => !el.hasAttribute("disabled"),
+      );
+      const match = candidates.find((el) =>
+        labelText(el).startsWith(typeBuffer),
+      );
+      if (match) {
+        event.preventDefault();
+        match.focus();
+      }
+      return;
+    }
+
+    const target = event.target;
+    const item =
+      target instanceof Element ? target.closest(ITEM_SELECTOR) : null;
+    if (!item || !menu.contains(item)) return;
+
+    const all = menuItems(menu);
+    /* Un `<button disabled>` no puede recibir foco: si entra en el recorrido,
+       las flechas se quedan atascadas en el ítem anterior. `aria-disabled` sí
+       se recorre, porque sigue siendo enfocable. */
+    const items = all.filter((el) => !el.hasAttribute("disabled"));
+    const index = items.indexOf(item);
+    if (index === -1) return;
+
+    let next;
+    switch (event.key) {
+      case "ArrowDown":
+        next = index + 1;
+        break;
+      case "ArrowUp":
+        next = index - 1;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = items.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    items[(next + items.length) % items.length].focus();
+  }
+
+  function onMenuClick(event) {
+    const target = event.target;
+    const item =
+      target instanceof Element ? target.closest(ITEM_SELECTOR) : null;
+    if (!item || !menu.contains(item)) return;
+
+    // M3: un ítem deshabilitado puede enfocarse, pero no se activa.
+    if (isDisabled(item)) {
+      event.preventDefault();
+      item.focus();
+      return;
+    }
+
+    activate(item);
+  }
+
+  function onPointerDown(event) {
+    if (!open) return;
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    if (menu.contains(target) || trigger.contains(target)) return;
+    closeMenu({ returnFocus: false });
+  }
+
+  function onDocumentKeyDown(event) {
+    if (!open || event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeMenu();
+  }
+
+  // Si el popover se cierra por otra vía (hidePopover externo), sincroniza.
+  function onToggle(event) {
+    if (event.newState !== "closed" || !open) return;
+    open = false;
+    trigger.setAttribute("aria-expanded", "false");
+    detachDocumentListeners();
+  }
+
+  trigger.addEventListener("click", onTriggerClick);
+  trigger.addEventListener("keydown", onTriggerKeyDown);
+  menu.addEventListener("keydown", onMenuKeyDown);
+  menu.addEventListener("click", onMenuClick);
+  menu.addEventListener("toggle", onToggle);
+
+  const controller = {
+    trigger,
+    menu,
+    get isOpen() {
+      return open;
+    },
+    open(options = {}) {
+      openMenu(options);
+    },
+    close(options = {}) {
+      closeMenu(options);
+    },
+    toggle() {
+      if (open) closeMenu();
+      else openMenu();
+    },
+    destroy() {
+      if (open) closeMenu({ returnFocus: false });
+      clearTimeout(typeTimer);
+
+      trigger.removeEventListener("click", onTriggerClick);
+      trigger.removeEventListener("keydown", onTriggerKeyDown);
+      menu.removeEventListener("keydown", onMenuKeyDown);
+      menu.removeEventListener("click", onMenuClick);
+      menu.removeEventListener("toggle", onToggle);
+
+      trigger.setAttribute("aria-expanded", "false");
+
+      /* El módulo escribió estos estilos en `openMenu()`/`fitToViewport()`;
+         destroy() los retira para no dejar el menú desplazado o recortado. */
+      menu.style.removeProperty("max-inline-size");
+      menu.style.removeProperty("max-block-size");
+      menu.style.removeProperty("translate");
+      menu.removeAttribute("data-m3-menu-open");
+
+      if (anchorName) {
+        trigger.style.removeProperty("anchor-name");
+        menu.style.removeProperty("position-anchor");
+      }
+
+      REGISTRY.delete(trigger);
+      return true;
+    },
+  };
+
+  REGISTRY.set(trigger, controller);
+  return controller;
+}
+
+/**
+ * Inicializa todos los disparadores marcados con `data-m3-menu-trigger`
+ * dentro de `scope`. Llamar una vez, con el DOM listo.
+ *
+ * @param {Document | ShadowRoot | Element} [scope]
+ * @returns {ReturnType<typeof initMenu>[]}
+ */
+export function initAllMenus(scope = document) {
+  const triggers = [];
+  if (
+    scope instanceof Element &&
+    scope.matches("[data-m3-menu-trigger], .m3-menu__trigger")
+  ) {
+    triggers.push(scope);
+  }
+  triggers.push(
+    ...scope.querySelectorAll("[data-m3-menu-trigger], .m3-menu__trigger"),
+  );
+  return triggers.map((trigger) => initMenu(trigger));
+}

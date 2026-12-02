@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snackbar — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/snackbar.css" />
+    <style>
+      /* Solo andamiaje de la vista previa; no forma parte del componente. */
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .preview {
+        max-inline-size: 1100px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 5vw, 3rem);
+      }
+
+      .preview__head {
+        display: grid;
+        gap: var(--space-3);
+      }
+
+      .preview__lead,
+      .muted {
+        max-inline-size: 68ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .preview section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      /* Escenario que simula el pie de la ventana. La región real es fixed;
+         aquí se ancla al escenario para que las demos no se apilen al pie de
+         la página. */
+      .stage {
+        position: relative;
+        display: grid;
+        align-content: end;
+        min-block-size: 170px;
+        border-radius: var(--md-sys-shape-corner-large);
+        background:
+          linear-gradient(
+            to bottom,
+            transparent 60%,
+            color-mix(in oklab, var(--md-sys-color-scrim) 8%, transparent)
+          ),
+          var(--md-sys-color-surface-container-low);
+      }
+
+      .stage--tall {
+        min-block-size: 220px;
+      }
+
+      .stage .m3-snackbar-region {
+        position: absolute;
+        inset-block: auto var(--space-4);
+        inset-inline: var(--space-4);
+        padding-inline: 0;
+      }
+
+      .demo-grid {
+        display: grid;
+        gap: var(--space-4);
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+
+      .demo-figure {
+        display: grid;
+        gap: var(--space-2);
+        margin: 0;
+      }
+
+      .caption {
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-label-small-size);
+        line-height: var(--md-sys-typescale-label-small-line);
+        color: var(--md-sys-color-on-surface-variant);
+        /* Los nombres de clase son LTR: aíslalos del panel RTL. */
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+
+      .nota {
+        display: grid;
+        gap: var(--space-2);
+        max-inline-size: 68ch;
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .nota p {
+        margin: 0;
+      }
+
+      .nota strong {
+        color: var(--md-sys-color-primary);
+      }
+
+      .demo-panel {
+        display: grid;
+        gap: var(--space-4);
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container);
+      }
+
+      .demo-panel .stage {
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .demo-code {
+        margin: 0;
+        padding: var(--space-4);
+        overflow: auto;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+
+      .key {
+        display: inline-block;
+        padding: 0 0.35em;
+        border: 1px solid var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-extra-small);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125em;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="preview">
+      <header class="preview__head">
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Material 3 Expressive · CSS
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Snackbar</h1>
+        <p class="m3-type-body-large preview__lead">
+          Mensaje breve y no modal sobre algo que la app ha hecho o va a hacer.
+          Vive abajo, delante del contenido, no roba el foco y solo hay una a la
+          vez. Puede llevar una acción de texto y un cierre opcional.
+        </p>
+        <div class="nota">
+          <p class="m3-type-body-medium">
+            <strong>Sin JavaScript.</strong> Todas las snackbars de esta página
+            están abiertas con <code>.m3-snackbar--open</code>. Sin esa clase el
+            componente está oculto; con <code>hidden</code> desaparece sin
+            transición. El tiempo en pantalla (4–10 s sin acción) lo decide el
+            consumidor.
+          </p>
+        </div>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Simple</h2>
+        <p class="m3-type-body-medium muted">
+          Texto de una línea, sin acción. Fondo <code>inverse-surface</code>,
+          radio de 4 dp, alto de 48 dp y elevación de nivel 3. La región
+          (opcional) la fija al borde inferior; aquí se ancla al escenario.
+        </p>
+        <div class="stage">
+          <div class="m3-snackbar-region">
+            <div
+              class="m3-snackbar m3-snackbar--open"
+              role="status"
+              aria-live="polite"
+            >
+              <p class="m3-snackbar__text"><span class="m3-snackbar__message">Cambios guardados.</span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Con acción</h2>
+        <p class="m3-type-body-medium muted">
+          Una sola acción, como text button en <code>inverse-primary</code>.
+          Ocupa 48 × 48 reales y se alcanza con <span class="key">Tab</span>.
+          M3 recomienda «Deshacer» para permitir enmendar una decisión.
+        </p>
+        <div class="stage">
+          <div class="m3-snackbar-region">
+            <div
+              class="m3-snackbar m3-snackbar--open"
+              role="status"
+              aria-live="polite"
+            >
+              <p class="m3-snackbar__text"><span class="m3-snackbar__message">Mensaje movido a la papelera.</span></p>
+              <button class="m3-snackbar__action" type="button"><span class="m3-snackbar__action-label">Deshacer</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Con cierre</h2>
+        <p class="m3-type-body-medium muted">
+          El cierre es opcional: sobra si la snackbar se va sola y evita que una
+          accionable se quede para siempre. Icono de 24 px dentro de un target
+          de 48 × 48; el nombre accesible va en <code>aria-label</code>.
+        </p>
+        <div class="stage">
+          <div class="m3-snackbar-region">
+            <div
+              class="m3-snackbar m3-snackbar--open"
+              role="status"
+              aria-live="polite"
+            >
+              <p class="m3-snackbar__text"><span class="m3-snackbar__message">Tu sesión caduca en 2 minutos.</span></p>
+              <button
+                class="m3-snackbar__close"
+                type="button"
+                aria-label="Cerrar"
+              >
+                <span class="m3-icon m3-snackbar__icon" aria-hidden="true">
+                  close
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Dos líneas</h2>
+        <p class="m3-type-body-medium muted">
+          El alto sube a 68 dp: dos líneas de <code>body-medium</code> (40 dp)
+          más 14 dp de padding arriba y abajo. El texto se recorta a dos líneas
+          con puntos suspensivos; el contenido completo sigue en el DOM para el
+          lector de pantalla.
+        </p>
+        <div class="demo-grid">
+          <figure class="demo-figure">
+            <div class="stage">
+              <div class="m3-snackbar-region">
+                <div
+                  class="m3-snackbar m3-snackbar--open"
+                  style="--m3-snackbar-max-inline-size: 344px"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <p class="m3-snackbar__text"><span class="m3-snackbar__message">
+                    La conexión se interrumpió. Se reintentará en 5 minutos.
+                  </span></p>
+                  <button class="m3-snackbar__action" type="button"><span class="m3-snackbar__action-label">
+                    Reintentar
+                  </span></button>
+                </div>
+              </div>
+            </div>
+            <figcaption class="caption">dos líneas + acción</figcaption>
+          </figure>
+
+          <figure class="demo-figure">
+            <div class="stage">
+              <div class="m3-snackbar-region">
+                <div
+                  class="m3-snackbar m3-snackbar--open"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <p class="m3-snackbar__text"><span class="m3-snackbar__message">
+                    El cuaderno se sincronizó solo en parte: revisa los tres
+                    archivos que quedaron pendientes antes de cerrar la
+                    aplicación y vuelve a abrirla para reintentar la carga
+                    completa.
+                  </span></p>
+                  <button class="m3-snackbar__action" type="button"><span class="m3-snackbar__action-label">Ver</span></button>
+                </div>
+              </div>
+            </div>
+            <figcaption class="caption">texto de más: recorte a 2 líneas</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Esquina inferior
+        </h2>
+        <p class="m3-type-body-medium muted">
+          La región se centra por defecto, como en las demos anteriores.
+          <code>--start</code> y <code>--end</code> la llevan a una esquina con
+          propiedades lógicas: en RTL «inicio» cae a la derecha sin reglas
+          extra. Mantén el mismo criterio en toda la app y no la pegues al
+          borde.
+        </p>
+        <div class="demo-grid">
+          <figure class="demo-figure">
+            <div class="stage stage--tall">
+              <div class="m3-snackbar-region m3-snackbar-region--start">
+                <div
+                  class="m3-snackbar m3-snackbar--open"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <p class="m3-snackbar__text"><span class="m3-snackbar__message">Guardado.</span></p>
+                  <button class="m3-snackbar__action" type="button"><span class="m3-snackbar__action-label">
+                    Deshacer
+                  </span></button>
+                </div>
+              </div>
+            </div>
+            <figcaption class="caption">--start</figcaption>
+          </figure>
+
+          <figure class="demo-figure">
+            <div class="stage stage--tall">
+              <div class="m3-snackbar-region m3-snackbar-region--end">
+                <div
+                  class="m3-snackbar m3-snackbar--open"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <p class="m3-snackbar__text"><span class="m3-snackbar__message">Guardado.</span></p>
+                  <button class="m3-snackbar__action" type="button"><span class="m3-snackbar__action-label">
+                    Deshacer
+                  </span></button>
+                </div>
+              </div>
+            </div>
+            <figcaption class="caption">--end</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
+        <p class="m3-type-body-medium muted">
+          En RTL el texto, la acción y el cierre se colocan al revés por sí
+          solos. La acción conserva su color y su target; el padding es lógico.
+        </p>
+        <div class="demo-panel" dir="rtl" lang="ar">
+          <div class="stage">
+            <div class="m3-snackbar-region m3-snackbar-region--start">
+              <div
+                class="m3-snackbar m3-snackbar--open"
+                role="status"
+                aria-live="polite"
+              >
+                <p class="m3-snackbar__text"><span class="m3-snackbar__message">تم حفظ التغييرات في مكتبتك.</span></p>
+                <button class="m3-snackbar__action" type="button"><span class="m3-snackbar__action-label">تراجع</span></button>
+                <button
+                  class="m3-snackbar__close"
+                  type="button"
+                  aria-label="إغلاق"
+                >
+                  <span class="m3-icon m3-snackbar__icon" aria-hidden="true">
+                    close
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
+        <p class="m3-type-body-medium muted">
+          Los roles inversos cambian con el tema: en claro el contenedor es casi
+          negro y el texto claro; en oscuro, al revés. Medido: 7.1:1 el texto y
+          8.67:1 la acción en claro; 7.06:1 y 6.09:1 en oscuro.
+        </p>
+        <div class="demo-panel" data-mode="light">
+          <div class="stage">
+            <div class="m3-snackbar-region">
+              <div
+                class="m3-snackbar m3-snackbar--open"
+                role="status"
+                aria-live="polite"
+              >
+                <p class="m3-snackbar__text"><span class="m3-snackbar__message">Informe descargado.</span></p>
+                <button class="m3-snackbar__action" type="button"><span class="m3-snackbar__action-label">Abrir</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Estados y acción deshabilitada
+        </h2>
+        <p class="m3-type-body-medium muted">
+          Pasa el puntero y pulsa sobre la acción o el cierre para ver las capas
+          de estado al 8 y 10 %. Con <span class="key">Tab</span> aparece el
+          anillo de foco propio, recoloreado para sobrevivir sobre
+          <code>inverse-surface</code>. M3 no contempla acciones deshabilitadas
+          en una snackbar: si la acción no está disponible, omítela. El ejemplo
+          deshabilitado está solo para comprobar el estilo de seguridad.
+        </p>
+        <div class="demo-grid">
+          <figure class="demo-figure">
+            <div class="stage">
+              <div class="m3-snackbar-region">
+                <div
+                  class="m3-snackbar m3-snackbar--open"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <p class="m3-snackbar__text"><span class="m3-snackbar__message">Mensaje marcado como leído.</span></p>
+                  <button class="m3-snackbar__action" type="button"><span class="m3-snackbar__action-label">
+                    Deshacer
+                  </span></button>
+                  <button
+                    class="m3-snackbar__close"
+                    type="button"
+                    aria-label="Cerrar"
+                  >
+                    <span class="m3-icon m3-snackbar__icon" aria-hidden="true">
+                      close
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <figcaption class="caption">hover · foco · pressed</figcaption>
+          </figure>
+
+          <figure class="demo-figure">
+            <div class="stage">
+              <div class="m3-snackbar-region">
+                <div
+                  class="m3-snackbar m3-snackbar--open"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <p class="m3-snackbar__text"><span class="m3-snackbar__message">Sincronización pausada.</span></p>
+                  <button class="m3-snackbar__action" type="button" disabled><span class="m3-snackbar__action-label">
+                    Reanudar
+                  </span></button>
+                </div>
+              </div>
+            </div>
+            <figcaption class="caption">:disabled (no recomendado)</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
+
+        <pre class="demo-code"><code>&lt;div class="m3-snackbar-region m3-snackbar-region--end"&gt;
+  &lt;div class="m3-snackbar m3-snackbar--open" role="status" aria-live="polite"&gt;
+    &lt;p class="m3-snackbar__text"&gt;&lt;span class="m3-snackbar__message"&gt;Archivo movido a la papelera.&lt;/span&gt;&lt;/p&gt;
+    &lt;button class="m3-snackbar__action" type="button"&gt;Deshacer&lt;/button&gt;
+    &lt;button class="m3-snackbar__close" type="button" aria-label="Cerrar"&gt;
+      &lt;span class="m3-icon m3-snackbar__icon" aria-hidden="true"&gt;close&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+        <pre class="demo-code"><code>&lt;!-- cerrada con transición: quita la clase --&gt;
+&lt;div class="m3-snackbar" role="status" aria-live="polite"&gt;…&lt;/div&gt;
+
+&lt;!-- cerrada sin transición --&gt;
+&lt;div class="m3-snackbar" role="status" aria-live="polite" hidden&gt;…&lt;/div&gt;</code></pre>
+
+        <p class="m3-type-body-medium muted">
+          Una sola acción como máximo y una sola snackbar a la vez. El
+          temporizador de 4–10 s, el cierre y la acción se implementan en el
+          consumidor: el CSS no escucha clics ni teclas. Si la snackbar lleva
+          acción, no la cierres automáticamente.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

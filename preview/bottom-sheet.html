@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bottom sheet — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/bottom-sheet.css" />
+    <style>
+      /* Solo andamiaje de la vista previa; no forma parte del componente. */
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .preview {
+        display: grid;
+        /* La columna no puede crecer por un hijo de ancho fijo (la caja de
+           320 px): así el contenido desborda hacia dentro y no hacia la
+           página. */
+        grid-template-columns: minmax(0, 1fr);
+        max-inline-size: 1100px;
+        margin-inline: auto;
+        gap: clamp(2rem, 5vw, 3rem);
+      }
+
+      .preview__head {
+        display: grid;
+        gap: var(--space-3);
+      }
+
+      .preview__lead,
+      .muted {
+        max-inline-size: 68ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .preview section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      /* Escenario con contenido de app detrás y la hoja al pie. */
+      .stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        min-block-size: 420px;
+        overflow: clip;
+        border-radius: var(--md-sys-shape-corner-large);
+        background:
+          radial-gradient(
+            circle at 20% 10%,
+            color-mix(in oklab, var(--md-sys-color-primary) 12%, transparent),
+            transparent 55%
+          ),
+          var(--md-sys-color-surface-container);
+      }
+
+      .stage--tall {
+        min-block-size: 520px;
+      }
+
+      /* Contenido simulado de la pantalla: solo para ver la hoja en contexto. */
+      .stage__app {
+        display: grid;
+        gap: var(--space-3);
+        padding: var(--space-5);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .stage__app h3 {
+        margin: 0;
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .stage__app p {
+        max-inline-size: 52ch;
+      }
+
+      /* La ilustración de fondo no debe robar el clic a la hoja. */
+      .stage__app {
+        pointer-events: none;
+      }
+
+      .stage--scroll {
+        display: block;
+        block-size: 340px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: var(--space-4);
+      }
+
+      .stage--phone {
+        inline-size: 320px;
+        max-inline-size: 100%;
+        margin-inline: auto;
+      }
+
+      /* En la demo la capa modal se ancla al escenario, no a la ventana, para
+         no tapar el resto de la página. La hoja real es `position: fixed`; en
+         un escenario estrecho también se anulan los márgenes laterales, que
+         M3 solo pide con ventana > 640. */
+      .stage .m3-bottom-sheet-container {
+        position: absolute;
+        --m3-bottom-sheet-top-margin: 20px;
+        --m3-bottom-sheet-side-margin: 0px;
+      }
+
+      .stage .m3-bottom-sheet--modal {
+        --m3-bottom-sheet-max-block-size: min(88%, 440px);
+      }
+
+      /* Posiciones preajustadas: 52 % y casi todo el alto disponible. */
+      .stage--preset .m3-bottom-sheet--modal {
+        --m3-bottom-sheet-max-block-size: min(52%, 300px);
+      }
+
+      .stage--preset .m3-bottom-sheet--modal.m3-bottom-sheet--expanded {
+        --m3-bottom-sheet-max-block-size: min(92%, 500px);
+      }
+
+      .demo-grid {
+        display: grid;
+        gap: var(--space-4);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      }
+
+      .demo-figure {
+        display: grid;
+        gap: var(--space-2);
+        margin: 0;
+      }
+
+      .caption {
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-label-small-size);
+        line-height: var(--md-sys-typescale-label-small-line);
+        color: var(--md-sys-color-on-surface-variant);
+        /* Los nombres de clase son LTR: aíslalos del panel RTL. */
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+
+      .nota {
+        display: grid;
+        gap: var(--space-2);
+        max-inline-size: 68ch;
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .nota p {
+        margin: 0;
+      }
+
+      .nota strong {
+        color: var(--md-sys-color-primary);
+      }
+
+      .demo-panel {
+        display: grid;
+        gap: var(--space-4);
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container);
+      }
+
+      .demo-panel .stage {
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .key {
+        display: inline-block;
+        padding: 0 0.35em;
+        border: 1px solid var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-extra-small);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125em;
+      }
+
+      /* Los campos dentro de la hoja apoyan su etiqueta sobre el contenedor,
+         no sobre `surface`. */
+      .form-hoja {
+        display: grid;
+        gap: var(--space-4);
+        --text-field-label-background: var(--md-sys-color-surface-container-low);
+      }
+
+      .fila-botones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+
+      .linea {
+        margin: 0;
+        padding-block: var(--space-2);
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="preview">
+      <header class="preview__head">
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Material 3 Expressive · CSS
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Bottom sheet</h1>
+        <p class="m3-type-body-large preview__lead">
+          Superficie de contenido y acciones complementarios anclada al borde
+          inferior. La <strong>standard</strong> convive con el contenido y no
+          bloquea nada; la <strong>modal</strong> aparece sobre un scrim, atrapa
+          el foco y se cierra con Esc, con el scrim o con su botón de cierre.
+        </p>
+        <div class="nota">
+          <p class="m3-type-body-medium">
+            <strong>Solo la modal necesita JavaScript.</strong> La standard es
+            CSS puro. La modal usa
+            <code>src/behaviors/bottom-sheet.js</code>: abre y cierra, mueve y
+            atrapa el foco, devuelve el foco al disparador, bloquea el scroll y
+            permite alternar la altura con el handle. Las hojas de esta página
+            son estáticas; la última sección es la demo real.
+          </p>
+        </div>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Standard: en flujo
+        </h2>
+        <p class="m3-type-body-medium muted">
+          Sin scrim y sin foco atrapado: se coloca al final de la pantalla y el
+          resto de la interfaz sigue siendo usable. Radio de 28 en las esquinas
+          superiores, handle de 32 × 4 centrado y contenido con padding 24/16.
+          El handle aquí es decorativo (<code>div</code> con
+          <code>aria-hidden</code>): sin arrastre ni cambio de altura.
+        </p>
+        <div class="stage">
+          <div class="stage__app">
+            <h3 class="m3-type-title-medium">Ruta del miércoles</h3>
+            <p class="m3-type-body-medium">
+              La hoja complementa la pantalla: puedes seguir leyendo el mapa y
+              desplazarlo mientras la hoja permanece anclada al pie.
+            </p>
+          </div>
+
+          <div class="m3-bottom-sheet m3-bottom-sheet--standard">
+            <div class="m3-bottom-sheet__handle" aria-hidden="true">
+              <span class="m3-bottom-sheet__handle-bar"></span>
+            </div>
+            <div class="m3-bottom-sheet__header">
+              <h2 class="m3-bottom-sheet__headline">Reproduciendo ahora</h2>
+            </div>
+            <div class="m3-bottom-sheet__content">
+              <p>
+                <strong>Cuaderno de campo</strong><br />
+                <span class="m3-type-body-medium" style="color: var(--md-sys-color-on-surface-variant)">
+                  Episodio 12 · 34 min restantes
+                </span>
+              </p>
+            </div>
+            <div class="m3-bottom-sheet__actions">
+              <button class="m3-button m3-button--text" type="button">
+                <span class="m3-button__label">Anterior</span>
+              </button>
+              <button class="m3-button m3-button--filled" type="button">
+                <span class="m3-button__label">Pausar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Standard anclada al scroll
+        </h2>
+        <p class="m3-type-body-medium muted">
+          <code>.m3-bottom-sheet--docked</code> la deja <em>sticky</em> al borde
+          inferior mientras su columna se desplaza. Útil para reproductores y
+          barras de resumen. El contenido de la hoja scrollea aparte
+          (<code>max-block-size: 50dvh</code>) y no arrastra la página.
+        </p>
+        <div class="stage stage--scroll">
+          <p class="linea m3-type-body-medium">Parada 1 · Mirador norte</p>
+          <p class="linea m3-type-body-medium">Parada 2 · Fuente de los sauces</p>
+          <p class="linea m3-type-body-medium">Parada 3 · Puente colgante</p>
+          <p class="linea m3-type-body-medium">Parada 4 · Refugio de piedra</p>
+          <p class="linea m3-type-body-medium">Parada 5 · Bosque bajo</p>
+          <p class="linea m3-type-body-medium">Parada 6 · Mirador sur</p>
+          <p class="linea m3-type-body-medium">Parada 7 · Casa del guarda</p>
+          <div class="m3-bottom-sheet m3-bottom-sheet--standard m3-bottom-sheet--docked">
+            <div class="m3-bottom-sheet__handle" aria-hidden="true">
+              <span class="m3-bottom-sheet__handle-bar"></span>
+            </div>
+            <div class="m3-bottom-sheet__content">
+              <p class="m3-type-title-small">7 paradas · 2 h 15 min</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Modal con lista de acciones
+        </h2>
+        <p class="m3-type-body-medium muted">
+          El caso que M3 recomienda frente a un menú en línea: varias acciones
+          con icono y algo de descripción. Fondo <code>surface-container-low</code>,
+          scrim al 32 %, handle <code>button</code> (alterna 50 % ↔ alto
+          disponible) y cierre de 48 × 48. En estático se ve la posición
+          inicial: nunca más de la mitad de la ventana.
+        </p>
+        <div class="stage stage--tall">
+          <div class="stage__app">
+            <h3 class="m3-type-title-medium">Informe trimestral.pdf</h3>
+            <p class="m3-type-body-medium">
+              2,4 MB · modificado hace 2 días. Abre las acciones desde la barra
+              inferior.
+            </p>
+          </div>
+
+          <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+            <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
+            <div
+              class="m3-bottom-sheet m3-bottom-sheet--modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="demo-acciones"
+              tabindex="-1"
+            >
+              <button
+                class="m3-bottom-sheet__handle"
+                type="button"
+                aria-label="Cambiar altura de la hoja"
+                aria-expanded="false"
+              >
+                <span class="m3-bottom-sheet__handle-bar"></span>
+              </button>
+              <div class="m3-bottom-sheet__header">
+                <h2 class="m3-bottom-sheet__headline" id="demo-acciones">
+                  Acciones del archivo
+                </h2>
+                <button
+                  class="m3-bottom-sheet__close"
+                  type="button"
+                  aria-label="Cerrar"
+                >
+                  <span class="m3-icon" aria-hidden="true">close</span>
+                </button>
+              </div>
+              <div class="m3-bottom-sheet__content m3-bottom-sheet__content--flush">
+                <ul class="m3-list">
+                  <li class="m3-list__item">
+                    <button class="m3-list__row" type="button">
+                      <span class="m3-list__leading">
+                        <span class="m3-icon" aria-hidden="true">share</span>
+                      </span>
+                      <span class="m3-list__text">
+                        <span class="m3-list__label">Compartir enlace</span>
+                        <span class="m3-list__supporting">Solo lectura, 7 días</span>
+                      </span>
+                    </button>
+                  </li>
+                  <li class="m3-list__item">
+                    <button class="m3-list__row" type="button">
+                      <span class="m3-list__leading">
+                        <span class="m3-icon" aria-hidden="true">content_copy</span>
+                      </span>
+                      <span class="m3-list__text">
+                        <span class="m3-list__label">Duplicar</span>
+                      </span>
+                    </button>
+                  </li>
+                  <li class="m3-list__item">
+                    <button class="m3-list__row" type="button">
+                      <span class="m3-list__leading">
+                        <span class="m3-icon" aria-hidden="true">download</span>
+                      </span>
+                      <span class="m3-list__text">
+                        <span class="m3-list__label">Descargar copia</span>
+                        <span class="m3-list__supporting">PDF firmado, 2,4 MB</span>
+                      </span>
+                    </button>
+                  </li>
+                  <li class="m3-list__item">
+                    <button class="m3-list__row" type="button" disabled>
+                      <span class="m3-list__leading">
+                        <span class="m3-icon" aria-hidden="true">edit</span>
+                      </span>
+                      <span class="m3-list__text">
+                        <span class="m3-list__label">Editar</span>
+                        <span class="m3-list__supporting">Bloqueado por permisos</span>
+                      </span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="m3-type-body-small muted">
+          «Editar» aparece deshabilitado solo para enseñar el estado. M3
+          recomienda retirar la acción cuando no está disponible en vez de
+          mostrarla apagada.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Modal con formulario
+        </h2>
+        <p class="m3-type-body-medium muted">
+          Tarea corta con dos campos y acciones al pie. La etiqueta flotante de
+          los campos apoya sobre <code>surface-container-low</code>, no sobre
+          <code>surface</code>: se ajusta con
+          <code>--text-field-label-background</code>. Los campos miden 56 de
+          alto y las acciones quedan fuera del área que scrollea.
+        </p>
+        <div class="stage">
+          <div class="stage__app">
+            <h3 class="m3-type-title-medium">Nueva carpeta</h3>
+          </div>
+
+          <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+            <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
+            <div
+              class="m3-bottom-sheet m3-bottom-sheet--modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="demo-form"
+              tabindex="-1"
+            >
+              <button
+                class="m3-bottom-sheet__handle"
+                type="button"
+                aria-label="Cambiar altura de la hoja"
+                aria-expanded="true"
+              >
+                <span class="m3-bottom-sheet__handle-bar"></span>
+              </button>
+              <div class="m3-bottom-sheet__header">
+                <h2 class="m3-bottom-sheet__headline" id="demo-form">
+                  Crear carpeta
+                </h2>
+                <button
+                  class="m3-bottom-sheet__close"
+                  type="button"
+                  aria-label="Cerrar"
+                >
+                  <span class="m3-icon" aria-hidden="true">close</span>
+                </button>
+              </div>
+              <div class="m3-bottom-sheet__content">
+                <div class="form-hoja">
+                  <div class="m3-field">
+                    <div class="m3-field__control">
+                      <input
+                        class="m3-field__input"
+                        id="hoja-nombre"
+                        placeholder=" "
+                        value="Archivo 2026"
+                      />
+                      <label class="m3-field__label" for="hoja-nombre">Nombre</label>
+                    </div>
+                  </div>
+                  <div class="m3-field">
+                    <div class="m3-field__control">
+                      <input
+                        class="m3-field__input"
+                        id="hoja-desc"
+                        placeholder=" "
+                        aria-describedby="hoja-desc-support"
+                      />
+                      <label class="m3-field__label" for="hoja-desc">Descripción</label>
+                    </div>
+                    <p class="m3-field__support" id="hoja-desc-support">
+                      Opcional. Se muestra en la vista de lista.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="m3-bottom-sheet__actions">
+                <button class="m3-button m3-button--text" type="button">
+                  <span class="m3-button__label">Cancelar</span>
+                </button>
+                <button class="m3-button m3-button--filled" type="button">
+                  <span class="m3-button__label">Crear</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Altura expandida
+        </h2>
+        <p class="m3-type-body-medium muted">
+          <code>.m3-bottom-sheet--expanded</code> sube la hoja hasta el margen
+          superior (72 px; 56 px con ventana &gt; 640). El handle alterna entre
+          las dos alturas con clic, <span class="key">Enter</span> o
+          <span class="key">Espacio</span>: es la alternativa de un solo puntero
+          que M3 exige cuando hay handle. La transición de
+          <code>max-block-size</code> usa el spring espacial.
+        </p>
+        <div class="demo-grid">
+          <figure class="demo-figure">
+            <div class="stage stage--preset">
+              <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+                <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
+                <div
+                  class="m3-bottom-sheet m3-bottom-sheet--modal"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="demo-replegada"
+                  tabindex="-1"
+                >
+                  <button
+                    class="m3-bottom-sheet__handle"
+                    type="button"
+                    aria-label="Cambiar altura de la hoja"
+                    aria-expanded="false"
+                  >
+                    <span class="m3-bottom-sheet__handle-bar"></span>
+                  </button>
+                  <div class="m3-bottom-sheet__header">
+                    <h2 class="m3-bottom-sheet__headline" id="demo-replegada">
+                      Repegada al 50 %
+                    </h2>
+                  </div>
+                  <div class="m3-bottom-sheet__content">
+                    <p class="m3-type-body-medium">
+                      Posición inicial: deja ver la barra superior de la app y
+                      el contexto de la pantalla.
+                    </p>
+                    <p class="m3-type-body-medium">
+                      Si el contenido excede la mitad de la ventana, scrollea
+                      dentro de la hoja en vez de empujar el scrim hacia
+                      arriba.
+                    </p>
+                    <p class="m3-type-body-medium">
+                      El handle sube la hoja a la segunda posición preajustada.
+                    </p>
+                    <p class="m3-type-body-medium">
+                      Volver a pulsarlo la devuelve a esta altura.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption class="caption">--modal (50 %)</figcaption>
+          </figure>
+
+          <figure class="demo-figure">
+            <div class="stage stage--preset">
+              <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+                <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
+                <div
+                  class="m3-bottom-sheet m3-bottom-sheet--modal m3-bottom-sheet--expanded"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="demo-expandida"
+                  tabindex="-1"
+                >
+                  <button
+                    class="m3-bottom-sheet__handle"
+                    type="button"
+                    aria-label="Cambiar altura de la hoja"
+                    aria-expanded="true"
+                  >
+                    <span class="m3-bottom-sheet__handle-bar"></span>
+                  </button>
+                  <div class="m3-bottom-sheet__header">
+                    <h2 class="m3-bottom-sheet__headline" id="demo-expandida">
+                      Expandida
+                    </h2>
+                  </div>
+                  <div class="m3-bottom-sheet__content">
+                    <p class="m3-type-body-medium">
+                      Posición inicial: deja ver la barra superior de la app y
+                      el contexto de la pantalla.
+                    </p>
+                    <p class="m3-type-body-medium">
+                      Si el contenido excede la mitad de la ventana, scrollea
+                      dentro de la hoja en vez de empujar el scrim hacia
+                      arriba.
+                    </p>
+                    <p class="m3-type-body-medium">
+                      El handle sube la hoja a la segunda posición preajustada.
+                    </p>
+                    <p class="m3-type-body-medium">
+                      Volver a pulsarlo la devuelve a esta altura.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption class="caption">--modal --expanded</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          320 px y 200 %
+        </h2>
+        <p class="m3-type-body-medium muted">
+          Sin márgenes laterales por debajo de 640 px: la hoja ocupa el ancho
+          completo y el contenido conserva 24 px de padding. El texto envuelve
+          con <code>overflow-wrap: anywhere</code> y las acciones bajan de
+          línea. A 200 % de zoom esta caja equivale a 160 px CSS: nada desborda
+          en horizontal.
+        </p>
+        <div class="stage stage--phone">
+          <div class="stage__app">
+            <h3 class="m3-type-title-medium">Pantalla compacta</h3>
+          </div>
+          <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+            <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
+            <div
+              class="m3-bottom-sheet m3-bottom-sheet--modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="demo-compacta"
+              tabindex="-1"
+            >
+              <div class="m3-bottom-sheet__header">
+                <h2 class="m3-bottom-sheet__headline" id="demo-compacta">
+                  Aviso de sincronización
+                </h2>
+                <button
+                  class="m3-bottom-sheet__close"
+                  type="button"
+                  aria-label="Cerrar"
+                >
+                  <span class="m3-icon" aria-hidden="true">close</span>
+                </button>
+              </div>
+              <div class="m3-bottom-sheet__content">
+                <p>
+                  El cuaderno se sincronizó solo en parte. Revisa los archivos
+                  pendientes y vuelve a intentarlo.
+                </p>
+              </div>
+              <div class="m3-bottom-sheet__actions">
+                <button class="m3-button m3-button--text" type="button">
+                  <span class="m3-button__label">Más tarde</span>
+                </button>
+                <button class="m3-button m3-button--filled" type="button">
+                  <span class="m3-button__label">Reintentar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
+        <p class="m3-type-body-medium muted">
+          Los roles cambian con el tema: contenedor
+          <code>surface-container-low</code>, handle y cierre en
+          <code>on-surface-variant</code>, scrim negro al 32 % en ambos temas.
+          El anillo de foco usa <code>primary</code>.
+        </p>
+        <div class="demo-panel" data-mode="light">
+          <div class="stage">
+            <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+              <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
+              <div
+                class="m3-bottom-sheet m3-bottom-sheet--modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="demo-claro"
+                tabindex="-1"
+              >
+                <div class="m3-bottom-sheet__header">
+                  <h2 class="m3-bottom-sheet__headline" id="demo-claro">
+                    Recordatorio
+                  </h2>
+                  <button
+                    class="m3-bottom-sheet__close"
+                    type="button"
+                    aria-label="Cerrar"
+                  >
+                    <span class="m3-icon" aria-hidden="true">close</span>
+                  </button>
+                </div>
+                <div class="m3-bottom-sheet__content">
+                  <p>
+                    La reserva se mantiene hasta las 18:00. Después se libera
+                    para otra persona.
+                  </p>
+                </div>
+                <div class="m3-bottom-sheet__actions">
+                  <button class="m3-button m3-button--text" type="button">
+                    <span class="m3-button__label">Descartar</span>
+                  </button>
+                  <button class="m3-button m3-button--filled" type="button">
+                    <span class="m3-button__label">Confirmar</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
+        <p class="m3-type-body-medium muted">
+          Las propiedades lógicas colocan el texto a la derecha y el cierre a la
+          izquierda sin reglas extra; el handle sigue centrado. El scrim y la
+          subida no dependen de la dirección.
+        </p>
+        <div class="demo-panel" dir="rtl" lang="ar">
+          <div class="stage">
+            <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+              <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
+              <div
+                class="m3-bottom-sheet m3-bottom-sheet--modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="demo-rtl"
+                tabindex="-1"
+              >
+                <button
+                  class="m3-bottom-sheet__handle"
+                  type="button"
+                  aria-label="تغيير ارتفاع الورقة"
+                  aria-expanded="false"
+                >
+                  <span class="m3-bottom-sheet__handle-bar"></span>
+                </button>
+                <div class="m3-bottom-sheet__header">
+                  <h2 class="m3-bottom-sheet__headline" id="demo-rtl">
+                    مشاركة الملف
+                  </h2>
+                  <button
+                    class="m3-bottom-sheet__close"
+                    type="button"
+                    aria-label="إغلاق"
+                  >
+                    <span class="m3-icon" aria-hidden="true">close</span>
+                  </button>
+                </div>
+                <div class="m3-bottom-sheet__content">
+                  <p>
+                    يمكن قراءة المحتوى وتغيير الارتفاع دون مغادرة الصفحة، مع
+                    بقاء إجراءات الملف في متناول اليد.
+                  </p>
+                </div>
+                <div class="m3-bottom-sheet__actions">
+                  <button class="m3-button m3-button--text" type="button">
+                    <span class="m3-button__label">إلغاء</span>
+                  </button>
+                  <button class="m3-button m3-button--filled" type="button">
+                    <span class="m3-button__label">مشاركة</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Comportamiento real
+        </h2>
+        <p class="m3-type-body-medium muted">
+          Abre la hoja fija de la ventana. Comprueba: foco dentro al abrir,
+          <span class="key">Tab</span> en bucle, <span class="key">Esc</span>,
+          clic en el scrim, cierre con el botón y devolución del foco al botón
+          que la abrió. El scroll de la página queda bloqueado mientras está
+          abierta.
+        </p>
+        <div class="fila-botones">
+          <button
+            class="m3-button m3-button--filled"
+            type="button"
+            data-bottom-sheet-toggle="hoja-viva"
+          >
+            <span class="m3-button__label">Abrir hoja de acciones</span>
+          </button>
+          <button
+            class="m3-button m3-button--outlined"
+            type="button"
+            data-bottom-sheet-toggle="hoja-viva"
+            disabled
+          >
+            <span class="m3-button__label">Disparador deshabilitado</span>
+          </button>
+        </div>
+        <p class="m3-type-body-small muted">
+          El segundo disparador está deshabilitado a propósito: el módulo lee
+          <code>data-bottom-sheet-toggle</code> y el navegador no emite clic en
+          un botón deshabilitado.
+        </p>
+      </section>
+    </main>
+
+    <!-- Hoja modal real: única con `data-bottom-sheet`, la inicializa el módulo. -->
+    <div class="m3-bottom-sheet-container" id="hoja-viva" data-bottom-sheet>
+      <div class="m3-bottom-sheet__scrim" data-bottom-sheet-scrim aria-hidden="true"></div>
+      <div
+        class="m3-bottom-sheet m3-bottom-sheet--modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="hoja-viva-titulo"
+        tabindex="-1"
+      >
+        <button
+          class="m3-bottom-sheet__handle"
+          type="button"
+          data-bottom-sheet-handle
+          aria-label="Cambiar altura de la hoja"
+          aria-expanded="false"
+        >
+          <span class="m3-bottom-sheet__handle-bar"></span>
+        </button>
+        <div class="m3-bottom-sheet__header">
+          <h2 class="m3-bottom-sheet__headline" id="hoja-viva-titulo">
+            Acciones del cuaderno
+          </h2>
+          <button
+            class="m3-bottom-sheet__close"
+            type="button"
+            data-bottom-sheet-close
+            aria-label="Cerrar"
+          >
+            <span class="m3-icon" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="m3-bottom-sheet__content m3-bottom-sheet__content--flush">
+          <ul class="m3-list">
+            <li class="m3-list__item">
+              <button class="m3-list__row" type="button" data-bottom-sheet-close>
+                <span class="m3-list__leading">
+                  <span class="m3-icon" aria-hidden="true">share</span>
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Compartir cuaderno</span>
+                </span>
+              </button>
+            </li>
+            <li class="m3-list__item">
+              <button class="m3-list__row" type="button" data-bottom-sheet-close>
+                <span class="m3-list__leading">
+                  <span class="m3-icon" aria-hidden="true">archive</span>
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Archivar</span>
+                </span>
+              </button>
+            </li>
+            <li class="m3-list__item">
+              <button class="m3-list__row" type="button" data-bottom-sheet-close>
+                <span class="m3-list__leading">
+                  <span class="m3-icon" aria-hidden="true">delete</span>
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Mover a la papelera</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
+        <div class="m3-bottom-sheet__actions">
+          <button
+            class="m3-button m3-button--text"
+            type="button"
+            data-bottom-sheet-close
+          >
+            <span class="m3-button__label">Cancelar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initBottomSheets } from "../src/behaviors/bottom-sheet.js";
+
+      /* El módulo ya se autoinicializa al importarse. La llamada explícita es
+         idempotente y devuelve las instancias existentes. */
+      const hojas = initBottomSheets();
+
+      for (const hoja of hojas) {
+        hoja.root.addEventListener("bottom-sheet:open", () => {
+          console.info("[bottom-sheet] abierta", hoja.id);
+        });
+        hoja.root.addEventListener("bottom-sheet:close", () => {
+          console.info("[bottom-sheet] cerrada", hoja.id);
+        });
+        hoja.root.addEventListener("bottom-sheet:expand", (event) => {
+          console.info("[bottom-sheet] expandida", event.detail.expanded);
+        });
+      }
+    </script>
+  </body>
+</html>

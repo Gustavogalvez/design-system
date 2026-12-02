@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Card — vista previa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <style>
+      body { padding: clamp(1.5rem, 5vw, 3rem); }
+      main { max-width: 1100px; margin-inline: auto; display: grid; gap: 2.5rem; }
+      h2 { margin: 0 0 0.75rem; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+        gap: 8px; /* separación máxima entre tarjetas */
+      }
+      .media {
+        block-size: 120px;
+        background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
+      }
+      .long { max-inline-size: 240px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Containment · Material 3 Expressive
+        </p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">Card</h1>
+        <p class="m3-type-body-large">
+          Tres variantes, interactiva y estática, con imagen a sangre y contenido
+          sin espacios.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Estáticas</h2>
+        <div class="grid">
+          <div class="m3-card m3-card--elevated">
+            <p class="m3-type-title-medium m3-type--emphasized">Elevada</p>
+            <p class="m3-type-body-medium">Sombra nivel 1 en reposo.</p>
+          </div>
+          <div class="m3-card m3-card--filled">
+            <p class="m3-type-title-medium m3-type--emphasized">Rellena</p>
+            <p class="m3-type-body-medium">Tono de superficie alto.</p>
+          </div>
+          <div class="m3-card m3-card--outlined">
+            <p class="m3-type-title-medium m3-type--emphasized">Contorno</p>
+            <p class="m3-type-body-medium">Borde con outline variant.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Interactivas</h2>
+        <div class="grid">
+          <a class="m3-card m3-card--elevated m3-card--interactive" href="#elevada">
+            <p class="m3-type-title-medium m3-type--emphasized">Elevada</p>
+            <p class="m3-type-body-medium">Hover sube a nivel 2.</p>
+          </a>
+          <a class="m3-card m3-card--filled m3-card--interactive" href="#rellena">
+            <p class="m3-type-title-medium m3-type--emphasized">Rellena</p>
+            <p class="m3-type-body-medium">Hover a nivel 1.</p>
+          </a>
+          <a class="m3-card m3-card--outlined m3-card--interactive" href="#contorno">
+            <p class="m3-type-title-medium m3-type--emphasized">Contorno</p>
+            <p class="m3-type-body-medium">Hover a nivel 1.</p>
+          </a>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Como botón</h2>
+        <div class="grid">
+          <button class="m3-card m3-card--filled m3-card--interactive" type="button">
+            <span class="m3-type-title-medium m3-type--emphasized">Botón tarjeta</span>
+            <span class="m3-type-body-medium">El texto va alineado al inicio.</span>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Con imagen a sangre</h2>
+        <div class="grid">
+          <a class="m3-card m3-card--outlined m3-card--interactive" href="#media">
+            <span class="m3-card__media media" aria-hidden="true"></span>
+            <span class="m3-type-title-medium m3-type--emphasized">Imagen</span>
+            <span class="m3-type-body-medium">La esquina recorta la media.</span>
+          </a>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Deshabilitada</h2>
+        <div class="grid">
+          <a class="m3-card m3-card--filled m3-card--disabled" aria-disabled="true">
+            <span class="m3-type-title-medium m3-type--emphasized">Sin acción</span>
+            <span class="m3-type-body-medium">Opacidad 0.38, sin href ni foco.</span>
+          </a>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Contenido sin espacios</h2>
+        <div class="grid">
+          <div class="m3-card m3-card--outlined long">
+            <p class="m3-type-title-medium m3-type--emphasized">URL larga</p>
+            <p class="m3-type-body-medium">
+              https://ejemplo.cl/una/ruta/extremadamente/larga/sin/espacios/que/debe/dividirse/sin/romper/la/tarjeta
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

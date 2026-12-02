@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Side sheet — M3 Expressive</title>
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/side-sheet.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .page {
+        display: grid;
+        gap: clamp(2rem, 4vw, 3rem);
+        min-inline-size: 0;
+        max-inline-size: 1180px;
+        margin-inline: auto;
+      }
+
+      .page section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+        min-inline-size: 0;
+        padding-block-start: var(--space-6);
+        border-block-start: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .page h1,
+      .page h2,
+      .page h3,
+      .page p {
+        margin: 0;
+      }
+
+      .hint {
+        max-inline-size: 72ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      code,
+      kbd {
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.9em;
+      }
+
+      kbd {
+        padding: 0.1em 0.35em;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-extra-small);
+        background: var(--md-sys-color-surface-container);
+      }
+
+      /* --- Cáscara con hoja standard ------------------------------------- */
+
+      .shell {
+        display: flex;
+        align-items: stretch;
+        block-size: 34rem;
+        min-inline-size: 0;
+        overflow: clip;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .shell--short {
+        block-size: 24rem;
+      }
+
+      .shell__content {
+        display: grid;
+        flex: 1 1 auto;
+        align-content: start;
+        gap: var(--space-3);
+        min-inline-size: 0;
+        padding: clamp(1.25rem, 4vw, 2.5rem);
+        overflow: auto;
+      }
+
+      .shell__eyebrow {
+        color: var(--md-sys-color-primary);
+      }
+
+      .shell__blocks {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+        gap: var(--space-3);
+      }
+
+      .shell__block {
+        display: grid;
+        gap: var(--space-1);
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container);
+      }
+
+      .shell__block strong {
+        font-weight: var(--md-sys-typescale-emphasized-title-small-weight);
+      }
+
+      /* --- Escenario para el modal ----------------------------------------
+         Un transform crea containing block: el contenedor position: fixed de
+         la hoja se limita al escenario en vez de tapar toda la página. */
+
+      .stage {
+        position: relative;
+        isolation: isolate;
+        overflow: clip;
+        min-inline-size: 0;
+        block-size: 36rem;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-none);
+        background: var(--md-sys-color-surface-container);
+        transform: translateZ(0);
+      }
+
+      .stage--short {
+        block-size: 28rem;
+      }
+
+      .stage--narrow {
+        max-inline-size: 320px;
+      }
+
+      .stage__content {
+        display: grid;
+        align-content: start;
+        gap: var(--space-3);
+        block-size: 100%;
+        padding: clamp(1.25rem, 4vw, 2.5rem);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .stage__blocks {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+        gap: var(--space-3);
+        margin-block-start: var(--space-2);
+      }
+
+      .stage__block {
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container-high);
+      }
+
+      .trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        inline-size: fit-content;
+        min-block-size: 48px;
+        padding-inline: var(--space-5);
+        border: 0;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: var(--md-sys-color-primary);
+        color: var(--md-sys-color-on-primary);
+        font-family: var(--md-ref-typeface-plain);
+        font-size: var(--md-sys-typescale-label-large-size);
+        line-height: var(--md-sys-typescale-label-large-line);
+        letter-spacing: var(--md-sys-typescale-label-large-tracking);
+        font-weight: var(--md-sys-typescale-label-large-weight);
+        cursor: pointer;
+      }
+
+      .trigger:hover {
+        box-shadow: var(--md-sys-elevation-level-1);
+      }
+
+      .status {
+        min-block-size: 1.5rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      /* --- Contenido de ejemplo dentro de la hoja ------------------------ */
+
+      .filter-group {
+        display: grid;
+        gap: var(--space-1);
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+
+      .filter-group legend {
+        padding: 0;
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-plain);
+        font-size: var(--md-sys-typescale-title-small-size);
+        line-height: var(--md-sys-typescale-title-small-line);
+        letter-spacing: var(--md-sys-typescale-title-small-tracking);
+        font-weight: var(--md-sys-typescale-emphasized-title-small-weight);
+      }
+
+      .sheet-note {
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--md-ref-typeface-plain);
+        font-size: var(--md-sys-typescale-body-small-size);
+        line-height: var(--md-sys-typescale-body-small-line);
+        letter-spacing: var(--md-sys-typescale-body-small-tracking);
+      }
+
+      .sheet-figure {
+        display: grid;
+        gap: var(--space-2);
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container);
+      }
+
+      .sheet-figure strong {
+        color: var(--md-sys-color-on-surface);
+        font-weight: var(--md-sys-typescale-emphasized-title-medium-weight);
+      }
+
+      /* --- Tema claro dentro de una página oscura ------------------------ */
+
+      .theme-panel {
+        display: grid;
+        gap: var(--space-4);
+        padding: clamp(1.25rem, 4vw, 2rem);
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      /* --- Texto al 200 % ------------------------------------------------ */
+
+      .text-200 {
+        --md-sys-typescale-title-large-size: 2.75rem;
+        --md-sys-typescale-title-large-line: 3.5rem;
+        --md-sys-typescale-body-medium-size: 1.75rem;
+        --md-sys-typescale-body-medium-line: 2.5rem;
+        --md-sys-typescale-body-small-size: 1.5rem;
+        --md-sys-typescale-body-small-line: 2rem;
+        --md-sys-typescale-label-large-size: 1.75rem;
+        --md-sys-typescale-label-large-line: 2.5rem;
+        --md-sys-typescale-title-small-size: 1.75rem;
+        --md-sys-typescale-title-small-line: 2.5rem;
+      }
+
+      .text-200 .shell {
+        block-size: 30rem;
+      }
+
+      @media (max-width: 40rem) {
+        .shell,
+        .stage {
+          block-size: 28rem;
+        }
+
+        .shell--short,
+        .stage--short {
+          block-size: 22rem;
+        }
+
+        /* En compacta M3 prefiere la hoja modal. La demo standard se queda
+           solo con el panel para no simular un layout de escritorio a 320. */
+        .shell > .shell__content {
+          display: none;
+        }
+
+        .shell__content,
+        .stage__content {
+          padding: var(--space-4);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p
+          class="m3-type-label-large"
+          style="color: var(--md-sys-color-primary)"
+        >
+          Contención · Material 3 Expressive
+        </p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">Side sheet</h1>
+        <p class="m3-type-body-large">
+          Panel secundario pegado al borde final. <strong>Standard</strong> vive
+          en el layout y no bloquea el contenido; <strong>modal</strong> entra
+          sobre un scrim, lleva <code>role="dialog"</code> y lo controla
+          <code>src/behaviors/side-sheet.js</code>. Prueba Tab, Esc y el scrim en
+          los ejemplos interactivos.
+        </p>
+      </header>
+
+      <!-- ==================================================================
+           1. Standard permanente
+           ================================================================== -->
+      <section id="standard">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Standard permanente
+        </h2>
+        <p class="hint m3-type-body-medium">
+          La hoja ocupa el alto de la cáscara, mide 360 (máximo 400) y se apoya
+          en <code>surface-container-low</code>. El borde interior tiene radio
+          16; el de anclaje queda recto. La cabecera no lleva cierre porque el
+          panel es permanente, pero el cierre visible no es opcional, y el modal siempre lo
+          incluye.
+        </p>
+
+        <div class="shell">
+          <div class="shell__content">
+            <p class="shell__eyebrow m3-type-label-large">Bandeja de entrada</p>
+            <h3 class="m3-type-headline-small m3-type--emphasized">
+              El cuerpo se encoge a su lado
+            </h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              La hoja standard no interrumpe: el contenido principal sigue
+              visible y desplazable. Solo la hoja scrollea de forma
+              independiente.
+            </p>
+            <div class="shell__blocks">
+              <div class="shell__block">
+                <span
+                  class="m3-type-label-medium"
+                  style="color: var(--md-sys-color-on-surface-variant)"
+                  >Resultados</span
+                >
+                <strong class="m3-type-title-medium">128 mensajes</strong>
+              </div>
+              <div class="shell__block">
+                <span
+                  class="m3-type-label-medium"
+                  style="color: var(--md-sys-color-on-surface-variant)"
+                  >Filtro activo</span
+                >
+                <strong class="m3-type-title-medium">Sin leer</strong>
+              </div>
+            </div>
+          </div>
+
+          <aside class="m3-side-sheet m3-side-sheet--standard" role="dialog" aria-labelledby="sheet-standard-title">
+            <header class="m3-side-sheet__header">
+              <div class="m3-side-sheet__heading">
+                <h2 class="m3-side-sheet__title" id="sheet-standard-title">
+                  Filtros
+                </h2>
+                <p class="m3-side-sheet__subtitle">
+                  Acota la bandeja de entrada
+                </p>
+              </div>
+            
+              <button
+                class="m3-side-sheet__icon-button"
+                type="button"
+                aria-label="Cerrar"
+                data-side-sheet-close
+              >
+                <span class="m3-icon" aria-hidden="true">close</span>
+              </button>
+            </header>
+
+            <div class="m3-side-sheet__content">
+              <fieldset class="filter-group">
+                <legend>Estado</legend>
+                <label class="m3-checkbox">
+                  <input class="m3-checkbox__input" type="checkbox" checked />
+                  <span class="m3-checkbox__box" aria-hidden="true">
+                    <span class="m3-checkbox__state"></span>
+                  </span>
+                  <span class="m3-checkbox__text">
+                    <span class="m3-checkbox__label">Sin leer</span>
+                  </span>
+                </label>
+                <label class="m3-checkbox">
+                  <input class="m3-checkbox__input" type="checkbox" />
+                  <span class="m3-checkbox__box" aria-hidden="true">
+                    <span class="m3-checkbox__state"></span>
+                  </span>
+                  <span class="m3-checkbox__text">
+                    <span class="m3-checkbox__label">Con archivos adjuntos</span>
+                  </span>
+                </label>
+                <label class="m3-checkbox">
+                  <input class="m3-checkbox__input" type="checkbox" />
+                  <span class="m3-checkbox__box" aria-hidden="true">
+                    <span class="m3-checkbox__state"></span>
+                  </span>
+                  <span class="m3-checkbox__text">
+                    <span class="m3-checkbox__label">Destacados</span>
+                  </span>
+                </label>
+              </fieldset>
+
+              <fieldset class="filter-group">
+                <legend>Etiquetas</legend>
+                <label class="m3-checkbox">
+                  <input class="m3-checkbox__input" type="checkbox" checked />
+                  <span class="m3-checkbox__box" aria-hidden="true">
+                    <span class="m3-checkbox__state"></span>
+                  </span>
+                  <span class="m3-checkbox__text">
+                    <span class="m3-checkbox__label">Trabajo</span>
+                  </span>
+                </label>
+                <label class="m3-checkbox">
+                  <input class="m3-checkbox__input" type="checkbox" />
+                  <span class="m3-checkbox__box" aria-hidden="true">
+                    <span class="m3-checkbox__state"></span>
+                  </span>
+                  <span class="m3-checkbox__text">
+                    <span class="m3-checkbox__label">Personal</span>
+                  </span>
+                </label>
+                <label class="m3-checkbox">
+                  <input class="m3-checkbox__input" type="checkbox" />
+                  <span class="m3-checkbox__box" aria-hidden="true">
+                    <span class="m3-checkbox__state"></span>
+                  </span>
+                  <span class="m3-checkbox__text">
+                    <span class="m3-checkbox__label">Recibos</span>
+                  </span>
+                </label>
+                <label class="m3-checkbox">
+                  <input class="m3-checkbox__input" type="checkbox" />
+                  <span class="m3-checkbox__box" aria-hidden="true">
+                    <span class="m3-checkbox__state"></span>
+                  </span>
+                  <span class="m3-checkbox__text">
+                    <span class="m3-checkbox__label">Newsletter</span>
+                  </span>
+                </label>
+              </fieldset>
+
+              <p class="sheet-note">
+                Este bloque es el contenedor con scroll: con muchos filtros, la
+                lista se desplaza sin mover la página.
+              </p>
+            </div>
+
+            <div class="m3-side-sheet__actions m3-side-sheet__actions--divided">
+              <button class="m3-button m3-button--text" type="button">
+                <span class="m3-button__label">Restablecer</span>
+              </button>
+              <button class="m3-button m3-button--filled" type="button">
+                <span class="m3-button__label">Aplicar filtros</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           2. Modal abierto con lista
+           ================================================================== -->
+      <section id="modal-lista">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Modal con lista
+        </h2>
+        <p class="hint m3-type-body-medium">
+          Abierto de forma estática dentro del escenario. El panel lleva
+          <code>role="dialog"</code>, <code>aria-modal="true"</code> y el
+          contenedor <code>--open</code>. La hoja se apoya en
+          <code>surface-container-low</code> con elevación 1; el scrim usa
+          <code>scrim</code> al 32 %. El contenido usa
+          <code>__content--flush</code> para que la fila de list quede a 24 del
+          borde.
+        </p>
+
+        <div class="stage">
+          <div class="stage__content">
+            <p
+              class="m3-type-label-large"
+              style="color: var(--md-sys-color-primary)"
+            >
+              Documento
+            </p>
+            <h3 class="m3-type-headline-small m3-type--emphasized">
+              Compartir con el equipo
+            </h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              El fondo queda tras el scrim y no recibe interacción. Pulsa Esc o
+              el icono de cierre para salir.
+            </p>
+            <div class="stage__blocks">
+              <div class="stage__block m3-type-body-medium">Proyecto Atlas</div>
+              <div class="stage__block m3-type-body-medium">Presupuesto Q4</div>
+              <div class="stage__block m3-type-body-medium">Acta del lunes</div>
+            </div>
+          </div>
+
+          <div
+            class="m3-side-sheet-container m3-side-sheet-container--open"
+            id="sheet-share"
+            data-side-sheet
+            data-side-sheet-lock-scroll="false"
+          >
+            <div
+              class="m3-side-sheet__scrim"
+              data-side-sheet-scrim
+              aria-hidden="true"
+            ></div>
+            <div
+              class="m3-side-sheet m3-side-sheet--modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="sheet-share-title"
+              tabindex="-1"
+            >
+              <header class="m3-side-sheet__header">
+                <button
+                  class="m3-side-sheet__icon-button m3-side-sheet__back"
+                  type="button"
+                  data-side-sheet-close
+                  aria-label="Volver"
+                >
+                  <span class="m3-icon" aria-hidden="true">arrow_back</span>
+                </button>
+                <div class="m3-side-sheet__heading">
+                  <h2 class="m3-side-sheet__title" id="sheet-share-title">
+                    Compartir
+                  </h2>
+                  <p class="m3-side-sheet__subtitle">
+                    Proyecto Atlas · 12 archivos
+                  </p>
+                </div>
+                <button
+                  class="m3-side-sheet__icon-button"
+                  type="button"
+                  data-side-sheet-close
+                  aria-label="Cerrar hoja"
+                >
+                  <span class="m3-icon" aria-hidden="true">close</span>
+                </button>
+              </header>
+
+              <div class="m3-side-sheet__content m3-side-sheet__content--flush">
+                <ul class="m3-list">
+                  <li class="m3-list__item m3-list__item--two-line">
+                    <button
+                      class="m3-list__row"
+                      type="button"
+                      data-side-sheet-close
+                    >
+                      <span class="m3-list__leading">
+                        <span class="m3-icon" aria-hidden="true">group</span>
+                      </span>
+                      <span class="m3-list__text">
+                        <span class="m3-list__label">Equipo de diseño</span>
+                        <span class="m3-list__supporting"
+                          >4 personas · puede editar</span
+                        >
+                      </span>
+                      <span class="m3-list__trailing">Editar</span>
+                    </button>
+                  </li>
+                  <li class="m3-list__item m3-list__item--two-line">
+                    <button
+                      class="m3-list__row"
+                      type="button"
+                      data-side-sheet-close
+                    >
+                      <span class="m3-list__leading">
+                        <span class="m3-icon" aria-hidden="true">link</span>
+                      </span>
+                      <span class="m3-list__text">
+                        <span class="m3-list__label">Enlace público</span>
+                        <span class="m3-list__supporting"
+                          >Cualquiera con el enlace</span
+                        >
+                      </span>
+                      <span class="m3-list__trailing">Copiar</span>
+                    </button>
+                  </li>
+                  <li class="m3-list__item m3-list__item--two-line">
+                    <button
+                      class="m3-list__row"
+                      type="button"
+                      data-side-sheet-close
+                    >
+                      <span class="m3-list__leading">
+                        <span class="m3-icon" aria-hidden="true">mail</span>
+                      </span>
+                      <span class="m3-list__text">
+                        <span class="m3-list__label">Invitación por correo</span>
+                        <span class="m3-list__supporting"
+                          >Envía una notificación</span
+                        >
+                      </span>
+                      <span class="m3-list__trailing">Enviar</span>
+                    </button>
+                  </li>
+                  <li class="m3-list__item m3-list__item--two-line">
+                    <button
+                      class="m3-list__row"
+                      type="button"
+                      data-side-sheet-close
+                    >
+                      <span class="m3-list__leading">
+                        <span class="m3-icon" aria-hidden="true">download</span>
+                      </span>
+                      <span class="m3-list__text">
+                        <span class="m3-list__label">Descargar copia</span>
+                        <span class="m3-list__supporting">PDF · 2,4 MB</span>
+                      </span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="m3-side-sheet__actions m3-side-sheet__actions--divided">
+                <button class="m3-button m3-button--text" type="button">
+                  <span class="m3-button__label">Gestionar acceso</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           3. Modal interactivo con formulario
+           ================================================================== -->
+      <section id="modal-formulario">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Formulario en una hoja modal
+        </h2>
+        <p class="hint m3-type-body-medium">
+          Abre con el botón. <kbd>Tab</kbd> y <kbd>Shift</kbd>+<kbd>Tab</kbd>
+          ciclan dentro del panel, <kbd>Esc</kbd> y el scrim cierran, y el foco
+          vuelve al disparador. Las acciones inferiores quedan alineadas al
+          inicio, como pide M3.
+        </p>
+
+        <p class="status m3-type-body-small" id="sheet-status" role="status">
+          Hoja de formulario cerrada. El módulo ESM está conectado.
+        </p>
+
+        <div class="stage stage--short">
+          <div class="stage__content">
+            <p
+              class="m3-type-label-large"
+              style="color: var(--md-sys-color-primary)"
+            >
+              Correo
+            </p>
+            <h3 class="m3-type-headline-small m3-type--emphasized">
+              Redactar un mensaje
+            </h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              El formulario demuestra los campos, la cabecera con navegación y
+              cierre, y la barra de acciones.
+            </p>
+            <button
+              class="trigger"
+              type="button"
+              data-side-sheet-toggle="sheet-compose"
+            >
+              <span class="m3-icon m3-icon--20" aria-hidden="true">edit</span>
+              Abrir formulario
+            </button>
+          </div>
+
+          <div
+            class="m3-side-sheet-container"
+            id="sheet-compose"
+            data-side-sheet
+          >
+            <div
+              class="m3-side-sheet__scrim"
+              data-side-sheet-scrim
+              aria-hidden="true"
+            ></div>
+            <div
+              class="m3-side-sheet m3-side-sheet--modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="sheet-compose-title"
+              tabindex="-1"
+            >
+              <header class="m3-side-sheet__header">
+                <button
+                  class="m3-side-sheet__icon-button m3-side-sheet__back"
+                  type="button"
+                  data-side-sheet-close
+                  aria-label="Volver a la bandeja"
+                >
+                  <span class="m3-icon" aria-hidden="true">arrow_back</span>
+                </button>
+                <div class="m3-side-sheet__heading">
+                  <h2 class="m3-side-sheet__title" id="sheet-compose-title">
+                    Nuevo mensaje
+                  </h2>
+                  <p class="m3-side-sheet__subtitle">
+                    Se guarda como borrador
+                  </p>
+                </div>
+                <button
+                  class="m3-side-sheet__icon-button"
+                  type="button"
+                  data-side-sheet-close
+                  aria-label="Cerrar hoja"
+                >
+                  <span class="m3-icon" aria-hidden="true">close</span>
+                </button>
+              </header>
+
+              <div class="m3-side-sheet__content">
+                <div class="m3-field">
+                  <div class="m3-field__control">
+                    <input
+                      class="m3-field__input"
+                      id="compose-to"
+                      type="email"
+                      placeholder=" "
+                      autocomplete="email"
+                      aria-describedby="compose-to-support"
+                    />
+                    <label class="m3-field__label" for="compose-to"
+                      >Destinatario</label
+                    >
+                  </div>
+                  <p class="m3-field__support" id="compose-to-support">
+                    Separa varias direcciones con comas.
+                  </p>
+                </div>
+
+                <div class="m3-field">
+                  <div class="m3-field__control">
+                    <input
+                      class="m3-field__input"
+                      id="compose-subject"
+                      type="text"
+                      placeholder=" "
+                    />
+                    <label class="m3-field__label" for="compose-subject"
+                      >Asunto</label
+                    >
+                  </div>
+                </div>
+
+                <div class="m3-field">
+                  <div class="m3-field__control">
+                    <input
+                      class="m3-field__input"
+                      id="compose-copy"
+                      type="email"
+                      placeholder=" "
+                    />
+                    <label class="m3-field__label" for="compose-copy"
+                      >Copia a</label
+                    >
+                  </div>
+                </div>
+
+                <label class="m3-checkbox">
+                  <input class="m3-checkbox__input" type="checkbox" checked />
+                  <span class="m3-checkbox__box" aria-hidden="true">
+                    <span class="m3-checkbox__state"></span>
+                  </span>
+                  <span class="m3-checkbox__text">
+                    <span class="m3-checkbox__label"
+                      >Solicitar confirmación de lectura</span
+                    >
+                  </span>
+                </label>
+
+                <p class="sheet-note">
+                  El contenido scrollea con <code>overflow-y: auto</code>; nunca
+                  hay scroll horizontal.
+                </p>
+              </div>
+
+              <div class="m3-side-sheet__actions m3-side-sheet__actions--divided">
+                <button
+                  class="m3-button m3-button--text"
+                  type="button"
+                  data-side-sheet-close
+                >
+                  <span class="m3-button__label">Cancelar</span>
+                </button>
+                <button
+                  class="m3-button m3-button--filled"
+                  type="button"
+                  data-side-sheet-close
+                >
+                  <span class="m3-button__label">Guardar borrador</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           4. Tema claro
+           ================================================================== -->
+      <section id="claro">
+        <h2 class="m3-type-title-large m3-type--emphasized">Tema claro</h2>
+        <p class="hint m3-type-body-medium">
+          La página es oscura; este bloque fija <code>data-mode="light"</code>.
+          Los roles no cambian: <code>surface-container-low</code>,
+          <code>on-surface</code> y <code>on-surface-variant</code> solo cambian
+          de valor.
+        </p>
+
+        <div class="theme-panel" data-mode="light">
+          <div class="shell shell--short">
+            <div class="shell__content">
+              <p
+                class="m3-type-label-large"
+                style="color: var(--md-sys-color-primary)"
+              >
+                Modo claro
+              </p>
+              <h3 class="m3-type-headline-small m3-type--emphasized">
+                Misma jerarquía, otros valores
+              </h3>
+              <p
+                class="m3-type-body-medium"
+                style="color: var(--md-sys-color-on-surface-variant)"
+              >
+                La hoja mantiene el borde interior redondeado y el borde de
+                anclaje recto.
+              </p>
+            </div>
+
+            <aside class="m3-side-sheet m3-side-sheet--standard" role="dialog" aria-labelledby="sheet-light-title">
+              <header class="m3-side-sheet__header">
+                <div class="m3-side-sheet__heading">
+                  <h2 class="m3-side-sheet__title" id="sheet-light-title">
+                    Detalles
+                  </h2>
+                  <p class="m3-side-sheet__subtitle">Mensaje seleccionado</p>
+                </div>
+                <button
+                  class="m3-side-sheet__icon-button"
+                  type="button"
+                  aria-label="Cerrar detalles"
+                  data-side-sheet-close
+                >
+                  <span class="m3-icon" aria-hidden="true">close</span>
+                </button>
+              
+              </header>
+              <div class="m3-side-sheet__content">
+                <p>
+                  El cierre es obligatorio también en la variante standard. Debe
+                  ser un botón real con nombre accesible.
+                </p>
+                <div class="sheet-figure">
+                  <span class="m3-type-label-medium">De</span>
+                  <strong class="m3-type-title-small">Lucía Ferrer</strong>
+                  <span class="sheet-note">Hoy, 09:41</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           5. RTL
+           ================================================================== -->
+      <section id="rtl">
+        <h2 class="m3-type-title-large m3-type--emphasized">RTL</h2>
+        <p class="hint m3-type-body-medium">
+          Todo usa propiedades lógicas: en <code>dir="rtl"</code> la hoja queda
+          en el borde izquierdo, las esquinas redondeadas pasan al lado derecho
+          y el modal entra deslizando desde la izquierda.
+        </p>
+
+        <div class="shell shell--short" dir="rtl" lang="ar">
+          <div class="shell__content" lang="es">
+            <h3 class="m3-type-headline-small m3-type--emphasized">
+              Hoja standard en RTL
+            </h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              El panel es el segundo hijo del flex y queda a la izquierda sin
+              reglas específicas de dirección.
+            </p>
+          </div>
+
+          <aside class="m3-side-sheet m3-side-sheet--standard" role="dialog" aria-labelledby="sheet-rtl-title">
+            <header class="m3-side-sheet__header">
+              <div class="m3-side-sheet__heading">
+                <h2 class="m3-side-sheet__title" id="sheet-rtl-title">
+                  التصفية
+                </h2>
+                <p class="m3-side-sheet__subtitle">البريد الوارد</p>
+              </div>
+            
+              <button
+                class="m3-side-sheet__icon-button"
+                type="button"
+                aria-label="Cerrar"
+                data-side-sheet-close
+              >
+                <span class="m3-icon" aria-hidden="true">close</span>
+              </button>
+            </header>
+            <div class="m3-side-sheet__content">
+              <label class="m3-checkbox">
+                <input class="m3-checkbox__input" type="checkbox" checked />
+                <span class="m3-checkbox__box" aria-hidden="true">
+                  <span class="m3-checkbox__state"></span>
+                </span>
+                <span class="m3-checkbox__text">
+                  <span class="m3-checkbox__label">غير مقروء</span>
+                </span>
+              </label>
+              <label class="m3-checkbox">
+                <input class="m3-checkbox__input" type="checkbox" />
+                <span class="m3-checkbox__box" aria-hidden="true">
+                  <span class="m3-checkbox__state"></span>
+                </span>
+                <span class="m3-checkbox__text">
+                  <span class="m3-checkbox__label">المرفقات</span>
+                </span>
+              </label>
+              <label class="m3-checkbox">
+                <input class="m3-checkbox__input" type="checkbox" />
+                <span class="m3-checkbox__box" aria-hidden="true">
+                  <span class="m3-checkbox__state"></span>
+                </span>
+                <span class="m3-checkbox__text">
+                  <span class="m3-checkbox__label">المميّزة</span>
+                </span>
+              </label>
+            </div>
+          </aside>
+        </div>
+
+        <div class="stage stage--short" dir="rtl" lang="ar">
+          <div class="stage__content" lang="es">
+            <h3 class="m3-type-headline-small m3-type--emphasized">
+              Modal RTL interactivo
+            </h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              Abre la hoja: entra desde el borde izquierdo y se detiene allí.
+            </p>
+            <button
+              class="trigger"
+              type="button"
+              data-side-sheet-toggle="sheet-rtl-modal"
+              lang="ar"
+            >
+              <span class="m3-icon m3-icon--20" aria-hidden="true">menu</span>
+              فتح اللوحة
+            </button>
+          </div>
+
+          <div
+            class="m3-side-sheet-container"
+            id="sheet-rtl-modal"
+            data-side-sheet
+            data-side-sheet-lock-scroll="false"
+          >
+            <div
+              class="m3-side-sheet__scrim"
+              data-side-sheet-scrim
+              aria-hidden="true"
+            ></div>
+            <div
+              class="m3-side-sheet m3-side-sheet--modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="sheet-rtl-modal-title"
+              tabindex="-1"
+            >
+              <header class="m3-side-sheet__header">
+                <button
+                  class="m3-side-sheet__icon-button m3-side-sheet__back"
+                  type="button"
+                  data-side-sheet-close
+                  aria-label="رجوع"
+                >
+                  <span class="m3-icon" aria-hidden="true">arrow_back</span>
+                </button>
+                <div class="m3-side-sheet__heading">
+                  <h2
+                    class="m3-side-sheet__title"
+                    id="sheet-rtl-modal-title"
+                  >
+                    البريد
+                  </h2>
+                  <p class="m3-side-sheet__subtitle">صندوق الوارد</p>
+                </div>
+                <button
+                  class="m3-side-sheet__icon-button"
+                  type="button"
+                  data-side-sheet-close
+                  aria-label="إغلاق"
+                >
+                  <span class="m3-icon" aria-hidden="true">close</span>
+                </button>
+              </header>
+
+              <div class="m3-side-sheet__content">
+                <label class="m3-checkbox">
+                  <input class="m3-checkbox__input" type="checkbox" checked />
+                  <span class="m3-checkbox__box" aria-hidden="true">
+                    <span class="m3-checkbox__state"></span>
+                  </span>
+                  <span class="m3-checkbox__text">
+                    <span class="m3-checkbox__label">غير مقروء</span>
+                  </span>
+                </label>
+                <label class="m3-checkbox">
+                  <input class="m3-checkbox__input" type="checkbox" />
+                  <span class="m3-checkbox__box" aria-hidden="true">
+                    <span class="m3-checkbox__state"></span>
+                  </span>
+                  <span class="m3-checkbox__text">
+                    <span class="m3-checkbox__label">مع مرفقات</span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="m3-side-sheet__actions m3-side-sheet__actions--divided">
+                <button class="m3-button m3-button--text" type="button">
+                  <span class="m3-button__label">إعادة تعيين</span>
+                </button>
+                <button class="m3-button m3-button--filled" type="button">
+                  <span class="m3-button__label">تطبيق</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           6. Texto al 200 %
+           ================================================================== -->
+      <section id="zoom">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Texto al 200 %
+        </h2>
+        <p class="hint m3-type-body-medium">
+          Los roles tipográficos se duplican. El título envuelve, la cabecera
+          crece, las acciones se reparten en varias líneas y el contenido
+          scrollea; no hay alturas fijas ni recortes.
+        </p>
+
+        <div class="text-200">
+          <div class="shell">
+            <div class="shell__content">
+              <h3 class="m3-type-headline-small m3-type--emphasized">
+                Zoom de texto
+              </h3>
+              <p
+                class="m3-type-body-medium"
+                style="color: var(--md-sys-color-on-surface-variant)"
+              >
+                La hoja mide 360 y no desborda la cáscara. En una ventana de 320
+                el modal pasa al ancho completo.
+              </p>
+            </div>
+
+            <aside class="m3-side-sheet m3-side-sheet--standard" role="dialog" aria-labelledby="sheet-zoom-title">
+              <header class="m3-side-sheet__header">
+                <div class="m3-side-sheet__heading">
+                  <h2 class="m3-side-sheet__title" id="sheet-zoom-title">
+                    Mensajes programados
+                  </h2>
+                  <p class="m3-side-sheet__subtitle">
+                    Se enviarán a la hora indicada
+                  </p>
+                </div>
+                <button
+                  class="m3-side-sheet__icon-button"
+                  type="button"
+                  aria-label="Cerrar hoja"
+                  data-side-sheet-close
+                >
+                  <span class="m3-icon" aria-hidden="true">close</span>
+                </button>
+              
+              </header>
+              <div class="m3-side-sheet__content">
+                <p>
+                  Con el texto al doble, la etiqueta de una acción larga como
+                  «Guardar y programar el envío» ocupa dos o tres líneas y el
+                  panel sigue sin desbordar.
+                </p>
+                <label class="m3-checkbox">
+                  <input class="m3-checkbox__input" type="checkbox" checked />
+                  <span class="m3-checkbox__box" aria-hidden="true">
+                    <span class="m3-checkbox__state"></span>
+                  </span>
+                  <span class="m3-checkbox__text">
+                    <span class="m3-checkbox__label"
+                      >Avisarme cuando se envíe</span
+                    >
+                  </span>
+                </label>
+              </div>
+              <div class="m3-side-sheet__actions m3-side-sheet__actions--divided">
+                <button class="m3-button m3-button--text" type="button">
+                  <span class="m3-button__label">Cancelar envío</span>
+                </button>
+                <button class="m3-button m3-button--filled" type="button">
+                  <span class="m3-button__label">Guardar y programar</span>
+                </button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           7. Acción deshabilitada
+           ================================================================== -->
+      <section id="deshabilitado">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Acción deshabilitada
+        </h2>
+        <p class="hint m3-type-body-medium">
+          La hoja no tiene estado deshabilitado: si deja de estar disponible, se
+          retira. Sus acciones sí pueden deshabilitarse, como en cualquier otro
+          contenedor. Aquí <strong>Aplicar</strong> espera a que haya un cambio.
+        </p>
+
+        <div class="shell shell--short">
+          <div class="shell__content">
+            <h3 class="m3-type-headline-small m3-type--emphasized">
+              Reglas del filtro
+            </h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              Sin cambios pendientes, la acción principal no está disponible.
+            </p>
+          </div>
+
+          <aside class="m3-side-sheet m3-side-sheet--standard" role="dialog" aria-labelledby="sheet-disabled-title">
+            <header class="m3-side-sheet__header">
+              <div class="m3-side-sheet__heading">
+                <h2 class="m3-side-sheet__title" id="sheet-disabled-title">
+                  Prioridad
+                </h2>
+              </div>
+            
+              <button
+                class="m3-side-sheet__icon-button"
+                type="button"
+                aria-label="Cerrar"
+                data-side-sheet-close
+              >
+                <span class="m3-icon" aria-hidden="true">close</span>
+              </button>
+            </header>
+            <div class="m3-side-sheet__content">
+              <label class="m3-checkbox">
+                <input class="m3-checkbox__input" type="checkbox" checked />
+                <span class="m3-checkbox__box" aria-hidden="true">
+                  <span class="m3-checkbox__state"></span>
+                </span>
+                <span class="m3-checkbox__text">
+                  <span class="m3-checkbox__label">Alta</span>
+                </span>
+              </label>
+              <label class="m3-checkbox">
+                <input class="m3-checkbox__input" type="checkbox" />
+                <span class="m3-checkbox__box" aria-hidden="true">
+                  <span class="m3-checkbox__state"></span>
+                </span>
+                <span class="m3-checkbox__text">
+                  <span class="m3-checkbox__label">Media</span>
+                </span>
+              </label>
+            </div>
+            <div class="m3-side-sheet__actions m3-side-sheet__actions--divided">
+              <button class="m3-button m3-button--text" type="button" disabled>
+                <span class="m3-button__label">Restablecer</span>
+              </button>
+              <button class="m3-button m3-button--filled" type="button" disabled>
+                <span class="m3-button__label">Aplicar</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <script type="module">
+      import "../src/behaviors/side-sheet.js";
+
+      const status = document.getElementById("sheet-status");
+
+      document.addEventListener("side-sheet:open", (event) => {
+        status.textContent = `Hoja abierta: ${event.detail.sheet.id}.`;
+      });
+
+      document.addEventListener("side-sheet:close", (event) => {
+        status.textContent = `Hoja cerrada: ${event.detail.sheet.id}.`;
+      });
+    </script>
+  </body>
+</html>

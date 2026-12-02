@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Split button — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/split-button.css" />
+    <style>
+      body {
+        padding: clamp(1rem, 4vw, 2.5rem);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .page {
+        max-inline-size: 1080px;
+        margin-inline: auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(1.75rem, 4vw, 2.75rem);
+      }
+
+      .page > * {
+        min-inline-size: 0;
+      }
+
+      header {
+        display: grid;
+        gap: var(--space-2);
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      .eyebrow {
+        color: var(--md-sys-color-primary);
+      }
+
+      .lede {
+        max-inline-size: 72ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4) var(--space-5);
+        min-inline-size: 0;
+      }
+
+      .stack {
+        display: grid;
+        gap: var(--space-3);
+        justify-items: start;
+      }
+
+      .note {
+        max-inline-size: 68ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .notes {
+        display: grid;
+        gap: var(--space-2);
+        max-inline-size: 78ch;
+        padding: var(--space-4);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .notes code,
+      .note code,
+      .lede code {
+        font-family: var(--md-ref-typeface-mono);
+        overflow-wrap: anywhere;
+      }
+
+      .lede code {
+        white-space: nowrap;
+      }
+
+      .notes code {
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .measure {
+        display: grid;
+        gap: var(--space-2);
+        justify-items: start;
+        padding: var(--space-4);
+        border: 1px dashed var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-small);
+      }
+
+      .measure code {
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-body-small-size);
+      }
+
+      .surface {
+        display: grid;
+        gap: var(--space-4);
+        padding: var(--space-5);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .state {
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: var(--md-sys-typescale-body-small-size);
+        line-height: var(--md-sys-typescale-body-small-line);
+      }
+
+      .stage {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+        min-block-size: 120px;
+        padding: var(--space-4);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface);
+      }
+
+      .stage--open {
+        min-block-size: 300px;
+        align-items: flex-start;
+      }
+
+      .frame-320 {
+        inline-size: 100%;
+        max-inline-size: 320px;
+        padding: var(--space-4);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface);
+        overflow: clip;
+      }
+
+      .code {
+        margin: 0;
+        padding: var(--space-4);
+        overflow: auto;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+
+      /* Estados simulados con los mismos valores que el componente. */
+      .demo-hover::before {
+        opacity: var(--state-hover);
+      }
+
+      .demo-pressed::before {
+        opacity: var(--state-pressed);
+      }
+
+      .demo-pressed.m3-split-button__main {
+        --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-medium);
+      }
+
+      .demo-pressed.m3-split-button__toggle {
+        --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-medium);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large eyebrow">Acciones · Material 3 Expressive</p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">Split button</h1>
+        <p class="m3-type-body-large lede">
+          Acción principal más un menú de acciones relacionadas. La etiqueta
+          reusa <code>.m3-button</code>; la flecha es un botón propio de 48 × 40
+          con icono de 22. Entre las dos hay 2 px: no comparten borde, comparten
+          intención.
+        </p>
+      </header>
+
+      <div class="notes m3-type-body-medium">
+        <p>
+          <strong>Teclado:</strong> <code>Tab</code> pasa de la acción principal
+          a la flecha; <code>Enter</code>/<code>Espacio</code> activan la
+          enfocada. En la flecha, <code>↓</code>/<code>↑</code> abren el menú;
+          <code>Esc</code> lo cierra y devuelve el foco.
+        </p>
+        <p>
+          El desplegable es el de <code>menu.css</code> y lo gobierna
+          <code>src/behaviors/menu.js</code>. El anillo de foco es interior para
+          no pegarse al de la parte vecina.
+        </p>
+      </div>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Variantes</h2>
+        <div class="row">
+          <div class="m3-split-button m3-split-button--filled">
+            <button class="m3-button m3-split-button__main" type="button">
+              <span class="m3-icon m3-icon--20" aria-hidden="true">send</span>
+              <span class="m3-button__label">Enviar</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-variante-filled"
+              aria-label="Más opciones de envío"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div
+              class="m3-menu"
+              id="menu-variante-filled"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones de envío"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__leading">
+                  <span class="m3-icon" aria-hidden="true">schedule</span>
+                </span>
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Programar envío</span>
+                </span>
+              </button>
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__leading">
+                  <span class="m3-icon" aria-hidden="true">save</span>
+                </span>
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Guardar borrador</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="m3-split-button m3-split-button--tonal">
+            <button class="m3-button m3-split-button__main" type="button">
+              <span class="m3-button__label">Descargar</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-variante-tonal"
+              aria-label="Más formatos de descarga"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div
+              class="m3-menu"
+              id="menu-variante-tonal"
+              role="menu"
+              popover="manual"
+              aria-label="Más formatos de descarga"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">PDF</span>
+                </span>
+              </button>
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Markdown</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="m3-split-button m3-split-button--outlined">
+            <button class="m3-button m3-split-button__main" type="button">
+              <span class="m3-button__label">Compartir</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-variante-outlined"
+              aria-label="Más opciones para compartir"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div
+              class="m3-menu"
+              id="menu-variante-outlined"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones para compartir"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__leading">
+                  <span class="m3-icon" aria-hidden="true">link</span>
+                </span>
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Copiar enlace</span>
+                </span>
+              </button>
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__leading">
+                  <span class="m3-icon" aria-hidden="true">mail</span>
+                </span>
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Enviar por correo</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="m3-split-button m3-split-button--elevated">
+            <button class="m3-button m3-split-button__main" type="button">
+              <span class="m3-button__label">Responder</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-variante-elevated"
+              aria-label="Más formas de responder"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div
+              class="m3-menu"
+              id="menu-variante-elevated"
+              role="menu"
+              popover="manual"
+              aria-label="Más formas de responder"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Responder a todos</span>
+                </span>
+              </button>
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Reenviar</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          Relleno para la acción clave; tonal baja el énfasis; contorno cuando es
+          una alternativa; elevado solo sobre fondos cargados. La flecha hereda
+          el color de la variante: no hay un segundo juego de colores.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Menú abierto
+        </h2>
+        <div class="stage stage--open">
+          <div class="m3-split-button m3-split-button--filled">
+            <button class="m3-button m3-split-button__main" type="button">
+              <span class="m3-button__label">Crear aviso</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              data-demo-open
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-abierto"
+              aria-label="Más formas de crear"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div
+              class="m3-menu"
+              id="menu-abierto"
+              role="menu"
+              popover="manual"
+              aria-label="Más formas de crear"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__leading">
+                  <span class="m3-icon" aria-hidden="true">edit_note</span>
+                </span>
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Nota rápida</span>
+                </span>
+                <span class="m3-menu__shortcut" aria-hidden="true">N</span>
+              </button>
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__leading">
+                  <span class="m3-icon" aria-hidden="true">mic</span>
+                </span>
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Nota de voz</span>
+                </span>
+              </button>
+              <div class="m3-menu__divider" role="separator"></div>
+              <button
+                class="m3-menu__item"
+                type="button"
+                role="menuitem"
+                aria-disabled="true"
+              >
+                <span class="m3-menu__leading">
+                  <span class="m3-icon" aria-hidden="true">photo_camera</span>
+                </span>
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Escanear documento</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <p class="state" id="estado-menu" aria-live="polite">
+            Menú abierto: la flecha gira 180°, se centra y su radio interior pasa
+            al 50 %.
+          </p>
+        </div>
+        <p class="m3-type-body-medium note">
+          El menú se ancla a la flecha y queda a 4 px del botón. Un ítem
+          deshabilitado se ve y se enfoca, pero no se activa.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Tamaños y medidas
+        </h2>
+        <div class="row">
+          <div class="m3-split-button m3-split-button--filled m3-split-button--sm">
+            <button class="m3-button m3-split-button__main" type="button">
+              <span class="m3-button__label">Pequeño</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-sm-filled"
+              aria-label="Más opciones del botón pequeño"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-sm-filled"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones del botón pequeño"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Opción A</span>
+                </span>
+              </button>
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Opción B</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="m3-split-button m3-split-button--outlined m3-split-button--sm">
+            <button class="m3-button m3-split-button__main" type="button">
+              <span class="m3-button__label">Pequeño</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-sm-outlined"
+              aria-label="Más opciones del botón pequeño de contorno"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-sm-outlined"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones del botón pequeño de contorno"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Opción A</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="measure">
+            <div class="m3-split-button m3-split-button--filled">
+              <button class="m3-button m3-split-button__main" type="button">
+                <span class="m3-button__label">40 · 16/12 · flecha 48</span>
+              </button>
+              <button
+                class="m3-split-button__toggle"
+                type="button"
+                data-m3-menu-trigger
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-medida-40"
+                aria-label="Más opciones de la medida 40"
+              >
+                <span class="m3-icon" aria-hidden="true">expand_more</span>
+              </button>
+              <div
+                class="m3-menu"
+                id="menu-medida-40"
+                role="menu"
+                popover="manual"
+                aria-label="Más opciones de la medida 40"
+              >
+                <button class="m3-menu__item" type="button" role="menuitem">
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Opción</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <code>Separación 2 · radio interior 4 · icono 22</code>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          <code>--sm</code> es X-Small: alto 32, paddings 12 / 10. La flecha
+          mantiene sus 48 de ancho y estira su target a 48 de alto con un
+          <code>::after</code> invisible.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Estados</h2>
+        <div class="row">
+          <div class="m3-split-button m3-split-button--filled">
+            <button class="m3-button m3-split-button__main" type="button">
+              <span class="m3-button__label">Reposo</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-estado-reposo"
+              aria-label="Más opciones en reposo"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-estado-reposo"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones en reposo"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Opción</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="m3-split-button m3-split-button--filled">
+            <button
+              class="m3-button m3-split-button__main demo-hover"
+              type="button"
+            >
+              <span class="m3-button__label">Hover 8 %</span>
+            </button>
+            <button
+              class="m3-split-button__toggle demo-hover"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-estado-hover"
+              aria-label="Más opciones con hover"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-estado-hover"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones con hover"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Opción</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="m3-split-button m3-split-button--filled">
+            <button
+              class="m3-button m3-split-button__main demo-pressed"
+              type="button"
+            >
+              <span class="m3-button__label">Pulsado</span>
+            </button>
+            <button
+              class="m3-split-button__toggle demo-pressed"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-estado-pressed"
+              aria-label="Más opciones pulsadas"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-estado-pressed"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones pulsadas"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Opción</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          Hover y pulsado son simulaciones con los mismos valores que el CSS: la
+          capa real solo aparece con el ratón o el teclado. Tabulá para ver el
+          anillo interior y comprobá que no toca la parte vecina.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Deshabilitados
+        </h2>
+        <div class="row">
+          <div class="m3-split-button m3-split-button--filled">
+            <button
+              class="m3-button m3-split-button__main"
+              type="button"
+              disabled
+            >
+              <span class="m3-button__label">Relleno</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-disabled-filled"
+              aria-label="Más opciones deshabilitadas"
+              disabled
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-disabled-filled"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones deshabilitadas"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Opción</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="m3-split-button m3-split-button--tonal">
+            <button
+              class="m3-button m3-split-button__main"
+              type="button"
+              disabled
+            >
+              <span class="m3-button__label">Tonal</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-disabled-tonal"
+              aria-label="Más opciones tonales deshabilitadas"
+              disabled
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-disabled-tonal"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones tonales deshabilitadas"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Opción</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="m3-split-button m3-split-button--outlined">
+            <button
+              class="m3-button m3-split-button__main"
+              type="button"
+              disabled
+            >
+              <span class="m3-button__label">Contorno</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-disabled-outlined"
+              aria-label="Más opciones de contorno deshabilitadas"
+              disabled
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-disabled-outlined"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones de contorno deshabilitadas"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Opción</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          Contenedor al 10 % y contenido al 38 % en cada parte. El hueco de 2 px
+          deja ver el fondo: en deshabilitado también se lee que son dos
+          acciones.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
+        <div class="row" dir="rtl" lang="ar">
+          <div class="m3-split-button m3-split-button--filled">
+            <button class="m3-button m3-split-button__main" type="button">
+              <span class="m3-icon m3-icon--20" aria-hidden="true">send</span>
+              <span class="m3-button__label">إرسال</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-rtl-filled"
+              aria-label="مزيد من خيارات الإرسال"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-rtl-filled"
+              role="menu"
+              popover="manual"
+              aria-label="مزيد من خيارات الإرسال"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">جدولة الإرسال</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="m3-split-button m3-split-button--outlined">
+            <button class="m3-button m3-split-button__main" type="button">
+              <span class="m3-button__label">مشاركة</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-rtl-outlined"
+              aria-label="مزيد من خيارات المشاركة"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-rtl-outlined"
+              role="menu"
+              popover="manual"
+              aria-label="مزيد من خيارات المشاركة"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">نسخ الرابط</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          El orden del DOM no cambia: la flecha sigue siendo el último elemento y
+          el layout la lleva al borde izquierdo. Padding, radios y giro del icono
+          se espejan con propiedades lógicas.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
+        <div class="surface" data-mode="light">
+          <div class="row">
+            <div class="m3-split-button m3-split-button--filled">
+              <button class="m3-button m3-split-button__main" type="button">
+                <span class="m3-button__label">Relleno</span>
+              </button>
+              <button
+                class="m3-split-button__toggle"
+                type="button"
+                data-m3-menu-trigger
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-claro-filled"
+                aria-label="Más opciones en claro"
+              >
+                <span class="m3-icon" aria-hidden="true">expand_more</span>
+              </button>
+              <div
+                class="m3-menu"
+                id="menu-claro-filled"
+                role="menu"
+                popover="manual"
+                aria-label="Más opciones en claro"
+              >
+                <button class="m3-menu__item" type="button" role="menuitem">
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Opción</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="m3-split-button m3-split-button--tonal">
+              <button class="m3-button m3-split-button__main" type="button">
+                <span class="m3-button__label">Tonal</span>
+              </button>
+              <button
+                class="m3-split-button__toggle"
+                type="button"
+                data-m3-menu-trigger
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-claro-tonal"
+                aria-label="Más opciones tonales en claro"
+              >
+                <span class="m3-icon" aria-hidden="true">expand_more</span>
+              </button>
+              <div
+                class="m3-menu"
+                id="menu-claro-tonal"
+                role="menu"
+                popover="manual"
+                aria-label="Más opciones tonales en claro"
+              >
+                <button class="m3-menu__item" type="button" role="menuitem">
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Opción</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="m3-split-button m3-split-button--outlined">
+              <button class="m3-button m3-split-button__main" type="button">
+                <span class="m3-button__label">Contorno</span>
+              </button>
+              <button
+                class="m3-split-button__toggle"
+                type="button"
+                data-m3-menu-trigger
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-claro-outlined"
+                aria-label="Más opciones de contorno en claro"
+              >
+                <span class="m3-icon" aria-hidden="true">expand_more</span>
+              </button>
+              <div
+                class="m3-menu"
+                id="menu-claro-outlined"
+                role="menu"
+                popover="manual"
+                aria-label="Más opciones de contorno en claro"
+              >
+                <button class="m3-menu__item" type="button" role="menuitem">
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Opción</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <p class="m3-type-body-medium note">
+            Mismos roles de color resueltos con la paleta clara; el contraste del
+            deshabilitado se revisa aquí.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">320 px</h2>
+        <p class="m3-type-body-medium note">
+          La parte principal encoge y la etiqueta envuelve; la flecha no encoge.
+          La página no debe generar scroll horizontal a 320 px.
+        </p>
+        <div class="frame-320">
+          <div class="m3-split-button m3-split-button--filled">
+            <button class="m3-button m3-split-button__main" type="button">
+              <span class="m3-button__label">Programar envío para mañana</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-320"
+              aria-label="Más opciones de programación"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-320"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones de programación"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Elegir otra fecha</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
+        <pre
+          class="code"
+        ><code>&lt;div class="m3-split-button m3-split-button--filled"&gt;
+  &lt;button class="m3-button m3-split-button__main" type="button"&gt;
+    &lt;span class="m3-button__label"&gt;Enviar&lt;/span&gt;
+  &lt;/button&gt;
+
+  &lt;button class="m3-split-button__toggle" type="button"
+          data-m3-menu-trigger aria-haspopup="menu"
+          aria-expanded="false" aria-controls="menu-enviar"
+          aria-label="Más opciones de envío"&gt;
+    &lt;span class="m3-icon" aria-hidden="true"&gt;expand_more&lt;/span&gt;
+  &lt;/button&gt;
+
+  &lt;div class="m3-menu" id="menu-enviar" role="menu" popover="manual"&gt;
+    &lt;button class="m3-menu__item" type="button" role="menuitem"&gt;…&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </section>
+    </main>
+
+    <script type="module">
+      import { initAllMenus } from "../src/behaviors/menu.js";
+
+      const controllers = initAllMenus(document);
+      const byTrigger = new Map(controllers.map((c) => [c.trigger, c]));
+
+      for (const trigger of document.querySelectorAll("[data-demo-open]")) {
+        byTrigger.get(trigger)?.open({ focus: false });
+      }
+
+      const abierto = document.querySelector("#menu-abierto");
+      const estado = document.querySelector("#estado-menu");
+      abierto?.addEventListener("m3-menu-select", (event) => {
+        estado.textContent = `Última acción: ${event.detail.value}.`;
+      });
+    </script>
+  </body>
+</html>

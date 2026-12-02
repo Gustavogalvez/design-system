@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Text field — vista previa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <style>
+      body { padding: clamp(1.5rem, 5vw, 3rem); }
+      main { max-width: 900px; margin-inline: auto; display: grid; gap: 2.5rem; }
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Input · Material 3 Expressive
+        </p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">Text field</h1>
+        <p class="m3-type-body-large">
+          Vacío, con valor, error, deshabilitado y sobre contenedor tonal.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Estados</h2>
+        <div class="fields">
+          <div class="m3-field">
+            <div class="m3-field__control">
+              <input class="m3-field__input" id="vacio" placeholder=" " />
+              <label class="m3-field__label" for="vacio">Nombre</label>
+            </div>
+          </div>
+
+          <div class="m3-field">
+            <div class="m3-field__control">
+              <input
+                class="m3-field__input"
+                id="con-valor"
+                placeholder=" "
+                value="Gustavo Gálvez"
+                aria-describedby="con-valor-support"
+              />
+              <label class="m3-field__label" for="con-valor">Nombre</label>
+            </div>
+            <p class="m3-field__support" id="con-valor-support">Etiqueta flotante con valor.</p>
+          </div>
+
+          <div class="m3-field m3-field--error">
+            <div class="m3-field__control">
+              <input
+                class="m3-field__input"
+                id="error"
+                placeholder=" "
+                value="sin arroba"
+                aria-invalid="true"
+                aria-describedby="error-support"
+              />
+              <label class="m3-field__label" for="error">Correo</label>
+            </div>
+            <p class="m3-field__support" id="error-support">Falta el arroba en la dirección.</p>
+          </div>
+
+          <div class="m3-field">
+            <div class="m3-field__control">
+              <input class="m3-field__input" id="apagado" placeholder=" " value="No editable" disabled />
+              <label class="m3-field__label" for="apagado">Deshabilitado</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Sobre contenedor tonal</h2>
+        <div
+          class="m3-surface m3-surface--container m3-surface--shape-large m3-surface--pad-lg"
+          style="--text-field-label-background: var(--md-sys-color-surface-container)"
+        >
+          <div class="m3-field">
+            <div class="m3-field__control">
+              <input
+                class="m3-field__input"
+                id="tonal"
+                placeholder=" "
+                value="ejemplo@dominio.test"
+                aria-describedby="tonal-support"
+              />
+              <label class="m3-field__label" for="tonal">Correo</label>
+            </div>
+            <p class="m3-field__support" id="tonal-support">La etiqueta usa el mismo tono del contenedor.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

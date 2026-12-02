@@ -1,0 +1,372 @@
+/* ==========================================================================
+   FAB menu — M3 Expressive.
+   Disparador de 56 px que ocupa el lugar del FAB y lista de 2–6 acciones
+   apiladas encima, alineada al borde final. Autónomo: no depende de .m3-fab
+   ni de un componente Menu.
+
+   Geometría de FabMenuBaseline (component-tokens.md):
+     CloseButtonBetweenSpace        8 dp
+     CloseButtonContainerElevation  level 3
+     CloseButtonContainerHeight     56 dp
+     CloseButtonContainerShape      CornerFull
+     CloseButtonContainerWidth      56 dp
+     CloseButtonIconSize            20 dp
+     ListItemBetweenSpace           4 dp
+     ListItemContainerElevation     level 3
+     ListItemContainerHeight        56 dp
+     ListItemContainerShape         CornerFull  → 16 px por brief (ver docs)
+     ListItemIconLabelSpace         8 dp
+     ListItemIconSize               24 dp
+     ListItemLeadingSpace           24 dp
+     ListItemTrailingSpace          24 dp
+   ========================================================================== */
+
+.m3-fab-menu {
+  --m3-fab-menu-gap: 8px; /* CloseButtonBetweenSpace */
+  --m3-fab-menu-list-max-block-size: min(60dvh, 24rem);
+  /* En compacto el margen efectivo sube a 32 px por lado: evita que la lista,
+     anclada al borde final, se salga por el inicio cuando el componente está
+     dentro de una tarjeta o de una página con padding. */
+  --m3-fab-menu-edge-guard: 0px;
+
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  /* flex-end en eje transversal se resuelve contra el eje lógico: en RTL la
+     lista y el disparador se alinean a la izquierda sin reglas extra. */
+  align-items: flex-end;
+  inline-size: max-content;
+  font-family: var(--md-ref-typeface-plain);
+}
+
+/* --- Disparador (el FAB transformado en botón de cierre) ----------------- */
+
+.m3-fab-menu__trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 56px; /* CloseButtonContainerWidth */
+  block-size: 56px; /* CloseButtonContainerHeight */
+  min-inline-size: 56px;
+  min-block-size: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full); /* CloseButtonContainerShape */
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  box-shadow: var(--md-sys-elevation-level-3); /* CloseButtonContainerElevation */
+  cursor: pointer;
+  isolation: isolate;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    box-shadow var(--md-sys-motion-effects-fast),
+    background-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast);
+}
+
+.m3-fab-menu__trigger:disabled {
+  /* M3 pide no mostrar el FAB cuando la acción no está disponible; el estado
+     existe por completitud del sistema. */
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 12%,
+    transparent
+  );
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.m3-fab-menu__trigger-icon {
+  font-size: 20px; /* CloseButtonIconSize */
+  transition: transform var(--md-sys-motion-spatial-fast);
+}
+
+/* De «+» a «×»: el mismo glifo rota 45°. */
+.m3-fab-menu--open .m3-fab-menu__trigger-icon {
+  transform: rotate(45deg);
+}
+
+/* --- Lista apilada -------------------------------------------------------- */
+
+.m3-fab-menu__list {
+  position: absolute;
+  inset-block-end: calc(100% + var(--m3-fab-menu-gap));
+  inset-inline-end: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px; /* ListItemBetweenSpace */
+  inline-size: max-content;
+  max-inline-size: calc(
+    100vi - 2 * var(--space-4) - var(--m3-fab-menu-edge-guard)
+  );
+  max-block-size: var(--m3-fab-menu-list-max-block-size);
+  /* 8 px de respiro para las sombras de nivel 3; los márgenes negativos
+     devuelven la alineación con el disparador. */
+  padding: var(--space-2);
+  margin: calc(-1 * var(--space-2));
+  /* Cerrada, los ítems se desplazan 12 px y solo 8 los absorbe el relleno:
+     el sobrante de 4 px sumaba scroll a la lista y hacía parpadear la barra
+     durante la salida. El scroll solo existe con la lista abierta. */
+  overflow-block: hidden;
+  overflow-inline: hidden;
+  overscroll-behavior-block: contain;
+  scrollbar-width: thin;
+  visibility: hidden;
+  /* La lista se oculta cuando termina la salida de los ítems. */
+  transition: visibility 0s linear 350ms;
+}
+
+.m3-fab-menu--open .m3-fab-menu__list {
+  overflow-block: auto;
+  visibility: visible;
+  transition: visibility 0s linear 0s;
+}
+
+/* --- Ítem ----------------------------------------------------------------- */
+
+.m3-fab-menu__item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px; /* ListItemIconLabelSpace */
+  /* Sin encogerse en la columna: con texto grande la lista hace scroll, pero
+     ningún ítem comprime su contenido. */
+  flex: none;
+  min-block-size: 56px; /* ListItemContainerHeight */
+  min-inline-size: 56px;
+  max-inline-size: 100%;
+  padding-block: var(--space-2);
+  padding-inline: 24px; /* ListItemLeadingSpace / ListItemTrailingSpace */
+  border: 0;
+  /* El brief fija 16 px; M3 baseline usa CornerFull (ver «M3 vs. decisiones»). */
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level-3); /* ListItemContainerElevation */
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  text-align: start;
+  cursor: pointer;
+  isolation: isolate;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  /* Entrada: opacidad y desplazamiento; el resto responde al instante. */
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--md-sys-motion-effects-fast)
+      var(--m3-fab-menu-enter-delay, 0ms),
+    transform var(--md-sys-motion-spatial-fast)
+      var(--m3-fab-menu-enter-delay, 0ms),
+    background-color var(--md-sys-motion-effects-fast),
+    box-shadow var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast);
+}
+
+/* Sin sitio encima (disparador pegado al borde superior): la lista baja y la
+ * entrada viene desde arriba. El behavior pone la clase tras medir. Este bloque
+ * va antes de `--open` para que el estado abierto gane por orden. */
+.m3-fab-menu--below .m3-fab-menu__item {
+  transform: translateY(-12px);
+}
+
+.m3-fab-menu--below .m3-fab-menu__list {
+  inset-block-end: auto;
+  inset-block-start: calc(100% + var(--m3-fab-menu-gap));
+}
+
+.m3-fab-menu--open .m3-fab-menu__item {
+  opacity: 1;
+  transform: none;
+}
+
+/* Escalonado desde el último ítem (el más cercano al disparador) hacia
+   arriba. nth-last-child porque el orden del DOM es el orden de foco:
+   primer ítem arriba. M3 admite 2–6 ítems; a partir del sexto se mantiene
+   el retardo máximo. */
+.m3-fab-menu--open .m3-fab-menu__item:nth-last-child(1) {
+  --m3-fab-menu-enter-delay: 0ms;
+}
+
+.m3-fab-menu--open .m3-fab-menu__item:nth-last-child(2) {
+  --m3-fab-menu-enter-delay: 30ms;
+}
+
+.m3-fab-menu--open .m3-fab-menu__item:nth-last-child(3) {
+  --m3-fab-menu-enter-delay: 60ms;
+}
+
+.m3-fab-menu--open .m3-fab-menu__item:nth-last-child(4) {
+  --m3-fab-menu-enter-delay: 90ms;
+}
+
+.m3-fab-menu--open .m3-fab-menu__item:nth-last-child(5) {
+  --m3-fab-menu-enter-delay: 120ms;
+}
+
+.m3-fab-menu--open .m3-fab-menu__item:nth-last-child(n + 6) {
+  --m3-fab-menu-enter-delay: 150ms;
+}
+
+.m3-fab-menu__item-icon {
+  flex: none;
+  font-size: 24px; /* ListItemIconSize */
+}
+
+.m3-fab-menu__label {
+  min-inline-size: 0;
+  /* M3 pide no recortar ni fijar anchos: la etiqueta envuelve y el ítem
+     crece en bloque, también al 200 % de zoom o en 320 px. */
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+/* --- Capa de estado ------------------------------------------------------- */
+
+.m3-fab-menu__trigger::before,
+.m3-fab-menu__item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+/* Hover solo con puntero real: en táctil se queda pegado tras el toque. */
+@media (hover: hover) {
+  .m3-fab-menu__trigger:hover:not(:disabled)::before,
+  .m3-fab-menu__item:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-fab-menu__trigger:active:not(:disabled)::before,
+.m3-fab-menu__item:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+/* Foco propio: capa al 10 % y anillo. En los ítems el anillo va por dentro
+   (offset negativo) porque la lista recorta el desbordamiento vertical. */
+.m3-fab-menu__trigger:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.m3-fab-menu__trigger:focus-visible::before,
+.m3-fab-menu__item:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-fab-menu__item:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: -3px;
+}
+
+/* --- Deshabilitado -------------------------------------------------------- */
+
+.m3-fab-menu__item:disabled {
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+  box-shadow: var(--md-sys-elevation-level-1);
+  cursor: not-allowed;
+}
+
+.m3-fab-menu__item:disabled::before {
+  opacity: 0;
+}
+
+/* --- Posición fija opcional ----------------------------------------------- */
+
+/* En compacto el margen efectivo sube a 32 px por lado: el componente puede
+   vivir dentro de una página o tarjeta con padding y la lista no debe salirse
+   por el inicio. En escritorio el ancho máximo vuelve a ser el del viewport
+   menos los 16 px de margen. */
+@media (max-width: 600px) {
+  .m3-fab-menu {
+    --m3-fab-menu-edge-guard: 32px;
+  }
+}
+
+/* M3: margen de 16 dp desde el borde final e inferior; 24 dp en ventanas
+   grandes. La clase es opcional: sin ella el consumidor coloca el bloque. */
+.m3-fab-menu--fixed {
+  /* Anclado a 16 px del viewport: no necesita la reserva de compacto. */
+  --m3-fab-menu-edge-guard: 0px;
+
+  position: fixed;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+  z-index: var(--z-overlay);
+}
+
+@media (min-width: 1200px) {
+  .m3-fab-menu--fixed {
+    inset-block-end: var(--space-5);
+    inset-inline-end: var(--space-5);
+  }
+}
+
+/* --- Movimiento reducido -------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-fab-menu__trigger,
+  .m3-fab-menu__trigger-icon,
+  .m3-fab-menu__trigger::before,
+  .m3-fab-menu__item,
+  .m3-fab-menu__item::before,
+  .m3-fab-menu__list {
+    transition: none;
+  }
+
+  .m3-fab-menu__item,
+  .m3-fab-menu__trigger-icon {
+    transform: none;
+  }
+}
+
+/* --- Alto contraste ------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .m3-fab-menu__trigger,
+  .m3-fab-menu__item {
+    border: 1px solid CanvasText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+
+  .m3-fab-menu__item:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .m3-fab-menu__trigger:disabled {
+    color: GrayText;
+  }
+
+  /* La capa translúcida no aporta nada cuando el sistema impone colores. */
+  .m3-fab-menu__trigger::before,
+  .m3-fab-menu__item::before {
+    display: none;
+  }
+
+  .m3-fab-menu__trigger:focus-visible,
+  .m3-fab-menu__item:focus-visible {
+    outline: 3px solid Highlight;
+  }
+
+  .m3-fab-menu__item:focus-visible {
+    outline-offset: -3px;
+  }
+}

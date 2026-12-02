@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FAB menu — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/fab-menu.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .page {
+        max-inline-size: 1040px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 4vw, 2.75rem);
+        /* Las palabras largas no deben ensanchar la cuadrícula al 200 %. */
+        overflow-wrap: anywhere;
+      }
+
+      /* La cuadrícula no debe crecer con palabras largas ni con texto al 200 %. */
+      .page > *,
+      .stages > * {
+        min-inline-size: 0;
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .page h1,
+      .page h2,
+      .page h3 {
+        margin: 0;
+      }
+
+      .lede {
+        max-inline-size: 68ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .page h3 {
+        font-size: var(--md-sys-typescale-title-small-size);
+        line-height: var(--md-sys-typescale-title-small-line);
+        font-weight: var(--md-sys-typescale-title-small-weight);
+        letter-spacing: var(--md-sys-typescale-title-small-tracking);
+      }
+
+      .stages {
+        display: grid;
+        gap: var(--space-5);
+        grid-template-columns: repeat(
+          auto-fit,
+          minmax(min(100%, 19rem), 1fr)
+        );
+      }
+
+      /* Cada escenario es un viewport de bolsillo: el menú se ancla a su
+         esquina final igual que lo haría en la ventana. */
+      .stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        min-block-size: 22rem;
+        padding: var(--space-4);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface);
+      }
+
+      .stage--roomy {
+        min-block-size: 27rem;
+      }
+
+      .stage--tall {
+        min-block-size: 31rem;
+      }
+
+      .stage--narrow {
+        inline-size: min(100%, 320px);
+      }
+
+      .stage--light {
+        color-scheme: light;
+      }
+
+      .stage > .m3-fab-menu {
+        position: absolute;
+        inset-block-end: var(--space-4);
+        inset-inline-end: var(--space-4);
+      }
+
+      .stage__label {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .stage__note {
+        margin: 0;
+        max-inline-size: 34ch;
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: var(--md-sys-typescale-body-small-size);
+        line-height: var(--md-sys-typescale-body-small-line);
+      }
+
+      .stage__note code {
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .states {
+        display: grid;
+        gap: var(--space-3);
+        align-content: start;
+      }
+
+      /* Estados simulados: los valores son los del componente. */
+      .is-hover::before {
+        opacity: var(--state-hover);
+      }
+
+      .is-focus {
+        outline: 3px solid var(--md-sys-color-primary);
+        outline-offset: -3px;
+      }
+
+      .is-focus::before {
+        opacity: var(--state-focus);
+      }
+
+      .is-pressed::before {
+        opacity: var(--state-pressed);
+      }
+
+      .log {
+        display: grid;
+        gap: var(--space-1);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .log li::before {
+        content: "· ";
+        color: var(--md-sys-color-primary);
+      }
+
+      .panel {
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .panel h3 {
+        margin-block-end: var(--space-2);
+      }
+
+      .keys {
+        display: grid;
+        gap: var(--space-2);
+        margin: 0;
+      }
+
+      .keys div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        align-items: baseline;
+      }
+
+      .keys dt {
+        min-inline-size: min(8rem, 100%);
+        color: var(--md-sys-color-on-surface);
+        font-weight: 500;
+      }
+
+      .keys dd {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      kbd {
+        padding: 0.1em 0.45em;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-extra-small);
+        background: var(--md-sys-color-surface-container);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+      }
+
+      .code {
+        margin: 0;
+        padding: var(--space-4);
+        overflow: auto;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+
+      code {
+        font-family: var(--md-ref-typeface-mono);
+        overflow-wrap: anywhere;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-4);
+        font-size: var(--md-sys-typescale-body-small-size);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Material 3 Expressive · CSS + behavior
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">FAB menu</h1>
+        <p class="m3-type-body-large lede">
+          El FAB se convierte en botón de cierre y despliega de 2 a 6 acciones
+          relacionadas, apiladas sobre su esquina superior. Disparador de 56 px
+          en <code>primary-container</code>, ítems de 56 px en
+          <code>surface-container</code> con icono, etiqueta y radio de 16. El
+          signo «+» rota a «×» al abrir.
+        </p>
+        <p class="meta">
+          <span>Entrada escalonada 30 ms</span>
+          <span>Objetivo 48 × 48</span>
+          <span>RTL con propiedades lógicas</span>
+          <span>320 px sin desbordar</span>
+        </p>
+      </header>
+
+      <section aria-labelledby="basico">
+        <h2 class="m3-type-headline-small" id="basico">Cerrado y abierto</h2>
+        <p class="lede">
+          Cerrado solo existe el disparador. Abierto, la lista crece hacia
+          arriba desde el último ítem con un escalonado de 30 ms.
+        </p>
+
+        <div class="stages">
+          <article class="stage">
+            <p class="stage__label m3-type-label-medium">Cerrado</p>
+            <p class="stage__note">
+              El disparador ocupa el lugar del FAB. La lista está oculta y fuera
+              del orden de tabulación.
+            </p>
+
+            <div class="m3-fab-menu">
+              <div
+                class="m3-fab-menu__list"
+                id="fab-menu-cerrado"
+                role="menu"
+                aria-label="Compartir"
+              >
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">link</span>
+                  <span class="m3-fab-menu__label">Copiar enlace</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">mail</span>
+                  <span class="m3-fab-menu__label">Correo</span>
+                </button>
+              </div>
+              <button
+                class="m3-fab-menu__trigger"
+                type="button"
+                aria-label="Compartir"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="fab-menu-cerrado"
+              >
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="stage stage--roomy">
+            <p class="stage__label m3-type-label-medium">Abierto</p>
+            <p class="stage__note">
+              Ítems de 56 px con icono de 24, padding de 24 y 8 entre icono y
+              texto. Cada ítem es su propio contenedor elevado.
+            </p>
+
+            <div class="m3-fab-menu m3-fab-menu--open">
+              <div
+                class="m3-fab-menu__list"
+                id="fab-menu-abierto"
+                role="menu"
+                aria-label="Compartir"
+              >
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">send</span>
+                  <span class="m3-fab-menu__label">Enviar a un dispositivo</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">mail</span>
+                  <span class="m3-fab-menu__label">Correo</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">link</span>
+                  <span class="m3-fab-menu__label">Copiar enlace</span>
+                </button>
+              </div>
+              <button
+                class="m3-fab-menu__trigger"
+                type="button"
+                aria-label="Compartir"
+                aria-haspopup="menu"
+                aria-expanded="true"
+                aria-controls="fab-menu-abierto"
+              >
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="estados">
+        <h2 class="m3-type-headline-small" id="estados">Estados</h2>
+        <p class="lede">
+          Capas de estado sobre el color del contenido: 8 % hover, 10 % foco y
+          10 % pulsado. Los ítems deshabilitados atenúan el texto al 38 % y no
+          reciben capa.
+        </p>
+
+        <div class="stages">
+          <article class="stage stage--tall">
+            <p class="stage__label m3-type-label-medium">Ítems</p>
+            <p class="stage__note">
+              Estados simulados con las clases del preview; en uso real los
+              dispara el puntero y el teclado.
+            </p>
+
+            <div class="m3-fab-menu m3-fab-menu--open">
+              <div
+                class="m3-fab-menu__list"
+                id="fab-menu-estados"
+                role="menu"
+                aria-label="Estados del ítem"
+              >
+                <button class="m3-fab-menu__item is-hover" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">edit</span>
+                  <span class="m3-fab-menu__label">Hover</span>
+                </button>
+                <button class="m3-fab-menu__item is-focus" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">visibility</span>
+                  <span class="m3-fab-menu__label">Foco</span>
+                </button>
+                <button class="m3-fab-menu__item is-pressed" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">touch_app</span>
+                  <span class="m3-fab-menu__label">Pulsado</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem" disabled>
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">block</span>
+                  <span class="m3-fab-menu__label">Deshabilitado</span>
+                </button>
+              </div>
+              <button
+                class="m3-fab-menu__trigger"
+                type="button"
+                aria-label="Estados del ítem"
+                aria-haspopup="menu"
+                aria-expanded="true"
+                aria-controls="fab-menu-estados"
+              >
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="stage stage--light" data-mode="light">
+            <p class="stage__label m3-type-label-medium">Tema claro</p>
+            <p class="stage__note">
+              Los roles se invierten solos y el disparador sigue contrastando con
+              los ítems.
+            </p>
+
+            <div class="m3-fab-menu m3-fab-menu--open">
+              <div
+                class="m3-fab-menu__list"
+                id="fab-menu-claro"
+                role="menu"
+                aria-label="Editar"
+              >
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">archive</span>
+                  <span class="m3-fab-menu__label">Archivar</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">edit</span>
+                  <span class="m3-fab-menu__label">Editar</span>
+                </button>
+              </div>
+              <button
+                class="m3-fab-menu__trigger"
+                type="button"
+                aria-label="Editar"
+                aria-haspopup="menu"
+                aria-expanded="true"
+                aria-controls="fab-menu-claro"
+              >
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="direccion">
+        <h2 class="m3-type-headline-small" id="direccion">RTL y 320 px</h2>
+        <p class="lede">
+          La lista se ancla con <code>inset-inline-end</code> y alinea con
+          <code>flex-end</code>, que se resuelve contra el eje lógico: en RTL el
+          conjunto pasa a la izquierda y el padding se refleja. En 320 px la
+          etiqueta envuelve y el ítem crece en bloque; nada se recorta ni
+          desborda en horizontal.
+        </p>
+
+        <div class="stages">
+          <article class="stage stage--roomy" dir="rtl">
+            <p class="stage__label m3-type-label-medium">RTL · árabe de ejemplo</p>
+            <p class="stage__note" dir="ltr">
+              <code>dir="rtl"</code> en el escenario; misma hoja de estilos.
+            </p>
+
+            <div class="m3-fab-menu m3-fab-menu--open">
+              <div
+                class="m3-fab-menu__list"
+                id="fab-menu-rtl"
+                role="menu"
+                aria-label="مشاركة"
+              >
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">send</span>
+                  <span class="m3-fab-menu__label">إرسال إلى جهاز</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">mail</span>
+                  <span class="m3-fab-menu__label">بريد إلكتروني</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">link</span>
+                  <span class="m3-fab-menu__label">نسخ الرابط</span>
+                </button>
+              </div>
+              <button
+                class="m3-fab-menu__trigger"
+                type="button"
+                aria-label="مشاركة"
+                aria-haspopup="menu"
+                aria-expanded="true"
+                aria-controls="fab-menu-rtl"
+              >
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="stage stage--narrow stage--tall">
+            <p class="stage__label m3-type-label-medium">320 px</p>
+            <p class="stage__note">
+              Etiquetas largas: sin puntos suspensivos ni ancho fijo. El ítem
+              envuelve y crece.
+            </p>
+
+            <div class="m3-fab-menu m3-fab-menu--open">
+              <div
+                class="m3-fab-menu__list"
+                id="fab-menu-angosto"
+                role="menu"
+                aria-label="Compartir documento"
+              >
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">picture_as_pdf</span>
+                  <span class="m3-fab-menu__label">Descargar una copia en PDF</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">link</span>
+                  <span class="m3-fab-menu__label">Copiar el enlace para compartir el documento</span>
+                </button>
+              </div>
+              <button
+                class="m3-fab-menu__trigger"
+                type="button"
+                aria-label="Compartir documento"
+                aria-haspopup="menu"
+                aria-expanded="true"
+                aria-controls="fab-menu-angosto"
+              >
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="comportamiento">
+        <h2 class="m3-type-headline-small" id="comportamiento">
+          Comportamiento conectado
+        </h2>
+        <p class="lede">
+          <code>src/behaviors/fab-menu.js</code> abre y cierra con clic, Esc y
+          clic fuera, mueve el foco al primer ítem, recorre con ↑/↓ y lo
+          devuelve al disparador. Emite <code>fab-menu:open</code>,
+          <code>fab-menu:close</code> y <code>fab-menu:select</code>.
+        </p>
+
+        <div class="stages">
+          <article class="stage stage--roomy">
+            <p class="stage__label m3-type-label-medium">En vivo</p>
+            <p class="stage__note">
+              Estado: <output data-state>cerrado</output>. Prueba Esc, clic
+              fuera o elegir un ítem.
+            </p>
+
+            <div class="m3-fab-menu" data-fab-menu data-demo-menu>
+              <div class="m3-fab-menu__list" role="menu">
+                <button class="m3-fab-menu__item" type="button" role="menuitem" data-value="copiar">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">link</span>
+                  <span class="m3-fab-menu__label">Copiar enlace</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem" data-value="correo">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">mail</span>
+                  <span class="m3-fab-menu__label">Correo</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem" data-value="pdf">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">picture_as_pdf</span>
+                  <span class="m3-fab-menu__label">Descargar PDF</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem" data-value="dispositivo">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">send</span>
+                  <span class="m3-fab-menu__label">A un dispositivo</span>
+                </button>
+              </div>
+              <button class="m3-fab-menu__trigger" type="button" aria-label="Compartir documento" aria-haspopup="menu" aria-expanded="false">
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+
+          <div class="panel">
+            <h3 class="m3-type-title-small">Registro de eventos</h3>
+            <ol class="log" data-log aria-live="polite" aria-label="Eventos del FAB menu"></ol>
+
+            <h3 class="m3-type-title-small" style="margin-block-start: var(--space-4)">
+              Teclado
+            </h3>
+            <dl class="keys">
+              <div><dt><kbd>Enter</kbd> / <kbd>Espacio</kbd></dt><dd>Abre el menú en el disparador y activa el ítem enfocado</dd></div>
+              <div><dt><kbd>↑</kbd> / <kbd>↓</kbd></dt><dd>Recorre los ítems habilitados, con vuelta</dd></div>
+              <div><dt><kbd>Home</kbd> / <kbd>End</kbd></dt><dd>Primer o último ítem</dd></div>
+              <div><dt><kbd>Esc</kbd></dt><dd>Cierra y devuelve el foco al disparador</dd></div>
+              <div><dt><kbd>Tab</kbd></dt><dd>Sale del menú; el orden es superior → inferior → disparador</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="markup">
+        <h2 class="m3-type-headline-small" id="markup">Markup mínimo</h2>
+        <pre class="code"><code>&lt;div class="m3-fab-menu" data-fab-menu&gt;
+  &lt;div class="m3-fab-menu__list" role="menu"&gt;
+    &lt;button class="m3-fab-menu__item" type="button" role="menuitem"&gt;
+      &lt;span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true"&gt;link&lt;/span&gt;
+      &lt;span class="m3-fab-menu__label"&gt;Copiar enlace&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;button class="m3-fab-menu__item" type="button" role="menuitem"&gt;
+      &lt;span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true"&gt;mail&lt;/span&gt;
+      &lt;span class="m3-fab-menu__label"&gt;Correo&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/div&gt;
+  &lt;button class="m3-fab-menu__trigger" type="button"
+          aria-label="Compartir" aria-haspopup="menu"
+          aria-expanded="false"&gt;
+    &lt;span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true"&gt;add&lt;/span&gt;
+  &lt;/button&gt;
+&lt;/div&gt;</code></pre>
+        <p class="m3-type-body-small" style="margin: 0; color: var(--md-sys-color-on-surface-variant)">
+          Sin <code>role="menu"</code> ni <code>role="menuitem"</code>, quita
+          también <code>aria-haspopup</code>: entonces sería un grupo de botones,
+          no un menú.
+        </p>
+      </section>
+    </main>
+
+    <script type="module">
+      import { initFabMenus } from "../src/behaviors/fab-menu.js";
+
+      initFabMenus();
+
+      const demo = document.querySelector("[data-demo-menu]");
+      const log = document.querySelector("[data-log]");
+      const state = document.querySelector("[data-state]");
+      const trigger = demo?.querySelector(".m3-fab-menu__trigger");
+
+      const write = (text) => {
+        if (!log) return;
+        const entry = document.createElement("li");
+        entry.textContent = text;
+        log.prepend(entry);
+        while (log.children.length > 6) log.lastElementChild.remove();
+      };
+
+      const sync = () => {
+        if (state && trigger) {
+          state.textContent =
+            trigger.getAttribute("aria-expanded") === "true"
+              ? "abierto"
+              : "cerrado";
+        }
+      };
+
+      demo?.addEventListener("fab-menu:open", () => {
+        write("open");
+        sync();
+      });
+      demo?.addEventListener("fab-menu:close", () => {
+        write("close");
+        sync();
+      });
+      demo?.addEventListener("fab-menu:select", (event) => {
+        write(`select: ${event.detail.value}`);
+      });
+
+      sync();
+    </script>
+  </body>
+</html>

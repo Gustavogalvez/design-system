@@ -1,0 +1,225 @@
+/* ==========================================================================
+   Navigation rail — Material 3 Expressive (variante collapsed)
+   Navegación principal sobre <nav> y enlaces <a>. El contenedor mide 96
+   (ContainerWidth), arranca a 44 del borde superior (TopSpace) y separa los
+   destinos 4 (ItemVerticalSpace). El indicador activo es una píldora de
+   56 × 32 (CornerFull) con el icono de 24; la etiqueta label-medium va debajo.
+   El target de cada destino ocupa el ancho completo del rail, no solo la
+   píldora. Sin JavaScript.
+   ========================================================================== */
+
+.m3-navigation-rail {
+  /* --- Tokens del componente -------------------------------------------- */
+  --m3-navigation-rail-width: 96px; /* ContainerWidth 96.0.dp */
+  --m3-navigation-rail-top-space: 44px; /* TopSpace 44.0.dp */
+  --m3-navigation-rail-gap: 4px; /* ItemVerticalSpace 4.0.dp */
+  --m3-navigation-rail-indicator-width: 56px; /* ActiveIndicatorWidth 56.0.dp */
+  --m3-navigation-rail-indicator-height: 32px; /* ActiveIndicatorHeight 32.0.dp */
+  --m3-navigation-rail-icon-size: 24px; /* IconSize 24.0.dp */
+  --m3-navigation-rail-icon-label-space: 4px; /* IconLabelSpace 4.0.dp */
+  --m3-navigation-rail-item-height: 64px; /* NavigationRailBaselineItem ContainerHeight 64.0.dp */
+  /* (64 − 32 − 4 − 16) / 2. La variante collapsed no publica altura de ítem;
+     se parte de la baseline y se reparte el aire arriba/abajo. */
+  --m3-navigation-rail-item-padding: 6px;
+  /* M3: el relleno del rail es `surface container` (opcional, se puede anular
+     con `transparent`). */
+  --m3-navigation-rail-background: var(--md-sys-color-surface-container);
+
+  position: relative;
+  z-index: var(--z-rail);
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--m3-navigation-rail-gap);
+  inline-size: var(--m3-navigation-rail-width);
+  /* Llena la cáscara cuando esta tiene altura definida… */
+  block-size: 100%;
+  /* …pero nunca se comprime por debajo de su contenido: en una caja corta
+     crece y los destinos siguen completos. No hay overflow oculto. */
+  min-block-size: min-content;
+  margin: 0;
+  padding-block: var(--m3-navigation-rail-top-space) 0;
+  background: var(--m3-navigation-rail-background);
+  color: var(--md-sys-color-on-surface-variant);
+  overflow: visible;
+}
+
+/* --- Destino ------------------------------------------------------------- */
+
+/* El enlace es el target completo: 96 de ancho × la altura del ítem. */
+.m3-navigation-rail__item {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--m3-navigation-rail-icon-label-space);
+  inline-size: 100%;
+  min-block-size: var(--m3-navigation-rail-item-height);
+  margin: 0;
+  padding-block: var(--m3-navigation-rail-item-padding);
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Capa de estado sobre la píldora (56×32), no sobre el destino completo: el
+ * target es mayor que la capa, como pide interaction.md. */
+.m3-navigation-rail__indicator::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+/* --- Indicador e icono --------------------------------------------------- */
+
+.m3-navigation-rail__indicator {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--m3-navigation-rail-indicator-width);
+  block-size: var(--m3-navigation-rail-indicator-height);
+  border-radius: var(--md-sys-shape-corner-full); /* ActiveIndicatorShape: CornerFull */
+  background: transparent;
+  transition: background-color var(--md-sys-motion-effects-default);
+}
+
+.m3-navigation-rail__indicator .m3-icon {
+  position: relative;
+  z-index: 1; /* por encima de la capa de estado */
+  display: block;
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
+  font-size: var(--m3-navigation-rail-icon-size);
+  line-height: 1;
+  color: inherit;
+  transition: color var(--md-sys-motion-effects-default);
+}
+
+/* --- Etiqueta ------------------------------------------------------------ */
+
+.m3-navigation-rail__label {
+  position: relative;
+  z-index: 1;
+  display: block;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  /* Sin inset horizontal: la etiqueta dispone de los 96 del rail y solo
+     envuelve cuando la palabra no cabe. M3 no publica padding de etiqueta. */
+  padding-inline: 0;
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* --- Estados ------------------------------------------------------------- */
+
+@media (hover: hover) {
+  .m3-navigation-rail__item:hover .m3-navigation-rail__indicator::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-navigation-rail__item:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  /* Dentro del rail: el anillo no puede quedar fuera del borde de 96. */
+  outline-offset: -3px;
+  border-radius: var(--md-sys-shape-corner-none);
+}
+
+.m3-navigation-rail__item:focus-visible .m3-navigation-rail__indicator::before {
+  opacity: var(--state-focus);
+}
+
+.m3-navigation-rail__item:active .m3-navigation-rail__indicator::before {
+  opacity: var(--state-pressed);
+}
+
+/* --- Destino activo ------------------------------------------------------ */
+
+/* `aria-current` es el estado real del enlace; «false» no selecciona. La
+ * segunda señal es la etiqueta en bold y el icono relleno; la tercera, el
+ * color de la etiqueta. */
+.m3-navigation-rail__item[aria-current="page"] {
+  color: var(--md-sys-color-secondary);
+}
+
+.m3-navigation-rail__item[aria-current="page"]
+  .m3-navigation-rail__indicator {
+  background: var(--md-sys-color-secondary-container);
+}
+
+.m3-navigation-rail__item[aria-current="page"]
+  .m3-navigation-rail__indicator
+  .m3-icon {
+  color: var(--md-sys-color-on-secondary-container);
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+.m3-navigation-rail__item[aria-current="page"]
+  .m3-navigation-rail__label {
+  font-weight: var(--md-sys-typescale-emphasized-label-medium-weight);
+  letter-spacing: var(--md-sys-typescale-emphasized-label-medium-tracking);
+}
+
+/* --- Alto contraste ------------------------------------------------------ */
+
+@media (forced-colors: active) {
+  /* La capa de estado no aporta información cuando el sistema fuerza colores. */
+  .m3-navigation-rail__indicator::before {
+    content: none;
+  }
+
+  /* Separa el rail del contenido: ambos son Canvas si no se dibuja el borde. */
+  .m3-navigation-rail {
+    border-inline-end: 1px solid CanvasText;
+  }
+
+  .m3-navigation-rail__item {
+    color: CanvasText;
+  }
+
+  /* Sin color de fondo fiable: el destino activo se marca con contorno. */
+  .m3-navigation-rail__item[aria-current="page"]
+    .m3-navigation-rail__indicator {
+    border: 1px solid Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  .m3-navigation-rail__item:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* Sin movimiento propio: base.css ya reduce las transiciones a 1 ms con
+ * `prefers-reduced-motion`. Color y opacidad usan springs de efectos, sin
+ * overshoot; mover la píldora entre destinos requeriría JavaScript. */

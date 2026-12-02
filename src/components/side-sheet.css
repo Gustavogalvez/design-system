@@ -1,0 +1,436 @@
+/* ==========================================================================
+   Side sheet — Material 3 Expressive (standard y modal)
+   Panel secundario pegado al borde final de la ventana (derecha en LTR,
+   izquierda en RTL). Dos variantes:
+   - Standard: permanente, dentro del layout, sin scrim y sin elevación.
+   - Modal: sobre un scrim, elevación 1, role="dialog" + aria-modal="true";
+     lo controla src/behaviors/side-sheet.js.
+   Geometría publicada: ancho máximo 400, relleno lateral 24 (16 cuando hay
+   icono de navegación), separación de 12 entre elementos superiores, acciones
+   inferiores de 72 con 16 arriba y 24 abajo, radio interior de 16.
+   M3 no publica un ancho por defecto para la hoja: se adopta 360, el mismo
+   valor que usa el navigation drawer, dentro del rango 256–400.
+   ========================================================================== */
+
+.m3-side-sheet {
+  /* --- Tokens del componente -------------------------------------------- */
+  --m3-side-sheet-width: 360px; /* ancho por defecto: decisión (máx. M3: 400) */
+  --m3-side-sheet-min-width: 256px; /* mínimo del rango de trabajo: decisión */
+  --m3-side-sheet-max-width: 400px; /* Max-width 400dp */
+  --m3-side-sheet-padding: 24px; /* Start/end padding 24dp */
+  --m3-side-sheet-padding-with-icon: 16px; /* Start padding with icon 16dp */
+  --m3-side-sheet-top-gap: 12px; /* Padding between top elements 12dp */
+  --m3-side-sheet-actions-height: 72px; /* Bottom actions height 72dp */
+  --m3-side-sheet-actions-top: 16px; /* Bottom actions top padding 16dp */
+  --m3-side-sheet-actions-bottom: 24px; /* Bottom actions bottom padding 24dp */
+  --m3-side-sheet-list-inset: 8px; /* 24 − 16 de la fila de list = texto a 24 */
+  --m3-side-sheet-inner-radius: var(--md-sys-shape-corner-large); /* 16dp */
+  --m3-side-sheet-background: var(--md-sys-color-surface-container-low);
+  --m3-side-sheet-elevation: var(--md-sys-elevation-level-0);
+  --m3-side-sheet-icon-size: 24px; /* IconSize 24.0.dp */
+  --m3-side-sheet-target-size: 48px; /* Target interactivo 48dp */
+  --m3-side-sheet-state-size: 40px; /* State layer 40dp */
+  --m3-side-sheet-shift: 100%; /* fuera de pantalla por el borde final (LTR) */
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  inline-size: min(
+    100%,
+    clamp(
+      var(--m3-side-sheet-min-width),
+      var(--m3-side-sheet-width),
+      var(--m3-side-sheet-max-width)
+    )
+  );
+  max-inline-size: var(--m3-side-sheet-max-width);
+  block-size: 100%;
+  max-block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  /* Recorta el scroll interno contra las esquinas. `auto` en vertical: si a
+     200 % la cabecera y las acciones ya no dejan hueco, el contenido colapsa a
+     0 y la hoja entera se desplaza, en vez de recortar las acciones. */
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--m3-side-sheet-background);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--m3-side-sheet-elevation);
+  /* El borde de anclaje queda recto; el que mira al contenido se redondea.
+     En un panel alineado al borde final, ese lado es siempre inline-start:
+     izquierda en LTR y derecha en RTL. Las propiedades lógicas lo resuelven. */
+  border-start-start-radius: var(--m3-side-sheet-inner-radius);
+  border-start-end-radius: var(--md-sys-shape-corner-none);
+  border-end-start-radius: var(--m3-side-sheet-inner-radius);
+  border-end-end-radius: var(--md-sys-shape-corner-none);
+  font-family: var(--md-ref-typeface-plain);
+  /* Un text field dentro de la hoja recorta su etiqueta flotante contra el
+     fondo real y no contra surface. */
+  --text-field-label-background: var(--m3-side-sheet-background);
+}
+
+/* --- Variantes ----------------------------------------------------------- */
+
+.m3-side-sheet--standard {
+  /* StandardContainerElevation: Level 0. El consumidor lo coloca como último
+     hijo del layout; el cuerpo se encoge a su lado. */
+  --m3-side-sheet-elevation: var(--md-sys-elevation-level-0);
+}
+
+.m3-side-sheet--modal {
+  /* Modal side sheet: Level 1. */
+  --m3-side-sheet-elevation: var(--md-sys-elevation-level-1);
+  position: relative;
+  z-index: 1;
+  block-size: 100%;
+  max-block-size: 100%;
+  transform: translateX(var(--m3-side-sheet-shift));
+  transition: transform var(--md-sys-motion-spatial-default);
+}
+
+/* RTL: la hoja se ancla al borde izquierdo y entra desde allí. :dir() cubre
+   el dir heredado; el selector de atributo mantiene navegadores antiguos. */
+:dir(rtl) .m3-side-sheet--modal,
+[dir="rtl"] .m3-side-sheet--modal {
+  --m3-side-sheet-shift: -100%;
+}
+
+/* --- Scrim y capa modal --------------------------------------------------
+   El contenedor es la capa fija que agrupa scrim y panel. El rol de diálogo
+   vive en el panel, no aquí: el scrim es decorativo. --open enciende ambos. */
+
+.m3-side-sheet-container {
+  --m3-side-sheet-scrim-color: var(--md-sys-color-scrim);
+  --m3-side-sheet-scrim-opacity: 0.32; /* Scrim ContainerOpacity 0.32 */
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: stretch;
+  /* main-end es el borde final también en RTL. */
+  justify-content: flex-end;
+  min-inline-size: 0;
+  overflow: clip;
+  visibility: hidden;
+  /* Sin interacción mientras está cerrado, aunque el panel siga en el DOM
+     para poder animar la salida. */
+  pointer-events: none;
+  transition: visibility 0s linear var(--md-sys-motion-duration-long);
+}
+
+.m3-side-sheet-container--open {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.m3-side-sheet__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--m3-side-sheet-scrim-color);
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-effects-default);
+}
+
+.m3-side-sheet-container--open .m3-side-sheet__scrim {
+  opacity: var(--m3-side-sheet-scrim-opacity);
+}
+
+.m3-side-sheet-container--open .m3-side-sheet--modal {
+  transform: translateX(0);
+}
+
+/* --- Cabecera ------------------------------------------------------------
+   Back opcional, título y cierre opcional. El título es la única pieza que
+   crece; los iconos conservan su target de 48. */
+
+.m3-side-sheet__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--m3-side-sheet-top-gap);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: calc(var(--m3-side-sheet-target-size) + 24px);
+  margin: 0;
+  padding-block: 12px;
+  padding-inline: var(--m3-side-sheet-padding);
+}
+
+/* Con icono de navegación, M3 reduce el relleno inicial a 16. */
+.m3-side-sheet__header:has(.m3-side-sheet__back) {
+  padding-inline-start: var(--m3-side-sheet-padding-with-icon);
+}
+
+.m3-side-sheet__heading {
+  display: grid;
+  flex: 1 1 auto;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.m3-side-sheet__title {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-brand);
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line);
+  letter-spacing: var(--md-sys-typescale-emphasized-title-large-tracking);
+  font-weight: var(--md-sys-typescale-emphasized-title-large-weight);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.m3-side-sheet__subtitle {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* --- Botón de icono (cierre y navegación) -------------------------------
+   Target de 48 con una capa de estado circular de 40. */
+
+.m3-side-sheet__icon-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--m3-side-sheet-target-size);
+  block-size: var(--m3-side-sheet-target-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: none;
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.m3-side-sheet__icon-button::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  inline-size: var(--m3-side-sheet-state-size);
+  block-size: var(--m3-side-sheet-state-size);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: currentColor;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-side-sheet__icon-button .m3-icon {
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
+  color: inherit;
+  font-size: var(--m3-side-sheet-icon-size);
+  line-height: 1;
+}
+
+@media (hover: hover) {
+  .m3-side-sheet__icon-button:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-side-sheet__icon-button:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.m3-side-sheet__icon-button:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-side-sheet__icon-button:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-side-sheet__icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.38; /* DisabledIconOpacity 0.38 */
+}
+
+/* --- Contenido desplazable ----------------------------------------------
+   La hoja scrollea en vertical, de forma independiente del resto de la UI.
+   No hay scroll horizontal: el texto envuelve y los bloques se apilan. */
+
+.m3-side-sheet__content {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: 0;
+  padding-block: 0 var(--m3-side-sheet-padding);
+  padding-inline: var(--m3-side-sheet-padding);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Palabras sin espacios (URL, tokens) se parten en vez de recortarse. */
+  overflow-wrap: anywhere;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+
+/* Variante para listas: el contenido aporta 8 y la fila de list sus 16, de modo
+   que el texto queda a 24 sin duplicar el relleno lateral de la hoja. */
+.m3-side-sheet__content--flush {
+  padding-inline: var(--m3-side-sheet-list-inset);
+  padding-block-end: var(--space-2);
+}
+
+.m3-side-sheet__content > :first-child {
+  margin-block-start: 0;
+}
+
+.m3-side-sheet__content > :last-child {
+  margin-block-end: 0;
+}
+
+/* Los hijos no imponen un ancho mínimo: el texto envuelve y en pantallas
+   estrechas la hoja no desborda. */
+.m3-side-sheet__content > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* --- Separador y acciones ----------------------------------------------- */
+
+.m3-side-sheet__divider,
+.m3-side-sheet__actions--divided {
+  border-block-start: 1px solid var(--md-sys-color-outline-variant); /* 1dp */
+}
+
+.m3-side-sheet__divider {
+  flex: none;
+  margin: 0;
+  border-block-end: 0;
+  border-inline: 0;
+}
+
+.m3-side-sheet__actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: var(--m3-side-sheet-actions-height);
+  margin: 0;
+  padding-block: var(--m3-side-sheet-actions-top)
+    var(--m3-side-sheet-actions-bottom);
+  padding-inline: var(--m3-side-sheet-padding);
+}
+
+/* M3 alinea las acciones de la hoja al inicio; los botones nunca se estiran a
+   lo ancho del panel. */
+.m3-side-sheet__actions > * {
+  flex: 0 0 auto;
+  max-inline-size: 100%;
+}
+
+/* --- Tablet/escritorio estrecho ---------------------------------------- */
+
+/* Por debajo de 400 px el modal ocupa todo el ancho: no queda sitio para el
+   scrim ni para una hoja parcial. Conserva el radio interior de 16. */
+@media (max-width: 400px) {
+  .m3-side-sheet--modal {
+    --m3-side-sheet-width: 100%;
+  }
+}
+
+/* --- Alto contraste ----------------------------------------------------- */
+
+@media (forced-colors: active) {
+  /* Separa la hoja del contenido: ambos son Canvas si no se dibuja el borde. */
+  .m3-side-sheet {
+    border-inline-start: 1px solid CanvasText;
+  }
+
+  /* La capa de estado no aporta información cuando el sistema fuerza colores. */
+  .m3-side-sheet__icon-button::before {
+    content: none;
+  }
+
+  .m3-side-sheet__icon-button {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+  }
+
+  .m3-side-sheet__icon-button:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .m3-side-sheet__title,
+  .m3-side-sheet__subtitle,
+  .m3-side-sheet__content {
+    color: CanvasText;
+  }
+
+  .m3-side-sheet__divider,
+  .m3-side-sheet__actions--divided {
+    border-block-start-color: CanvasText;
+  }
+
+  /* El scrim puede ser sólido: el sistema no reemplaza un color de sistema con
+     opacidad. Se sube la opacidad en el contenedor para que la regla de
+     apertura use el mismo valor. */
+  .m3-side-sheet-container {
+    --m3-side-sheet-scrim-opacity: 0.5;
+  }
+
+  .m3-side-sheet__scrim {
+    background: CanvasText;
+  }
+}
+
+/* --- Movimiento reducido ------------------------------------------------
+   base.css recorta las duraciones globales, pero no los retardos: aquí se
+   elimina también la espera de visibilidad y el deslizamiento del panel. */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-side-sheet-container,
+  .m3-side-sheet--modal,
+  .m3-side-sheet__scrim,
+  .m3-side-sheet__icon-button::before {
+    transition: none;
+  }
+}
+
+/* `hidden` manda sobre el `display: flex` de la hoja. */
+.m3-side-sheet[hidden] {
+  display: none;
+}

@@ -1,0 +1,315 @@
+/* Progress indicator — Material 3 Expressive.
+ *
+ * Lineal: <progress> nativo. Determinado con `value`; indeterminado sin `value`
+ * (el navegador lo expone como :indeterminate y como progressbar sin valor).
+ * Circular: <progress> nativo oculto —aporta rol, nombre y valor— más un anillo
+ * SVG decorativo. El SVG es necesario porque CSS no puede leer el atributo
+ * `value` y porque `stroke-linecap: round` da los extremos redondeados de M3.
+ *
+ * Geometría publicada:
+ *   LinearProgressIndicator Height/ActiveThickness/TrackThickness = 4dp
+ *   LinearProgressIndicator StopSize = 4dp, TrackActiveSpace = 4dp
+ *   CircularProgressIndicator Size = 40dp, ActiveThickness/TrackThickness = 4dp
+ *   ProgressIndicator ActiveShape/StopShape/TrackShape = CornerFull
+ *
+ * Contrato del consumidor: para el circular, `--m3-progress-value` (0–100)
+ * debe ir sincronizado con el atributo `value` del <progress>. */
+
+.m3-progress {
+  --m3-progress-size: 40px; /* CircularProgressIndicator Size */
+  --m3-progress-thickness: 4px; /* ActiveThickness / TrackThickness */
+  --m3-progress-value: 0;
+  /* Ciclo de las animaciones indeterminadas derivado de un token:
+     duration-long (500 ms) × 4 = 2 s. */
+  --m3-progress-cycle: calc(var(--md-sys-motion-duration-long) * 4);
+  display: inline-grid;
+  gap: var(--space-2);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* --- Lineal --------------------------------------------------------------- */
+
+.m3-progress--linear {
+  display: grid;
+  inline-size: 100%;
+}
+
+.m3-progress__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.m3-progress__label {
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+}
+
+.m3-progress__value {
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+/* La pista nativa ocupa el espacio restante; el stop vive al final. */
+.m3-progress__track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px; /* TrackActiveSpace */
+  block-size: var(--m3-progress-thickness);
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.m3-progress__bar {
+  flex: 1 1 auto;
+  inline-size: 100%;
+  block-size: var(--m3-progress-thickness);
+  margin: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-primary);
+  overflow: hidden;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.m3-progress__bar::-webkit-progress-bar {
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+}
+
+.m3-progress__bar::-webkit-progress-value {
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  transition: inline-size var(--md-sys-motion-spatial-default);
+}
+
+.m3-progress__bar::-moz-progress-bar {
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+}
+
+/* Stop indicator: solo en lineal determinado (StopSize 4dp). */
+.m3-progress__stop {
+  flex: none;
+  inline-size: 4px; /* StopSize */
+  block-size: 4px; /* StopSize */
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+}
+
+/* Indeterminado: el valor nativo no pinta nada; la barra la dibuja el ::after.
+ * Selectores separados: agrupar un pseudo de WebKit con uno de Firefox invalida
+ * la regla entera en el motor que no reconoce el otro. */
+.m3-progress__bar:indeterminate::-webkit-progress-value {
+  background: transparent;
+}
+
+.m3-progress__bar:indeterminate::-moz-progress-bar {
+  background: transparent;
+}
+
+.m3-progress__track:has(> progress:indeterminate) {
+  gap: 0;
+  overflow: hidden;
+}
+
+.m3-progress__track:has(> progress:indeterminate) > .m3-progress__stop {
+  display: none;
+}
+
+.m3-progress__track:has(> progress:indeterminate)::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -30%;
+  inline-size: 30%;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  pointer-events: none;
+  animation: m3-progress-linear-indeterminate var(--m3-progress-cycle)
+    var(--md-sys-motion-easing-standard) infinite;
+}
+
+/* Geometría de animación propia (M3 no publica estos valores): el segmento
+ * lineal crece del 30 % al 45 % y el arco circular recorre 2–60 unidades sobre
+ * un pathLength de 100. El giro circular da dos vueltas por ciclo. */
+@keyframes m3-progress-linear-indeterminate {
+  0% {
+    inset-inline-start: -30%;
+    inline-size: 30%;
+  }
+  50% {
+    inset-inline-start: 30%;
+    inline-size: 45%;
+  }
+  100% {
+    inset-inline-start: 100%;
+    inline-size: 30%;
+  }
+}
+
+/* --- Circular ------------------------------------------------------------- */
+
+.m3-progress--circular {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--m3-progress-size);
+  block-size: var(--m3-progress-size);
+}
+
+.m3-progress__ring {
+  inline-size: 100%;
+  block-size: 100%;
+  /* Con grosor grande el trazo puede salir del viewBox: no lo recortes. */
+  overflow: visible;
+}
+
+.m3-progress__ring .m3-progress__ring-track,
+.m3-progress__ring .m3-progress__ring-active {
+  fill: none;
+  stroke-width: var(--m3-progress-thickness);
+  /* Sin `non-scaling-stroke`: en Chromium rompe `pathLength` y el arco miente
+     en tamaños distintos de 40. El grosor escala con el tamaño (decisión). */
+}
+
+.m3-progress__ring .m3-progress__ring-track {
+  stroke: var(--md-sys-color-secondary-container);
+}
+
+.m3-progress__ring .m3-progress__ring-active {
+  stroke: var(--md-sys-color-primary);
+  stroke-linecap: round;
+  /* pathLength="100" en el SVG: el valor 0–100 se lee como porcentaje. */
+  stroke-dasharray: clamp(0, var(--m3-progress-value), 100) 100;
+  transform: rotate(-90deg);
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: stroke-dasharray var(--md-sys-motion-spatial-default);
+}
+
+.m3-progress--circular:has(> progress:indeterminate) .m3-progress__ring-active {
+  animation:
+    m3-progress-circular-spin var(--m3-progress-cycle) linear infinite,
+    m3-progress-circular-arc var(--m3-progress-cycle)
+      var(--md-sys-motion-easing-standard) infinite;
+}
+
+@keyframes m3-progress-circular-spin {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(630deg);
+  }
+}
+
+@keyframes m3-progress-circular-arc {
+  0% {
+    stroke-dasharray: 2 100;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 60 100;
+    stroke-dashoffset: -20;
+  }
+  100% {
+    stroke-dasharray: 2 100;
+    stroke-dashoffset: -100;
+  }
+}
+
+/* --- Extensión: proceso inactivo ----------------------------------------- */
+
+/* M3 no define un estado deshabilitado para progress; se añade para procesos
+ * que siguen visibles pero ya no avanzan. El atributo va en la raíz o en el
+ * <progress> que lleva el rol: sin estos selectores, `aria-disabled` solo
+ * (que es lo que anuncia el estado) no atenuaba nada. */
+.m3-progress--disabled,
+.m3-progress[aria-disabled="true"],
+.m3-progress:has(.m3-progress__bar[aria-disabled="true"]) {
+  opacity: 0.38;
+}
+
+/* --- Movimiento reducido -------------------------------------------------- */
+
+/* Sin desplazamiento ni giro: el indeterminado se comunica con un segmento
+ * fijo que pulsa en opacidad. El pulso dura 1.5 ciclos (decisión propia) para
+ * que sea lento y no parezca un parpadeo. No se anuncia ningún porcentaje. */
+@media (prefers-reduced-motion: reduce) {
+  .m3-progress__bar::-webkit-progress-value,
+  .m3-progress__ring .m3-progress__ring-active {
+    transition: none !important;
+  }
+
+  .m3-progress__track:has(> progress:indeterminate)::after {
+    inset-inline-start: 30%;
+    inline-size: 40%;
+    animation: m3-progress-pulse calc(var(--m3-progress-cycle) * 1.5) ease-in-out
+      infinite !important;
+  }
+
+  .m3-progress--circular:has(> progress:indeterminate) .m3-progress__ring-active {
+    stroke-dasharray: 25 100;
+    stroke-dashoffset: 0;
+    transform: rotate(-90deg);
+    animation: m3-progress-pulse calc(var(--m3-progress-cycle) * 1.5) ease-in-out
+      infinite !important;
+  }
+}
+
+@keyframes m3-progress-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* --- Alto contraste ------------------------------------------------------- */
+
+/* Sin esto el lineal queda una barra uniforme y el avance desaparece. */
+@media (forced-colors: active) {
+  .m3-progress__bar {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .m3-progress__bar::-webkit-progress-value {
+    background: Highlight;
+  }
+
+  .m3-progress__bar::-moz-progress-bar {
+    background: Highlight;
+  }
+
+  .m3-progress__track:has(> progress:indeterminate)::after {
+    background: Highlight;
+  }
+
+  .m3-progress__ring .m3-progress__ring-track {
+    stroke: GrayText;
+  }
+
+  .m3-progress__ring .m3-progress__ring-active {
+    stroke: Highlight;
+  }
+}
+
+/* `hidden` manda sobre el `display` propio del indicador. */
+.m3-progress[hidden] {
+  display: none;
+}

@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Icon button — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/icon-button.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .page {
+        max-inline-size: 1000px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 4vw, 2.5rem);
+      }
+
+      /* A 200 % de zoom la columna debe poder encogerse; el código largo
+         se desplaza dentro de su propio bloque. */
+      .page > * {
+        min-inline-size: 0;
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .page h1,
+      .page h2,
+      .page h3,
+      .page p {
+        margin: 0;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3); /* 12: los targets de 48 no se solapan */
+      }
+
+      .row--xs {
+        gap: var(--space-4); /* 16 con caja de 32 */
+      }
+
+      .row--label {
+        gap: var(--space-2) var(--space-3);
+      }
+
+      .note {
+        max-inline-size: 68ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .label {
+        min-inline-size: 6rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .case {
+        display: grid;
+        gap: var(--space-2);
+      }
+
+      .case__label {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .case__code {
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-body-small-size);
+      }
+
+      .toggle-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+        gap: var(--space-5);
+      }
+
+      .pair {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+      }
+
+      .surface {
+        padding: var(--space-5);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .appbar-demo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-1);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container);
+      }
+
+      .appbar-demo__title {
+        flex: 1;
+        min-inline-size: 0;
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .appbar-demo__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2); /* 8: targets de 48 consecutivos, sin solape */
+      }
+
+      .measures {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: var(--space-5);
+      }
+
+      .measure {
+        display: grid;
+        justify-items: center;
+        gap: var(--space-2);
+        margin: 0;
+      }
+
+      .measure figcaption {
+        text-align: center;
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: var(--md-sys-typescale-body-small-size);
+        line-height: 1.4;
+      }
+
+      .measure code {
+        font-family: var(--md-ref-typeface-mono);
+      }
+
+      /* Marco de 48/56 para ver el target que dibuja el ::after. */
+      .target-frame {
+        display: grid;
+        place-items: center;
+        inline-size: 48px;
+        block-size: 48px;
+        border: 1px dashed var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-full);
+      }
+
+      .target-frame--md {
+        inline-size: 56px;
+        block-size: 56px;
+      }
+
+      .code {
+        margin: 0;
+        padding: var(--space-4);
+        overflow: auto;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+
+      code {
+        font-family: var(--md-ref-typeface-mono);
+      }
+
+      /* Estados simulados con los mismos valores que el componente. */
+      .demo-hover::before {
+        opacity: var(--state-hover);
+      }
+
+      .demo-focus {
+        outline: 3px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+
+      .demo-focus::before {
+        opacity: var(--state-focus);
+      }
+
+      .demo-pressed {
+        --m3-icon-button-shape: var(--md-sys-shape-corner-small);
+      }
+
+      .demo-pressed::before {
+        opacity: var(--state-pressed);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Material 3 Expressive · CSS
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Icon button</h1>
+        <p class="m3-type-body-large note">
+          Acción de un solo icono sobre <code>&lt;button&gt;</code> nativo. Caja
+          visual de 40, icono de 24 y target de 48 sin mover el layout. Cuatro
+          variantes de color y alternancia con
+          <code>aria-pressed</code>: el seleccionado cambia de forma y rellena
+          el icono, no solo de color.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Las cuatro variantes
+        </h2>
+        <div class="row">
+          <button
+            class="m3-icon-button"
+            type="button"
+            aria-label="Ajustes"
+            data-probe-variant="standard"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">settings</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--filled"
+            type="button"
+            id="probe-default"
+            aria-label="Eliminar"
+            data-probe-variant="filled"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">delete</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--tonal"
+            type="button"
+            aria-label="Activar sonido"
+            data-probe-variant="tonal"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">volume_up</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--outlined"
+            type="button"
+            aria-label="Más opciones"
+            data-probe-variant="outlined"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">more_vert</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Énfasis de mayor a menor: filled, tonal, outlined y standard. Las
+          acciones simples usan el icono relleno; el contorno se reserva para
+          la alternancia sin seleccionar.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Alternancia: <code>aria-pressed</code>
+        </h2>
+        <div class="toggle-grid">
+          <div class="case">
+            <p class="m3-type-label-large case__label">Standard</p>
+            <div class="pair">
+              <button
+                class="m3-icon-button"
+                type="button"
+                aria-label="Favorito"
+                aria-pressed="false"
+              >
+                <span class="m3-icon" aria-hidden="true">favorite</span>
+              </button>
+              <button
+                class="m3-icon-button"
+                type="button"
+                aria-label="Favorito"
+                aria-pressed="true"
+                data-probe-selected="standard"
+              >
+                <span class="m3-icon" aria-hidden="true">favorite</span>
+              </button>
+            </div>
+            <code class="case__code">on-surface-variant → primary</code>
+          </div>
+
+          <div class="case">
+            <p class="m3-type-label-large case__label">Filled</p>
+            <div class="pair">
+              <button
+                class="m3-icon-button m3-icon-button--filled"
+                type="button"
+                aria-label="Guardado"
+                aria-pressed="false"
+              >
+                <span class="m3-icon" aria-hidden="true">bookmark</span>
+              </button>
+              <button
+                class="m3-icon-button m3-icon-button--filled"
+                type="button"
+                aria-label="Guardado"
+                aria-pressed="true"
+                data-probe-selected="filled"
+              >
+                <span class="m3-icon" aria-hidden="true">bookmark</span>
+              </button>
+            </div>
+            <code class="case__code">surface-container → primary</code>
+          </div>
+
+          <div class="case">
+            <p class="m3-type-label-large case__label">Tonal</p>
+            <div class="pair">
+              <button
+                class="m3-icon-button m3-icon-button--tonal"
+                type="button"
+                aria-label="Notificaciones"
+                aria-pressed="false"
+              >
+                <span class="m3-icon" aria-hidden="true">notifications</span>
+              </button>
+              <button
+                class="m3-icon-button m3-icon-button--tonal"
+                type="button"
+                aria-label="Notificaciones"
+                aria-pressed="true"
+                data-probe-selected="tonal"
+              >
+                <span class="m3-icon" aria-hidden="true">notifications</span>
+              </button>
+            </div>
+            <code class="case__code">secondary-container → secondary</code>
+          </div>
+
+          <div class="case">
+            <p class="m3-type-label-large case__label">Outlined</p>
+            <div class="pair">
+              <button
+                class="m3-icon-button m3-icon-button--outlined"
+                type="button"
+                aria-label="Destacado"
+                aria-pressed="false"
+              >
+                <span class="m3-icon" aria-hidden="true">star</span>
+              </button>
+              <button
+                class="m3-icon-button m3-icon-button--outlined"
+                type="button"
+                aria-label="Destacado"
+                aria-pressed="true"
+                data-probe-selected="outlined"
+              >
+                <span class="m3-icon" aria-hidden="true">star</span>
+              </button>
+            </div>
+            <code class="case__code">outline → inverse-surface</code>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          El consumidor cambia <code>aria-pressed</code>; el CSS no alterna
+          nada. Al seleccionar, la forma pasa de redonda a cuadrada (12 px), el
+          icono se rellena y cambia el rol de color: el estado no depende solo
+          del color. El <code>aria-label</code> se mantiene estable.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Estados</h2>
+        <div class="row">
+          <button
+            class="m3-icon-button m3-icon-button--filled"
+            type="button"
+            aria-label="Editar"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">edit</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--filled demo-hover"
+            type="button"
+            aria-label="Editar, hover simulado"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">edit</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--filled demo-focus"
+            type="button"
+            aria-label="Editar, foco simulado"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">edit</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--filled demo-pressed"
+            type="button"
+            aria-label="Editar, pulsado simulado"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">edit</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Hover 8 %, foco 10 % con anillo de 3 px y pulsado 10 % con la forma a
+          8 px. Las tres últimas son una simulación con los mismos valores del
+          CSS: la capa real solo aparece con el puntero o el teclado. Tabulá
+          por la página para ver el foco nativo y mantené pulsado un botón para
+          ver el cambio de forma.
+        </p>
+
+        <h3 class="m3-type-title-medium m3-type--emphasized">
+          Deshabilitados
+        </h3>
+        <div class="row">
+          <button
+            class="m3-icon-button"
+            type="button"
+            aria-label="Ajustes, deshabilitado"
+            disabled
+            data-probe-disabled="standard"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">settings</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--filled"
+            type="button"
+            aria-label="Eliminar, deshabilitado"
+            disabled
+            data-probe-disabled="filled"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">delete</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--tonal"
+            type="button"
+            aria-label="Sonido, deshabilitado"
+            disabled
+            data-probe-disabled="tonal"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">volume_up</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--outlined"
+            type="button"
+            aria-label="Más opciones, deshabilitado"
+            disabled
+            data-probe-disabled="outlined"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">more_vert</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--filled"
+            type="button"
+            aria-label="Guardado, deshabilitado"
+            aria-pressed="true"
+            disabled
+            data-probe-disabled="filled-selected"
+          >
+            <span class="m3-icon" aria-hidden="true">bookmark</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--outlined"
+            type="button"
+            aria-label="Destacado, deshabilitado"
+            aria-pressed="true"
+            disabled
+            data-probe-disabled="outlined-selected"
+          >
+            <span class="m3-icon" aria-hidden="true">star</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Contenedor al 10 % y contenido al 38 %. El deshabilitado no hereda
+          hover ni foco y su capa de estado se fuerza a cero.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Tamaños y target
+        </h2>
+        <div class="row row--xs">
+          <button
+            class="m3-icon-button m3-icon-button--tonal m3-icon-button--xs"
+            type="button"
+            aria-label="Silenciar, extra pequeño"
+            data-probe-size="xs"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">volume_off</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--tonal"
+            type="button"
+            aria-label="Silenciar, pequeño"
+            data-probe-size="s"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">volume_off</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--tonal m3-icon-button--md"
+            type="button"
+            aria-label="Silenciar, mediano"
+            data-probe-size="m"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">volume_off</span>
+          </button>
+        </div>
+
+        <div class="measures">
+          <figure class="measure">
+            <span class="target-frame">
+              <button
+                class="m3-icon-button m3-icon-button--filled m3-icon-button--xs"
+                type="button"
+                aria-label="Extra pequeño"
+              >
+                <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+              </button>
+            </span>
+            <figcaption>
+              <strong>32</strong> caja · 20 icono<br />
+              <code>target 48</code>
+            </figcaption>
+          </figure>
+
+          <figure class="measure">
+            <span class="target-frame">
+              <button
+                class="m3-icon-button m3-icon-button--outlined m3-icon-button--xs"
+                type="button"
+                aria-label="Extra pequeño, outlined"
+                data-probe-size="xs-outlined"
+              >
+                <span class="m3-icon" aria-hidden="true">add</span>
+              </button>
+            </span>
+            <figcaption>
+              <strong>32</strong> caja outlined<br />
+              <code>target 48</code>
+            </figcaption>
+          </figure>
+
+          <figure class="measure">
+            <span class="target-frame">
+              <button
+                class="m3-icon-button m3-icon-button--filled"
+                type="button"
+                aria-label="Pequeño"
+              >
+                <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+              </button>
+            </span>
+            <figcaption>
+              <strong>40</strong> caja · 24 icono<br />
+              <code>target 48</code>
+            </figcaption>
+          </figure>
+
+          <figure class="measure">
+            <span class="target-frame target-frame--md">
+              <button
+                class="m3-icon-button m3-icon-button--filled m3-icon-button--md"
+                type="button"
+                aria-label="Mediano"
+              >
+                <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+              </button>
+            </span>
+            <figcaption>
+              <strong>56</strong> caja · 24 icono<br />
+              <code>target 56</code>
+            </figcaption>
+          </figure>
+        </div>
+        <p class="m3-type-body-medium note">
+          El marco discontinuo marca el target real. En Small el
+          <code>::after</code> lo amplía 4 px por lado sin cambiar el layout; en
+          XS, 8 px. Dejar 8 px entre botones Small (16 px entre XS) para que los
+          targets no se solapen. Small es el tamaño por defecto; M3 publica
+          además Large y XL, fuera de este alcance.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
+        <div class="surface" data-mode="light">
+          <div class="row">
+            <button
+              class="m3-icon-button"
+              type="button"
+              aria-label="Ajustes"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">settings</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--filled"
+              type="button"
+              aria-label="Eliminar"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">delete</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--tonal"
+              type="button"
+              aria-label="Sonido"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">volume_up</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--outlined"
+              type="button"
+              aria-label="Más opciones"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">more_vert</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--filled"
+              type="button"
+              aria-label="Guardado"
+              aria-pressed="true"
+            >
+              <span class="m3-icon" aria-hidden="true">bookmark</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--outlined"
+              type="button"
+              aria-label="Destacado, deshabilitado"
+              aria-pressed="true"
+              disabled
+            >
+              <span class="m3-icon" aria-hidden="true">star</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          El modo claro revisa el borde outlined, el contenedor del toggle
+          filled sin seleccionar y el 10 % del deshabilitado sobre
+          <code>surface-container-low</code>.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
+        <div class="row" dir="rtl">
+          <button
+            class="m3-icon-button"
+            type="button"
+            aria-label="الإعدادات"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">settings</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--filled"
+            type="button"
+            aria-label="حذف"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">delete</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--outlined"
+            type="button"
+            aria-label="مفضّل"
+            aria-pressed="true"
+          >
+            <span class="m3-icon" aria-hidden="true">favorite</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--tonal m3-icon-button--directional"
+            type="button"
+            aria-label="رجوع"
+            data-probe-rtl
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          El centrado no depende de la dirección y no hay padding direccional.
+          Los iconos con significado direccional necesitan
+          <code>.m3-icon-button--directional</code>; el resto no se espeja.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          En contexto
+        </h2>
+        <div class="appbar-demo">
+          <button
+            class="m3-icon-button"
+            type="button"
+            aria-label="Atrás"
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">arrow_back</span>
+          </button>
+          <p class="m3-type-title-medium appbar-demo__title">Notas</p>
+          <div class="appbar-demo__actions">
+            <button
+              class="m3-icon-button m3-icon-button--outlined"
+              type="button"
+              aria-label="Favorito"
+              aria-pressed="true"
+            >
+              <span class="m3-icon" aria-hidden="true">favorite</span>
+            </button>
+            <button
+              class="m3-icon-button m3-icon-button--filled"
+              type="button"
+              aria-label="Nueva nota"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">add</span>
+            </button>
+            <button
+              class="m3-icon-button"
+              type="button"
+              aria-label="Más opciones"
+            >
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">more_vert</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          En una barra, el contenedor deja 4 px alrededor de la caja de 40 para
+          que el target de 48 quepa dentro. Las acciones van con gap de 8: los
+          targets se tocan pero no se solapan.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
+        <pre class="code"><code>&lt;!-- Acción simple --&gt;
+&lt;button class="m3-icon-button m3-icon-button--filled" type="button"
+        aria-label="Eliminar"&gt;
+  &lt;span class="m3-icon m3-icon--filled" aria-hidden="true"&gt;delete&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;!-- Alternancia: el CSS dibuja el estado desde aria-pressed --&gt;
+&lt;button class="m3-icon-button m3-icon-button--outlined" type="button"
+        aria-label="Favorito" aria-pressed="false"&gt;
+  &lt;span class="m3-icon" aria-hidden="true"&gt;favorite&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;!-- Tamaños: Small por defecto; XS y M opcionales --&gt;
+&lt;button class="m3-icon-button m3-icon-button--tonal m3-icon-button--xs"
+        type="button" aria-label="Silenciar"&gt;
+  &lt;span class="m3-icon m3-icon--filled" aria-hidden="true"&gt;volume_off&lt;/span&gt;
+&lt;/button&gt;</code></pre>
+      </section>
+    </main>
+  </body>
+</html>

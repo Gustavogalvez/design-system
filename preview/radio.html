@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Radio button — Material 3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/radio.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+      .pv-page {
+        display: grid;
+        gap: clamp(2rem, 5vw, 3rem);
+        max-width: 960px;
+        margin-inline: auto;
+      }
+      .pv-page > section {
+        display: grid;
+        gap: var(--space-4);
+        padding-top: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .pv-intro {
+        display: grid;
+        gap: var(--space-3);
+      }
+      .pv-kicker {
+        color: var(--md-sys-color-primary);
+      }
+      .pv-note {
+        color: var(--md-sys-color-on-surface-variant);
+        max-width: 62ch;
+      }
+      .pv-demo {
+        display: grid;
+        gap: var(--space-5);
+        max-width: 560px;
+      }
+      .pv-pair {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: var(--space-6);
+      }
+      .pv-caption {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .pv-code {
+        display: block;
+        padding: var(--space-3) var(--space-4);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-small);
+        background: var(--md-sys-color-surface-container-low);
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-body-small-size);
+        line-height: var(--md-sys-typescale-body-small-line);
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .pv-rule {
+        display: grid;
+        gap: var(--space-3);
+      }
+      .pv-keyboard {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: start;
+      }
+      .pv-keyboard th,
+      .pv-keyboard td {
+        padding: var(--space-2) var(--space-3);
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        text-align: start;
+        vertical-align: top;
+      }
+      .pv-keyboard th {
+        color: var(--md-sys-color-on-surface);
+      }
+      .pv-keyboard td {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="pv-page">
+      <header class="pv-intro">
+        <p class="m3-type-label-large pv-kicker">Selección · Material 3 Expressive</p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Radio button</h1>
+        <p class="m3-type-body-large pv-note">
+          Selección única con <code>&lt;input type="radio"&gt;</code> nativo y
+          <code>&lt;label&gt;</code>, agrupados con <code>&lt;fieldset&gt;</code> y
+          <code>&lt;legend&gt;</code>. Sin JavaScript: el navegador resuelve la
+          exclusividad, el foco y las flechas.
+        </p>
+        <p class="m3-type-body-medium pv-note">
+          Prueba el teclado en el primer grupo: <kbd>Tab</kbd> entra en la opción
+          seleccionada y las flechas mueven la selección.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Grupo con selección previa</h2>
+        <p class="m3-type-body-medium pv-note">
+          Un grupo debe abrir con una opción seleccionada. Icono de 20 dp,
+          capa de estado de 40 dp y fila de 48 dp de alto. El texto queda en
+          <code>on-surface</code> en todos los estados.
+        </p>
+
+        <div class="pv-demo">
+          <fieldset class="m3-radio-group">
+            <legend class="m3-radio-group__legend">Tema de la interfaz</legend>
+
+            <div class="m3-radio">
+              <input
+                class="m3-radio__input"
+                type="radio"
+                name="pv-tema"
+                id="pv-tema-claro"
+                checked
+              />
+              <label class="m3-radio__label" for="pv-tema-claro">
+                <span class="m3-radio__control" aria-hidden="true">
+                  <span class="m3-radio__dot"></span>
+                </span>
+                <span class="m3-radio__text">Claro</span>
+              </label>
+            </div>
+
+            <div class="m3-radio">
+              <input class="m3-radio__input" type="radio" name="pv-tema" id="pv-tema-oscuro" />
+              <label class="m3-radio__label" for="pv-tema-oscuro">
+                <span class="m3-radio__control" aria-hidden="true">
+                  <span class="m3-radio__dot"></span>
+                </span>
+                <span class="m3-radio__text">Oscuro</span>
+              </label>
+            </div>
+
+            <div class="m3-radio">
+              <input class="m3-radio__input" type="radio" name="pv-tema" id="pv-tema-sistema" />
+              <label class="m3-radio__label" for="pv-tema-sistema">
+                <span class="m3-radio__control" aria-hidden="true">
+                  <span class="m3-radio__dot"></span>
+                </span>
+                <span class="m3-radio__text">Igual que el sistema</span>
+              </label>
+            </div>
+          </fieldset>
+          <p class="m3-type-body-small pv-caption">
+            Flechas ↑ ↓ ← →: mueven el foco y seleccionan, con salto entre el
+            primero y el último. <kbd>Espacio</kbd> selecciona el enfocado.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Grupo sin selección inicial</h2>
+        <p class="m3-type-body-medium pv-note">
+          También es válido abrir sin selección. <kbd>Tab</kbd> entra en el
+          primer radio y <kbd>Shift</kbd> + <kbd>Tab</kbd> en el último. No se
+          puede desmarcar: para «ninguna opción» se añade una opción explícita.
+        </p>
+
+        <div class="pv-demo">
+          <fieldset class="m3-radio-group">
+            <legend class="m3-radio-group__legend">Idioma de la interfaz</legend>
+
+            <div class="m3-radio">
+              <input class="m3-radio__input" type="radio" name="pv-idioma" id="pv-idioma-es" />
+              <label class="m3-radio__label" for="pv-idioma-es">
+                <span class="m3-radio__control" aria-hidden="true">
+                  <span class="m3-radio__dot"></span>
+                </span>
+                <span class="m3-radio__text">Español</span>
+              </label>
+            </div>
+
+            <div class="m3-radio">
+              <input class="m3-radio__input" type="radio" name="pv-idioma" id="pv-idioma-en" />
+              <label class="m3-radio__label" for="pv-idioma-en">
+                <span class="m3-radio__control" aria-hidden="true">
+                  <span class="m3-radio__dot"></span>
+                </span>
+                <span class="m3-radio__text">Inglés</span>
+              </label>
+            </div>
+
+            <div class="m3-radio">
+              <input class="m3-radio__input" type="radio" name="pv-idioma" id="pv-idioma-ca" />
+              <label class="m3-radio__label" for="pv-idioma-ca">
+                <span class="m3-radio__control" aria-hidden="true">
+                  <span class="m3-radio__dot"></span>
+                </span>
+                <span class="m3-radio__text">Catalán</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Error (extensión)</h2>
+        <p class="m3-type-body-medium pv-note">
+          M3 no define un estado de error para radio buttons; solo pide que el
+          mensaje vaya junto a los radios. Se implementa como extensión del
+          design system: anillo, relleno y punto en <code>error</code> /
+          <code>on-error</code>, apoyo en <code>error</code>, más
+          <code>aria-invalid</code> y <code>aria-describedby</code>.
+        </p>
+
+        <div class="pv-pair">
+          <div class="pv-rule">
+            <fieldset class="m3-radio-group m3-radio-group--error">
+              <legend class="m3-radio-group__legend">Método de envío</legend>
+
+              <div class="m3-radio">
+                <input
+                  class="m3-radio__input"
+                  type="radio"
+                  name="pv-envio"
+                  id="pv-envio-estandar"
+                  aria-invalid="true"
+                  aria-describedby="pv-envio-error"
+                />
+                <label class="m3-radio__label" for="pv-envio-estandar">
+                  <span class="m3-radio__control" aria-hidden="true">
+                    <span class="m3-radio__dot"></span>
+                  </span>
+                  <span class="m3-radio__text">Estándar</span>
+                </label>
+              </div>
+
+              <div class="m3-radio">
+                <input
+                  class="m3-radio__input"
+                  type="radio"
+                  name="pv-envio"
+                  id="pv-envio-expres"
+                  aria-invalid="true"
+                  aria-describedby="pv-envio-error"
+                />
+                <label class="m3-radio__label" for="pv-envio-expres">
+                  <span class="m3-radio__control" aria-hidden="true">
+                    <span class="m3-radio__dot"></span>
+                  </span>
+                  <span class="m3-radio__text">Exprés</span>
+                </label>
+              </div>
+
+              <p class="m3-radio-group__support" id="pv-envio-error">
+                Elige un método de envío para continuar.
+              </p>
+            </fieldset>
+          </div>
+
+          <div class="pv-rule">
+            <fieldset class="m3-radio-group m3-radio-group--error">
+              <legend class="m3-radio-group__legend">Zona de entrega</legend>
+
+              <div class="m3-radio">
+                <input
+                  class="m3-radio__input"
+                  type="radio"
+                  name="pv-zona"
+                  id="pv-zona-nacional"
+                  checked
+                  aria-invalid="true"
+                  aria-describedby="pv-zona-error"
+                />
+                <label class="m3-radio__label" for="pv-zona-nacional">
+                  <span class="m3-radio__control" aria-hidden="true">
+                    <span class="m3-radio__dot"></span>
+                  </span>
+                  <span class="m3-radio__text">Nacional</span>
+                </label>
+              </div>
+
+              <div class="m3-radio">
+                <input
+                  class="m3-radio__input"
+                  type="radio"
+                  name="pv-zona"
+                  id="pv-zona-local"
+                  aria-invalid="true"
+                  aria-describedby="pv-zona-error"
+                />
+                <label class="m3-radio__label" for="pv-zona-local">
+                  <span class="m3-radio__control" aria-hidden="true">
+                    <span class="m3-radio__dot"></span>
+                  </span>
+                  <span class="m3-radio__text">Local</span>
+                </label>
+              </div>
+
+              <p class="m3-radio-group__support" id="pv-zona-error">
+                La zona nacional no cubre tu código postal.
+              </p>
+            </fieldset>
+            <p class="m3-type-body-small pv-caption">
+              El punto seleccionado usa <code>on-error</code> para conservar
+              contraste sobre el relleno.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Deshabilitado</h2>
+        <p class="m3-type-body-medium pv-note">
+          <code>disabled</code> en el <code>&lt;fieldset&gt;</code> apaga todos
+          los radios, los saca del orden de tabulación y bloquea hover y
+          pressed. La opacidad es 0,38 sobre icono y texto, y la opción
+          seleccionada conserva su punto.
+        </p>
+
+        <div class="pv-demo">
+          <fieldset class="m3-radio-group" disabled>
+            <legend class="m3-radio-group__legend">Tema de la interfaz</legend>
+
+            <div class="m3-radio">
+              <input
+                class="m3-radio__input"
+                type="radio"
+                name="pv-tema-off"
+                id="pv-tema-off-claro"
+              />
+              <label class="m3-radio__label" for="pv-tema-off-claro">
+                <span class="m3-radio__control" aria-hidden="true">
+                  <span class="m3-radio__dot"></span>
+                </span>
+                <span class="m3-radio__text">Claro</span>
+              </label>
+            </div>
+
+            <div class="m3-radio">
+              <input
+                class="m3-radio__input"
+                type="radio"
+                name="pv-tema-off"
+                id="pv-tema-off-auto"
+                checked
+              />
+              <label class="m3-radio__label" for="pv-tema-off-auto">
+                <span class="m3-radio__control" aria-hidden="true">
+                  <span class="m3-radio__dot"></span>
+                </span>
+                <span class="m3-radio__text">Igual que el sistema</span>
+              </label>
+            </div>
+
+            <div class="m3-radio">
+              <input
+                class="m3-radio__input"
+                type="radio"
+                name="pv-tema-off"
+                id="pv-tema-off-oscuro"
+              />
+              <label class="m3-radio__label" for="pv-tema-off-oscuro">
+                <span class="m3-radio__control" aria-hidden="true">
+                  <span class="m3-radio__dot"></span>
+                </span>
+                <span class="m3-radio__text">Oscuro</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Teclado y accesibilidad</h2>
+
+        <table class="pv-keyboard m3-type-body-medium">
+          <thead>
+            <tr>
+              <th scope="col">Tecla</th>
+              <th scope="col">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><kbd>Tab</kbd></td>
+              <td>Entra en el grupo en el radio seleccionado o, si no hay, en el primero.</td>
+            </tr>
+            <tr>
+              <td><kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+              <td>Entra en el seleccionado o, si no hay, en el último.</td>
+            </tr>
+            <tr>
+              <td>Flechas</td>
+              <td>Mueven el foco y seleccionan la opción anterior o siguiente.</td>
+            </tr>
+            <tr>
+              <td><kbd>Espacio</kbd></td>
+              <td>Selecciona el radio enfocado; si ya estaba, no cambia nada.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="m3-type-body-medium pv-note">
+          El <code>&lt;legend&gt;</code> da el nombre del grupo y el texto del
+          <code>&lt;label&gt;</code> el de cada opción. El foco visible combina
+          anillo de 3 px y capa de estado al 10 %; la selección combina forma
+          (punto) y color, no solo color.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Markup</h2>
+        <div class="pv-rule">
+          <code class="pv-code">&lt;fieldset class="m3-radio-group"&gt;
+  &lt;legend class="m3-radio-group__legend"&gt;Tema&lt;/legend&gt;
+  &lt;div class="m3-radio"&gt;
+    &lt;input class="m3-radio__input" type="radio" name="tema" id="claro" checked /&gt;
+    &lt;label class="m3-radio__label" for="claro"&gt;
+      &lt;span class="m3-radio__control" aria-hidden="true"&gt;
+        &lt;span class="m3-radio__dot"&gt;&lt;/span&gt;
+      &lt;/span&gt;
+      &lt;span class="m3-radio__text"&gt;Claro&lt;/span&gt;
+    &lt;/label&gt;
+  &lt;/div&gt;
+&lt;/fieldset&gt;</code>
+          <p class="m3-type-body-medium pv-note">
+            El <code>&lt;input&gt;</code> debe ir justo antes de su
+            <code>&lt;label&gt;</code>, como hermanos: los estados se resuelven
+            con <code>:checked</code>, <code>:disabled</code> y
+            <code>:focus-visible</code>. El control es decorativo; el nombre
+            accesible viene del texto visible.
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

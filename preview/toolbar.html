@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Toolbar — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/toolbar.css" />
+    <style>
+      body {
+        padding: clamp(1rem, 4vw, 3rem);
+      }
+
+      .preview {
+        display: grid;
+        /* minmax(0,1fr): las pistas auto crecidas por max-content (pre,
+           barras con título largo) desbordaban la página a 320. */
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(2rem, 4vw, 3rem);
+        max-inline-size: 1080px;
+        margin-inline: auto;
+      }
+
+      .preview__head {
+        display: grid;
+        gap: var(--space-3);
+        max-inline-size: 76ch;
+      }
+
+      .preview__head h1,
+      .preview__head p {
+        margin: 0;
+      }
+
+      .muted {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      section h2,
+      section p {
+        margin: 0;
+      }
+
+      .nota {
+        display: grid;
+        gap: var(--space-2);
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .nota strong {
+        color: var(--md-sys-color-primary);
+      }
+
+      /* Lienzo de demostración: fondo distinto para que se vea la elevación
+         de la píldora y el borde de la barra docked. */
+      .stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+        align-content: center;
+        min-block-size: 128px;
+        padding: var(--space-5);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container-low);
+        overflow: clip;
+      }
+
+      .stage--tight {
+        padding: var(--space-3);
+      }
+
+      .stage--stack {
+        gap: var(--space-5);
+      }
+
+      /* Las barras de la demo no se fijan: se quedan en el flujo. */
+      .demo-figure {
+        display: grid;
+        gap: var(--space-2);
+        margin: 0;
+      }
+
+      .caption {
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-label-small-size);
+        line-height: var(--md-sys-typescale-label-small-line);
+        /* Los nombres de clase son LTR: aíslalos del panel RTL. */
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+
+      /* Caja de 320 para forzar el truncado del título en cualquier viewport. */
+      .viewport-320 {
+        display: grid;
+        /* minmax(0,1fr): sin él la pista crece al max-content del título y
+           `inline-size: 100%` de la barra se resuelve contra la pista. */
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-3);
+        justify-items: center;
+        inline-size: 100%;
+        max-inline-size: 320px;
+        margin-inline: auto;
+        padding: var(--space-3);
+        border: 1px dashed var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-medium);
+      }
+
+      .viewport-320 .m3-toolbar--floating {
+        justify-self: center;
+      }
+
+      .panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface);
+      }
+
+      .panel[data-mode="light"] {
+        border: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-4);
+      }
+
+      .demo-code {
+        margin: 0;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        padding: var(--space-4);
+        overflow: auto;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="preview">
+      <header class="preview__head">
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Barras · Material 3 Expressive
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Toolbar</h1>
+        <p class="m3-type-body-large">
+          Contenedor de acciones de la página, no de navegación. La
+          <strong>docked</strong> ocupa todo el ancho y vive al fondo de la
+          ventana; la <strong>floating</strong> es una píldora de 64 de alto que
+          se coloca sobre el contenido. Sin JavaScript.
+        </p>
+        <div class="nota m3-type-body-medium">
+          <p>
+            <strong>Targets y forma.</strong> Cada acción es un
+            <code>.m3-icon-button</code>: caja de 40, capa de estado de 40 y
+            target de 48. La barra solo reserva el hueco; no redefine estados.
+          </p>
+          <p>
+            La píldora <em>no</em> se fija sola: aquí queda en el flujo para
+            poder medirla. La receta con <code>position: fixed</code> y
+            <code>safe-area-inset</code> está al final de la página.
+          </p>
+        </div>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Docked</h2>
+        <p class="m3-type-body-medium muted">
+          Ancho completo, esquinas rectas, alto 64 y <code>surface-container</code>.
+          El título arranca tras la acción inicial y las acciones se van al
+          extremo con <code>margin-inline-start: auto</code>.
+        </p>
+        <div class="stage">
+          <footer
+            class="m3-toolbar m3-toolbar--docked"
+            role="toolbar"
+            aria-label="Acciones del documento"
+          >
+            <div class="m3-toolbar__leading">
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Volver">
+                <span class="m3-icon" aria-hidden="true">arrow_back</span>
+              </button>
+              <h2 class="m3-toolbar__title">Informe trimestral</h2>
+            </div>
+            <div class="m3-toolbar__actions">
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Compartir">
+                <span class="m3-icon" aria-hidden="true">share</span>
+              </button>
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Más opciones">
+                <span class="m3-icon" aria-hidden="true">more_vert</span>
+              </button>
+            </div>
+          </footer>
+        </div>
+        <p class="caption">
+          .m3-toolbar.m3-toolbar--docked · padding-inline 16 · gap 4 · alto 64
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Separador</h2>
+        <p class="m3-type-body-medium muted">
+          Con <code>--separated</code> la barra dibuja 1 px en
+          <code>outline-variant</code> en el borde superior para despegarse del
+          contenido. No cambia la altura.
+        </p>
+        <div class="stage stage--tight">
+          <footer
+            class="m3-toolbar m3-toolbar--docked m3-toolbar--separated"
+            role="toolbar"
+            aria-label="Acciones de la selección"
+          >
+            <div class="m3-toolbar__leading">
+              <h2 class="m3-toolbar__title">3 elementos seleccionados</h2>
+            </div>
+            <div class="m3-toolbar__actions">
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Archivar">
+                <span class="m3-icon" aria-hidden="true">archive</span>
+              </button>
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Eliminar">
+                <span class="m3-icon" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Floating</h2>
+        <p class="m3-type-body-medium muted">
+          Píldora de <code>CornerFull</code>, alto 64, relleno lateral de 8,
+          elevación 2 y margen externo de 16. Su ancho es el del contenido,
+          capado para no tocar el borde.
+        </p>
+        <div class="stage stage--stack">
+          <figure class="demo-figure">
+            <div
+              class="m3-toolbar m3-toolbar--floating"
+              role="toolbar"
+              aria-label="Acciones de la selección"
+              style="justify-self: center"
+            >
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Deshacer">
+                <span class="m3-icon" aria-hidden="true">undo</span>
+              </button>
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Rehacer">
+                <span class="m3-icon" aria-hidden="true">redo</span>
+              </button>
+              <button
+                class="m3-icon-button m3-toolbar__action"
+                type="button"
+                aria-label="Negrita"
+                aria-pressed="true"
+              >
+                <span class="m3-icon" aria-hidden="true">format_bold</span>
+              </button>
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Más opciones">
+                <span class="m3-icon" aria-hidden="true">more_horiz</span>
+              </button>
+            </div>
+            <figcaption class="caption">
+              Solo acciones · una conmutada con aria-pressed="true"
+            </figcaption>
+          </figure>
+
+          <figure class="demo-figure">
+            <div
+              class="m3-toolbar m3-toolbar--floating"
+              role="toolbar"
+              aria-label="Acciones de la nota"
+              style="justify-self: start"
+            >
+              <div class="m3-toolbar__leading">
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Añadir a favoritos">
+                  <span class="m3-icon" aria-hidden="true">favorite</span>
+                </button>
+                <span class="m3-toolbar__title">Nota del lunes</span>
+              </div>
+              <div class="m3-toolbar__actions">
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Compartir">
+                  <span class="m3-icon" aria-hidden="true">share</span>
+                </button>
+              </div>
+            </div>
+            <figcaption class="caption">
+              Con título: la píldora crece hasta el máximo y el título trunca
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Título largo a 320 px
+        </h2>
+        <p class="m3-type-body-medium muted">
+          El título lleva <code>min-inline-size: 0</code> y elipsis; las acciones
+          conservan su hueco de 48 y no se salen. La caja mide 320 para que el
+          truncado se vea también en escritorio.
+        </p>
+        <div class="stage">
+          <div class="viewport-320">
+            <footer
+              class="m3-toolbar m3-toolbar--docked"
+              role="toolbar"
+              aria-label="Acciones del informe"
+            >
+              <div class="m3-toolbar__leading">
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Volver">
+                  <span class="m3-icon" aria-hidden="true">arrow_back</span>
+                </button>
+                <h2 class="m3-toolbar__title">
+                  Configuración de exportación de informes consolidados
+                </h2>
+              </div>
+              <div class="m3-toolbar__actions">
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Compartir">
+                  <span class="m3-icon" aria-hidden="true">share</span>
+                </button>
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Más opciones">
+                  <span class="m3-icon" aria-hidden="true">more_vert</span>
+                </button>
+              </div>
+            </footer>
+            <div
+              class="m3-toolbar m3-toolbar--floating"
+              role="toolbar"
+              aria-label="Acciones del filtro"
+            >
+              <div class="m3-toolbar__leading">
+                <h2 class="m3-toolbar__title">
+                  Filtro de resultados por fecha y responsable
+                </h2>
+              </div>
+              <div class="m3-toolbar__actions">
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Cerrar">
+                  <span class="m3-icon" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Solo acciones y slot central
+        </h2>
+        <p class="m3-type-body-medium muted">
+          Sin título, las acciones van a <code>__center</code>, que absorbe el
+          espacio y las centra. También admite un control en medio.
+        </p>
+        <div class="stage">
+          <figure class="demo-figure">
+            <footer
+              class="m3-toolbar m3-toolbar--docked"
+              role="toolbar"
+              aria-label="Acciones de edición"
+            >
+              <div class="m3-toolbar__center">
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Deshacer">
+                  <span class="m3-icon" aria-hidden="true">undo</span>
+                </button>
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Rehacer">
+                  <span class="m3-icon" aria-hidden="true">redo</span>
+                </button>
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Reducir">
+                  <span class="m3-icon" aria-hidden="true">zoom_out</span>
+                </button>
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Ampliar">
+                  <span class="m3-icon" aria-hidden="true">zoom_in</span>
+                </button>
+              </div>
+            </footer>
+            <figcaption class="caption">
+              Cuatro acciones centradas en una docked a todo el ancho
+            </figcaption>
+          </figure>
+
+          <figure class="demo-figure">
+            <div
+              class="m3-toolbar m3-toolbar--floating"
+              role="toolbar"
+              aria-label="Herramientas de dibujo"
+              style="justify-self: center"
+            >
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Seleccionar" aria-pressed="true">
+                <span class="m3-icon" aria-hidden="true">select</span>
+              </button>
+              <div class="m3-toolbar__center">
+                <button class="m3-chip" type="button">
+                  <span class="m3-chip__label">Lápiz</span>
+                </button>
+              </div>
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Borrar">
+                <span class="m3-icon" aria-hidden="true">ink_eraser</span>
+              </button>
+            </div>
+            <figcaption class="caption">
+              Slot central con un chip entre dos acciones
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Vibrant y estados</h2>
+        <p class="m3-type-body-medium muted">
+          El esquema <code>--vibrant</code> cambia contenedor y contenido a
+          <code>primary-container</code> / <code>on-primary-container</code>.
+          Abajo: conmutado, deshabilitado y una acción enfatizada con
+          <code>.m3-button--filled</code>. La selección la dibuja
+          <code>icon-button</code> (forma, glifo relleno y color).
+        </p>
+        <div class="stage stage--stack">
+          <figure class="demo-figure">
+            <footer
+              class="m3-toolbar m3-toolbar--docked m3-toolbar--vibrant"
+              role="toolbar"
+              aria-label="Modo edición"
+            >
+              <div class="m3-toolbar__leading">
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Salir de edición">
+                  <span class="m3-icon" aria-hidden="true">close</span>
+                </button>
+                <h2 class="m3-toolbar__title">Modo edición</h2>
+              </div>
+              <div class="m3-toolbar__actions">
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Deshacer">
+                  <span class="m3-icon" aria-hidden="true">undo</span>
+                </button>
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Guardar" aria-pressed="true">
+                  <span class="m3-icon" aria-hidden="true">check</span>
+                </button>
+                <button class="m3-button m3-button--filled" type="button">Listo</button>
+              </div>
+            </footer>
+            <figcaption class="caption">
+              .m3-toolbar--docked.m3-toolbar--vibrant
+            </figcaption>
+          </figure>
+
+          <figure class="demo-figure">
+            <div
+              class="m3-toolbar m3-toolbar--floating"
+              role="toolbar"
+              aria-label="Prueba de estados"
+              style="justify-self: center"
+            >
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Copiar">
+                <span class="m3-icon" aria-hidden="true">content_copy</span>
+              </button>
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Cortar" aria-pressed="true">
+                <span class="m3-icon" aria-hidden="true">content_cut</span>
+              </button>
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Pegar" disabled>
+                <span class="m3-icon" aria-hidden="true">content_paste</span>
+              </button>
+            </div>
+            <figcaption class="caption">
+              Normal · conmutada · deshabilitada (hover, focus y pressed se
+              prueban con el puntero y Tab)
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Claro</h2>
+        <p class="m3-type-body-medium muted">
+          Los mismos roles con <code>data-mode="light"</code>: el contenedor
+          sigue siendo <code>surface-container</code> y la píldora conserva su
+          elevación de nivel 2.
+        </p>
+        <div class="panel" data-mode="light">
+          <footer
+            class="m3-toolbar m3-toolbar--docked"
+            role="toolbar"
+            aria-label="Acciones del documento"
+          >
+            <div class="m3-toolbar__leading">
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Volver">
+                <span class="m3-icon" aria-hidden="true">arrow_back</span>
+              </button>
+              <h2 class="m3-toolbar__title">Informe trimestral</h2>
+            </div>
+            <div class="m3-toolbar__actions">
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Compartir">
+                <span class="m3-icon" aria-hidden="true">share</span>
+              </button>
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Más opciones">
+                <span class="m3-icon" aria-hidden="true">more_vert</span>
+              </button>
+            </div>
+          </footer>
+          <div
+            class="m3-toolbar m3-toolbar--floating"
+            role="toolbar"
+            aria-label="Acciones de la selección"
+            style="justify-self: center"
+          >
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Deshacer">
+              <span class="m3-icon" aria-hidden="true">undo</span>
+            </button>
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Rehacer">
+              <span class="m3-icon" aria-hidden="true">redo</span>
+            </button>
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Más opciones">
+              <span class="m3-icon" aria-hidden="true">more_horiz</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
+        <p class="m3-type-body-medium muted">
+          Con <code>dir="rtl"</code> el inicio cae a la derecha: el título y la
+          navegación cambian de lado y las acciones se van al extremo opuesto sin
+          reglas extra. Los márgenes y el padding son lógicos.
+        </p>
+        <div class="panel" dir="rtl" lang="ar">
+          <footer
+            class="m3-toolbar m3-toolbar--docked"
+            role="toolbar"
+            aria-label="إجراءات التقرير"
+          >
+            <div class="m3-toolbar__leading">
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="رجوع">
+                <span class="m3-icon" aria-hidden="true">arrow_back</span>
+              </button>
+              <h2 class="m3-toolbar__title">تقرير الربع السنوي</h2>
+            </div>
+            <div class="m3-toolbar__actions">
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="مشاركة">
+                <span class="m3-icon" aria-hidden="true">share</span>
+              </button>
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="المزيد من الخيارات">
+                <span class="m3-icon" aria-hidden="true">more_vert</span>
+              </button>
+            </div>
+          </footer>
+          <div
+            class="m3-toolbar m3-toolbar--floating"
+            role="toolbar"
+            aria-label="إجراءات التحديد"
+            style="justify-self: center"
+          >
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="تراجع">
+              <span class="m3-icon" aria-hidden="true">undo</span>
+            </button>
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="إعادة">
+              <span class="m3-icon" aria-hidden="true">redo</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Colocación fija</h2>
+        <p class="m3-type-body-medium muted">
+          La píldora no se posiciona sola. Para anclarla al fondo y centrada,
+          respetando notch y barra gestual:
+        </p>
+        <pre class="demo-code"><code>.toolbar-flotante {
+  position: fixed;
+  inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: fit-content;
+  z-index: var(--z-bar);
+}</code></pre>
+        <p class="m3-type-body-medium muted">
+          El componente ya capa el ancho a <code>100% - 32px</code> (el
+          <code>100%</code> es el viewport cuando es <code>fixed</code>), así
+          que a 320 mide como máximo 288 y no toca el borde. La docked tampoco
+          se fija sola: si la anclas abajo, su
+          <code>padding-block-end</code> ya suma el área segura sin robar altura
+          al contenido.
+        </p>
+      </section>
+    </main>
+    <script type="module">
+      import { initToolbars } from "../src/behaviors/toolbar.js";
+      /* El módulo ya se autoinicializa; se llama por claridad del ejemplo. */
+      initToolbars();
+    </script>
+  </body>
+</html>

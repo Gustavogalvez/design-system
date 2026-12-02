@@ -1,0 +1,420 @@
+/* ==========================================================================
+   Split button — Material 3 Expressive
+
+   Una acción principal y un menú de acciones relacionadas. La parte principal
+   reusa `.m3-button` (tipografía, capa de estado, foco y target táctil); la
+   flecha lleva geometría propia porque es un cuadrado de 48 de ancho sin
+   etiqueta. El desplegable es la superficie de `menu.css`: aquí no se
+   reimplementa, solo se ancla a la flecha.
+
+   Contrato resumido:
+     <div class="m3-split-button m3-split-button--filled">
+       <button class="m3-button m3-split-button__main" type="button">…</button>
+       <button class="m3-split-button__toggle" type="button"
+               data-m3-menu-trigger aria-haspopup="menu"
+               aria-expanded="false" aria-controls="menu-1"
+               aria-label="Más opciones">…</button>
+       <div class="m3-menu" id="menu-1" role="menu" popover="manual">…</div>
+     </div>
+
+   Geometría publicada (SplitButtonSmall / SplitButtonXSmall, tokens 18_0_18):
+   altura 40 / 32, BetweenSpace 2, radio exterior 50 %, radio interior 4,
+   flecha de 48 de ancho con icono de 22 y padding 13/13, giro de 180°.
+   ========================================================================== */
+
+.m3-split-button {
+  /* --- Tokens del componente -------------------------------------------- */
+  --m3-split-button-height: 40px; /* SplitButtonSmall ContainerHeight 40.0.dp */
+  --m3-split-button-gap: 2px; /* BetweenSpace 2.0.dp */
+  --m3-split-button-inner-radius: var(--md-sys-shape-corner-extra-small); /* Inner corner 4dp (S/XS) */
+  --m3-split-button-main-pad-start: 16px; /* LeadingButtonLeadingSpace 16.0.dp */
+  --m3-split-button-main-pad-end: 12px; /* LeadingButtonTrailingSpace 12.0.dp */
+  --m3-split-button-toggle-size: 48px; /* 13 + 22 + 13 = TrailingButton 48dp */
+  --m3-split-button-icon-size: 22px; /* TrailingIconSize 22.0.dp */
+  /* (alto visible - 48 del target) / 2: negativo, hacia fuera */
+  --m3-split-button-target-inset: calc(
+    (var(--m3-split-button-height) - 48px) / 2
+  );
+  --m3-split-button-icon-offset: -1px; /* Menu icon offset from center, S: -1dp */
+
+  /* El estado vivo de cada radio interior. Las reglas de hover, foco y
+   * pulsado solo cambian estas variables. */
+  /* Radio exterior real, no `corner-full` (999): con 999 y 4 en la misma caja
+     el clamp de `border-radius` deja el interior en 0,16 px. */
+  --m3-split-button-outer-radius: calc(var(--m3-split-button-height) / 2);
+  --m3-split-button-main-inner-radius: var(--m3-split-button-inner-radius);
+  --m3-split-button-toggle-inner-radius: var(--m3-split-button-inner-radius);
+
+  /* Filled es el valor por defecto; cada variante los redefine. */
+  --m3-split-button-container-color: var(--md-sys-color-primary);
+  --m3-split-button-content-color: var(--md-sys-color-on-primary);
+  --m3-split-button-ring-color: var(--md-sys-color-on-primary);
+  --m3-split-button-disabled-container: color-mix(
+    in oklab,
+    var(--md-sys-color-primary) 10%,
+    transparent
+  );
+  --m3-split-button-disabled-content: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 38%,
+    transparent
+  );
+
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  gap: var(--m3-split-button-gap);
+  max-inline-size: 100%;
+  vertical-align: middle;
+}
+
+/* --- Tamaño pequeño ------------------------------------------------------- */
+
+.m3-split-button--sm {
+  --m3-split-button-height: 32px; /* SplitButtonXSmall ContainerHeight 32.0.dp */
+  --m3-split-button-main-pad-start: 12px; /* XSmall LeadingButtonLeadingSpace 12.0.dp */
+  --m3-split-button-main-pad-end: 10px; /* XSmall LeadingButtonTrailingSpace 10.0.dp */
+}
+
+/* El target del botón principal lo calcula `.m3-button::after` con la altura
+ * de 40. En --sm la caja baja a 32 sin cambiar la clase del botón, así que el
+ * ajuste de `.m3-button--sm` se repite aquí; sin él el target queda en 40. */
+.m3-split-button--sm .m3-split-button__main::after {
+  inset-block: calc(-8px - var(--m3-button-border-width, 0px));
+}
+
+/* --- Parte principal ------------------------------------------------------ */
+
+/* Los cuatro radios se declaran por esquina lógica: al espejar el layout, el
+ * exterior sigue en el borde del componente y el interior junto a la flecha.
+ * La segunda mitad del selector existe para deshacer el cambio de radio de
+ * `.m3-button:active`, que es un shorthand y ganaría a estas longhands. */
+.m3-split-button .m3-split-button__main,
+.m3-split-button .m3-split-button__main:active:not(:disabled) {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  min-block-size: var(--m3-split-button-height);
+  padding-inline: var(--m3-split-button-main-pad-start)
+    var(--m3-split-button-main-pad-end);
+  background: var(--m3-split-button-container-color);
+  color: var(--m3-split-button-content-color);
+  border-start-start-radius: var(--m3-split-button-outer-radius);
+  border-end-start-radius: var(--m3-split-button-outer-radius);
+  border-start-end-radius: var(--m3-split-button-main-inner-radius);
+  border-end-end-radius: var(--m3-split-button-main-inner-radius);
+}
+
+/* --- Botón de la flecha --------------------------------------------------- */
+
+.m3-split-button .m3-split-button__toggle {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--m3-split-button-toggle-size);
+  min-block-size: var(--m3-split-button-height);
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  background: var(--m3-split-button-container-color);
+  color: var(--m3-split-button-content-color);
+  font: inherit;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
+  /* El menú se ancla a la flecha, como pide M3. El behavior sobrescribe el
+   * nombre con uno único por instancia. */
+  anchor-name: --m3-menu-anchor;
+  border-start-start-radius: var(--m3-split-button-toggle-inner-radius);
+  border-end-start-radius: var(--m3-split-button-toggle-inner-radius);
+  border-start-end-radius: var(--m3-split-button-outer-radius);
+  border-end-end-radius: var(--m3-split-button-outer-radius);
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    border-color var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast),
+    box-shadow var(--md-sys-motion-effects-default),
+    color var(--md-sys-motion-effects-fast);
+}
+
+/* Capa de estado bajo el icono, igual que en icon-button.css. */
+.m3-split-button__toggle::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+/* Target de 48 × 48 sin mover la caja visible. El ::after se resuelve contra
+ * la caja de padding, así que se descuenta el borde de 1 px: 4 + 1 arriba y
+ * abajo en 40 (9 en 32). En horizontal llega justo al borde de la caja. */
+.m3-split-button__toggle::after {
+  content: "";
+  position: absolute;
+  inset-block: calc(var(--m3-split-button-target-inset) - 1px);
+  inset-inline: -1px;
+  border-radius: inherit;
+}
+
+.m3-split-button__toggle .m3-icon {
+  display: block;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
+  font-size: var(--m3-split-button-icon-size);
+  line-height: 1;
+  pointer-events: none;
+  /* Corrección óptica de -1 dp mientras el botón no está seleccionado. */
+  translate: var(--m3-split-button-icon-offset) 0;
+  transition:
+    transform var(--md-sys-motion-duration-medium)
+      var(--md-sys-motion-easing-standard),
+    translate var(--md-sys-motion-effects-fast);
+}
+
+/* --- Variantes ------------------------------------------------------------ */
+
+.m3-split-button--filled {
+  --m3-split-button-container-color: var(--md-sys-color-primary);
+  --m3-split-button-content-color: var(--md-sys-color-on-primary);
+  --m3-split-button-ring-color: var(--md-sys-color-on-primary);
+}
+
+.m3-split-button--tonal {
+  --m3-split-button-container-color: var(--md-sys-color-secondary-container);
+  --m3-split-button-content-color: var(--md-sys-color-on-secondary-container);
+  --m3-split-button-ring-color: var(--md-sys-color-on-secondary-container);
+  --m3-split-button-disabled-container: color-mix(
+    in oklab,
+    var(--md-sys-color-secondary-container) 10%,
+    transparent
+  );
+  --m3-split-button-disabled-content: color-mix(
+    in oklab,
+    var(--md-sys-color-on-secondary-container) 38%,
+    transparent
+  );
+}
+
+.m3-split-button--elevated {
+  --m3-split-button-container-color: var(--md-sys-color-surface-container-low);
+  --m3-split-button-content-color: var(--md-sys-color-primary);
+  --m3-split-button-ring-color: var(--md-sys-color-primary);
+  --m3-split-button-disabled-container: color-mix(
+    in oklab,
+    var(--md-sys-color-surface-container-low) 10%,
+    transparent
+  );
+  --m3-split-button-disabled-content: color-mix(
+    in oklab,
+    var(--md-sys-color-primary) 38%,
+    transparent
+  );
+}
+
+.m3-split-button--outlined {
+  --m3-split-button-container-color: transparent;
+  --m3-split-button-content-color: var(--md-sys-color-on-surface-variant);
+  --m3-split-button-ring-color: var(--md-sys-color-primary);
+  --m3-split-button-disabled-container: transparent;
+  --m3-split-button-disabled-content: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface-variant) 38%,
+    transparent
+  );
+}
+
+/* El contorno es de cada parte, no compartido: entre las dos queda el hueco
+ * de 2 dp que pide M3. */
+.m3-split-button--outlined
+  :is(.m3-split-button__main, .m3-split-button__toggle) {
+  border-color: var(--md-sys-color-outline);
+}
+
+/* --- Elevación ------------------------------------------------------------ */
+
+.m3-split-button--elevated
+  :is(.m3-split-button__main, .m3-split-button__toggle) {
+  box-shadow: var(--md-sys-elevation-level-1);
+}
+
+.m3-split-button--elevated
+  :is(.m3-split-button__main, .m3-split-button__toggle):hover:not(:disabled) {
+  box-shadow: var(--md-sys-elevation-level-2);
+}
+
+/* Hover de las variantes con contenedor: nivel 1 (tokens de Button). */
+.m3-split-button--filled
+  :is(.m3-split-button__main, .m3-split-button__toggle):hover:not(:disabled),
+.m3-split-button--tonal
+  :is(.m3-split-button__main, .m3-split-button__toggle):hover:not(:disabled) {
+  box-shadow: var(--md-sys-elevation-level-1);
+}
+
+.m3-split-button--filled
+  :is(.m3-split-button__main, .m3-split-button__toggle):active:not(:disabled),
+.m3-split-button--tonal
+  :is(.m3-split-button__main, .m3-split-button__toggle):active:not(:disabled) {
+  box-shadow: var(--md-sys-elevation-level-0);
+}
+
+/* --- Deshabilitado -------------------------------------------------------- */
+
+/* Contenedor al 10 % y contenido al 38 %: se aplica por parte para que el
+ * hueco central siga mostrando el fondo de la página. */
+.m3-split-button .m3-split-button__main:disabled,
+.m3-split-button .m3-split-button__toggle:disabled {
+  background: var(--m3-split-button-disabled-container);
+  color: var(--m3-split-button-disabled-content);
+  box-shadow: var(--md-sys-elevation-level-0);
+  cursor: not-allowed;
+}
+
+.m3-split-button--outlined
+  :is(.m3-split-button__main, .m3-split-button__toggle):disabled {
+  border-color: color-mix(
+    in oklab,
+    var(--md-sys-color-outline) 12%,
+    transparent
+  );
+}
+
+.m3-split-button__toggle:disabled::before {
+  opacity: 0;
+}
+
+/* --- Estados -------------------------------------------------------------- */
+
+@media (hover: hover) {
+  .m3-split-button__main:hover:not(:disabled) {
+    --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-small);
+  }
+
+  .m3-split-button__toggle:hover:not(:disabled) {
+    --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-small);
+  }
+
+  .m3-split-button__toggle:hover:not(:disabled)::before {
+    opacity: var(--state-hover); /* 8 % */
+  }
+}
+
+/* El anillo va por dentro: con 2 dp de hueco, un anillo exterior de 3 + 2 se
+ * pegaría al de la parte vecina y las dos acciones se leerían como una. */
+.m3-split-button .m3-split-button__main:focus-visible,
+.m3-split-button .m3-split-button__toggle:focus-visible {
+  outline: 3px solid var(--m3-split-button-ring-color);
+  outline-offset: -3px;
+}
+
+.m3-split-button__main:focus-visible {
+  --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-small);
+}
+
+.m3-split-button__toggle:focus-visible {
+  --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-small);
+}
+
+.m3-split-button__toggle:focus-visible::before {
+  opacity: var(--state-focus); /* 10 % */
+}
+
+/* Al pulsar la forma se vuelve más cuadrada, como el resto de botones M3. */
+.m3-split-button__main:active:not(:disabled) {
+  --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-medium);
+}
+
+.m3-split-button__toggle:active:not(:disabled) {
+  --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-medium);
+}
+
+.m3-split-button__toggle:active:not(:disabled)::before {
+  opacity: var(--state-pressed); /* 10 % */
+}
+
+/* --- Abierto / seleccionado ----------------------------------------------- */
+
+/* TrailingInnerSelectedCornerCornerSizePercent 50: el radio interior sube al
+ * 50 % y la flecha queda como cápsula. El icono se centra y gira 180°. Se usa
+ * la mitad de la altura, no `corner-full` (999): con 999 el clamp aplastaba el
+ * radio exterior a 0,4 px. */
+.m3-split-button__toggle[aria-expanded="true"]:not(:disabled) {
+  --m3-split-button-toggle-inner-radius: var(--m3-split-button-outer-radius);
+}
+
+.m3-split-button__toggle[aria-expanded="true"]::before {
+  opacity: 0.1; /* 10 % de estado seleccionado */
+}
+
+.m3-split-button__toggle[aria-expanded="true"] .m3-icon {
+  translate: 0 0;
+  transform: rotate(180deg);
+}
+
+/* El giro es hacia dentro también en RTL. */
+.m3-split-button:dir(rtl)
+  .m3-split-button__toggle[aria-expanded="true"]
+  .m3-icon {
+  transform: rotate(-180deg);
+}
+
+/* --- Desplegable ---------------------------------------------------------- */
+
+/* Sin popover, menu.css coloca el menú con posición absoluta dentro del
+ * contenedor posicionado. Se alinea al borde final, es decir, a la flecha. */
+@supports not selector(:popover-open) {
+  .m3-split-button > .m3-menu {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+  }
+}
+
+/* --- RTL ------------------------------------------------------------------ */
+
+.m3-split-button:dir(rtl) {
+  --m3-split-button-icon-offset: 1px;
+}
+
+/* --- Alto contraste ------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .m3-split-button
+    :is(.m3-split-button__main, .m3-split-button__toggle) {
+    border: 1px solid ButtonText;
+  }
+
+  .m3-split-button__toggle[aria-expanded="true"] {
+    border-color: Highlight;
+  }
+
+  .m3-split-button
+    :is(.m3-split-button__main, .m3-split-button__toggle):focus-visible {
+    outline-color: CanvasText;
+  }
+
+  .m3-split-button
+    :is(.m3-split-button__main, .m3-split-button__toggle):disabled {
+    border-color: GrayText;
+    color: GrayText;
+    background: Canvas;
+  }
+}
+
+/* --- Movimiento reducido -------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-split-button__main,
+  .m3-split-button__toggle,
+  .m3-split-button__toggle::before,
+  .m3-split-button__toggle .m3-icon {
+    transition: none;
+  }
+}

@@ -1,0 +1,33 @@
+/* Material Symbols por ligadura. El consumidor carga la fuente (subset propio
+ * o Google Fonts); este paquete solo define las clases. */
+
+.m3-icon {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  /* El tamaño óptico sigue al `font-size` en vez de quedarse clavado en 24: a
+     18 y 32 px el glifo se dibujaba con el trazo de 24, y los componentes que
+     fijan `font-size` sin pasar por un modificador salían igual de afectados.
+     `font-variation-settings` no fija `opsz`, así que `auto` manda en ese eje. */
+  font-optical-sizing: auto;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0;
+}
+
+.m3-icon--filled {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0;
+}
+
+.m3-icon--18 { font-size: 18px; }
+.m3-icon--20 { font-size: 20px; }
+.m3-icon--24 { font-size: 24px; }
+.m3-icon--32 { font-size: 32px; }

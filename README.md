@@ -1,0 +1,276 @@
+# @gustavogalveza/design-system
+
+> Implementación independiente y **no oficial**. No está afiliada, respaldada ni
+> patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
+> «M3 Expressive» y «Material Symbols» son marcas de Google LLC; el uso aquí es
+> descriptivo y no implica respaldo.
+
+Sistema de diseño M3 Expressive en CSS, sin runtime y sin framework. Los
+componentes se usan con HTML nativo: si funciona en las previews del repositorio,
+funciona en Svelte, Angular, Vue o React.
+
+El código es original y se distribuye bajo **MIT**. Ver `LICENSE`.
+
+## Uso
+
+```ts
+import "@gustavogalveza/design-system/index.css";
+```
+
+```html
+<button class="m3-button m3-button--filled">
+  <span class="m3-button__label">Guardar</span>
+</button>
+```
+
+## Tema
+
+El paquete trae una paleta por defecto (violeta) en `colors.css`. Para usar la
+tuya, define los roles `--md-sys-color-*` en un selector más específico:
+
+```css
+[data-theme="menta"][data-mode="dark"] {
+  --md-sys-color-primary: #4dd0c4;
+  /* … */
+}
+```
+
+`data-mode="light|dark"` activa el esquema. El paquete **no incluye fuentes**: el
+consumidor debe servir Roboto Flex y Material Symbols desde su propio origen.
+Sin Material Symbols los iconos aparecen como texto (`arrow_back` en vez de una
+flecha).
+
+```css
+@font-face {
+  font-family: "Material Symbols Outlined";
+  src: url("/fonts/material-symbols-outlined.woff2") format("woff2");
+  font-display: swap;
+}
+```
+
+Evita cargar `fonts.googleapis.com` en producción: transmite la IP del visitante
+a Google y en la UE se ha considerado un incumplimiento del RGPD (LG München I,
+20.01.2022, 3 O 17493/20). La API de Google Fonts queda solo para demos locales.
+
+## Personalización por componente
+
+Cada componente expone sus propias variables `--m3-<componente>-*` en su archivo
+CSS (`--m3-button-height`, `--m3-tabs-indicator-thickness`, etc.). Tres no las
+define el CSS y vienen de fuera:
+
+| Variable | Quién la define |
+|---|---|
+| `--m3-slider-value` | El consumidor (0–100) si no usa el `<input type="range">` |
+| `--m3-divider-length` | El consumidor, para un divider vertical de longitud fija |
+| `--m3-time-picker-angle` | El behavior del time picker, con el ángulo de la manecilla |
+
+## Soporte de navegador
+
+El CSS usa características recientes. En navegadores antiguos **no da error**:
+se degrada en silencio, así que conviene saber qué se pierde.
+
+| Característica | Uso | Sin soporte |
+|---|---|---|
+| `color-mix()` | 77 archivos | Colores de estado y deshabilitados quedan planos |
+| `:has()` | 40 archivos | Estados que dependen del contenido no se aplican |
+| `dvh` | 21 archivos | Alturas de hojas y pickers con la barra móvil |
+| `@starting-style` | 11 archivos | Sin animación de entrada |
+| `text-wrap: balance` | 13 archivos | Títulos sin balanceo |
+| `position-area` | 3 archivos | Menús y desplegables centrados por el navegador |
+| `:modal`, `container-type`, `interpolate-size` | 3 / 1 / 1 | Sin bloqueo de fondo, sin escalado por columna, sin animación de ancho |
+
+Probado en navegador real (Chrome/Edge 158). Las demás líneas son la versión
+mínima que soporta todas las características de la tabla: **Safari 18+,
+Firefox 128+**.
+
+## Behaviors
+
+Los módulos de `src/behaviors/` son opcionales. **Nueve de ellos se
+autoinicializan al importarse** (`tabs`, `menu` y `time-picker` no). Para
+inicializar a mano:
+
+```js
+globalThis.__M3_MANUAL_INIT__ = true; // antes de importar el módulo
+const { initAllMenus } = await import("@gustavogalveza/design-system/src/behaviors/menu.js");
+initAllMenus(document.querySelector("#mi-zona"));
+```
+
+## Aviso
+
+Implementación independiente y **no oficial** de las guías públicas de Material
+Design 3. No está afiliada, respaldada ni patrocinada por Google LLC. «Material»,
+«Material Design», «Material 3», «M3», «M3 Expressive», «Material You» y
+«Material Symbols» son marcas de Google LLC; el uso aquí es descriptivo y no
+implica respaldo.
+
+## Contrato por componente
+
+### Índice
+
+| Componente | Clase raíz | Comportamiento |
+|---|---|---|
+| App bar | `.m3-app-bar` | — |
+| Badge | `.m3-badge` | — |
+| Bottom sheet | `.m3-bottom-sheet` | `behaviors/bottom-sheet.js` |
+| Button | `.m3-button` | — |
+| Button group | `.m3-button-group` | — |
+| Card | `.m3-card` | — |
+| Carousel | `.m3-carousel` | `behaviors/carousel.js` |
+| Checkbox | `.m3-checkbox` | nativo |
+| Chip | `.m3-chip` | — |
+| Date picker | `.m3-date-picker` | `behaviors/date-picker.js` |
+| Dialog | `.m3-dialog` | `<dialog>` nativo |
+| Divider | `.m3-divider` | — |
+| Extended FAB | `.m3-extended-fab` | — |
+| FAB | `.m3-fab` | — |
+| FAB menu | `.m3-fab-menu` | `behaviors/fab-menu.js` |
+| Icon button | `.m3-icon-button` | — |
+| List | `.m3-list` | — |
+| Loading indicator | `.m3-loading-indicator` | — |
+| Menu | `.m3-menu-anchor` | `behaviors/menu.js` |
+| Navigation bar | `.m3-navigation-bar` | — |
+| Navigation drawer | `.m3-navigation-drawer` | `behaviors/navigation-drawer.js` |
+| Navigation rail | `.m3-navigation-rail` | — |
+| Progress | `.m3-progress` | — |
+| Radio | `.m3-radio-group` | nativo |
+| Search | `.m3-search` | `behaviors/search.js` |
+| Segmented button | `.m3-segmented-button` | — |
+| Side sheet | `.m3-side-sheet` | `behaviors/side-sheet.js` |
+| Slider | `.m3-slider` | nativo |
+| Snackbar | `.m3-snackbar-region` | — |
+| Split button | `.m3-split-button` | — |
+| Switch | `.m3-switch` | nativo |
+| Tabs | `.m3-tabs` | `behaviors/tabs.js` |
+| Text field | `.m3-field` | nativo |
+| Time picker | `.m3-time-picker` | `behaviors/time-picker.js` |
+| Toolbar | `.m3-toolbar` | `behaviors/toolbar.js` |
+| Tooltip | `.m3-tooltip-anchor` | `behaviors/tooltip.js` |
+
+Los comportamientos son **opcionales**: el CSS funciona sin JavaScript; los
+módulos solo añaden teclado, foco y posición. Se importan como ESM desde
+`src/behaviors/` y cada archivo documenta su contrato en el JSDoc.
+
+### Botón
+
+```html
+<button class="m3-button m3-button--filled">…</button>
+<span class="m3-button__label">Texto</span>
+```
+
+Variantes: `--filled`, `--tonal`, `--outlined`, `--text`, `--elevated`.
+Altura: 40 por defecto, `--sm` para 32. Icono: `.m3-icon .m3-icon--20` con
+`aria-hidden="true"` si es decorativo.
+
+### Chip
+
+```html
+<button class="m3-chip" aria-pressed="false">
+  <span class="m3-icon m3-icon--18" aria-hidden="true">refresh</span>
+  <span class="m3-chip__label">Filtro</span>
+</button>
+```
+
+Seleccionado: `m3-chip--selected` + `aria-pressed="true"`.
+
+### Tarjeta
+
+```html
+<a class="m3-card m3-card--elevated m3-card--interactive" href="/x">…</a>
+```
+
+Variantes: `--elevated`, `--filled`, `--outlined`. `--interactive` añade hover,
+pressed y foco.
+
+### Switch
+
+```html
+<label class="m3-switch">
+  <input class="m3-switch__input" type="checkbox" role="switch" checked />
+  <span class="m3-switch__track" aria-hidden="true">
+    <span class="m3-switch__state"></span>
+    <span class="m3-switch__thumb"></span>
+  </span>
+  <span class="m3-switch__text">
+    <span class="m3-type-body-large">Notificaciones</span>
+    <span class="m3-type-body-small m3-switch__support">Texto de apoyo</span>
+  </span>
+</label>
+```
+
+El input nativo da teclado, formularios y estado. No requiere JavaScript.
+
+### Campo de texto
+
+```html
+<div class="m3-field">
+  <div class="m3-field__control">
+    <input
+      class="m3-field__input"
+      id="nombre"
+      placeholder=" "
+      aria-describedby="nombre-support"
+    />
+    <label class="m3-field__label" for="nombre">Nombre</label>
+  </div>
+  <p class="m3-field__support" id="nombre-support">Texto de apoyo</p>
+</div>
+```
+
+Error: `m3-field--error` + `aria-invalid="true"` en el input.
+Deshabilitado: el atributo nativo `disabled` en el input (la clase
+`m3-field--disabled` existe para contenedores no nativos, pero no deshabilita
+un input por sí sola). Si el campo va sobre un contenedor tonal, define
+`--text-field-label-background` con ese mismo color.
+
+### Superficie
+
+`m3-surface` + `--surface|lowest|low|container|high|highest`,
+`--shape-{none…full}` y `--pad-{none|sm|md|lg}`.
+
+### Tipografía e iconos
+
+`m3-type-{display|headline|title|body|label}-{large|medium|small}` y
+`m3-type--emphasized`. Iconos: `m3-icon` + `--18|20|24|32` + `--filled`.
+
+## Vista previa
+
+En el repositorio, con cualquier servidor estático:
+
+- `preview.html`: índice con una entrada por componente.
+- `gallery.html`: los 36 seguidos en una sola página (iframes con carga
+  diferida), con índice pegajoso y enlace a cada demo suelta.
+- `preview/<componente>.html`: la demo completa de ese componente.
+
+No carga el portafolio ni Solid: es el contrato visual de la librería.
+
+Los previews cargan Material Symbols y Roboto desde Google Fonts **solo para la
+demo**, por comodidad. El paquete no las incluye y en producción conviene
+servirlas desde tu origen (ver «Tema»).
+
+## Qué no incluye
+
+- **Sin runtime obligatorio**: todo el CSS funciona sin JavaScript. Los módulos
+  de `src/behaviors/` son mejoras progresivas (teclado, foco, posición) y su
+  JSDoc indica qué se pierde sin ellos.
+- **Sin framework**: no hay componentes de React, Solid, Svelte ni Vue; el
+  contrato es HTML nativo + clases `m3-*`.
+- **Sin tema propio**: consume tokens `--md-sys-*`; la paleta se genera aparte.
+- **Sin guías por componente**: este README es el contrato. El paquete incluye
+  el código y las variables de cada componente documentadas en su CSS; las
+  demos viven en el repositorio.
+
+## Límites conocidos
+
+Cinco límites son **geométricos**, no defectos de implementación:
+
+| Límite | Por qué |
+|---|---|
+| Target del día de 40–45 px en calendarios de menos de 332 px | 7 columnas × 48 = 336 > 320; el navegador resuelve el solape por orden de pintado |
+| Etiqueta de navigation bar de 65 px en una celda de 64 | 5 destinos en 320 px; se acepta la segunda línea |
+| Tooltip sin volteo en CSS puro | No hay forma de medir el viewport desde una hoja de estilos; el behavior lo resuelve |
+| Menú alineado con el `direction` del documento | `position-area` no refleja el `direction` del propio menú |
+| Dial del time picker con target menor por debajo de 256 px | 12 círculos de 48 no caben en 220 |
+
+Hay además P2 de guía aceptados (rol de Segmented button, modal del Date picker
+con `<div>` en vez de `<dialog>`). Su detalle está documentado en la guía interna
+del componente y no afecta al uso.

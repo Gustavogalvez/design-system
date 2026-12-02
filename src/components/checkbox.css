@@ -1,0 +1,279 @@
+/* Checkbox — M3 Expressive. Markup nativo: input checkbox + label, sin JavaScript.
+ * Contenedor 18, radio 2, icono 18, capa de estado 40 (ShapeCornerFull), target 48.
+ * El estado indeterminado es la propiedad nativa `input.indeterminate` (la fija
+ * el consumidor por JS); el CSS lo estiliza con :indeterminate. */
+
+.m3-checkbox {
+  --m3-checkbox-outline-color: var(--md-sys-color-on-surface-variant);
+  --m3-checkbox-container-color: var(--md-sys-color-primary);
+  --m3-checkbox-icon-color: var(--md-sys-color-on-primary);
+  --m3-checkbox-state-color: var(--md-sys-color-on-surface);
+  --m3-checkbox-label-color: var(--md-sys-color-on-surface);
+  /* Deshabilitado: 38 % de on-surface sobre surface, igual para caja, icono,
+   * texto y apoyo. */
+  --_m3-checkbox-disabled: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 38%,
+    var(--md-sys-color-surface)
+  );
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  /* 12dp: el círculo de estado (40) sobresale 11dp de la caja (18); 12 lo deja
+     sin tocar el texto. La separación no está publicada en la spec. */
+  gap: var(--space-3);
+  min-height: 48px; /* Target size 48dp */
+  min-inline-size: 48px; /* Target size 48dp */
+  padding-block: var(--space-1);
+  color: var(--m3-checkbox-label-color);
+  cursor: pointer;
+}
+
+/* El input nativo sigue siendo el control real: recibe foco, teclado y lectores
+   de pantalla. Solo se oculta visualmente. */
+.m3-checkbox__input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px; /* no es geometría M3: 1x1 fuera de pantalla */
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Contenedor (Container 18dp) con el borde de 2dp del estado no seleccionado. */
+.m3-checkbox__box {
+  position: relative;
+  flex: none;
+  width: 18px; /* ContainerSize 18dp */
+  height: 18px; /* ContainerSize 18dp */
+  border: 2px solid var(--m3-checkbox-outline-color); /* UnselectedOutlineWidth 2dp */
+  border-radius: 2px; /* ContainerShape 2dp */
+  background: transparent;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    border-color var(--md-sys-motion-effects-fast);
+}
+
+/* Capa de estado 40dp centrada. Va sobre el contenedor y bajo el icono. */
+.m3-checkbox__state {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px; /* StateLayerSize 40dp */
+  height: 40px; /* StateLayerSize 40dp */
+  border-radius: var(--md-sys-shape-corner-full); /* StateLayerShape CornerFull */
+  background: var(--m3-checkbox-state-color);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+/* Icono (Icon 18dp) por ligadura de Material Symbols, igual que .m3-icon.
+   Así el markup del consumidor no repite el glifo. Se centra en absoluto porque
+   el glifo mide lo mismo que el contenedor y desborda la caja interior de 14dp. */
+.m3-checkbox__box::after {
+  content: "check";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px; /* IconSize 18dp */
+  font-family: "Material Symbols Outlined";
+  font-size: 18px; /* IconSize 18dp */
+  font-weight: normal;
+  font-style: normal;
+  line-height: 18px; /* IconSize: caja em igual al contenedor */
+  letter-spacing: normal;
+  text-align: center;
+  font-feature-settings: "liga";
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+  color: var(--m3-checkbox-icon-color);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  transform-origin: center;
+  transition:
+    opacity var(--md-sys-motion-effects-fast),
+    transform var(--md-sys-motion-spatial-fast);
+}
+
+/* Texto adyacente: seleccionable y con el mismo color en todos los estados. */
+.m3-checkbox__text {
+  display: grid;
+  gap: 2px; /* decisión propia: 2dp entre etiqueta y texto de apoyo */
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+}
+
+.m3-checkbox__support {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+}
+
+/* --- Seleccionado e indeterminado ---------------------------------------- */
+
+.m3-checkbox__input:checked ~ .m3-checkbox__box,
+.m3-checkbox__input:indeterminate ~ .m3-checkbox__box {
+  /* La capa va sobre el relleno primary: usa on-primary para no quedar 1:1. */
+  --m3-checkbox-state-color: var(--md-sys-color-on-primary);
+  border-color: transparent; /* SelectedOutlineWidth 0dp */
+  background: var(--m3-checkbox-container-color);
+}
+
+.m3-checkbox__input:checked ~ .m3-checkbox__box::after,
+.m3-checkbox__input:indeterminate ~ .m3-checkbox__box::after {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.m3-checkbox__input:indeterminate ~ .m3-checkbox__box::after {
+  content: "remove"; /* guion del estado mixto */
+}
+
+/* --- Error (M3 lo contempla: no seleccionado, seleccionado e indeterminado) - */
+
+.m3-checkbox--error {
+  --m3-checkbox-outline-color: var(--md-sys-color-error);
+  --m3-checkbox-container-color: var(--md-sys-color-error);
+  --m3-checkbox-icon-color: var(--md-sys-color-on-error);
+  --m3-checkbox-state-color: var(--md-sys-color-error);
+}
+
+.m3-checkbox--error .m3-checkbox__input:checked ~ .m3-checkbox__box,
+.m3-checkbox--error .m3-checkbox__input:indeterminate ~ .m3-checkbox__box {
+  --m3-checkbox-state-color: var(--md-sys-color-on-error);
+}
+
+/* El texto de apoyo es el mensaje de error; la etiqueta conserva su color. */
+.m3-checkbox--error .m3-checkbox__support {
+  color: var(--md-sys-color-error);
+}
+
+/* --- Estados: hover, foco y pulsado -------------------------------------- */
+/* Solo hay una capa de estado a la vez: hover 8 %, foco 10 %, pulsado 10 %.
+   :where() iguala la especificidad para que el orden del archivo decida. */
+
+.m3-checkbox:where(:hover)
+  .m3-checkbox__input:not(:disabled)
+  ~ .m3-checkbox__box
+  .m3-checkbox__state {
+  opacity: var(--state-hover);
+}
+
+.m3-checkbox .m3-checkbox__input:focus-visible ~ .m3-checkbox__box .m3-checkbox__state {
+  opacity: var(--state-focus);
+}
+
+.m3-checkbox:where(:active)
+  .m3-checkbox__input:not(:disabled)
+  ~ .m3-checkbox__box
+  .m3-checkbox__state {
+  opacity: var(--state-pressed);
+}
+
+/* Anillo de foco propio sobre el contenedor (el input está oculto).
+   Mismo anillo que el foco global de base.css: 3px a 2px de distancia. */
+.m3-checkbox__input:focus-visible ~ .m3-checkbox__box {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* --- Deshabilitado ------------------------------------------------------- */
+
+.m3-checkbox:has(.m3-checkbox__input:disabled) {
+  --m3-checkbox-label-color: var(--_m3-checkbox-disabled);
+
+  cursor: not-allowed;
+}
+
+.m3-checkbox__input:disabled ~ .m3-checkbox__box {
+  border-color: var(--_m3-checkbox-disabled);
+  background: transparent;
+}
+
+.m3-checkbox__input:disabled:checked ~ .m3-checkbox__box,
+.m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box {
+  border-color: transparent;
+  background: var(--_m3-checkbox-disabled);
+}
+
+.m3-checkbox__input:disabled:checked ~ .m3-checkbox__box::after,
+.m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::after {
+  color: var(--md-sys-color-surface);
+}
+
+.m3-checkbox__input:disabled ~ .m3-checkbox__text .m3-checkbox__support {
+  color: var(--_m3-checkbox-disabled);
+}
+
+/* --- Grupo --------------------------------------------------------------- */
+
+/* fieldset/legend dan el nombre accesible al grupo sin ARIA extra. */
+.m3-checkbox-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.m3-checkbox-group > legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+}
+
+/* --- Preferencias y modo de alto contraste ------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-checkbox__box,
+  .m3-checkbox__box::after,
+  .m3-checkbox__state {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .m3-checkbox__box {
+    border-color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .m3-checkbox__input:checked ~ .m3-checkbox__box,
+  .m3-checkbox__input:indeterminate ~ .m3-checkbox__box {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .m3-checkbox__input:checked ~ .m3-checkbox__box::after,
+  .m3-checkbox__input:indeterminate ~ .m3-checkbox__box::after {
+    color: HighlightText;
+  }
+
+  .m3-checkbox__input:disabled ~ .m3-checkbox__box {
+    border-color: GrayText;
+    background: Canvas;
+  }
+
+  .m3-checkbox__input:disabled:checked ~ .m3-checkbox__box,
+  .m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box {
+    border-color: GrayText;
+    background: GrayText;
+  }
+
+  .m3-checkbox__input:disabled:checked ~ .m3-checkbox__box::after,
+  .m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::after {
+    color: Canvas;
+  }
+}

@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Search — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/search.css" />
+    <style>
+      body {
+        padding: clamp(1rem, 4vw, 2.5rem);
+      }
+
+      .page {
+        max-inline-size: 1080px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 4vw, 2.5rem);
+      }
+
+      /* Solo las secciones de la galería: las vistas de búsqueda también son
+         <section> y no deben heredar padding, gap ni borde. */
+      .page > section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-block-start: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .page h1,
+      .page h2,
+      .page h3 {
+        margin: 0;
+      }
+
+      .hint {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: var(--space-5);
+        align-items: start;
+      }
+
+      .demo {
+        display: grid;
+        gap: var(--space-2);
+        min-inline-size: 0;
+      }
+
+      .demo__title {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .demo__state {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: var(--md-sys-typescale-body-small-size);
+        line-height: var(--md-sys-typescale-body-small-line);
+      }
+
+      /* Marco que hace de contenedor posicionado para la vista. */
+      .frame {
+        position: relative;
+        overflow: hidden;
+        block-size: 520px;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface);
+      }
+
+      .frame--tall {
+        block-size: 620px;
+      }
+
+      .frame--docked {
+        block-size: 460px;
+        padding: var(--space-4);
+      }
+
+      .frame--phone {
+        inline-size: 100%;
+        max-inline-size: 320px;
+        block-size: 560px;
+        margin-inline: auto;
+      }
+
+      .frame--light {
+        background: var(--md-sys-color-surface);
+      }
+
+      .frame__behind {
+        display: grid;
+        gap: var(--space-2);
+        max-inline-size: 34ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .strip {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-2);
+        border-radius: var(--md-sys-shape-corner-full);
+        background: var(--md-sys-color-surface-container);
+      }
+
+      .result-meta {
+        margin: 0;
+        padding-inline: var(--space-4);
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: var(--md-sys-typescale-body-small-size);
+        line-height: var(--md-sys-typescale-body-small-line);
+      }
+
+      .modal-demo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4);
+      }
+
+      #search-status {
+        margin: 0;
+        min-block-size: 1.5rem;
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: var(--md-sys-typescale-body-medium-size);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Input · Material 3 Expressive
+        </p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">Search</h1>
+        <p class="m3-type-body-large">
+          Barra de 56 dp, radio full y <code>surface-container-high</code>; vista
+          con cabecera, contenido con scroll propio, sugerencias recientes y
+          resultados. La barra compone <code>.m3-field__input</code> y
+          <code>.m3-icon-button</code>; los resultados son
+          <code>.m3-list</code>. Pasa el cursor y tabula para ver hover y foco.
+        </p>
+      </header>
+
+      <section id="barra">
+        <h2 class="m3-type-title-large m3-type--emphasized">Barra</h2>
+        <p class="hint m3-type-body-medium">
+          El icono leading es decorativo; si necesita ejecutar una acción, el
+          consumidor coloca un icon button en su lugar. El limpiar aparece solo
+          cuando hay texto, sin JavaScript.
+        </p>
+
+        <div class="cols">
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Reposo</p>
+            <form class="m3-search" role="search" aria-label="Búsqueda">
+              <span class="m3-search__leading" aria-hidden="true">
+                <span class="m3-icon">search</span>
+              </span>
+              <input
+                class="m3-search__input m3-field__input"
+                type="search"
+                placeholder="Buscar en el sistema"
+                aria-label="Buscar en el sistema"
+              />
+            </form>
+            <p class="demo__state">
+              Altura 56, radio full, icono de 24 y target de 48 en las acciones.
+            </p>
+          </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Con texto y limpiar</p>
+            <form class="m3-search" role="search" aria-label="Búsqueda">
+              <span class="m3-search__leading" aria-hidden="true">
+                <span class="m3-icon">search</span>
+              </span>
+              <input
+                class="m3-search__input m3-field__input"
+                type="search"
+                value="informes 2026"
+                aria-label="Buscar en el sistema"
+              />
+              <div class="m3-search__actions">
+                <button
+                  class="m3-icon-button m3-search__clear"
+                  type="button"
+                  data-m3-search-clear
+                  aria-label="Limpiar búsqueda"
+                >
+                  <span class="m3-icon" aria-hidden="true">close</span>
+                </button>
+                <button
+                  class="m3-icon-button"
+                  type="button"
+                  aria-label="Buscar por voz"
+                >
+                  <span class="m3-icon" aria-hidden="true">mic</span>
+                </button>
+              </div>
+            </form>
+            <p class="demo__state">
+              Con texto se oculta el placeholder y aparece la acción de limpiar.
+            </p>
+          </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">
+              Micrófono y avatar
+            </p>
+            <form class="m3-search" role="search" aria-label="Búsqueda">
+              <span class="m3-search__leading" aria-hidden="true">
+                <span class="m3-icon">search</span>
+              </span>
+              <input
+                class="m3-search__input m3-field__input"
+                type="search"
+                placeholder="Buscar mensajes"
+                aria-label="Buscar mensajes"
+              />
+              <div class="m3-search__actions">
+                <button
+                  class="m3-icon-button"
+                  type="button"
+                  aria-label="Buscar por voz"
+                >
+                  <span class="m3-icon" aria-hidden="true">mic</span>
+                </button>
+                <button
+                  class="m3-icon-button m3-search__avatar"
+                  type="button"
+                  aria-label="Cuenta de Ana"
+                >
+                  <span class="m3-search__avatar-initials" aria-hidden="true"
+                    >A</span
+                  >
+                </button>
+              </div>
+            </form>
+            <p class="demo__state">
+              Como máximo dos acciones trailing; el avatar combina con una.
+            </p>
+          </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Deshabilitada</p>
+            <form class="m3-search" role="search" aria-label="Búsqueda">
+              <span class="m3-search__leading" aria-hidden="true">
+                <span class="m3-icon">search</span>
+              </span>
+              <input
+                class="m3-search__input m3-field__input"
+                type="search"
+                placeholder="Búsqueda no disponible"
+                aria-label="Búsqueda no disponible"
+                disabled
+              />
+              <div class="m3-search__actions">
+                <button
+                  class="m3-icon-button"
+                  type="button"
+                  aria-label="Buscar por voz"
+                  disabled
+                >
+                  <span class="m3-icon" aria-hidden="true">mic</span>
+                </button>
+              </div>
+            </form>
+            <p class="demo__state">
+              Contenedor y contenido al 38 %; los icon buttons van además
+              deshabilitados en el markup.
+            </p>
+          </div>
+        </div>
+
+        <div class="demo">
+          <p class="demo__title m3-type-label-medium">
+            Docked · incrustada en una barra
+          </p>
+          <div class="strip">
+            <button class="m3-icon-button" type="button" aria-label="Abrir menú">
+              <span class="m3-icon" aria-hidden="true">menu</span>
+            </button>
+            <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda">
+              <span class="m3-search__leading" aria-hidden="true">
+                <span class="m3-icon">search</span>
+              </span>
+              <input
+                class="m3-search__input m3-field__input"
+                type="search"
+                placeholder="Buscar en la bandeja"
+                aria-label="Buscar en la bandeja"
+              />
+            </form>
+          </div>
+          <p class="demo__state">
+            <code>--docked</code> quita el mínimo de 360 y ocupa el ancho
+            disponible sin imponer márgenes.
+          </p>
+        </div>
+      </section>
+
+      <section id="vista">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Vista de búsqueda
+        </h2>
+        <p class="hint m3-type-body-medium">
+          Pantalla completa por defecto; <code>--docked</code> la convierte en
+          tarjeta. La cabecera mide 72 (56 docked) y el contenido tiene scroll
+          propio. Volver y cerrar son icon buttons con nombre accesible.
+        </p>
+
+        <div class="cols">
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">
+              Pantalla completa · con sugerencias y resultados
+            </p>
+            <div class="frame frame--tall">
+              <section
+                class="m3-search-view"
+                aria-label="Vista de búsqueda abierta"
+              >
+                <header class="m3-search-view__header">
+                  <button
+                    class="m3-icon-button m3-icon-button--directional"
+                    type="button"
+                    data-m3-search-close
+                    aria-label="Volver"
+                  >
+                    <span class="m3-icon" aria-hidden="true">arrow_back</span>
+                  </button>
+                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda">
+                    <span class="m3-search__leading" aria-hidden="true">
+                      <span class="m3-icon">search</span>
+                    </span>
+                    <input
+                      class="m3-search__input m3-field__input"
+                      type="search"
+                      value="registros"
+                      aria-label="Buscar en el sistema"
+                    />
+                    <div class="m3-search__actions">
+                      <button
+                        class="m3-icon-button m3-search__clear"
+                        type="button"
+                        data-m3-search-clear
+                        aria-label="Limpiar búsqueda"
+                      >
+                        <span class="m3-icon" aria-hidden="true">cancel</span>
+                      </button>
+                    </div>
+                  </form>
+                  <button
+                    class="m3-icon-button"
+                    type="button"
+                    data-m3-search-close
+                    aria-label="Cerrar búsqueda"
+                  >
+                    <span class="m3-icon" aria-hidden="true">close</span>
+                  </button>
+                </header>
+
+                <div class="m3-search-view__content">
+                  <div class="m3-search-view__section">
+                    <h2 class="m3-search-view__heading">Recientes</h2>
+                    <ul class="m3-list">
+                      <li class="m3-list__item">
+                        <button
+                          class="m3-list__row"
+                          type="button"
+                          data-m3-search-item
+                        >
+                          <span class="m3-list__leading">
+                            <span class="m3-icon" aria-hidden="true">history</span>
+                          </span>
+                          <span class="m3-list__text">
+                            <span class="m3-list__label">registros del servidor</span>
+                          </span>
+                          <span class="m3-list__trailing">Hoy</span>
+                        </button>
+                      </li>
+                      <li class="m3-list__item">
+                        <button
+                          class="m3-list__row"
+                          type="button"
+                          data-m3-search-item
+                        >
+                          <span class="m3-list__leading">
+                            <span class="m3-icon" aria-hidden="true">history</span>
+                          </span>
+                          <span class="m3-list__text">
+                            <span class="m3-list__label">registro de cambios</span>
+                          </span>
+                          <span class="m3-list__trailing">Ayer</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div class="m3-search-view__section">
+                    <h2 class="m3-search-view__heading">Resultados</h2>
+                    <p class="result-meta">3 coincidencias · Notas</p>
+                    <ul class="m3-list">
+                      <li class="m3-list__item m3-list__item--two-line">
+                        <button
+                          class="m3-list__row"
+                          type="button"
+                          data-m3-search-item
+                        >
+                          <span class="m3-list__leading">
+                            <span class="m3-icon" aria-hidden="true"
+                              >description</span
+                            >
+                          </span>
+                          <span class="m3-list__text">
+                            <span class="m3-list__label"
+                              >Registros de auditoría</span
+                            >
+                            <span class="m3-list__supporting"
+                              >Últimos accesos y cambios del panel.</span
+                            >
+                          </span>
+                        </button>
+                      </li>
+                      <li class="m3-list__item m3-list__item--two-line">
+                        <button
+                          class="m3-list__row"
+                          type="button"
+                          data-m3-search-item
+                        >
+                          <span class="m3-list__leading">
+                            <span class="m3-icon" aria-hidden="true">folder</span>
+                          </span>
+                          <span class="m3-list__text">
+                            <span class="m3-list__label"
+                              >Registros de sesión</span
+                            >
+                            <span class="m3-list__supporting"
+                              >Carpeta del laboratorio · 12 archivos.</span
+                            >
+                          </span>
+                        </button>
+                      </li>
+                      <li class="m3-list__item m3-list__item--two-line">
+                        <button
+                          class="m3-list__row"
+                          type="button"
+                          data-m3-search-item
+                        >
+                          <span class="m3-list__leading">
+                            <span class="m3-icon" aria-hidden="true">article</span>
+                          </span>
+                          <span class="m3-list__text">
+                            <span class="m3-list__label"
+                              >Cómo leer los registros</span
+                            >
+                            <span class="m3-list__supporting"
+                              >Guía interna · 4 min de lectura.</span
+                            >
+                          </span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <p class="demo__state">
+              Los grupos se separan con aire; la lista conserva su contrato.
+            </p>
+          </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Docked · tarjeta</p>
+            <div class="frame frame--docked">
+              <div class="frame__behind m3-type-body-medium">
+                <p>
+                  El contenido de la app queda detrás mientras la vista docked
+                  ocupa la parte superior.
+                </p>
+                <p>
+                  Alto mínimo 240 y máximo 2/3 de la ventana; el contenido
+                  mantiene su propio scroll.
+                </p>
+              </div>
+              <section
+                class="m3-search-view m3-search-view--docked"
+                aria-label="Vista de búsqueda docked"
+              >
+                <header class="m3-search-view__header">
+                  <button
+                    class="m3-icon-button m3-icon-button--directional"
+                    type="button"
+                    data-m3-search-close
+                    aria-label="Volver"
+                  >
+                    <span class="m3-icon" aria-hidden="true">arrow_back</span>
+                  </button>
+                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda">
+                    <span class="m3-search__leading" aria-hidden="true">
+                      <span class="m3-icon">search</span>
+                    </span>
+                    <input
+                      class="m3-search__input m3-field__input"
+                      type="search"
+                      placeholder="Buscar"
+                      aria-label="Buscar"
+                    />
+                  </form>
+                  <button
+                    class="m3-icon-button"
+                    type="button"
+                    data-m3-search-close
+                    aria-label="Cerrar búsqueda"
+                  >
+                    <span class="m3-icon" aria-hidden="true">close</span>
+                  </button>
+                </header>
+                <div class="m3-search-view__content">
+                  <div class="m3-search-view__section">
+                    <h2 class="m3-search-view__heading">Sugerencias</h2>
+                    <ul class="m3-list m3-list--truncate">
+                      <li class="m3-list__item">
+                        <button
+                          class="m3-list__row"
+                          type="button"
+                          data-m3-search-item
+                        >
+                          <span class="m3-list__leading">
+                            <span class="m3-icon" aria-hidden="true">history</span>
+                          </span>
+                          <span class="m3-list__text">
+                            <span class="m3-list__label">servidor el servidor de ejemplo</span>
+                          </span>
+                        </button>
+                      </li>
+                      <li class="m3-list__item">
+                        <button
+                          class="m3-list__row"
+                          type="button"
+                          data-m3-search-item
+                        >
+                          <span class="m3-list__leading">
+                            <span class="m3-icon" aria-hidden="true">history</span>
+                          </span>
+                          <span class="m3-list__text">
+                            <span class="m3-list__label">comfyui el equipo de pruebas</span>
+                          </span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <p class="demo__state">
+              El fondo y la barra comparten <code>surface-container-high</code>;
+              los separa la forma, no el color.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="vacio">
+        <h2 class="m3-type-title-large m3-type--emphasized">Vacío</h2>
+        <div class="cols">
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Sin resultados</p>
+            <div class="frame frame--light" data-mode="light">
+              <section class="m3-search-view" aria-label="Búsqueda sin resultados">
+                <header class="m3-search-view__header">
+                  <button
+                    class="m3-icon-button m3-icon-button--directional"
+                    type="button"
+                    data-m3-search-close
+                    aria-label="Volver"
+                  >
+                    <span class="m3-icon" aria-hidden="true">arrow_back</span>
+                  </button>
+                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda">
+                    <span class="m3-search__leading" aria-hidden="true">
+                      <span class="m3-icon">search</span>
+                    </span>
+                    <input
+                      class="m3-search__input m3-field__input"
+                      type="search"
+                      value="servidor apagado"
+                      aria-label="Buscar en el sistema"
+                    />
+                    <div class="m3-search__actions">
+                      <button
+                        class="m3-icon-button m3-search__clear"
+                        type="button"
+                        data-m3-search-clear
+                        aria-label="Limpiar búsqueda"
+                      >
+                        <span class="m3-icon" aria-hidden="true">cancel</span>
+                      </button>
+                    </div>
+                  </form>
+                  <button
+                    class="m3-icon-button"
+                    type="button"
+                    data-m3-search-close
+                    aria-label="Cerrar búsqueda"
+                  >
+                    <span class="m3-icon" aria-hidden="true">close</span>
+                  </button>
+                </header>
+                <div class="m3-search-view__content">
+                  <div class="m3-search-view__empty">
+                    <span
+                      class="m3-icon m3-search-view__empty-icon"
+                      aria-hidden="true"
+                      >search_off</span
+                    >
+                    <p class="m3-search-view__empty-title">Sin resultados</p>
+                    <p class="m3-search-view__empty-text">
+                      No encontramos «servidor apagado». Prueba con otro término
+                      o revisa la ortografía.
+                    </p>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <p class="demo__state">
+              Tema claro dentro de la misma página; el estado vacío se centra en
+              el espacio libre.
+            </p>
+          </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Tema claro · barra</p>
+            <div class="frame frame--light" data-mode="light" style="block-size: auto; padding: var(--space-4)">
+              <form class="m3-search" role="search" aria-label="Búsqueda">
+                <span class="m3-search__leading" aria-hidden="true">
+                  <span class="m3-icon">search</span>
+                </span>
+                <input
+                  class="m3-search__input m3-field__input"
+                  type="search"
+                  value="claro"
+                  aria-label="Buscar en el sistema"
+                />
+                <div class="m3-search__actions">
+                  <button
+                    class="m3-icon-button m3-search__clear"
+                    type="button"
+                    data-m3-search-clear
+                    aria-label="Limpiar búsqueda"
+                  >
+                    <span class="m3-icon" aria-hidden="true">close</span>
+                  </button>
+                  <button
+                    class="m3-icon-button"
+                    type="button"
+                    aria-label="Buscar por voz"
+                  >
+                    <span class="m3-icon" aria-hidden="true">mic</span>
+                  </button>
+                </div>
+              </form>
+              <p class="demo__state" style="margin-block-start: var(--space-3)">
+                Los roles cambian con <code>data-mode="light"</code>; no hay
+                colores literales en el componente.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="rtl">
+        <h2 class="m3-type-title-large m3-type--emphasized">RTL</h2>
+        <p class="hint m3-type-body-medium">
+          Propiedades lógicas en todo el layout. El icon button de volver usa la
+          utilidad direccional y se espeja; la lupa, el micrófono y el cierre no.
+        </p>
+        <div class="cols">
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Barra en RTL</p>
+            <div class="frame frame--light" data-mode="light" dir="rtl" style="block-size: auto; padding: var(--space-4)">
+              <form class="m3-search" role="search" aria-label="Búsqueda">
+                <span class="m3-search__leading" aria-hidden="true">
+                  <span class="m3-icon">search</span>
+                </span>
+                <input
+                  class="m3-search__input m3-field__input"
+                  type="search"
+                  placeholder="ابحث في النظام"
+                  aria-label="Buscar en el sistema"
+                />
+                <div class="m3-search__actions">
+                  <button
+                    class="m3-icon-button"
+                    type="button"
+                    aria-label="Buscar por voz"
+                  >
+                    <span class="m3-icon" aria-hidden="true">mic</span>
+                  </button>
+                  <button
+                    class="m3-icon-button m3-search__avatar"
+                    type="button"
+                    aria-label="Cuenta de Ana"
+                  >
+                    <span class="m3-search__avatar-initials" aria-hidden="true"
+                      >A</span
+                    >
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Vista en RTL</p>
+            <div class="frame frame--light" data-mode="light" dir="rtl">
+              <section class="m3-search-view" aria-label="Vista de búsqueda RTL">
+                <header class="m3-search-view__header">
+                  <button
+                    class="m3-icon-button m3-icon-button--directional"
+                    type="button"
+                    data-m3-search-close
+                    aria-label="Volver"
+                  >
+                    <span class="m3-icon" aria-hidden="true">arrow_back</span>
+                  </button>
+                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda">
+                    <span class="m3-search__leading" aria-hidden="true">
+                      <span class="m3-icon">search</span>
+                    </span>
+                    <input
+                      class="m3-search__input m3-field__input"
+                      type="search"
+                      value="سجل"
+                      aria-label="Buscar en el sistema"
+                    />
+                  </form>
+                  <button
+                    class="m3-icon-button"
+                    type="button"
+                    data-m3-search-close
+                    aria-label="Cerrar búsqueda"
+                  >
+                    <span class="m3-icon" aria-hidden="true">close</span>
+                  </button>
+                </header>
+                <div class="m3-search-view__content">
+                  <div class="m3-search-view__section">
+                    <h2 class="m3-search-view__heading">النتائج</h2>
+                    <ul class="m3-list">
+                      <li class="m3-list__item">
+                        <button
+                          class="m3-list__row"
+                          type="button"
+                          data-m3-search-item
+                        >
+                          <span class="m3-list__leading">
+                            <span class="m3-icon" aria-hidden="true"
+                              >description</span
+                            >
+                          </span>
+                          <span class="m3-list__text">
+                            <span class="m3-list__label">سجلات الخادم</span>
+                          </span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="ancho">
+        <h2 class="m3-type-title-large m3-type--emphasized">320 px</h2>
+        <p class="hint m3-type-body-medium">
+          La barra baja a <code>min(360px, 100%)</code>: a 320 no desborda ni
+          recorta el placeholder. La cabecera deja respirar al campo entre volver
+          y cerrar.
+        </p>
+        <div class="cols">
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Barra</p>
+            <div class="frame frame--phone" style="block-size: auto; padding: var(--space-3)">
+              <form class="m3-search" role="search" aria-label="Búsqueda">
+                <span class="m3-search__leading" aria-hidden="true">
+                  <span class="m3-icon">search</span>
+                </span>
+                <input
+                  class="m3-search__input m3-field__input"
+                  type="search"
+                  placeholder="Buscar en el sistema"
+                  aria-label="Buscar en el sistema"
+                />
+                <div class="m3-search__actions">
+                  <button
+                    class="m3-icon-button"
+                    type="button"
+                    aria-label="Buscar por voz"
+                  >
+                    <span class="m3-icon" aria-hidden="true">mic</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Vista docked</p>
+            <div class="frame frame--phone" style="block-size: 420px">
+              <section
+                class="m3-search-view m3-search-view--docked"
+                aria-label="Vista de búsqueda a 320"
+              >
+                <header class="m3-search-view__header">
+                  <button
+                    class="m3-icon-button m3-icon-button--directional"
+                    type="button"
+                    data-m3-search-close
+                    aria-label="Volver"
+                  >
+                    <span class="m3-icon" aria-hidden="true">arrow_back</span>
+                  </button>
+                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda">
+                    <span class="m3-search__leading" aria-hidden="true">
+                      <span class="m3-icon">search</span>
+                    </span>
+                    <input
+                      class="m3-search__input m3-field__input"
+                      type="search"
+                      value="notas"
+                      aria-label="Buscar"
+                    />
+                  </form>
+                  <button
+                    class="m3-icon-button"
+                    type="button"
+                    data-m3-search-close
+                    aria-label="Cerrar búsqueda"
+                  >
+                    <span class="m3-icon" aria-hidden="true">close</span>
+                  </button>
+                </header>
+                <div class="m3-search-view__content">
+                  <div class="m3-search-view__section">
+                    <h2 class="m3-search-view__heading">Sugerencias</h2>
+                    <ul class="m3-list m3-list--truncate">
+                      <li class="m3-list__item">
+                        <button
+                          class="m3-list__row"
+                          type="button"
+                          data-m3-search-item
+                        >
+                          <span class="m3-list__leading">
+                            <span class="m3-icon" aria-hidden="true">history</span>
+                          </span>
+                          <span class="m3-list__text">
+                            <span class="m3-list__label"
+                              >notas de la reunión del lunes</span
+                            >
+                          </span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="modal">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Modal con comportamiento
+        </h2>
+        <p class="hint m3-type-body-medium">
+          La vista es un <code>&lt;dialog&gt;</code>: el navegador aporta top
+          layer, scrim, trampa de foco y Esc. El behavior añade
+          <code>aria-expanded</code>, devuelve el foco, navega con flechas y
+          emite <code>search:submit</code>.
+        </p>
+        <div class="modal-demo">
+          <button
+            class="m3-button m3-button--filled"
+            type="button"
+            data-m3-search-open="search-modal"
+          >
+            <span class="m3-icon" aria-hidden="true">search</span>
+            <span>Abrir búsqueda</span>
+          </button>
+          <p id="search-status" role="status" aria-live="polite">
+            Sin búsquedas todavía.
+          </p>
+        </div>
+
+        <dialog
+          class="m3-search-view"
+          id="search-modal"
+          data-m3-search-view
+          aria-label="Buscar en el sistema"
+        >
+          <header class="m3-search-view__header">
+            <button
+              class="m3-icon-button m3-icon-button--directional"
+              type="button"
+              data-m3-search-close
+              aria-label="Volver"
+            >
+              <span class="m3-icon" aria-hidden="true">arrow_back</span>
+            </button>
+            <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda">
+              <span class="m3-search__leading" aria-hidden="true">
+                <span class="m3-icon">search</span>
+              </span>
+              <input
+                class="m3-search__input m3-field__input"
+                type="search"
+                placeholder="Buscar en el sistema"
+                aria-label="Buscar en el sistema"
+              />
+              <div class="m3-search__actions">
+                <button
+                  class="m3-icon-button m3-search__clear"
+                  type="button"
+                  data-m3-search-clear
+                  aria-label="Limpiar búsqueda"
+                >
+                  <span class="m3-icon" aria-hidden="true">cancel</span>
+                </button>
+                <button
+                  class="m3-icon-button"
+                  type="button"
+                  aria-label="Buscar por voz"
+                >
+                  <span class="m3-icon" aria-hidden="true">mic</span>
+                </button>
+              </div>
+            </form>
+            <button
+              class="m3-icon-button"
+              type="button"
+              data-m3-search-close
+              aria-label="Cerrar búsqueda"
+            >
+              <span class="m3-icon" aria-hidden="true">close</span>
+            </button>
+          </header>
+          <div class="m3-search-view__content">
+            <div class="m3-search-view__section">
+              <h2 class="m3-search-view__heading">Sugerencias</h2>
+              <ul class="m3-list">
+                <li class="m3-list__item">
+                  <button
+                    class="m3-list__row"
+                    type="button"
+                    data-m3-search-item
+                  >
+                    <span class="m3-list__leading">
+                      <span class="m3-icon" aria-hidden="true">history</span>
+                    </span>
+                    <span class="m3-list__text">
+                      <span class="m3-list__label">servidor el servidor de ejemplo</span>
+                    </span>
+                  </button>
+                </li>
+                <li class="m3-list__item">
+                  <button
+                    class="m3-list__row"
+                    type="button"
+                    data-m3-search-item
+                  >
+                    <span class="m3-list__leading">
+                      <span class="m3-icon" aria-hidden="true">history</span>
+                    </span>
+                    <span class="m3-list__text">
+                      <span class="m3-list__label">comfyui el equipo de pruebas</span>
+                    </span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+            <div class="m3-search-view__section">
+              <h2 class="m3-search-view__heading">Resultados</h2>
+              <ul class="m3-list">
+                <li class="m3-list__item m3-list__item--two-line">
+                  <button
+                    class="m3-list__row"
+                    type="button"
+                    data-m3-search-item
+                  >
+                    <span class="m3-list__leading">
+                      <span class="m3-icon" aria-hidden="true">description</span>
+                    </span>
+                    <span class="m3-list__text">
+                      <span class="m3-list__label">Registros del servidor</span>
+                      <span class="m3-list__supporting"
+                        >Errores y accesos de las últimas 24 h.</span
+                      >
+                    </span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </dialog>
+      </section>
+    </main>
+
+    <script type="module">
+      import { initAllSearches } from "../src/behaviors/search.js";
+
+      initAllSearches(document);
+
+      const status = document.querySelector("#search-status");
+      document.addEventListener("search:submit", (event) => {
+        const { value } = event.detail;
+        status.textContent = value
+          ? `Búsqueda enviada: «${value}».`
+          : "Búsqueda enviada sin texto.";
+      });
+    </script>
+  </body>
+</html>

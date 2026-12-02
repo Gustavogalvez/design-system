@@ -1,0 +1,709 @@
+/* ==========================================================================
+   Date picker — Material 3 Expressive (docked y modal)
+   Calendario de selección de una fecha concreta. Dos variantes que comparten
+   toda la anatomía y la geometría:
+
+   - Docked: tarjeta en el flujo, sin scrim. M3 la recomienda para ventanas
+     medianas y expandidas, justo debajo del campo de texto que la invoca.
+   - Modal: la misma tarjeta dentro de un role="dialog" sobre un scrim, con
+     foco atrapado. Su comportamiento vive en src/behaviors/date-picker.js.
+
+   Sin JavaScript el calendario se dibuja completo y las celdas siguen siendo
+   botones nativos (hover, foco y pulsado), pero no cambian de mes ni
+   seleccionan. Ver docs/date-picker.md.
+
+   Contrato de markup:
+     .m3-date-picker
+       > .m3-date-picker__header (__label + __selected)
+       + .m3-date-picker__toolbar (__nav prev + __period + __nav next)
+       + .m3-date-picker__calendar
+           > .m3-date-picker__grid[role=grid]
+               > .m3-date-picker__weekdays[role=row] > __weekday[role=columnheader]
+               + .m3-date-picker__row[role=row] > __day[role=gridcell]
+       + .m3-date-picker__footer (__action Cancelar + __action Aceptar)
+
+   Geometría publicada (DatePickerModal v0_210 + guía de date pickers):
+   contenedor 360 × 568, radio 28, elevación 3, cabecera 120, celda de día
+   40 × 40 con radio full, capa de estado 40, anillo de hoy de 1 dp y target
+   de 48. Lo que M3 no publica va marcado como decisión propia.
+   ========================================================================== */
+
+/* --- Contenedor ----------------------------------------------------------- */
+
+.m3-date-picker {
+  /* Tokens del componente. Todos se pueden sobrescribir desde fuera. */
+  --m3-date-picker-inline-size: 360px; /* ContainerWidth 360.0.dp */
+  --m3-date-picker-shape: var(--md-sys-shape-corner-extra-large); /* CornerExtraLarge 28dp */
+  --m3-date-picker-container-color: var(--md-sys-color-surface-container-high);
+  --m3-date-picker-header-block: 120px; /* HeaderContainerHeight 120.0.dp */
+  --m3-date-picker-padding-inline: 16px; /* decisión: 16 + 328 + 16 = 360 */
+  --m3-date-picker-gap-header: 4px; /* decisión: retícula base de 4 */
+  --m3-date-picker-toolbar-block: 56px; /* decisión: target 48 + 8 de aire */
+  --m3-date-picker-date-size: 40px; /* DateContainerWidth/Height 40.0.dp */
+  --m3-date-picker-state-layer: 40px; /* DateStateLayerWidth/Height 40.0.dp */
+  --m3-date-picker-target: 48px; /* target accesible 48 × 48 */
+  --m3-date-picker-today-outline: 1px; /* DateTodayContainerOutlineWidth 1.0.dp */
+  --m3-date-picker-icon-size: 24px; /* IconSize 24.0.dp */
+  --m3-date-picker-nav-target: 48px; /* target accesible 48 × 48 */
+  /* El docked no lleva sombra: su límite es un anillo interior de 1 px. La
+     variante modal cambia esta variable por la elevación de nivel 3. */
+  --m3-date-picker-elevation: inset 0 0 0 1px
+    var(--md-sys-color-outline-variant);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(var(--m3-date-picker-inline-size), 100%);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  /* Recorta cabecera y pie contra el radio del contenedor. */
+  overflow: clip;
+  border: 0;
+  border-radius: var(--m3-date-picker-shape);
+  background: var(--m3-date-picker-container-color); /* ContainerColor */
+  color: var(--md-sys-color-on-surface);
+  /* El borde del docked se pinta por dentro con una sombra: un `border` real
+     restaría 1 px al ancho útil y dejaría las celdas en 39,7 en vez de 40. */
+  box-shadow: var(--m3-date-picker-elevation);
+  font-family: var(--md-ref-typeface-plain);
+  text-align: start;
+}
+
+/* --- Cabecera -------------------------------------------------------------
+   Etiqueta (para qué fecha es) y fecha elegida en headline-large. M3 pide
+   que la fecha seleccionada sea el texto dominante de la cabecera; la
+   etiqueta da contexto sin competir con ella.
+   ------------------------------------------------------------------------- */
+
+.m3-date-picker__header {
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  gap: var(--m3-date-picker-gap-header);
+  flex: none;
+  min-block-size: var(--m3-date-picker-header-block);
+  padding: var(--space-4) var(--m3-date-picker-padding-inline) var(--space-5);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant); /* OutlineWidth 1.0.dp */
+  background: var(--m3-date-picker-container-color);
+}
+
+.m3-date-picker__label {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant); /* SupportingTextColor */
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+  overflow-wrap: anywhere;
+}
+
+.m3-date-picker__selected {
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--md-sys-color-on-surface); /* HeadlineColor On surface */
+  font-family: var(--md-ref-typeface-brand);
+  font-size: var(--md-sys-typescale-headline-large-size);
+  line-height: var(--md-sys-typescale-headline-large-line);
+  letter-spacing: var(--md-sys-typescale-headline-large-tracking);
+  font-weight: var(--md-sys-typescale-headline-large-weight);
+  /* A 200 % la fecha envuelve en lugar de desbordar la tarjeta. */
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Selector de mes y año ------------------------------------------------
+   Tres columnas: mes anterior, periodo, mes siguiente. M3 usa menu buttons
+   para mes y año; aquí no hay menús (ver límites en el doc) y las flechas
+   son el selector. El periodo es texto, no un botón: no promete un menú.
+   ------------------------------------------------------------------------- */
+
+.m3-date-picker__toolbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+  min-block-size: var(--m3-date-picker-toolbar-block);
+  padding-inline: calc(var(--m3-date-picker-padding-inline) - var(--space-1));
+}
+
+.m3-date-picker__nav {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--m3-date-picker-nav-target);
+  block-size: var(--m3-date-picker-nav-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant); /* NavigationColor */
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--md-sys-motion-effects-fast);
+}
+
+/* Capa de estado de 40 centrada dentro del target de 48. */
+.m3-date-picker__nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  margin: auto;
+  inline-size: var(--m3-date-picker-date-size);
+  block-size: var(--m3-date-picker-date-size);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+@media (hover: hover) {
+  .m3-date-picker__nav:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-date-picker__nav:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-date-picker__nav:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-date-picker__nav:disabled {
+  color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface-variant) 38%,
+    transparent
+  );
+  cursor: not-allowed;
+}
+
+.m3-date-picker__nav .m3-icon {
+  display: block;
+  inline-size: var(--m3-date-picker-icon-size);
+  block-size: var(--m3-date-picker-icon-size);
+  overflow: hidden;
+  font-size: var(--m3-date-picker-icon-size);
+  line-height: 1;
+}
+
+/* En RTL las flechas de mes anterior/siguiente miran al borde de inicio.
+   `:dir()` cubre la dirección heredada; el selector de atributo es el respaldo
+   para navegadores sin `:dir()`. */
+:dir(rtl) .m3-date-picker__nav .m3-icon,
+[dir="rtl"] .m3-date-picker__nav .m3-icon {
+  scale: -1 1;
+}
+
+.m3-date-picker__period {
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--md-sys-color-primary); /* MenuButtonLabelColor Primary */
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* --- Calendario -----------------------------------------------------------
+   La rejilla es un role="grid" con una fila de cabeceras de columna y seis
+   filas de días. Cada fila repite la misma retícula de siete columnas, así
+   que la dirección del documento (RTL) invierte el orden de las columnas sin
+   reglas extra. La fila mide 48 de alto: el día se dibuja en 40 y el target
+   vertical queda completo.
+   ------------------------------------------------------------------------- */
+
+.m3-date-picker__calendar {
+  display: grid;
+  /* Contexto de tamaño: el número del día escala con la columna real cuando
+     7 × 48 no caben (320 + 200 %), en vez de desbordar la cápsula. */
+  container-type: inline-size;
+  /* Sin hueco entre la fila de días de la semana y la primera semana: la
+     propia fila de 48 ya centra el número y deja aire. Así el conjunto mide
+     568 como el contenedor publicado. */
+  gap: 0;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding-block: 0 var(--space-2);
+  padding-inline: var(--m3-date-picker-padding-inline);
+}
+
+.m3-date-picker__grid {
+  display: grid;
+  gap: 0;
+}
+
+.m3-date-picker__weekdays,
+.m3-date-picker__row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: var(--space-2);
+}
+
+.m3-date-picker__weekdays {
+  min-block-size: var(--space-6); /* 32: etiqueta de 20 + 6 arriba y abajo */
+  align-items: center;
+}
+
+.m3-date-picker__weekday {
+  min-inline-size: 0;
+  color: var(--md-sys-color-on-surface-variant); /* WeekdayLabelColor */
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  text-align: center;
+  /* A 200 % «miércoles» no cabe en 40 px: se permite una segunda línea antes
+     que truncar, porque «mar» y «mié» recortados son indistinguibles. La fila
+     crece en alto. */
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* Los días de la semana no son interactivos: el nombre completo vive en el
+   `title` (tooltip nativo) y el glifo visible es la abreviatura. */
+.m3-date-picker__weekday abbr {
+  text-decoration: none;
+}
+
+.m3-date-picker__row {
+  align-items: center;
+  min-block-size: var(--m3-date-picker-target);
+}
+
+.m3-date-picker__day {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  justify-self: center;
+  inline-size: min(var(--m3-date-picker-date-size), 100%);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full); /* DateContainerShape CornerFull */
+  background: transparent;
+  color: var(--md-sys-color-on-surface); /* DateColor On surface */
+  font-family: var(--md-ref-typeface-plain);
+  /* Con la columna a 29,7 px (320 + 200 %), «17» no cabe a 16 px: el número
+     se topa al ancho de su columna (10cqw) y deja de solaparse. */
+  font-size: min(var(--md-sys-typescale-body-large-size), 10cqw);
+  line-height: var(--md-sys-typescale-body-large-line);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast);
+}
+
+/* Target de 48: el círculo mide 40 y el área clicable se amplía 4 por lado
+   dentro del hueco de 8 entre columnas. */
+.m3-date-picker__day::after {
+  content: "";
+  position: absolute;
+  inset: -4px; /* (target 48 − círculo 40) / 2 */
+  border-radius: inherit;
+}
+
+/* Capa de estado circular de 40, encima del relleno y bajo el número. */
+.m3-date-picker__day::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  margin: auto;
+  inline-size: min(var(--m3-date-picker-state-layer), 100%);
+  block-size: min(var(--m3-date-picker-state-layer), 100%);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+@media (hover: hover) {
+  .m3-date-picker__day:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-date-picker__day:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-date-picker__day:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+/* Hoy: anillo de 1 dp separado 2 del círculo, en primary. El color del texto
+   también pasa a primary para no depender solo del anillo. */
+.m3-date-picker__day--today {
+  outline: var(--m3-date-picker-today-outline) solid
+    var(--md-sys-color-primary); /* DateTodayOutlineColor */
+  outline-offset: 2px; /* decisión: separa el anillo del relleno elegido */
+  color: var(--md-sys-color-primary); /* TodayDateContentColor */
+}
+
+/* Días del mes anterior o siguiente: atenuados, pero seleccionables. */
+.m3-date-picker__day--outside {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-date-picker__day--outside.m3-date-picker__day--today {
+  color: var(--md-sys-color-primary);
+}
+
+/* Día elegido: círculo primary con contenido on-primary. Va después de
+   `--outside` para que un día de otro mes elegido conserve su contraste. */
+.m3-date-picker__day--selected {
+  background: var(--md-sys-color-primary); /* SelectedDayContainerColor */
+  color: var(--md-sys-color-on-primary); /* SelectedDayContentColor */
+}
+
+/* Hoy y elegido a la vez: se conserva el anillo exterior para no perder la
+   señal de "hoy" dentro del relleno. */
+.m3-date-picker__day--selected.m3-date-picker__day--today {
+  outline-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+/* El foco de teclado manda sobre el anillo de 1 px de hoy: sin esta regla el
+   outline de hoy (misma especificidad, declarado después del global) taparía
+   el indicador de foco. */
+.m3-date-picker__day:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.m3-date-picker__day:disabled {
+  color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 38%,
+    transparent
+  );
+  cursor: not-allowed;
+}
+
+.m3-date-picker__day:disabled::before,
+.m3-date-picker__day:disabled::after {
+  content: none;
+}
+
+/* --- Acciones -------------------------------------------------------------
+   Dos text buttons al pie, alineados al borde de fin (en LTR, la derecha).
+   Aceptar va el último en el DOM para quedar pegado a ese borde.
+   ------------------------------------------------------------------------- */
+
+.m3-date-picker__footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--m3-date-picker-padding-inline);
+}
+
+.m3-date-picker__action {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--m3-date-picker-target);
+  min-block-size: var(--m3-date-picker-target);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-primary); /* TextButtonLabelColor Primary */
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--md-sys-motion-effects-fast);
+}
+
+.m3-date-picker__action::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+@media (hover: hover) {
+  .m3-date-picker__action:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-date-picker__action:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-date-picker__action:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-date-picker__action:disabled {
+  color: color-mix(in oklab, var(--md-sys-color-primary) 38%, transparent);
+  cursor: not-allowed;
+}
+
+/* Aceptar es la acción de avance: se distingue con el peso enfatizado, no
+   con un contenedor distinto (M3 usa text buttons en el pie del picker). */
+.m3-date-picker__action--confirm {
+  font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
+}
+
+/* --- Modal ---------------------------------------------------------------
+   Capa fija con scrim. El rol de diálogo vive en la propia tarjeta, no en la
+   capa: el scrim es decorativo y no entra en el árbol de accesibilidad. La
+   capa se enciende con `--open`; el behavior se encarga del foco, Esc, el
+   clic en el scrim y el bloqueo del scroll.
+   ------------------------------------------------------------------------- */
+
+.m3-date-picker-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  box-sizing: border-box;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  overflow: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transition:
+    opacity var(--md-sys-motion-effects-default),
+    display var(--md-sys-motion-spatial-fast);
+  /* `display` es discreta: con allow-discrete la salida espera a que termine
+     el spring espacial del diálogo. */
+  transition-behavior: allow-discrete;
+}
+
+.m3-date-picker-modal--open {
+  display: flex;
+  opacity: 1;
+}
+
+@starting-style {
+  .m3-date-picker-modal--open {
+    opacity: 0;
+  }
+}
+
+.m3-date-picker-modal__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-scrim) 32%,
+    transparent
+  );
+}
+
+/* La tarjeta modal flota: radio 28, elevación 3 y sin borde. */
+.m3-date-picker--modal {
+  /* ContainerElevation Level3; la base ya consume la variable. */
+  --m3-date-picker-elevation: var(--md-sys-elevation-level-3);
+
+  position: relative;
+  z-index: 1;
+  flex: none;
+  inline-size: min(var(--m3-date-picker-inline-size), 100%);
+  max-block-size: calc(100dvh - 2 * var(--space-4));
+  overflow: auto;
+  border: 0;
+  background: var(--md-sys-color-surface-container-high); /* ContainerColor */
+  opacity: 0;
+  scale: 0.92; /* decisión: entrada al 92 %, como el diálogo del paquete */
+  transition:
+    opacity var(--md-sys-motion-effects-fast),
+    scale var(--md-sys-motion-spatial-fast),
+    display var(--md-sys-motion-spatial-fast);
+  transition-behavior: allow-discrete;
+}
+
+.m3-date-picker-modal--open .m3-date-picker--modal {
+  opacity: 1;
+  scale: 1;
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+/* --- 320 px y zoom -------------------------------------------------------
+   Por debajo de 400 px se recortan paddings y huecos para que la retícula de
+   siete columnas y la cabecera quepan sin desbordar. La tarjeta nunca supera
+   el ancho disponible.
+   ------------------------------------------------------------------------- */
+
+/* 400 es el punto en el que siete columnas de 40 dejan de caber con 16 de
+   padding; por debajo se aprieta la retícula en vez de desbordar. */
+@media (width < 400px) {
+  .m3-date-picker {
+    --m3-date-picker-padding-inline: 8px; /* decisión: 8 + 7 columnas fluidas */
+  }
+
+  .m3-date-picker__toolbar {
+    padding-inline: var(--space-1);
+  }
+
+  .m3-date-picker__weekdays,
+  .m3-date-picker__row {
+    column-gap: var(--space-1);
+  }
+
+  .m3-date-picker__header {
+    padding-inline: var(--m3-date-picker-padding-inline);
+  }
+
+  .m3-date-picker-modal {
+    padding: var(--space-2);
+  }
+
+  .m3-date-picker--modal {
+    max-block-size: calc(100dvh - 2 * var(--space-2));
+  }
+}
+
+/* --- Movimiento reducido -------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-date-picker__nav,
+  .m3-date-picker__nav::before,
+  .m3-date-picker__day,
+  .m3-date-picker__day::before,
+  .m3-date-picker__action,
+  .m3-date-picker__action::before,
+  .m3-date-picker-modal,
+  .m3-date-picker--modal {
+    transition: none;
+  }
+
+  .m3-date-picker--modal {
+    scale: 1;
+  }
+}
+
+/* --- Alto contraste -------------------------------------------------------
+   Los fondos se aplanan; la selección y hoy se dibujan con colores de
+   sistema para no depender del rol de color.
+   ------------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .m3-date-picker {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  .m3-date-picker__header {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  .m3-date-picker__label,
+  .m3-date-picker__period,
+  .m3-date-picker__weekday {
+    color: CanvasText;
+  }
+
+  /* En alto contraste los dos colores de día se aplanan: la opacidad conserva
+     la diferencia entre el mes visible y los días vecinos. */
+  .m3-date-picker__day--outside {
+    color: CanvasText;
+    opacity: 0.65;
+  }
+
+  .m3-date-picker__day--outside.m3-date-picker__day--selected {
+    opacity: 1;
+  }
+
+  .m3-date-picker__selected,
+  .m3-date-picker__day {
+    color: CanvasText;
+  }
+
+  .m3-date-picker__nav,
+  .m3-date-picker__action {
+    color: ButtonText;
+  }
+
+  .m3-date-picker__nav:focus-visible,
+  .m3-date-picker__day:focus-visible,
+  .m3-date-picker__action:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .m3-date-picker__nav:disabled,
+  .m3-date-picker__action:disabled,
+  .m3-date-picker__day:disabled {
+    color: GrayText;
+  }
+
+  .m3-date-picker__day--today {
+    outline-color: Highlight;
+    color: Highlight;
+  }
+
+  .m3-date-picker__day--selected {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    outline-color: Highlight;
+  }
+
+  .m3-date-picker__nav::before,
+  .m3-date-picker__day::before,
+  .m3-date-picker__action::before {
+    display: none;
+  }
+
+  .m3-date-picker-modal__scrim {
+    background: CanvasText;
+    opacity: 0.5;
+  }
+}
+
+/* `hidden` manda sobre el `display: flex` de la tarjeta. La variante modal usa
+ * `--open` en la capa, así que el atributo solo atiende a la docked. */
+.m3-date-picker[hidden] {
+  display: none;
+}

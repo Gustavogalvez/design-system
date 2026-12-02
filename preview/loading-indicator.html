@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Loading indicator — Material 3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/loading-indicator.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+      .pv-page {
+        display: grid;
+        gap: clamp(2rem, 5vw, 3rem);
+        max-width: 960px;
+        margin-inline: auto;
+      }
+      .pv-page > section {
+        display: grid;
+        gap: var(--space-4);
+        padding-top: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .pv-intro {
+        display: grid;
+        gap: var(--space-3);
+      }
+      .pv-kicker {
+        color: var(--md-sys-color-primary);
+      }
+      .pv-note {
+        color: var(--md-sys-color-on-surface-variant);
+        max-width: 62ch;
+      }
+      .pv-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-6);
+      }
+      .pv-cell {
+        display: grid;
+        justify-items: center;
+        gap: var(--space-2);
+        text-align: center;
+      }
+      .pv-caption {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .pv-stage {
+        display: grid;
+        place-items: center;
+        gap: var(--space-5);
+        padding: var(--space-6);
+        border-radius: var(--md-sys-shape-corner-large);
+      }
+      .pv-stage--tonal {
+        background: linear-gradient(
+          135deg,
+          var(--md-sys-color-tertiary-container),
+          var(--md-sys-color-primary-container)
+        );
+      }
+      .pv-light {
+        display: grid;
+        gap: var(--space-5);
+        padding: var(--space-5);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+      }
+      .pv-light-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-6);
+      }
+      .pv-sizes {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: var(--space-6);
+      }
+      .pv-code {
+        display: block;
+        padding: var(--space-3) var(--space-4);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-small);
+        background: var(--md-sys-color-surface-container-low);
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-body-small-size);
+        line-height: var(--md-sys-typescale-body-small-line);
+        overflow-x: auto;
+        white-space: pre;
+      }
+      /* Emulación solo del preview: reproduce el bloque de movimiento
+       * reducido del componente para poder verlo sin cambiar el sistema. */
+      .pv-reduced .m3-loading-indicator__arc {
+        stroke-dasharray: 30 100;
+        stroke-dashoffset: 0;
+        transform: rotate(-90deg);
+        animation: m3-loading-indicator-pulse
+          calc(var(--m3-loading-indicator-cycle) * 1.5) ease-in-out infinite
+          !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="pv-page">
+      <header class="pv-intro">
+        <p class="m3-type-label-large pv-kicker">Feedback · Material 3 Expressive</p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Loading indicator</h1>
+        <p class="m3-type-body-large pv-note">
+          Indicador de espera corta (200 ms – 5 s): arco circular indeterminado que
+          gira y crece. Incluye el círculo contenido de M3 y un panel de carga con
+          etiqueta opcional. No mide avance y nunca pasa a progress indicator.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Indicador suelto</h2>
+        <p class="m3-type-body-medium pv-note">
+          Caja de 48 dp con el indicador activo de 38 dp y trazo de 4. El rol
+          <code>progressbar</code> va sin <code>aria-valuenow</code>: es
+          indeterminado y no se anuncia ningún porcentaje.
+        </p>
+
+        <div class="pv-row">
+          <div class="pv-cell">
+            <span
+              class="m3-loading-indicator"
+              role="progressbar"
+              aria-label="Cargando noticias"
+            >
+              <span class="m3-loading-indicator__shape" aria-hidden="true">
+                <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                </svg>
+              </span>
+            </span>
+            <span class="m3-type-body-small pv-caption">48 dp · primary</span>
+          </div>
+
+          <div class="pv-cell">
+            <span
+              class="m3-loading-indicator m3-loading-indicator--contained"
+              role="progressbar"
+              aria-label="Actualizando la bandeja"
+            >
+              <span class="m3-loading-indicator__shape" aria-hidden="true">
+                <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                </svg>
+              </span>
+            </span>
+            <span class="m3-type-body-small pv-caption">Contenido · on-primary-container</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Contenedor de carga</h2>
+        <p class="m3-type-body-medium pv-note">
+          Panel <code>surface-container-high</code> con radio de 28 dp y ancho
+          mínimo de 240 px. Centra el indicador y admite una etiqueta opcional.
+          Con etiqueta visible el panel es <code>role="status"</code>; sin ella,
+          el texto va oculto dentro del mismo <code>status</code>.
+        </p>
+
+        <div class="pv-row" aria-busy="true">
+          <div class="m3-loading-indicator m3-loading-indicator--panel" role="status">
+            <span class="m3-loading-indicator__shape" aria-hidden="true">
+              <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+              </svg>
+            </span>
+            <p class="m3-loading-indicator__label">Cargando artículos</p>
+          </div>
+
+          <div class="m3-loading-indicator m3-loading-indicator--panel" role="status">
+            <span class="m3-loading-indicator__shape" aria-hidden="true">
+              <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+              </svg>
+            </span>
+            <span class="visually-hidden">Cargando artículos</span>
+          </div>
+        </div>
+        <p class="m3-type-body-small pv-caption">
+          Izquierda: etiqueta visible. Derecha: solo indicador y texto oculto.
+          El contenedor que carga lleva <code>aria-busy="true"</code>.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tamaños</h2>
+        <p class="m3-type-body-medium pv-note">
+          Solo cambia <code>--m3-loading-indicator-size</code>. El indicador
+          activo conserva la proporción 38/48 y el trazo escala con la caja, de
+          24 a 240 dp.
+        </p>
+
+        <div class="pv-sizes">
+          <div class="pv-cell">
+            <span
+              class="m3-loading-indicator"
+              role="progressbar"
+              aria-label="Cargando miniatura"
+              style="--m3-loading-indicator-size: 24px"
+            >
+              <span class="m3-loading-indicator__shape" aria-hidden="true">
+                <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                </svg>
+              </span>
+            </span>
+            <span class="m3-type-body-small pv-caption">24</span>
+          </div>
+
+          <div class="pv-cell">
+            <span
+              class="m3-loading-indicator"
+              role="progressbar"
+              aria-label="Cargando lista"
+              style="--m3-loading-indicator-size: 48px"
+            >
+              <span class="m3-loading-indicator__shape" aria-hidden="true">
+                <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                </svg>
+              </span>
+            </span>
+            <span class="m3-type-body-small pv-caption">48 (defecto)</span>
+          </div>
+
+          <div class="pv-cell">
+            <span
+              class="m3-loading-indicator"
+              role="progressbar"
+              aria-label="Cargando panel"
+              style="--m3-loading-indicator-size: 96px"
+            >
+              <span class="m3-loading-indicator__shape" aria-hidden="true">
+                <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                </svg>
+              </span>
+            </span>
+            <span class="m3-type-body-small pv-caption">96</span>
+          </div>
+
+          <div class="pv-cell">
+            <span
+              class="m3-loading-indicator"
+              role="progressbar"
+              aria-label="Cargando escritorio"
+              style="--m3-loading-indicator-size: 240px"
+            >
+              <span class="m3-loading-indicator__shape" aria-hidden="true">
+                <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                </svg>
+              </span>
+            </span>
+            <span class="m3-type-body-small pv-caption">240 · máximo</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Sobre fondo</h2>
+        <p class="m3-type-body-medium pv-note">
+          Sobre contenido con color conviene el círculo contenido: aporta el
+          contraste que la superficie ya no da. La etiqueta del panel mantiene su
+          rol de texto y no depende del fondo.
+        </p>
+
+        <div class="pv-stage pv-stage--tonal">
+          <span
+            class="m3-loading-indicator"
+            role="progressbar"
+            aria-label="Cargando portada"
+          >
+            <span class="m3-loading-indicator__shape" aria-hidden="true">
+              <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+              </svg>
+            </span>
+          </span>
+
+          <span
+            class="m3-loading-indicator m3-loading-indicator--contained"
+            role="progressbar"
+            aria-label="Cargando portada"
+          >
+            <span class="m3-loading-indicator__shape" aria-hidden="true">
+              <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+              </svg>
+            </span>
+          </span>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
+        <div class="pv-light" data-mode="light">
+          <div class="pv-light-row">
+            <span
+              class="m3-loading-indicator"
+              role="progressbar"
+              aria-label="Cargando noticias"
+            >
+              <span class="m3-loading-indicator__shape" aria-hidden="true">
+                <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                </svg>
+              </span>
+            </span>
+
+            <span
+              class="m3-loading-indicator m3-loading-indicator--contained"
+              role="progressbar"
+              aria-label="Actualizando la bandeja"
+            >
+              <span class="m3-loading-indicator__shape" aria-hidden="true">
+                <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                </svg>
+              </span>
+            </span>
+
+            <div class="m3-loading-indicator m3-loading-indicator--panel" role="status">
+              <span class="m3-loading-indicator__shape" aria-hidden="true">
+                <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                </svg>
+              </span>
+              <p class="m3-loading-indicator__label">Preparando la vista</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
+        <div class="pv-row" dir="rtl" lang="ar">
+          <div class="m3-loading-indicator m3-loading-indicator--panel" role="status">
+            <span class="m3-loading-indicator__shape" aria-hidden="true">
+              <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+              </svg>
+            </span>
+            <p class="m3-loading-indicator__label">جارٍ تحميل المقال</p>
+          </div>
+
+          <span
+            class="m3-loading-indicator m3-loading-indicator--contained"
+            role="progressbar"
+            aria-label="جارٍ تحديث الصفحة"
+          >
+            <span class="m3-loading-indicator__shape" aria-hidden="true">
+              <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+              </svg>
+            </span>
+          </span>
+        </div>
+        <p class="m3-type-body-medium pv-note">
+          El anillo no se espeja: es simétrico. El panel hereda la dirección y
+          centra el texto sin propiedades físicas.
+        </p>
+      </section>
+
+      <section class="pv-reduced">
+        <h2 class="m3-type-headline-small m3-type--emphasized">Movimiento reducido</h2>
+        <p class="m3-type-body-medium pv-note">
+          Con <code>prefers-reduced-motion: reduce</code> no hay giro ni
+          crecimiento: queda un arco fijo que pulsa en opacidad. Esta sección
+          emula el estado con una clase del preview; la regla real está en el
+          <code>@media</code> del componente.
+        </p>
+
+        <div class="pv-row">
+          <div class="pv-cell">
+            <span
+              class="m3-loading-indicator"
+              role="progressbar"
+              aria-label="Cargando noticias"
+            >
+              <span class="m3-loading-indicator__shape" aria-hidden="true">
+                <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                </svg>
+              </span>
+            </span>
+            <span class="m3-type-body-small pv-caption">Arco fijo · pulso 0.45 → 1</span>
+          </div>
+
+          <div class="m3-loading-indicator m3-loading-indicator--panel" role="status">
+            <span class="m3-loading-indicator__shape" aria-hidden="true">
+              <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+              </svg>
+            </span>
+            <p class="m3-loading-indicator__label">Cargando artículos</p>
+          </div>
+        </div>
+        <p class="m3-type-body-small pv-caption">
+          El arco fijo no se anuncia como 30 %: el rol sigue siendo indeterminado.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Notas de implementación</h2>
+        <div class="pv-row" style="align-items: stretch">
+          <div style="display: grid; gap: var(--space-3); flex: 1 1 320px">
+            <p class="m3-type-body-medium pv-note">
+              Sin <code>&lt;progress&gt;</code>: el loading indicator no mide
+              avance. La raíz lleva el rol y el SVG es decorativo. No se reutiliza
+              <code>progress.css</code> porque su anillo indeterminado depende de
+              un <code>&lt;progress&gt;</code> oculto, mide 40 dp y puede pasar a
+              determinado; este componente no.
+            </p>
+            <code class="pv-code">&lt;span class="m3-loading-indicator" role="progressbar" aria-label="Cargando noticias"&gt; … &lt;/span&gt;</code>
+            <code class="pv-code">&lt;div class="m3-loading-indicator m3-loading-indicator--panel" role="status"&gt; … &lt;/div&gt;</code>
+          </div>
+
+          <div style="display: grid; gap: var(--space-3); flex: 1 1 280px">
+            <p class="m3-type-body-medium pv-note">
+              No hay estado deshabilitado ni hover/focus: no es interactivo. Al
+              terminar el proceso se retira del DOM o se oculta con
+              <code>hidden</code>; nunca se deja como decoración. En colores
+              forzados el arco pasa a <code>Highlight</code> y los contenedores
+              recuperan borde de sistema.
+            </p>
+            <p class="m3-type-body-small pv-caption">
+              A 320 px el panel usa <code>min(240px, 100%)</code> y la etiqueta
+              envuelve; con texto al 200 % crece en vertical sin recortar.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

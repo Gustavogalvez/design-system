@@ -1,0 +1,326 @@
+/* ==========================================================================
+   Navigation bar — Material 3 Expressive
+   Barra inferior de navegación primaria sobre <nav> + <a> nativos: 3–5
+   destinos de igual importancia, icono sobre etiqueta. Sin JavaScript.
+   Alturas: 80 con ítems verticales (TallContainerHeight), 64 con ítems
+   horizontales (ContainerHeight, ventanas medianas).
+   Indicador activo: 56 × 32 CornerFull (vertical) y 40 de alto con 16 de
+   sangría (horizontal). Capa de estado `currentColor` sobre el indicador.
+   ========================================================================== */
+
+.m3-navigation-bar {
+  /* --- Tokens del componente -------------------------------------------- */
+  --m3-navigation-bar-height: 80px; /* TallContainerHeight 80.0.dp */
+  --m3-navigation-bar-indicator-inline: 56px; /* NavigationBarVerticalItem ActiveIndicatorWidth 56.0.dp */
+  --m3-navigation-bar-indicator-block: 32px; /* NavigationBarVerticalItem ActiveIndicatorHeight 32.0.dp */
+  --m3-navigation-bar-icon-size: 24px; /* IconSize 24.0.dp */
+  --m3-navigation-bar-icon-label-space: 4px; /* ItemActiveIndicatorIconLabelSpace 4.0.dp */
+  /* M3 publica la altura total, no el reparto interno. 12 + 32 + 4 + 16 + 16
+     = 80: el indicador arranca a 12 del borde superior y la etiqueta deja 16
+     debajo. Decisión propia. */
+  --m3-navigation-bar-inset-block-start: 12px;
+  --m3-navigation-bar-inset-block-end: 16px;
+
+  position: relative;
+  z-index: var(--z-bar);
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--m3-navigation-bar-height);
+  /* El consumidor decide si la fija al fondo; si lo hace, respeta el área
+     segura del dispositivo. Decisión propia. */
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  background: var(--md-sys-color-surface-container);
+  box-shadow: var(--md-sys-elevation-level-2); /* ContainerElevation Level2 */
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+}
+
+/* --- Destinos ------------------------------------------------------------
+   Segmentos de igual ancho. ItemBetweenSpace es 0: no hay separación entre
+   destinos; el área interactiva es el segmento completo. */
+
+.m3-navigation-bar__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr); /* anchos iguales, también con 3 o 5 */
+  align-items: stretch;
+  margin: 0;
+  min-block-size: var(--m3-navigation-bar-height);
+  padding: 0;
+  list-style: none;
+}
+
+.m3-navigation-bar__item {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.m3-navigation-bar__destination {
+  position: relative;
+  isolation: isolate; /* contiene los pseudoelementos con z-index negativo */
+  display: flex;
+  /* base 0: el segmento no se estira por el min-content de la etiqueta. */
+  flex: 1 1 0;
+  min-inline-size: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--m3-navigation-bar-icon-label-space);
+  box-sizing: border-box;
+  min-block-size: var(--m3-navigation-bar-height);
+  padding-block: var(--m3-navigation-bar-inset-block-start)
+    var(--m3-navigation-bar-inset-block-end);
+  /* Sin respiro lateral: a 320/5 el segmento de 64 deja 56 útiles y una
+     etiqueta de 9 letras se partiría a media palabra. */
+  padding-inline: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--md-sys-motion-effects-fast);
+}
+
+/* --- Indicador y capa de estado -----------------------------------------
+   Dos capas tras el contenido, ambas con la geometría del indicador:
+   ::before es el relleno (secondary-container) y ::after la capa de estado
+   (currentColor). El relleno solo se dibuja en el destino activo; la capa
+   aparece al pasar el cursor, al enfocar y al pulsar, como «indicador
+   reducido» en hover. */
+
+.m3-navigation-bar__destination::before,
+.m3-navigation-bar__destination::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block-start: var(--m3-navigation-bar-inset-block-start);
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: var(--m3-navigation-bar-indicator-inline);
+  block-size: var(--m3-navigation-bar-indicator-block);
+  border-radius: var(--md-sys-shape-corner-full); /* ItemActiveIndicatorShape CornerFull */
+  pointer-events: none;
+}
+
+.m3-navigation-bar__destination::before {
+  background: var(--md-sys-color-secondary-container);
+  opacity: 0;
+  /* M3: el indicador se expande solo en un eje. */
+  transform: scaleX(0.4);
+  transform-origin: center;
+  transition:
+    transform var(--md-sys-motion-spatial-fast),
+    opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-navigation-bar__destination::after {
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-navigation-bar__destination[aria-current="page"]::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .m3-navigation-bar__destination:hover::after {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-navigation-bar__destination:focus-visible {
+  outline: none; /* el anillo se dibuja sobre el indicador, no en el segmento */
+}
+
+.m3-navigation-bar__destination:focus-visible::after {
+  opacity: var(--state-focus);
+}
+
+/* El anillo de foco rodea el indicador (56 × 32) en vez del segmento, así no
+   se recorta al fondo de la ventana ni invade destinos vecinos. */
+.m3-navigation-bar__destination:focus-visible .m3-navigation-bar__icon {
+  border-radius: var(--md-sys-shape-corner-full);
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.m3-navigation-bar__destination:active::after {
+  opacity: var(--state-pressed);
+}
+
+/* --- Contenido ----------------------------------------------------------- */
+
+/* Caja de 56 × 32 que coincide con el indicador. El glifo de 24 se centra
+   dentro; el badge se ancla al glifo, no a la caja. */
+.m3-navigation-bar__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--m3-navigation-bar-indicator-inline);
+  block-size: var(--m3-navigation-bar-indicator-block);
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+/* El glifo de Material Symbols mide 1em. Sin límite, el texto de la ligadura
+   ensancha la caja si la fuente no carga. */
+.m3-navigation-bar__icon .m3-icon {
+  display: block;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
+  font-size: var(--m3-navigation-bar-icon-size);
+  line-height: 1;
+}
+
+.m3-navigation-bar__label {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: inherit;
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+  /* No se trunca ni se corta con puntos suspensivos: a 200 % la etiqueta
+     puede envolver y la barra crece en vertical. `anywhere` reduce el
+     min-content para que los segmentos sigan repartiéndose por igual. */
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  text-wrap: balance;
+  transition: color var(--md-sys-motion-effects-fast);
+}
+
+/* --- Selección ----------------------------------------------------------
+   Tres señales, no solo color: indicador relleno, icono relleno (la clase
+   m3-icon--filled la aporta el markup) y etiqueta en negrita. */
+
+.m3-navigation-bar__destination[aria-current="page"] {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-navigation-bar__destination[aria-current="page"] .m3-navigation-bar__label {
+  color: var(--md-sys-color-secondary);
+  font-weight: var(--md-sys-typescale-emphasized-label-medium-weight);
+  letter-spacing: var(--md-sys-typescale-emphasized-label-medium-tracking);
+}
+
+/* --- Ítems horizontales (ventanas medianas) -----------------------------
+   Opt-in. La barra baja a 64 (ContainerHeight), el indicador mide 40 de alto
+   con 16 de sangría a cada lado y los destinos no se estiran: conservan su
+   ancho y quedan centrados, con el espacio sobrante en los extremos. */
+
+.m3-navigation-bar--horizontal {
+  --m3-navigation-bar-height: 64px; /* ContainerHeight 64.0.dp */
+}
+
+.m3-navigation-bar--horizontal .m3-navigation-bar__list {
+  display: flex;
+  align-items: center;
+  /* Centrado cuando cabe; si no, arranca al inicio sin recortar. */
+  justify-content: safe center;
+  overflow-x: auto;
+  max-inline-size: 100%;
+  /* Un carril desplazable no debe imponer su ancho de contenido a un
+     contenedor dimensionado por contenido (una pista `auto`, un inline-block,
+     una celda). Sin esto, a 320 px los destinos empujaban la página a 354.
+     Con contención en el eje inline ocupa el ancho disponible y desplaza
+     dentro. */
+  contain: inline-size;
+  overscroll-behavior-inline: contain;
+  /* Barra oculta: la clásica suma alto dentro de los 64 publicados y desplaza
+     el indicador. Rueda, trackpad, táctil y Tab siguen funcionando. */
+  scrollbar-width: none;
+  gap: var(--space-2); /* separación entre destinos; decisión */
+  min-block-size: var(--m3-navigation-bar-height);
+  padding-inline: var(--space-2); /* margen exterior mínimo; decisión */
+}
+
+/* Sin barra también en WebKit (Firefox ya la oculta con scrollbar-width). */
+.m3-navigation-bar--horizontal .m3-navigation-bar__list::-webkit-scrollbar {
+  display: none;
+}
+
+.m3-navigation-bar--horizontal .m3-navigation-bar__item {
+  flex: 0 0 auto;
+}
+
+.m3-navigation-bar--horizontal .m3-navigation-bar__destination {
+  flex-direction: row;
+  justify-content: center;
+  gap: var(--space-2); /* IconLabelSpace horizontal no publicado; decisión */
+  inline-size: auto;
+  min-block-size: 48px; /* target mínimo */
+  padding-block: 0;
+  padding-inline: 16px; /* ActiveIndicatorLeading/TrailingSpace 16.0.dp */
+  border-radius: var(--md-sys-shape-corner-full);
+  align-self: center;
+}
+
+.m3-navigation-bar--horizontal .m3-navigation-bar__destination::before,
+.m3-navigation-bar--horizontal .m3-navigation-bar__destination::after {
+  inset-block: 4px; /* (48 − 40) / 2; ActiveIndicatorHeight 40.0.dp */
+  inset-inline: 0;
+  margin-inline: 0;
+  inline-size: auto;
+  block-size: auto;
+}
+
+.m3-navigation-bar--horizontal .m3-navigation-bar__icon {
+  inline-size: var(--m3-navigation-bar-icon-size);
+  block-size: var(--m3-navigation-bar-icon-size);
+}
+
+.m3-navigation-bar--horizontal .m3-navigation-bar__destination:focus-visible {
+  border-radius: var(--md-sys-shape-corner-full);
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: -3px;
+}
+
+.m3-navigation-bar--horizontal
+  .m3-navigation-bar__destination:focus-visible
+  .m3-navigation-bar__icon {
+  outline: none;
+}
+
+/* --- Movimiento reducido -------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-navigation-bar__destination::before,
+  .m3-navigation-bar__destination::after {
+    transition: none;
+  }
+}
+
+/* --- Alto contraste ------------------------------------------------------
+   Sin sombra ni fondos tonales: el borde separa la barra y el indicador usa
+   los colores del sistema. El icono va sobre Highlight; la etiqueta vertical
+   queda sobre Canvas y la horizontal, dentro de la píldora. La negrita
+   conserva la selección. */
+
+@media (forced-colors: active) {
+  .m3-navigation-bar {
+    border-block-start: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .m3-navigation-bar__destination[aria-current="page"] .m3-navigation-bar__icon {
+    color: HighlightText;
+  }
+
+  .m3-navigation-bar--horizontal
+    .m3-navigation-bar__destination[aria-current="page"]
+    .m3-navigation-bar__label {
+    color: HighlightText;
+  }
+
+  .m3-navigation-bar__destination[aria-current="page"]::before {
+    background: Highlight;
+  }
+}

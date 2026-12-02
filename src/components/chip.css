@@ -1,0 +1,119 @@
+/* Chip — 32dp de alto, radio 12, icono 18. */
+
+.m3-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  /* 16 sin icono; 8 a cada lado cuando hay icono líder. */
+  padding-inline: var(--space-4);
+  /* El borde reduce la caja de padding: el target de `::after` lo descuenta. */
+  --m3-chip-border-width: 1px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium); /* UnselectedShape: 12 */
+  background: transparent;
+  max-inline-size: 100%;
+  /* Puede encogerse cuando la etiqueta no cabe: la elipsis del label solo
+     funciona si la caja no se dimensiona por su min-content. */
+  min-inline-size: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  cursor: pointer;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    border-color var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast),
+    color var(--md-sys-motion-effects-fast),
+    box-shadow var(--md-sys-motion-effects-fast);
+}
+
+.m3-chip:hover:not(:disabled) {
+  /* Capa con sombra interna: no sustituye el relleno del seleccionado. */
+  box-shadow: inset 0 0 0 999px color-mix(in oklab, currentColor 8%, transparent);
+}
+
+.m3-chip:disabled {
+  cursor: not-allowed;
+  background: transparent;
+  border-color: color-mix(
+    in oklab,
+    var(--md-sys-color-outline-variant) 12%,
+    transparent
+  );
+  color: color-mix(in oklab, var(--md-sys-color-on-surface-variant) 38%, transparent);
+}
+
+.m3-chip--selected:disabled {
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-secondary-container) 12%,
+    transparent
+  );
+  border-color: transparent;
+  color: color-mix(in oklab, var(--md-sys-color-on-secondary-container) 38%, transparent);
+}
+
+/* Con icono líder, 8 a cada lado. */
+.m3-chip:has(> .m3-icon:first-child) {
+  padding-inline: var(--space-2);
+}
+
+/* Pulsado: cambia de forma (PressedShape CornerSmall) y capa al 10 %. */
+.m3-chip:active:not(:disabled) {
+  border-radius: var(--md-sys-shape-corner-small);
+  box-shadow: inset 0 0 0 999px color-mix(in oklab, currentColor 10%, transparent);
+}
+
+/* Foco: capa de estado además del anillo global, sin tocar el fondo. */
+.m3-chip:focus-visible {
+  box-shadow: inset 0 0 0 999px color-mix(in oklab, currentColor 10%, transparent);
+}
+
+/* Seleccionado: forma completa además del tono; el check lo aporta el markup.
+ * Sin el cambio de forma el estado dependería solo del color. */
+.m3-chip--selected {
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  border-color: transparent;
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-chip__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .m3-chip::after {
+    content: "";
+    position: absolute;
+    /* (48 - 32) / 2 = 8 desde el border box; el borde lo descuenta. */
+    inset: calc(-8px - var(--m3-chip-border-width, 0px));
+  }
+}
+
+/* --- Alto contraste ------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .m3-chip {
+    border: 1px solid CanvasText;
+  }
+
+  .m3-chip--selected {
+    border-color: Highlight;
+  }
+
+  /* Fondos y colores de `color-mix` caen a Canvas/CanvasText: sin GrayText el
+   * chip deshabilitado se lee igual que el habilitado. */
+  .m3-chip:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

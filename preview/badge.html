@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Badge — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/badge.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .preview {
+        max-inline-size: 1100px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 5vw, 3rem);
+      }
+
+      .preview__head {
+        display: grid;
+        gap: var(--space-3);
+      }
+
+      .preview__lead {
+        max-inline-size: 65ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .preview section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-5);
+      }
+
+      .demo-action {
+        display: inline-grid;
+        place-items: center;
+        inline-size: 48px;
+        block-size: 48px;
+        border: 0;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: transparent;
+        color: var(--md-sys-color-on-surface-variant);
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .demo-action:hover:not(:disabled) {
+        background: color-mix(in oklab, currentColor 8%, transparent);
+      }
+
+      .demo-action:disabled {
+        opacity: 0.38;
+        cursor: not-allowed;
+      }
+
+      .demo-destination {
+        display: grid;
+        justify-items: center;
+        gap: var(--space-1);
+        min-inline-size: 88px;
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--md-sys-shape-corner-large);
+        color: var(--md-sys-color-on-surface-variant);
+        text-decoration: none;
+      }
+
+      .demo-destination:hover {
+        background: color-mix(in oklab, currentColor 8%, transparent);
+      }
+
+      .demo-destination[aria-current="page"] {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+      }
+
+      .demo-label {
+        font-size: var(--md-sys-typescale-label-medium-size);
+        line-height: var(--md-sys-typescale-label-medium-line);
+        letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+        font-weight: var(--md-sys-typescale-label-medium-weight);
+      }
+
+      .demo-nav {
+        display: flex;
+        justify-content: space-around;
+        gap: var(--space-2);
+        inline-size: min(100%, 420px);
+        padding: var(--space-2);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container);
+      }
+
+      .demo-panel {
+        display: grid;
+        gap: var(--space-4);
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .demo-panel .row {
+        gap: var(--space-4);
+      }
+
+      .demo-panel--narrow {
+        max-inline-size: 460px;
+      }
+
+      .demo-note {
+        max-inline-size: 62ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .demo-inline {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+        margin: 0;
+      }
+
+      .demo-code {
+        margin: 0;
+        padding: var(--space-4);
+        overflow: auto;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+
+      code {
+        font-family: var(--md-ref-typeface-mono);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="preview">
+      <header class="preview__head">
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Material 3 Expressive · CSS
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Badge</h1>
+        <p class="m3-type-body-large preview__lead">
+          Notificación o contador anclado a la esquina superior de cierre de un
+          icono. Punto de 6 dp para “hay algo nuevo”; pastilla de 16 dp para
+          contar. No es interactivo: el destino que lo contiene conserva el
+          foco y el objetivo táctil de 48 px.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Punto (pequeño)</h2>
+        <div class="row">
+          <a class="demo-action" href="#avisos" aria-label="Avisos, hay novedades">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">notifications</span>
+              <span class="m3-badge m3-badge--dot" aria-hidden="true"></span>
+            </span>
+          </a>
+
+          <button class="demo-action" type="button" aria-label="Correo, hay novedades">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">mail</span>
+              <span class="m3-badge m3-badge--dot" aria-hidden="true"></span>
+            </span>
+          </button>
+
+          <a class="demo-destination" href="#alertas" aria-label="Alertas, hay novedades">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">warning</span>
+              <span class="m3-badge m3-badge--dot" aria-hidden="true"></span>
+            </span>
+            <span class="demo-label">Alertas</span>
+          </a>
+        </div>
+
+        <div class="demo-inline">
+          <span class="m3-badge m3-badge--dot" role="img" aria-label="Nueva notificación"></span>
+          <span class="m3-type-body-medium demo-note">
+            Punto suelto con <code>role="img"</code> y nombre accesible, para
+            cuando no hay un destino que lo nombre.
+          </span>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Grande (contador)</h2>
+        <div class="row">
+          <a class="demo-destination" href="#mensajes" aria-label="Mensajes, 3 sin leer">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">chat_bubble</span>
+              <span class="m3-badge" aria-hidden="true">3</span>
+            </span>
+            <span class="demo-label">Mensajes</span>
+          </a>
+
+          <a class="demo-destination" href="#bandeja" aria-label="Bandeja de entrada, 12 sin leer">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">inbox</span>
+              <span class="m3-badge" aria-hidden="true">12</span>
+            </span>
+            <span class="demo-label">Bandeja</span>
+          </a>
+
+          <a class="demo-destination" href="#comentarios" aria-label="Comentarios, 128 sin leer">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">forum</span>
+              <span class="m3-badge" aria-hidden="true">128</span>
+            </span>
+            <span class="demo-label">Comentarios</span>
+          </a>
+
+          <a class="demo-destination" href="#seguidores" aria-label="Seguidores, más de 999 nuevos">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">group</span>
+              <span class="m3-badge m3-badge--large" aria-hidden="true">999+</span>
+            </span>
+            <span class="demo-label">Seguidores</span>
+          </a>
+        </div>
+
+        <p class="m3-type-body-large demo-inline">
+          Bandeja
+          <span class="m3-badge">12<span class="visually-hidden"> sin leer</span></span>
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">En contexto</h2>
+        <nav class="demo-nav" aria-label="Ejemplo de navegación">
+          <a class="demo-destination" href="#inicio" aria-current="page">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon m3-icon--filled" aria-hidden="true">home</span>
+            </span>
+            <span class="demo-label">Inicio</span>
+          </a>
+
+          <a class="demo-destination" href="#bandeja" aria-label="Mensajes, 12 sin leer">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">chat_bubble</span>
+              <span class="m3-badge" aria-hidden="true">12</span>
+            </span>
+            <span class="demo-label">Mensajes</span>
+          </a>
+
+          <a class="demo-destination" href="#alertas" aria-label="Alertas, hay novedades">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">warning</span>
+              <span class="m3-badge m3-badge--dot" aria-hidden="true"></span>
+            </span>
+            <span class="demo-label">Alertas</span>
+          </a>
+        </nav>
+        <p class="m3-type-body-medium demo-note">
+          En la barra de navegación el badge del destino seleccionado se oculta;
+          aquí “Inicio” está activo y no lleva contador.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Oculto y vacío</h2>
+        <div class="row">
+          <a class="demo-action" href="#favoritos" aria-label="Favoritos, sin novedades">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">bookmark</span>
+              <span class="m3-badge m3-badge--dot m3-badge--hidden" aria-hidden="true"></span>
+            </span>
+          </a>
+
+          <a class="demo-action" href="#descargas" aria-label="Descargas, sin pendientes">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">download</span>
+              <span class="m3-badge" aria-hidden="true"></span>
+            </span>
+          </a>
+
+          <p class="m3-type-body-medium demo-note">
+            Izquierda: punto con <code>m3-badge--hidden</code>, contador en cero.
+            Derecha: badge grande sin etiqueta; <code>:empty</code> lo deja de
+            pintar. El nodo sigue en el DOM para poder alternarlo.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Destino deshabilitado</h2>
+        <div class="row">
+          <button class="demo-action" type="button" disabled aria-label="Bandeja de entrada, 12 sin leer">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">inbox</span>
+              <span class="m3-badge" aria-hidden="true">12</span>
+            </span>
+          </button>
+          <p class="m3-type-body-medium demo-note">
+            El badge no tiene estado propio: M3 no le hereda <em>disabled</em>.
+            La atenuación la aplica el destino completo, no el badge.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
+        <div class="demo-panel demo-panel--narrow" dir="rtl">
+          <div class="row">
+            <a class="demo-destination" href="#rasail" aria-label="الرسائل، 12 غير مقروءة">
+              <span class="m3-badge-anchor">
+                <span class="m3-icon" aria-hidden="true">chat_bubble</span>
+                <span class="m3-badge" aria-hidden="true">12</span>
+              </span>
+              <span class="demo-label">الرسائل</span>
+            </a>
+
+            <a class="demo-destination" href="#tanbihat" aria-label="التنبيهات، هناك جديد">
+              <span class="m3-badge-anchor">
+                <span class="m3-icon" aria-hidden="true">warning</span>
+                <span class="m3-badge m3-badge--dot" aria-hidden="true"></span>
+              </span>
+              <span class="demo-label">التنبيهات</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
+        <div class="demo-panel" data-mode="light">
+          <div class="row">
+            <a class="demo-destination" href="#claro" aria-label="Mensajes, 12 sin leer">
+              <span class="m3-badge-anchor">
+                <span class="m3-icon" aria-hidden="true">chat_bubble</span>
+                <span class="m3-badge" aria-hidden="true">12</span>
+              </span>
+              <span class="demo-label">Mensajes</span>
+            </a>
+
+            <a class="demo-destination" href="#claro-avisos" aria-label="Avisos, hay novedades">
+              <span class="m3-badge-anchor">
+                <span class="m3-icon" aria-hidden="true">notifications</span>
+                <span class="m3-badge m3-badge--dot" aria-hidden="true"></span>
+              </span>
+              <span class="demo-label">Avisos</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
+        <pre class="demo-code"><code>&lt;a class="mi-accion" href="/bandeja"
+   aria-label="Bandeja de entrada, 12 sin leer"&gt;
+  &lt;span class="m3-badge-anchor"&gt;
+    &lt;span class="m3-icon" aria-hidden="true"&gt;inbox&lt;/span&gt;
+    &lt;span class="m3-badge" aria-hidden="true"&gt;12&lt;/span&gt;
+  &lt;/span&gt;
+&lt;/a&gt;</code></pre>
+
+        <pre class="demo-code"><code>&lt;span class="m3-badge-anchor"&gt;
+  &lt;span class="m3-icon" aria-hidden="true"&gt;notifications&lt;/span&gt;
+  &lt;span class="m3-badge m3-badge--dot" aria-hidden="true"&gt;&lt;/span&gt;
+&lt;/span&gt;</code></pre>
+
+        <pre class="demo-code"><code>&lt;!-- contador en cero: se conserva y se oculta --&gt;
+&lt;span class="m3-badge m3-badge--hidden" aria-hidden="true"&gt;0&lt;/span&gt;</code></pre>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,118 @@
+/* Outlined text field — alto 56, radio 4, outline 1 → 2 en foco. */
+
+.m3-field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.m3-field__control {
+  position: relative;
+}
+
+.m3-field__input {
+  width: 100%;
+  height: 56px; /* OutlinedTextField ContainerHeight */
+  padding: 0 var(--space-4);
+  border: 1px solid var(--md-sys-color-outline); /* OutlineWidth 1.0.dp */
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  caret-color: var(--md-sys-color-primary);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line);
+  transition:
+    border-color var(--md-sys-motion-effects-fast),
+    border-width var(--md-sys-motion-effects-fast);
+}
+
+.m3-field__input:hover:not(:disabled) {
+  border-color: var(--md-sys-color-on-surface);
+}
+
+.m3-field__input:focus {
+  outline: none;
+  border-color: var(--md-sys-color-primary);
+  border-width: 2px; /* FocusOutlineWidth 2.0.dp */
+  padding: 0 calc(var(--space-4) - 1px);
+}
+
+.m3-field__input:disabled {
+  cursor: not-allowed;
+}
+
+/* El estado deshabilitado nativo también debe verse: el atributo `disabled`
+ * no basta para el consumidor que no añade la clase. */
+.m3-field:has(.m3-field__input:disabled) {
+  opacity: 0.38; /* Disabled*Opacity */
+}
+
+.m3-field__label {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  top: 50%;
+  padding: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-large-size);
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition:
+    top var(--md-sys-motion-effects-fast),
+    font-size var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast);
+}
+
+.m3-field__input:focus + .m3-field__label,
+.m3-field__input:not(:placeholder-shown) + .m3-field__label {
+  top: 0;
+  /* El padding del notch se suma al inset: compensa para que el texto quede
+   * alineado con el valor del input. */
+  inset-inline-start: calc(var(--space-4) - var(--space-1));
+  padding: 0 var(--space-1);
+  font-size: var(--md-sys-typescale-body-small-size);
+  background: var(--text-field-label-background, var(--md-sys-color-surface));
+}
+
+.m3-field__input:focus + .m3-field__label {
+  color: var(--md-sys-color-primary);
+}
+
+.m3-field--error .m3-field__input {
+  border-color: var(--md-sys-color-error);
+}
+
+/* El error gana al hover y al foco: el borde no debe volver a neutro. */
+.m3-field--error .m3-field__input:hover:not(:disabled),
+.m3-field--error .m3-field__input:focus {
+  border-color: var(--md-sys-color-error);
+}
+
+.m3-field--error .m3-field__label,
+.m3-field--error .m3-field__support {
+  color: var(--md-sys-color-error);
+}
+
+.m3-field--error .m3-field__input:focus + .m3-field__label {
+  color: var(--md-sys-color-error);
+}
+
+/* En alto contraste el color no distingue el error: el borde doble sí. */
+@media (forced-colors: active) {
+  .m3-field--error .m3-field__input {
+    border-style: double;
+    border-width: 3px; /* señal no cromática del error */
+  }
+}
+
+.m3-field__support {
+  padding-inline: var(--space-4);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+}
+
+.m3-field--disabled {
+  opacity: 0.38;
+}

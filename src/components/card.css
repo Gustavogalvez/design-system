@@ -1,0 +1,133 @@
+/* Card — Material 3 Expressive.
+ * 12dp de radio, 16dp de padding y 8dp entre tarjetas.
+ * Elevada: 1 → hover 2 → pressed 1. Rellena y contorno: 0 → hover 1 → pressed 0.
+ * La capa de estado (hover 8 %, focus 10 %, pressed 10 %) va en un ::before
+ * bajo el contenido, para que funcione en cualquier variante y elemento.
+ */
+
+.m3-card {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border: 1px solid transparent; /* OutlineWidth 1.0.dp (solo outlined) */
+  border-radius: var(--md-sys-shape-corner-medium);
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+  /* Recorta media a sangre en la esquina; no recorta foco ni sombra. */
+  overflow: clip;
+  /* URLs, hashes y correos largos no deben romper la contención. */
+  overflow-wrap: anywhere;
+  transition:
+    box-shadow var(--md-sys-motion-effects-default),
+    opacity var(--md-sys-motion-effects-fast);
+}
+
+/* Media a sangre: cancela el padding y el contenedor recorta la esquina. */
+.m3-card__media {
+  display: block;
+  inline-size: calc(100% + var(--space-4) * 2);
+  margin: calc(var(--space-4) * -1);
+  margin-block-end: var(--space-4);
+  object-fit: cover;
+}
+
+.m3-card--elevated {
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-level-1);
+}
+
+.m3-card--filled {
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+.m3-card--outlined {
+  background: var(--md-sys-color-surface);
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+/* --- Interactiva ---------------------------------------------------------- */
+
+.m3-card--interactive {
+  cursor: pointer;
+}
+
+.m3-card--interactive::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--md-sys-color-on-surface);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-card--interactive:hover::before {
+  opacity: var(--state-hover);
+}
+
+.m3-card--interactive:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-card--interactive:active::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-card--elevated.m3-card--interactive:hover {
+  box-shadow: var(--md-sys-elevation-level-2);
+}
+
+.m3-card--filled.m3-card--interactive:hover,
+.m3-card--outlined.m3-card--interactive:hover {
+  box-shadow: var(--md-sys-elevation-level-1);
+}
+
+.m3-card--elevated.m3-card--interactive:active {
+  box-shadow: var(--md-sys-elevation-level-1);
+}
+
+.m3-card--filled.m3-card--interactive:active,
+.m3-card--outlined.m3-card--interactive:active {
+  box-shadow: var(--md-sys-elevation-level-0);
+}
+
+/* El foco conserva el radio de la tarjeta; base.css usa 4px para el genérico. */
+.m3-card--interactive:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* --- Deshabilitada -------------------------------------------------------- */
+
+/* M3 publica 0.38 para el contenedor. `pointer-events` no quita el foco:
+ * el consumidor debe quitar href/tabindex o poner tabindex="-1". */
+.m3-card--disabled,
+.m3-card[aria-disabled="true"],
+.m3-card:disabled {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+/* --- Alto contraste -------------------------------------------------------
+   Los tres rellenos se aplanan a Canvas y las tarjetas quedan sin límite. El
+   borde ya existe (transparente), así que basta con darle un color de sistema:
+   no suma tamaño ni mueve el contenido. */
+
+@media (forced-colors: active) {
+  .m3-card {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+}
+
+/* `hidden` manda sobre el `display: block` de la tarjeta: sin esto, una tarjeta
+ * con `hidden` seguiría pintándose (el reset del navegador pierde contra el
+ * autor). */
+.m3-card[hidden] {
+  display: none;
+}

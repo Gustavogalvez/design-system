@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Carousel — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/carousel.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .page {
+        max-inline-size: 1080px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 4vw, 3rem);
+      }
+
+      .page header {
+        display: grid;
+        gap: var(--space-2);
+      }
+
+      .page h1,
+      .page h2,
+      .page p {
+        margin: 0;
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-3);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .eyebrow {
+        color: var(--md-sys-color-primary);
+      }
+
+      .hint {
+        max-inline-size: 72ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .frame {
+        min-inline-size: 0; /* el grid no fuerza el ancho de contenido */
+        overflow: clip;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface);
+      }
+
+      .frame--narrow {
+        max-inline-size: 320px;
+      }
+
+      .frame__note {
+        display: grid;
+        gap: var(--space-1);
+        padding: var(--space-4) var(--space-5) 0;
+      }
+
+      .frame__note p:last-child {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .frame__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: var(--space-2) var(--space-4);
+        border-block-end: 1px solid var(--md-sys-color-outline-variant);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .notes {
+        display: grid;
+        gap: var(--space-2);
+        max-inline-size: 76ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .notes code {
+        font-family: var(--md-ref-typeface-mono);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .states {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-5);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      kbd {
+        padding: 0.1em 0.35em;
+        border: 1px solid var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-extra-small);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.85em;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large eyebrow">Contención · Material 3 Expressive</p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">Carousel</h1>
+        <p class="m3-type-body-large hint">
+          Lista horizontal de elementos visuales sobre <code>&lt;ul&gt;</code> +
+          <code>&lt;li&gt;</code> + <code>&lt;a&gt;</code>. Scroll nativo
+          (<code>overflow-x: auto</code> + scroll-snap), sin JavaScript: rueda, trackpad,
+          táctil, <kbd>Tab</kbd> y puntos ancla. Multi-browse, hero y uncontained.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Multi-browse</h2>
+        <p class="m3-type-body-medium hint">
+          Grande, mediano y pequeño conviviendo. Radio 16, separación 8 y padding lateral 16.
+          El pequeño siempre queda parcialmente visible: esa es la señal de que hay más,
+          porque la barra de scroll está oculta. Desplaza con trackpad o táctil.
+        </p>
+        <div class="frame">
+          <div class="frame__note">
+            <p class="m3-type-title-small">Cartelera del fin de semana</p>
+            <p class="m3-type-body-small">7 elementos · snap obligatorio</p>
+          </div>
+          <div class="m3-carousel m3-carousel--multi-browse">
+            <ul class="m3-carousel__scroller" role="list" aria-label="Cartelera del fin de semana">
+              <li class="m3-carousel__item m3-carousel__item--large">
+                <a class="m3-carousel__link" href="#mb-1">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%238f6bd4'/%3E%3Ccircle cx='310' cy='80' r='92' fill='%23ffffff' fill-opacity='.18'/%3E%3Cpath d='M0 300L150 120 300 300Z' fill='%23120a1e' fill-opacity='.18'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Noche de jazz</span>
+                    <span class="m3-carousel__label">Sábado · 20:00</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--medium">
+                <a class="m3-carousel__link" href="#mb-2">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%235c8a4a'/%3E%3Ccircle cx='90' cy='70' r='54' fill='%23ffffff' fill-opacity='.2'/%3E%3Ccircle cx='300' cy='230' r='90' fill='%23001c00' fill-opacity='.16'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Mercado de diseño</span>
+                    <span class="m3-carousel__label">Domingo</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--small">
+                <a class="m3-carousel__link" href="#mb-3" aria-label="Taller de cerámica">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23c98a2e'/%3E%3Cpath d='M0 300L400 0 400 300Z' fill='%23ffffff' fill-opacity='.16'/%3E%3Ccircle cx='120' cy='90' r='60' fill='%23ffffff' fill-opacity='.18'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Taller de cerámica</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--large">
+                <a class="m3-carousel__link" href="#mb-4">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%233f6fa8'/%3E%3Crect x='50' y='60' width='120' height='120' rx='28' fill='%23ffffff' fill-opacity='.18'/%3E%3Crect x='210' y='120' width='140' height='140' rx='34' fill='%23000' fill-opacity='.14'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Cine al aire libre</span>
+                    <span class="m3-carousel__label">Viernes · 21:00</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--medium">
+                <a class="m3-carousel__link" href="#mb-5">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23b5547f'/%3E%3Ccircle cx='200' cy='150' r='110' fill='%23ffffff' fill-opacity='.14'/%3E%3Ccircle cx='200' cy='150' r='52' fill='%23ffffff' fill-opacity='.22'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Ruta gastronómica</span>
+                    <span class="m3-carousel__label">Sábado</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--small">
+                <a class="m3-carousel__link" href="#mb-6" aria-label="Concierto acústico">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%232f8b86'/%3E%3Cpath d='M0 250L120 60 240 250Z' fill='%23ffffff' fill-opacity='.16'/%3E%3Cpath d='M160 300L300 90 400 300Z' fill='%23000' fill-opacity='.12'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Concierto acústico</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--large">
+                <a class="m3-carousel__link" href="#mb-7">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%234b4f9e'/%3E%3Cpath d='M0 300L110 130 210 300Z' fill='%23ffffff' fill-opacity='.16'/%3E%3Cpath d='M150 300L280 90 400 300Z' fill='%23ffffff' fill-opacity='.1'/%3E%3Ccircle cx='320' cy='70' r='40' fill='%23ffffff' fill-opacity='.25'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Exposición de fotografía</span>
+                    <span class="m3-carousel__label">Hasta el 30</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Hero</h2>
+        <p class="m3-type-body-medium hint">
+          Un elemento grande por vista con el siguiente asomando. Radio 28 y
+          <code>scroll-snap-stop: always</code>: se recorre de uno en uno. Los puntos son
+          enlaces ancla —sin JS— y su caja táctil mide 48.
+        </p>
+        <div class="frame">
+          <div class="frame__bar">
+            <span class="m3-type-title-small">Estrenos de la semana</span>
+            <a class="m3-type-label-large" href="#estrenos-todos">Ver todo</a>
+          </div>
+          <div class="m3-carousel m3-carousel--hero">
+            <ul class="m3-carousel__scroller" role="list" aria-label="Estrenos de la semana">
+              <li class="m3-carousel__item" id="hero-1">
+                <a class="m3-carousel__link" href="#hero-1">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%237a5bbd'/%3E%3Ccircle cx='300' cy='70' r='110' fill='%23ffffff' fill-opacity='.14'/%3E%3Cpath d='M0 300L120 140 260 300Z' fill='%23120a1e' fill-opacity='.2'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">La costa lejana</span>
+                    <span class="m3-carousel__label">Drama · 1 h 48 min</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item" id="hero-2">
+                <a class="m3-carousel__link" href="#hero-2">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%233d7f74'/%3E%3Ccircle cx='110' cy='90' r='70' fill='%23ffffff' fill-opacity='.18'/%3E%3Cpath d='M0 300L220 110 400 300Z' fill='%23001c1a' fill-opacity='.18'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Bajo el agua clara</span>
+                    <span class="m3-carousel__label">Documental · 1 h 12 min</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item" id="hero-3">
+                <a class="m3-carousel__link" href="#hero-3">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23b3763a'/%3E%3Ccircle cx='250' cy='150' r='120' fill='%23ffffff' fill-opacity='.13'/%3E%3Crect x='40' y='60' width='90' height='180' rx='20' fill='%23000' fill-opacity='.14'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">El último verano</span>
+                    <span class="m3-carousel__label">Comedia · 1 h 35 min</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item" id="hero-4">
+                <a class="m3-carousel__link" href="#hero-4">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%2354498f'/%3E%3Ccircle cx='320' cy='220' r='130' fill='%23ffffff' fill-opacity='.12'/%3E%3Cpath d='M0 0L180 300 0 300Z' fill='%23ffffff' fill-opacity='.12'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Órbita</span>
+                    <span class="m3-carousel__label">Ciencia ficción · 2 h 06 min</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item" id="hero-5">
+                <a class="m3-carousel__link" href="#hero-5">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%238a4560'/%3E%3Ccircle cx='200' cy='100' r='80' fill='%23ffffff' fill-opacity='.16'/%3E%3Cpath d='M0 300L400 140 400 300Z' fill='%23000' fill-opacity='.16'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Cartas del sur</span>
+                    <span class="m3-carousel__label">Drama · 1 h 58 min</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+            <div class="m3-carousel__dots" role="group" aria-label="Posiciones de los estrenos">
+              <a
+                class="m3-carousel__dot"
+                href="#hero-1"
+                aria-current="true"
+                aria-label="Ir a la posición 1"
+              >
+                <span class="m3-carousel__dot-mark" aria-hidden="true"></span>
+              </a>
+              <a class="m3-carousel__dot" href="#hero-2" aria-label="Ir a la posición 2">
+                <span class="m3-carousel__dot-mark" aria-hidden="true"></span>
+              </a>
+              <a class="m3-carousel__dot" href="#hero-3" aria-label="Ir a la posición 3">
+                <span class="m3-carousel__dot-mark" aria-hidden="true"></span>
+              </a>
+              <a class="m3-carousel__dot" href="#hero-4" aria-label="Ir a la posición 4">
+                <span class="m3-carousel__dot-mark" aria-hidden="true"></span>
+              </a>
+              <a class="m3-carousel__dot" href="#hero-5" aria-label="Ir a la posición 5">
+                <span class="m3-carousel__dot-mark" aria-hidden="true"></span>
+              </a>
+            </div>
+          </div>
+          <div class="m3-carousel__footer" style="padding-block-end: var(--space-3)">
+            <a class="m3-type-label-large" href="#estrenos-todos">Ver todos los estrenos</a>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Uncontained</h2>
+        <p class="m3-type-body-medium hint">
+          Tamaño único y flujo hasta el borde: sin padding final, el siguiente elemento se
+          corta contra la ventana. Snap de proximidad, que suaviza al soltar sin secuestrar
+          el gesto.
+        </p>
+        <div class="frame">
+          <div class="m3-carousel m3-carousel--uncontained">
+            <ul class="m3-carousel__scroller" role="list" aria-label="Recomendaciones">
+              <li class="m3-carousel__item">
+                <a class="m3-carousel__link" href="#un-1">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%235b6f9e'/%3E%3Ccircle cx='310' cy='70' r='80' fill='%23ffffff' fill-opacity='.17'/%3E%3Cpath d='M0 300L170 110 340 300Z' fill='%23000' fill-opacity='.15'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Senderos del norte</span>
+                    <span class="m3-carousel__label">Guía de viaje</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item">
+                <a class="m3-carousel__link" href="#un-2">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%234f7a52'/%3E%3Ccircle cx='100' cy='200' r='90' fill='%23ffffff' fill-opacity='.14'/%3E%3Ccircle cx='300' cy='90' r='60' fill='%23000' fill-opacity='.12'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Huerto urbano</span>
+                    <span class="m3-carousel__label">Curso corto</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item">
+                <a class="m3-carousel__link" href="#un-3">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23a9763d'/%3E%3Cpath d='M0 0L200 300 0 300Z' fill='%23ffffff' fill-opacity='.15'/%3E%3Ccircle cx='330' cy='80' r='55' fill='%23ffffff' fill-opacity='.2'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Pan de masa madre</span>
+                    <span class="m3-carousel__label">Recetario</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item">
+                <a class="m3-carousel__link" href="#un-4">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%236d4f8c'/%3E%3Ccircle cx='200' cy='150' r='120' fill='%23ffffff' fill-opacity='.1'/%3E%3Cpath d='M80 300L200 80 320 300Z' fill='%23000' fill-opacity='.14'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Retratos de barrio</span>
+                    <span class="m3-carousel__label">Fotografía</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item">
+                <a class="m3-carousel__link" href="#un-5">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%233f7f86'/%3E%3Crect x='60' y='40' width='130' height='130' rx='30' fill='%23ffffff' fill-opacity='.15'/%3E%3Ccircle cx='300' cy='210' r='95' fill='%23000' fill-opacity='.13'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Rutas en bici</span>
+                    <span class="m3-carousel__label">Mapas</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Alturas distintas</h2>
+        <p class="m3-type-body-medium hint">
+          El alto es un mínimo, no una altura fija: se ajusta por elemento con
+          <code>--m3-carousel-item-block-size</code>. Los elementos se centran en vertical y
+          el texto puede crecer al 200 % sin recortarse.
+        </p>
+        <div class="frame">
+          <div class="m3-carousel m3-carousel--multi-browse">
+            <ul class="m3-carousel__scroller" role="list" aria-label="Alturas mixtas">
+              <li class="m3-carousel__item m3-carousel__item--large">
+                <a class="m3-carousel__link" href="#alt-1" style="--m3-carousel-item-block-size: 260px">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%238a5f9c'/%3E%3Ccircle cx='300' cy='80' r='90' fill='%23ffffff' fill-opacity='.16'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Alto 260</span>
+                    <span class="m3-carousel__label">Grande</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--medium">
+                <a class="m3-carousel__link" href="#alt-2" style="--m3-carousel-item-block-size: 180px">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%235f8a6c'/%3E%3Ccircle cx='120' cy='90' r='60' fill='%23ffffff' fill-opacity='.2'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Alto 180</span>
+                    <span class="m3-carousel__label">Mediano</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--small">
+                <a
+                  class="m3-carousel__link"
+                  href="#alt-3"
+                  style="--m3-carousel-item-block-size: 220px"
+                  aria-label="Alto 220, pequeño"
+                >
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23b57a3d'/%3E%3Cpath d='M0 300L400 0 400 300Z' fill='%23ffffff' fill-opacity='.15'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Alto 220</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--large">
+                <a class="m3-carousel__link" href="#alt-4" style="--m3-carousel-item-block-size: 320px">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%234b5f9e'/%3E%3Ccircle cx='200' cy='150' r='100' fill='%23ffffff' fill-opacity='.12'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Alto 320</span>
+                    <span class="m3-carousel__label">Grande</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">En 320 px</h2>
+        <p class="m3-type-body-medium hint">
+          Ancho de móvil compacto: el grande y el mediano caben y el pequeño asoma 40 de sus
+          48. El texto se mantiene en una o dos líneas.
+        </p>
+        <div class="frame frame--narrow">
+          <div class="m3-carousel m3-carousel--multi-browse">
+            <ul class="m3-carousel__scroller" role="list" aria-label="Cartelera compacta">
+              <li class="m3-carousel__item m3-carousel__item--large">
+                <a class="m3-carousel__link" href="#sm-1">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%237d5cb8'/%3E%3Ccircle cx='300' cy='90' r='80' fill='%23ffffff' fill-opacity='.15'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Feria del libro</span>
+                    <span class="m3-carousel__label">Todo el mes</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--medium">
+                <a class="m3-carousel__link" href="#sm-2">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23598a5d'/%3E%3Ccircle cx='110' cy='180' r='70' fill='%23ffffff' fill-opacity='.16'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Talleres</span>
+                    <span class="m3-carousel__label">Gratis</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--small">
+                <a class="m3-carousel__link" href="#sm-3" aria-label="Música en vivo">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23c07a35'/%3E%3Cpath d='M0 300L400 0 400 300Z' fill='%23ffffff' fill-opacity='.14'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Música en vivo</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--large">
+                <a class="m3-carousel__link" href="#sm-4">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%233d7f74'/%3E%3Ccircle cx='200' cy='140' r='90' fill='%23ffffff' fill-opacity='.13'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Cine de barrio</span>
+                    <span class="m3-carousel__label">Jueves</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Tema claro</h2>
+        <p class="m3-type-body-medium hint">
+          Los roles se invierten solos. El velo del texto es <code>surface</code> opaco abajo:
+          el título mide lo mismo que sobre el fondo aunque la imagen sea clara.
+        </p>
+        <div class="frame" data-mode="light">
+          <div class="m3-carousel m3-carousel--multi-browse">
+            <ul class="m3-carousel__scroller" role="list" aria-label="Cartelera en claro">
+              <li class="m3-carousel__item m3-carousel__item--large">
+                <a class="m3-carousel__link" href="#lt-1">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23a98bd8'/%3E%3Ccircle cx='310' cy='70' r='90' fill='%23ffffff' fill-opacity='.28'/%3E%3Cpath d='M0 300L150 130 300 300Z' fill='%233a2b53' fill-opacity='.12'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Feria de diseño</span>
+                    <span class="m3-carousel__label">Sábado · 11:00</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--medium">
+                <a class="m3-carousel__link" href="#lt-2">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%2392bd8a'/%3E%3Ccircle cx='90' cy='90' r='60' fill='%23ffffff' fill-opacity='.3'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Mercado</span>
+                    <span class="m3-carousel__label">Domingo</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--small">
+                <a class="m3-carousel__link" href="#lt-3" aria-label="Taller de cerámica">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23d9ae70'/%3E%3Cpath d='M0 300L400 0 400 300Z' fill='%23ffffff' fill-opacity='.24'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Taller de cerámica</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--large">
+                <a class="m3-carousel__link" href="#lt-4">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%238fb2d6'/%3E%3Crect x='60' y='50' width='120' height='120' rx='28' fill='%23ffffff' fill-opacity='.28'/%3E%3Crect x='210' y='120' width='150' height='150' rx='36' fill='%233a2b53' fill-opacity='.1'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Cine de verano</span>
+                    <span class="m3-carousel__label">Viernes · 21:30</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Derecha a izquierda</h2>
+        <p class="m3-type-body-medium hint">
+          Propiedades lógicas: el orden se espeja solo, el padding y el snap arrancan por la
+          derecha y no hay <code>left</code>, <code>right</code> ni <code>translateX</code>.
+        </p>
+        <div class="frame" dir="rtl" lang="ar">
+          <div class="m3-carousel m3-carousel--multi-browse">
+            <ul class="m3-carousel__scroller" role="list" aria-label="فعاليات نهاية الأسبوع">
+              <li class="m3-carousel__item m3-carousel__item--large">
+                <a class="m3-carousel__link" href="#rtl-1">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%238a63c9'/%3E%3Ccircle cx='300' cy='80' r='90' fill='%23ffffff' fill-opacity='.16'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">حفلة الجاز</span>
+                    <span class="m3-carousel__label">السبت · 20:00</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--medium">
+                <a class="m3-carousel__link" href="#rtl-2">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%235c8a4a'/%3E%3Ccircle cx='110' cy='90' r='60' fill='%23ffffff' fill-opacity='.2'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">سوق التصميم</span>
+                    <span class="m3-carousel__label">الأحد</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--small">
+                <a class="m3-carousel__link" href="#rtl-3" aria-label="ورشة الخزف">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23c98a2e'/%3E%3Cpath d='M0 300L400 0 400 300Z' fill='%23ffffff' fill-opacity='.16'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">ورشة الخزف</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--large">
+                <a class="m3-carousel__link" href="#rtl-4">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%233f6fa8'/%3E%3Crect x='60' y='60' width='120' height='120' rx='28' fill='%23ffffff' fill-opacity='.2'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">سينما الصيف</span>
+                    <span class="m3-carousel__label">الجمعة</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Deshabilitado</h2>
+        <p class="m3-type-body-medium hint">
+          Un elemento no disponible: <code>&lt;button disabled&gt;</code> nativo, opacidad
+          0.38 y fuera del orden de tabulación. No se anuncia como enlace porque no lo es.
+        </p>
+        <div class="frame">
+          <div class="m3-carousel m3-carousel--multi-browse">
+            <ul class="m3-carousel__scroller" role="list" aria-label="Funciones no disponibles">
+              <li class="m3-carousel__item m3-carousel__item--large">
+                <a class="m3-carousel__link" href="#dis-1">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%236f5aa8'/%3E%3Ccircle cx='300' cy='90' r='80' fill='%23ffffff' fill-opacity='.15'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Reserva abierta</span>
+                    <span class="m3-carousel__label">Disponible</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--medium">
+                <button class="m3-carousel__link" type="button" disabled aria-disabled="true">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%2354746b'/%3E%3Ccircle cx='120' cy='200' r='80' fill='%23ffffff' fill-opacity='.14'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Sala de lectura</span>
+                    <span class="m3-carousel__label">Cerrada</span>
+                  </span>
+                </button>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--small">
+                <a class="m3-carousel__link" href="#dis-3" aria-label="Visita guiada">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23a8783c'/%3E%3Cpath d='M0 300L400 0 400 300Z' fill='%23ffffff' fill-opacity='.15'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Visita guiada</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Estados y límites</h2>
+        <div class="states">
+          <span class="m3-type-body-medium">Hover: capa 8 %</span>
+          <span class="m3-type-body-medium">Foco: capa 10 % + anillo interior</span>
+          <span class="m3-type-body-medium">Pulsado: capa 10 % + escala 0.98</span>
+          <span class="m3-type-body-medium">Punto actual: primary y 24 de largo</span>
+        </div>
+        <div class="notes m3-type-body-medium">
+          <p>
+            La tarjeta es un solo objetivo: el enlace la llena y <kbd>Tab</kbd> recorre una
+            parada por elemento. Al enfocar una tarjeta fuera de la vista, el navegador la
+            trae y el snap la alinea.
+          </p>
+          <p>
+            La barra de scroll está oculta para no sumar altura; la señal de overflow es el
+            elemento siguiente, siempre recortado. No hay flechas ni controles dentro del
+            carrusel: «Ver todo» va fuera, debajo, con 4 de separación.
+          </p>
+          <p>
+            Necesitan JavaScript: avance automático, botones anterior/siguiente, sincronizar
+            los puntos al desplazar a mano, el morphing de tamaño y el parallax. El CSS no
+            los incluye y el navegador no los puede resolver solo.
+          </p>
+          <p>
+            Con <code>prefers-reduced-motion</code> se apagan el scroll suave y la escala de
+            pulsación. En <code>forced-colors</code> el contorno pasa a
+            <code>CanvasText</code>, el velo a <code>Canvas</code> sólido y el foco y el
+            punto activo usan <code>Highlight</code>. A 200 % el título crece y el elemento
+            gana alto.
+          </p>
+        </div>
+      </section>
+    </main>
+    <script type="module">
+      import { initCarousels } from "../src/behaviors/carousel.js";
+      initCarousels();
+    </script>
+  </body>
+</html>

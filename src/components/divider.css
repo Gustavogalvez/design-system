@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Divider — Material 3 Expressive
+   Línea de 1dp en `outline-variant` (no `outline`), sin sombra ni elevación.
+   Variantes: completa (100%), inset (16/0), middle-inset (16/16) y vertical.
+   Es un elemento decorativo: no tiene estados, no tiene target y no entra en
+   el orden de tabulación.
+   ========================================================================== */
+
+.m3-divider {
+  /* --- Tokens del componente -------------------------------------------- */
+  --m3-divider-thickness: 1px; /* Thickness 1.0.dp */
+  --m3-divider-inset-start: var(--space-4); /* Inset left margin 16dp */
+  --m3-divider-inset-end: var(--space-4); /* Middle-inset right margin 16dp */
+
+  /* En grid se estira en la celda; en flujo normal y en columna flex, el ancho
+     automático ya lo llena. En fila flex hace falta `--grow` (ver abajo). */
+  justify-self: stretch;
+  align-self: stretch;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  /* La línea es un borde, no un fondo: así se imprime aunque el navegador no
+     pinte fondos, y el alto contraste la adapta solo. */
+  block-size: 0;
+  margin: 0;
+  border: 0;
+  border-block-start: var(--m3-divider-thickness) solid
+    var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-none);
+  background: none;
+  box-shadow: none;
+  /* Decorativo: no intercepta punteros ni recibe foco. */
+  pointer-events: none;
+}
+
+/* Inset: sangra 16dp al inicio y llega hasta el final (inset right 0dp).
+   Alinea con el borde de inicio de iconos, avatares o texto de lista. */
+.m3-divider--inset {
+  margin-inline-start: var(--m3-divider-inset-start);
+}
+
+/* Middle-inset: 16dp en ambos lados; separa contenido relacionado dentro de
+   una misma sección. */
+.m3-divider--middle-inset {
+  margin-inline: var(--m3-divider-inset-start) var(--m3-divider-inset-end);
+}
+
+/* Vertical: 1dp de ancho. No tiene equivalente nativo: se marca con
+   <div role="separator" aria-orientation="vertical">.
+   Se estira con el contenedor flex/grid; si el padre no lo estira, fija
+   --m3-divider-length. */
+.m3-divider--vertical {
+  align-self: stretch;
+  inline-size: 0;
+  block-size: var(--m3-divider-length, auto);
+  border: 0;
+  border-inline-start: var(--m3-divider-thickness) solid
+    var(--md-sys-color-outline-variant);
+  margin: 0;
+}
+
+/* En un contenedor flex, el divisor no tiene tamaño intrínseco: crece con esta
+   utilidad. Sirve para la horizontal en fila y para la vertical en columna. */
+.m3-divider--grow {
+  flex: 1 1 auto;
+}
+
+/* Los insets horizontales no aplican a la vertical: ahí el aire va en block. */
+.m3-divider--vertical.m3-divider--inset,
+.m3-divider--vertical.m3-divider--middle-inset {
+  margin-inline: 0;
+}
+
+/* Sin movimiento: no hay transición ni animación que reduzca, así que
+   `prefers-reduced-motion` no requiere reglas propias. */
+
+/* Alto contraste: la línea es un `border`, y el modo forzado ya reescribe su
+   color a un color de sistema (CanvasText). No hace falta regla propia; la que
+   había pintaba un `background` sobre una caja de 0 de alto y de 0 de ancho en
+   la vertical, así que nunca se veía. */
+
+/* En impresión el navegador puede aclarar los colores para ahorrar tinta. */
+@media print {
+  .m3-divider {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* `hidden` manda: el `display` propio no puede resucitar un divisor oculto. */
+.m3-divider[hidden] {
+  display: none;
+}

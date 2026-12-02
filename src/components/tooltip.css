@@ -1,0 +1,488 @@
+/* ==========================================================================
+   Tooltip — M3 Expressive
+   Burbuja transitoria que añade contexto a un disparador sin texto o con
+   acción poco obvia. Dos variantes: simple (una línea, `inverse-surface`) y
+   rica estática de solo lectura (`surface-container`, elevación 2).
+
+   Sin JavaScript: la visibilidad la resuelve `:hover` (solo en punteros con
+   hover real) y `:has(:focus-visible)` en el disparador. El tooltip nunca
+   recibe el puntero (`pointer-events: none`), así que no tapa ni desplaza al
+   disparador: el hueco de 4 dp es lo que lo separa de él.
+
+   Con `src/behaviors/tooltip.js` (opcional) la burbuja se mide, se voltea al
+   lado contrario si no cabe y se desplaza dentro del viewport con `data-side`
+   y las variables `--m3-tooltip-shift-*`. Sin ese archivo estas reglas no se
+   activan y todo funciona igual.
+
+   Contrato: el disparador y el tooltip son hijos directos de
+   `.m3-tooltip-anchor`, y el disparador apunta al tooltip con
+   `aria-describedby`.
+   ========================================================================== */
+
+.m3-tooltip-anchor {
+  /* --- Tokens del componente -------------------------------------------
+     M3 no publica estos valores como token de componente: son decisiones
+     propias documentadas en docs/tooltip.md. */
+  --m3-tooltip-gap: 4px; /* distancia con límite visual (8 dp sin él) */
+  --m3-tooltip-max-inline-size: 200px; /* ancho máximo del tooltip simple */
+  --m3-tooltip-arrow-size: 8px; /* flecha opcional; M3 no la especifica */
+
+  position: relative;
+  display: inline-flex;
+  max-inline-size: 100%;
+  vertical-align: middle;
+}
+
+.m3-tooltip {
+  /* El color de la flecha sigue al del contenedor para no repetir el rol. */
+  --m3-tooltip-arrow-color: var(--md-sys-color-inverse-surface);
+  /* Distancia del contenedor al disparador. La flecha, si existe, se come el
+     hueco añadido, así que la punta queda a `--m3-tooltip-gap` del disparador. */
+  --m3-tooltip-arrow-offset: 0px;
+  --m3-tooltip-offset: calc(var(--m3-tooltip-gap) + var(--m3-tooltip-arrow-offset));
+  /* Ajuste al viewport que escribe `src/behaviors/tooltip.js`. Son distancias
+     físicas en px desde la posición natural; sin JS se quedan a 0 y no
+     cambian nada. La punta compensa el desplazamiento para no dejar de
+     apuntar al disparador. */
+  --m3-tooltip-shift-x: 0px;
+  --m3-tooltip-shift-y: 0px;
+  --m3-tooltip-arrow-shift-inline: 0px;
+  --m3-tooltip-arrow-shift-block: 0px;
+
+  position: absolute;
+  /* Por encima de la capa de overlay: la región de snackbar usa el mismo
+     `--z-overlay` y, con valores iguales, el orden de pintado lo decidiría el
+     orden del DOM. Un tooltip explica un control, así que gana siempre. */
+  z-index: calc(var(--z-overlay) + 1);
+  box-sizing: border-box;
+  display: block;
+  /* Se dimensiona al texto y se limita en ancho. El máximo no corrige la
+     posición: para eso está `src/behaviors/tooltip.js`. */
+  inline-size: max-content;
+  max-inline-size: min(
+    var(--m3-tooltip-max-inline-size),
+    calc(100dvw - 2 * var(--space-4))
+  );
+  /* Centrado sobre el disparador: el borde de inicio al 50 % y medio ancho
+     propio hacia atrás. No sirve `inset-inline: 0` + márgenes automáticos,
+     porque cuando la burbuja es más ancha que el disparador el navegador los
+     resuelve a cero y la alinea al inicio. */
+  inset-inline-start: 50%;
+  inset-inline-end: auto;
+  translate: calc(-50% + var(--m3-tooltip-shift-x)) var(--m3-tooltip-shift-y);
+  /* Posición por defecto: encima del disparador (M3: "directly above"). */
+  inset-block-end: calc(100% + var(--m3-tooltip-offset));
+  inset-block-start: auto;
+  min-block-size: 24px; /* ContainerHeight 24.0.dp */
+  padding-block: 4px; /* derivado: 24 dp − 16 dp de línea */
+  padding-inline: 8px; /* Padding 8.0.dp */
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-extra-small); /* ContainerShape */
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  font-weight: var(--md-sys-typescale-body-small-weight);
+  text-align: start;
+  overflow-wrap: break-word;
+  /* Decorativo para el puntero: nunca intercepta hover, clic ni selección. */
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  /* M3: la burbuja sigue visible 1,5 s después de que el puntero o el foco se
+     vayan. Ese retardo solo lo activa el behavior (`--persist`), porque en CSS
+     puro haría que dos anclas vecinas solaparan sus burbujas. */
+  --m3-tooltip-persist: 1500ms;
+  --m3-tooltip-close-delay: 150ms;
+  transition:
+    opacity var(--md-sys-motion-effects-fast) var(--m3-tooltip-close-delay),
+    visibility 0s linear calc(var(--m3-tooltip-close-delay) + 150ms);
+}
+
+/* --- Visibilidad ---------------------------------------------------------
+   Hover solo donde el puntero puede reposar de verdad: en táctil, `:hover`
+   se queda pegado tras el toque y dejaría una burbuja colgada. El foco de
+   teclado funciona siempre. */
+
+@media (hover: hover) {
+  .m3-tooltip-anchor:hover > .m3-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+
+.m3-tooltip-anchor:has(:focus-visible) > .m3-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* Un disparador deshabilitado no recibe foco: si el tooltip se abriera con el
+   puntero, ratón y teclado obtendrían información distinta. Se suprime.
+   Decisión propia (M3 no hereda estados al tooltip). */
+.m3-tooltip-anchor:has(> :disabled) > .m3-tooltip {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Disparador sin límite visual (texto, enlace en línea): M3 pide 8 dp. */
+.m3-tooltip-anchor--loose {
+  --m3-tooltip-gap: 8px;
+}
+
+/* Abierto forzado: gancho estático para documentación y demos. El
+   comportamiento opcional no usa esta clase, sino `--visible`. No es un
+   estado de M3. */
+.m3-tooltip--open {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* --- Estado del comportamiento (src/behaviors/tooltip.js) ----------------
+   `--visible` abre desde la API; `--dismissed` oculta tras `Esc` aunque el
+   puntero o el foco sigan sobre el ancla. Los pone y los quita el módulo; sin
+   él no existen y mandan `:hover` y `:focus-visible`. La especificidad sube
+   a dos clases para ganar a `:has(:focus-visible)` sin `!important`. */
+
+.m3-tooltip-anchor.m3-tooltip-anchor--visible > .m3-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* Con `--persist` el cierre respeta el retardo de 1,5 s; sin él (Esc) es
+   inmediato. La especificidad de `:not()` deja ganar al caso sin persist. */
+.m3-tooltip-anchor.m3-tooltip-anchor--dismissed:not(.m3-tooltip-anchor--persist)
+  > .m3-tooltip {
+  opacity: 0;
+  visibility: hidden;
+  /* Sin transición: cambiar el retardo no reprograma un cierre ya iniciado, y
+     la burbuja anterior seguía visible 155 ms durante el cruce. */
+  transition: none;
+}
+
+.m3-tooltip-anchor.m3-tooltip-anchor--dismissed.m3-tooltip-anchor--persist
+  > .m3-tooltip {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Persistencia de 1,5 s gestionada por el behavior: al ocultar añade esta
+   clase y la retira cuando termina. Nunca está en dos anclas a la vez. */
+.m3-tooltip-anchor--persist > .m3-tooltip {
+  --m3-tooltip-close-delay: var(--m3-tooltip-persist);
+}
+
+/* En RTL `inset-inline-start: 50%` es `right: 50%`, así que el desplazamiento
+   cambia de signo para seguir centrando. `:where()` baja la especificidad para
+   que las posiciones --start/--end y las alineaciones de borde, que escriben su
+   propio `translate`, ganen por orden. */
+:dir(rtl) :where(.m3-tooltip) {
+  translate: calc(50% + var(--m3-tooltip-shift-x)) var(--m3-tooltip-shift-y);
+}
+
+/* --- Posiciones ---------------------------------------------------------- */
+
+/* Encima: valor por defecto; la clase existe para dejarlo escrito. */
+.m3-tooltip--top {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + var(--m3-tooltip-offset));
+}
+
+/* Debajo: el caso de los elementos de app bar. */
+.m3-tooltip--bottom {
+  inset-block-start: calc(100% + var(--m3-tooltip-offset));
+  inset-block-end: auto;
+}
+
+/* Al inicio (izquierda en LTR, derecha en RTL), centrado en vertical. */
+.m3-tooltip--start {
+  inset-block-start: 50%;
+  inset-block-end: auto;
+  translate: var(--m3-tooltip-shift-x) calc(-50% + var(--m3-tooltip-shift-y));
+  inset-inline-start: auto;
+  inset-inline-end: calc(100% + var(--m3-tooltip-offset));
+}
+
+/* Al final, centrado en vertical. */
+.m3-tooltip--end {
+  inset-block-start: 50%;
+  inset-block-end: auto;
+  translate: var(--m3-tooltip-shift-x) calc(-50% + var(--m3-tooltip-shift-y));
+  inset-inline-start: calc(100% + var(--m3-tooltip-offset));
+  inset-inline-end: auto;
+}
+
+/* Alineación de borde para `--top` / `--bottom`: en lugar de centrar, la
+   burbuja crece hacia dentro desde el borde de inicio o de fin del
+   disparador. Es la forma de evitar recortes en la primera y la última
+   columna sin JavaScript (ver "Límites" en el doc). */
+.m3-tooltip--align-start {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  translate: var(--m3-tooltip-shift-x) var(--m3-tooltip-shift-y);
+}
+
+.m3-tooltip--align-end {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  translate: var(--m3-tooltip-shift-x) var(--m3-tooltip-shift-y);
+}
+
+/* --- Flecha opcional -----------------------------------------------------
+   Triángulo de bordes sobre una caja de 0 × 0 (`content-box`: base.css fuerza
+   `border-box` en todo, y con border-box el triángulo desaparece). Ocupa el
+   hueco que le añade `--m3-tooltip-arrow-offset`, así que la punta queda a la
+   distancia publicada del disparador. */
+
+.m3-tooltip--arrow {
+  --m3-tooltip-arrow-offset: calc(var(--m3-tooltip-arrow-size) / 2);
+}
+
+/* Por defecto la burbuja está encima: la punta mira hacia abajo. */
+.m3-tooltip--arrow::before {
+  content: "";
+  position: absolute;
+  box-sizing: content-box;
+  inline-size: 0;
+  block-size: 0;
+  border: calc(var(--m3-tooltip-arrow-size) / 2) solid transparent;
+  border-block-start-color: var(--m3-tooltip-arrow-color);
+  border-block-end-width: 0;
+  /* Centrado sin márgenes automáticos: borde de inicio al 50 % y medio ancho
+     de la flecha hacia atrás. */
+  inset-inline-start: 50%;
+  margin-inline-start: calc(
+    var(--m3-tooltip-arrow-size) / -2 + var(--m3-tooltip-arrow-shift-inline)
+  );
+  inset-block-end: calc(-1 * var(--m3-tooltip-arrow-size) / 2);
+}
+
+.m3-tooltip--bottom.m3-tooltip--arrow::before {
+  border-block-start-color: transparent;
+  border-block-start-width: 0;
+  border-block-end-width: calc(var(--m3-tooltip-arrow-size) / 2);
+  border-block-end-color: var(--m3-tooltip-arrow-color);
+  inset-block-start: calc(-1 * var(--m3-tooltip-arrow-size) / 2);
+  inset-block-end: auto;
+}
+
+.m3-tooltip--start.m3-tooltip--arrow::before {
+  border-block-start-color: transparent;
+  border-block-end-width: calc(var(--m3-tooltip-arrow-size) / 2);
+  border-inline-start-color: var(--m3-tooltip-arrow-color);
+  border-inline-end-width: 0;
+  inset-block-start: 50%;
+  margin-block-start: calc(
+    var(--m3-tooltip-arrow-size) / -2 + var(--m3-tooltip-arrow-shift-block)
+  );
+  margin-inline-start: 0;
+  inset-inline-start: auto;
+  inset-inline-end: calc(-1 * var(--m3-tooltip-arrow-size) / 2);
+}
+
+.m3-tooltip--end.m3-tooltip--arrow::before {
+  border-block-start-color: transparent;
+  border-block-end-width: calc(var(--m3-tooltip-arrow-size) / 2);
+  border-inline-start-width: 0;
+  border-inline-end-color: var(--m3-tooltip-arrow-color);
+  inset-block-start: 50%;
+  margin-block-start: calc(
+    var(--m3-tooltip-arrow-size) / -2 + var(--m3-tooltip-arrow-shift-block)
+  );
+  margin-inline-start: 0;
+  inset-inline-start: calc(-1 * var(--m3-tooltip-arrow-size) / 2);
+  inset-inline-end: auto;
+}
+
+/* --- Colocación dinámica (comportamiento opcional) -----------------------
+   `src/behaviors/tooltip.js` mide la burbuja y escribe `data-side` con el lado
+   en el que cabe de verdad, más los desplazamientos de ajuste. El selector de
+   atributo gana por especificidad a los modificadores de posición y a las
+   alineaciones de borde, sin `!important` y sin depender del orden. Sin JS el
+   atributo no existe y mandan las clases. */
+
+.m3-tooltip[data-side="top"],
+.m3-tooltip[data-side="bottom"] {
+  inset-inline-start: 50%;
+  inset-inline-end: auto;
+  translate: calc(-50% + var(--m3-tooltip-shift-x)) var(--m3-tooltip-shift-y);
+}
+
+.m3-tooltip[data-side="top"] {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + var(--m3-tooltip-offset));
+}
+
+.m3-tooltip[data-side="bottom"] {
+  inset-block-start: calc(100% + var(--m3-tooltip-offset));
+  inset-block-end: auto;
+}
+
+/* En RTL el 50 % lógico cae en el borde derecho. */
+:dir(rtl) .m3-tooltip[data-side="top"],
+:dir(rtl) .m3-tooltip[data-side="bottom"] {
+  translate: calc(50% + var(--m3-tooltip-shift-x)) var(--m3-tooltip-shift-y);
+}
+
+.m3-tooltip[data-side="start"],
+.m3-tooltip[data-side="end"] {
+  inset-block-start: 50%;
+  inset-block-end: auto;
+  translate: var(--m3-tooltip-shift-x) calc(-50% + var(--m3-tooltip-shift-y));
+}
+
+.m3-tooltip[data-side="start"] {
+  inset-inline-start: auto;
+  inset-inline-end: calc(100% + var(--m3-tooltip-offset));
+}
+
+.m3-tooltip[data-side="end"] {
+  inset-inline-start: calc(100% + var(--m3-tooltip-offset));
+  inset-inline-end: auto;
+}
+
+/* La punta sigue el lado efectivo, no el modificador del markup. El `border`
+   abreviado reinicia las cuatro direcciones y borra las que dejó el
+   modificador original. */
+
+.m3-tooltip[data-side="top"].m3-tooltip--arrow::before {
+  border: calc(var(--m3-tooltip-arrow-size) / 2) solid transparent;
+  border-block-start-color: var(--m3-tooltip-arrow-color);
+  border-block-end-width: 0;
+  inset-block-start: auto;
+  inset-block-end: calc(-1 * var(--m3-tooltip-arrow-size) / 2);
+  inset-inline-start: 50%;
+  inset-inline-end: auto;
+  margin-block-start: 0;
+  margin-inline-start: calc(
+    var(--m3-tooltip-arrow-size) / -2 + var(--m3-tooltip-arrow-shift-inline)
+  );
+}
+
+.m3-tooltip[data-side="bottom"].m3-tooltip--arrow::before {
+  border: calc(var(--m3-tooltip-arrow-size) / 2) solid transparent;
+  border-block-end-color: var(--m3-tooltip-arrow-color);
+  border-block-start-width: 0;
+  inset-block-start: calc(-1 * var(--m3-tooltip-arrow-size) / 2);
+  inset-block-end: auto;
+  inset-inline-start: 50%;
+  inset-inline-end: auto;
+  margin-block-start: 0;
+  margin-inline-start: calc(
+    var(--m3-tooltip-arrow-size) / -2 + var(--m3-tooltip-arrow-shift-inline)
+  );
+}
+
+.m3-tooltip[data-side="start"].m3-tooltip--arrow::before {
+  border: calc(var(--m3-tooltip-arrow-size) / 2) solid transparent;
+  border-inline-start-color: var(--m3-tooltip-arrow-color);
+  border-inline-end-width: 0;
+  inset-block-start: 50%;
+  inset-block-end: auto;
+  margin-block-start: calc(
+    var(--m3-tooltip-arrow-size) / -2 + var(--m3-tooltip-arrow-shift-block)
+  );
+  margin-inline-start: 0;
+  inset-inline-start: auto;
+  inset-inline-end: calc(-1 * var(--m3-tooltip-arrow-size) / 2);
+}
+
+.m3-tooltip[data-side="end"].m3-tooltip--arrow::before {
+  border: calc(var(--m3-tooltip-arrow-size) / 2) solid transparent;
+  border-inline-end-color: var(--m3-tooltip-arrow-color);
+  border-inline-start-width: 0;
+  inset-block-start: 50%;
+  inset-block-end: auto;
+  margin-block-start: calc(
+    var(--m3-tooltip-arrow-size) / -2 + var(--m3-tooltip-arrow-shift-block)
+  );
+  margin-inline-start: 0;
+  inset-inline-start: calc(-1 * var(--m3-tooltip-arrow-size) / 2);
+  inset-inline-end: auto;
+}
+
+/* --- Variante rica (estática, de solo lectura) ---------------------------
+   Solo texto: subhead opcional + párrafo. Con enlaces o botones el tooltip
+   necesita quedarse abierto mientras se interactúa con él, y eso exige
+   JavaScript (popover, foco, Esc). Aquí no se ofrece. */
+
+.m3-tooltip--rich {
+  --m3-tooltip-arrow-color: var(--md-sys-color-surface-container);
+  --m3-tooltip-max-inline-size: 320px; /* decisión propia */
+
+  display: grid;
+  gap: var(--space-1);
+  min-block-size: 0;
+  padding-block-start: 12px; /* Top padding 12.0.dp */
+  padding-block-end: 8px; /* Bottom padding 8.0.dp */
+  padding-inline: 16px; /* Left and right padding 16.0.dp */
+  border-radius: var(--md-sys-shape-corner-medium); /* ContainerShape */
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  box-shadow: var(--md-sys-elevation-level-2); /* ContainerElevation */
+  /* El texto suelto (sin `.m3-tooltip__text`) hereda body-medium, no el
+     body-small del tooltip simple. */
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+}
+
+.m3-tooltip__subhead {
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+  color: var(--md-sys-color-on-surface-variant);
+  text-wrap: balance;
+}
+
+.m3-tooltip__text {
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+  color: var(--md-sys-color-on-surface-variant);
+  text-wrap: pretty;
+}
+
+/* `prefers-reduced-motion` ya lo cubre base.css (transición global a 1 ms). */
+
+/* --- Alto contraste ------------------------------------------------------
+   En modo de colores forzados los fondos se aplanan: el borde mantiene la
+   burbuja legible sobre el contenido y la flecha se retira por decorativa.
+   Decisión propia. */
+
+@media (forced-colors: active) {
+  .m3-tooltip {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .m3-tooltip--rich {
+    box-shadow: none;
+  }
+
+  .m3-tooltip--arrow::before {
+    display: none;
+  }
+
+  .m3-tooltip__subhead,
+  .m3-tooltip__text {
+    color: CanvasText;
+  }
+}
+
+/* `hidden` manda sobre el `display: block` del tooltip; el estado normal se
+ * controla con `opacity`/`visibility`, que no bastan para sacarlo del layout. */
+.m3-tooltip[hidden] {
+  display: none;
+}

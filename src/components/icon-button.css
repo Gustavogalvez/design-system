@@ -1,0 +1,293 @@
+/* Icon button — M3 Expressive.
+ * Caja visual Small 40, target 48 con ::after, icono 24.
+ * Variantes: standard (base), filled, tonal y outlined.
+ * La alternancia se dibuja desde [aria-pressed="true"]: forma cuadrada,
+ * icono relleno y rol de color propio. Sin JavaScript: el consumidor cambia
+ * el atributo. */
+
+.m3-icon-button {
+  /* SmallIconButton (tokens 14_1_0) */
+  --m3-icon-button-size: 40px; /* ContainerHeight 40.0.dp */
+  --m3-icon-button-icon-size: 24px; /* IconSize 24.0.dp */
+  --m3-icon-button-target-inset: -4px; /* (target 48 - caja 40) / 2 */
+  /* Borde propio de la variante; el target lo descuenta más abajo. */
+  --m3-icon-button-border-width: 0px;
+  /* CornerFull en una caja cuadrada: la mitad del lado. Un radio de 999 px
+   * se interpola como valor y el spring lo haría pasar por 0 al pulsar. */
+  --m3-icon-button-round-radius: calc(var(--m3-icon-button-size) / 2);
+  --m3-icon-button-shape: var(--m3-icon-button-round-radius); /* ContainerShapeRound */
+  --m3-icon-button-pressed-shape: var(--md-sys-shape-corner-small); /* PressedContainerShape 8 */
+  --m3-icon-button-selected-shape: var(--md-sys-shape-corner-medium); /* SelectedContainerShapeRound 12 */
+
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--m3-icon-button-size);
+  block-size: var(--m3-icon-button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--m3-icon-button-shape);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    border-color var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast),
+    color var(--md-sys-motion-effects-fast);
+}
+
+/* Capa de estado circular de 40 (State layer size). El z-index negativo la
+ * deja sobre el fondo del botón y bajo el icono, como pide la anatomía M3. */
+.m3-icon-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--m3-icon-button-border-width) * -1);
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+/* Target interactivo de 48: invisible y fuera del flujo, de modo que la caja
+ * visual sigue midiendo 40 y no desplaza el layout. */
+.m3-icon-button::after {
+  content: "";
+  position: absolute;
+  /* Los offsets se resuelven contra la caja de padding: si hay borde, el
+     target debe crecer lo mismo para seguir midiendo 48. */
+  inset: calc(var(--m3-icon-button-target-inset) - var(--m3-icon-button-border-width));
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+/* --- Estados ------------------------------------------------------------- */
+
+@media (hover: hover) {
+  .m3-icon-button:hover:not(:disabled)::before {
+    opacity: var(--state-hover); /* 8 % */
+  }
+}
+
+.m3-icon-button:focus-visible:not(:disabled)::before {
+  opacity: var(--state-focus); /* 10 % */
+}
+
+/* Sin override de `border-radius`: el anillo global de base.css pide 4, pero
+ * `.m3-icon-button` se declara después y conserva la forma (redonda, o 12/16
+ * si está seleccionado). */
+
+.m3-icon-button:active:not(:disabled)::before {
+  opacity: var(--state-pressed); /* 10 % */
+}
+
+/* M3 Expressive: al pulsar la forma se vuelve más cuadrada; no se encoge. */
+.m3-icon-button:active:not(:disabled) {
+  --m3-icon-button-shape: var(--m3-icon-button-pressed-shape);
+}
+
+/* --- Icono --------------------------------------------------------------- */
+
+/* El glifo mide 1em; se fija la caja para que la ligadura no ensanche el
+ * botón mientras la fuente carga. */
+.m3-icon-button .m3-icon {
+  display: block;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
+  font-size: var(--m3-icon-button-icon-size);
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* --- Variantes ----------------------------------------------------------- */
+
+.m3-icon-button--filled {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.m3-icon-button--tonal {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-icon-button--outlined {
+  --m3-icon-button-border-width: 1px; /* OutlinedOutlineWidth 1.0.dp */
+  border: var(--m3-icon-button-border-width) solid var(--md-sys-color-outline);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* --- Alternancia (toggle) ------------------------------------------------ */
+
+/* El CSS no cambia aria-pressed: solo dibuja el estado. La selección no
+ * depende del color porque además cambia la forma y se rellena el icono. */
+
+.m3-icon-button[aria-pressed="true"] {
+  --m3-icon-button-shape: var(--m3-icon-button-selected-shape);
+  color: var(--md-sys-color-primary); /* standard, seleccionado */
+}
+
+.m3-icon-button--filled[aria-pressed="false"] {
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-icon-button--filled[aria-pressed="true"] {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.m3-icon-button--tonal[aria-pressed="true"] {
+  background: var(--md-sys-color-secondary);
+  color: var(--md-sys-color-on-secondary);
+}
+
+.m3-icon-button--outlined[aria-pressed="true"] {
+  background: var(--md-sys-color-inverse-surface);
+  border-color: transparent;
+  color: var(--md-sys-color-inverse-on-surface);
+}
+
+/* Outlined cuando no está seleccionado, filled cuando sí. Si el icono es un
+ * SVG, el consumidor debe aportar su variante rellena. */
+.m3-icon-button[aria-pressed] .m3-icon {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+.m3-icon-button[aria-pressed="true"] .m3-icon {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+/* --- Deshabilitado ------------------------------------------------------- */
+
+/* Contenedor al 10 % (DisabledContainerOpacity) y contenido al 38 %
+ * (DisabledOpacity). El estado seleccionado conserva su contenedor, también
+ * al 10 % (SelectedDisabledContainerOpacity). */
+.m3-icon-button:disabled {
+  cursor: not-allowed;
+  color: color-mix(in oklab, var(--md-sys-color-on-surface-variant) 38%, transparent);
+}
+
+.m3-icon-button:disabled::before {
+  opacity: 0;
+}
+
+.m3-icon-button--filled:disabled {
+  background: color-mix(in oklab, var(--md-sys-color-primary) 10%, transparent);
+  /* on-surface al 38 %: on-primary sobre el 10 % de primary se perdía. */
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.m3-icon-button--filled[aria-pressed="false"]:disabled {
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-surface-container) 10%,
+    transparent
+  );
+}
+
+.m3-icon-button--tonal:disabled {
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-secondary-container) 10%,
+    transparent
+  );
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.m3-icon-button--outlined:disabled {
+  background: transparent;
+  border-color: color-mix(
+    in oklab,
+    var(--md-sys-color-outline) 12%,
+    transparent
+  );
+}
+
+.m3-icon-button--tonal[aria-pressed="true"]:disabled {
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-secondary) 10%,
+    transparent
+  );
+}
+
+.m3-icon-button--outlined[aria-pressed="true"]:disabled {
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-inverse-surface) 10%,
+    transparent
+  );
+  border-color: transparent;
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+/* --- Tamaños ------------------------------------------------------------- */
+
+/* Small (40 / 24) es el valor por defecto. XS y M son opcionales; M3 publica
+ * además Large (96) y XL (136), fuera de este alcance. */
+
+.m3-icon-button--xs {
+  --m3-icon-button-size: 32px; /* XSmallIconButton ContainerHeight 32.0.dp */
+  --m3-icon-button-icon-size: 20px; /* XSmallIconButton IconSize 20.0.dp */
+  --m3-icon-button-target-inset: -8px; /* target 48 */
+}
+
+.m3-icon-button--md {
+  --m3-icon-button-size: 56px; /* MediumIconButton ContainerHeight 56.0.dp */
+  --m3-icon-button-icon-size: 24px; /* MediumIconButton IconSize 24.0.dp */
+  --m3-icon-button-target-inset: 0px; /* el propio contenedor ya supera 48 */
+  --m3-icon-button-pressed-shape: var(--md-sys-shape-corner-medium); /* 12 */
+  --m3-icon-button-selected-shape: var(--md-sys-shape-corner-large); /* 16 */
+}
+
+/* --- RTL ----------------------------------------------------------------- */
+
+/* El centrado no depende de la dirección. Los iconos direccionales se
+ * espejan solo con el modificador explícito. */
+[dir="rtl"] .m3-icon-button--directional .m3-icon {
+  transform: scaleX(-1);
+}
+
+/* --- Alto contraste ------------------------------------------------------ */
+
+/* En colores forzados las variantes colapsan: un borde conserva la forma y,
+ * en el seleccionado, el color Highlight y el icono relleno mantienen la
+ * distinción. */
+@media (forced-colors: active) {
+  .m3-icon-button {
+    /* El borde de este bloque reduce la caja de padding: la variable mantiene
+     * la capa de estado a ras y el target de `::after` en 48. */
+    --m3-icon-button-border-width: 1px;
+    border: 1px solid ButtonText;
+  }
+
+  .m3-icon-button[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+
+  .m3-icon-button:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
+/* --- Movimiento reducido ------------------------------------------------- */
+
+/* La regla global de base.css ya acorta todo; se declara aquí para que el
+ * componente sea autónomo. */
+@media (prefers-reduced-motion: reduce) {
+  .m3-icon-button,
+  .m3-icon-button::before {
+    transition: none;
+  }
+}
