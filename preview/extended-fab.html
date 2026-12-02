@@ -184,7 +184,7 @@
         </h2>
         <div class="row">
           <button
-            class="m3-extended-fab m3-extended-fab--primary"
+            class="m3-extended-fab m3-extended-fab--primary-container"
             type="button"
             aria-label="Crear un aviso"
           >
@@ -192,12 +192,12 @@
             <span class="m3-extended-fab__label">Crear</span>
           </button>
 
-          <button class="m3-extended-fab m3-extended-fab--secondary" type="button">
+          <button class="m3-extended-fab m3-extended-fab--secondary-container" type="button">
             <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">edit</span>
             <span class="m3-extended-fab__label">Editar</span>
           </button>
 
-          <button class="m3-extended-fab m3-extended-fab--tertiary" type="button">
+          <button class="m3-extended-fab m3-extended-fab--tertiary-container" type="button">
             <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">send</span>
             <span class="m3-extended-fab__label">Enviar</span>
           </button>
@@ -221,13 +221,15 @@
         <p class="m3-type-body-medium note">
           Primary container es el estilo por defecto de M3; secondary y tertiary
           container completan los tres pares <code>container/on-container</code>.
-          La segunda fila son los roles plenos (<code>--primary-filled</code>,
-          <code>--secondary-filled</code>, <code>--tertiary-filled</code>), con
-          contenido <code>on-primary</code>, <code>on-secondary</code> y
-          <code>on-tertiary</code>. Los nombres explícitos
-          <code>--primary-container</code>, <code>--secondary-container</code> y
-          <code>--tertiary-container</code> existen para declarar la matriz del
-          kit sin depender de los alias. La capa de estado toma el color del
+          Se declaran con su nombre explícito (<code>--primary-container</code>,
+          <code>--secondary-container</code> y <code>--tertiary-container</code>);
+          <code>--primary</code>, <code>--secondary</code> y
+          <code>--tertiary</code> son alias equivalentes de los contenedores y se
+          usan más abajo. La segunda fila son los roles plenos
+          (<code>--primary-filled</code>, <code>--secondary-filled</code>,
+          <code>--tertiary-filled</code>), con contenido
+          <code>on-primary</code>, <code>on-secondary</code> y
+          <code>on-tertiary</code>. La capa de estado toma el color del
           contenido (<code>currentColor</code>), no un blanco fijo.
         </p>
       </section>
@@ -490,15 +492,15 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
         <div class="surface" data-mode="light">
           <div class="row">
-            <button class="m3-extended-fab m3-extended-fab--primary" type="button">
+            <button class="m3-extended-fab m3-extended-fab--primary-container" type="button">
               <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
               <span class="m3-extended-fab__label">Crear</span>
             </button>
-            <button class="m3-extended-fab m3-extended-fab--secondary" type="button">
+            <button class="m3-extended-fab m3-extended-fab--secondary-container" type="button">
               <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">edit</span>
               <span class="m3-extended-fab__label">Editar</span>
             </button>
-            <button class="m3-extended-fab m3-extended-fab--tertiary" type="button">
+            <button class="m3-extended-fab m3-extended-fab--tertiary-container" type="button">
               <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">send</span>
               <span class="m3-extended-fab__label">Enviar</span>
             </button>

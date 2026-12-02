@@ -162,8 +162,11 @@
  * (con primary container como valor por defecto) y los tres roles plenos.
  * Mismo vocabulario que `fab.css`: `--*-container` explicita la matriz,
  * `--*-filled` es el par de rol pleno y `--secondary`/`--tertiary` quedan como
- * alias heredados de los contenedores. Orden: alias → contenedores → roles
- * plenos, para que la clase más específica gane si un consumidor las combina. */
+ * alias heredados de los contenedores. Las tres familias tienen la misma
+ * especificidad (una clase), así que gana la que se declara más abajo y no el
+ * orden de las clases en el HTML: alias → contenedores → roles plenos. Medido
+ * con las dos órdenes de clase: el rol pleno manda sobre el contenedor y el
+ * contenedor sobre el alias. */
 
 .m3-extended-fab--primary {
   --m3-extended-fab-container: var(--md-sys-color-primary-container);
