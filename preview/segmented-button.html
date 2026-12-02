@@ -63,6 +63,13 @@
         gap: var(--space-5);
       }
 
+      /* Cada paso de densidad con su rótulo, alineado al inicio. */
+      .density-row {
+        display: grid;
+        justify-items: start;
+        gap: var(--space-2);
+      }
+
       .code {
         margin: 0;
         padding: var(--space-4);
@@ -120,9 +127,10 @@
         <h1 class="m3-type-display-small m3-type--emphasized">Segmented button</h1>
         <p class="m3-type-body-large note">
           Grupo de 2 a 5 botones de alternancia. El contenedor mide 40, el target
-          48; los extremos son redondos y las uniones de 1 px desaparecen junto al
-          segmento seleccionado. La selección se lee de
-          <code>aria-pressed</code>: el CSS no la cambia.
+          48; los extremos son redondos y la unión de 1 px se comparte entre
+          segmentos, también junto al seleccionado. La selección se lee de
+          <code>aria-pressed</code>: el CSS no la cambia. Cuatro pasos de
+          densidad del kit: 40 · 36 · 32 · 28.
         </p>
       </header>
 
@@ -262,8 +270,8 @@
         </div>
         <p class="m3-type-body-medium note">
           En múltiple no hay obligación de elegir: se puede llegar a cero
-          segmentos. Los separadores entre dos segmentos seleccionados también
-          desaparecen y el relleno se vuelve continuo.
+          segmentos. Dos segmentos seleccionados contiguos se leen como un bloque
+          relleno y conservan la unión de 1 px del kit entre ellos.
         </p>
       </section>
 
@@ -307,10 +315,207 @@
           </button>
         </div>
         <p class="m3-type-body-medium note">
-          Icono de 24 y segmento de 50 px de ancho (24 + 12 + 12 de contenido
-          más 2 de borde). El target de 48 queda cubierto. Cada botón lleva
+          Icono de 18, el mismo de las otras dos configuraciones del kit. El
+          segmento mide los 48 del target mínimo: 18 + 12 + 12 son 42 de
+          contenido y el suelo de 48 centra el glifo. Cada botón lleva
           <code>aria-label</code>; el icono es decorativo. No se usa check aquí:
           sustituiría al único icono.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Densidad</h2>
+        <div class="stack">
+          <div class="density-row">
+            <span class="m3-type-label-medium note">Densidad 0 · alto 40 · target 48</span>
+            <div class="m3-segmented-button" role="group" aria-label="Densidad 0">
+              <button class="m3-segmented-button__segment" type="button" aria-pressed="true">
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon m3-segmented-button__glyph">view_list</span>
+                  <span class="m3-icon m3-segmented-button__check">check</span>
+                </span>
+                <span class="m3-segmented-button__label">Día</span>
+              </button>
+              <button class="m3-segmented-button__segment" type="button" aria-pressed="false">
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon m3-segmented-button__glyph">grid_view</span>
+                  <span class="m3-icon m3-segmented-button__check">check</span>
+                </span>
+                <span class="m3-segmented-button__label">Semana</span>
+              </button>
+              <button class="m3-segmented-button__segment" type="button" aria-pressed="false">
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon m3-segmented-button__glyph">map</span>
+                  <span class="m3-icon m3-segmented-button__check">check</span>
+                </span>
+                <span class="m3-segmented-button__label">Mes</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="density-row">
+            <span class="m3-type-label-medium note">Densidad −1 · alto 36 · target 44</span>
+            <div
+              class="m3-segmented-button m3-segmented-button--density-1"
+              role="group"
+              aria-label="Densidad menos uno"
+            >
+              <button class="m3-segmented-button__segment" type="button" aria-pressed="true">
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon m3-segmented-button__glyph">view_list</span>
+                  <span class="m3-icon m3-segmented-button__check">check</span>
+                </span>
+                <span class="m3-segmented-button__label">Día</span>
+              </button>
+              <button class="m3-segmented-button__segment" type="button" aria-pressed="false">
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon m3-segmented-button__glyph">grid_view</span>
+                  <span class="m3-icon m3-segmented-button__check">check</span>
+                </span>
+                <span class="m3-segmented-button__label">Semana</span>
+              </button>
+              <button class="m3-segmented-button__segment" type="button" aria-pressed="false">
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon m3-segmented-button__glyph">map</span>
+                  <span class="m3-icon m3-segmented-button__check">check</span>
+                </span>
+                <span class="m3-segmented-button__label">Mes</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="density-row">
+            <span class="m3-type-label-medium note">Densidad −2 · alto 32 · target 40</span>
+            <div
+              class="m3-segmented-button m3-segmented-button--density-2"
+              role="group"
+              aria-label="Densidad menos dos"
+            >
+              <button class="m3-segmented-button__segment" type="button" aria-pressed="true">
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon m3-segmented-button__glyph">view_list</span>
+                  <span class="m3-icon m3-segmented-button__check">check</span>
+                </span>
+                <span class="m3-segmented-button__label">Día</span>
+              </button>
+              <button class="m3-segmented-button__segment" type="button" aria-pressed="false">
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon m3-segmented-button__glyph">grid_view</span>
+                  <span class="m3-icon m3-segmented-button__check">check</span>
+                </span>
+                <span class="m3-segmented-button__label">Semana</span>
+              </button>
+              <button class="m3-segmented-button__segment" type="button" aria-pressed="false">
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon m3-segmented-button__glyph">map</span>
+                  <span class="m3-icon m3-segmented-button__check">check</span>
+                </span>
+                <span class="m3-segmented-button__label">Mes</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="density-row">
+            <span class="m3-type-label-medium note">Densidad −3 · alto 28 · target 36</span>
+            <div
+              class="m3-segmented-button m3-segmented-button--density-3"
+              role="group"
+              aria-label="Densidad menos tres"
+            >
+              <button class="m3-segmented-button__segment" type="button" aria-pressed="true">
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon m3-segmented-button__glyph">view_list</span>
+                  <span class="m3-icon m3-segmented-button__check">check</span>
+                </span>
+                <span class="m3-segmented-button__label">Día</span>
+              </button>
+              <button class="m3-segmented-button__segment" type="button" aria-pressed="false">
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon m3-segmented-button__glyph">grid_view</span>
+                  <span class="m3-icon m3-segmented-button__check">check</span>
+                </span>
+                <span class="m3-segmented-button__label">Semana</span>
+              </button>
+              <button class="m3-segmented-button__segment" type="button" aria-pressed="false">
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon m3-segmented-button__glyph">map</span>
+                  <span class="m3-icon m3-segmented-button__check">check</span>
+                </span>
+                <span class="m3-segmented-button__label">Mes</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="density-row">
+            <span class="m3-type-label-medium note">
+              Densidad −3 con 5 segmentos de solo icono
+            </span>
+            <div
+              class="m3-segmented-button m3-segmented-button--density-3 m3-segmented-button--icon-only"
+              role="group"
+              aria-label="Alineación en densidad menos tres"
+            >
+              <button
+                class="m3-segmented-button__segment"
+                type="button"
+                aria-label="Alinear a la izquierda"
+                aria-pressed="true"
+              >
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon">format_align_left</span>
+                </span>
+              </button>
+              <button
+                class="m3-segmented-button__segment"
+                type="button"
+                aria-label="Centrar"
+                aria-pressed="false"
+              >
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon">format_align_center</span>
+                </span>
+              </button>
+              <button
+                class="m3-segmented-button__segment"
+                type="button"
+                aria-label="Alinear a la derecha"
+                aria-pressed="false"
+              >
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon">format_align_right</span>
+                </span>
+              </button>
+              <button
+                class="m3-segmented-button__segment"
+                type="button"
+                aria-label="Justificar"
+                aria-pressed="false"
+              >
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon">format_align_justify</span>
+                </span>
+              </button>
+              <button
+                class="m3-segmented-button__segment"
+                type="button"
+                aria-label="Aumentar sangría"
+                aria-pressed="false"
+              >
+                <span class="m3-segmented-button__icon" aria-hidden="true">
+                  <span class="m3-icon">format_indent_increase</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          El kit publica <code>Density</code> 0 · −1 · −2 · −3: el contenedor baja
+          4 px por paso y el target lo acompaña, porque el hueco de 4 px por
+          arriba y abajo no cambia. El radio de los extremos es la mitad del alto
+          (20 · 18 · 16 · 14) y el texto sigue en <code>label-large</code>. A −3 el
+          target queda en 36: es lo que publica el kit, por debajo de los 48
+          recomendados y por encima de los 24 que exige WCAG 2.2. Por eso es
+          opt-in para interfaces densas.
         </p>
       </section>
 
@@ -372,8 +577,9 @@
           Los estados con capa son una simulación estática; los reales aparecen
           con ratón y teclado. Solo hay una capa a la vez: el foco (10 %) gana al
           hover (8 %). El segmento seleccionado mezcla
-          <code>on-secondary-container</code> al 8 % sobre su contenedor. Al
-          pulsar, las esquinas de fuera del grupo morphan de 20 a 4 px; las
+          <code>on-secondary-container</code> al 8 % sobre su contenedor y
+          conserva el borde <code>outline</code>, como en el kit. Al pulsar, las
+          esquinas de fuera del grupo morphan de la mitad del alto a 4 px; las
           interiores se quedan a 0 para no abrir muescas contra el vecino.
         </p>
       </section>
@@ -410,8 +616,9 @@
           </button>
         </div>
         <p class="m3-type-body-medium note">
-          Borde al 12 %, texto e icono al 38 % y contenedor seleccionado al 12 %.
-          Un segmento deshabilitado no hereda hover, foco ni pulsado.
+          Borde de <code>on-surface</code> al 12 %, texto e icono al 38 % y
+          contenedor seleccionado al 12 %. Un segmento deshabilitado no hereda
+          hover, foco ni pulsado.
         </p>
       </section>
 
@@ -628,6 +835,10 @@
   &lt;button class="m3-segmented-button__segment" type="button" aria-pressed="false"&gt;
     &lt;span class="m3-segmented-button__label"&gt;Distancia&lt;/span&gt;
   &lt;/button&gt;
+&lt;/div&gt;
+
+&lt;div class="m3-segmented-button m3-segmented-button--density-2" role="group" aria-label="Densidad"&gt;
+  …
 &lt;/div&gt;
 
 &lt;button class="m3-segmented-button__segment" type="button" aria-pressed="true"&gt;

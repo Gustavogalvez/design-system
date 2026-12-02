@@ -1,6 +1,8 @@
 /* Segmented button — M3 Expressive.
  * Grupo de 2–5 botones de alternancia. Contenedor 40dp, outline 1dp, radio
  * completo solo en los extremos y target 48 (4dp de padding por arriba/abajo).
+ * Con `--density-1/2/3` el contenedor baja a 36 · 32 · 28 y el target a
+ * 44 · 40 · 36, como el `Density` 0 · −1 · −2 · −3 del kit.
  * La selección se pinta desde `aria-pressed`: el consumidor la mantiene.
  * La capa de estado es un ::before con el radio del segmento y al pulsar
  * morphan solo las esquinas de fuera del grupo.
@@ -14,9 +16,9 @@
    * (≈1,09) llevaría el radio a −85 a mitad de la pulsación y los fotogramas
    * con valor negativo pintan esquinas rectas. 20 deja la misma silueta y el
    * mínimo por fotograma es 2,5. Mismo criterio que button.css y chip.css.
-   * A 200 % de texto (alto 44) el extremo queda con 4 px de flanco recto: es
-   * el límite de no poder leer el alto propio en CSS sin romper la
-   * interpolación. */
+   * Se recalcula por densidad: 20 · 18 · 16 · 14. A 200 % de texto (alto 44) el
+   * extremo queda con 4 px de flanco recto: es el límite de no poder leer el
+   * alto propio en CSS sin romper la interpolación. */
   --m3-segmented-button-radius: calc(var(--m3-segmented-button-height) / 2);
   /* Al pulsar, las esquinas de fuera bajan al radio interior del grupo. */
   --m3-segmented-button-pressed-radius: var(--md-sys-shape-corner-extra-small);
@@ -49,7 +51,7 @@
   justify-content: center;
   gap: var(--space-2); /* Padding between elements 8dp */
   min-inline-size: 48px; /* Target size 48dp */
-  min-block-size: var(--m3-segmented-button-height); /* ContainerHeight 40dp */
+  min-block-size: var(--m3-segmented-button-height); /* ContainerHeight 40dp (28 con densidad) */
   padding-inline: 12px; /* Left/right padding, mínimo 12dp */
   border: 1px solid var(--md-sys-color-outline); /* OutlineWidth 1dp */
   border-start-start-radius: var(--_m3-segmented-button-start-radius);
@@ -95,8 +97,11 @@
 }
 
 /* Target vertical 48: el ::after se mide desde la caja de padding (38px sin
- * los bordes), así que -5px deja 48. En horizontal cubre el border box y los
- * 4dp extra caen en el padding del grupo, no sobre el contenido de al lado. */
+ * los bordes), así que -5px deja 48. El padding del grupo y este -5 no cambian
+ * con la densidad: el target del kit es siempre el contenedor + 8, o sea
+ * 48 · 44 · 40 · 36 con alto 40 · 36 · 32 · 28. En horizontal cubre el border
+ * box y los 4dp extra caen en el padding del grupo, no sobre el contenido de
+ * al lado. */
 .m3-segmented-button__segment::after {
   content: "";
   position: absolute;
@@ -159,9 +164,9 @@
 .m3-segmented-button__segment:disabled {
   border-color: color-mix(
     in oklab,
-    var(--md-sys-color-outline) 12%,
+    var(--md-sys-color-on-surface) 12%,
     transparent
-  ); /* DisabledOutlineOpacity 0.12 */
+  ); /* DisabledOutlineColor = OnSurface, DisabledOutlineOpacity 0.12 */
   background: transparent;
   color: color-mix(
     in oklab,
@@ -173,7 +178,10 @@
 
 /* --- Selección ------------------------------------------------------------ */
 
-/* La clase no participa: el estado accesible es el que dibuja. */
+/* La clase no participa: el estado accesible es el que dibuja. El borde no
+ * cambia con la selección: el kit dibuja el outline en todas las variantes,
+ * también en `Selected=True`, y la unión de 1 px contra el vecino se sigue
+ * leyendo sobre el relleno. */
 .m3-segmented-button__segment[aria-pressed="true"] {
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
@@ -192,32 +200,6 @@
   );
 }
 
-/* Separadores junto al seleccionado: se ocultan los dos lados del borde
- * compartido (el del propio segmento y el del vecino). El borde exterior del
- * grupo se conserva gracias a :not(:first-child) / :not(:last-child). */
-.m3-segmented-button:not(.m3-segmented-button--wrap)
-  > .m3-segmented-button__segment[aria-pressed="true"]:not(:first-child) {
-  border-inline-start-color: transparent;
-}
-
-.m3-segmented-button:not(.m3-segmented-button--wrap)
-  > .m3-segmented-button__segment[aria-pressed="true"]:not(:last-child) {
-  border-inline-end-color: transparent;
-}
-
-.m3-segmented-button:not(.m3-segmented-button--wrap)
-  > .m3-segmented-button__segment[aria-pressed="true"]
-  + .m3-segmented-button__segment {
-  border-inline-start-color: transparent;
-}
-
-.m3-segmented-button:not(.m3-segmented-button--wrap)
-  > .m3-segmented-button__segment:has(
-    + .m3-segmented-button__segment[aria-pressed="true"]
-  ) {
-  border-inline-end-color: transparent;
-}
-
 /* --- Contenido ------------------------------------------------------------ */
 
 .m3-segmented-button__icon {
@@ -228,8 +210,9 @@
   block-size: var(--m3-segmented-button-icon-size);
 }
 
-/* El componente fija el tamaño del icono: 18 con etiqueta, 24 solo icono.
- * Así no depende de que el consumidor acierte con `.m3-icon--18`. */
+/* El componente fija el tamaño del icono: 18 px en las tres configuraciones
+ * del kit (IconSize), también en solo-icono. Así no depende de que el
+ * consumidor acierte con `.m3-icon--18`. */
 .m3-segmented-button__icon > .m3-icon {
   font-size: var(--m3-segmented-button-icon-size);
   line-height: var(--m3-segmented-button-icon-size);
@@ -271,9 +254,30 @@
 
 /* --- Variantes ------------------------------------------------------------ */
 
-/* Solo icono: 24 + 12 de padding a cada lado = 48 de target. */
+/* Solo icono: el kit usa el mismo glifo de 18 en las tres configuraciones
+ * (`IconSize` de los tokens). El target de 48 lo pone `min-inline-size`, no el
+ * glifo: 18 + 12 + 12 se queda en 44 y el suelo de 48 centra el icono. */
 .m3-segmented-button--icon-only {
-  --m3-segmented-button-icon-size: 24px;
+  --m3-segmented-button-icon-size: 18px;
+}
+
+/* Densidad del kit (`Density` 0 · −1 · −2 · −3): el contenedor baja 4 dp por
+ * paso y el target lo acompaña (48 · 44 · 40 · 36), porque el padding de 4 dp
+ * del grupo y el ::after de -5 no cambian. El radio de los extremos sale solo
+ * de la mitad del alto: 20 · 18 · 16 · 14. La etiqueta no se toca (`label-large`
+ * sigue en 14/20) y cabe hasta en 28. A −3 el target queda en 36: es lo que
+ * publica el kit, por debajo de los 48 recomendados por M3 y por encima de los
+ * 24 que exige WCAG 2.2, así que es opt-in para interfaces densas. */
+.m3-segmented-button--density-1 {
+  --m3-segmented-button-height: 36px;
+}
+
+.m3-segmented-button--density-2 {
+  --m3-segmented-button-height: 32px;
+}
+
+.m3-segmented-button--density-3 {
+  --m3-segmented-button-height: 28px;
 }
 
 /* Pantallas estrechas: cada segmento recupera sus cuatro esquinas y el grupo
@@ -291,7 +295,8 @@
 }
 
 /* Cada píldora de --wrap morpha sus cuatro esquinas al pulsar; el radio de
- * partida es el mismo 20 y no `corner-full`, por el mismo motivo que arriba. */
+ * partida es la mitad del alto (20 · 18 · 16 · 14) y no `corner-full`, por el
+ * mismo motivo que arriba. */
 .m3-segmented-button--wrap
   > .m3-segmented-button__segment:active:not(:disabled) {
   --_m3-segmented-button-start-radius: var(
