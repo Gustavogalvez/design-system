@@ -4,6 +4,12 @@
    apiladas encima, alineada al borde final. Autónomo: no depende de .m3-fab
    ni de un componente Menu.
 
+   El set «FAB menu» del Material 3 Design Kit (57998:42986) pone el FAB
+   abajo y los segmentos encima, separados 4 dp entre sí y 8 dp del FAB. El
+   color se reparte en dos roles: el disparador usa el rol pleno
+   (primary/secondary/tertiary) y los segmentos su contenedor
+   (primary-container…), con el contenido `on-*` y `on-*-container`.
+
    Geometría de FabMenuBaseline (component-tokens.md):
      CloseButtonBetweenSpace        8 dp
      CloseButtonContainerElevation  level 3
@@ -39,6 +45,14 @@
      por debajo del umbral en que la secuencia se percibe como lenta; se puede
      sustituir en línea. */
   --m3-fab-menu-stagger: 30ms;
+  /* Color del kit: el FAB de un menú es el rol pleno y cada segmento el
+     contenedor del mismo rol. `--secondary` y `--tertiary` mueven los cuatro
+     valores a la vez, así que el estado (capa = currentColor) sigue al
+     contenido sin reglas extra. */
+  --m3-fab-menu-trigger-container: var(--md-sys-color-primary);
+  --m3-fab-menu-trigger-content: var(--md-sys-color-on-primary);
+  --m3-fab-menu-item-container: var(--md-sys-color-primary-container);
+  --m3-fab-menu-item-content: var(--md-sys-color-on-primary-container);
   /* Duración de los springs de efectos, repetida aquí porque CSS no permite
      extraer la duración de un shorthand: `visibility` la necesita dentro de
      un calc(). Debe seguir a `--md-sys-motion-effects-fast`. */
@@ -82,8 +96,8 @@
   border: 0;
   appearance: none;
   border-radius: var(--md-sys-shape-corner-full); /* CloseButtonContainerShape */
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
+  background: var(--m3-fab-menu-trigger-container);
+  color: var(--m3-fab-menu-trigger-content);
   box-shadow: var(--m3-fab-menu-trigger-elevation);
   cursor: pointer;
   isolation: isolate;
@@ -195,14 +209,17 @@
   min-inline-size: 56px;
   max-inline-size: 100%;
   box-sizing: border-box;
-  padding-block: var(--space-2);
+  /* El segmento del kit mide 56 de alto con 16 arriba y abajo (24 de línea).
+     El `min-block-size` de arriba mantiene la caja cuando la etiqueta envuelve
+     en 320 px o al 200 % de zoom. */
+  padding-block: 16px;
   padding-inline: 24px; /* ListItemLeadingSpace / ListItemTrailingSpace */
   border: 0;
   appearance: none;
   /* ListItemContainerShape: CornerFull, igual que el disparador y los FAB. */
   border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface);
+  background: var(--m3-fab-menu-item-container);
+  color: var(--m3-fab-menu-item-content);
   box-shadow: var(--m3-fab-menu-item-elevation);
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-label-large-size);
@@ -334,6 +351,34 @@
   text-wrap: pretty;
 }
 
+/* --- Color: Primary container / Secondary / Tertiary --------------------- */
+
+/* El kit nombra la variante por el contenedor de los segmentos. La base ya es
+   «Primary container»; la clase la explicita para emparejar con fab.css y para
+   que un consumidor pueda neutralizar `--secondary`/`--tertiary` por orden. */
+.m3-fab-menu--primary-container {
+  --m3-fab-menu-trigger-container: var(--md-sys-color-primary);
+  --m3-fab-menu-trigger-content: var(--md-sys-color-on-primary);
+  --m3-fab-menu-item-container: var(--md-sys-color-primary-container);
+  --m3-fab-menu-item-content: var(--md-sys-color-on-primary-container);
+}
+
+/* Mismo nombre que en fab.css: los segmentos son contenedores y el FAB deja
+   de ser tonal para pasar al rol pleno del mismo color. */
+.m3-fab-menu--secondary {
+  --m3-fab-menu-trigger-container: var(--md-sys-color-secondary);
+  --m3-fab-menu-trigger-content: var(--md-sys-color-on-secondary);
+  --m3-fab-menu-item-container: var(--md-sys-color-secondary-container);
+  --m3-fab-menu-item-content: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-fab-menu--tertiary {
+  --m3-fab-menu-trigger-container: var(--md-sys-color-tertiary);
+  --m3-fab-menu-trigger-content: var(--md-sys-color-on-tertiary);
+  --m3-fab-menu-item-container: var(--md-sys-color-tertiary-container);
+  --m3-fab-menu-item-content: var(--md-sys-color-on-tertiary-container);
+}
+
 /* --- Capa de estado ------------------------------------------------------- */
 
 .m3-fab-menu__trigger::before,
@@ -385,17 +430,18 @@
   --m3-fab-menu-trigger-elevation: var(--md-sys-elevation-level-3);
 }
 
-/* Anillo de foco en `on-surface`: sobre primary-container y
-   surface-container mantiene 3:1 en claro y en oscuro, como en fab y menu.
-   En los ítems va por dentro (offset negativo) porque la lista recorta el
-   desbordamiento vertical. */
+/* Anillo de foco en `on-surface`: sobre el contenedor del disparador, en
+   cualquier color, mantiene 3:1 en claro y en oscuro. En los ítems va por
+   dentro (offset negativo, como el indicador del kit) y usa el contenido del
+   segmento, porque el anillo queda sobre `*-container`: `on-surface` sobre
+   `primary-container` en oscuro se perdería. */
 .m3-fab-menu__trigger:focus-visible {
   outline: 3px solid var(--md-sys-color-on-surface);
   outline-offset: 2px;
 }
 
 .m3-fab-menu__item:focus-visible {
-  outline: 3px solid var(--md-sys-color-on-surface);
+  outline: 3px solid var(--m3-fab-menu-item-content);
   outline-offset: -3px;
 }
 
@@ -405,7 +451,13 @@
   --m3-fab-menu-state-opacity: 0;
   --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-1);
 
-  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+  /* El kit no publica segmento deshabilitado: se conserva el 38 % del
+     contenido del propio segmento, no el `on-surface` genérico. */
+  color: color-mix(
+    in oklab,
+    var(--m3-fab-menu-item-content) 38%,
+    transparent
+  );
   cursor: not-allowed;
 }
 

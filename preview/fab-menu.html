@@ -92,6 +92,12 @@
         min-block-size: 31rem;
       }
 
+      /* Seis segmentos: 6 × 56 + 5 × 4 de la pila, más el FAB y su hueco.
+         Sin esta altura la lista taparía la nota del escenario. */
+      .stage--stack {
+        min-block-size: 38rem;
+      }
+
       .stage--narrow {
         inline-size: min(100%, 320px);
       }
@@ -135,7 +141,7 @@
       }
 
       .is-focus {
-        outline: 3px solid var(--md-sys-color-primary);
+        outline: 3px solid var(--m3-fab-menu-item-content);
         outline-offset: -3px;
       }
 
@@ -243,8 +249,10 @@
         <p class="m3-type-body-large lede">
           El FAB se convierte en botón de cierre y despliega de 2 a 6 acciones
           relacionadas, apiladas sobre su esquina superior. Disparador de 56 px
-          en <code>primary-container</code>, ítems de 56 px en
-          <code>surface-container</code> con icono, etiqueta y radio completo. El
+          en <code>primary</code> con icono <code>on-primary</code>; segmentos
+          de 56 px en <code>primary-container</code> con
+          <code>on-primary-container</code>, icono, etiqueta y radio completo.
+          Como en el kit, el FAB queda abajo y la pila crece hacia arriba. El
           signo «+» rota a «×» al abrir.
         </p>
         <p class="meta">
@@ -302,8 +310,9 @@
           <article class="stage stage--roomy">
             <p class="stage__label m3-type-label-medium">Abierto</p>
             <p class="stage__note">
-              Ítems de 56 px con icono de 24, padding de 24 y 8 entre icono y
-              texto. Cada ítem es su propio contenedor elevado.
+              Ítems de 56 px con icono de 24, padding de 24 en horizontal y 16
+              en vertical, y 8 entre icono y texto. Cada ítem es su propio
+              contenedor elevado.
             </p>
 
             <div class="m3-fab-menu m3-fab-menu--open">
@@ -424,6 +433,198 @@
                 aria-haspopup="menu"
                 aria-expanded="true"
                 aria-controls="fab-menu-claro"
+              >
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="colores">
+        <h2 class="m3-type-headline-small" id="colores">
+          Colores del kit y seis segmentos
+        </h2>
+        <p class="lede">
+          El set «FAB menu» del kit nombra la variante por el contenedor de los
+          segmentos: <code>Primary container</code>, <code>Secondary
+          container</code> y <code>Tertiary container</code>. El FAB usa el rol
+          pleno del mismo color, así que el conjunto mantiene dos niveles de
+          énfasis. Las clases son las de <code>fab.css</code>:
+          <code>--primary-container</code> (la base), <code>--secondary</code> y
+          <code>--tertiary</code>.
+        </p>
+
+        <div class="stages">
+          <article class="stage stage--roomy">
+            <p class="stage__label m3-type-label-medium">Primary container</p>
+            <p class="stage__note">
+              Clase <code>--primary-container</code> (la base): FAB
+              <code>primary</code> · segmentos
+              <code>primary-container</code>.
+            </p>
+
+            <div class="m3-fab-menu m3-fab-menu--primary-container m3-fab-menu--open">
+              <div
+                class="m3-fab-menu__list"
+                id="fab-menu-primary"
+                role="menu"
+                aria-label="Compartir en primary"
+              >
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">send</span>
+                  <span class="m3-fab-menu__label">Enviar</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">mail</span>
+                  <span class="m3-fab-menu__label">Correo</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">link</span>
+                  <span class="m3-fab-menu__label">Copiar enlace</span>
+                </button>
+              </div>
+              <button
+                class="m3-fab-menu__trigger"
+                type="button"
+                aria-label="Compartir en primary"
+                aria-haspopup="menu"
+                aria-expanded="true"
+                aria-controls="fab-menu-primary"
+              >
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="stage stage--roomy">
+            <p class="stage__label m3-type-label-medium">Secondary container</p>
+            <p class="stage__note">
+              Clase <code>--secondary</code>: FAB <code>secondary</code> ·
+              segmentos <code>secondary-container</code>.
+            </p>
+
+            <div class="m3-fab-menu m3-fab-menu--secondary m3-fab-menu--open">
+              <div
+                class="m3-fab-menu__list"
+                id="fab-menu-secondary"
+                role="menu"
+                aria-label="Compartir en secondary"
+              >
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">send</span>
+                  <span class="m3-fab-menu__label">Enviar</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">mail</span>
+                  <span class="m3-fab-menu__label">Correo</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">link</span>
+                  <span class="m3-fab-menu__label">Copiar enlace</span>
+                </button>
+              </div>
+              <button
+                class="m3-fab-menu__trigger"
+                type="button"
+                aria-label="Compartir en secondary"
+                aria-haspopup="menu"
+                aria-expanded="true"
+                aria-controls="fab-menu-secondary"
+              >
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="stage stage--roomy">
+            <p class="stage__label m3-type-label-medium">Tertiary container</p>
+            <p class="stage__note">
+              Clase <code>--tertiary</code>: FAB <code>tertiary</code> ·
+              segmentos <code>tertiary-container</code>.
+            </p>
+
+            <div class="m3-fab-menu m3-fab-menu--tertiary m3-fab-menu--open">
+              <div
+                class="m3-fab-menu__list"
+                id="fab-menu-tertiary"
+                role="menu"
+                aria-label="Compartir en tertiary"
+              >
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">send</span>
+                  <span class="m3-fab-menu__label">Enviar</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">mail</span>
+                  <span class="m3-fab-menu__label">Correo</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">link</span>
+                  <span class="m3-fab-menu__label">Copiar enlace</span>
+                </button>
+              </div>
+              <button
+                class="m3-fab-menu__trigger"
+                type="button"
+                aria-label="Compartir en tertiary"
+                aria-haspopup="menu"
+                aria-expanded="true"
+                aria-controls="fab-menu-tertiary"
+              >
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="stage stage--stack">
+            <p class="stage__label m3-type-label-medium">
+              Seis segmentos (máximo)
+            </p>
+            <p class="stage__note">
+              El kit expone «Show 3rd…6th segment»: la pila admite seis. Cada
+              segmento conserva 56 px, 4 px de separación y 24 px de padding.
+            </p>
+
+            <div class="m3-fab-menu m3-fab-menu--open">
+              <div
+                class="m3-fab-menu__list"
+                id="fab-menu-seis"
+                role="menu"
+                aria-label="Seis acciones"
+              >
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">content_copy</span>
+                  <span class="m3-fab-menu__label">Copiar</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">drive_file_move</span>
+                  <span class="m3-fab-menu__label">Mover</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">edit</span>
+                  <span class="m3-fab-menu__label">Editar</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">archive</span>
+                  <span class="m3-fab-menu__label">Archivar</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">delete</span>
+                  <span class="m3-fab-menu__label">Eliminar</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem" disabled>
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">lock</span>
+                  <span class="m3-fab-menu__label">Bloqueado</span>
+                </button>
+              </div>
+              <button
+                class="m3-fab-menu__trigger"
+                type="button"
+                aria-label="Seis acciones"
+                aria-haspopup="menu"
+                aria-expanded="true"
+                aria-controls="fab-menu-seis"
               >
                 <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
               </button>
