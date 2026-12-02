@@ -313,8 +313,12 @@
   /* Duración suelta para las propiedades discretas (`display`, `overlay`).
      Los tokens de motion son un par duración + curva y no valen como retardo:
      `var()` metería también la curva en el hueco del delay e invalidaría el
-     shorthand. Es la misma duración espacial que usa la transición. */
-  --m3-search-view-duration-spatial: 350ms; /* --md-sys-motion-spatial-fast */
+     shorthand. Se declaran duraciones sueltas, alineadas con la opacidad. */
+  /* Retardo de las discretas: el de la opacidad, no el del desplazamiento. Con
+     350 ms la vista seguía pintada e inerte 149-200 ms después de ser invisible
+     (200 ms en pantalla completa, 150 en la acoplada). */
+  --m3-search-view-duration-effects: 200ms; /* --md-sys-motion-effects-default */
+  --m3-search-view-duration-fast: 150ms; /* --md-sys-motion-effects-fast */
 
   /* `absolute` llena el contenedor posicionado (previsualizaciones, paneles).
    * Un `<dialog>` se fija al viewport más abajo. */
@@ -364,11 +368,12 @@ dialog.m3-search-view {
   opacity: 0;
   transition:
     opacity var(--md-sys-motion-effects-default),
-    /* `display` y `overlay` son discretas y no se interpolan. Con 0s +
-       retardo el valor cambia al final del recorrido espacial, así que la
-       vista sigue pintada y en el top layer mientras termina de salir. */
-    display 0s linear var(--m3-search-view-duration-spatial),
-    overlay 0s linear var(--m3-search-view-duration-spatial);
+    /* `display` y `overlay` son discretas y no se interpolan. Con 0s + retardo
+       el valor cambia al terminar el retardo; el retardo va con la opacidad, no
+       con el desplazamiento, para no dejar la vista pintada e inerte cuando ya
+       es invisible. `overlay` no retiene el top layer al cerrar: el clic pasa. */
+    display 0s linear var(--m3-search-view-duration-effects),
+    overlay 0s linear var(--m3-search-view-duration-effects);
   /* Sin allow-discrete el cierre sería instantáneo: el navegador quitaría el
      `display` y el top layer antes de que el retardo se cumpliese. */
   transition-behavior: allow-discrete;
@@ -387,8 +392,8 @@ dialog.m3-search-view:not(.m3-search-view--docked) {
   transition:
     opacity var(--md-sys-motion-effects-default),
     translate var(--md-sys-motion-spatial-fast),
-    display 0s linear var(--m3-search-view-duration-spatial),
-    overlay 0s linear var(--m3-search-view-duration-spatial);
+    display 0s linear var(--m3-search-view-duration-effects),
+    overlay 0s linear var(--m3-search-view-duration-effects);
   transition-behavior: allow-discrete;
 }
 
@@ -471,8 +476,8 @@ dialog.m3-search-view--docked {
   transition:
     opacity var(--md-sys-motion-effects-fast),
     scale var(--md-sys-motion-spatial-fast),
-    display 0s linear var(--m3-search-view-duration-spatial),
-    overlay 0s linear var(--m3-search-view-duration-spatial);
+    display 0s linear var(--m3-search-view-duration-fast),
+    overlay 0s linear var(--m3-search-view-duration-fast);
   transition-behavior: allow-discrete;
 }
 
