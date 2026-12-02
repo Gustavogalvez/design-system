@@ -18,9 +18,10 @@
      </div>
 
    Cinco tallas (Split button 57994:15751). La talla se declara en la mitad
-   principal con las clases de `.m3-button` — de ahí salen tipografía, icono y
-   hueco icono-etiqueta — y el contenedor la lee con `:has()` para escalar la
-   flecha y los radios. XSmall conserva el atajo `--sm` en el contenedor.
+   principal con las clases de `.m3-button` — de ahí salen tipografía e icono —
+   y el contenedor la lee con `:has()` para escalar la flecha, los radios y el
+   hueco icono-etiqueta. XSmall conserva el atajo `--sm` en el contenedor, que
+   también fija su hueco de 4 (el de `.m3-button` sería 8).
 
      Talla    Alto  Padding principal  Flecha  Icono flecha  Desfase  Radio int.  Hover/pressed
      XSmall    32      12 / 10            48        22          -1         4             8
@@ -40,6 +41,11 @@
   /* --- Tokens del componente -------------------------------------------- */
   --m3-split-button-height: 40px; /* Small ContainerHeight 40.0.dp */
   --m3-split-button-gap: 2px; /* BetweenSpace 2.0.dp */
+  /* Hueco icono-etiqueta de la principal (IconLabelSpace del kit: 4 · 8 · 8 ·
+   * 12 · 16). Se declara por talla porque XSmall puede pedirse solo con el
+   * atajo `--sm` del contenedor, sin clase en `.m3-button`, y entonces el hueco
+   * se quedaba en el 8 de Small. */
+  --m3-split-button-main-gap: var(--space-2); /* Small IconLabelSpace 8.0.dp */
   --m3-split-button-main-pad-start: 16px; /* Small LeadingButtonLeadingSpace 16.0.dp */
   --m3-split-button-main-pad-end: 12px; /* Small LeadingButtonTrailingSpace 12.0.dp */
   /* XSmall y Small miden 48 de ancho con 32/40 de alto; de Medium en adelante
@@ -99,6 +105,7 @@
 .m3-split-button--sm,
 .m3-split-button:has(> :is(.m3-button--xs, .m3-button--sm)) {
   --m3-split-button-height: 32px; /* XSmall ContainerHeight 32.0.dp */
+  --m3-split-button-main-gap: var(--space-1); /* XSmall IconLabelSpace 4.0.dp */
   --m3-split-button-main-pad-start: 12px; /* XSmall LeadingButtonLeadingSpace 12.0.dp */
   --m3-split-button-main-pad-end: 10px; /* XSmall LeadingButtonTrailingSpace 10.0.dp */
   --m3-split-button-inner-radius-active: var(--md-sys-shape-corner-small); /* 8 */
@@ -111,15 +118,20 @@
  * flecha. */
 .m3-split-button:has(> .m3-button--md) {
   --m3-split-button-height: 56px; /* Medium ContainerHeight 56.0.dp */
+  --m3-split-button-main-gap: var(--space-2); /* Medium IconLabelSpace 8.0.dp */
   --m3-split-button-main-pad-start: var(--space-5); /* 24 */
   --m3-split-button-main-pad-end: var(--space-5); /* 24 */
   --m3-split-button-icon-size: 26px;
   --m3-split-button-icon-offset: -2px;
+  /* Explícito: si el contenedor conserva `--sm`, la regla de XSmall (0,1,0)
+   * dejaría el hover en 8 en vez del 12 de Medium. */
+  --m3-split-button-inner-radius-active: var(--md-sys-shape-corner-medium);
   --m3-split-button-elevation: var(--md-sys-elevation-level-2);
 }
 
 .m3-split-button:has(> .m3-button--lg) {
   --m3-split-button-height: 96px; /* Large ContainerHeight 96.0.dp */
+  --m3-split-button-main-gap: var(--space-3); /* Large IconLabelSpace 12.0.dp */
   --m3-split-button-main-pad-start: var(--space-7); /* 48 */
   --m3-split-button-main-pad-end: var(--space-7); /* 48 */
   --m3-split-button-icon-size: 38px;
@@ -131,6 +143,7 @@
 
 .m3-split-button:has(> .m3-button--xl) {
   --m3-split-button-height: 136px; /* XLarge ContainerHeight 136.0.dp */
+  --m3-split-button-main-gap: var(--space-4); /* XLarge IconLabelSpace 16.0.dp */
   --m3-split-button-main-pad-start: var(--space-8); /* 64 */
   --m3-split-button-main-pad-end: var(--space-8); /* 64 */
   --m3-split-button-icon-size: 50px;
@@ -154,6 +167,9 @@
    * su padding vertical se calcula con los 40 por defecto y `--sm` deja de
    * medir 32. */
   --m3-button-height: var(--m3-split-button-height);
+  /* El hueco icono-etiqueta también viene del kit, no de `.m3-button`: en
+   * XSmall (atajo `--sm`) el botón no lleva clase de talla y mediría 8. */
+  --m3-button-gap: var(--m3-split-button-main-gap);
   /* El outlined del split mide 1 dp en las cinco tallas, también en Large y
    * XLarge, donde `.m3-button--lg/--xl` publican 2. */
   --m3-button-border-width: 1px;

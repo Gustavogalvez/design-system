@@ -267,7 +267,8 @@ la media altura.)
 6. **XLarge a 320 px.** Con 136 de flecha y 64 + 64 de padding, la etiqueta solo
    recibe ~20 px y envuelve carácter por carácter («X» / «L»). La página no
    desborda (medido: `scrollWidth − clientWidth` = 0); es el límite físico del
-   componente en ese ancho, no una regla nueva.
+   componente en ese ancho, no una regla nueva. Magnitud exacta en §10.4:
+   **288 × 1536** con la etiqueta a 0 px.
 
 ## 8. Archivos
 
@@ -277,6 +278,8 @@ la media altura.)
 | `preview/split-button.html` | sección Tallas, Seleccionado, simulaciones corregidas, `role="group"`, contrato |
 | `tools/probes/split-button-kit.js` | matriz 5 × 4 + estados + preview (204 comprobaciones) |
 | `tools/probes/split-button-states.js` | setup de estados reales para `cdp-states.js` |
+| `tools/probes/split-button-adv.js` | re-verificación adversaria: tallas, `<a>`, aislamiento, contraste y 288 px (353 comprobaciones) |
+| `tools/probes/split-button-states-adv.js` | estados forzados, ratón, colores forzados, puntero grueso y AX (§10) |
 | `ds-reports/m3-kit-parity/split-button.md` | este informe |
 
 `tools/` vive fuera del repositorio del paquete; el commit solo lleva el CSS y
@@ -293,12 +296,194 @@ el preview.
 .\tools\ds-probe.ps1 -Page preview/split-button.html -Width 320 -Height 800 `
   -Mode json -Local -Eval tools\probes\split-button-kit.js
 
+# Re-verificación adversaria (353 comprobaciones, 0 fallos esperados)
+.\tools\ds-probe.ps1 -Page preview/split-button.html -Width 1280 -Height 900 `
+  -Mode json -Local -Eval tools\probes\split-button-adv.js
+
 # Estado real de las cinco tallas con pseudo-clases forzadas
 $node = "C:\Program Files\nodejs\node.exe"
 Start-Process $node -ArgumentList @("`"$PWD\tools\serve.js`"", "`"$PWD\design-system`"", 8137)
 & $node tools\cdp-states.js --url http://127.0.0.1:8137/preview/split-button.html `
   --setup tools/probes/split-button-states.js --json $env:TEMP\sb-states.json
 
+# Estados forzados + ratón + colores forzados + puntero grueso + AX (§10)
+& $node tools\cdp-states.js --url http://127.0.0.1:8137/preview/split-button.html `
+  --setup tools/probes/split-button-states-adv.js --json $env:TEMP\sb-states-adv.json
+
 & $node tools\css-audit.js (Resolve-Path design-system).Path
 & $node tools\motion-audit.js (Resolve-Path design-system).Path
 ```
+
+## 10. Re-verificación adversaria
+
+**Veredicto: paridad confirmada.** 353 comprobaciones a 1280×900 y a 320×800
+(`tools/probes/split-button-adv.js`) más los estados reales con
+`CSS.forcePseudoState`, ratón, `forced-colors`, puntero grueso y árbol de
+accesibilidad (`tools/probes/split-button-states-adv.js` + `cdp-states.js`).
+Aparecen **dos desviaciones** del paquete —ninguna de las cinco tallas ni de los
+estados, las dos de 4 dp en el hueco y en un radio— y **una afirmación del
+informe era optimista**: §7.6 daba por menor el colapso de XLarge a 320 px.
+Las dos desviaciones se corrigen en este commit; la afirmación se mide en §10.4.
+
+### 10.1 Resolución de talla
+
+Diez formas de pedir la talla, medidas en reposo (`principal · flecha ·
+padding · hueco icono · icono · desfase · tipografía`):
+
+| Caso | Principal | Flecha | Padding | Hueco | Icono | Desfase | Tipo |
+|---|---|---|---:|---:|---:|---:|---|
+| sin clase (base 40) | 40 de alto | 48 × 40 | 16 / 12 | 8 | 22 | −1 | 14/20 |
+| `m3-split-button--sm` | 32 | 48 × 32 | 12 / 10 | **4** | 22 | −1 | 14/20 |
+| `.m3-button--xs` en la principal | 32 | 48 × 32 | 12 / 10 | 4 | 22 | −1 | 14/20 |
+| `.m3-button--sm` en la principal | 32 | 48 × 32 | 12 / 10 | 4 | 22 | −1 | 14/20 |
+| Small | 40 | 48 × 40 | 16 / 12 | 8 | 22 | −1 | 14/20 |
+| `.m3-button--md` | 56 | 56 × 56 | 24 / 24 | 8 | 26 | −2 | 16/24 |
+| `.m3-button--lg` | 96 | 96 × 96 | 48 / 48 | 12 | 38 | −3 | 24/32 |
+| `.m3-button--xl` | 136 | 136 × 136 | 64 / 64 | 16 | 50 | −6 | 32/40 |
+| clases en otro orden | igual que su talla | — | — | — | — | — | — |
+| `<a>` en cualquiera de las dos mitades | igual que `<button>` | — | — | — | — | — | — |
+
+- **Hueco icono-etiqueta de XSmall (corregido).** El atajo `--sm` del contenedor
+  escalaba altura y padding, pero el hueco seguía siendo el 8 de Small porque
+  `.m3-button` no llevaba clase de talla; el kit publica **4** en XSmall
+  (`IconLabelSpace` leído en `57994:15753`: 12 + 20 + **4** + 35 + 10 = 81). Se
+  declara `--m3-split-button-main-gap` por talla (4 · 8 · 8 · 12 · 16) y la
+  mitad principal lo consume. P3.
+- **Conflicto `--sm` + `m3-button--md` (corregido).** Con las dos clases, la
+  altura, el padding y el icono eran los de Medium pero el radio interior de
+  hover se quedaba en **8** porque `--sm` (0,1,0) seguía declarando
+  `--m3-split-button-inner-radius-active` y la regla de Medium no lo repetía. Se
+  declara explícito en Medium: 12. P3, solo aparece en un uso mixto.
+- Sin clase de talla el componente mide 40/48, como dice el contrato. Las
+  clases en distinto orden y un `<a>` en cualquiera de las dos mitades dan la
+  misma geometría que `<button>`.
+
+### 10.2 Geometría, target y zonas muertas
+
+- Flecha **48 · 48 · 56 · 96 · 136** e icono **22 · 22 · 26 · 38 · 50** con
+  desfase **−1 · −1 · −2 · −3 · −6**, exactos en las cinco tallas.
+- Target `min(0, (alto − 48) / 2)`: **48 × 48** en XS y S (la caja visible mide
+  32 y 40) y **56 × 56 · 96 × 96 · 136 × 136** de Medium en adelante. La mitad
+  principal conserva su target de 48 en XS y S.
+- **El hueco de 2 dp es muerto**: `elementFromPoint` en su centro devuelve el
+  contenedor, no una de las mitades, en las cinco tallas. El centro de la flecha
+  devuelve la flecha y el borde interior de la principal devuelve la principal.
+  En XS y S el `::after` crece 8 y 4 px por encima y por debajo de la caja
+  visible; medido a 6 y 3 px del borde, esa franja sigue devolviendo la flecha
+  (no hay zona sin acción).
+- **Etiqueta envuelta a 288 px** (320 menos el padding del preview): en las
+  cuatro tallas la flecha queda a `top 0 / bottom 0` con la principal, el icono
+  centrado (±0,0 px), sin desbordar la caja y sin invadir la etiqueta. El
+  detalle del tamaño resultante está en §10.4.
+
+### 10.3 Estados de cada mitad
+
+| Talla | Hover en la flecha (principal) | Hover en la principal (flecha) | Pulsado flecha (exterior) | Anillo |
+|---|---|---|---|---|
+| XSmall | 4 / capa 0 | 4 / capa 0 | 8 · exterior 16 | 3 px, offset −3 |
+| Small | 4 / 0 | 4 / 0 | 12 · 20 | 3 px, −3 |
+| Medium | 4 / 0 | 4 / 0 | 12 · 28 | 3 px, −3 |
+| Large | 8 / 0 | 8 / 0 | 20 · 48 | 3 px, −3 |
+| XLarge | 12 / 0 | 12 / 0 | 20 · 68 | 3 px, −3 |
+
+- **Las mitades son independientes de verdad**: con el pseudo-estado forzado en
+  una sola mitad, la otra conserva sus radios de reposo y su capa a 0 —diez
+  mediciones, cinco tallas × dos mitades— y con ratón real sobre la flecha de
+  Small y XLarge la principal se queda en `20/4/4/20 · 0` y `68/12/12/68 · 0`.
+- **El anillo interior no queda tapado**: 3 px con offset −3 en cada mitad, y el
+  foco de una mitad no dibuja anillo en la vecina. No se cruzan porque cada
+  anillo vive dentro de su caja y el hueco de 2 dp queda libre.
+- **Selected**: `aria-expanded="true"` y `aria-pressed="true"` producen la misma
+  pastilla (cuatro radios = media altura) y la misma capa 0,10 en las cinco
+  tallas. Con `:hover` **forzado** sobre el ejemplo abierto y sobre el
+  seleccionado del preview se mantienen `20/20/20/20` y `0,10`: el hover no
+  rebaja el 10 %. El glifo queda centrado (`translate: 0`); solo el menú abierto
+  lo gira 180°, y al cerrar con Escape el radio vuelve a `4/20/20/4`, la capa a
+  0 y el foco a la flecha.
+- Deshabilitar una flecha abierta anula la capa y vuelve a los radios de reposo
+  (`:not(:disabled)` en la regla de Selected), como el `Disabled` del kit.
+- **Método**: el hover sobre un elemento ya seleccionado **no** se puede medir
+  con las reglas clonadas del probe del autor —su hoja se añade después del
+  componente y gana el empate de especificidad, dando 0,08 en falso—. Se mide
+  con `CSS.forcePseudoState`, que es el estado real del navegador. El clonado
+  sigue valiendo para hover y pulsado por separado.
+
+### 10.4 Etiqueta envuelta: la afirmación optimista
+
+§7.6 decía que en XLarge la etiqueta «solo recibe ~20 px» y envolvía carácter
+por carácter. Es cierto, pero la consecuencia no estaba medida: en una caja de
+**288 px** (320 menos el padding de la página) el split XLarge ocupa
+**288 × 1536**, la principal 150 px y la etiqueta **0 px de ancho y 36 líneas**
+de 40 px. La flecha mide 136 × 1536 con el icono centrado, sin invadir la
+etiqueta y sin desbordar: el requisito del componente se cumple, el resultado
+no es usable.
+
+| Talla | Split | Principal | Etiqueta | Líneas |
+|---|---|---|---:|---:|
+| XLarge | 288 × 1536 | 150 | 0 | 36 |
+| Large | 288 × 448 | 190 | 48 | 12 |
+| Medium | 288 × 104 | 230 | 148 | 3 |
+| Small | 288 × 60 | 238 | 180 | 2 |
+
+El colapso no nace del split: `.m3-button--xl` sola en la misma caja mide
+288 × 374 con la etiqueta a 102 px y 7 líneas. Es el límite de los 64 + 64 de
+padding, y el split lo agrava porque la flecha se queda 136 de los 288. No se
+toca: envolver las dos mitades en filas o recortar el padding se sale del kit.
+Queda como recomendación de uso —XLarge y Large, etiqueta corta por debajo de
+~480 px— y no como regla nueva.
+
+### 10.5 Colores, bordes y contraste
+
+- **Outlined**: borde de **1 px** en las cinco tallas y en las dos mitades
+  —también en Large y XLarge, donde `.m3-button--lg/--xl` publican 2— y no
+  engorda en hover. Mismo color en las dos mitades.
+- **Deshabilitado**: `on-surface` al 10 % de contenedor y 38 % de contenido,
+  idéntico en las dos mitades de las **cuatro** variantes; borde `on-surface`
+  al 10 % solo en outlined; sin sombra.
+- **Elevación**: `level1 · level1 · level2 · level3 · level3` por talla, igual en
+  reposo, hover y pulsado, y `none` al deshabilitar.
+- **Contraste** (tinta compuesta sobre el fondo real, incluida la capa Selected
+  al 10 %): mínimo **4,88** en claro/relleno y **5,29** en oscuro/relleno; el
+  peor caso de las ocho combinaciones supera 4,5. Etiqueta e icono comparten
+  tinta, así que el icono supera 3 con el mismo margen.
+- Colores forzados: contenedor, tinta y radios se mantienen; las capas de estado
+  caen a 0 y los bordes pasan a `ButtonText`/`Highlight`.
+
+### 10.6 Regresión y accesibilidad
+
+| Medición | Antes (`08ddbe5`) | Después |
+|---|---|---|
+| `split-button-kit.js` 1280 / 320 | 204 · 0 fallos | 204 · 0 fallos |
+| `split-button-adv.js` 1280 / 320 | — | 353 · 0 fallos en cada ancho |
+| `button-kit.js` | 249 · 0 | 249 · 0 |
+| `button-group-kit.js` | 1125 · 0 | 1125 · 0 |
+| `css-audit.js` | 0 problemas | 0 problemas |
+| `motion-audit.js` | P1 0, nada en `split-button.css` | igual |
+
+El «antes» de `button` y `button-group` se midió sobre una copia del árbol con
+el `split-button.css` de `08ddbe5` (`-Repo` en `ds-probe.ps1`), no por
+inspección: los dos dan el mismo recuento y los mismos valores de matriz. Tiene
+sentido, porque `split-button.css` entra en todos los previews por `index.css`
+pero **todas** sus reglas viven bajo `.m3-split-button*`; los previews de botón
+no tienen ningún nodo con esa clase. Consola limpia en las dos medidas.
+
+Árbol de accesibilidad: grupo `group`, principal `button` «S», flecha `button`
+con `hasPopup: menu` y `expanded: false`, flecha seleccionada con
+`pressed: true`. Puntero grueso: la flecha mide 48 × 48 en XS y S y 56, 96 y 136
+de Medium en adelante; la principal, 48 de alto en XS y S (el ancho es el suyo)
+y la altura visible en el resto.
+
+### 10.7 Avisos sin cambio
+
+1. **Huella táctil de la flecha también con ratón** (P3, preexistente a
+   `f612950`). El `::after` de la flecha tiene `content` incondicional, así que
+   en XS y S la zona de 48 × 48 crece 8 y 4 px fuera de la caja visible también
+   con puntero fino; `.m3-button` solo la genera bajo `(pointer: coarse)`. En
+   una barra con 8 px entre controles esa franja invisible roza la pieza
+   vecina. No se cambia: es anterior a este commit y quitarla reduciría el
+   target que el informe mide.
+2. **Grupo sin nombre accesible** (P3). `role="group"` expone `name: ""` en las
+   23 instancias del preview. No es un fallo de axe ni del kit; si un consumidor
+   pone varios splits seguidos, conviene un `aria-label` en el grupo.
+
+Fecha de la re-verificación: 2026-12-02 · Base `f612950` · Sin push.
