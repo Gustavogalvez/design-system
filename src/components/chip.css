@@ -98,10 +98,16 @@
   border-radius: var(--m3-chip-pressed-radius);
 }
 
-/* Con icono líder, 8 a cada lado (Leading/TrailingSpace 8dp con icono). Un
- * chip seleccionado suma a eso el hueco del check en el bloque siguiente. */
+/* Con icono, 8 en el lado donde está (Leading/TrailingSpace 8dp). Las dos
+ * reglas van por separado: antes solo miraba el primer hijo y un chip con
+ * icono final se quedaba con 16 en ese lado. Un chip con un solo icono cumple
+ * las dos y queda 8/8, como antes. */
 .m3-chip:has(> .m3-icon:first-child) {
-  padding-inline: var(--space-2);
+  padding-inline-start: var(--space-2);
+}
+
+.m3-chip:has(> .m3-icon:last-child) {
+  padding-inline-end: var(--space-2);
 }
 
 /* IconSize 18dp: `flex: none` evita que el glifo se comprima cuando la
