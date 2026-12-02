@@ -71,6 +71,15 @@ clase, ningún markup ni la API pública de los módulos.
   scrim; `prefers-reduced-motion` alcanza a la hoja expandida; `[hidden]` oculta.
 - **Side sheet**: misma curva sin rebote (5,01 px de scrim al descubierto antes)
   y `inert` al final de la salida: un clic dejaba de atravesar el panel.
+- **Search**: el retardo de `display`/`overlay` iba con el desplazamiento (350 ms)
+  y no con la opacidad (200/150), así que la vista seguía pintada e inerte hasta
+  200 ms después de ser invisible.
+- **Date picker**: la animación del mes ya no cuelga del montaje de nodos. Abrir
+  el modal disparaba 15 animaciones y el montaje inicial 72; tres clics seguidos
+  reiniciaban el fundido y dejaban la rejilla por debajo de 0,914 durante 200 ms.
+- **Time picker**: el velo del modal funde al cerrar (antes se apagaba en un
+  fotograma) y la manecilla va por el camino corto sin sobrepaso (16,6° en un
+  giro de 180°).
 - **Navigation drawer**: salida con curva enfatizada y 300 ms (57 % del cierre
   animaba algo ya invisible).
 - **Snackbar**: `hidden` corta sin transición (la barra seguía clicable 138 ms).
