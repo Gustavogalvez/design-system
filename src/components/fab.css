@@ -44,6 +44,11 @@
   /* Aísla la capa de estado: queda entre el fondo y el icono, nunca encima
    * del contenido. */
   isolation: isolate;
+  /* Sombra y capa son efectos, no geometría: motion.md reserva spatial para
+   * posición, tamaño y radio, y deja en effects el color y la opacidad, sin
+   * rebote. La capa usa effects-fast (fundido de baja intensidad al hover,
+   * interaction.md) y la sombra effects-default, como el resto del paquete
+   * (button, extended-fab) y con el mismo nivel 3 → 4 → 3 de los tokens. */
   transition:
     box-shadow var(--md-sys-motion-effects-default),
     background-color var(--md-sys-motion-effects-fast),
@@ -51,7 +56,8 @@
 }
 
 /* Capa de estado sobre la caja (no sobre el target ampliado) y con el color
- * del icono, como pide M3. */
+ * del icono, como pide M3. El hover aparece y desaparece con un fundido de
+ * baja intensidad (interaction.md, «Hover»). */
 .m3-fab::before {
   content: "";
   position: absolute;
@@ -103,12 +109,16 @@
 
 /* M3 no recomienda deshabilitar un FAB: si la acción no está disponible, se
  * quita. Cuando el producto no pueda quitarlo, pierde la elevación y baja el
- * contraste; no hereda hover ni pressed. */
+ * contraste; no hereda hover ni pressed. El cambio es inmediato: el
+ * deshabilitado sale de la matriz de estados que se animan (interaction.md). */
 .m3-fab:disabled {
   --m3-fab-state-opacity: 0;
   --m3-fab-elevation: var(--md-sys-elevation-level-0);
   background: color-mix(in oklab, var(--md-sys-color-on-surface) 10%, transparent);
   color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+  /* `level-0` es `none` y no interpola con una sombra: sin transición no hay
+   * un fotograma intermedio con la caja ya deshabilitada y sombra viva. */
+  transition: none;
   cursor: not-allowed;
 }
 
@@ -163,11 +173,13 @@
 
 /* --- Preferencias y casos límite ------------------------------------------ */
 
-/* Movimiento reducido: sin fundidos ni sombra animada. */
+/* Movimiento reducido: sin fundidos ni sombra animada. Se corta la transición
+ * en vez de dejarla en 1 ms, como el resto del paquete (extended-fab): así el
+ * cambio de estado es inmediato y no encola un evento de transición. */
 @media (prefers-reduced-motion: reduce) {
   .m3-fab,
   .m3-fab::before {
-    transition-duration: 1ms;
+    transition: none;
   }
 }
 
