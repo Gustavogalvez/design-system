@@ -46,6 +46,10 @@
   max-inline-size: min(var(--m3-bottom-sheet-max-inline-size), 100%);
   margin: 0;
   padding: 0;
+  /* Las dos variantes apoyan en el borde inferior de la ventana, así que las
+     dos reservan el indicador de inicio del sistema. En la standard/docked
+     las acciones quedarían debajo sin este hueco. */
+  padding-block-end: env(safe-area-inset-bottom, 0px);
   /* Recorta el scroll interno contra la curva superior. El scroll es del
      hijo __content, no del contenedor. */
   overflow: clip;
@@ -116,14 +120,17 @@
   );
 
   max-block-size: var(--m3-bottom-sheet-max-block-size);
-  padding-block-end: env(safe-area-inset-bottom, 0px);
   translate: 0 100%;
   transition:
     translate var(--md-sys-motion-spatial-default),
     max-block-size var(--md-sys-motion-spatial-default),
+    /* `display` es discreta: con allow-discrete la hoja sigue pintada hasta
+       terminar la salida y después desaparece. La espera es la duración del
+       spring espacial (500 ms), no la de la propiedad: una duración en
+       `display` la haría saltar a la mitad del progreso de la curva y podría
+       cortar el cierre a media subida. `overlay` no entra: la hoja es un
+       contenedor fijo, no vive en el top layer. */
     display 0s linear var(--md-sys-motion-duration-long);
-  /* `display` es discreta: con allow-discrete la hoja sigue visible hasta que
-     termina la salida y después desaparece. */
   transition-behavior: allow-discrete;
 }
 
@@ -169,8 +176,10 @@
   pointer-events: auto;
 }
 
-/* Ventana > 640: el sheet deja 56 arriba y 56 a los lados. */
-@media (width >= 640px) {
+/* Ventana > 640: el sheet deja 56 arriba y 56 a los lados. El corte es
+   estricto: la guía dice «exceeds 640dp», así que a 640 exactos sigue a ancho
+   completo con 72 arriba. */
+@media (width > 640px) {
   .m3-bottom-sheet-container {
     --m3-bottom-sheet-top-margin: 56px; /* TopMargin (> 640) 56.0.dp */
     --m3-bottom-sheet-side-margin: 56px; /* Start/end margin 56.0.dp */
@@ -193,7 +202,8 @@
 .m3-bottom-sheet-container--open .m3-bottom-sheet--modal {
   display: flex;
   translate: 0 0;
-  /* Al abrir, ninguno de los tres cambios espera. */
+  /* Sin esto, al abrir la hoja tardaría en cambiar de `display` los mismos
+     500 ms que dura la espera del cierre: no habría primer fotograma. */
   transition-delay: 0s;
 }
 
