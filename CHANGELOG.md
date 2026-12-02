@@ -3,6 +3,102 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.2.0 — 2026-12-02
+
+Pase de **estilos y movimiento** sobre los 36 componentes, auditado de forma
+adversaria uno a uno con medición real (valores computados, píxeles y
+fotogramas), más las declaraciones de tipos de los behaviors. No cambia ninguna
+clase, ningún markup ni la API pública de los módulos.
+
+### Añadido
+
+- Declaraciones TypeScript de los doce behaviors (`src/behaviors/*.d.ts`) con
+  opciones, métodos, eventos y su `detail`. Un proyecto con `strict` compila sin
+  escribir nada y una opción inexistente falla con `TS2322`.
+
+### Corregido — formas y movimiento
+
+- **Button**: el radio completo pasa de 999 px a la mitad de la altura (20/16).
+  Con 999 el spring se pasaba de largo y el clamp dejaba las esquinas rectas
+  durante la pulsación (mínimo medido, ahora 6,9 px).
+- **Icon button**: el relleno del glifo (`FILL`) interpola con `effects-fast` en
+  vez de saltar, y `opsz` queda en `auto`.
+- **Chip**: el check deja de estar en el flujo. Insertarlo movía la etiqueta
+  18 px en un fotograma; ahora es absoluto con el hueco animado (máximo 3,4 px
+  por fotograma) y funciona en RTL (`direction: inherit`).
+- **Tabs**: el indicador se recorta a su caja. El spring sacaba la barra 7,8 px
+  por lado del tab e invadía al vecino.
+- **Navigation rail, bar y drawer**: la píldora activa crece en ancho en vez de
+  escalar. Con `scaleX` el radio se aplanaba a una elipse (9,5 px donde tocaban
+  15) y la capa de estado quedaba 9,19 px más ancha. La barra horizontal
+  recupera el crecimiento, que se había perdido.
+- **Segmented button**: radio 20 real (antes 999) y morph a 4 al pulsar; la capa
+  de estado pasa de `box-shadow` a `::before` y sigue el radio.
+- **Split button**: la esquina interior sube a 12 en hover y pulsado
+  (`md.comp.split-button.small`), el foco deja de cambiar la forma.
+- **List**: la fila con imagen líder de 56 vuelve a medir 56 (el colchón la
+  llevaba a 64); el divisor ya se pinta sobre un ítem seleccionado.
+- **Extended FAB**: expandir una etiqueta envuelta ya no cae 51 px al final ni
+  desborda 13 px a 320; el alto sube de forma monótona.
+
+### Corregido — estados y color
+
+- **Hover solo con puntero fino** en Button, Checkbox, Radio, Switch, Chip, Card,
+  Field, Search, List, Toolbar, Time picker y demás: en táctil el estado se
+  quedaba pegado tras el toque (8 % de capa y sombra elevada).
+- **App bar y Toolbar**: las acciones simples vuelven a `FILL 1`
+  (`buttons.md`), con una sola fuente de verdad en `.m3-icon-button`.
+- **Toolbar**: `--vibrant` cruzaba fondo y texto con 1,01:1 durante el fundido;
+  ahora el cambio de esquema es instantáneo y solo anima la sombra.
+- **Radio**: deshabilitado al 38 % en alfa sobre `on-surface`, con el mismo
+  contraste que Checkbox (3,06:1 oscuro / 2,13:1 claro).
+- **Checkbox**: el guion del estado mixto vive en `::before`, así que al salir de
+  indeterminado ya no se ve un check desvaneciéndose; anillo de foco
+  `CanvasText` en alto contraste (21:1).
+- **Badge**: el punto pequeño es sólido en alto contraste (antes, aro hueco) y
+  `999+` ya no invade al vecino en tabs ni en la barra.
+- **Navigation bar**: el anillo de foco del destino activo deja de ser
+  `Highlight` sobre `Highlight` (1:1).
+- **Tabs**: la barra visible usa `Highlight` en alto contraste.
+
+### Corregido — cajas y desbordes
+
+- **Dialog**: `flex-direction` en la base (al cerrar la caja caía a `row` y el
+  contenido se solapaba 362 ms), `scrollbar-gutter: stable` y `display` con un
+  retardo que no deja el panel pintado e inerte 366 ms de más.
+- **Bottom sheet**: el alto visible es la propiedad animada (`calc-size`), así
+  que el spring se ve durante los 500 ms; el desplazamiento no deja hueco de
+  scrim; `prefers-reduced-motion` alcanza a la hoja expandida; `[hidden]` oculta.
+- **Side sheet**: misma curva sin rebote (5,01 px de scrim al descubierto antes)
+  y `inert` al final de la salida: un clic dejaba de atravesar el panel.
+- **Navigation drawer**: salida con curva enfatizada y 300 ms (57 % del cierre
+  animaba algo ya invisible).
+- **Snackbar**: `hidden` corta sin transición (la barra seguía clicable 138 ms).
+- **Toolbar**: `safe center` y `overflow: hidden` con holgura para el anillo; la
+  acción enfocada podía quedar a −50 px sin pintar el foco.
+- **FAB menu**: `--below` se conserva durante la salida (la lista saltaba
+  308 px) y `--placing` evita que la entrada arranque desde el signo contrario.
+- **Menu**: el hueco de reposo vuelve a 4 px y el origen del transform también
+  sigue el eje de línea en RTL de raíz.
+
+### Corregido — behaviors
+
+- **tooltip**: la medición del ancho no muta el DOM (el margen de 8 px quedaba en
+  4,87 y la entrada se cortaba).
+- **menu**: `fitToViewport()` mide sin el transform de entrada y marca el lado
+  en línea del origen.
+- **time-picker**: la manecilla va por el camino corto (55 → 00 giraba −330° con
+  −30° de sobreoscilación; ahora +30° con +2,8°).
+
+### Notas
+
+- El movimiento usa los tokens sancionados de M3 Expressive para web
+  (`spatial-fast/default/slow` y `effects-fast/default/slow`), sin duraciones ni
+  curvas literales.
+- `prefers-reduced-motion` se revisó en los 36 componentes; varias reglas
+  agrupaban pseudoelementos de motores distintos y el grupo entero se
+  descartaba (Progress y Slider no lo aplicaban).
+- Los informes de auditoría de esta campaña viven fuera del paquete.
 ## 0.1.1 — 2026-12-02
 
 Mismo contenido que la 0.1.0. Se publica después de que el flujo de doble factor
