@@ -172,10 +172,14 @@
   --m3-fab-elevation: var(--md-sys-elevation-level-0);
 
   interpolate-size: allow-keywords;
-  /* `flex-start` + 16 de padding deja el icono fijo a 16 del borde durante
-   * todo el morph; centrado, la etiqueta encogible lo arrastraba (16 → 1,7). */
+  /* `flex-start` + padding que centra el icono en el tamaño actual deja el
+   * icono fijo durante todo el morph; centrado, la etiqueta encogible lo
+   * arrastraba (16 → 1,7). El padding sale del tamaño y el icono del FAB, así
+   * un `--small` (40) queda a 8 y no a 16. */
   justify-content: flex-start;
-  padding-inline: var(--space-4);
+  padding-inline: calc(
+    (var(--m3-fab-size) - var(--m3-fab-icon-size)) / 2
+  );
   max-inline-size: 100%;
   overflow: clip;
   transition:
@@ -213,10 +217,12 @@
     opacity var(--md-sys-motion-effects-fast);
 }
 
-/* Solo morpha el FAB que declara etiqueta: un `.m3-fab--small` o un FAB sin
- * etiqueta conserva su geometría al expandir. */
+/* Solo morpha el FAB de tamaño normal que declara etiqueta: un `--small` o un
+ * FAB sin etiqueta conserva su geometría al expandir. */
 .m3-navigation-rail--expanded
-  .m3-navigation-rail__fab.m3-fab:has(> .m3-navigation-rail__fab-label) {
+  .m3-navigation-rail__fab.m3-fab:not(.m3-fab--small):has(
+    > .m3-navigation-rail__fab-label
+  ) {
   inline-size: auto;
   padding-inline: var(--space-4);
   gap: var(--space-2);
