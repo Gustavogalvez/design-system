@@ -361,8 +361,24 @@
     background: Highlight;
   }
 
-  .m3-navigation-bar__destination:focus-visible .m3-navigation-bar__icon,
-  .m3-navigation-bar--horizontal .m3-navigation-bar__destination:focus-visible {
+  /* El anillo del destino activo no puede ser `Highlight` sobre la píldora
+   * `Highlight` (1:1). En vertical el anillo va sobre la píldora y usa
+   * `CanvasText`; en horizontal el `offset` lo mete por dentro, así que usa
+   * `HighlightText`. */
+  .m3-navigation-bar__destination[aria-current="page"]:focus-visible
+    .m3-navigation-bar__icon {
+    outline-color: CanvasText;
+  }
+
+  .m3-navigation-bar--horizontal
+    .m3-navigation-bar__destination[aria-current="page"]:focus-visible {
+    outline-color: HighlightText;
+  }
+
+  .m3-navigation-bar__destination:not([aria-current="page"]):focus-visible
+    .m3-navigation-bar__icon,
+  .m3-navigation-bar--horizontal
+    .m3-navigation-bar__destination:not([aria-current="page"]):focus-visible {
     outline-color: Highlight;
   }
 }
