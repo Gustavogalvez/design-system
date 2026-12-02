@@ -335,11 +335,15 @@
     color: HighlightText;
   }
 
-  /* Sin icono no hay check que marque la selección: se añade un anillo interior
-   * de 2 px del color del fondo. No depende del tono, no mueve la caja y no
-   * toca el anillo de foco, que va por fuera. */
+  /* Sin check que marque la selección se añade un anillo interior de 2 px del
+   * color del fondo. La condición es la ausencia del *check*, no la del icono:
+   * solo-icono tampoco dibuja check —sustituiría al único glifo— y con la
+   * condición anterior se quedaba sin ninguna señal de forma, solo con el
+   * relleno Highlight. Tampoco separaba dos seleccionados contiguos, porque el
+   * borde es del mismo color que el relleno. No depende del tono, no mueve la
+   * caja y no toca el anillo de foco, que va por fuera. */
   .m3-segmented-button__segment[aria-pressed="true"]:not(
-      :has(.m3-segmented-button__icon)
+      :has(.m3-segmented-button__check)
     ) {
     box-shadow: inset 0 0 0 2px Canvas;
   }

@@ -14,6 +14,8 @@ contrato de markup no cambian: se **añaden** tres modificadores de densidad y s
 mantienen `role="group"`, `aria-label` y `aria-pressed` como único estado.
 
 Fecha: 2026-12-02 · Rama `feat/m3-kit-parity` · Base `4ece5d5`, árbol limpio.
+Re-verificación adversaria: §10 (commit auditado `aa6ace6`; un P2 de colores
+forzados en solo-icono, corregido sin push).
 Fuente: espejo `figma/material3` — página **Buttons** (`55141:14168`),
 `COMPONENT_SET` **Segmented button** (`53923:36615`) y los bloques
 **Building Blocks/Segmented button/Button segment (start | middle | end)**
@@ -124,8 +126,9 @@ Solo `src/components/segmented-button.css` y `preview/segmented-button.html`.
   que publica el kit: por debajo de los 48 recomendados por M3 y por encima de
   los 24 que exige WCAG 2.2; por eso es opt-in.
 - **Solo icono a 18.** `--icon-only` reafirma el `IconSize` de 18 en vez de
-  24. El target no se pierde: 18 + 12 + 12 = 44 de contenido y `min-inline-size:
-  48` lo lleva a 48 exactos (medido: 48 × 40). La clase se conserva por contrato.
+  24. El target no se pierde: 18 + 12 + 12 = **42** de contenido y
+  `min-inline-size: 48` lo lleva a 48 exactos (medido: 48 × 40). La clase se
+  conserva por contrato.
 - **Uniones visibles.** Se elimina el bloque de cuatro reglas que ponía
   `border-inline-*-color: transparent` junto al seleccionado. El segmento
   seleccionado conserva el `outline`, como el contenedor del kit, y la unión
@@ -139,8 +142,9 @@ Solo `src/components/segmented-button.css` y `preview/segmented-button.html`.
   existente se movió ni se reformateó.
 - **Preview**: nota de cabecera, notas de múltiple / solo icono / estados /
   deshabilitados y contrato con las cifras reales; sección nueva **Densidad**
-  con los cuatro pasos rotulados y un grupo de **5 segmentos solo-icono** a −3
-  (cubre 2–5 segmentos y las cuatro densidades). Se conservan `role="group"`,
+  con los cuatro pasos rotulados y un grupo de **5 segmentos solo-icono** a −3.
+  El preview muestra 3 segmentos en cada densidad; la matriz completa
+  2–5 × cuatro densidades la monta en memoria el probe (§6.1). Se conservan `role="group"`,
   `aria-label` y `aria-pressed` en todos los grupos.
 
 ## 6. Medición
@@ -192,7 +196,9 @@ Con `CSS.forcePseudoState` y con ratón real, sobre el preview:
 
 Al pulsar, las esquinas de fuera bajan a ~2.8 en la lectura forzada (el spring
 espacial a mitad de camino) y el interior no se mueve: no se abre ninguna muesca
-contra el vecino. Con `prefers-reduced-motion` no hay transición.
+contra el vecino. Con `prefers-reduced-motion` la transición baja a 1 ms (la
+regla global de `base.css`, que gana con `!important`): sin animación
+perceptible.
 
 ### 6.3 Colores forzados
 
@@ -203,6 +209,7 @@ contra el vecino. Con `prefers-reduced-motion` no hay transición.
 | `forced-color-adjust` | `none` en el grupo |
 | Sin seleccionar | fondo **Canvas**, texto y borde **CanvasText** |
 | Seleccionado | fondo **Highlight**, contenido **HighlightText** |
+| Seleccionado sin check | anillo interior `inset 2px Canvas` (etiqueta y solo-icono, §10.5) |
 | Deshabilitado | **GrayText** (sin seleccionar) y **GrayText** de fondo con texto Canvas (seleccionado) |
 | Radios y alturas | intactos en las cuatro densidades (14 · 16 · 18 · 20) |
 
@@ -262,8 +269,9 @@ sigue usándose (ahora también como gancho de las densidades).
 4. **Check en solo-icono.** El kit apila el check sobre el icono en la variante
    `Icon only` (dos instancias de 18 en la misma celda). El paquete no lo pone:
    sustituir el único glifo borra qué opción representa la selección, y la señal
-   queda en el relleno, la unión y (en `forced-colors`) el anillo interior. El
-   check sigue disponible en icono + etiqueta.
+   queda en el relleno, la unión y (en `forced-colors`) el anillo interior —que
+   la re-verificación tuvo que extender a solo-icono, §10.5—. El check sigue
+   disponible en icono + etiqueta.
 5. **Densidad opt-in, no por defecto.** El kit la publica como propiedad del
    componente; aquí es un modificador para no bajar el target de 48 sin querer.
 6. **`--wrap` y `--equidistant` no están en el kit.** Siguen siendo
@@ -282,13 +290,18 @@ sigue usándose (ahora también como gancho de las densidades).
 
 | Archivo | Cambio |
 |---|---|
-| `design-system/src/components/segmented-button.css` | densidad 0 · −1 · −2 · −3; icono solo-icono a 18; uniones junto al seleccionado visibles; borde deshabilitado con `on-surface`; comentarios |
+| `design-system/src/components/segmented-button.css` | densidad 0 · −1 · −2 · −3; icono solo-icono a 18; uniones junto al seleccionado visibles; borde deshabilitado con `on-surface`; comentarios. En la re-verificación (§10.5): anillo interior de `forced-colors` para toda configuración sin check |
 | `design-system/preview/segmented-button.html` | sección de densidad (4 pasos + 5 segmentos solo-icono); notas y contrato con las cifras nuevas |
 | `ds-reports/m3-kit-parity/segmented-button.md` | este informe |
 | `tools/probes/segmented-button-kit.js` | probe de la matriz del set (fuera del paquete) |
 | `tools/probes/segmented-button-states.js` | setup de `cdp-states`: estados, colores forzados, puntero grueso y AX |
 | `tools/probes/segmented-button-forced.js` | colores de sistema con `ax-runner` |
 | `tools/probes/segmented-button-fit.js` | RTL, 200 % y `--wrap` a 320 |
+| `tools/probes/segmented-button-adv.js` | re-verificación: densidades, hit-test, uniones y anillo |
+| `tools/probes/segmented-button-states-adv.js` | re-verificación: `cdp-states` sobre seleccionado, −3 y claro |
+| `tools/probes/segmented-button-adv-hc.js` | re-verificación: `forced-colors` y movimiento reducido |
+| `tools/probes/overflow-adv.js` | re-verificación: 320 en los cuatro previews |
+| `tools/probes/segmented-button-boxes.js` | re-verificación: cajas de los grupos para el escaneo de píxeles |
 
 ## 9. Cómo re-verificar
 
@@ -311,3 +324,212 @@ en las cuatro páginas; `css-audit` sin problemas y `motion-audit` sin cambios
 respecto a la base; AX con `role=group` en el grupo y `pressed=true|false` en
 los segmentos; y en colores forzados `Canvas`, `CanvasText`, `Highlight`,
 `HighlightText` y `GrayText` con los radios intactos.
+
+## 10. Re-verificación adversaria
+
+Ataqué `aa6ace6` con medición propia, no con el probe del autor: barrido de
+0,25 px con `elementFromPoint` sobre la línea media de seis grupos, escaneo de
+píxeles sobre una captura a 1280 × 4200 (`System.Drawing`, `deviceScaleFactor
+1`), pseudo-clases forzadas con `CSS.forcePseudoState`, `forced-colors` y
+`prefers-reduced-motion` emulados, y las 4 densidades con etiqueta de hasta
+cuatro líneas.
+
+**Veredicto: «paridad alta» se sostiene.** Ningún P1 y **ningún número de
+geometría, unión o target cambia**. Hay un P2 real de accesibilidad en colores
+forzados —el anillo interior de selección no llegaba a solo-icono—, corregido
+aquí; tres imprecisiones de redacción, también corregidas; y seis ataques
+descartados con medición.
+
+Probes nuevos (fuera del paquete): `tools/probes/segmented-button-adv.js`
+(densidades, ajuste del texto, hit-test, uniones, cero seleccionados, anillo),
+`segmented-button-states-adv.js` (`cdp-states`: foco forzado, hover, pulsado,
+contraste y AX), `segmented-button-adv-hc.js` (`forced-colors` y movimiento
+reducido con las transiciones asentadas) y `overflow-adv.js` (320 en las cuatro
+páginas).
+
+### 10.1 Densidad: los doce números del kit, y el texto a −3
+
+| `Density` | Alto | Grupo | Target | Radio del extremo | Línea / etiqueta | Holgura arriba+abajo | Recorte |
+|---|---:|---:|---:|---|---:|---:|---|
+| 0 | **40** | 48 | **48** | 20 / 0 / 0 / 20 | 20 / 20 | 9 + 9 | 0 |
+| −1 | **36** | 44 | **44** | 18 / 0 / 0 / 18 | 20 / 20 | 7 + 7 | 0 |
+| −2 | **32** | 40 | **40** | 16 / 0 / 0 / 16 | 20 / 20 | 5 + 5 | 0 |
+| −3 | **28** | 36 | **36** | 14 / 0 / 0 / 14 | 20 / 20 | **3 + 3** | 0 |
+
+El radio no se lee de la variable sino de `border-start-start-radius` /
+`border-end-start-radius` computados: es exactamente alto / 2 en las cuatro, y
+el cuerpo queda a 0 en las cuatro. A −3 la caja de padding mide 26 (28 − 2 de
+borde) y la línea 20: **3 px libres por arriba y por abajo**, sin recorte
+(`scrollHeight − clientHeight` de la etiqueta = 0, `scrollWidth − clientWidth` =
+0). El padding lateral de 12 no cambia en ninguna densidad (medido 12 · 12 · 12
+· 12), y el ancho del grupo es idéntico en los cuatro pasos (254,89), así que la
+densidad **no** toca el ancho.
+
+Lo que el informe no decía y conviene saber: a −3 con una etiqueta que envuelve
+(el grupo cabe en 132 px) el segmento crece a 84 y el radio se queda en 14 —la
+misma limitación que el 200 % de texto, ya documentada en §7.1—, y `Semana` a
+−3 en el preview no envuelve porque el grupo mide lo que su contenido.
+
+### 10.2 Solo icono: glifo, caja y área táctil real
+
+| Caso | Glifo | Caja | Hit-test propio | Extras del `::after` |
+|---|---:|---|---|---|
+| d0 | **18** (`font-size` 18, caja 18 × 18) | 48 × 40 | **46,75 × 48,5** | +4,75 arriba · +3,75 abajo · +0,75 izquierda · −2 derecha |
+| d−3 | **18** | 48 × 28 | **46,75 × 36,5** | los mismos |
+
+El `::after` es real: `inset-block: -5px` sobre la caja de padding deja
+exactamente alto + 8 (48 y 36). El barrido mide medio píxel de más porque
+`elementFromPoint` sigue devolviendo el elemento en el píxel del borde. El −2 de
+la derecha no es un agujero: el `::after` del segmento siguiente gana los 2 px
+solapados, y el barrido de la línea media no deja **ningún** punto del grupo sin
+segmento (0 huecos en los seis grupos). A −3 el área propia es **46 × 36**:
+cumple el mínimo de 24 × 24 de WCAG 2.2 (2.5.8) y no los 44 × 44 (2.5.5, AAA)
+ni los 48 recomendados por M3; es justamente lo que hace que la densidad sea
+opt-in.
+
+### 10.3 Uniones: píxeles, no `getComputedStyle`
+
+Escaneo horizontal sobre la captura, con el color exacto a cada lado:
+
+| Grupo | Unión | Lo que pinta |
+|---|---|---|
+| Ordenar por (sel. primero) | 254 y 339 | **1 px** `125,111,144` entre `secondary-container` y el fondo |
+| Filtrar por estado (dos sel.) | 251 y 339 | **1 px** de `outline` entre dos rellenos `29,41,23` |
+| Densidad −3 | 232 y 336 | **1 px** de `outline`, sin muesca |
+| Solo icono ×5 a −3 | 207 | **1 px** de `outline` |
+| Cero seleccionados | 232 | **1 px** de `outline` con fondo transparente a los dos lados |
+| Deshabilitado | 236 | **1 px** `65,58,74` = `on-surface` al 12 % (el kit lo deja al 10 %) |
+| Deshabilitado → habilitado | 327 | **1 px** del `outline` opaco del vecino habilitado |
+
+Ni muescas de 1 px ni dobles bordes: el `margin-inline-start: -1px` sigue
+haciendo que los dos bordes caigan en la misma columna y Chrome los ajusta a la
+rejilla aunque la posición sea fraccionaria (339,44 · 251,8 · 232,14). Que el
+seleccionado conserve su `outline` —el cambio de este commit— es además lo que
+el kit publica: el contenedor de `Selected=True`
+(`I53923:36686;53923:37046`) tiene `strokeWeight: 1`, `strokeAlign: INSIDE` y el
+color de `outline`, no `transparent`.
+
+### 10.4 Selección, foco y contraste
+
+Con `CSS.forcePseudoState` sobre el segmento **seleccionado** de densidad 0:
+
+| Estado | Fondo | Capa | Borde | Anillo | `z-index` |
+|---|---|---|---:|---|---:|
+| Reposo | `secondary-container` | 0 | `outline` | — | auto |
+| Hover | ídem | **0,08** | `outline` | — | auto |
+| Pulsado | ídem | **0,10** | `outline` | — | auto |
+| Foco | ídem | **0,10** | `outline` | **`solid 3px` `primary`, offset 2** | **1** |
+
+El anillo no se recorta: ningún ancestro tiene `overflow` distinto de `visible`
+en la cadena de los seis nodos medidos. Contraste del anillo: **10,27:1** contra
+el relleno seleccionado y 13,06:1 contra el fondo en oscuro; **5,65:1** y
+6,09:1 en claro. Pasa 3:1 en los cuatro pares. Al pulsar, las esquinas de fuera
+bajan a 2,81 y las interiores se quedan en 0 —la muesca exige un radio interior
+distinto de 0, y no lo hay—; con el foco además pulsado, 2,79.
+
+A cero seleccionados (grupo de múltiple con los cuatro en `false`): cuatro
+fondos `rgba(0,0,0,0)`, ningún hueco en el barrido y las uniones de 1 px
+intactas. Árbol de accesibilidad: `role=group` con nombre, `role=button` con
+nombre en cada segmento, `pressed=true|false`, `focusable=true`, y el
+deshabilitado con `disabled=true` y `pressed=false`.
+
+### 10.5 Colores forzados: el P2 que sí había
+
+En `forced-colors: active` con las transiciones asentadas (700 ms), la selección
+se leía así **antes** de esta pasada:
+
+| Configuración | Fondo | Texto | ¿Check? | Anillo interior |
+|---|---|---|---|---|
+| Etiqueta | `Highlight` | `HighlightText` | no | **sí**, `inset 2px Canvas` |
+| Icono + etiqueta | `Highlight` | `HighlightText` | sí | no (lo marca el check) |
+| **Solo icono** | `Highlight` | `HighlightText` | **no** | **no** ← el fallo |
+
+La regla era `[aria-pressed="true"]:not(:has(.m3-segmented-button__icon))`, que
+pregunta por el **icono** cuando debería preguntar por el **check**. Solo-icono
+tiene icono y no tiene check, así que quedaba fuera: su única señal era el
+relleno `Highlight`, y como el borde también es `Highlight`, dos seleccionados
+contiguos se fundían en un bloque sin separación. La §7.4 justificaba
+precisamente no poner check en solo-icono diciendo que la señal queda «en el
+relleno, la unión y (en `forced-colors`) el anillo interior»: la tercera parte
+no existía. La regla es anterior a este commit; lo que el commit introduce es la
+configuración solo-icono a 18 sin check y la justificación que se apoya en ella.
+
+Corregido el predicado a `:not(:has(.m3-segmented-button__check))`, re-medido:
+los dos grupos de solo icono pasan a `inset 0 0 0 2px Canvas`; los de icono +
+etiqueta (con check) siguen sin anillo y los de etiqueta siguen con él. La
+paleta forzada, los radios (20 · 18 · 16 · 14) y las alturas no cambian, y el
+arreglo también separa dos seleccionados contiguos.
+
+`prefers-reduced-motion: reduce`: la transición computada es 1 ms, no `none` —
+la regla global de `base.css` (`transition-duration: 1ms !important`) gana a la
+del componente. Sin animación perceptible, pero el informe decía «no hay
+transición» y ahora dice lo que se mide.
+
+### 10.6 Regresión: 320, 200 % y los otros previews
+
+A 320 × 800 en `segmented-button`, `button-group`, `tabs` y `split-button`:
+`scrollWidth = clientWidth = 320` y **0** de desborde de documento en las
+cuatro. En `segmented-button` el grupo más ancho mide 264,78 con 272
+disponibles, y el de 5 segmentos solo-icono a −3 mide 236. Los únicos elementos
+que sobresalen del viewport están dentro de contenedores con scroll (`code` y la
+lista de `tabs`), que es lo esperado.
+
+200 % de texto: segmento **44**, línea 40, grupo **52** → target **52**, sin
+recorte ni scroll. `--wrap` a 320: grupo 96 (dos filas de 40 + 8 de hueco + 8 de
+padding), cuatro radios de 20 en cada píldora. RTL: primer hijo a la derecha con
+`20/0/0/20`.
+
+`button-group`, `tabs` y `split-button` no contienen `.m3-segmented-button` y no
+se tocaron: la densidad son tres clases nuevas sobre el grupo, y ningún token
+compartido cambió. `css-audit` → `PROBLEMAS: 0`; `motion-audit` → 37 archivos,
+P1 0, P2 6, P3 4, con `segmented-button.css` fuera del listado, igual que antes
+del commit.
+
+### 10.7 Corregido y descartado
+
+Corregido:
+
+1. **P2** `src/components/segmented-button.css` — el anillo interior de
+   `forced-colors` pregunta por el check y no por el icono (§10.5).
+2. **P3** §5 — «18 + 12 + 12 = 44»: son **42** (y aun así el suelo de 48 da la
+   caja de 48).
+3. **P3** §5 — el preview no cubre 2–5 segmentos en las cuatro densidades: cubre
+   3 por densidad y 5 solo-icono a −3; la matriz completa está en el probe.
+4. **P3** §6.2 — «no hay transición» con movimiento reducido: son 1 ms.
+
+Descartado, con la medición que lo descarta:
+
+- **«El texto se recorta a −3».** 3 px de holgura por lado, `clip` 0.
+- **«El target de 36 a −3 es insuficiente».** 46 × 36 propios, por encima del
+  mínimo AA de 24 × 24; por debajo de 44/48, que es la desviación §7.5.
+- **«Quedan muescas o dobles bordes al quitar los `transparent`».** 1 px exacto
+  en las siete uniones muestreadas, incluidas las de dos seleccionados y la del
+  deshabilitado.
+- **«El anillo de foco no contrasta sobre `secondary-container`».** 10,27:1 en
+  oscuro y 5,65:1 en claro.
+- **«El segmento de 28 rompe el padding de 12».** El padding lateral es 12 en
+  las cuatro densidades y el ancho del grupo no cambia.
+- **«`--density-*` afecta a otros componentes».** Son tres clases sobre
+  `.m3-segmented-button`; `button-group`, `tabs` y `split-button` no montan el
+  componente y sus páginas siguen sin desbordar.
+
+### 10.8 Cómo repetir esta re-verificación
+
+```powershell
+$n = "C:\Program Files\nodejs\node.exe"
+.\tools\ds-probe.ps1 -Page preview/segmented-button.html -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\segmented-button-adv.js
+.\tools\ds-probe.ps1 -Page preview/segmented-button.html,preview/button-group.html,preview/tabs.html,preview/split-button.html -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\overflow-adv.js
+
+& $n tools\serve.js (Resolve-Path design-system).Path 8797     # en otra consola
+& $n tools\cdp-states.js --url http://127.0.0.1:8797/preview/segmented-button.html --setup tools\probes\segmented-button-states-adv.js
+& $n tools\ax-runner.js --url http://127.0.0.1:8797/preview/segmented-button.html --media forced-colors:active --eval tools\probes\segmented-button-adv-hc.js
+& $n tools\ax-runner.js --url http://127.0.0.1:8797/preview/segmented-button.html --media prefers-reduced-motion:reduce --eval tools\probes\segmented-button-adv-hc.js
+```
+
+Esperado: `Densidad` 40/36/32/28 con target 48/44/40/36 y radios 20/18/16/14;
+holgura 9/7/5/3; `holes: 0` en los seis barridos; anillo `solid 3px primary
+offset 2` con `z-index: 1` al forzar `focus-visible`; y en colores forzados
+`inset 0 0 0 2px Canvas` en las tres configuraciones **sin** check. El escaneo
+de píxeles es una captura a 1280 × alto de página con `-Mode shot`, las cajas de
+`segmented-button-boxes.js` y lectura de `GetPixel` sobre la línea media de cada
+grupo.
