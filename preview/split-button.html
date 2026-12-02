@@ -191,12 +191,24 @@
         opacity: var(--state-pressed);
       }
 
+      /* Hover: solo la esquina interior morpha a CornerSmall (8). */
+      .demo-hover.m3-split-button__main {
+        --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-small);
+      }
+
+      .demo-hover.m3-split-button__toggle {
+        --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-small);
+      }
+
+      /* Pulsado: los cuatro radios de la mitad bajan a 8, exterior incluido. */
       .demo-pressed.m3-split-button__main {
-        --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-medium);
+        --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-small);
+        --m3-split-button-main-outer-radius: var(--md-sys-shape-corner-small);
       }
 
       .demo-pressed.m3-split-button__toggle {
-        --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-medium);
+        --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-small);
+        --m3-split-button-toggle-outer-radius: var(--md-sys-shape-corner-small);
       }
     </style>
   </head>
