@@ -335,6 +335,43 @@
       </section>
 
       <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">De derecha a izquierda</h2>
+        <p class="m3-type-body-medium pv-note">
+          El range nativo se refleja con <code>dir="rtl"</code>: el valor crece
+          de derecha a izquierda. El relleno activo, el hueco del handle, el stop
+          y la capa de estado se espejan con propiedades lógicas y
+          <code>:dir()</code>; el degradado no tiene dirección lógica propia.
+        </p>
+
+        <div class="pv-demo">
+          <div class="m3-slider" dir="rtl" style="--m3-slider-value: 30">
+            <div class="m3-slider__head">
+              <label class="m3-slider__label" for="pv-rtl">Volumen</label>
+              <output class="m3-slider__value" for="pv-rtl" aria-hidden="true">30</output>
+            </div>
+            <div class="m3-slider__rail">
+              <input
+                class="m3-slider__input"
+                id="pv-rtl"
+                name="volumen-rtl"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value="30"
+              />
+              <span class="m3-slider__state" aria-hidden="true"></span>
+            </div>
+          </div>
+          <p class="m3-type-body-small pv-caption">
+            30 % en RTL: la pista activa nace en el borde derecho, el handle
+            queda a un 30 % del inicio lógico y el stop cierra el extremo
+            izquierdo.
+          </p>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Notas de implementación</h2>
         <div class="pv-rule">
           <p class="m3-type-body-medium pv-note">
