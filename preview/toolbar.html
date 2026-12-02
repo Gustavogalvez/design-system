@@ -183,6 +183,8 @@
             <strong>Targets y forma.</strong> Cada acción es un
             <code>.m3-icon-button</code>: caja de 40, capa de estado de 40 y
             target de 48. La barra solo reserva el hueco; no redefine estados.
+            El glifo va <strong>relleno</strong> por defecto y, en una acción
+            conmutable, contorno sin seleccionar y relleno al seleccionar.
           </p>
           <p>
             La píldora <em>no</em> se fija sola: aquí queda en el flujo para
@@ -258,7 +260,7 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Floating</h2>
         <p class="m3-type-body-medium muted">
           Píldora de <code>CornerFull</code>, alto 64, relleno lateral de 8,
-          elevación 2 y margen externo de 16. Su ancho es el del contenido,
+          elevación 3 y margen externo de 16. Su ancho es el del contenido,
           capado para no tocar el borde.
         </p>
         <div class="stage stage--stack">
@@ -393,6 +395,11 @@
                 <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Rehacer">
                   <span class="m3-icon" aria-hidden="true">redo</span>
                 </button>
+                <div
+                  class="m3-divider m3-divider--vertical"
+                  role="separator"
+                  aria-orientation="vertical"
+                ></div>
                 <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Reducir">
                   <span class="m3-icon" aria-hidden="true">zoom_out</span>
                 </button>
@@ -402,7 +409,7 @@
               </div>
             </footer>
             <figcaption class="caption">
-              Cuatro acciones centradas en una docked a todo el ancho
+              Cuatro acciones centradas, agrupadas por un divisor de 24×1
             </figcaption>
           </figure>
 
@@ -499,7 +506,7 @@
         <p class="m3-type-body-medium muted">
           Los mismos roles con <code>data-mode="light"</code>: el contenedor
           sigue siendo <code>surface-container</code> y la píldora conserva su
-          elevación de nivel 2.
+          elevación de nivel 3.
         </p>
         <div class="panel" data-mode="light">
           <footer

@@ -4,7 +4,7 @@
 
    - Docked: ocupa todo el ancho, esquinas rectas, alto 64. Va al fondo de la
      ventana y agrupa acciones globales que se repiten entre páginas.
-   - Floating: píldora de alto 64, CornerFull y elevación 2. Agrupa acciones
+   - Floating: píldora de alto 64, CornerFull y elevación 3. Agrupa acciones
      contextuales y flota sobre el contenido donde el consumidor la coloque.
 
    El contenedor no tiene interacción propia: los estados viven en los
@@ -53,6 +53,12 @@
   /* La barra no recorta: el anillo de foco y la sombra de las acciones deben
      poder pintar fuera de su caja. El título trunca por su cuenta. */
   overflow: visible;
+  /* El contenedor puede cambiar de esquema (`--vibrant`) o de elevación
+     (override del consumidor) en caliente; color y sombra son efectos, así
+     que usan el spring de effects de 200 ms, igual que la app bar. */
+  transition:
+    background-color var(--md-sys-motion-effects-default),
+    box-shadow var(--md-sys-motion-effects-default);
 }
 
 /* --- Variante docked -----------------------------------------------------
@@ -94,9 +100,13 @@
   padding-inline: var(--m3-toolbar-floating-inset);
   padding-block: 0;
   border-radius: var(--md-sys-shape-corner-full); /* FloatingToolbar ContainerShape CornerFull */
-  /* M3: elevación por defecto; puede quitarse si el contenido de debajo ya es
-     visualmente distinto (--m3-toolbar-elevation: level-0). */
-  --m3-toolbar-elevation: var(--md-sys-elevation-level-2);
+  /* M3: la toolbar flotante eleva por defecto (bars.md); puede quitarse si el
+     contenido de debajo ya es visualmente distinto
+     (--m3-toolbar-elevation: level-0). La tabla de tokens de FloatingToolbar
+     no publica el nivel (gap de la fuente): se usa Level3 (6 dp), el nivel de
+     los contenedores que flotan de forma persistente sobre el contenido (FAB,
+     diálogo). Decisión propia y sobrescribible por el consumidor. */
+  --m3-toolbar-elevation: var(--md-sys-elevation-level-3);
 }
 
 /* --- Variante vibrant (color) --------------------------------------------
@@ -151,10 +161,12 @@
   flex: 1 1 auto;
   justify-content: center;
   overflow: clip;
-  /* El slot mide 48: 40 de caja + 4 de margen por lado. El anillo (3 px con
-     offset 2) sobresale 1 px de ese margen, así que el área de recorte se
-     amplía para no cortarlo. */
-  overflow-clip-margin: 1px;
+  /* El slot mide 48: 40 de caja + 4 de margen por lado. El anillo global mide
+     3 de trazo con offset 2, es decir 5 px fuera de la caja y 1 px fuera del
+     slot. Concluir con `1px` dejaba el borde del anillo justo en la línea de
+     recorte (sin holgura y con el antialias mordido), así que el área de
+     recorte se lleva al propio borde exterior del anillo: 3 + 2 = 5 px. */
+  overflow-clip-margin: 5px;
 }
 
 /* Acciones al extremo final. En una barra que solo tiene acciones, usa el
@@ -184,6 +196,16 @@
   margin: 4px 8px;
 }
 
+/* Icono de las acciones estándar: relleno. buttons.md §Icon button pide
+ * «Default icon buttons should use filled icons»; icons.css deja FILL 0 por
+ * defecto y el contorno solo describe una acción conmutable sin seleccionar.
+ * La regla excluye `[aria-pressed]` a propósito: en una conmutable el par
+ * contorno/relleno lo dibuja icon-button.css desde ese atributo y fijarlo aquí
+ * sería una segunda fuente de verdad que se desincroniza. */
+.m3-toolbar__action:not([aria-pressed]) .m3-icon {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0;
+}
+
 /* Vibrant: la guía de toolbars mapea el icon button estándar a
    On primary container. Las variantes filled/tonal/outlined conservan su
    propio rol de color; el seleccionado sigue dibujándose con forma y glifo
@@ -191,6 +213,20 @@
 .m3-toolbar--vibrant
   .m3-toolbar__action.m3-icon-button:not(:disabled):not(.m3-icon-button--filled):not(.m3-icon-button--tonal):not(.m3-icon-button--outlined) {
   color: var(--md-sys-color-on-primary-container);
+}
+
+/* --- Separador vertical --------------------------------------------------
+   Para agrupar muchas acciones (bars.md: en web y pantallas grandes los
+   divisores organizan la barra). El divisor es el `.m3-divider--vertical`
+   del paquete, sin clase nueva: mide 1 en el borde y su alto es
+   `--m3-divider-length`. Dentro de la barra no tiene alto intrínseco y
+   `align-items: center` lo dejaría en 0, así que aquí se fija 24 y se centra
+   en los 64. El aire de 4 por lado ya lo aporta el `gap` de la barra: sumar
+   además un margen dejaría 8 y desalinearía el separador de los targets. */
+.m3-toolbar .m3-divider--vertical {
+  --m3-divider-length: 24px;
+  align-self: center;
+  margin-block: 0;
 }
 
 /* --- Responsive ---------------------------------------------------------
@@ -215,11 +251,21 @@
     border: 1px solid CanvasText;
   }
 
-  .m3-toolbar--docked.m3-toolbar--separated {
+  /* El fondo del contenedor desaparece en colores forzados: sin borde, una
+     docked sin `--separated` se funde con el contenido. Se reserva siempre su
+     borde superior, igual que la navigation bar; el borde entra en el
+     min-block-size, así que los 64 no cambian. */
+  .m3-toolbar--docked {
     border-block-start: 1px solid CanvasText;
   }
 }
 
 /* --- Movimiento reducido -------------------------------------------------
-   La barra no transiciona nada por su cuenta: color y opacidad de las
-   acciones viven en `.m3-icon-button`, que ya neutraliza sus transiciones. */
+   La barra solo transiciona fondo y sombra; las acciones siguen viviendo en
+   `.m3-icon-button`, que ya neutraliza las suyas. Se declara aquí para que el
+   contenedor sea autónomo y no dependa solo de la regla global de base.css. */
+@media (prefers-reduced-motion: reduce) {
+  .m3-toolbar {
+    transition: none;
+  }
+}
