@@ -36,6 +36,10 @@ import {
 
 const OPEN_CLASS = "m3-side-sheet-container--open";
 const TOGGLE_ATTR = "data-side-sheet-toggle";
+/* La salida del panel dura 500 ms (`spatial-default`): hasta que termina, la
+ * hoja sigue visible y debe seguir bloqueando el puntero, así que `inert` se
+ * aplica con este margen. */
+const EXIT_INERT_MS = 520;
 
 const instances = new Map();
 
@@ -138,6 +142,7 @@ export class SideSheet {
     this._opener = opener instanceof HTMLElement ? opener : null;
     this.isOpen = true;
     this.root.classList.add(OPEN_CLASS);
+    clearTimeout(this._inertTimer);
     this._syncOpenState();
     this._syncToggles();
     this._lockScroll();
@@ -164,8 +169,14 @@ export class SideSheet {
       document.activeElement.blur();
     }
 
-    /* Después de mover el foco: `inert` lo expulsaría de todos modos. */
-    this._syncOpenState();
+    /* El foco ya salió. `inert` se aplica al terminar la salida: además de
+       quitar el foco, bloquea el puntero, y aplicarlo ahora dejaba pasar los
+       clics a través de una hoja todavía visible (medido: a los 45 ms un clic
+       activaba el botón de debajo). */
+    clearTimeout(this._inertTimer);
+    this._inertTimer = setTimeout(() => {
+      if (!this.isOpen) this._syncOpenState();
+    }, EXIT_INERT_MS);
     this._emit("side-sheet:close");
     return this;
   }
@@ -178,6 +189,7 @@ export class SideSheet {
     if (this._destroyed) return;
     this._destroyed = true;
     this.isOpen = false;
+    clearTimeout(this._inertTimer);
 
     document.removeEventListener("click", this._onDocumentClick);
     document.removeEventListener("keydown", this._onKeydown);

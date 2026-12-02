@@ -63,7 +63,8 @@
   margin: 0;
   /* 4 de colchón vertical: con texto al 200 % la fila crece y el contenido no
    * llega a tocar la esquina redondeada del estado. A 56/72/88 no cambia nada
-   * (la altura es un mínimo y el contenido cabe). */
+   * salvo con imagen líder de 56: ahí el colchón sumaba 8 y la fila de una
+   * línea medía 64, así que esa combinación lo anula (ver abajo). */
   padding-block: var(--space-1);
   padding-inline: var(--m3-list-leading-space) var(--m3-list-leading-space);
   border: 0;
@@ -87,6 +88,13 @@
  * para poder retunarlo sin tocar la fila base. */
 .m3-list__row:has(> .m3-list__trailing) {
   padding-inline-end: var(--m3-list-trailing-padding);
+}
+
+/* La imagen líder mide exactamente la altura de la fila de una línea: el
+ * colchón vertical la hacía crecer a 64 y rompía `ItemLeadingImageHeight 56`
+ * × `ItemOneLineContainerHeight 56`. */
+.m3-list__row:has(> .m3-list__leading .m3-list__media) {
+  padding-block: 0;
 }
 
 /* Tres líneas o 88dp o más: alineación superior y 12dp arriba/abajo
@@ -335,6 +343,9 @@ button.m3-list__row {
   position: absolute;
   inset-block-start: 0;
   inset-inline: var(--m3-list-divider-inset);
+  /* Por encima de la fila: con un ítem seleccionado, el `background` del row
+   * tapaba este `::before` y el divisor desaparecía. */
+  z-index: 1;
   block-size: 0;
   border-block-start: 1px solid var(--md-sys-color-outline-variant); /* Divider Thickness 1.0.dp */
   pointer-events: none;
