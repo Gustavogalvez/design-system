@@ -225,14 +225,25 @@
      extremos en media luna y el divisor asomaba por las esquinas. El
      RoundedCornerShape(3.0.dp) del volcado de tokens no recoge ese 0. */
   border-radius: 3px 3px 0 0;
-  background: var(--md-sys-color-primary); /* Primary */
+  /* El rebote del spring vive en `::before` y se recorta aquí: con `scaleX`
+     sobre el indicador, el 5,5 % de sobrepaso sacaba la barra 7,8 px por lado
+     del tab e invadía al vecino, cuando la sangría publicada es 2. Ahora la
+     barra puede rebotar sin salir nunca de su caja. */
+  overflow: clip;
   pointer-events: none;
   opacity: 0;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-tabs__indicator::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--md-sys-color-primary); /* Primary */
   transform: scaleX(0.4);
   transform-origin: center;
-  transition:
-    transform var(--md-sys-motion-spatial-fast),
-    opacity var(--md-sys-motion-effects-fast);
+  transition: transform var(--md-sys-motion-spatial-fast);
 }
 
 /* --- Selección -----------------------------------------------------------
@@ -245,6 +256,9 @@
 
 .m3-tabs__tab[aria-selected="true"] .m3-tabs__indicator {
   opacity: 1;
+}
+
+.m3-tabs__tab[aria-selected="true"] .m3-tabs__indicator::before {
   transform: scaleX(1);
 }
 

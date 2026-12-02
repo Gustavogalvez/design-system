@@ -160,7 +160,9 @@ export class FabMenu {
 
     this.isOpen = false;
     this.root.classList.remove(OPEN_CLASS);
-    this.root.classList.remove(BELOW_CLASS);
+    /* `--below` se queda durante la salida: quitarlo en el mismo fotograma
+       cambiaba el `translateY` de los ítems y la lista saltaba 308 px (228 de
+       252 fuera del viewport). `_place()` lo recalcula en la próxima apertura. */
     this._sync();
 
     /* El foco vuelve al punto de apertura; en el uso normal es el disparador,
@@ -245,6 +247,11 @@ export class FabMenu {
     if (rect.top < edge) {
       this.root.classList.add(BELOW_CLASS);
     }
+    /* Forzar el cálculo de estilo: si `--below` y `--open` entran en la misma
+       tarea, el navegador no registra el `translateY` del lado nuevo y la
+       entrada de `--below` arranca desde el signo contrario (medido: +8 en vez
+       de −8). Leer una propiedad de layout consolida el cambio. */
+    void this.root.offsetWidth;
   }
 
   _moveInitialFocus() {

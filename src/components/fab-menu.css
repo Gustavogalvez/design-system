@@ -43,11 +43,11 @@
      un calc(). Debe seguir a `--md-sys-motion-effects-fast`. */
   --m3-fab-menu-effects-duration: 150ms;
   /* La lista se oculta cuando el último ítem termina de desvanecerse:
-     5 pasos (el sexto ítem) más el fundido = 300 ms. Antes eran 350 ms
-     fijos y el último ítem se cortaba a media transición; el desplazamiento
-     puede seguir corriendo, pero ya es invisible. */
+     5 pasos (el sexto ítem) más el fundido = 300 ms, más 50 de holgura para que
+     el temporizador de `visibility` no llegue en el mismo milisegundo que el
+     último fotograma del fundido. */
   --m3-fab-menu-exit-hold: calc(
-    5 * var(--m3-fab-menu-stagger) + var(--m3-fab-menu-effects-duration)
+    5 * var(--m3-fab-menu-stagger) + var(--m3-fab-menu-effects-duration) + 50ms
   );
 
   position: relative;
