@@ -35,6 +35,7 @@ import {
 } from "./_shared.js";
 
 const OPEN_CLASS = "m3-side-sheet-container--open";
+const CLOSING_CLASS = "m3-side-sheet-container--closing";
 const TOGGLE_ATTR = "data-side-sheet-toggle";
 /* La salida del panel dura 500 ms (`spatial-default`): hasta que termina, la
  * hoja sigue visible y debe seguir bloqueando el puntero, así que `inert` se
@@ -143,6 +144,7 @@ export class SideSheet {
     this.isOpen = true;
     this.root.classList.add(OPEN_CLASS);
     clearTimeout(this._inertTimer);
+    this.root.classList.remove(CLOSING_CLASS);
     this._syncOpenState();
     this._syncToggles();
     this._lockScroll();
@@ -157,6 +159,8 @@ export class SideSheet {
 
     this.isOpen = false;
     this.root.classList.remove(OPEN_CLASS);
+    /* El contenedor sigue bloqueando el puntero mientras la hoja se ve. */
+    this.root.classList.add(CLOSING_CLASS);
     this._syncToggles();
     this._unlockScroll();
 
@@ -175,6 +179,7 @@ export class SideSheet {
        activaba el botón de debajo). */
     clearTimeout(this._inertTimer);
     this._inertTimer = setTimeout(() => {
+      this.root.classList.remove(CLOSING_CLASS);
       if (!this.isOpen) this._syncOpenState();
     }, EXIT_INERT_MS);
     this._emit("side-sheet:close");

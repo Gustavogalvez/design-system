@@ -190,8 +190,8 @@
    Sin giro ni crecimiento: arco fijo de 30/100 que pulsa en opacidad entre
    0.75 y 1 (el suelo garantiza 3:1 en el mínimo). El pulso dura 1.5 ciclos = 2.25 s (~0.44 Hz, muy por debajo de
    los 3 Hz que marcan el riesgo fotosensible) y usa ease-in-out, así que no
-   hay escalón ni parpadeo: es un latido lento. Son los valores comunes de la
-   familia de espera; Progress declara exactamente los mismos.
+   hay escalón ni parpadeo: es un latido lento. Progress usa la misma receta con su
+   propio ritmo (3 s), porque su ciclo base es 2 s y no 1,5.
 
    El `!important` es necesario porque base.css recorta toda animación con
    duración 1 ms e iteración 1 y lo hace con `*`. Aquí la clase (0,1,0) gana

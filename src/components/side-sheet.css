@@ -160,6 +160,13 @@
   pointer-events: auto;
 }
 
+/* Durante la salida el contenedor sigue bloqueando el puntero: la hoja aún se
+ * ve 500 ms y, sin esto, un clic la atravesaba y activaba lo de debajo. La
+ * clase la pone y la quita el behavior junto con `inert`. */
+.m3-side-sheet-container--closing {
+  pointer-events: auto;
+}
+
 .m3-side-sheet__scrim {
   position: absolute;
   inset: 0;
