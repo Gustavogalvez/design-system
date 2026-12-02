@@ -1,5 +1,5 @@
 /* Chip — M3 Expressive.
- * Alto 32, icono 18, radio 12 sin seleccionar (UnselectedShape CornerMedium),
+ * Alto 32, icono 18, radio 8 sin seleccionar (ContainerShape CornerSmall),
  * 16 al seleccionar (SelectedShape CornerFull en una caja de 32) y 8 al pulsar
  * (PressedShape CornerSmall). Capa de estado con ::before, como Button; target
  * táctil 48 con ::after en puntero grueso. */
@@ -26,7 +26,7 @@
   /* 16 sin icono; 8 a cada lado cuando hay icono líder. */
   padding-inline: var(--space-4);
   border: var(--m3-chip-border-width) solid var(--md-sys-color-outline-variant); /* UnselectedOutlineWidth 1dp */
-  border-radius: var(--md-sys-shape-corner-medium); /* UnselectedShape: CornerMedium 12 */
+  border-radius: var(--md-sys-shape-corner-small); /* ContainerShape: CornerSmall 8 */
   background: transparent;
   max-inline-size: 100%;
   /* Puede encogerse cuando la etiqueta no cabe: la elipsis del label solo
