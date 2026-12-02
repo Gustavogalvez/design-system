@@ -175,10 +175,15 @@
     border-radius var(--md-sys-motion-spatial-default);
 }
 
-.m3-navigation-rail__fab.m3-fab:hover:not(:disabled),
 .m3-navigation-rail__fab.m3-fab:focus-visible:not(:disabled),
 .m3-navigation-rail__fab.m3-fab:active:not(:disabled) {
   --m3-fab-elevation: var(--md-sys-elevation-level-0);
+}
+
+@media (hover: hover) {
+  .m3-navigation-rail__fab.m3-fab:hover:not(:disabled) {
+    --m3-fab-elevation: var(--md-sys-elevation-level-0);
+  }
 }
 
 /* La etiqueta solo existe en la variante expandida: al expandir, el FAB pasa a
