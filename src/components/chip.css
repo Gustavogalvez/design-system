@@ -2,7 +2,11 @@
  * Alto 32, icono 18, radio 8 sin seleccionar (ContainerShape CornerSmall),
  * 16 al seleccionar (SelectedShape CornerFull en una caja de 32) y 8 al pulsar
  * (PressedShape CornerSmall). Capa de estado con ::before, como Button; target
- * táctil 48 con ::after en puntero grueso. */
+ * táctil 48 con ::after en puntero grueso.
+ * La tabla base `Chips` publica `UnselectedShape = CornerMedium` (12), pero las
+ * cuatro tablas de variante (`ContainerShape = CornerSmall`) y la prosa de la
+ * guía («all chips are slightly rounded with an 8dp corner») dicen 8; manda el
+ * conjunto más específico y más reciente. */
 
 .m3-chip {
   --m3-chip-height: 32px; /* Chips Height */
@@ -50,7 +54,10 @@
     background-color var(--md-sys-motion-effects-fast),
     border-color var(--md-sys-motion-effects-fast),
     border-radius var(--md-sys-motion-spatial-fast),
-    color var(--md-sys-motion-effects-fast);
+    color var(--md-sys-motion-effects-fast),
+    /* El hueco del check es geometría: la etiqueta se desplaza con el spring
+     * en vez de saltar 18 px al insertar el icono. */
+    padding-inline-start var(--md-sys-motion-spatial-fast);
 }
 
 /* Una sola capa de estado (hover, foco o pulsado; nunca dos a la vez), del
@@ -69,9 +76,11 @@
 }
 
 /* El hover exige cursor: en puntero grueso la capa se quedaba pegada tras el
- * toque. Misma guarda que el resto de componentes del paquete. */
+ * toque. Misma guarda que el resto del paquete. `:where()` deja la regla con la
+ * especificidad del foco (0,2,0): si no, el ratón bajaba un chip enfocado del
+ * 10 % al 8 %. */
 @media (hover: hover) {
-  .m3-chip:hover:not(:disabled)::before {
+  .m3-chip:where(:hover):not(:disabled)::before {
     opacity: var(--state-hover); /* 8 % */
   }
 }
@@ -89,15 +98,18 @@
   border-radius: var(--m3-chip-pressed-radius);
 }
 
-/* Con icono líder, 8 a cada lado (Leading/TrailingSpace 8dp con icono). */
+/* Con icono líder, 8 a cada lado (Leading/TrailingSpace 8dp con icono). Un
+ * chip seleccionado suma a eso el hueco del check en el bloque siguiente. */
 .m3-chip:has(> .m3-icon:first-child) {
   padding-inline: var(--space-2);
 }
 
 /* IconSize 18dp: `flex: none` evita que el glifo se comprima cuando la
- * etiqueta recorta y que el hueco icono-etiqueta deje de medir 8. */
+ * etiqueta recorta y que el hueco icono-etiqueta deje de medir 8. El tamaño
+ * se impone aquí (0,2,0) para que un `.m3-icon--24` accidental no lo cambie. */
 .m3-chip > .m3-icon {
   flex: none;
+  font-size: 18px;
 }
 
 /* --- Selección ------------------------------------------------------------ */
@@ -115,10 +127,21 @@
   color: var(--md-sys-color-on-secondary-container);
 }
 
+/* El check no participa del flujo. En flujo, insertarlo movía la etiqueta 18 px
+ * en un solo fotograma; absoluto y con el hueco reservado por `padding`, la
+ * etiqueta se desplaza con el spring del chip. 8 + 18 + 8 = 34 al inicio. */
 .m3-chip--selected > .m3-icon:first-child {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--space-2);
+  translate: 0 -50%;
   animation:
     m3-chip-check-fade var(--md-sys-motion-effects-fast) both,
     m3-chip-check-scale var(--md-sys-motion-spatial-fast) both;
+}
+
+.m3-chip--selected:has(> .m3-icon:first-child) {
+  padding-inline-start: calc(var(--space-2) * 2 + 18px);
 }
 
 @keyframes m3-chip-check-fade {
