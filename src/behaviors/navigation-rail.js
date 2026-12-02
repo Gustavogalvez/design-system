@@ -95,11 +95,17 @@ export function initNavigationRail(root, options = {}) {
   const scrim = isModal ? container.querySelector(SCRIM_SELECTOR) : null;
   const items = () => [...root.querySelectorAll(ITEM_SELECTOR)];
 
-  /* El rail modal es un diálogo modal de facto: se lo decimos a la tecnología
-   * de asistencia. Si el consumidor no puso `role`, se añade `dialog`. */
+  /* El modal es un diálogo: el rol va en el **contenedor** (no en el `<nav>`,
+   * que conservaría su landmark de navegación). El nombre se hereda del nav. */
   if (isModal) {
-    root.setAttribute("aria-modal", "true");
-    if (!root.hasAttribute("role")) root.setAttribute("role", "dialog");
+    container.setAttribute("aria-modal", "true");
+    if (!container.hasAttribute("role")) container.setAttribute("role", "dialog");
+    if (
+      !container.hasAttribute("aria-label") &&
+      root.hasAttribute("aria-label")
+    ) {
+      container.setAttribute("aria-label", root.getAttribute("aria-label"));
+    }
   }
 
   let open = isModal
