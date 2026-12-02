@@ -34,14 +34,18 @@
   --m3-navigation-drawer-background: var(--md-sys-color-surface-container-low);
   --m3-navigation-drawer-elevation: var(--md-sys-elevation-level-0);
   --m3-navigation-drawer-shift: -100%; /* fuera de pantalla por el borde inicial (LTR) */
-  /* Entrada del panel modal: misma duración que `spatial-default` (500 ms, la
-     del spring espacial) pero con la curva enfatizada (0.2, 0, 0, 1), que no
-     rebasa el destino. El spring espacial (`tokens.md`: 0.38, 1.21, 0.22, 1)
-     pasa de largo el 0 y deja 5,01 px de scrim a la vista en el borde de
-     anclaje; en un panel pegado al borde ese hueco se lee como un corte. La
-     salida conserva el spring espacial porque el rebote cae fuera de pantalla
-     (medido: −365,01 px), donde el contenedor lo recorta. */
+  /* Entrada del panel modal: 500 ms (la duración del spring espacial) con la
+     curva enfatizada (0.2, 0, 0, 1), que no rebasa el destino. El spring
+     espacial (`tokens.md`: 0.38, 1.21, 0.22, 1) pasa de largo el 0 y deja
+     5,01 px de scrim a la vista en el borde de anclaje; en un panel pegado al
+     borde ese hueco se lee como un corte.
+     Salida: la guía pide curva enfatizada también al salir («exit
+     temporarily → Emphasized», sin rebotes) y una duración más corta; con el
+     spring el panel quedaba fuera a los 215 ms pero la transición seguía 500,
+     o sea el 57 % del cierre animaba algo ya invisible. */
   --m3-navigation-drawer-motion-enter: var(--md-sys-motion-duration-long)
+    var(--md-sys-motion-easing-emphasized);
+  --m3-navigation-drawer-motion-exit: var(--md-sys-motion-duration-medium)
     var(--md-sys-motion-easing-emphasized);
 
   position: relative;
@@ -91,7 +95,7 @@
      bottom-sheet.css). */
   translate: var(--m3-navigation-drawer-shift);
   /* Transición de salida. La entrada la declara el estado abierto. */
-  transition: translate var(--md-sys-motion-spatial-default);
+  transition: translate var(--m3-navigation-drawer-motion-exit);
 }
 
 /* RTL: el panel entra desde el borde derecho. :dir() cubre el dir heredado;

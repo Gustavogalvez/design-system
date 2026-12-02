@@ -109,12 +109,16 @@
      el navegador la mantiene pintada hasta terminar la salida. */
   display: none;
   translate: var(--m3-side-sheet-shift) 0;
+  /* Curva enfatizada y no el spring: el rebote del espacial (1.21) deja
+     5,01 px de scrim a la vista en el borde de anclaje, que en un panel pegado
+     al borde se lee como un corte. La entrada y la salida comparten curva. */
   transition:
-    translate var(--md-sys-motion-spatial-default),
-    /* La espera es la del spring espacial (500), no la de la propiedad: una
-       duración en `display` la voltearía a mitad de la salida y cortaría el
-       panel cuando todavía asoma. `overlay` no hace falta: la hoja no vive en
-       el top layer. */
+    translate var(--md-sys-motion-duration-long)
+      var(--md-sys-motion-easing-emphasized),
+    /* La espera es la de la duración del desplazamiento (500), no la de la
+       propiedad: una duración en `display` la voltearía a mitad de la salida y
+       cortaría el panel cuando todavía asoma. `overlay` no hace falta: la hoja
+       no vive en el top layer. */
     display 0s linear var(--m3-side-sheet-duration-spatial);
   transition-behavior: allow-discrete;
 }
