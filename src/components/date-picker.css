@@ -26,6 +26,14 @@
    contenedor 360 × 568, radio 28, elevación 3, cabecera 120, celda de día
    40 × 40 con radio full, capa de estado 40, anillo de hoy de 1 dp y target
    de 48. Lo que M3 no publica va marcado como decisión propia.
+
+   Movimiento (tokens de src/tokens.css):
+   - Color, opacidad y capas de estado: `--md-sys-motion-effects-*` (sin
+     rebote). La selección de día funde fondo y número en 150 ms.
+   - Geometría (escala del día elegido, 4 px de entrada del mes, morfo de
+     forma de flechas y acciones, escala de la tarjeta modal):
+     `--md-sys-motion-spatial-*` (con el overshoot del spring expresivo).
+   - El modal entra al 90 %, igual que Dialog y Time picker.
    ========================================================================== */
 
 /* --- Contenedor ----------------------------------------------------------- */
@@ -45,6 +53,12 @@
   --m3-date-picker-today-outline: 1px; /* DateTodayContainerOutlineWidth 1.0.dp */
   --m3-date-picker-icon-size: 24px; /* IconSize 24.0.dp */
   --m3-date-picker-nav-target: 48px; /* target accesible 48 × 48 */
+  /* CornerFull en una caja de 48 son 24 de radio. Se calcula en vez de usar
+     `corner-full` (999 px) porque `border-radius` se interpola como número y
+     el spring espacial tiene overshoot 1.67: al morfar al pulsar el radio
+     pasaría por debajo de 0 y el botón enseñaría esquinas rectas durante
+     ~200 ms. Mismo criterio que button.css, icon-button.css y dialog.css. */
+  --m3-date-picker-round-radius: calc(var(--m3-date-picker-target) / 2);
   /* El docked no lleva sombra: su límite es un anillo interior de 1 px. La
      variante modal cambia esta variable por la elevación de nivel 3. */
   --m3-date-picker-elevation: inset 0 0 0 1px
@@ -111,6 +125,10 @@
   overflow-wrap: anywhere;
   text-wrap: balance;
   font-variant-numeric: tabular-nums;
+  /* En un párrafo RTL la fecha en español («17 de diciembre de 2026») se
+     reordena y el número salta al final. `plaintext` deja que mande el primer
+     carácter fuerte: la frase latina queda LTR y una fecha árabe sigue RTL. */
+  unicode-bidi: plaintext;
 }
 
 /* --- Selector de mes y año ------------------------------------------------
@@ -139,14 +157,18 @@
   block-size: var(--m3-date-picker-nav-target);
   padding: 0;
   border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--m3-date-picker-round-radius);
   background: transparent;
   color: var(--md-sys-color-on-surface-variant); /* NavigationColor */
   font: inherit;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--md-sys-motion-effects-fast);
+  /* El color es un efecto (sin rebote); el radio es geometría y usa el spring
+     espacial, igual que Icon button y las acciones del diálogo. */
+  transition:
+    color var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast);
 }
 
 /* Capa de estado de 40 centrada dentro del target de 48. */
@@ -158,7 +180,9 @@
   margin: auto;
   inline-size: var(--m3-date-picker-date-size);
   block-size: var(--m3-date-picker-date-size);
-  border-radius: var(--md-sys-shape-corner-full);
+  /* Hereda el radio del botón: la capa de 40 se recorta a 20 y acompaña el
+     morfo a CornerSmall al pulsar (mismo patrón que dialog.css). */
+  border-radius: inherit;
   background: currentColor;
   opacity: 0;
   pointer-events: none;
@@ -177,6 +201,12 @@
 
 .m3-date-picker__nav:active:not(:disabled)::before {
   opacity: var(--state-pressed);
+}
+
+/* M3 Expressive: al pulsar la forma se estrecha, no se encoge. El radio baja
+   de 24 a 8 (PressedContainerShape), como en Icon button. */
+.m3-date-picker__nav:active:not(:disabled) {
+  border-radius: var(--md-sys-shape-corner-small);
 }
 
 .m3-date-picker__nav:disabled {
@@ -282,6 +312,28 @@
 .m3-date-picker__row {
   align-items: center;
   min-block-size: var(--m3-date-picker-target);
+  /* Entrada del mes. El behavior reconstruye las seis filas en cada cambio de
+     mes (y en el primer render), así que la animación CSS se dispara sola con
+     los nodos nuevos sin añadir clases ni tocar el behavior. Opacidad (efecto)
+     y 4 px de desplazamiento (geometría) van con tokens distintos: mezclarlos
+     en una sola curva haría rebotar el fundido. Sin stagger: motion.md no
+     publica valores de escalonado. El alto de fila no cambia (siempre 42
+     celdas), así que la rejilla no salta al cambiar de mes. */
+  animation:
+    m3-date-picker-month-fade var(--md-sys-motion-effects-fast) both,
+    m3-date-picker-month-slide var(--md-sys-motion-spatial-fast) both;
+}
+
+@keyframes m3-date-picker-month-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes m3-date-picker-month-slide {
+  from {
+    translate: 0 4px;
+  }
 }
 
 .m3-date-picker__day {
@@ -298,10 +350,14 @@
   background: transparent;
   color: var(--md-sys-color-on-surface); /* DateColor On surface */
   font-family: var(--md-ref-typeface-plain);
-  /* Con la columna a 29,7 px (320 + 200 %), «17» no cabe a 16 px: el número
-     se topa al ancho de su columna (10cqw) y deja de solaparse. */
-  font-size: min(var(--md-sys-typescale-body-large-size), 10cqw);
-  line-height: var(--md-sys-typescale-body-large-line);
+  /* El número nunca supera el ancho de su columna: a 200 % de texto los huecos
+     en rem crecen y la columna baja de 40 a ~33 px, así que dos dígitos a
+     32 px la desbordaban. El tope es 8,5cqw (≈28 px en la rejilla de 328). */
+  font-size: min(var(--md-sys-typescale-body-large-size), 8.5cqw);
+  /* Sin interlineado de 24: a 200 % el contenido forzaba la caja a 48 de alto
+     y el círculo de 40 pasaba a elipse. `1` deja que la altura la fije el
+     `aspect-ratio`. */
+  line-height: 1;
   letter-spacing: var(--md-sys-typescale-body-large-tracking);
   font-weight: var(--md-sys-typescale-body-large-weight);
   font-variant-numeric: tabular-nums;
@@ -371,10 +427,22 @@
 }
 
 /* Día elegido: círculo primary con contenido on-primary. Va después de
-   `--outside` para que un día de otro mes elegido conserve su contraste. */
+   `--outside` para que un día de otro mes elegido conserve su contraste.
+   El fondo y el número se funden con el spring de efectos (150 ms). La forma
+   no cambia: DateContainerShape es CornerFull tanto en reposo como elegido.
+   El círculo nace al 92 % y asienta con el spring espacial rápido; es una
+   decisión propia de refuerzo — M3 no publica coreografía de selección, y
+   motion.md solo fija que la geometría va con el resorte espacial. */
+@keyframes m3-date-picker-day-in {
+  from {
+    scale: 0.92;
+  }
+}
+
 .m3-date-picker__day--selected {
   background: var(--md-sys-color-primary); /* SelectedDayContainerColor */
   color: var(--md-sys-color-on-primary); /* SelectedDayContentColor */
+  animation: m3-date-picker-day-in var(--md-sys-motion-spatial-fast);
 }
 
 /* Hoy y elegido a la vez: se conserva el anillo exterior para no perder la
@@ -433,7 +501,7 @@
   min-block-size: var(--m3-date-picker-target);
   padding-inline: var(--space-3);
   border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--m3-date-picker-round-radius);
   background: transparent;
   color: var(--md-sys-color-primary); /* TextButtonLabelColor Primary */
   font-family: var(--md-ref-typeface-plain);
@@ -446,7 +514,11 @@
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--md-sys-motion-effects-fast);
+  /* Color con effects y radio con el espacial, como Button y las acciones del
+     diálogo. */
+  transition:
+    color var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast);
 }
 
 .m3-date-picker__action::before {
@@ -475,6 +547,12 @@
   opacity: var(--state-pressed);
 }
 
+/* M3 Expressive: la forma se estrecha al pulsar (PressedContainerShape 8),
+   igual que Button y el resto de acciones del paquete. */
+.m3-date-picker__action:active:not(:disabled) {
+  border-radius: var(--md-sys-shape-corner-small);
+}
+
 .m3-date-picker__action:disabled {
   color: color-mix(in oklab, var(--md-sys-color-primary) 38%, transparent);
   cursor: not-allowed;
@@ -494,6 +572,11 @@
    ------------------------------------------------------------------------- */
 
 .m3-date-picker-modal {
+  /* Duración suelta para el retardo de `display`: los tokens de movimiento son
+     un par duración + curva y no valen en el hueco del delay (meterlos en el
+     shorthand invalidaría la transición). Mismo criterio que dialog.css. */
+  --m3-date-picker-duration-effects: 200ms;
+
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
@@ -507,9 +590,10 @@
   opacity: 0;
   transition:
     opacity var(--md-sys-motion-effects-default),
-    display var(--md-sys-motion-spatial-fast);
-  /* `display` es discreta: con allow-discrete la salida espera a que termine
-     el spring espacial del diálogo. */
+    /* `display` es discreta: 0s + retardo la cambia al final del fundido, en
+       vez de a mitad del spring espacial (con 350 ms de duración el navegador
+       la apagaba a los ~90 ms y cortaba el 25 % final del scrim). */
+    display 0s linear var(--m3-date-picker-duration-effects);
   transition-behavior: allow-discrete;
 }
 
@@ -549,7 +633,9 @@
   border: 0;
   background: var(--md-sys-color-surface-container-high); /* ContainerColor */
   opacity: 0;
-  scale: 0.92; /* decisión: entrada al 92 %, como el diálogo del paquete */
+  /* Entrada al 90 %, la misma que el diálogo y el time picker: el paquete usa
+     una sola escala de entrada para las superficies modales. */
+  scale: 0.9;
   transition:
     opacity var(--md-sys-motion-effects-fast),
     scale var(--md-sys-motion-spatial-fast),
@@ -563,7 +649,7 @@
 
   @starting-style {
     opacity: 0;
-    scale: 0.92;
+    scale: 0.9;
   }
 }
 
@@ -614,6 +700,14 @@
   .m3-date-picker-modal,
   .m3-date-picker--modal {
     transition: none;
+  }
+
+  /* La entrada del mes y el asentado del día son animaciones, no
+     transiciones: sin esta regla seguirían moviéndose (base.css solo las
+     acorta a 1 ms). */
+  .m3-date-picker__row,
+  .m3-date-picker__day--selected {
+    animation: none;
   }
 
   .m3-date-picker--modal {
@@ -697,8 +791,11 @@
   }
 
   .m3-date-picker-modal__scrim {
-    background: CanvasText;
-    opacity: 0.5;
+    /* Canvas opaco, como el ::backdrop del diálogo: el 32 % de negro se
+       aplana en alto contraste y el contenido de detrás competiría con la
+       tarjeta. El borde CanvasText de la tarjeta conserva el límite. */
+    background: Canvas;
+    opacity: 1;
   }
 }
 
