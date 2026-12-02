@@ -32,10 +32,11 @@
   inset-block-end: calc(var(--m3-snackbar-edge) + env(safe-area-inset-bottom));
   box-sizing: border-box;
   display: flex;
-  /* La guía permite una sola snackbar, pero si el consumidor inserta dos no
-     deben solaparse: en columna se apilan hacia arriba sin saltos de posición.
-     `align-items` las centra en el eje transversal y `justify-content` las
-     pega al borde inferior. */
+  /* La guía permite una sola snackbar. Si el consumidor inserta dos se apilan
+     hacia arriba sin solaparse (gap 8). Con tres o más, al abrir una nueva las
+     anteriores suben de golpe: escenario fuera de la guía, no se reserva
+     espacio. `align-items` las centra en el eje transversal y
+     `justify-content` las pega al borde inferior. */
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
@@ -137,9 +138,12 @@
 }
 
 /* `hidden` gana sobre `--open` (especificidad de atributo) y fuerza el cierre
- * sin transición: fuera del layout, del foco y del árbol de accesibilidad. */
+ * sin transición: fuera del layout, del foco y del árbol de accesibilidad.
+ * `transition: none` es obligatorio: con `display` en la transición, el cierre
+ * por `hidden` se animaba igual y la barra seguía opaca y clicable 138 ms. */
 .m3-snackbar[hidden] {
   display: none;
+  transition: none;
 }
 
 /* --- Texto de apoyo ------------------------------------------------------
