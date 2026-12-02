@@ -42,6 +42,18 @@
   gap: var(--m3-button-gap);
   min-height: var(--m3-button-height);
   padding-inline: var(--m3-button-padding-inline);
+  /* El kit da padding vertical (alto − línea) / 2. Con `min-height` a secas el
+   * alto de una línea coincide, pero una etiqueta que parte toca el borde:
+   * este padding conserva el aire del kit al crecer y descuenta el borde, que
+   * también forma parte de la caja. La línea del kit mide igual que el icono
+   * en las cinco tallas (20/20/24/32/40), así que la cuenta es exacta. */
+  padding-block: max(
+    0px,
+    calc(
+      (var(--m3-button-height) - var(--m3-button-label-line)) / 2 -
+        var(--m3-button-border-width)
+    )
+  );
   border: 1px solid transparent;
   /* El borde reduce la caja de padding: el target de `::after` lo descuenta. */
   --m3-button-border-width: 1px;

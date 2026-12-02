@@ -96,6 +96,10 @@
 .m3-split-button .m3-split-button__main:active:not(:disabled) {
   flex: 0 1 auto;
   min-inline-size: 0;
+  /* La parte principal reusa `.m3-button`: si no hereda la altura del split,
+   * su padding vertical se calcula con los 40 por defecto y `--sm` deja de
+   * medir 32. */
+  --m3-button-height: var(--m3-split-button-height);
   min-block-size: var(--m3-split-button-height);
   padding-inline: var(--m3-split-button-main-pad-start)
     var(--m3-split-button-main-pad-end);

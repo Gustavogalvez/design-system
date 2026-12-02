@@ -119,7 +119,10 @@
 
   .m3-button-group--connected
     > .m3-button--elevated:not(:disabled):hover {
-    box-shadow: var(--md-sys-elevation-level-1);
+    /* El kit deja la sombra fija entre estados y el botón la sube con la talla
+     * (level1/2/3). Aquí se repite la del componente: un `level1` fijo hundía
+     * los segmentos M/L/XL al pasar el ratón. */
+    box-shadow: var(--m3-button-elevation, var(--md-sys-elevation-level-1));
   }
 }
 
