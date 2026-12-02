@@ -339,7 +339,9 @@
     color: Highlight;
   }
 
-  .m3-tabs__indicator {
+  /* La barra visible es `::before`: pintar el contenedor deja la barra en
+   * Canvas y tapa el Highlight. */
+  .m3-tabs__indicator::before {
     background: Highlight;
   }
 

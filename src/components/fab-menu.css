@@ -34,9 +34,10 @@
      dentro de una tarjeta o de una página con padding. */
   --m3-fab-menu-edge-guard: 0px;
 
-  /* Cascada: M3 no publica un token de escalonado. 30 ms por ítem deja la
-     apertura completa (6 ítems) en 150 ms, todavía por debajo del umbral en
-     que la secuencia se percibe como lenta; se puede sustituir en línea. */
+  /* Cascada: M3 no publica un token de escalonado. 30 ms por ítem hace que los
+     seis arranquen en 150 ms (5 pasos) y el último termine en 300 ms, todavía
+     por debajo del umbral en que la secuencia se percibe como lenta; se puede
+     sustituir en línea. */
   --m3-fab-menu-stagger: 30ms;
   /* Duración de los springs de efectos, repetida aquí porque CSS no permite
      extraer la duración de un shorthand: `visibility` la necesita dentro de
@@ -312,7 +313,8 @@
 
 /* Lista debajo del disparador: la entrada también nace junto al disparador,
    que ahora queda arriba, así que usa el orden del DOM. La salida no cambia
-   porque el behavior retira `--below` al empezar a cerrar. */
+   porque el behavior conserva `--below` durante el cierre y lo recalcula al
+   abrir. */
 .m3-fab-menu--below.m3-fab-menu--open .m3-fab-menu__item {
   --m3-fab-menu-delay: calc(
     var(--m3-fab-menu-index, 0) * var(--m3-fab-menu-stagger)
