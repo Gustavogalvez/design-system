@@ -10,6 +10,10 @@
    inferiores de 72 con 16 arriba y 24 abajo, radio interior de 16.
    M3 no publica un ancho por defecto para la hoja: se adopta 360, el mismo
    valor que usa el navigation drawer, dentro del rango 256–400.
+   Movimiento: la modal entra y sale con `translate` (spatial default, 500 ms)
+   desde su borde y el scrim funde con effects default (200 ms). La propiedad
+   `display` es discreta y espera al final del recorrido, así que el cierre no
+   corta el panel. Mismos tokens y criterios que bottom sheet y dialog.
    ========================================================================== */
 
 .m3-side-sheet {
@@ -30,7 +34,14 @@
   --m3-side-sheet-icon-size: 24px; /* IconSize 24.0.dp */
   --m3-side-sheet-target-size: 48px; /* Target interactivo 48dp */
   --m3-side-sheet-state-size: 40px; /* State layer 40dp */
-  --m3-side-sheet-shift: 100%; /* fuera de pantalla por el borde final (LTR) */
+  /* Esquinas del icon button: circular en reposo (mitad de la caja) y 8 al
+     pulsar. Se usa la mitad del lado, no `corner-full` (999), porque un radio
+     de 999 se interpola como número y el spring pasaría por 0 al morfar. */
+  --m3-side-sheet-icon-radius: calc(var(--m3-side-sheet-target-size) / 2);
+  --m3-side-sheet-icon-pressed-radius: var(--md-sys-shape-corner-small);
+  /* Desplazamiento de la hoja cerrada: fuera de pantalla por el borde final
+     (derecha en LTR, izquierda en RTL). Es la x de `translate`. */
+  --m3-side-sheet-shift: 100%;
 
   position: relative;
   box-sizing: border-box;
@@ -85,16 +96,33 @@
 .m3-side-sheet--modal {
   /* Modal side sheet: Level 1. */
   --m3-side-sheet-elevation: var(--md-sys-elevation-level-1);
+  /* Duración suelta para la propiedad discreta: los tokens de motion son un
+     par duración + curva y no valen como retardo de `transition`. */
+  --m3-side-sheet-duration-spatial: 500ms; /* --md-sys-motion-spatial-default */
+
   position: relative;
   z-index: 1;
   block-size: 100%;
   max-block-size: 100%;
-  transform: translateX(var(--m3-side-sheet-shift));
-  transition: transform var(--md-sys-motion-spatial-default);
+  /* Cerrada no se pinta, no ocupa y no entra en el foco ni en el árbol de
+     accesibilidad. `display` participa en la transición con allow-discrete:
+     el navegador la mantiene pintada hasta terminar la salida. */
+  display: none;
+  translate: var(--m3-side-sheet-shift) 0;
+  transition:
+    translate var(--md-sys-motion-spatial-default),
+    /* La espera es la del spring espacial (500), no la de la propiedad: una
+       duración en `display` la voltearía a mitad de la salida y cortaría el
+       panel cuando todavía asoma. `overlay` no hace falta: la hoja no vive en
+       el top layer. */
+    display 0s linear var(--m3-side-sheet-duration-spatial);
+  transition-behavior: allow-discrete;
 }
 
 /* RTL: la hoja se ancla al borde izquierdo y entra desde allí. :dir() cubre
-   el dir heredado; el selector de atributo mantiene navegadores antiguos. */
+   el dir heredado; el selector de atributo mantiene navegadores antiguos.
+   Como el valor vive en la variable, `@starting-style` lo hereda sin
+   duplicar la regla. */
 :dir(rtl) .m3-side-sheet--modal,
 [dir="rtl"] .m3-side-sheet--modal {
   --m3-side-sheet-shift: -100%;
@@ -116,18 +144,16 @@
   /* main-end es el borde final también en RTL. */
   justify-content: flex-end;
   min-inline-size: 0;
+  /* Recorta la hoja cuando asoma por el borde: sin esto el deslizamiento
+     podría generar scroll horizontal. */
   overflow: clip;
-  visibility: hidden;
-  /* Sin interacción mientras está cerrado, aunque el panel siga en el DOM
-     para poder animar la salida. */
+  /* Sin interacción mientras está cerrada. La hoja se apaga con `display`, así
+     que el scrim (opacidad 0) es lo único que queda, y no recibe punteros. */
   pointer-events: none;
-  transition: visibility 0s linear var(--md-sys-motion-duration-long);
 }
 
 .m3-side-sheet-container--open {
-  visibility: visible;
   pointer-events: auto;
-  transition-delay: 0s;
 }
 
 .m3-side-sheet__scrim {
@@ -136,6 +162,8 @@
   z-index: 0;
   background: var(--m3-side-sheet-scrim-color);
   opacity: 0;
+  /* Effects, no spatial: el velo solo cambia de opacidad y termina antes que
+     el desplazamiento del panel. */
   transition: opacity var(--md-sys-motion-effects-default);
 }
 
@@ -144,7 +172,20 @@
 }
 
 .m3-side-sheet-container--open .m3-side-sheet--modal {
-  transform: translateX(0);
+  display: flex;
+  translate: 0 0;
+  /* Sin esto el primer fotograma esperaría los 500 ms del retardo de
+     `display` y la hoja aparecería ya colocada. */
+  transition-delay: 0s;
+}
+
+/* Entrada: la hoja pasa de display:none a flex, así que cuenta como recién
+   renderizada y el origen del deslizamiento existe. Va fuera de la regla
+   `--open` para que el valor de partida no gane por especificidad. */
+@starting-style {
+  .m3-side-sheet-container--open .m3-side-sheet--modal {
+    translate: var(--m3-side-sheet-shift) 0;
+  }
 }
 
 /* --- Cabecera ------------------------------------------------------------
@@ -213,7 +254,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--m3-side-sheet-icon-radius);
   background: none;
   color: var(--md-sys-color-on-surface-variant);
   font: inherit;
@@ -221,6 +262,10 @@
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    /* M3 Expressive: al pulsar la forma se cuadra, no se encoge. */
+    border-radius var(--md-sys-motion-spatial-fast),
+    color var(--md-sys-motion-effects-fast);
 }
 
 .m3-side-sheet__icon-button::before {
@@ -231,7 +276,8 @@
   z-index: 0;
   inline-size: var(--m3-side-sheet-state-size);
   block-size: var(--m3-side-sheet-state-size);
-  border-radius: var(--md-sys-shape-corner-full);
+  /* La capa sigue la forma del contenedor: círculo de 40 → 8 al pulsar. */
+  border-radius: inherit;
   background: currentColor;
   opacity: 0;
   transform: translate(-50%, -50%);
@@ -254,7 +300,7 @@
 
 @media (hover: hover) {
   .m3-side-sheet__icon-button:hover:not(:disabled)::before {
-    opacity: var(--state-hover);
+    opacity: var(--state-hover); /* 8 % */
   }
 }
 
@@ -264,16 +310,27 @@
 }
 
 .m3-side-sheet__icon-button:focus-visible::before {
-  opacity: var(--state-focus);
+  opacity: var(--state-focus); /* 10 % */
 }
 
 .m3-side-sheet__icon-button:active:not(:disabled)::before {
-  opacity: var(--state-pressed);
+  opacity: var(--state-pressed); /* 10 % */
+}
+
+/* PressedContainerShape 8: la caja de 48 pasa de círculo a cuadrado redondeado
+   con el spring espacial rápido (350 ms), la misma regla que icon-button. */
+.m3-side-sheet__icon-button:active:not(:disabled) {
+  border-radius: var(--m3-side-sheet-icon-pressed-radius);
 }
 
 .m3-side-sheet__icon-button:disabled {
   cursor: not-allowed;
   opacity: 0.38; /* DisabledIconOpacity 0.38 */
+}
+
+/* Un botón deshabilitado no conserva capa de estado de un hover previo. */
+.m3-side-sheet__icon-button:disabled::before {
+  opacity: 0;
 }
 
 /* --- Contenido desplazable ----------------------------------------------
@@ -419,12 +476,18 @@
 
 /* --- Movimiento reducido ------------------------------------------------
    base.css recorta las duraciones globales, pero no los retardos: aquí se
-   elimina también la espera de visibilidad y el deslizamiento del panel. */
+   elimina la espera de `display` y el desplazamiento para que abrir y cerrar
+   sean inmediatos y la hoja nunca quede desplazada de su borde. */
 
 @media (prefers-reduced-motion: reduce) {
-  .m3-side-sheet-container,
-  .m3-side-sheet--modal,
+  .m3-side-sheet--modal {
+    /* Sin deslizamiento: la hoja se apaga y aparece ya colocada. */
+    translate: none;
+    transition: none;
+  }
+
   .m3-side-sheet__scrim,
+  .m3-side-sheet__icon-button,
   .m3-side-sheet__icon-button::before {
     transition: none;
   }
