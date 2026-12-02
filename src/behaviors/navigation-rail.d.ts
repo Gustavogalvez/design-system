@@ -1,0 +1,45 @@
+/**
+ * Navigation rail — comportamiento opcional para `.m3-navigation-rail`.
+ *
+ * Añade el menú que alterna collapsed/expanded, las flechas entre destinos y
+ * Escape para contraer. Emite `navigation-rail:toggle` en el rail (burbujea).
+ */
+
+export interface NavigationRailOptions {
+  /** Escape contrae el rail y devuelve el foco al menú. Por defecto `true`. */
+  readonly collapseOnEscape?: boolean;
+  /** Al expandir, lleva el foco al primer destino (rail modal). Por defecto `false`. */
+  readonly focusFirstItemOnExpand?: boolean;
+}
+
+export interface NavigationRailController {
+  /** Rail conectado. */
+  readonly root: HTMLElement;
+  /** Estado actual. */
+  readonly expanded: boolean;
+  /** Expande y actualiza `aria-expanded`. */
+  expand(): this;
+  /** Contrae y actualiza `aria-expanded`. */
+  collapse(): this;
+  /** Alterna el estado. */
+  toggle(): this;
+  /** Desconecta los listeners y libera el registro. */
+  destroy(): void;
+}
+
+/** `event.detail` de `navigation-rail:toggle`. */
+export interface NavigationRailToggleDetail {
+  expanded: boolean;
+}
+
+/** Inicializa un rail. Idempotente. */
+export function initNavigationRail(
+  root: HTMLElement,
+  options?: NavigationRailOptions
+): NavigationRailController | null;
+
+/** Inicializa todos los rails con menú dentro de `root`. */
+export function initNavigationRails(
+  root?: ParentNode,
+  options?: NavigationRailOptions
+): Array<NavigationRailController | null>;

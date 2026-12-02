@@ -1,11 +1,19 @@
 /* ==========================================================================
-   Navigation rail — Material 3 Expressive (variante collapsed)
-   Navegación principal sobre <nav> y enlaces <a>. El contenedor mide 96
-   (ContainerWidth), arranca a 44 del borde superior (TopSpace) y separa los
-   destinos 4 (ItemVerticalSpace). El indicador activo es una píldora de
-   56 × 32 (CornerFull) con el icono de 24; la etiqueta label-medium va debajo.
+   Navigation rail — Material 3 Expressive
+   Navegación principal sobre <nav> y enlaces <a>.
+
+   Dos variantes que comparten markup y pueden transformarse entre sí:
+   · Collapsed (por defecto): 96 de ancho (80 en `--narrow`), arranca a 44 del
+     borde superior, separa los destinos 4. El indicador activo es una píldora
+     de 56 × 32 con el icono de 24 y la etiqueta debajo.
+   · Expanded (`--expanded`): 220–360 de ancho, ítem horizontal de 64 con
+     píldora de 56 de alto a todo el ancho (16 de sangría) que envuelve icono y
+     etiqueta, como la configuración "full width" del drawer. `--modal` la
+     convierte en panel flotante con scrim (ver más abajo).
+
    El target de cada destino ocupa el ancho completo del rail, no solo la
-   píldora. Sin JavaScript.
+   píldora. Sin JavaScript; el behavior opcional añade el menú de expansión,
+   las flechas entre destinos y el modo oculto.
 
    Movimiento: la píldora entra desde el centro del icono (forma con spring
    espacial, opacidad con uno de efectos); los colores de icono y etiqueta van
@@ -15,13 +23,22 @@
 .m3-navigation-rail {
   /* --- Tokens del componente -------------------------------------------- */
   --m3-navigation-rail-width: 96px; /* ContainerWidth 96.0.dp */
+  --m3-navigation-rail-narrow-width: 80px; /* NarrowContainerWidth 80.0.dp */
+  --m3-navigation-rail-expanded-width: 260px; /* entre 220 y 360 */
+  --m3-navigation-rail-expanded-min: 220px; /* ContainerWidthMinimum 220.0.dp */
+  --m3-navigation-rail-expanded-max: 360px; /* ContainerWidthMaximum 360.0.dp */
   --m3-navigation-rail-top-space: 44px; /* TopSpace 44.0.dp */
   --m3-navigation-rail-gap: 4px; /* ItemVerticalSpace 4.0.dp */
+  --m3-navigation-rail-gap-expanded: 6px; /* ContainerVerticalSpace 6.0.dp */
+  --m3-navigation-rail-header-min: 40px; /* HeaderSpaceMinimum 40.0.dp */
   --m3-navigation-rail-indicator-width: 56px; /* ActiveIndicatorWidth 56.0.dp */
   --m3-navigation-rail-indicator-height: 32px; /* ActiveIndicatorHeight 32.0.dp */
+  --m3-navigation-rail-indicator-height-expanded: 56px; /* HorizontalItem 56.0.dp */
   --m3-navigation-rail-icon-size: 24px; /* IconSize 24.0.dp */
   --m3-navigation-rail-icon-label-space: 4px; /* IconLabelSpace 4.0.dp */
-  --m3-navigation-rail-item-height: 64px; /* NavigationRailBaselineItem ContainerHeight 64.0.dp */
+  --m3-navigation-rail-icon-label-space-expanded: 8px; /* HorizontalItem 8.0.dp */
+  --m3-navigation-rail-leading-space: 16px; /* LeadingSpace 16.0.dp */
+  --m3-navigation-rail-item-height: 64px; /* NavigationRailBaselineItem 64.0.dp */
   /* (64 − 32 − 4 − 16) / 2. La variante collapsed no publica altura de ítem;
      se parte de la baseline y se reparte el aire arriba/abajo. */
   --m3-navigation-rail-item-padding: 6px;
@@ -48,6 +65,78 @@
   background: var(--m3-navigation-rail-background);
   color: var(--md-sys-color-on-surface-variant);
   overflow: visible;
+}
+
+/* --- Anchos y variantes de contenedor ------------------------------------- */
+
+/* Estrecho: 80 (NarrowContainerWidth). Solo collapsed. */
+.m3-navigation-rail--narrow {
+  --m3-navigation-rail-width: var(--m3-navigation-rail-narrow-width);
+}
+
+/* Expanded: 220–360. Los destinos pasan a ítem horizontal. */
+.m3-navigation-rail--expanded {
+  --m3-navigation-rail-width: clamp(
+    var(--m3-navigation-rail-expanded-min),
+    var(--m3-navigation-rail-expanded-width),
+    var(--m3-navigation-rail-expanded-max)
+  );
+  --m3-navigation-rail-gap: var(--m3-navigation-rail-gap-expanded);
+  --m3-navigation-rail-icon-label-space: var(
+    --m3-navigation-rail-icon-label-space-expanded
+  );
+}
+
+/* Divisor en el borde que mira al contenido (M3: «on the edge of the rail
+   container adjacent to the app's content area»). */
+.m3-navigation-rail--divided {
+  border-inline-end: 1px solid var(--md-sys-color-outline-variant);
+}
+
+/* Elevación 1 para cuando el contenido se desplaza por debajo del rail. */
+.m3-navigation-rail--elevated {
+  box-shadow: var(--md-sys-elevation-level-1);
+}
+
+/* Destinos centrados en el alto disponible (tablets). El menú y el FAB no se
+   mueven: el header va en absoluto. */
+.m3-navigation-rail--center {
+  justify-content: center;
+}
+
+/* --- Header: menú y FAB ---------------------------------------------------
+   Franja superior de 44 (TopSpace), por encima de los destinos. El menú y el
+   FAB siempre van arriba; el FAB nunca por debajo de la navegación. */
+.m3-navigation-rail__header {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  block-size: var(--m3-navigation-rail-top-space);
+  min-block-size: var(--m3-navigation-rail-header-min);
+  padding-inline: var(--space-2);
+  pointer-events: none; /* el hueco no bloquea; los hijos sí */
+}
+
+.m3-navigation-rail__header > * {
+  pointer-events: auto;
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__header {
+  justify-content: space-between;
+  padding-inline: var(--m3-navigation-rail-leading-space);
+}
+
+/* El FAB anclado al rail descansa en elevación 0. */
+.m3-navigation-rail__fab {
+  flex: none;
+}
+
+.m3-navigation-rail__fab.m3-fab {
+  box-shadow: none;
 }
 
 /* --- Destino ------------------------------------------------------------- */
@@ -233,6 +322,119 @@
   letter-spacing: var(--md-sys-typescale-emphasized-label-medium-tracking);
 }
 
+/* --- Variante expanded: ítem horizontal ----------------------------------
+   La píldora pasa del indicador al ítem: `display: contents` deja que el icono
+   fluya en la fila y la píldora y la capa se dibujan como seudoelementos del
+   enlace, a todo el ancho (16 de sangría) y 56 de alto. Es la configuración
+   «full width» que la guía permite para el rail expandido (la que imita al
+   drawer); la que abraza la etiqueta exigiría un markup distinto. */
+
+.m3-navigation-rail--expanded .m3-navigation-rail__item {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--m3-navigation-rail-icon-label-space);
+  padding-inline: var(--m3-navigation-rail-leading-space);
+  text-align: start;
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__indicator {
+  display: contents;
+}
+
+/* Los seudoelementos del indicador no pintan nada sin caja propia; la píldora
+   y la capa viven ahora en el ítem. */
+.m3-navigation-rail--expanded .m3-navigation-rail__indicator::before,
+.m3-navigation-rail--expanded .m3-navigation-rail__indicator::after {
+  content: none;
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__item::before,
+.m3-navigation-rail--expanded .m3-navigation-rail__item::after {
+  content: "";
+  position: absolute;
+  inset-block: calc(
+    (
+        var(--m3-navigation-rail-item-height) -
+          var(--m3-navigation-rail-indicator-height-expanded)
+      ) /
+      2
+  );
+  inset-inline: var(--m3-navigation-rail-leading-space);
+  z-index: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  pointer-events: none;
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__item::before {
+  background: var(--md-sys-color-secondary-container);
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__item::after {
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__item .m3-icon {
+  position: relative;
+  z-index: 1;
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__label {
+  text-align: start;
+  /* El rail expandido sustituye al drawer: label-large en el ítem, como sus
+     destinos. M3 no publica tipografía propia para esta variante. */
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+}
+
+.m3-navigation-rail--expanded
+  .m3-navigation-rail__item[aria-current="page"]::before {
+  opacity: 1;
+}
+
+/* En horizontal la etiqueta activa es on secondary container (guía, roles de
+   color: «Secondary (vertical) / On secondary container (horizontal)»). */
+.m3-navigation-rail--expanded
+  .m3-navigation-rail__item[aria-current="page"]
+  .m3-navigation-rail__label {
+  color: var(--md-sys-color-on-secondary-container);
+  font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
+  letter-spacing: var(--md-sys-typescale-emphasized-label-large-tracking);
+}
+
+@media (hover: hover) {
+  .m3-navigation-rail--expanded .m3-navigation-rail__item:hover::after {
+    opacity: var(--state-hover);
+  }
+}
+
+/* El anillo sigue la píldora: radio completo y 4 de recorte (64 − 56 / 2). */
+.m3-navigation-rail--expanded .m3-navigation-rail__item:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: calc(
+    -1 *
+      (
+        var(--m3-navigation-rail-item-height) -
+          var(--m3-navigation-rail-indicator-height-expanded)
+      ) /
+      2
+  );
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__item:focus-visible::after {
+  opacity: var(--state-focus);
+}
+
+.m3-navigation-rail--expanded .m3-navigation-rail__item:active::after {
+  opacity: var(--state-pressed);
+}
+
 /* --- Alto contraste ------------------------------------------------------ */
 
 @media (forced-colors: active) {
@@ -271,6 +473,30 @@
   .m3-navigation-rail__item:focus-visible .m3-navigation-rail__indicator {
     outline-color: Highlight;
   }
+
+  /* Expanded: la píldora vive en el ítem y la etiqueta se suma al contraste. */
+  .m3-navigation-rail--expanded .m3-navigation-rail__item::after {
+    content: none;
+  }
+
+  .m3-navigation-rail--expanded
+    .m3-navigation-rail__item[aria-current="page"]::before {
+    opacity: 1;
+    background: Highlight;
+  }
+
+  .m3-navigation-rail--expanded
+    .m3-navigation-rail__item[aria-current="page"]
+    .m3-icon,
+  .m3-navigation-rail--expanded
+    .m3-navigation-rail__item[aria-current="page"]
+    .m3-navigation-rail__label {
+    color: HighlightText;
+  }
+
+  .m3-navigation-rail--expanded .m3-navigation-rail__item:focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 /* --- Movimiento reducido -------------------------------------------------
@@ -281,7 +507,9 @@
   .m3-navigation-rail__indicator::before,
   .m3-navigation-rail__indicator::after,
   .m3-navigation-rail__indicator .m3-icon,
-  .m3-navigation-rail__label {
+  .m3-navigation-rail__label,
+  .m3-navigation-rail--expanded .m3-navigation-rail__item::before,
+  .m3-navigation-rail--expanded .m3-navigation-rail__item::after {
     transition: none;
   }
 }
