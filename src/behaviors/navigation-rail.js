@@ -159,7 +159,10 @@ export function initNavigationRail(root, options = {}) {
           const usable = opener instanceof HTMLElement &&
             opener !== document.body &&
             opener.isConnected;
-          const target = usable ? opener : toggles.values().next().value;
+          /* Si el abridor no sirve, el foco va a un disparador externo al panel:
+             el de dentro está en `inert` mientras la hoja está cerrada. */
+          const external = [...toggles].find((node) => !root.contains(node));
+          const target = usable ? opener : external ?? [...toggles][0];
           target?.focus({ preventScroll: true });
         }
       }
