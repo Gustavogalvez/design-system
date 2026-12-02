@@ -107,6 +107,7 @@ export function initNavigationRail(root, options = {}) {
     : root.classList.contains(EXPANDED_CLASS);
   let opener = null;
   let exitTimer = 0;
+  let exitFrame = 0;
   let scrollLocked = false;
   /** Hermanos del contenedor a los que se les puso `inert` al abrir el modal. */
   let isolatedBackground = [];
@@ -235,14 +236,32 @@ export function initNavigationRail(root, options = {}) {
         root.setAttribute("aria-hidden", "true");
 
         const exit = Math.max(transitionMs(root), 1);
-        exitTimer = window.setTimeout(() => {
+        window.clearTimeout(exitTimer);
+        cancelAnimationFrame(exitFrame);
+        const finishExit = () => {
+          window.clearTimeout(exitTimer);
+          cancelAnimationFrame(exitFrame);
+          exitFrame = 0;
           if (open) return;
           container.classList.remove(CLOSING_CLASS);
           if (scrollLocked) {
             unlockScroll(document);
             scrollLocked = false;
           }
-        }, exit);
+        };
+        /* La curva del spring aplana el desplazamiento mucho antes de su
+         * duración nominal: se libera cuando el panel está realmente fuera de
+         * la ventana, no a los 500 ms. */
+        const watch = () => {
+          if (open) return;
+          const rect = root.getBoundingClientRect();
+          const out =
+            rect.right <= 0.5 || rect.left >= window.innerWidth - 0.5;
+          if (out) finishExit();
+          else exitFrame = requestAnimationFrame(watch);
+        };
+        exitFrame = requestAnimationFrame(watch);
+        exitTimer = window.setTimeout(finishExit, exit + 60);
       }
     } else {
       applyState();
@@ -364,6 +383,7 @@ export function initNavigationRail(root, options = {}) {
     },
     destroy() {
       window.clearTimeout(exitTimer);
+      cancelAnimationFrame(exitFrame);
       for (const toggle of toggles) {
         toggle.removeEventListener("click", onToggleClick);
       }

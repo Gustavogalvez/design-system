@@ -148,17 +148,22 @@
 
 /* El icono del menú cambia al expandir: M3 pide que represente que se puede
  * contraer. Se declaran los dos glifos y se alterna su visibilidad; si el
- * consumidor solo pone uno, no pasa nada. */
-.m3-navigation-rail__menu-icon--collapse {
+ * consumidor solo pone uno, no pasa nada. La especificidad incluye el header
+ * para ganar a `.m3-icon` sin depender del orden de las hojas. */
+.m3-navigation-rail__header .m3-navigation-rail__menu-icon--collapse {
   display: none;
 }
 
-.m3-navigation-rail--expanded .m3-navigation-rail__menu-icon--expand {
+.m3-navigation-rail--expanded
+  .m3-navigation-rail__header
+  .m3-navigation-rail__menu-icon--expand {
   display: none;
 }
 
-.m3-navigation-rail--expanded .m3-navigation-rail__menu-icon--collapse {
-  display: inline;
+.m3-navigation-rail--expanded
+  .m3-navigation-rail__header
+  .m3-navigation-rail__menu-icon--collapse {
+  display: inline-flex;
 }
 
 /* FAB anclado al rail: descansa en elevación 0 (M3, FAB anidado). La elevación
