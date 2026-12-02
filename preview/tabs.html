@@ -591,8 +591,18 @@
       const state = document.querySelector("#tabs-demo-state");
 
       demo.addEventListener("m3-tab-change", (event) => {
-        const label = event.detail.tab.querySelector(".m3-tabs__label");
-        state.textContent = `Seleccionada: ${label ? label.textContent.trim() : event.detail.tab.id}`;
+        const { tab, previousTab } = event.detail;
+        // El glifo relleno es la tercera señal de selección y el CSS no puede
+        // moverlo: en un conjunto real, el autor lo cambia al seleccionar. Sin
+        // esto la pestaña nueva queda con el icono contorneado y la anterior
+        // conserva el relleno.
+        for (const [item, filled] of [[previousTab, false], [tab, true]]) {
+          const icon = item?.querySelector(".m3-tabs__icon .m3-icon");
+          if (icon) icon.classList.toggle("m3-icon--filled", filled);
+        }
+
+        const label = tab.querySelector(".m3-tabs__label");
+        state.textContent = `Seleccionada: ${label ? label.textContent.trim() : tab.id}`;
       });
     </script>
   </body>
