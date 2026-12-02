@@ -9,6 +9,17 @@
    El trazo de 4dp no figura en ese juego de tokens; se toma de
    CircularProgressIndicator.ActiveThickness (decisión documentada).
 
+   No implementado (decisión):
+     - Anatomía Expressive: M3 describe el indicador activo como una morfosis
+       en bucle de siete formas Material. Reproducirla exige varias rutas y
+       cambiar el marcado publicado (hoy un solo <circle>), así que se mantiene
+       el arco que gira y crece. Es la misma familia de espera que el progress
+       circular indeterminado, pero separado: este nunca pasa a determinado.
+     - El trazo escala con el tamaño (4 unidades sobre un viewBox de 38): a
+       48dp mide exactamente 4dp. Fijarlo en 4px a cualquier tamaño exigiría
+       `vector-effect: non-scaling-stroke`, que rompe `pathLength` y con él el
+       mapeo del arco (2–55 sobre 100).
+
    Sin <progress>: el componente no mide avance y no debe confundirse con uno
    que sí puede medirlo. La raíz lleva el rol y el SVG es decorativo. Se usa
    SVG inline en vez de conic-gradient porque el arco necesita extremos
@@ -30,7 +41,9 @@
     var(--m3-loading-indicator-size) * 38 / 48
   );
   --m3-loading-indicator-color: var(--md-sys-color-primary);
-  /* Ciclo propio: 3 × duration-long = 1.5 s. M3 no publica keyframes. */
+  /* Ciclo propio: 3 × duration-long = 1.5 s. M3 no publica keyframes ni
+     duración para el bucle; es una decisión derivada de un token. Progress usa
+     4 × long = 2 s con la misma receta: espera más larga y arco mayor. */
   --m3-loading-indicator-cycle: calc(
     var(--md-sys-motion-duration-long) * 3
   );
@@ -128,23 +141,39 @@
 }
 
 /* --- Movimiento -----------------------------------------------------------
-   Una vuelta completa por ciclo y un arco que crece hasta ~55 % y vuelve a
-   ~8 % (parece un punto en el mínimo, como pide M3). El final del ciclo
-   repite la fase inicial (offset -108 = una vuelta del patrón 8/100), así que
-   no hay salto al reiniciar. */
+   Receta compartida con Progress (familia de espera): ciclo derivado de
+   --md-sys-motion-duration-long, giro lineal con un número entero de vueltas
+   por ciclo y arco que crece y se encoge con la curva estándar. Loading usa un
+   ciclo más corto y un arco más pequeño para no leerse como el mismo
+   componente.
+
+   Dos vueltas por ciclo (720°), como el anillo de Progress. Con una vuelta
+   por ciclo el giro quedaba en 240°/s, más lento que el propio Progress
+   (360°/s); dos vueltas lo dejan en 480°/s, acorde con un ciclo más corto y
+   con una espera breve. 720° es múltiplo de 360°, así que el reinicio del giro
+   no salta.
+
+   El arco va de 2 a 55 unidades de un pathLength de 100. Con los extremos
+   redondos eso se ve como ~21° en el mínimo (un punto alargado por los dos
+   remates) y ~211° en el máximo: 2 unidades sobre 106,8 de circunferencia más
+   los dos remates de 2 unidades.
+   El final del ciclo repite la fase inicial: el patrón mide 2 + 100 = 102 y el
+   offset termina en -102, una vuelta completa del patrón, de modo que el
+   último fotograma y el primero son idénticos. Sin eso habría un salto de
+   arco: el `stroke-dashoffset` se reinicia a 0. */
 
 @keyframes m3-loading-indicator-spin {
   from {
     transform: rotate(-90deg);
   }
   to {
-    transform: rotate(270deg);
+    transform: rotate(630deg);
   }
 }
 
 @keyframes m3-loading-indicator-sweep {
   0% {
-    stroke-dasharray: 8 100;
+    stroke-dasharray: 2 100;
     stroke-dashoffset: 0;
   }
   50% {
@@ -152,16 +181,22 @@
     stroke-dashoffset: -20;
   }
   100% {
-    stroke-dasharray: 8 100;
-    stroke-dashoffset: -108;
+    stroke-dasharray: 2 100;
+    stroke-dashoffset: -102;
   }
 }
 
 /* --- Movimiento reducido -------------------------------------------------
-   Sin giro ni crecimiento: arco fijo que pulsa en opacidad. El latido
-   conserva la señal de «sigue trabajando» sin traslación ni rotación. El
-   `!important` es necesario porque base.css recorta toda animación con
-   duración 1 ms e iteración 1. */
+   Sin giro ni crecimiento: arco fijo de 30/100 que pulsa en opacidad entre
+   0.45 y 1. El pulso dura 1.5 ciclos = 2.25 s (~0.44 Hz, muy por debajo de
+   los 3 Hz que marcan el riesgo fotosensible) y usa ease-in-out, así que no
+   hay escalón ni parpadeo: es un latido lento. Son los valores comunes de la
+   familia de espera; Progress declara exactamente los mismos.
+
+   El `!important` es necesario porque base.css recorta toda animación con
+   duración 1 ms e iteración 1 y lo hace con `*`. Aquí la clase (0,1,0) gana
+   al selector universal (0,0,0) y el shorthand restituye duración e
+   iteración; verificado: se aplican 2.25 s e `infinite`. */
 
 @media (prefers-reduced-motion: reduce) {
   .m3-loading-indicator__arc {

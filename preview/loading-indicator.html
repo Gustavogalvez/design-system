@@ -22,12 +22,31 @@
       }
       .pv-page {
         display: grid;
+        /* Pista explícita acotada: con una pista `auto` la columna toma su
+         * max-content y a 320 px con el texto al 200 % el documento llega a
+         * 364 px. Con minmax(0, 1fr) manda el ancho del contenedor. */
+        grid-template-columns: minmax(0, 1fr);
         gap: clamp(2rem, 5vw, 3rem);
         max-width: 960px;
         margin-inline: auto;
       }
+      /* Sin esto el texto no puede encogerse dentro de la columna: el panel
+       * declara max-inline-size: 100 % y necesita una pista acotada. */
+      .pv-page > *,
+      .pv-page > section > * {
+        min-inline-size: 0;
+      }
+      /* A 320 px con texto al 200 % una palabra larga del titular
+       * («implementación») partía el documento hasta 364 px. */
+      .pv-page h1,
+      .pv-page h2 {
+        overflow-wrap: anywhere;
+      }
       .pv-page > section {
         display: grid;
+        /* Igual que en la página: la columna implícita `auto` crecía hasta el
+         * max-content de la nota más larga y desbordaba a 200 % de texto. */
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-4);
         padding-top: var(--space-6);
         border-top: 1px solid var(--md-sys-color-outline-variant);
@@ -282,35 +301,44 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Sobre fondo</h2>
         <p class="m3-type-body-medium pv-note">
-          Sobre contenido con color conviene el círculo contenido: aporta el
-          contraste que la superficie ya no da. La etiqueta del panel mantiene su
-          rol de texto y no depende del fondo.
+          El indicador suelto necesita 3:1 con lo que tenga detrás: sobre la
+          superficie de la página da 13,1:1. Sobre contenido con color el
+          primary baja a 1,2:1, así que ahí va el círculo contenido:
+          on-primary-container sobre primary-container da 6,1:1.
         </p>
 
-        <div class="pv-stage pv-stage--tonal">
-          <span
-            class="m3-loading-indicator"
-            role="progressbar"
-            aria-label="Cargando portada"
-          >
-            <span class="m3-loading-indicator__shape" aria-hidden="true">
-              <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
-              </svg>
+        <div class="pv-row">
+          <div class="pv-cell">
+            <span
+              class="m3-loading-indicator"
+              role="progressbar"
+              aria-label="Cargando portada"
+            >
+              <span class="m3-loading-indicator__shape" aria-hidden="true">
+                <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                </svg>
+              </span>
             </span>
-          </span>
+            <span class="m3-type-body-small pv-caption">Sobre superficie · 13,1:1</span>
+          </div>
 
-          <span
-            class="m3-loading-indicator m3-loading-indicator--contained"
-            role="progressbar"
-            aria-label="Cargando portada"
-          >
-            <span class="m3-loading-indicator__shape" aria-hidden="true">
-              <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
-              </svg>
-            </span>
-          </span>
+          <div class="pv-cell">
+            <div class="pv-stage pv-stage--tonal">
+              <span
+                class="m3-loading-indicator m3-loading-indicator--contained"
+                role="progressbar"
+                aria-label="Cargando portada"
+              >
+                <span class="m3-loading-indicator__shape" aria-hidden="true">
+                  <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                    <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                  </svg>
+                </span>
+              </span>
+            </div>
+            <span class="m3-type-body-small pv-caption">Sobre contenido · 6,1:1</span>
+          </div>
         </div>
       </section>
 
@@ -426,7 +454,7 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Notas de implementación</h2>
         <div class="pv-row" style="align-items: stretch">
-          <div style="display: grid; gap: var(--space-3); flex: 1 1 320px">
+          <div style="display: grid; gap: var(--space-3); flex: 1 1 320px; min-width: 0">
             <p class="m3-type-body-medium pv-note">
               Sin <code>&lt;progress&gt;</code>: el loading indicator no mide
               avance. La raíz lleva el rol y el SVG es decorativo. No se reutiliza
@@ -434,11 +462,17 @@
               un <code>&lt;progress&gt;</code> oculto, mide 40 dp y puede pasar a
               determinado; este componente no.
             </p>
+            <p class="m3-type-body-medium pv-note">
+              La anatomía Expressive (morfosis en bucle de siete formas) no está
+              implementada: exigiría varias rutas y cambiar el marcado publicado.
+              Se mantiene el arco que gira y crece, con dos vueltas por ciclo y
+              un arco mínimo de 2/100.
+            </p>
             <code class="pv-code">&lt;span class="m3-loading-indicator" role="progressbar" aria-label="Cargando noticias"&gt; … &lt;/span&gt;</code>
             <code class="pv-code">&lt;div class="m3-loading-indicator m3-loading-indicator--panel" role="status"&gt; … &lt;/div&gt;</code>
           </div>
 
-          <div style="display: grid; gap: var(--space-3); flex: 1 1 280px">
+          <div style="display: grid; gap: var(--space-3); flex: 1 1 280px; min-width: 0">
             <p class="m3-type-body-medium pv-note">
               No hay estado deshabilitado ni hover/focus: no es interactivo. Al
               terminar el proceso se retira del DOM o se oculta con
