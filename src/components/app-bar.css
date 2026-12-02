@@ -272,8 +272,12 @@
 
 /* El glifo entra relleno con effects fast (150 ms), por debajo de los 350 ms
    de la forma: el contenedor todavía se está cuadrando cuando el relleno ya
-   llegó. Solo los toggles declaran la transición; una acción simple no
-   cambia de FILL. */
+   llegó. Las acciones simples van con FILL 1 (icon button por defecto, igual
+   que Toolbar); solo los toggles alternan entre 0 y 1. */
+.m3-app-bar__icon-button .m3-icon {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0;
+}
+
 .m3-app-bar__icon-button[aria-pressed] .m3-icon {
   font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0;
   transition: font-variation-settings var(--md-sys-motion-effects-fast);
