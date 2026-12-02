@@ -12,6 +12,19 @@
  *   CircularProgressIndicator Size = 40dp, ActiveThickness/TrackThickness = 4dp
  *   ProgressIndicator ActiveShape/StopShape/TrackShape = CornerFull
  *
+ * No implementado (decisiones):
+ *   - Wavy: M3 Expressive publica ActiveWaveAmplitude 3dp y
+ *     ActiveWaveWavelength 40dp/20dp, pero dibujar la onda exige un SVG con
+ *     path medido o un gradiente repetido; sin tocar el marcado no hay forma
+ *     fiable. Se deja la forma plana, que es la variante por defecto.
+ *   - Buffer: <progress> en web no expone un rol de buffer (solo valor
+ *     determinado o indeterminado). La pista secundaria hace de resto.
+ *   - El trazo del anillo escala con `--m3-progress-size` (4 unidades sobre un
+ *     viewBox de 40): a 40dp mide exactamente 4dp y a 24/48dp mantiene la
+ *     proporción. Fijarlo en 4px a cualquier tamaño exigiría
+ *     `vector-effect: non-scaling-stroke`, que rompe `pathLength` y con él el
+ *     mapeo 0–100 del valor.
+ *
  * Contrato del consumidor: para el circular, `--m3-progress-value` (0–100)
  * debe ir sincronizado con el atributo `value` del <progress>. */
 
@@ -39,9 +52,14 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
+  /* La fila puede encogerse por debajo de su contenido: una etiqueta larga no
+   * debe fijar el ancho mínimo del contenedor (mismo criterio que Loading
+   * indicator, que ya usa `overflow-wrap: anywhere` en su etiqueta). */
+  min-inline-size: 0;
 }
 
 .m3-progress__label {
+  overflow-wrap: anywhere;
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-label-large-size);
   line-height: var(--md-sys-typescale-label-large-line);
@@ -50,6 +68,7 @@
 }
 
 .m3-progress__value {
+  overflow-wrap: anywhere;
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-label-medium-size);
@@ -70,6 +89,7 @@
 }
 
 .m3-progress__bar {
+  box-sizing: border-box;
   flex: 1 1 auto;
   inline-size: 100%;
   block-size: var(--m3-progress-thickness);
@@ -88,15 +108,24 @@
   background: transparent;
 }
 
+/* Transición del valor: se anima `width`, no `inline-size`. El pseudo valor
+ * de <progress> lo pinta el motor sobre un nodo interno y Chromium solo
+ * interpola la propiedad física; con `inline-size` la regla parsea pero el
+ * salto de 25 → 80 ocurre en un frame (verificado: 0 animaciones y captura ya
+ * al 100 % a los 180 ms de una transición de 500 ms). Con `width` la misma
+ * prueba da ~42 % a 1.2 s de 3 s. El eje lógico lo resuelve el propio
+ * <progress>: en RTL la barra nativa se llena de derecha a izquierda.
+ * `spatial-default` porque el valor es geometría (500 ms, curva con rebote). */
 .m3-progress__bar::-webkit-progress-value {
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-primary);
-  transition: inline-size var(--md-sys-motion-spatial-default);
+  transition: width var(--md-sys-motion-spatial-default);
 }
 
 .m3-progress__bar::-moz-progress-bar {
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-primary);
+  transition: width var(--md-sys-motion-spatial-default);
 }
 
 /* Stop indicator: solo en lineal determinado (StopSize 4dp). */
@@ -132,7 +161,9 @@
   content: "";
   position: absolute;
   inset-block: 0;
-  inset-inline-start: -30%;
+  /* Reserva estática: si la animación no corre (o está desactivada por el
+   * motor), queda un segmento visible en lugar de una pista vacía. */
+  inset-inline-start: 30%;
   inline-size: 30%;
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-primary);
@@ -143,10 +174,13 @@
 
 /* Geometría de animación propia (M3 no publica estos valores): el segmento
  * lineal crece del 30 % al 45 % y el arco circular recorre 2–60 unidades sobre
- * un pathLength de 100. El giro circular da dos vueltas por ciclo. */
+ * un pathLength de 100. El giro circular da dos vueltas por ciclo.
+ * El bucle no salta: en 0 % el segmento queda en [-31 %, -1 %] y en 100 % en
+ * [100 %, 130 %], es decir, fuera de la pista por ambos extremos, así que el
+ * reinicio ocurre cuando no se ve nada (el barrido visible es ~90 % del ciclo). */
 @keyframes m3-progress-linear-indeterminate {
   0% {
-    inset-inline-start: -30%;
+    inset-inline-start: -31%;
     inline-size: 30%;
   }
   50% {
@@ -165,6 +199,9 @@
   position: relative;
   display: inline-grid;
   place-items: center;
+  /* El tamaño es fijo (Size 40dp): en una fila flex ajustada no debe encogerse
+   * como sí hace el lineal, que es fluido. */
+  flex: none;
   inline-size: var(--m3-progress-size);
   block-size: var(--m3-progress-size);
 }
@@ -246,9 +283,12 @@
 
 /* Sin desplazamiento ni giro: el indeterminado se comunica con un segmento
  * fijo que pulsa en opacidad. El pulso dura 1.5 ciclos (decisión propia) para
- * que sea lento y no parezca un parpadeo. No se anuncia ningún porcentaje. */
+ * que sea lento y no parezca un parpadeo. No se anuncia ningún porcentaje.
+ * Mismos valores que Loading indicator (arco fijo de 30/100, opacidad
+ * 0.45–1, ease-in-out) para que la familia de espera se lea igual. */
 @media (prefers-reduced-motion: reduce) {
   .m3-progress__bar::-webkit-progress-value,
+  .m3-progress__bar::-moz-progress-bar,
   .m3-progress__ring .m3-progress__ring-active {
     transition: none !important;
   }
@@ -261,7 +301,7 @@
   }
 
   .m3-progress--circular:has(> progress:indeterminate) .m3-progress__ring-active {
-    stroke-dasharray: 25 100;
+    stroke-dasharray: 30 100;
     stroke-dashoffset: 0;
     transform: rotate(-90deg);
     animation: m3-progress-pulse calc(var(--m3-progress-cycle) * 1.5) ease-in-out
@@ -293,6 +333,12 @@
   }
 
   .m3-progress__bar::-moz-progress-bar {
+    background: Highlight;
+  }
+
+  /* El stop es un `background` literal: los colores forzados lo aplanan a
+   * Canvas y el extremo de la pista deja de distinguirse. */
+  .m3-progress__stop {
     background: Highlight;
   }
 
