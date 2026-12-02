@@ -190,7 +190,7 @@
 
 /* DisabledSelectedIconOpacity y DisabledUnselectedIconOpacity = 0.38, pero en
  * alfa sobre `on-surface` en vez de `opacity` en la fila: así el anillo y el
- * punto conservan el contraste de Checkbox (3,06:1 claro / 2,13:1 oscuro) y no
+ * punto conservan el contraste de Checkbox (3,06:1 oscuro / 2,13:1 claro) y no
  * bajan a 2,17:1 / 1,77:1, que es lo que deja `on-surface-variant` al 38 %. */
 .m3-radio {
   --_m3-radio-disabled: color-mix(
