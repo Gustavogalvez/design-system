@@ -396,6 +396,9 @@
 .m3-navigation-rail--expanded .m3-navigation-rail__item::after {
   content: "";
   position: absolute;
+  /* 56 en el caso normal (4 arriba y abajo de un ítem de 64). Si la etiqueta
+   * envuelve y el ítem crece, la píldora lo acompaña: M3 pide que el ítem
+   * crezca con el texto y una píldora fija dejaría el texto fuera. */
   inset-block: calc(
     (
         var(--m3-navigation-rail-item-height) -
@@ -494,15 +497,20 @@
 .m3-navigation-rail__badge {
   position: absolute;
   inset-block-start: var(--space-1);
-  inset-inline-start: calc(50% + var(--space-1));
+  /* Anclado por el borde **final** del icono (su esquina superior derecha):
+   * un `999+` crece hacia dentro del rail. Con el anclaje por el inicio crecía
+   * hacia el borde y a 200 % se salía 19,5 px (27,5 en `--narrow`). */
+  inset-inline-end: calc(50% - 12px);
   z-index: 2;
   display: inline-flex;
   pointer-events: none;
+  max-inline-size: calc(50% + 12px);
 }
 
 .m3-navigation-rail--expanded .m3-navigation-rail__badge {
   position: static;
-  margin-inline-start: var(--space-1);
+  margin-inline-start: 0;
+  max-inline-size: none;
 }
 
 /* --- Variante modal ------------------------------------------------------
