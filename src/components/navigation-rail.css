@@ -84,8 +84,8 @@
    navegación: ::before es el relleno secondary-container y ::after la capa de
    estado, que toma el currentColor del contenido. El target del enlace (96 ×
    64) es mayor que la capa, como pide interaction.md. El relleno solo se
-   dibuja en el destino activo y entra expandiéndose desde el centro del
-   icono: transform con spring espacial, opacity con spring de efectos. */
+   dibuja en el destino activo y entra creciendo desde un círculo de 32 hasta
+   el estadio de 56: ancho con spring espacial, opacidad con spring de efectos. */
 
 .m3-navigation-rail__indicator::before,
 .m3-navigation-rail__indicator::after {
@@ -100,10 +100,16 @@
 .m3-navigation-rail__indicator::before {
   background: var(--md-sys-color-secondary-container);
   opacity: 0;
-  transform: scaleX(0.4);
-  transform-origin: center;
+  /* La píldora entra creciendo desde un círculo de 32 (su altura) hasta los 56.
+   * Con `scaleX` el radio se aplanaba a una elipse (medido 9,5 frente a 15) y la
+   * capa de estado quedaba 9,19 px más ancha a cada lado; animar el ancho
+   * mantiene el estadio exacto en todo el recorrido y no puede desbordar la
+   * caja, así que tampoco invade al vecino. */
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: var(--m3-navigation-rail-indicator-height);
   transition:
-    transform var(--md-sys-motion-spatial-fast),
+    inline-size var(--md-sys-motion-spatial-fast),
     opacity var(--md-sys-motion-effects-fast);
 }
 
@@ -211,7 +217,7 @@
 .m3-navigation-rail__item[aria-current="page"]
   .m3-navigation-rail__indicator::before {
   opacity: 1;
-  transform: scaleX(1);
+  inline-size: 100%;
 }
 
 .m3-navigation-rail__item[aria-current="page"]

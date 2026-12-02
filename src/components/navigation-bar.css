@@ -112,11 +112,13 @@
 .m3-navigation-bar__destination::before {
   background: var(--md-sys-color-secondary-container);
   opacity: 0;
-  /* M3: el indicador se expande solo en un eje. */
-  transform: scaleX(0.4);
-  transform-origin: center;
+  /* La píldora entra creciendo desde un círculo de 32 (su alto) hasta los 56.
+   * Con `scaleX` el radio se aplanaba a una elipse (9,5 frente a 15 en el rail)
+   * y la capa de estado quedaba más ancha que el relleno; animar el ancho
+   * mantiene el estadio exacto y no puede desbordar la caja. */
+  inline-size: min(var(--m3-navigation-bar-indicator-block), 100%);
   transition:
-    transform var(--md-sys-motion-spatial-fast),
+    inline-size var(--md-sys-motion-spatial-fast),
     opacity var(--md-sys-motion-effects-fast);
 }
 
@@ -128,7 +130,7 @@
 
 .m3-navigation-bar__destination[aria-current="page"]::before {
   opacity: 1;
-  transform: scaleX(1);
+  inline-size: min(var(--m3-navigation-bar-indicator-inline), 100%);
 }
 
 @media (hover: hover) {
