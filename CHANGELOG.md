@@ -3,11 +3,14 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
-## 0.1.0 — 2026-12-02
+## 0.1.1 — 2026-12-02
 
 Primera versión pública. Implementación **independiente y no oficial** de
 Material 3 Expressive; el catálogo completo está auditado componente a
 componente.
+
+> La 0.1.0 quedó retenida en el registro por el flujo de doble factor y nunca
+> llegó a publicarse. La 0.1.1 tiene el mismo contenido.
 
 ### Licencias
 
