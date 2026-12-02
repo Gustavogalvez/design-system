@@ -537,6 +537,10 @@ export class DatePicker {
     if (this._destroyed) return;
     this._destroyed = true;
     clearTimeout(this._monthTimer);
+    this._monthBurst = false;
+    /* Si se destruye a mitad de ráfaga, la clase se quedaría puesta y el
+     * siguiente montaje pintaría el primer render a opacidad 0. */
+    this.root.classList.remove(MONTH_CHANGE_CLASS);
 
     const opener = this._opener;
     const wasOpen = this.isOpen;

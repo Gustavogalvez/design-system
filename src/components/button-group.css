@@ -56,6 +56,8 @@
    * radios del cuadro cuando la suma de un lado pasa del tamaño, y con 20 en
    * una caja de 32 el interior de 8 se quedaba en 6,4. */
   --_m3-bg-outer-radius: calc(var(--m3-button-height, 40px) / 2);
+  /* Target mínimo de 48 aunque la etiqueta sea de un carácter (medía 42). */
+  min-inline-size: 48px;
   /* Radios interiores: M3 los publica por tamaño; 8 en S y M. */
   --_m3-bg-radius-start: var(--m3-button-group-inner-radius);
   --_m3-bg-radius-end: var(--m3-button-group-inner-radius);
@@ -99,15 +101,18 @@
  * oscuro sobre `secondary-container` tampoco. */
 
 /* En un grupo conectado la fila se lee como una sola superficie: un segmento
- * no se eleva por su cuenta al pasar el puntero, o el borde superior se rompe. */
+ * no se eleva por su cuenta al pasar el puntero, o el borde superior se rompe.
+ * `--elevated` conserva su nivel 1 de reposo: bajarlo a `none` lo hundía y la
+ * fila pasaba de [1, none, 1]. */
 @media (hover: hover) {
   .m3-button-group--connected
-    > .m3-button:is(
-      .m3-button--filled,
-      .m3-button--tonal,
-      .m3-button--elevated
-    ):not(:disabled):hover {
+    > .m3-button:is(.m3-button--filled, .m3-button--tonal):not(:disabled):hover {
     box-shadow: none;
+  }
+
+  .m3-button-group--connected
+    > .m3-button--elevated:not(:disabled):hover {
+    box-shadow: var(--md-sys-elevation-level-1);
   }
 }
 

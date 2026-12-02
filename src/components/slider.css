@@ -138,6 +138,14 @@
   cursor: pointer;
 }
 
+/* Al pulsar el handle baja a 2 dp (PressedHandleWidth) y su medio es 1: el
+ * anclaje se mueve a 7 para que el hueco siga siendo de 6 y el total encoja de
+ * 16 a 14, como publican los tokens. Sin esto los huecos pasaban a 7/7. */
+.m3-slider__input:active {
+  --_active-end: clamp(0px, calc(var(--_thumb-center) - 7px), 100%);
+  --_inactive-start: clamp(0px, calc(var(--_thumb-center) + 7px), 100%);
+}
+
 /* FocusHandleWidth (2 dp) no se aplica en web: el anillo de 48 px ya comunica
  * el foco y estrechar el handle se reserva para pulsado. */
 .m3-slider__input:focus-visible {
