@@ -243,6 +243,42 @@ export function initMenu(root) {
     if (focus) focusItem(focusLast ? "last" : 0);
   }
 
+  /* Caja del panel sin la animación de entrada. `getBoundingClientRect()`
+     devuelve la caja ya escalada y desplazada por la transición de apertura:
+     medir con ella dejaba el reposo a 8/12 px del ancla y el recorte a 2 px del
+     borde. Se deshace el `transform` con su propio origen en vez de apagarlo,
+     porque quitar el estilo a mitad de la transición cancelaría la entrada. El
+     `translate` de colocación ya está retirado cuando se llama. */
+  function layoutBox() {
+    const rect = menu.getBoundingClientRect();
+    const width = menu.offsetWidth;
+    const height = menu.offsetHeight;
+    let { left, top } = rect;
+
+    const style = getComputedStyle(menu);
+    if (style.transform !== "none") {
+      const m = new DOMMatrixReadOnly(style.transform);
+      /* La entrada solo escala y desplaza. Con rotación o reflejo el rect ya no
+         es la caja transformada y se usa tal cual. */
+      if (m.b === 0 && m.c === 0 && m.a > 0 && m.d > 0) {
+        const [originX, originY] = style.transformOrigin
+          .split(" ")
+          .map(parseFloat);
+        left = rect.left - (1 - m.a) * originX - m.e;
+        top = rect.top - (1 - m.d) * originY - m.f;
+      }
+    }
+
+    return {
+      left,
+      top,
+      right: left + width,
+      bottom: top + height,
+      width,
+      height,
+    };
+  }
+
   function fitToViewport() {
     const { margin, gap, view, triggerRect, roomBelow, roomAbove } =
       roomAroundTrigger();
@@ -268,7 +304,7 @@ export function initMenu(root) {
     }
 
     /* 3) Si el CSS no lo dejó en ese lado, se coloca con `translate`. */
-    const rect = menu.getBoundingClientRect();
+    const rect = layoutBox();
     let dx = 0;
     if (rect.left < margin) dx = margin - rect.left;
     else if (rect.right > view.innerWidth - margin) {
@@ -278,7 +314,7 @@ export function initMenu(root) {
     let dy = 0;
     if (room > 0) {
       const targetTop = useAbove
-        ? triggerRect.top - gap - menu.offsetHeight
+        ? triggerRect.top - gap - rect.height
         : triggerRect.bottom + gap;
       dy = targetTop - rect.top;
     }
@@ -286,6 +322,16 @@ export function initMenu(root) {
     if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
       menu.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`;
     }
+
+    /* 4) Esquina del ancla para el origen del `transform`: el borde del panel
+       que comparte con el disparador, contando el ajuste. `flip-inline` y
+       `dir="rtl"` en la raíz lo llevan al lado derecho. */
+    const sideLeft = rect.left + dx;
+    menu.dataset.m3MenuSideInline =
+      Math.abs(sideLeft + rect.width - triggerRect.right) <
+      Math.abs(sideLeft - triggerRect.left)
+        ? "right"
+        : "left";
   }
 
   function closeMenu({ returnFocus = true } = {}) {
@@ -532,6 +578,7 @@ export function initMenu(root) {
       menu.style.removeProperty("max-block-size");
       menu.style.removeProperty("translate");
       delete menu.dataset.m3MenuSide;
+      delete menu.dataset.m3MenuSideInline;
       menu.removeAttribute("data-m3-menu-open");
 
       if (anchorName) {
