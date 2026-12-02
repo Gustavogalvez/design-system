@@ -204,7 +204,9 @@
       }
 
       .demo-pressed {
-        --m3-icon-button-shape: var(--md-sys-shape-corner-small);
+        /* El radio pulsado depende de la talla (PressedContainerShape):
+           8 en XS/S y 12 en M. Se lee del componente en vez de duplicarlo. */
+        --m3-icon-button-shape: var(--m3-icon-button-pressed-shape);
       }
 
       .demo-pressed::before {
@@ -377,9 +379,10 @@
         </div>
         <p class="m3-type-body-medium note">
           El consumidor cambia <code>aria-pressed</code>; el CSS no alterna
-          nada. Al seleccionar, la forma pasa de redonda a cuadrada (12 px), el
-          icono se rellena y cambia el rol de color: el estado no depende solo
-          del color. El <code>aria-label</code> se mantiene estable.
+          nada. Al seleccionar, la forma pasa de redonda a cuadrada (12 px; 16
+          en M), el icono se rellena con una transición de 150 ms y cambia el
+          rol de color: el estado no depende solo del color. El
+          <code>aria-label</code> se mantiene estable.
         </p>
       </section>
 
@@ -416,11 +419,12 @@
           </button>
         </div>
         <p class="m3-type-body-medium note">
-          Hover 8 %, foco 10 % con anillo de 3 px y pulsado 10 % con la forma a
-          8 px. Las tres últimas son una simulación con los mismos valores del
-          CSS: la capa real solo aparece con el puntero o el teclado. Tabulá
-          por la página para ver el foco nativo y mantené pulsado un botón para
-          ver el cambio de forma.
+          Hover 8 %, foco 10 % con anillo de 3 px y pulsado 10 % con la forma
+          pulsada (8 px en XS/S, 12 en M), que gana a la del seleccionado
+          mientras dura el pulsado. Las tres últimas son una simulación con los
+          mismos valores del CSS: la capa real solo aparece con el puntero o el
+          teclado. Tabulá por la página para ver el foco nativo y mantené
+          pulsado un botón para ver el cambio de forma.
         </p>
 
         <h3 class="m3-type-title-medium m3-type--emphasized">
