@@ -192,11 +192,35 @@ export function initMenu(root) {
     items[index].focus();
   }
 
+  /* Hueco real sobre y bajo el disparador. Se consulta antes de abrir, para
+     marcar el lado del que entra el panel, y después, para colocarlo. */
+  function roomAroundTrigger() {
+    const margin = 8;
+    const gap = 4;
+    const view = menu.ownerDocument.defaultView ?? globalThis;
+    const triggerRect = trigger.getBoundingClientRect();
+    return {
+      margin,
+      gap,
+      view,
+      triggerRect,
+      roomBelow: view.innerHeight - margin - triggerRect.bottom - gap,
+      roomAbove: triggerRect.top - margin - gap,
+    };
+  }
+
   function openMenu({ focus = true, focusLast = false } = {}) {
     if (open) return;
 
     open = true;
     trigger.setAttribute("aria-expanded", "true");
+
+    /* El lado se marca antes de mostrar: el CSS deriva de él la esquina y el
+       sentido del `transform` de entrada. Cambiarlo después arrancaría la
+       animación desde otra esquina. */
+    const space = roomAroundTrigger();
+    menu.dataset.m3MenuSide =
+      space.roomAbove > space.roomBelow ? "above" : "below";
 
     if (supportsPopover) {
       try {
@@ -220,9 +244,8 @@ export function initMenu(root) {
   }
 
   function fitToViewport() {
-    const margin = 8;
-    const gap = 4;
-    const view = menu.ownerDocument.defaultView ?? globalThis;
+    const { margin, gap, view, triggerRect, roomBelow, roomAbove } =
+      roomAroundTrigger();
 
     menu.style.removeProperty("max-inline-size");
     menu.style.removeProperty("max-block-size");
@@ -236,11 +259,8 @@ export function initMenu(root) {
 
     /* 2) Lado: se elige el que deja más hueco. Con el disparador pegado al
        borde inferior, el hueco de abajo puede ser de 8 px y el menú quedaba en
-       16 px, sin ítems. */
-    const triggerRect = trigger.getBoundingClientRect();
-    const roomBelow = view.innerHeight - margin - triggerRect.bottom - gap;
-    const roomAbove = triggerRect.top - margin - gap;
-    const useAbove = roomAbove > roomBelow;
+       16 px, sin ítems. El lado ya está marcado en el panel al abrir. */
+    const useAbove = menu.dataset.m3MenuSide === "above";
     const room = Math.max(0, useAbove ? roomAbove : roomBelow);
 
     if (room > 0 && menu.offsetHeight > room) {
@@ -511,6 +531,7 @@ export function initMenu(root) {
       menu.style.removeProperty("max-inline-size");
       menu.style.removeProperty("max-block-size");
       menu.style.removeProperty("translate");
+      delete menu.dataset.m3MenuSide;
       menu.removeAttribute("data-m3-menu-open");
 
       if (anchorName) {

@@ -126,18 +126,73 @@
   }
 }
 
-/* Entrada sutil, solo si el sistema no pide movimiento reducido. */
-@media (prefers-reduced-motion: no-preference) {
+/* --- Entrada y salida -----------------------------------------------------
+   El panel entra desde el borde del ancla: `opacity` con `effects-fast`
+   (150 ms, sin rebote) y `transform` con `spatial-fast` (350 ms, con la
+   primavera expresiva). La salida usa `effects-fast` en ambas: cerrar un menú
+   es una acción de descarte y no debe hacer esperar medio segundo.
+
+   `menu.js` marca el lado (`data-m3-menu-side`) antes de mostrar el panel, de
+   modo que el `transform` nace en la esquina del ancla y el primer fotograma
+   no salta al corregirse el origen a mitad de la animación.
+
+   `display` y `overlay` van con `allow-discrete`: sin ellos el navegador saca
+   el popover del top layer en el mismo instante en que se cierra y la salida
+   se corta en seco. */
+
+/* Durante la salida el panel sigue pintado unos 150 ms; no debe interceptar
+ * clics en ese intervalo. */
+@supports selector(:popover-open) {
   .m3-menu[popover] {
-    transition:
-      opacity var(--md-sys-motion-effects-fast),
-      transform var(--md-sys-motion-spatial-fast);
+    pointer-events: none;
   }
 
-  @starting-style {
-    .m3-menu[popover]:popover-open {
+  .m3-menu[popover]:popover-open {
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(:popover-open) {
+    .m3-menu[popover] {
+      /* Menú debajo del ancla: entra desde arriba y crece desde su esquina
+       * superior. El eje inline se queda en la izquierda física porque es la
+       * esquina que el panel comparte con el disparador en LTR y en RTL. */
+      --m3-menu-enter-shift: -4px;
       opacity: 0;
-      transform: translateY(-4px) scale(0.98);
+      transform: translateY(var(--m3-menu-enter-shift)) scale(0.98);
+      transform-origin: 0 0;
+      transition:
+        opacity var(--md-sys-motion-effects-fast),
+        transform var(--md-sys-motion-effects-fast),
+        display var(--md-sys-motion-effects-fast) allow-discrete,
+        overlay var(--md-sys-motion-effects-fast) allow-discrete;
+    }
+
+    /* Menú encima del ancla: entra desde abajo y crece desde su esquina
+     * inferior, que es la más próxima al disparador. */
+    .m3-menu[popover][data-m3-menu-side="above"] {
+      --m3-menu-enter-shift: 4px;
+      transform-origin: 0 100%;
+    }
+
+    .m3-menu[popover]:popover-open {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity var(--md-sys-motion-effects-fast),
+        transform var(--md-sys-motion-spatial-fast),
+        display var(--md-sys-motion-effects-fast) allow-discrete,
+        overlay var(--md-sys-motion-effects-fast) allow-discrete;
+    }
+
+    /* El primer fotograma tras abrir parte de los mismos valores que el estado
+     * cerrado y no del estado final: es lo que evita el salto. */
+    @starting-style {
+      .m3-menu[popover]:popover-open {
+        opacity: 0;
+        transform: translateY(var(--m3-menu-enter-shift)) scale(0.98);
+      }
     }
   }
 }
@@ -392,8 +447,12 @@
     color var(--md-sys-motion-effects-fast);
 }
 
-.m3-menu__field:hover {
-  border-color: var(--md-sys-color-on-surface);
+/* Hover solo con puntero real: en táctil `:hover` se queda pegado tras el
+ * toque y el contorno se quedaría oscuro (mismo defecto que en Button). */
+@media (hover: hover) {
+  .m3-menu__field:hover {
+    border-color: var(--md-sys-color-on-surface);
+  }
 }
 
 .m3-menu__field:focus-visible {
@@ -454,5 +513,18 @@
   .m3-menu__item[aria-disabled="true"] {
     color: GrayText;
     opacity: 1;
+  }
+}
+
+/* --- Movimiento reducido -------------------------------------------------
+   base.css ya fuerza transiciones de 1 ms; aquí se declara explícitamente
+   para que ninguna propiedad del menú conserve su curva ni su retardo. */
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-menu,
+  .m3-menu__item,
+  .m3-menu__item::before,
+  .m3-menu__field {
+    transition: none;
   }
 }
