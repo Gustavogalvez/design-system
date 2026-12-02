@@ -136,8 +136,9 @@
         <p class="m3-type-body-large note">
           Control binario sobre <code>&lt;input type="checkbox"&gt;</code> con
           <code>role="switch"</code>. Track 52 × 32, pomo 16 apagado → 24
-          encendido → 28 pulsado. El cambio se aplica al instante; el estado se
-          anuncia con el atributo nativo <code>checked</code>.
+          encendido (con el check de 16 dentro) → 28 pulsado. El cambio se
+          aplica al instante; el estado se anuncia con el atributo nativo
+          <code>checked</code>.
         </p>
       </header>
 
@@ -276,7 +277,15 @@
         <p class="m3-type-body-medium note">
           Los estados con capa y el pomo de 28 px son una simulación con los
           valores del CSS; los reales aparecen al pasar el ratón, tabular y
-          pulsar. El pomo mantiene su centro al crecer.
+          pulsar. El pomo mantiene su centro al crecer: 8–24 px apagado, 24–48
+          encendido y 2–30 / 22–50 pulsado.
+        </p>
+        <p class="m3-type-body-medium note">
+          Movimiento: el viaje y el tamaño del pomo usan el spring espacial fast
+          (<code>350 ms cubic-bezier(0.42, 1.67, 0.21, 0.9)</code>, con el
+          rebote corto del track); color, capa de estado e icono usan effects
+          fast (<code>150 ms</code>, sin rebote). Con
+          <code>prefers-reduced-motion</code> no hay transición.
         </p>
       </section>
 
@@ -308,14 +317,15 @@
             <span class="m3-switch__text">
               <span class="m3-type-body-large">Encendido</span>
               <span class="m3-type-body-small m3-switch__support">
-                Track al 12 %; pomo intacto (opacidad 1.0).
+                Track al 12 %; pomo intacto, icono al 38 %.
               </span>
             </span>
           </label>
         </div>
         <p class="m3-type-body-medium note">
           M3 mantiene el pomo encendido a opacidad completa: solo baja el track.
-          El switch deshabilitado no recibe foco ni cambia con hover.
+          El icono del pomo baja al 38 %. El switch deshabilitado no recibe foco
+          ni cambia con hover.
         </p>
       </section>
 
@@ -475,6 +485,8 @@
         <p class="m3-type-body-medium note">
           No se añade <code>aria-checked</code>: el atributo <code>checked</code>
           nativo ya expone el estado. El nombre accesible es el texto de la fila.
+          El check del pomo lo dibuja <code>.m3-switch__thumb::after</code> por
+          ligadura de Material Symbols, así que el markup no cambia.
         </p>
       </section>
     </main>
