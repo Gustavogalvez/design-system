@@ -326,19 +326,13 @@
 }
 
 /* El anillo va por dentro: con 2 dp de hueco, un anillo exterior de 3 + 2 se
- * pegaría al de la parte vecina y las dos acciones se leerían como una. */
+ * pegaría al de la parte vecina y las dos acciones se leerían como una.
+ * El foco NO cambia la forma: M3 no publica una forma de foco y las reglas que
+ * bajaban la esquina interior a 8 la dejaban en un tercer valor (ni 4 ni 12). */
 .m3-split-button .m3-split-button__main:focus-visible,
 .m3-split-button .m3-split-button__toggle:focus-visible {
   outline: 3px solid var(--m3-split-button-ring-color);
   outline-offset: -3px;
-}
-
-.m3-split-button__main:focus-visible {
-  --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-small);
-}
-
-.m3-split-button__toggle:focus-visible {
-  --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-small);
 }
 
 .m3-split-button__toggle:focus-visible::before {

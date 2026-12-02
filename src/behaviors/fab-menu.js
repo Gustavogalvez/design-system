@@ -36,6 +36,7 @@ import {
 
 const OPEN_CLASS = "m3-fab-menu--open";
 const BELOW_CLASS = "m3-fab-menu--below";
+const PLACING_CLASS = "m3-fab-menu--placing";
 const TRIGGER_SELECTOR = "[data-fab-menu-trigger], .m3-fab-menu__trigger";
 const LIST_SELECTOR = "[data-fab-menu-list], .m3-fab-menu__list, [role='menu']";
 const ITEM_SELECTOR = "[data-fab-menu-item], .m3-fab-menu__item";
@@ -144,10 +145,15 @@ export class FabMenu {
 
     this._opener = opener instanceof HTMLElement ? opener : this.trigger;
     this.isOpen = true;
-    /* Colocar antes de abrir: `_place()` fuerza un cálculo de estilo y, si
-       `--open` ya estuviera puesto, las transiciones arrancarían con el
-       escalonado de la lista hacia arriba y `--below` llegaría tarde. */
+    /* Colocar antes de abrir. `--placing` desactiva las transiciones mientras
+       se decide el lado: sin él, añadir `--below` ya animaba el estado cerrado
+       de +8 a −8 y la entrada arrancaba desde el signo contrario. El reflow
+       de `_place()` consolida la forma cerrada, y el segundo, tras quitar
+       `--placing`, consolida la propiedad `transition` con esa forma. */
+    this.root.classList.add(PLACING_CLASS);
     this._place();
+    this.root.classList.remove(PLACING_CLASS);
+    void this.root.offsetWidth;
     this.root.classList.add(OPEN_CLASS);
     this._sync();
     this._moveInitialFocus();

@@ -290,6 +290,16 @@
   inset-block-start: calc(100% + var(--m3-fab-menu-gap));
 }
 
+/* Mientras el behavior coloca el menú (`_place()`) no debe animarse nada: al
+ * añadir `--below` sobre un menú cerrado, el `translateY` del estado cerrado
+ * cambia de +8 a −8 y esa transición arrancaba antes de `--open`, así que la
+ * entrada salía desde +8. Con `--placing` el valor se consolida sin animar y
+ * la apertura sí parte del signo correcto. */
+.m3-fab-menu--placing .m3-fab-menu__item,
+.m3-fab-menu--placing .m3-fab-menu__list {
+  transition: none !important;
+}
+
 /* Entrada: nace en el último ítem, junto al disparador, y sube. Al cerrar
    vuelve el retardo base (nth-child), que recorre el orden inverso. */
 .m3-fab-menu--open .m3-fab-menu__item {
