@@ -298,6 +298,12 @@
   font-weight: var(--md-sys-typescale-label-medium-weight);
   text-align: center;
   text-wrap: balance;
+  /* `anywhere` es la red de seguridad: la etiqueta nunca desborda el rail.
+   * `hyphens: auto` solo parte con guion si el motor tiene diccionario para el
+   * `lang` del documento (Chromium en Windows no lo trae), así que una palabra
+   * larga puede quedar partida sin guion; el consumidor puede sembrar `&shy;`
+   * en las palabras problemáticas. M3 pide justamente eso: partir en dos líneas
+   * o guionizar palabras largas. */
   overflow-wrap: anywhere;
   hyphens: auto;
   transition: color var(--md-sys-motion-effects-fast);
