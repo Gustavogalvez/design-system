@@ -27,6 +27,12 @@
        <div class="m3-search-view__content">…</div>
      </section>
 
+   Movimiento: la vista se funde y entra en spatial-fast (350 ms); el cierre
+   recorre la misma transición al revés, con `display`/`overlay` retrasadas por
+   `allow-discrete` para que el contenido no se corte a media salida. La barra
+   en sí no se anima al enfocar (el consumidor decide márgenes y morph); su
+   único movimiento es la capa de estado.
+
    JS opcional: `src/behaviors/search.js` (abrir/cerrar, Esc, foco, flechas,
    `aria-expanded` y `search:submit`). El CSS no importa ese archivo.
    ========================================================================== */
@@ -46,6 +52,9 @@
   --m3-search-trailing-space: 8px;
   --m3-search-leading-gap: 8px;
   --m3-search-actions-gap: 8px;
+
+  /* El morph de márgenes al enfocar (24 → 12 en la guía de search) pertenece
+     al layout que coloca la barra: el componente no fija márgenes externos. */
 
   position: relative;
   isolation: isolate;
@@ -114,6 +123,19 @@
   overflow: hidden;
   font-size: var(--m3-search-icon-size);
   line-height: 1;
+}
+
+/* Si el slot lleva el icon button de navegación que permite la guía, la caja
+ * de 24 crece a los 40 visuales del botón (target 48 con su `::after`) y el
+ * margen negativo recentra el glifo donde estaba: el campo no se desplaza y
+ * el control no desborda la barra de 56. */
+.m3-search__leading:has(> .m3-icon-button) {
+  inline-size: var(--m3-icon-button-size, 40px);
+  block-size: var(--m3-icon-button-size, 40px);
+  margin-inline: calc(
+      (var(--m3-search-icon-size) - var(--m3-icon-button-size, 40px)) / 2
+    )
+    0;
 }
 
 /* --- Campo ---------------------------------------------------------------- */
@@ -221,7 +243,7 @@
 
 /* --- Estados de la barra -------------------------------------------------- */
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   /* La capa de la barra no se enciende si el puntero está sobre una acción:
      el icon button ya pinta la suya y se apilaban dos 8 %. */
   .m3-search:hover:not(:has(.m3-icon-button:hover)):not(
@@ -288,6 +310,11 @@
   --m3-search-view-min-inline-size: 360px; /* Docked container min 360dp */
   --m3-search-view-min-block-size: 240px; /* Docked container min 240dp */
   --m3-search-view-max-block-ratio: 66.666dvh; /* Docked max: 2/3 de la pantalla */
+  /* Duración suelta para las propiedades discretas (`display`, `overlay`).
+     Los tokens de motion son un par duración + curva y no valen como retardo:
+     `var()` metería también la curva en el hueco del delay e invalidaría el
+     shorthand. Es la misma duración espacial que usa la transición. */
+  --m3-search-view-duration-spatial: 350ms; /* --md-sys-motion-spatial-fast */
 
   /* `absolute` llena el contenedor posicionado (previsualizaciones, paneles).
    * Un `<dialog>` se fija al viewport más abajo. */
@@ -319,7 +346,9 @@
 }
 
 /* Cerrada: `hidden` para el uso como bloque; el `<dialog>` sin `open` no debe
- * pintarse aunque la clase declare `display: flex`. */
+ * pintarse aunque la clase declare `display: flex`. La vista de bloque se
+ * oculta sin transición: `hidden` no se interpola. La salida animada es cosa
+ * del `<dialog>` (ver `dialog.m3-search-view`). */
 .m3-search-view[hidden],
 dialog.m3-search-view:not([open]) {
   display: none;
@@ -329,6 +358,20 @@ dialog.m3-search-view {
   position: fixed;
   inset: 0;
   margin: 0;
+  /* Estado cerrado y transición compartida por entrada y salida. Al vivir en
+     la regla base, el cierre también la conserva: declarada solo en `[open]`,
+     al quitar `open` desaparecía y la vista se apagaba de golpe. */
+  opacity: 0;
+  transition:
+    opacity var(--md-sys-motion-effects-default),
+    /* `display` y `overlay` son discretas y no se interpolan. Con 0s +
+       retardo el valor cambia al final del recorrido espacial, así que la
+       vista sigue pintada y en el top layer mientras termina de salir. */
+    display 0s linear var(--m3-search-view-duration-spatial),
+    overlay 0s linear var(--m3-search-view-duration-spatial);
+  /* Sin allow-discrete el cierre sería instantáneo: el navegador quitaría el
+     `display` y el top layer antes de que el retardo se cumpliese. */
+  transition-behavior: allow-discrete;
 }
 
 /* La pantalla completa se fija al viewport. La variante docked conserva su
@@ -338,19 +381,54 @@ dialog.m3-search-view:not(.m3-search-view--docked) {
   block-size: 100dvh;
   max-inline-size: none;
   max-block-size: none;
+  /* Pantalla completa: sube un 3 % mientras funde. Es un desplazamiento, no
+     una escala, para no encoger el contenido de todo el viewport. */
+  translate: 0 3%;
+  transition:
+    opacity var(--md-sys-motion-effects-default),
+    translate var(--md-sys-motion-spatial-fast),
+    display 0s linear var(--m3-search-view-duration-spatial),
+    overlay 0s linear var(--m3-search-view-duration-spatial);
+  transition-behavior: allow-discrete;
 }
 
 dialog.m3-search-view[open] {
   display: grid;
+  opacity: 1;
 }
 
-/* Scrim del diálogo modal (0.32, Scrim ContainerOpacity). */
+dialog.m3-search-view:not(.m3-search-view--docked)[open] {
+  translate: 0 0;
+
+  /* Punto de partida de la entrada: se aplica solo al primer frame. Va
+     anidado para que el estado inicial viva junto al final de la misma regla. */
+  @starting-style {
+    opacity: 0;
+    translate: 0 3%;
+  }
+}
+
+/* Scrim del diálogo modal (0.32, Scrim ContainerOpacity). El color vive en el
+   estado `[open]`, no en la base: así el cierre tiene un valor de destino
+   (transparente) y el velo funde por su cuenta en lugar de desaparecer con el
+   top layer. */
 .m3-search-view::backdrop {
-  background: color-mix(
+  background-color: transparent;
+  transition: background-color var(--md-sys-motion-effects-default);
+}
+
+.m3-search-view[open]::backdrop {
+  background-color: color-mix(
     in oklab,
     var(--md-sys-color-scrim) 32%,
     transparent
   );
+
+  /* El origen va en la misma regla `[open]`: declarado en la base, la mayor
+     especificidad de este selector ganaría y el scrim aparecería de golpe. */
+  @starting-style {
+    background-color: transparent;
+  }
 }
 
 /* Docked: tarjeta flotante, ancho 360–720 y alto entre 240 y 2/3 de pantalla. */
@@ -387,6 +465,24 @@ dialog.m3-search-view--docked {
   inset-block-end: auto;
   inset-inline: 0;
   margin-inline: auto;
+  /* Tarjeta: entra con escala corta (350 ms) en vez del desplazamiento de
+     pantalla completa. */
+  scale: 0.98;
+  transition:
+    opacity var(--md-sys-motion-effects-fast),
+    scale var(--md-sys-motion-spatial-fast),
+    display 0s linear var(--m3-search-view-duration-spatial),
+    overlay 0s linear var(--m3-search-view-duration-spatial);
+  transition-behavior: allow-discrete;
+}
+
+dialog.m3-search-view--docked[open] {
+  scale: 1;
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.98;
+  }
 }
 
 /* En docked la cabecera mide lo mismo que la barra: un anillo con offset
@@ -395,21 +491,7 @@ dialog.m3-search-view--docked {
   outline-offset: -2px;
 }
 
-/* Entrada sutil; la salida la resuelve el cierre inmediato. */
-@media (prefers-reduced-motion: no-preference) {
-  dialog.m3-search-view[open] {
-    transition:
-      opacity var(--md-sys-motion-effects-default),
-      scale var(--md-sys-motion-spatial-fast);
-  }
-
-  @starting-style {
-    dialog.m3-search-view[open] {
-      opacity: 0;
-      scale: 0.98;
-    }
-  }
-}
+/* Entrada y salida: las transiciones viven con el estado cerrado, arriba. */
 
 /* --- Cabecera ------------------------------------------------------------- */
 
@@ -423,6 +505,14 @@ dialog.m3-search-view--docked {
   padding-block: 0;
   padding-inline: var(--space-1);
   background: transparent;
+}
+
+/* En pantalla completa la cabecera respeta el notch superior; la docked es una
+ * tarjeta y no toca el borde. Con `env()` a 0 la geometría no cambia. */
+@supports (padding: env(safe-area-inset-top)) {
+  .m3-search-view:not(.m3-search-view--docked) > .m3-search-view__header {
+    padding-block-start: env(safe-area-inset-top);
+  }
 }
 
 /* En la vista, la barra se estira y no lleva la sombra del nivel 3: la
@@ -562,7 +652,13 @@ dialog.m3-search-view--docked {
 @media (prefers-reduced-motion: reduce) {
   .m3-search,
   .m3-search::before,
-  dialog.m3-search-view[open] {
+  dialog.m3-search-view,
+  /* La variante de pantalla completa declara su transición con `:not()`, que
+     gana a `dialog.m3-search-view` por especificidad: hay que nombrarla para
+     que el movimiento reducido también la alcance. */
+  dialog.m3-search-view:not(.m3-search-view--docked),
+  dialog.m3-search-view--docked,
+  .m3-search-view::backdrop {
     transition: none;
   }
 }
