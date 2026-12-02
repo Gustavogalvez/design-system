@@ -144,9 +144,12 @@ export class FabMenu {
 
     this._opener = opener instanceof HTMLElement ? opener : this.trigger;
     this.isOpen = true;
+    /* Colocar antes de abrir: `_place()` fuerza un cálculo de estilo y, si
+       `--open` ya estuviera puesto, las transiciones arrancarían con el
+       escalonado de la lista hacia arriba y `--below` llegaría tarde. */
+    this._place();
     this.root.classList.add(OPEN_CLASS);
     this._sync();
-    this._place();
     this._moveInitialFocus();
     this._emit("fab-menu:open");
     return this;

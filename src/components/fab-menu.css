@@ -14,11 +14,16 @@
      ListItemBetweenSpace           4 dp
      ListItemContainerElevation     level 3
      ListItemContainerHeight        56 dp
-     ListItemContainerShape         CornerFull  → 16 px por brief (ver docs)
+     ListItemContainerShape         CornerFull
      ListItemIconLabelSpace         8 dp
      ListItemIconSize               24 dp
      ListItemLeadingSpace           24 dp
      ListItemTrailingSpace          24 dp
+
+   Movimiento: springs de tokens.css. `spatial-*` mueve y rota; `effects-*`
+   lleva color, sombra y opacidad. La cascada se hace con transition-delay
+   por ítem (sin keyframes) para poder invertir el orden al cerrar sin tocar
+   el behavior.
    ========================================================================== */
 
 .m3-fab-menu {
@@ -28,6 +33,22 @@
      anclada al borde final, se salga por el inicio cuando el componente está
      dentro de una tarjeta o de una página con padding. */
   --m3-fab-menu-edge-guard: 0px;
+
+  /* Cascada: M3 no publica un token de escalonado. 30 ms por ítem deja la
+     apertura completa (6 ítems) en 150 ms, todavía por debajo del umbral en
+     que la secuencia se percibe como lenta; se puede sustituir en línea. */
+  --m3-fab-menu-stagger: 30ms;
+  /* Duración de los springs de efectos, repetida aquí porque CSS no permite
+     extraer la duración de un shorthand: `visibility` la necesita dentro de
+     un calc(). Debe seguir a `--md-sys-motion-effects-fast`. */
+  --m3-fab-menu-effects-duration: 150ms;
+  /* La lista se oculta cuando el último ítem termina de desvanecerse:
+     5 pasos (el sexto ítem) más el fundido = 300 ms. Antes eran 350 ms
+     fijos y el último ítem se cortaba a media transición; el desplazamiento
+     puede seguir corriendo, pero ya es invisible. */
+  --m3-fab-menu-exit-hold: calc(
+    5 * var(--m3-fab-menu-stagger) + var(--m3-fab-menu-effects-duration)
+  );
 
   position: relative;
   display: inline-flex;
@@ -42,6 +63,11 @@
 /* --- Disparador (el FAB transformado en botón de cierre) ----------------- */
 
 .m3-fab-menu__trigger {
+  /* El disparador es el FAB transformado: hereda sus elevaciones
+     (FabPrimaryContainer: 3 → hover 4 → pulsado 3). */
+  --m3-fab-menu-trigger-elevation: var(--md-sys-elevation-level-3);
+  --m3-fab-menu-state-opacity: 0;
+
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -50,18 +76,22 @@
   block-size: 56px; /* CloseButtonContainerHeight */
   min-inline-size: 56px;
   min-block-size: 56px;
+  box-sizing: border-box;
   padding: 0;
   border: 0;
+  appearance: none;
   border-radius: var(--md-sys-shape-corner-full); /* CloseButtonContainerShape */
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
-  box-shadow: var(--md-sys-elevation-level-3); /* CloseButtonContainerElevation */
+  box-shadow: var(--m3-fab-menu-trigger-elevation);
   cursor: pointer;
   isolation: isolate;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  /* La sombra es un efecto de elevación, no geometría: usa effects-default
+     (como fab y extended-fab) y el color, effects-fast. */
   transition:
-    box-shadow var(--md-sys-motion-effects-fast),
+    box-shadow var(--md-sys-motion-effects-default),
     background-color var(--md-sys-motion-effects-fast),
     color var(--md-sys-motion-effects-fast);
 }
@@ -69,18 +99,25 @@
 .m3-fab-menu__trigger:disabled {
   /* M3 pide no mostrar el FAB cuando la acción no está disponible; el estado
      existe por completitud del sistema. */
+  --m3-fab-menu-state-opacity: 0;
+  --m3-fab-menu-trigger-elevation: var(--md-sys-elevation-level-0);
+
   background: color-mix(
     in oklab,
     var(--md-sys-color-on-surface) 12%,
     transparent
   );
   color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
-  box-shadow: none;
+  /* `level-0` es `none`: no interpola con una sombra. Sin transición no hay
+     un fotograma con la caja ya deshabilitada y la sombra viva. */
+  transition: none;
   cursor: not-allowed;
 }
 
 .m3-fab-menu__trigger-icon {
   font-size: 20px; /* CloseButtonIconSize */
+  /* El eje óptico sigue al tamaño, como en el FAB. */
+  font-variation-settings: "opsz" 20;
   transition: transform var(--md-sys-motion-spatial-fast);
 }
 
@@ -105,24 +142,30 @@
     100vi - 2 * var(--space-4) - var(--m3-fab-menu-edge-guard)
   );
   max-block-size: var(--m3-fab-menu-list-max-block-size);
-  /* 8 px de respiro para las sombras de nivel 3; los márgenes negativos
-     devuelven la alineación con el disparador. */
+  /* 8 px de respiro para las sombras de nivel 3 y para el desplazamiento de
+     salida; los márgenes negativos devuelven la alineación con el disparador,
+     así que el hueco visible sigue siendo CloseButtonBetweenSpace (8 px) y la
+     caja de la lista no invade el disparador. `hidden` (y no `visible`)
+     conserva la posición de scroll de una lista que ya venía desplazada. */
   padding: var(--space-2);
   margin: calc(-1 * var(--space-2));
-  /* Cerrada, los ítems se desplazan 12 px y solo 8 los absorbe el relleno:
-     el sobrante de 4 px sumaba scroll a la lista y hacía parpadear la barra
-     durante la salida. El scroll solo existe con la lista abierta. */
   overflow-block: hidden;
   overflow-inline: hidden;
   overscroll-behavior-block: contain;
   scrollbar-width: thin;
+  /* Cerrada (y mientras corre la salida) la lista no captura clics: los
+     ítems siguen maquetados hasta que termina la espera de visibilidad. */
+  pointer-events: none;
   visibility: hidden;
-  /* La lista se oculta cuando termina la salida de los ítems. */
-  transition: visibility 0s linear 350ms;
+  /* La lista se oculta cuando termina el fundido del último ítem (retardo
+     máximo + fundido), no cuando arranca. */
+  transition: visibility 0s linear var(--m3-fab-menu-exit-hold);
 }
 
 .m3-fab-menu--open .m3-fab-menu__list {
   overflow-block: auto;
+  overflow-inline: hidden;
+  pointer-events: auto;
   visibility: visible;
   transition: visibility 0s linear 0s;
 }
@@ -130,6 +173,16 @@
 /* --- Ítem ----------------------------------------------------------------- */
 
 .m3-fab-menu__item {
+  /* Cada ítem es su propia superficie flotante: nivel 3 en todos los estados
+     (FabMenuBaseline solo publica ListItemContainerElevation; el hover no
+     eleva, a diferencia del disparador, que sí es el FAB). */
+  --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-3);
+  --m3-fab-menu-state-opacity: 0;
+  /* Salida por defecto: de arriba abajo, el orden inverso a la entrada. */
+  --m3-fab-menu-delay: calc(
+    var(--m3-fab-menu-index, 0) * var(--m3-fab-menu-stagger)
+  );
+
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -140,14 +193,16 @@
   min-block-size: 56px; /* ListItemContainerHeight */
   min-inline-size: 56px;
   max-inline-size: 100%;
+  box-sizing: border-box;
   padding-block: var(--space-2);
   padding-inline: 24px; /* ListItemLeadingSpace / ListItemTrailingSpace */
   border: 0;
-  /* El brief fija 16 px; M3 baseline usa CornerFull (ver «M3 vs. decisiones»). */
-  border-radius: 16px;
+  appearance: none;
+  /* ListItemContainerShape: CornerFull, igual que el disparador y los FAB. */
+  border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface);
-  box-shadow: var(--md-sys-elevation-level-3); /* ListItemContainerElevation */
+  box-shadow: var(--m3-fab-menu-item-elevation);
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-label-large-size);
   line-height: var(--md-sys-typescale-label-large-line);
@@ -158,24 +213,76 @@
   isolation: isolate;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  /* Entrada: opacidad y desplazamiento; el resto responde al instante. */
+  /* Entrada/salida: opacidad y desplazamiento con el retardo de la cascada;
+     el resto responde al instante. El recorrido es de 8 px para que quepa en
+     el relleno de la lista (12 px se recortaban 4 px al salir). */
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(8px);
   transition:
-    opacity var(--md-sys-motion-effects-fast)
-      var(--m3-fab-menu-enter-delay, 0ms),
-    transform var(--md-sys-motion-spatial-fast)
-      var(--m3-fab-menu-enter-delay, 0ms),
+    opacity var(--md-sys-motion-effects-fast) var(--m3-fab-menu-delay),
+    transform var(--md-sys-motion-spatial-fast) var(--m3-fab-menu-delay),
     background-color var(--md-sys-motion-effects-fast),
-    box-shadow var(--md-sys-motion-effects-fast),
+    box-shadow var(--md-sys-motion-effects-default),
     color var(--md-sys-motion-effects-fast);
 }
 
+/* Índice de cascada por ítem. `nth-child` cuenta desde el primero del DOM
+   (el de arriba) y `nth-last-child` desde el último (el más cercano al
+   disparador cuando la lista abre hacia arriba). M3 admite 2–6 ítems; del
+   sexto en adelante el paso se congela, igual que antes. */
+.m3-fab-menu__item:nth-child(1) {
+  --m3-fab-menu-index: 0;
+}
+
+.m3-fab-menu__item:nth-child(2) {
+  --m3-fab-menu-index: 1;
+}
+
+.m3-fab-menu__item:nth-child(3) {
+  --m3-fab-menu-index: 2;
+}
+
+.m3-fab-menu__item:nth-child(4) {
+  --m3-fab-menu-index: 3;
+}
+
+.m3-fab-menu__item:nth-child(5) {
+  --m3-fab-menu-index: 4;
+}
+
+.m3-fab-menu__item:nth-child(n + 6) {
+  --m3-fab-menu-index: 5;
+}
+
+.m3-fab-menu__item:nth-last-child(1) {
+  --m3-fab-menu-reverse-index: 0;
+}
+
+.m3-fab-menu__item:nth-last-child(2) {
+  --m3-fab-menu-reverse-index: 1;
+}
+
+.m3-fab-menu__item:nth-last-child(3) {
+  --m3-fab-menu-reverse-index: 2;
+}
+
+.m3-fab-menu__item:nth-last-child(4) {
+  --m3-fab-menu-reverse-index: 3;
+}
+
+.m3-fab-menu__item:nth-last-child(5) {
+  --m3-fab-menu-reverse-index: 4;
+}
+
+.m3-fab-menu__item:nth-last-child(n + 6) {
+  --m3-fab-menu-reverse-index: 5;
+}
+
 /* Sin sitio encima (disparador pegado al borde superior): la lista baja y la
- * entrada viene desde arriba. El behavior pone la clase tras medir. Este bloque
- * va antes de `--open` para que el estado abierto gane por orden. */
+ * entrada viene desde arriba. El behavior aplica la clase al abrir, antes de
+ * `--open`; este bloque va antes para que el estado abierto gane por orden. */
 .m3-fab-menu--below .m3-fab-menu__item {
-  transform: translateY(-12px);
+  transform: translateY(-8px);
 }
 
 .m3-fab-menu--below .m3-fab-menu__list {
@@ -183,37 +290,23 @@
   inset-block-start: calc(100% + var(--m3-fab-menu-gap));
 }
 
+/* Entrada: nace en el último ítem, junto al disparador, y sube. Al cerrar
+   vuelve el retardo base (nth-child), que recorre el orden inverso. */
 .m3-fab-menu--open .m3-fab-menu__item {
   opacity: 1;
   transform: none;
+  --m3-fab-menu-delay: calc(
+    var(--m3-fab-menu-reverse-index, 0) * var(--m3-fab-menu-stagger)
+  );
 }
 
-/* Escalonado desde el último ítem (el más cercano al disparador) hacia
-   arriba. nth-last-child porque el orden del DOM es el orden de foco:
-   primer ítem arriba. M3 admite 2–6 ítems; a partir del sexto se mantiene
-   el retardo máximo. */
-.m3-fab-menu--open .m3-fab-menu__item:nth-last-child(1) {
-  --m3-fab-menu-enter-delay: 0ms;
-}
-
-.m3-fab-menu--open .m3-fab-menu__item:nth-last-child(2) {
-  --m3-fab-menu-enter-delay: 30ms;
-}
-
-.m3-fab-menu--open .m3-fab-menu__item:nth-last-child(3) {
-  --m3-fab-menu-enter-delay: 60ms;
-}
-
-.m3-fab-menu--open .m3-fab-menu__item:nth-last-child(4) {
-  --m3-fab-menu-enter-delay: 90ms;
-}
-
-.m3-fab-menu--open .m3-fab-menu__item:nth-last-child(5) {
-  --m3-fab-menu-enter-delay: 120ms;
-}
-
-.m3-fab-menu--open .m3-fab-menu__item:nth-last-child(n + 6) {
-  --m3-fab-menu-enter-delay: 150ms;
+/* Lista debajo del disparador: la entrada también nace junto al disparador,
+   que ahora queda arriba, así que usa el orden del DOM. La salida no cambia
+   porque el behavior retira `--below` al empezar a cerrar. */
+.m3-fab-menu--below.m3-fab-menu--open .m3-fab-menu__item {
+  --m3-fab-menu-delay: calc(
+    var(--m3-fab-menu-index, 0) * var(--m3-fab-menu-stagger)
+  );
 }
 
 .m3-fab-menu__item-icon {
@@ -239,51 +332,69 @@
   z-index: -1;
   border-radius: inherit;
   background: currentColor;
-  opacity: 0;
+  /* Una sola capa de estado, con el color del contenido (M3). */
+  opacity: var(--m3-fab-menu-state-opacity);
   pointer-events: none;
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
 /* Hover solo con puntero real: en táctil se queda pegado tras el toque. */
 @media (hover: hover) {
-  .m3-fab-menu__trigger:hover:not(:disabled)::before,
-  .m3-fab-menu__item:hover:not(:disabled)::before {
-    opacity: var(--state-hover);
+  .m3-fab-menu__trigger:hover:not(:disabled),
+  .m3-fab-menu__item:hover:not(:disabled) {
+    --m3-fab-menu-state-opacity: var(--state-hover);
+  }
+
+  /* El disparador es el FAB transformado: al pasar el puntero sube a
+     elevación 4 (FabPrimaryContainer HoveredContainerElevation). Los ítems
+     no cambian: FabMenuBaseline solo publica nivel 3 para ellos. */
+  .m3-fab-menu__trigger:hover:not(:disabled) {
+    --m3-fab-menu-trigger-elevation: var(--md-sys-elevation-level-4);
   }
 }
 
-.m3-fab-menu__trigger:active:not(:disabled)::before,
-.m3-fab-menu__item:active:not(:disabled)::before {
-  opacity: var(--state-pressed);
+/* Foco y pulsado van después del hover y con la misma especificidad: solo
+   puede haber una capa de estado y el foco/pulsado pesa más. */
+.m3-fab-menu__trigger:focus-visible:not(:disabled),
+.m3-fab-menu__item:focus-visible:not(:disabled) {
+  --m3-fab-menu-state-opacity: var(--state-focus);
 }
 
-/* Foco propio: capa al 10 % y anillo. En los ítems el anillo va por dentro
-   (offset negativo) porque la lista recorta el desbordamiento vertical. */
+.m3-fab-menu__trigger:focus-visible:not(:disabled) {
+  --m3-fab-menu-trigger-elevation: var(--md-sys-elevation-level-3);
+}
+
+.m3-fab-menu__trigger:active:not(:disabled),
+.m3-fab-menu__item:active:not(:disabled) {
+  --m3-fab-menu-state-opacity: var(--state-pressed);
+}
+
+.m3-fab-menu__trigger:active:not(:disabled) {
+  --m3-fab-menu-trigger-elevation: var(--md-sys-elevation-level-3);
+}
+
+/* Anillo de foco en `on-surface`: sobre primary-container y
+   surface-container mantiene 3:1 en claro y en oscuro, como en fab y menu.
+   En los ítems va por dentro (offset negativo) porque la lista recorta el
+   desbordamiento vertical. */
 .m3-fab-menu__trigger:focus-visible {
-  outline: 3px solid var(--md-sys-color-primary);
+  outline: 3px solid var(--md-sys-color-on-surface);
   outline-offset: 2px;
 }
 
-.m3-fab-menu__trigger:focus-visible::before,
-.m3-fab-menu__item:focus-visible::before {
-  opacity: var(--state-focus);
-}
-
 .m3-fab-menu__item:focus-visible {
-  outline: 3px solid var(--md-sys-color-primary);
+  outline: 3px solid var(--md-sys-color-on-surface);
   outline-offset: -3px;
 }
 
 /* --- Deshabilitado -------------------------------------------------------- */
 
 .m3-fab-menu__item:disabled {
-  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
-  box-shadow: var(--md-sys-elevation-level-1);
-  cursor: not-allowed;
-}
+  --m3-fab-menu-state-opacity: 0;
+  --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-1);
 
-.m3-fab-menu__item:disabled::before {
-  opacity: 0;
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+  cursor: not-allowed;
 }
 
 /* --- Posición fija opcional ----------------------------------------------- */
@@ -329,8 +440,11 @@
     transition: none;
   }
 
-  .m3-fab-menu__item,
-  .m3-fab-menu__trigger-icon {
+  /* Sin cascada ni desplazamiento: todos los ítems cambian de estado en el
+     mismo fotograma y la lista no retiene `visibility`. El glifo del
+     disparador sigue rotando 45° para indicar el estado, pero de golpe. */
+  .m3-fab-menu .m3-fab-menu__item {
+    --m3-fab-menu-delay: 0ms;
     transform: none;
   }
 }
