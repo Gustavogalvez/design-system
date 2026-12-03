@@ -168,7 +168,8 @@
             están abiertas con <code>.m3-snackbar--open</code>. Sin esa clase el
             componente está oculto; con <code>hidden</code> desaparece sin
             transición. El tiempo en pantalla (4–10 s sin acción) lo decide el
-            consumidor.
+            consumidor. Cada escenario simula una pantalla distinta: una sola
+            snackbar por pantalla, y ninguna región se fija a la ventana.
           </p>
         </div>
       </header>
@@ -180,7 +181,7 @@
           radio de 4 dp, alto de 48 dp y elevación de nivel 3. La región
           (opcional) la fija al borde inferior; aquí se ancla al escenario.
         </p>
-        <div class="stage">
+        <div class="stage" data-demo="simple">
           <div class="m3-snackbar-region">
             <div
               class="m3-snackbar m3-snackbar--open"
@@ -196,11 +197,12 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Con acción</h2>
         <p class="m3-type-body-medium muted">
-          Una sola acción, como text button en <code>inverse-primary</code>.
-          Ocupa 48 × 48 reales y se alcanza con <span class="key">Tab</span>.
-          M3 recomienda «Deshacer» para permitir enmendar una decisión.
+          Una sola acción, como text button en <code>inverse-primary</code>:
+          píldora de 40 dentro de los 48 de la barra y 12 de relleno lateral.
+          Se alcanza con <span class="key">Tab</span>. M3 recomienda «Deshacer»
+          para permitir enmendar una decisión.
         </p>
-        <div class="stage">
+        <div class="stage" data-demo="action">
           <div class="m3-snackbar-region">
             <div
               class="m3-snackbar m3-snackbar--open"
@@ -221,7 +223,7 @@
           accionable se quede para siempre. Icono de 24 px dentro de un target
           de 48 × 48; el nombre accesible va en <code>aria-label</code>.
         </p>
-        <div class="stage">
+        <div class="stage" data-demo="close">
           <div class="m3-snackbar-region">
             <div
               class="m3-snackbar m3-snackbar--open"
@@ -253,7 +255,7 @@
         </p>
         <div class="demo-grid">
           <figure class="demo-figure">
-            <div class="stage">
+            <div class="stage" data-demo="two-lines-action">
               <div class="m3-snackbar-region">
                 <div
                   class="m3-snackbar m3-snackbar--open"
@@ -274,7 +276,7 @@
           </figure>
 
           <figure class="demo-figure">
-            <div class="stage">
+            <div class="stage" data-demo="two-lines-clamp">
               <div class="m3-snackbar-region">
                 <div
                   class="m3-snackbar m3-snackbar--open"
@@ -298,6 +300,72 @@
 
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">
+          Dos líneas con acción larga
+        </h2>
+        <p class="m3-type-body-medium muted">
+          Cuando la etiqueta no cabe junto a un texto de dos líneas, el kit baja
+          la acción a una fila propia: la barra crece a 112 dp y el texto ocupa
+          la primera fila completa. Es la variante <code>--stacked</code>. Con
+          cierre, el target de 48 manda en la altura de la fila y el hueco entre
+          filas baja de 14 a 10; la acción queda a 4 del borde inferior y el
+          cierre a 0.
+        </p>
+        <div class="demo-grid">
+          <figure class="demo-figure">
+            <div class="stage" data-demo="stacked">
+              <div class="m3-snackbar-region">
+                <div
+                  class="m3-snackbar m3-snackbar--open m3-snackbar--stacked"
+                  style="--m3-snackbar-max-inline-size: 344px"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <p class="m3-snackbar__text"><span class="m3-snackbar__message">
+                    La conexión se interrumpió. Se reintentará en 5 minutos.
+                  </span></p>
+                  <button class="m3-snackbar__action" type="button"><span class="m3-snackbar__action-label">
+                    Reintentar la carga
+                  </span></button>
+                </div>
+              </div>
+            </div>
+            <figcaption class="caption">112 · acción en su fila</figcaption>
+          </figure>
+
+          <figure class="demo-figure">
+            <div class="stage" data-demo="stacked-close">
+              <div class="m3-snackbar-region">
+                <div
+                  class="m3-snackbar m3-snackbar--open m3-snackbar--stacked"
+                  style="--m3-snackbar-max-inline-size: 344px"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <p class="m3-snackbar__text"><span class="m3-snackbar__message">
+                    El cuaderno no pudo sincronizarse. Revisa la conexión.
+                  </span></p>
+                  <button class="m3-snackbar__action" type="button"><span class="m3-snackbar__action-label">
+                    Reintentar la carga
+                  </span></button>
+                  <button
+                    class="m3-snackbar__close"
+                    type="button"
+                    aria-label="Cerrar"
+                  >
+                    <span class="m3-icon m3-snackbar__icon" aria-hidden="true">
+                      close
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <figcaption class="caption">112 · acción y cierre</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
           Esquina inferior
         </h2>
         <p class="m3-type-body-medium muted">
@@ -309,7 +377,7 @@
         </p>
         <div class="demo-grid">
           <figure class="demo-figure">
-            <div class="stage stage--tall">
+            <div class="stage stage--tall" data-demo="start">
               <div class="m3-snackbar-region m3-snackbar-region--start">
                 <div
                   class="m3-snackbar m3-snackbar--open"
@@ -327,7 +395,7 @@
           </figure>
 
           <figure class="demo-figure">
-            <div class="stage stage--tall">
+            <div class="stage stage--tall" data-demo="end">
               <div class="m3-snackbar-region m3-snackbar-region--end">
                 <div
                   class="m3-snackbar m3-snackbar--open"
@@ -414,7 +482,7 @@
         </p>
         <div class="demo-grid">
           <figure class="demo-figure">
-            <div class="stage">
+            <div class="stage" data-demo="states">
               <div class="m3-snackbar-region">
                 <div
                   class="m3-snackbar m3-snackbar--open"
@@ -441,7 +509,7 @@
           </figure>
 
           <figure class="demo-figure">
-            <div class="stage">
+            <div class="stage" data-demo="disabled">
               <div class="m3-snackbar-region">
                 <div
                   class="m3-snackbar m3-snackbar--open"
@@ -472,6 +540,9 @@
     &lt;/button&gt;
   &lt;/div&gt;
 &lt;/div&gt;</code></pre>
+
+        <pre class="demo-code"><code>&lt;!-- dos líneas con acción larga: la acción baja a su fila --&gt;
+&lt;div class="m3-snackbar m3-snackbar--open m3-snackbar--stacked" role="status" aria-live="polite"&gt;…&lt;/div&gt;</code></pre>
 
         <pre class="demo-code"><code>&lt;!-- cerrada con transición: quita la clase --&gt;
 &lt;div class="m3-snackbar" role="status" aria-live="polite"&gt;…&lt;/div&gt;

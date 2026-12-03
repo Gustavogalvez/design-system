@@ -13,9 +13,16 @@
    (`spatial-default`, 500 ms); la opacidad, `effects-fast` (150 ms). La salida
    reutiliza la misma curva y `display` se retira al terminar el fundido.
 
+   Geometría del kit: contenedor de 48 con una línea y 68 con dos, radio 4,
+   relleno 16 × 14, hueco 4 entre texto y controles. La acción es un text
+   button de 40 (píldora completa) y el cierre un target de 48 con círculo
+   visible de 40, ambos centrados en el alto del contenedor.
+
    Contrato: `.m3-snackbar-region` (opcional, posiciona) >
    `.m3-snackbar[role="status"]` > `__text` (+ `__message` interno) +
-   `__action` (+ `__action-label` interno) + `__close`.
+   `__action` (+ `__action-label` interno) + `__close`. `--stacked` baja la
+   acción a una fila propia cuando el texto ocupa dos líneas y la etiqueta es
+   larga (112 de alto en el kit).
    ========================================================================== */
 
 /* --- Región de posicionamiento -------------------------------------------
@@ -60,6 +67,7 @@
   --m3-snackbar-min-inline-size: 344px;
   --m3-snackbar-max-inline-size: 672px;
   --m3-snackbar-icon-size: 24px; /* Snackbar.IconSize */
+  --m3-snackbar-control-target: 48px; /* cierre: target de 48 × 48 del kit */
 
   box-sizing: border-box;
   /* Cerrada por defecto, fuera del layout, del foco y del árbol de
@@ -69,7 +77,7 @@
   display: none;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1); /* Snackbar: hueco texto → controles de 4 dp */
   /* Se ajusta al contenido y se limita a la ventana: en compacto el 100 %
      es el ancho de la región menos sus márgenes. */
   inline-size: max-content;
@@ -110,6 +118,44 @@
   .m3-snackbar {
     inline-size: 100%;
   }
+}
+
+/* --- Dos líneas con acción larga (`--stacked`) ----------------------------
+   Cuando la etiqueta no cabe junto a un texto de dos líneas, el kit baja la
+   acción a una fila propia: 112 dp = 54 de texto (14 + 40) + 14 de hueco + 44
+   de fila (píldora de 40 con 4 de aire abajo). Con cierre, la fila la marca su
+   target de 48 y el hueco baja a 10; en los dos casos el borde de la acción
+   queda a 4 del borde inferior y el del cierre a 0. */
+.m3-snackbar--stacked {
+  justify-content: flex-end;
+  row-gap: 14px;
+  padding-block-end: 4px;
+}
+
+.m3-snackbar--stacked:has(.m3-snackbar__close) {
+  row-gap: 10px;
+  padding-block-end: 0;
+}
+
+/* El texto ocupa la primera fila completa y no se encoge para dejar sitio. */
+.m3-snackbar--stacked .m3-snackbar__text {
+  flex: 1 0 100%;
+  padding-block: 14px 0;
+}
+
+/* En su fila la acción ya no compite con el texto: puede usar el ancho entero
+   y, si hace falta, encogerse para dejar sitio al cierre. */
+.m3-snackbar--stacked .m3-snackbar__action {
+  max-inline-size: 100%;
+  flex-shrink: 1;
+}
+
+/* Con cierre, la acción cede el target del cierre (48 menos el hueco anulado):
+   así la fila no parte en dos y el cierre no salta a una línea extra. */
+.m3-snackbar--stacked:has(.m3-snackbar__close) .m3-snackbar__action {
+  max-inline-size: calc(
+    100% - var(--m3-snackbar-control-target) + var(--space-1)
+  );
 }
 
 /* Abierta: el consumidor añade `--open` al mostrarla. Al quitarla, el
@@ -174,8 +220,10 @@
 
 /* --- Acción y cierre: botones de texto ----------------------------------
    Ambos son transparentes: M3 prohíbe botones rellenos o elevados dentro de
-   una snackbar. El target es 48 × 48 sin trucos de `::after`, y la capa de
-   estado usa el color del contenido (M3: +8 / +10 / +10 %). */
+   una snackbar. En el kit la acción es un text button de 40 dp —píldora
+   completa, 12 de relleno lateral— y el cierre un icon button de 40 dentro de
+   un target de 48. La capa de estado usa el color del contenido (M3: +8 /
+   +10 / +10 %). */
 
 .m3-snackbar__action,
 .m3-snackbar__close {
@@ -184,8 +232,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-inline-size: 48px; /* target 48 × 48 */
-  min-block-size: 48px;
   border: 0;
   border-radius: var(--md-sys-shape-corner-full);
   background: transparent;
@@ -207,6 +253,12 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+/* El círculo del cierre mide 40 dentro del target de 48, como en el kit; la
+   acción ya es una caja de 40, así que su capa se queda en 0. */
+.m3-snackbar__close::before {
+  inset: 4px;
 }
 
 /* Solo con puntero fino y capacidad de hover: en táctil el `:hover` se queda
@@ -233,11 +285,10 @@
 }
 
 .m3-snackbar__action {
-  padding-inline: 12px; /* decisión propia: text button compacto */
-  /* La acción es texto, no un botón independiente: target de 48 × 48 con la
-     forma del contenedor (4 dp), no una píldora que compita con el mensaje.
-     El cierre sí conserva la forma completa porque es un icon button. */
-  border-radius: var(--md-sys-shape-corner-extra-small);
+  /* Target horizontal de 48; el alto de la píldora es 40, el del kit. */
+  min-inline-size: 48px;
+  block-size: 40px;
+  padding: 0 12px; /* Leading/TrailingSpace del text button */
   color: var(--md-sys-color-inverse-primary); /* ActionColor */
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-label-large-size);
@@ -251,17 +302,24 @@
   white-space: nowrap;
 }
 
-/* Alineación óptica: el último control queda a 8 px del borde. El padding
- * interno (12) más ese margen dejan 20 px entre la etiqueta y el borde sin
- * recortar el target. Es una decisión propia. */
-.m3-snackbar__action:last-child,
-.m3-snackbar__close {
-  margin-inline-end: -8px;
+/* Alineación con el borde: el kit deja 8 px después de la acción y 0 después
+ * del cierre (su target de 48 llega al borde y el círculo queda a 4). Se
+ * descuenta del relleno de 16 del contenedor; la resta va en `rem` para que la
+ * alineación aguante el zoom del texto. */
+.m3-snackbar__action:last-child {
+  margin-inline-end: calc(var(--space-4) / -2);
+}
+
+/* En el kit la acción y el cierre están pegados: el hueco de 4 solo separa el
+ * texto de los controles, así que se anula entre los dos botones. */
+.m3-snackbar__action + .m3-snackbar__close {
+  margin-inline-start: calc(var(--space-1) * -1);
 }
 
 .m3-snackbar__close {
-  inline-size: 48px;
-  block-size: 48px;
+  inline-size: var(--m3-snackbar-control-target); /* el círculo visible mide 40 */
+  block-size: var(--m3-snackbar-control-target);
+  margin-inline-end: calc(var(--space-4) * -1);
   padding: 0;
   color: var(--md-sys-color-inverse-on-surface); /* Inverse on surface */
 }
@@ -276,17 +334,17 @@
  * contraste en ambos temas. Aquí se usa el rol inverso correspondiente. */
 .m3-snackbar__action:focus-visible {
   outline-color: var(--md-sys-color-inverse-primary);
+  /* La píldora mide 40 y el contenedor 48: con 3 de trazo, −1 deja el anillo
+   * en 44, el mismo indicador de foco que dibuja el kit, sin salir de la
+   * snackbar. */
+  outline-offset: -1px;
 }
 
 .m3-snackbar__close:focus-visible {
   outline-color: var(--md-sys-color-inverse-on-surface);
-}
-
-/* El anillo va por dentro: fuera del contenedor se sale de la snackbar y pierde
- * contraste contra la página. */
-.m3-snackbar__action:focus-visible,
-.m3-snackbar__close:focus-visible {
-  outline-offset: -3px;
+  /* El target mide 48 y el círculo 40: −4 ciñe el anillo al círculo (46) y
+   * mantiene 1 de aire con el borde de la snackbar. */
+  outline-offset: -4px;
 }
 
 /* Sin estado deshabilitado en M3: si la acción no está disponible, se omite
