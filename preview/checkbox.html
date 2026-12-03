@@ -204,22 +204,24 @@
           </label>
 
           <label class="m3-checkbox m3-checkbox--error">
-            <input class="m3-checkbox__input" type="checkbox" checked aria-invalid="true" />
+            <input class="m3-checkbox__input" type="checkbox" checked aria-invalid="true" aria-describedby="err-marcado" />
             <span class="m3-checkbox__box" aria-hidden="true">
               <span class="m3-checkbox__state"></span>
             </span>
             <span class="m3-checkbox__text">
               <span class="m3-checkbox__label">Marcado</span>
+              <span class="m3-checkbox__support" id="err-marcado">Esta opción no está disponible.</span>
             </span>
           </label>
 
           <label class="m3-checkbox m3-checkbox--error">
-            <input class="m3-checkbox__input" type="checkbox" data-indeterminate aria-invalid="true" />
+            <input class="m3-checkbox__input" type="checkbox" data-indeterminate aria-invalid="true" aria-describedby="err-mixto" />
             <span class="m3-checkbox__box" aria-hidden="true">
               <span class="m3-checkbox__state"></span>
             </span>
             <span class="m3-checkbox__text">
               <span class="m3-checkbox__label">Indeterminado</span>
+              <span class="m3-checkbox__support" id="err-mixto">Selecciona al menos dos destinos.</span>
             </span>
           </label>
         </div>
@@ -326,12 +328,13 @@
             </label>
 
             <label class="m3-checkbox m3-checkbox--error">
-              <input class="m3-checkbox__input" type="checkbox" checked aria-invalid="true" />
+              <input class="m3-checkbox__input" type="checkbox" checked aria-invalid="true" aria-describedby="err-claro" />
               <span class="m3-checkbox__box" aria-hidden="true">
                 <span class="m3-checkbox__state"></span>
               </span>
               <span class="m3-checkbox__text">
                 <span class="m3-checkbox__label">Error marcado</span>
+                <span class="m3-checkbox__support" id="err-claro">Falta confirmar el correo.</span>
               </span>
             </label>
           </div>

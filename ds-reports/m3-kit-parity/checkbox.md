@@ -13,6 +13,11 @@ No se tocó ningún otro componente. La clase pública, el contrato de markup y 
 `<input type="checkbox">` nativo no cambian: solo deja de depender de la
 ligadura para el guion.
 
+Una **re-verificación adversaria** posterior (§9) confirmó el guion a nivel de
+píxel (12 × 2 exactos, centrado, sin teñido por la capa, sin saltos) y encontró
+un P2 que este informe daba por bueno: tres de los cuatro errores del preview
+anunciaban «no válido» sin mensaje. Corregido en el preview y en el probe.
+
 Fecha: 2026-12-02 · Rama `feat/m3-kit-parity` · Base `6b183b6`, árbol limpio.
 Fuente: espejo `figma/material3` — página **Checkboxes** (`55141:14173`),
 `COMPONENT_SET` **Checkboxes** (`51859:5628`) y sus 30 componentes. Los cortes
@@ -192,17 +197,19 @@ regla global de `base.css`), tanto en la caja como en el guion.
 |---|---|
 | Etiqueta asociada | los 18 controles llevan el `input` dentro del `<label>` (asociación implícita) |
 | `input` oculto sin desaparecer | `position: absolute`, `opacity: 0`, 1 × 1 (enfocable) |
-| Error | `.m3-checkbox--error` siempre con `aria-invalid="true"` y `aria-describedby` al apoyo |
+| Error | `.m3-checkbox--error` siempre con `aria-invalid="true"` y `aria-describedby` al apoyo (§9.5: no era cierto en 3 de los 4 controles; ya lo es) |
 | Indeterminado | `input.indeterminate`; el navegador lo expone como `mixed` sin `aria-checked` |
 | Target | mínimo medido **48** de alto y `min-inline-size: 48` en los 18 |
 | Puntero grueso | 48 de alto en los siete nodos medidos con `Emulation.setTouchEmulationEnabled` |
 
 ### 5.5 320 y RTL
 
-`0` de desborde a 320 × 800 en `checkbox`, `list` y `field` (`scrollWidth =
-clientWidth = 320`, `console []`). En el barrido del preview, ninguna fila
-recorta (`scrollWidth/Height − clientWidth/Height = 0`), tampoco la de
-«Indeterminado con checked», que envuelve a 2–3 líneas y mide 80 de alto.
+`0` de desborde a 320 × 800 en `checkbox` (§9.6 corrige la versión anterior de
+esta línea, que citaba `list` y `field`: esas dos páginas no contienen ningún
+`.m3-checkbox`, así que no medían nada; el consumidor real es `side-sheet`).
+En el barrido del preview, ninguna fila recorta (`scrollWidth/Height −
+clientWidth/Height = 0`), tampoco la de «Indeterminado con checked», que envuelve
+a 2–3 líneas y mide 80 de alto.
 
 RTL montado en memoria con `dir="rtl"`: la caja queda a **15** del borde derecho,
 el texto a su izquierda y la capa centrada (0). El `padding-inline-start` y el
@@ -265,11 +272,13 @@ para devolver el borde a `CanvasText`); el resto del archivo cumple.
 | Archivo | Cambio |
 |---|---|
 | `design-system/src/components/checkbox.css` | guion de 12 × 2 como relleno (antes ligadura `remove` de 10 × 2); `background` en deshabilitado y colores forzados; transición del guion; marcas sobre la capa de estado; comentarios |
-| `design-system/preview/checkbox.html` | rótulos de anatomía con el trazado del check y del guion; nota con las cifras del kit |
+| `design-system/preview/checkbox.html` | rótulos de anatomía con el trazado del check y del guion; nota con las cifras del kit; apoyo + `aria-describedby` en los tres errores que no lo tenían (§9.5) |
 | `ds-reports/m3-kit-parity/checkbox.md` | este informe |
-| `tools/probes/checkbox-kit.js` | probe de la matriz del set (fuera del paquete) |
+| `tools/probes/checkbox-kit.js` | probe de la matriz del set; el error descrito se comprueba con `every`, no con «alguno» |
 | `tools/probes/checkbox-states.js` | setup de `cdp-states`: estados reales, puntero grueso y AX |
 | `tools/probes/checkbox-forced.js` | colores de sistema y movimiento reducido con `ax-runner` |
+| `tools/probes/checkbox-adv-*.js` · `checkbox-adv-pixels.ps1` | batería adversaria de §9 (fuera del paquete) |
+| `tools/cdp-keys.js` | tecla `Space` en el mapa, para probar el contrato de teclado |
 
 ## 8. Cómo re-verificar
 
@@ -284,10 +293,19 @@ $n = "C:\Program Files\nodejs\node.exe"
 & $n tools/css-audit.js (Resolve-Path design-system).Path
 & $n tools/motion-audit.js (Resolve-Path design-system).Path
 
+# adversaria (§9): contraste, hit-test, teclado, zoom y píxeles
+.\tools\ds-probe.ps1 -Page preview/checkbox.html -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\checkbox-adv-core.js
+.\tools\ds-probe.ps1 -Page preview/checkbox.html -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\checkbox-adv-core.js
+.\tools\ds-probe.ps1 -Page preview/checkbox.html -Width 640 -Height 450 -Mode json -Local -Eval tools\probes\checkbox-adv-zoom.js
+.\tools\ds-probe.ps1 -Page preview/checkbox.html -Mode both -Local -Eval tools\probes\checkbox-adv-tint.js -OutDir tmp\tint
+.\tools\ds-probe.ps1 -Page "preview/checkbox.html#plain" -Mode both -Local -Eval tools\probes\checkbox-adv-tint.js -OutDir tmp\plain
+.\tools\probes\checkbox-adv-pixels.ps1 -Tint tmp\tint -Plain tmp\plain
+& $n tools/cdp-keys.js --url http://127.0.0.1:8090/preview/checkbox.html --tabs 1 --keys Space --after tools\probes\checkbox-adv-key.js
+
 # estados reales y árbol de accesibilidad (servidor de medición ya levantado)
-& $n tools/cdp-states.js --url http://127.0.0.1:8090/preview/checkbox.html --width 1280 --height 900 --setup tools\probes\checkbox-states.js
-& $n tools/ax-runner.js --url http://127.0.0.1:8090/preview/checkbox.html --media forced-colors:active --eval tools\probes\checkbox-forced.js
-& $n tools/ax-runner.js --url http://127.0.0.1:8090/preview/checkbox.html --media prefers-reduced-motion:reduce --eval tools\probes\checkbox-forced.js
+& $n tools/cdp-states.js --url http://127.0.0.1:8090/preview/checkbox.html --width 1280 --height 900 --setup tools\probes\checkbox-adv-states.js
+& $n tools/ax-runner.js --url http://127.0.0.1:8090/preview/checkbox.html --media forced-colors:active --eval tools\probes\checkbox-adv-forced.js
+& $n tools/ax-runner.js --url http://127.0.0.1:8090/preview/checkbox.html --media prefers-reduced-motion:reduce --eval tools\probes\checkbox-adv-forced.js
 ```
 
 Esperado: `checks 556 / failures 0 / console []` a 1280 y a 320; `overflowX`
@@ -296,3 +314,160 @@ estados; en colores forzados `CanvasText` / `Highlight` / `HighlightText` /
 `GrayText` con el guion como `HighlightText`; en el AX, `mixed` en el padre y
 `invalid=true` con `describedby` en el error; y `css-audit` sin problemas con
 `motion-audit` igual que la base.
+
+## 9. Re-verificación adversaria
+
+Segunda pasada independiente sobre `6a2ef9f`, sin dar por buenas las cifras de
+§5. Busca lo que aquel probe no medía: contraste calculado, píxeles, hit-test,
+teclado real, zoom de texto y consumidores. Probes nuevos en `tools/probes/`:
+`checkbox-adv-core.js`, `checkbox-adv-tint.js`, `checkbox-adv-pixels.ps1`,
+`checkbox-adv-forced.js`, `checkbox-adv-states.js`, `checkbox-adv-key.js`,
+`checkbox-adv-zoom.js`, `checkbox-adv-consumer.js`. También se añadió la tecla
+`Space` a `tools/cdp-keys.js` (no existía; sin ella no se puede probar el
+contrato de teclado de un checkbox).
+
+### 9.1 El guion nuevo, a nivel de píxel
+
+| Comprobación | Resultado |
+|---|---|
+| Tinta pintada | **24 px = 12 × 2 exactos**, en fondo oscuro y en la tarjeta clara |
+| Centro respecto de la caja | **0,00 / 0,00** (caja 18, padding box 14, `translate(-50 %)` sobre 12) |
+| Con la caja marcada (borde transparente) | mismo centro: el borde no desplaza la marca |
+| Check | 8 px de alto, centro (41, 37) = centro de la caja de 18 |
+| `::before` declarado | `content:""`, `12px`, `2px`, `background: on-primary` |
+
+**No se tiñe con la capa de estado.** Se forzó la capa a rojo **opaco**
+(`opacity: 1 !important`, `transition: none`) en cinco controles montados en un
+panel fijo y se muestreó el PNG contra una pasada de control sin capa: los 49
+píxeles dentro de la capa salen `#ff0000`, el relleno de la caja sale `#ff0000`
+y **el guion conserva sus 14 px de `#543e76` idénticos** (14 px = las 7 columnas
+muestreadas de sus 2 filas); el check conserva `#fef7ff`. El `z-index: 1` hace
+lo que promete la cabecera, también en error y en la tarjeta clara.
+
+**La animación 0,6 → 1 no salta.** Muestreo por `requestAnimationFrame` del
+`transform` computado:
+
+| Tramo | Primer fotograma | Último | Máx. por fotograma | Forma |
+|---|---|---|---|---|
+| Entrada (indeterminado) | 0,68 a 16 ms | 1 a 533 ms | **0,08** | sube a 1,04 (spring) y vuelve a 1 |
+| Salida | 0,87 a 17 ms | 0,6 y opacidad 0 a 334 ms | **0,12** | monótona, sin rebote |
+
+Duraciones computadas: `0,2 s · 0,15 s · 0,35 s` (relleno, opacidad, forma).
+Ningún fotograma se clava en 1 al arrancar ni retrocede.
+
+### 9.2 Matriz, estado real y AX
+
+- `:indeterminate` es la propiedad nativa: los 5 inputs mixtos cumplen
+  `input.matches(":indeterminate")`; no hay ninguna clase en juego.
+- Árbol de accesibilidad: `role=checkbox` en los 7 nodos consultados,
+  `checked=mixed` en «Seleccionar todos» y en el mixto suelto, `invalid=true` y
+  `describedby` en los errores, `disabled=true` en el deshabilitado.
+- 18 controles, `docOverflowX 0`, `console []` a 1280 y a 320.
+
+### 9.3 Contraste, compuesto sobre el fondo efectivo
+
+Calculado con el color real de cada capa (incluye la tarjeta clara), no
+comparando tokens:
+
+| Caso | Medida | Oscuro | Claro |
+|---|---|---:|---:|
+| Sin marcar | contorno vs fondo | **8,43** | **5,79** |
+| Marcado / mixto | relleno vs fondo | **13,06** | **5,78** |
+| Marcado / mixto | marca vs relleno | **6,10** | **6,09** |
+| Error sin marcar | contorno vs fondo | **7,17** | — |
+| Error marcado | marca vs relleno | **6,03** | **6,05** |
+| Etiqueta | texto vs fondo | 15,44 | 11,50 |
+| Apoyo (y apoyo de error) | texto vs fondo | 8,43 | 5,77 |
+| Deshabilitado | contorno/relleno/marca | 3,05 | sin caso en el preview; calculado 2,13 (exento) |
+
+Todo lo exigible supera 3:1 (gráficos) y 4,5:1 (texto) en las dos superficies.
+El deshabilitado queda por debajo en claro — es lo que exime 1.4.11 y coincide
+con `radio`/`switch`.
+
+### 9.4 Target y teclado
+
+- **Hit-test**: 7 puntos por control (4 esquinas, borde inferior centrado,
+  centro de la fila, centro de la caja) × 18 controles = **126/126 dentro del
+  label**, a 1280 y a 320. El target real es el `label` completo, con
+  `padding-inline-start: 15px` incluido.
+- **Clic** en la esquina del padding (zona sin caja): alterna en 3/3.
+- **Tab real** (`cdp-keys.js`): el foco cae en `input.m3-checkbox__input`
+  (1 × 1, `opacity: 0`), `:focus-visible` coincide, anillo **`solid 3 px @2`** y
+  capa **0,10**. **Space** alterna: el check pasa a opacidad 1.
+- Puntero grueso (`Emulation.setTouchEmulationEnabled`): 7/7 ≥ 48 de alto.
+
+### 9.5 Corrección aplicada (P2)
+
+Tres de los cuatro controles de error del preview —«Marcado», «Indeterminado» y
+«Error marcado» de la tarjeta clara— llevaban `aria-invalid="true"` **sin**
+`aria-describedby` y sin mensaje: el lector anunciaba «no válido» sin decir por
+qué, y §5.4 afirmaba lo contrario. El probe no lo veía porque pedía
+`error && describedBy` en **al menos uno** (`.length > 0`).
+
+Corregido:
+
+| Archivo | Cambio |
+|---|---|
+| `preview/checkbox.html` | apoyo + `aria-describedby` en los tres errores (`err-marcado`, `err-mixto`, `err-claro`); la fila pasa de 48 a 50 de alto |
+| `tools/probes/checkbox-kit.js` | la comprobación pasa a `every`: si un solo error queda sin describir, falla |
+
+Ahora `errorWithoutDescription: 0` en el AX y los cuatro errores anuncian
+nombre + mensaje. Re-medido: `556 / 0` (kit) y `67 / 0` (adversario) a 1280 y 320.
+
+### 9.6 Regresión en consumidores
+
+`list.html` y `field.html` **no contienen ningún `.m3-checkbox`** — ni una
+referencia a la clase —, así que la frase de §5.5 sobre su desborde no medía
+nada. El único consumidor real es `preview/side-sheet.html` (16 controles, 7 de
+ellos dentro del panel cerrado, con caja 0 × 0 como antes).
+
+| Medida en `side-sheet.html` | Base `6b183b6` | `6a2ef9f` |
+|---|---|---|
+| Controles | 16 | 16 |
+| Alto de fila | 48 / 50 | 48 / 50 |
+| Caja | 18, desde 15, centrada (0) | igual |
+| Guion declarado | 18 × 18, `content:"remove"` | **12 × 2, relleno** |
+| `docHeight` / `docOverflowX` | 5515 / 0 | 5515 / 0 |
+
+El cambio no altera el alto de ninguna fila: el alto lo fija el target de 48 y
+el guion es absoluto.
+
+### 9.7 Zoom y preferencias
+
+| Escenario | Resultado |
+|---|---|
+| 200 % de texto (tamaño y alto de línea duplicados) | caja **18 × 18** intacta y centrada (0); 0 filas recortadas; 0 desborde; filas de 48 → 56 y de dos líneas → 90 |
+| 200 % de zoom de página (640 × 450) | matriz completa, `docOverflowX 0` |
+| `forced-colors: active` | 45 comprobaciones, 0 fallos: contorno 21:1, relleno `Highlight` 14,37:1, guion y check 14,37:1, deshabilitado 13,98:1 |
+| `prefers-reduced-motion: reduce` | 46 comprobaciones, 0 fallos: las nueve transiciones a **0,001 s** |
+
+En colores forzados el guion se atenúa (`Canvas` sobre `GrayText`) sin
+desaparecer: 13,98:1.
+
+### 9.8 Descartado (no es defecto)
+
+- **El check mide 12 × 8 y no 12 × 9,4**: el glifo es de la fuente. Medido en
+  píxel (núcleo de tinta 10–11 px por el antialias, 8 de alto) y en canvas
+  (`w 12 · h 8`). Es la desviación §6.1.
+- **Anillo `primary` de 3 px**, capa encima del contenedor, atenuado del
+  deshabilitado con glifo `surface`, etiqueta `body-large` y curva de
+  movimiento: §6.2–6.6, confirmadas por medición; ninguna es una regresión de
+  este commit.
+- **El guion no lleva `border-radius`**: el vector del kit es un rectángulo de
+  12 × 2 sin esquinas redondeadas.
+- **La caja no escala con el zoom de texto**: todo el paquete usa px y
+  `radio`/`switch` hacen lo mismo. Coherente, no se toca aquí.
+- **La ficha de anatomía rotula «check 12 × 9,4»** (cifra del kit) mientras el
+  glifo del paquete mide 12 × 8; la nota de debajo lo explica. Se deja como
+  está: es la lectura del kit, no una medida del componente.
+
+### 9.9 Resumen de la pasada
+
+```
+checkbox-kit.js      1280 y 320 → 556 comprobaciones, 0 fallos
+checkbox-adv-core.js 1280 y 320 →  67 comprobaciones, 0 fallos
+forced-colors                     →  45 comprobaciones, 0 fallos
+prefers-reduced-motion            →  46 comprobaciones, 0 fallos
+css-audit PROBLEMAS 0 · motion-audit 37 archivos · P1 0 · P2 6 · P3 4 (igual)
+```
+
