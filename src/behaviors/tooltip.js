@@ -393,8 +393,11 @@ export function initTooltip(root) {
       if (trigger?.matches(":disabled, [aria-disabled='true']")) return;
       undismiss(instance);
 
-      /* Una sola burbuja a la vez: cerrar las demás sin persistencia. */
+      /* Una sola burbuja a la vez: cerrar las demás sin persistencia. La
+         propia instancia puede seguir en el conjunto si ya estaba abierta
+         (show() dos veces), así que se salta: si no, se cerraría a sí misma. */
       for (const other of openInstances) {
+        if (other === instance) continue;
         other.anchor.classList.remove(VISIBLE_CLASS, PERSIST_CLASS);
         other.anchor.classList.add(DISMISSED_CLASS);
         other.dismissed = true;
@@ -499,10 +502,12 @@ export function initTooltip(root) {
     if (!isShown(instance)) return;
 
     /* No se consume la tecla: el tooltip no es modal y un diálogo abierto
-       debe seguir cerrándose con el mismo `Esc`. */
+       debe seguir cerrándose con el mismo `Esc`. La persistencia de un
+       `mouseleave` reciente se retira aquí: `Esc` es un descarte explícito y
+       no debe esperar los 1,5 s de M3 (el temporizador la vuelve a quitar). */
     instance.dismissed = true;
+    anchor.classList.remove(PERSIST_CLASS, VISIBLE_CLASS);
     anchor.classList.add(DISMISSED_CLASS);
-    anchor.classList.remove(VISIBLE_CLASS);
   }
 
   function onViewportChange() {

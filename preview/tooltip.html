@@ -89,6 +89,14 @@
           flex-direction: column;
           gap: var(--space-5);
         }
+
+        /* El panel RTL pone dos celdas en fila. A 320 la burbuja `--start`
+           (que en RTL crece hacia la derecha) se salía 12 px del viewport y el
+           `clip` del escenario le cortaba la primera letra. En columna el
+           anclaje queda centrado y la burbuja cabe entera. */
+        .demo-panel[dir="rtl"] .stage {
+          flex-direction: column;
+        }
       }
 
       .cell {
@@ -721,7 +729,7 @@
                 <span class="m3-icon" aria-hidden="true">keyboard</span>
               </button>
               <span
-                class="m3-tooltip m3-tooltip--rich m3-tooltip--bottom m3-tooltip--align-end"
+                class="m3-tooltip m3-tooltip--rich m3-tooltip--bottom"
                 role="tooltip"
                 id="tt-rico"
               >
@@ -731,7 +739,7 @@
                 </span>
               </span>
             </span>
-            <span class="caption">--rich --bottom --align-end</span>
+            <span class="caption">--rich --bottom</span>
           </div>
 
           <div class="cell">

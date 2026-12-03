@@ -10,7 +10,9 @@ sombra y ninguna flecha por defecto. Con la cadena exacta de la instancia del
 kit la burbuja mide **200 × 72** y parte en **4 líneas de 16**, igual que el
 nodo `54877:30904`.
 
-Lo que sí faltaba era de la vista previa, y son los dos cambios de este commit:
+Lo que sí faltaba era de la vista previa. El commit original hizo dos cambios y
+la re-verificación adversaria (§9) añadió dos correcciones más, una de ellas en
+el behavior:
 
 1. **La variante Multi line no estaba demostrada.** El set publica dos
    variantes y el preview solo enseñaba burbujas de una línea. Hay una sección
@@ -26,7 +28,9 @@ coincide en radio 12, padding 16 / 12 / 8, gap 4, `title-small` + `body-medium`,
 `on-surface-variant` sobre `surface-container` y elevación 2. Quedan tres
 desviaciones de 4 px como máximo, todas documentadas en §6.
 
-Fecha: 2026-12-03 · Rama `parity/navigation` · Base `6a2ef9f`, árbol limpio.
+Fecha: 2026-12-03 · Rama `parity/navigation` · Base `6a2ef9f`; el commit
+original dejó el árbol limpio y §9 añade las correcciones de la pasada
+adversaria.
 Fuente: espejo `figma/material3` — página **Tooltips** (`55141:14261`), sección
 `55412:16992`, set **Plain Tooltip** (`54061:33881`), componentes
 `54061:33882` / `54061:33884`, instancias `54877:30904` / `54877:30902` y
@@ -99,7 +103,9 @@ crecimiento en alto, `text-align: start`, sin sombra, sin flecha por defecto,
 
 ## 4. Cambios
 
-Solo `src/components/tooltip.css` (comentarios) y `preview/tooltip.html`.
+El commit original tocó solo `src/components/tooltip.css` (comentarios) y
+`preview/tooltip.html`; la pasada adversaria añade dos correcciones en el
+preview y dos en `src/behaviors/tooltip.js` (§9).
 
 - **Sección «Multilínea»** con un disparador y un texto de 4 líneas: la burbuja
   mide 200 × 72, el mismo alto que la instancia del kit. La ficha cita las
@@ -110,15 +116,16 @@ Solo `src/components/tooltip.css` (comentarios) y `preview/tooltip.html`.
 - **Andamiaje del preview por debajo de 600 px**: `.stage--wide` pasa a columna
   (una celda por fila, centrada) y `.stage` baja el padding lateral y añade
   `overflow-x: clip`. Con una celda por fila la `--end` queda a 282 px del
-  borde; el `clip` es la red para las dos burbujas laterales que a 320 no caben
-  sin el volteo del behavior. `clip` deja visible el eje vertical, así que las
-  burbujas siguen sobresaliendo por arriba y por abajo.
+  borde; el `clip` se queda como red para lo que se salga en horizontal. `clip`
+  deja visible el eje vertical, así que las burbujas siguen sobresaliendo por
+  arriba y por abajo. La pasada adversaria corrigió las dos burbujas que el
+  `clip` recortaba (§9.2).
 
-Ninguna regla funcional del componente cambió: ni una propiedad, ni el orden, ni
+Ninguna regla del CSS del componente cambió: ni una propiedad, ni el orden, ni
 la especificidad. Las clases públicas (`m3-tooltip-anchor`, `m3-tooltip`,
 `--rich`, `--arrow`, `--top/--bottom/--start/--end`, `--align-*`, `--open`,
-`--loose`) y el contrato (`role="tooltip"` + `aria-describedby`) siguen igual,
-así que `src/behaviors/tooltip.js` no se tocó.
+`--loose`) y el contrato (`role="tooltip"` + `aria-describedby`) siguen igual.
+El behavior solo recibe las dos correcciones medidas de §9.
 
 ## 5. Medición
 
@@ -164,10 +171,11 @@ Antes de este commit, `overflow.js` daba **343 / 320**: 23 px de scroll por
 `clientWidth`.
 
 Con todas las burbujas abiertas a 320 (sin el behavior, que solo se inicializa
-en «Comportamiento opcional») dos quedan fuera del viewport y las recorta el
-escenario: la rica `--align-end` (`left −104`) y la RTL `--start`
-(`right 331,8`). Es el límite conocido de las posiciones laterales sin JS; con
-el módulo cargado se voltean.
+en «Comportamiento opcional») **ninguna queda recortada** tras §9.2: la rica
+ocupa `16…304` y la RTL `--start` `192…295,8`. Antes de esa corrección la rica
+`--align-end` se salía 104 px (`left −104`) y la RTL 11,8 px (`right 331,8`);
+el `clip` del escenario las dejaba ilegibles, porque no abre scroll. Con el
+behavior cargado las laterales se voltean y ninguna tapa a su ancla (§9.1).
 
 ### 5.3 Accesibilidad y contraste
 
@@ -199,7 +207,7 @@ mezcla `data-mode="dark"` en la raíz y paneles claros), no comparando tokens.
 
 `tooltip.css` no aparece en ninguno de los avisos de `motion-audit`.
 
-### 5.5 El comportamiento no cambió
+### 5.5 El comportamiento sigue cumpliendo (20/20)
 
 `tooltip-styles.js` (probe anterior a este commit) da **20/20 verdaderos** en
 `verdict`: radio 4, padding 8 × 4, alto 24, `inverse-surface` sin sombra,
@@ -208,8 +216,8 @@ del ancla, orígenes estables en RTL, sin `:hover` sin guarda, movimiento
 reducido, colores forzados, persistencia y fundido de salida, y dentro del
 viewport en LTR y RTL. La persistencia medida es **1518 ms** (1,5 s + fundido)
 y el origen del escalado sigue siendo `0.5/1` arriba y `0/0.5` en el `--start`
-RTL. El contrato de marcado no cambió, así que `src/behaviors/tooltip.js` se
-queda igual.
+RTL. El contrato de marcado no cambió; el behavior solo recibe las dos
+correcciones de §9 (Escape con `--persist` y `show()` repetido).
 
 ## 6. Desviaciones aceptadas
 
@@ -246,9 +254,12 @@ queda igual.
 | Archivo | Cambio |
 |---|---|
 | `design-system/src/components/tooltip.css` | cabecera con el set, las dos variantes y las cifras del kit; «simple (una o varias líneas)». Sin cambios funcionales |
-| `design-system/preview/tooltip.html` | sección «Multilínea» (200 × 72); entradilla con el tope de 200; andamiaje ≤ 600 px (columna, padding y `overflow-x: clip`) que quita los 23 px de scroll a 320 |
+| `design-system/preview/tooltip.html` | sección «Multilínea» (200 × 72); entradilla con el tope de 200; andamiaje ≤ 600 px (columna, padding y `overflow-x: clip`) que quita los 23 px de scroll a 320; rica centrada y panel RTL en columna (§9.2) |
+| `design-system/src/behaviors/tooltip.js` | `show()` no se cierra a sí mismo; `Esc` retira `--persist` para cerrar al instante (§9.2) |
 | `ds-reports/m3-kit-parity/tooltip.md` | este informe |
 | `tools/probes/tooltip-kit.js` | probe del set: dos variantes montadas con las cifras del kit, el rico, barrido de los 23 tooltips, contraste por tema y comprobaciones de ARIA |
+| `tools/probes/tooltip-adv-geom.js` | sonda adversaria: caja, líneas reales, recorte y legibilidad de las 23 burbujas abiertas a cualquier ancho |
+| `tools/probes/tooltip-adv-a11y.js` | sonda adversaria para `cdp-states.js`: ARIA, hover/foco reales, volteo, salida, Escape y `show()` |
 
 ## 8. Cómo re-verificar
 
@@ -260,6 +271,7 @@ $n = "C:\Program Files\nodejs\node.exe"
 .\tools\ds-probe.ps1 -Page preview/tooltip.html -Repo design-system\.worktrees\navigation -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\tooltip-kit.js
 .\tools\ds-probe.ps1 -Page preview/tooltip.html -Repo design-system\.worktrees\navigation -Width 320 -Height 800 -Mode json -Local
 .\tools\ds-probe.ps1 -Page preview/tooltip.html -Repo design-system\.worktrees\navigation -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\tooltip-kit.js
+.\tools\ds-probe.ps1 -Page preview/tooltip.html -Repo design-system\.worktrees\navigation -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\tooltip-adv-geom.js
 & $n tools\css-audit.js (Resolve-Path design-system\.worktrees\navigation).Path
 & $n tools\motion-audit.js (Resolve-Path design-system\.worktrees\navigation).Path
 ```
@@ -267,7 +279,8 @@ $n = "C:\Program Files\nodejs\node.exe"
 Esperado: `checks 53 · failures 0 · console []` a 1280 y a 320; `overflowX`
 falso a 320, 640, 900 y 1280; `PROBLEMAS: 0` y `37 archivos · P1 0 · P2 6 · P3 4`;
 multilínea de **200 × 72** con **4 líneas**; contraste ≥ 5,5:1 en los cuatro
-pares; y el `verdict` de `tooltip-styles.js` 20/20.
+pares; y el `verdict` de `tooltip-styles.js` 20/20. `tooltip-adv-geom.js` debe
+devolver `clipped: []` y `unreadable: []`.
 
 Para volver a leer las cifras del kit:
 
@@ -278,3 +291,66 @@ Para volver a leer las cifras del kit:
 & $n "figma\figma-local.mjs" node 54877:30904
 & $n "figma\figma-local.mjs" node 54061:33872
 ```
+
+## 9. Re-verificación adversaria
+
+Segunda pasada sobre `f4f0f2a` con el espejo del kit, `cdp-states.js` (hover y
+foco reales, `forced-colors`, árbol AX) y dos sondas nuevas,
+`tooltip-adv-geom.js` y `tooltip-adv-a11y.js`.
+
+### 9.1 Lo que se confirmó
+
+| Ataque | Medición |
+|---|---|
+| Contraste simple, oscuro / claro | **7,06:1** / **7,10:1** sobre los colores resueltos |
+| Contraste rico, oscuro / claro | **7,60:1** / **5,53:1**; 14/20/400 es texto normal, exige 4,5:1 |
+| `forced-colors: active` | fondo `Canvas` y texto `CanvasText`: **21:1**; borde de 1 px en simple y rico, sombra del rico a `none`, flecha oculta |
+| Borde del rico en tema normal | sin borde, como el kit: se separa por `surface-container` (`#1e162b`) sobre `surface-container-low` (`#171022`, contraste tonal ≈ 1,06:1) más elevación 2; en forzado, el borde de 1 px es la garantía |
+| Multilínea | **200 × 72**, texto 184, **4 líneas** de 16, sin recorte; `overflow-wrap: break-word` solo parte una palabra si ella sola supera 184 (no ocurre con el texto del kit ni con el del preview) |
+| ARIA | 23/23 `role="tooltip"`; 23/23 `aria-describedby` apunta a su burbuja y, en el árbol AX, los cuatro disparadores muestreados resuelven la descripción **con la burbuja cerrada** («Guardar en favoritos», «Pulsa Esc para cerrarlo», «Atajos de teclado …»); 0 burbujas focusables (`tabIndex −1`, sin `tabindex`) |
+| Salir | tras `mouseleave` + `blur` la burbuja queda `visibility: hidden`, `opacity: 0`, sin `--visible`, `--dismissed` ni `--persist` |
+| Behavior a 320 | los cuatro bordes voltean (`top→bottom`, `bottom→top`, `start→end`, `end→start`), `gap` 8 y **ninguno tapa el ancla** (`overlapsTrigger: false`); con foco, igual |
+
+### 9.2 Lo que se corrigió
+
+1. **La rica se recortaba 104 px a 320.** El ejemplo `--rich --bottom
+   --align-end` cuelga de un ancla centrada (x ≈ 160): la burbuja de 288 crecía
+   desde su borde de fin hasta `left −104`, y el `overflow-x: clip` la dejaba al
+   **64 % visible y sin scroll**, es decir, ilegible. El informe anterior lo
+   llamaba «límite conocido», pero el behavior no lo arregla: esa ancla no se
+   inicializa (solo `#comportamiento`) y el volteo de `--bottom` no mueve el eje
+   horizontal. Se quita `--align-end` del ejemplo rico: queda centrado
+   (`16…304` a 320, `372…692` a 1280) y el modificador sigue demostrado en
+   `#tt-align-end` (164 px, cabe a 320). Caption actualizado a `--rich --bottom`.
+2. **La RTL `--start` se recortaba 11,8 px** (`right 331,8`) y el `clip` le
+   comía la primera letra. El panel RTL pone dos celdas en fila; a ≤ 600 pasa a
+   columna y la burbuja queda `192…295,8`.
+3. **`Esc` no era inmediato si quedaba `--persist`.** Al reentrar en el
+   disparador antes de 1,5 s, `onKeyDown` añadía `--dismissed` sin retirar
+   `--persist`, así que `--dismissed.--persist` esperaba el retardo de cierre:
+   a 120 ms la burbuja seguía visible. Ahora `onKeyDown` retira `--persist` y
+   a 120 ms ya está `hidden` con `--dismissed`.
+4. **`show()` dos veces cerraba la burbuja.** La instancia seguía en
+   `openInstances` y el bucle «cierra las demás» se incluía a sí misma
+   (`visibility: hidden`, `--dismissed`). Se salta la propia instancia; el
+   segundo `show()` mantiene `visibility: visible`, `opacity: 1`.
+
+Ninguna de las dos correcciones del behavior toca el contrato ni el CSS; el
+`verdict` de `tooltip-styles.js` sigue 20/20 y la persistencia medida, 1664 ms
+(1,5 s + fundido).
+
+### 9.3 Riesgos residuales
+
+- **P2, preexistente y ajeno al diff: `preview.html` (índice) desborda 208 px a
+  320** (`scrollWidth 528`). Los grids `auto-fill` de su andamiaje resuelven
+  `.swatches` a `160px × 3`, `.cards` a `248px × 2` y `.fields` a `240px × 2`
+  (504), y el documento no se adapta. El archivo no se tocó en este commit; se
+  deja fuera porque no es la página del tooltip ni una regla del componente.
+- **P3: `docs/tooltip.md` sigue sin existir** (§6.6), referenciado desde el CSS
+  y el behavior.
+
+**Veredicto de la pasada: P1 0 · P2 0 abiertos en el tooltip** (los dos P2 de
+preview quedaron corregidos); queda **1 P2 preexistente** en `preview.html`
+(índice), ajeno al diff, y **1 P3** (`docs/tooltip.md`).
+`tooltip-kit.js` 53/0 a 1280 y 320, `tooltip-styles.js` 20/20, `css-audit`
+`PROBLEMAS: 0` y `motion-audit` sin cambios (37 archivos · P1 0 · P2 6 · P3 4).
