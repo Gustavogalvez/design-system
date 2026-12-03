@@ -4,11 +4,15 @@
    campos de texto. Se usa acoplado (docked) en una página o dentro de un
    diálogo modal con scrim.
 
-   Geometría publicada (component-tokens.md, TimePicker / TimeInput v0_210):
-     contenedor padding 24 · radio extra-large · elevación level 3
-     selector de hora 96×80 · separador · periodo 52 de ancho
-     esfera 256 · manecilla 2 · centro 8 · handle 48
-     campo de texto 96×72 · foco 2
+   Geometría del kit (página Date & time pickers, sets 52949:27916 y
+   52949:28053; component-tokens.md, TimePicker / TimeInput v0_210):
+     tarjeta 328 · relleno 24 arriba y a los lados · 20 al pie (vía acciones)
+     ritmo vertical 20 entre cabecera, cuerpo y acciones · 36 selector → esfera
+     radio extra-large · elevación level 3
+     selector de hora 96×80 · separador 24 · periodo 52×80 (2 × 40)
+     esfera 256 · handle 48 a radio 102 (inset 2) · manecilla 2 · centro 8
+     entrada de texto 96×72 + etiqueta 16 (hueco 7) · foco 2
+     acciones 68 (48 + 20) · text button 40 visible, radio 20, relleno 16
    Lo que M3 no publica va marcado como decisión propia.
 
    Contrato resumido:
@@ -29,23 +33,33 @@
 
 .m3-time-picker {
   /* --- Contenedor ------------------------------------------------------- */
-  --m3-time-picker-width: 328px; /* 24 + 280 + 24: el selector necesita 280 */
-  --m3-time-picker-padding: 24px; /* Container padding 24.0.dp */
-  --m3-time-picker-gap: 16px; /* decisión propia: ritmo vertical del bloque */
+  --m3-time-picker-width: 328px; /* ancho del kit; el contenido mide 280 */
+  --m3-time-picker-padding-inline: 24px; /* Container padding 24.0.dp */
+  --m3-time-picker-padding-block: 24px;
+  /* `itemSpacing 20` de la tarjeta del kit entre cabecera, cuerpo y acciones.
+     El aire inferior de 20 lo pone la fila de acciones, no el contenedor, para
+     que la aritmética cierre en 520 sin sumar dos rellenos. */
+  --m3-time-picker-gap: 20px;
+  /* `itemSpacing 36` entre el selector y la esfera (Input Selection). */
+  --m3-time-picker-gap-dial: 36px;
+  --m3-time-picker-actions-padding-bottom: 20px;
+  --m3-time-picker-action-inset: 12px; /* Actions padding-left 12.0.dp */
 
   /* --- Selector de hora -------------------------------------------------- */
   --m3-time-picker-time-width: 96px; /* TimeSelectorContainerWidth 96.0.dp */
   --m3-time-picker-time-height: 80px; /* TimeSelectorContainerHeight 80.0.dp */
-  --m3-time-picker-separator-width: 8px; /* decisión propia; M3 no publica ancho */
+  --m3-time-picker-separator-width: 24px; /* Separator 24.0.dp */
 
   /* --- Selector de periodo ----------------------------------------------
-     2 × 48: el target mínimo manda sobre los 80.0.dp publicados. */
+     52 × 80 con dos mitades de 40, como el kit. El target de 48 se gana
+     hacia fuera del grupo con `::after`; no engorda la tarjeta. */
   --m3-time-picker-period-width: 52px; /* PeriodSelectorContainerWidth 52.0.dp */
-  --m3-time-picker-period-height: 96px;
+  --m3-time-picker-period-height: 80px;
+  --m3-time-picker-period-bleed: 8px; /* (target 48 − mitad 40) */
 
   /* --- Esfera ------------------------------------------------------------ */
   --m3-time-picker-dial-size: 256px; /* ClockDialContainerSize 256.0.dp */
-  --m3-time-picker-dial-inset: 8px; /* decisión propia: aire del handle al borde */
+  --m3-time-picker-dial-inset: 2px; /* handle a 2 del borde: radio 102 */
   --m3-time-picker-handle-size: 48px; /* ClockDialSelectorHandleContainerSize 48.0.dp */
   --m3-time-picker-track-width: 2px; /* ClockDialSelectorTrackContainerWidth 2.0.dp */
   --m3-time-picker-center-size: 8px; /* ClockDialSelectorCenterContainerSize 8.0.dp */
@@ -56,6 +70,13 @@
   /* --- Entrada de texto -------------------------------------------------- */
   --m3-time-picker-field-width: 96px; /* TimeFieldContainerWidth 96.0.dp */
   --m3-time-picker-field-height: 72px; /* TimeFieldContainerHeight 72.0.dp */
+  --m3-time-picker-field-gap: 7px; /* campo → etiqueta, para el bloque de 95 */
+
+  /* --- Acciones ---------------------------------------------------------- */
+  --m3-time-picker-action-block: 40px; /* caja visible del text button */
+  --m3-time-picker-action-radius: calc(
+    var(--m3-time-picker-action-block) / 2
+  );
 
   box-sizing: border-box;
   display: flex;
@@ -66,7 +87,8 @@
   inline-size: fit-content;
   min-inline-size: min(var(--m3-time-picker-width), 100%);
   max-inline-size: 100%;
-  padding: var(--m3-time-picker-padding);
+  padding: var(--m3-time-picker-padding-block)
+    var(--m3-time-picker-padding-inline) 0;
   border-radius: var(--md-sys-shape-corner-extra-large); /* CornerExtraLarge 28dp */
   background: var(--md-sys-color-surface-container-high); /* ContainerColor */
   color: var(--md-sys-color-on-surface);
@@ -76,10 +98,11 @@
 }
 
 /* Acoplado: la misma superficie sin elección modal ni scrim. M3 no publica
-   una elevación para docked; se aplana y se separa con el contorno. */
+   una elevación para docked; el kit lo dibuja sin sombra y sin borde. Se
+   aplana y se separa con un contorno de 1 px *interior* (box-shadow inset)
+   para no pagar 2 px de caja: la tarjeta sigue midiendo 328. */
 .m3-time-picker--docked {
-  box-shadow: none;
-  border: 1px solid var(--md-sys-color-outline-variant);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
 }
 
 /* --- Cabecera ------------------------------------------------------------- */
@@ -105,7 +128,7 @@
 
 .m3-time-picker__view {
   display: grid;
-  gap: var(--m3-time-picker-gap);
+  gap: var(--m3-time-picker-gap-dial);
   min-inline-size: 0;
 }
 
@@ -126,7 +149,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  /* La caja de hora · separador · minuto mide 216 sin huecos (96 + 24 + 96);
+     el único aire lo pone el periodo, 12 a su inicio. */
+  gap: 0;
   min-inline-size: 0;
 }
 
@@ -224,6 +249,7 @@
 /* --- Selector de periodo -------------------------------------------------- */
 
 .m3-time-picker__period {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: none;
@@ -231,42 +257,71 @@
   inline-size: var(--m3-time-picker-period-width);
   min-block-size: var(--m3-time-picker-period-height);
   block-size: auto;
-  border: 1px solid var(--md-sys-color-outline); /* Period selector outline */
+  margin-inline-start: var(--space-3); /* 12 desde el minuto */
   border-radius: var(--md-sys-shape-corner-small);
   background: transparent;
+}
+
+/* El contorno de 1 px del kit es un trazo interior: se pinta encima con un
+   pseudo y no entra en la caja (con `border` el grupo medía 82 y las mitades
+   bajaban a 39). */
+.m3-time-picker__period::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 1px solid var(--md-sys-color-outline); /* Period selector outline */
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .m3-time-picker__period-button {
   position: relative;
   isolation: isolate;
   flex: 1 1 0;
-  /* 96 de contenedor − 2 de borde − 1 de divisor = 46,5 por botón. El mínimo
-     táctil manda: 48, y el contenedor crece a 99. */
-  min-block-size: 48px;
+  /* Dos mitades de 40 en los 80 del kit (36 en la entrada de texto). */
+  min-block-size: calc(var(--m3-time-picker-period-height) / 2);
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--md-sys-color-on-surface); /* Period selector text */
   font-family: var(--md-ref-typeface-plain);
-  font-size: var(--md-sys-typescale-label-large-size);
-  line-height: var(--md-sys-typescale-label-large-line);
-  letter-spacing: var(--md-sys-typescale-label-large-tracking);
-  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
   cursor: pointer;
   transition:
     background-color var(--md-sys-motion-effects-fast),
     color var(--md-sys-motion-effects-fast);
 }
 
+/* Target de 48 hacia fuera del grupo (8 en el dial, 12 en la entrada): las dos
+   mitades del kit son de 40/36 y el aire sobrante del bloque lo absorbe. */
+.m3-time-picker__period-button::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block: 0;
+}
+
+.m3-time-picker__period-button:first-child::after {
+  inset-block-start: calc(-1 * var(--m3-time-picker-period-bleed));
+}
+
+.m3-time-picker__period-button:last-child::after {
+  inset-block-end: calc(-1 * var(--m3-time-picker-period-bleed));
+}
+
 /* Radios solo en los extremos: el relleno seleccionado no se sale del borde. */
 .m3-time-picker__period-button:first-child {
-  border-start-start-radius: calc(var(--md-sys-shape-corner-small) - 1px);
-  border-start-end-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+  border-start-start-radius: var(--md-sys-shape-corner-small);
+  border-start-end-radius: var(--md-sys-shape-corner-small);
 }
 
 .m3-time-picker__period-button:last-child {
-  border-end-start-radius: calc(var(--md-sys-shape-corner-small) - 1px);
-  border-end-end-radius: calc(var(--md-sys-shape-corner-small) - 1px);
+  border-end-start-radius: var(--md-sys-shape-corner-small);
+  border-end-end-radius: var(--md-sys-shape-corner-small);
 }
 
 .m3-time-picker__period-button + .m3-time-picker__period-button {
@@ -334,9 +389,11 @@
   border-radius: var(--md-sys-shape-corner-full); /* ClockDialShape CornerFull */
   background: var(--md-sys-color-surface-container-highest); /* Clock dial */
   /* Los contenedores de los números giran 360° y su caja sobresale del
-     círculo; se recorta para no crear scroll horizontal. El inset deja sitio
-     al anillo de foco. */
+     círculo; se recorta para no crear scroll horizontal. El margen de recorte
+     deja pintar el anillo de foco, que con el handle a 2 del borde cae 3 px
+     por fuera de la esfera. */
   overflow: clip;
+  overflow-clip-margin: 5px;
   touch-action: manipulation;
 }
 
@@ -494,12 +551,15 @@
   flex: 0 1 auto;
   inline-size: auto;
   min-inline-size: var(--m3-time-picker-field-width);
-  gap: var(--space-2);
+  gap: var(--m3-time-picker-field-gap);
 }
 
 .m3-time-picker__input {
   box-sizing: border-box;
-  inline-size: 100%; /* se encoge con el grupo; los 96 son el máximo */
+  /* El campo del kit mide 96 (66 a 320). El `1.3em` es la puerta de salida a
+     200 % de texto: dos dígitos en display-large ya no caben en 96 y el campo
+     acompaña en vez de recortarlos. */
+  inline-size: max(var(--m3-time-picker-field-width), 1.3em);
   min-inline-size: 0;
   min-block-size: var(--m3-time-picker-field-height); /* TimeFieldContainerHeight */
   block-size: auto;
@@ -509,10 +569,11 @@
   background: var(--md-sys-color-surface-container-highest);
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-ref-typeface-brand);
-  font-size: var(--md-sys-typescale-display-medium-size);
-  line-height: var(--md-sys-typescale-display-medium-line);
-  letter-spacing: var(--md-sys-typescale-display-medium-tracking);
-  font-weight: var(--md-sys-typescale-display-medium-weight);
+  /* El campo del kit usa display-large (57/64) también en la entrada. */
+  font-size: var(--md-sys-typescale-display-large-size);
+  line-height: var(--md-sys-typescale-display-large-line);
+  letter-spacing: var(--md-sys-typescale-display-large-tracking);
+  font-weight: var(--md-sys-typescale-display-large-weight);
   font-variant-numeric: tabular-nums;
   text-align: center;
   appearance: textfield;
@@ -584,6 +645,13 @@
   block-size: var(--m3-time-picker-field-height);
 }
 
+/* En la entrada de texto el periodo del kit mide 72 (dos mitades de 36); el
+   target de 48 se gana 12 hacia fuera. */
+.m3-time-picker__view--input .m3-time-picker__period {
+  --m3-time-picker-period-height: 72px;
+  --m3-time-picker-period-bleed: 12px;
+}
+
 /* --- Acciones -------------------------------------------------------------- */
 
 .m3-time-picker__actions {
@@ -591,6 +659,13 @@
   align-items: center;
   gap: var(--space-2);
   min-inline-size: 0;
+  /* El icon button arranca a 12 del borde y su capa visible a 16, como el
+     `Actions padding-left 12` del kit. El margen negativo ensancha la fila sin
+     tocar el relleno lateral del contenedor; las acciones caen a 24 del fin. */
+  margin-inline-start: calc(
+    var(--m3-time-picker-action-inset) - var(--m3-time-picker-padding-inline)
+  );
+  padding-block-end: var(--m3-time-picker-actions-padding-bottom);
 }
 
 .m3-time-picker__actions-group {
@@ -664,7 +739,8 @@
   font-size: 24px; /* IconSize 24.0.dp */
 }
 
-/* Text buttons de Cancelar / OK. */
+/* Text buttons de Cancelar / OK: 40 visibles, radio 20 y relleno 16, como el
+   `Secondary/Primary button` del kit. El target de 48 se añade aparte. */
 .m3-time-picker__action {
   position: relative;
   isolation: isolate;
@@ -673,10 +749,10 @@
   align-items: center;
   justify-content: center;
   min-inline-size: 48px;
-  min-block-size: 48px;
-  padding-inline: var(--space-3);
+  min-block-size: var(--m3-time-picker-action-block);
+  padding-inline: var(--space-4);
   border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--m3-time-picker-action-radius);
   background: transparent;
   color: var(--md-sys-color-primary); /* Text buttons */
   font-family: var(--md-ref-typeface-plain);
@@ -687,6 +763,7 @@
   text-align: center;
   overflow-wrap: anywhere;
   cursor: pointer;
+  touch-action: manipulation;
   transition:
     color var(--md-sys-motion-effects-fast),
     border-radius var(--md-sys-motion-spatial-fast);
@@ -722,8 +799,25 @@
   border-radius: var(--md-sys-shape-corner-small);
 }
 
+/* Target de 48 con `::after`: la caja visible se queda en 40 y el aire del
+   target no participa del layout (la fila ya mide 48 por el icon button). Se
+   aplica también con puntero fino: el kit declara el target de 48 y los 8 de
+   hueco entre acciones no se tocan al crecer solo en vertical. */
+.m3-time-picker__action::after {
+  content: "";
+  position: absolute;
+  inset: -4px; /* (target 48 − caja 40) / 2 */
+  border-radius: inherit;
+}
+
+/* El text button deshabilitado del kit pinta `on-surface` al 38 %, no el rol
+   `primary` atenuado. */
 .m3-time-picker__action:disabled {
-  color: color-mix(in oklab, var(--md-sys-color-primary) 38%, transparent);
+  color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 38%,
+    transparent
+  );
   cursor: not-allowed;
 }
 
@@ -813,13 +907,17 @@
 
 @media (width < 400px) {
   .m3-time-picker {
-    --m3-time-picker-padding: 16px;
-    --m3-time-picker-time-width: 68px;
-    --m3-time-picker-field-width: 68px;
+    --m3-time-picker-padding-inline: 16px;
+    --m3-time-picker-padding-block: 16px;
+    /* 66 + 24 + 66 + 12 + 52 = 220: el selector cabe en los 222 que deja la
+       página a 320 sin desbordar. El kit no publica variante estrecha. */
+    --m3-time-picker-time-width: 66px;
+    --m3-time-picker-field-width: 66px;
   }
 
   .m3-time-picker__time,
-  .m3-time-picker__separator {
+  .m3-time-picker__separator,
+  .m3-time-picker__input {
     font-size: var(--md-sys-typescale-display-medium-size);
     line-height: var(--md-sys-typescale-display-medium-line);
   }
@@ -863,9 +961,14 @@
    y se añade borde para no depender solo del color. */
 
 @media (forced-colors: active) {
+  /* Contorno interior: el borde de 1 px de la base sumaba 2 px a la tarjeta
+     (330 × 522) y el kit mide 328 × 520. */
   .m3-time-picker {
-    border: 1px solid CanvasText;
+    border: 0;
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
     background: Canvas;
+    color: CanvasText;
     box-shadow: none;
   }
 
@@ -893,18 +996,20 @@
   .m3-time-picker__number[aria-pressed="true"],
   .m3-time-picker__time[aria-pressed="true"],
   .m3-time-picker__period-button[aria-pressed="true"] {
+    /* Los tres roles (Highlight + HighlightText) se pierden si el modo los
+       vuelve a forzar a Canvas/CanvasText: el relleno y el texto se aplanaban
+       al mismo color. `none` los deja pintar tal cual, como el día elegido del
+       date picker. */
+    forced-color-adjust: none;
     border-color: Highlight;
     background: Highlight;
     color: HighlightText;
   }
 
-  .m3-time-picker__time[aria-pressed="true"],
-  .m3-time-picker__period-button[aria-pressed="true"] {
-    outline: 2px solid Highlight;
-    outline-offset: 2px;
-  }
-
-  .m3-time-picker__period {
+  /* El relleno Highlight ya distingue el seleccionado; no lleva anillo extra.
+     El contorno del periodo es un pseudo con borde: en colores forzados el rol
+     se resuelve solo, pero se declara para no depender del ajuste. */
+  .m3-time-picker__period::after {
     border-color: CanvasText;
   }
 
