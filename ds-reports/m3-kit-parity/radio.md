@@ -13,7 +13,8 @@ No se tocó ningún otro componente. La clase pública, el contrato de markup (e
 `<input type="radio">` nativo como hermano del `<label>`) y el foco del grupo con
 flechas no cambian.
 
-Fecha: 2026-12-03 · Rama `parity/inputs` · Base `f328f47`.
+Fecha: 2026-12-03 · Rama `parity/inputs` · Base `f328f47` ·
+Re-verificación adversaria: §9.
 Fuente: espejo `figma/material3` — página **Radio button** (`55141:14253`),
 `COMPONENT_SET` **Radio buttons** (`51739:4608`) y sus 10 componentes; el
 `Header` de la página (`52040:21709`) no modela etiqueta. Los cortes de color y
@@ -69,6 +70,8 @@ De ahí que el paquete, que dibuja el icono con CSS, ya midiera igual.
 | 5 | Etiqueta | `body-large` 16/24 | El kit no modela etiqueta | Decisión (§6.2) |
 | 6 | Curva de movimiento | `effects-fast` 150 ms en color y opacidad | `SMART_ANIMATE` 200 ms `(.2, 0, 0, 1)` | Decisión (§6.3) |
 | 7 | Error | Anillo, punto y capa en `error` | El kit no tiene variantes de error | Extensión (§6.4) |
+| 8 | Error en fila suelta | Con `m3-radio-group--error` en la propia fila (sin `fieldset`), hover, foco y pulsado ganaban: anillo a `on-surface` y capa al swap | `error` en los cinco estados, también con la clase en la fila | **P2**, corregido (§9) |
+| 9 | Capa de estado en alto contraste | Se forzaba a `Canvas`, invisible | `CanvasText` al 8 / 10 %, como Checkbox y Switch | **P2**, corregido (§9) |
 
 Lo que ya estaba bien y no se tocó: target 48, capa de 40 centrada, icono de 20
 con anillo de 2 y punto de 10 (idénticos al vector de 20 del kit), anillo
@@ -166,10 +169,16 @@ Con `CSS.forcePseudoState` sobre las filas y los `input` del preview:
 
 | Caso | Anillo | Punto | Capa |
 |---|---|---|---|
-| Sin marcar | `CanvasText` | — | `Canvas` |
-| Seleccionado | `Highlight` | `Highlight` | `Canvas` |
-| Error sin marcar | `CanvasText` | — | `Canvas` |
-| Deshabilitado | `GrayText` | `GrayText` | `Canvas` |
+| Sin marcar | `CanvasText` | — | `CanvasText` |
+| Seleccionado | `Highlight` | `Highlight` | `CanvasText` |
+| Error sin marcar | `CanvasText` | — | `CanvasText` |
+| Deshabilitado | `GrayText` | `GrayText` | sin capa |
+
+La capa se fuerza a `CanvasText` en el bloque de alto contraste (ver §9): sin
+eso el navegador la pinta con `Canvas` y el hover y el pulsado desaparecen.
+`getComputedStyle` sigue devolviendo `rgb(0, 0, 0)` para ese fondo porque
+resuelve `CanvasText` con la paleta normal; el píxel medido es el que manda
+(`rgb(20, 20, 20)` al 8 % y `rgb(26, 26, 26)` al 10 % sobre `Canvas`).
 
 Con `Emulation.setTouchEmulationEnabled` los siete nodos mantienen 48 de alto
 (las de error crecen a 62,66 por el mensaje) y el hover no se queda pegado.
@@ -282,3 +291,120 @@ pulsar marcado; anillo 2 y punto 10 en los 12 casos; en colores forzados
 `CanvasText` / `Highlight` / `GrayText`; en el AX, grupo con nombre, radio
 marcado, `invalid=true` con `describedby` en el error y `disabled=true` en el
 deshabilitado; y `css-audit` sin problemas con `motion-audit` igual que la base.
+
+## 9. Re-verificación adversaria
+
+Fecha: 2026-12-03 · Rama `parity/inputs` · Base atacada: `640709b`.
+
+Se revisó el commit contra el espejo del kit (`kit-sets.mjs` y
+`figma-local.mjs`), se forzaron pseudo-clases reales con
+`CSS.forcePseudoState` y se midió el **píxel compuesto** con
+`Page.captureScreenshot` + canvas, además de `cdp-states`, `cdp-keys`,
+`ds-probe` a 1280 y 320 y las dos auditorías. La matriz de las 10 variantes
+del kit y los cinco estados de error se confirmaron sin cambios de color: lo
+que fallaba eran dos casos de composición que el probe de paridad no cubría.
+
+### 9.1 Hallazgos
+
+| # | Severidad | Hallazgo | Estado |
+|---|---|---|---|
+| A1 | **P2** | Error en una fila suelta con la clase `m3-radio-group--error` en la propia fila (sin `fieldset`): el guard de énfasis solo miraba ancestros, así que en hover, foco y pulsado el anillo pasaba a `on-surface` («se volvía gris») y la capa hacía el swap (primary / on-surface). | Corregido |
+| A2 | **P2** | En `forced-colors: active` la capa de estado se forzaba a `Canvas` y el hover y el pulsado desaparecían, a diferencia de Checkbox y Switch, que la pintan con `CanvasText`. | Corregido |
+| A3 | P3 | `aria-invalid` sin la clase del grupo no pinta el error. La clase es la API visual documentada; se mantiene. | Aceptado |
+| A4 | P3 | Anillo de foco de 30 (3 px `primary` offset 2) frente al indicador de 44 / 3 `secondary` del kit; 150 ms de color frente a 200 ms; etiqueta fuera del kit. | Decisiones §6 |
+| A5 | P3 | `Home` y `End` no mueven la selección en Chrome; las flechas sí. No está en el contrato del componente. | Aceptado |
+| A6 | P3 | Los comentarios de `radio.css` llegaron con doble codificación (34 secuencias de vocales y eñes). | Corregido (solo comentarios) |
+
+Antes del arreglo, el probe adversario daba **30 comprobaciones y 6 fallos**,
+todos de A1: anillo y color a `rgb(239, 224, 255)` en hover y foco, anillo y
+capa a `primary` / `on-surface` en pulsado. Después: **30 / 0**.
+
+Cambios en `src/components/radio.css`, sin tocar el markup ni las clases:
+
+- Los cuatro selectores de énfasis pasan de
+  `:not(.m3-radio-group--error *)` a
+  `:not(.m3-radio-group--error, .m3-radio-group--error *)`. Así el error gana
+  también cuando la clase va en la propia fila. El caso documentado (clase en
+  el `fieldset`) no cambia.
+- El bloque de alto contraste pinta `::before` con `background: CanvasText`,
+  el mismo patrón que `.m3-checkbox__state` y `.m3-switch__state`.
+- Los comentarios del archivo se normalizan a UTF-8: el commit original dejó
+  34 secuencias de doble codificación. No cambia ninguna regla.
+
+### 9.2 Píxeles compuestos (tema oscuro, `surface` `#110b1a`)
+
+Medido sobre pseudo-clases forzadas, no sobre la variable:
+
+| Caso | Anillo (píxel) | Capa (píxel) | Comprobación |
+|---|---|---|---|
+| Sin marcar, reposo | `rgb(180, 165, 200)` | invisible | `on-surface-variant` |
+| Sin marcar, hover | `rgb(239, 224, 255)` | `rgb(34, 28, 43)` | `on-surface`; capa 8 % ≈ `rgb(35, 28, 44)` |
+| Sin marcar, pulsado | `rgb(239, 224, 255)` | `rgb(38, 30, 49)` | swap a `primary` al 10 % |
+| Marcado, pulsado | `rgb(225, 203, 255)` | `rgb(39, 32, 49)` | swap a `on-surface` al 10 % |
+| Error, hover | `rgb(253, 111, 133)` | `rgb(35, 19, 33)` | `error` al 8 % |
+| Deshabilitado | `rgb(101, 91, 113)` | — | `on-surface` al 38 % sobre `surface` |
+| Foco sin marcar, radio 13 | `rgb(225, 203, 255)` | — | outline `primary` **encima** de la capa |
+| Foco sin marcar, radio 16 | — | `rgb(39, 32, 49)` | capa al 10 % debajo, no tapa el anillo |
+
+El barrido del píxel central confirma el glifo sin escalar: caja del anillo
+**20**, trazo **2**, punto **10**, centrado. Con `deviceScaleFactor: 2` la
+geometría CSS sigue en 48 / 20 / 2 (solo cambia la densidad del píxel).
+
+En `forced-colors`, tras el arreglo: capa `rgb(20, 20, 20)` en hover (8 % de
+`CanvasText` sobre `Canvas`) y `rgb(26, 26, 26)` en foco (10 %); anillo
+`CanvasText` / `Highlight` / `GrayText`, punto `Highlight` / `GrayText` y
+outline de foco `CanvasText`, todos visibles.
+
+Con `prefers-reduced-motion: reduce`, `::before` queda en
+`transition-duration: 0.001 s` y `transition-property: none` (base.css fuerza
+la duración con `!important`; el componente apaga la propiedad). Es el mismo
+resultado que Checkbox y Switch.
+
+### 9.3 Teclado, AX y 320
+
+`cdp-keys` con Tab reales: 1 → `pv-tema-claro` (marcado), 2 → `pv-idioma-es`
+(primer radio del grupo sin selección), 3 → `pv-envio-estandar`, 4 →
+`pv-zona-nacional` (marcado), 5 → `pv-anatomia-seleccionado`; el `fieldset`
+deshabilitado no recibe Tab. Flechas: `↓ ↓` termina en el tercero marcado y
+enfocado, `←` desde el primero salta al último y `→` vuelve al primero. El
+foco de teclado conserva `:focus-visible`, outline de 3 px `primary` offset 2 y
+capa al 10 %.
+
+El árbol de accesibilidad no cambia: grupo `group` con nombre «Tema de la
+interfaz», radios con nombre, `checked=true`, `invalid=true` +
+`describedby=pv-envio-error` en el error y `disabled=true` en el deshabilitado.
+
+A 320 × 800: `docOverflowX 0`, `wide []`, ninguna fila recorta; el texto al
+200 % mide 96 de alto y conserva 48 / 40 / 20 / 2 / 10. El probe del kit sigue
+en **385 / 0** a 1280 y a 320.
+
+### 9.4 Regresión
+
+`radio.css` no tiene ningún selector fuera de `.m3-radio*` (comprobado sobre
+las preludes del archivo) y los previews de Checkbox y Switch no contienen
+nodos `.m3-radio`: caja del checkbox 18 / 2 con capa 40, track del switch
+52 × 32 con capa 40, sin desborde. `css-audit` → **PROBLEMAS: 0**;
+`motion-audit` → 37 archivos, P1 0, P2 4, P3 4, idéntico a la base y sin
+`radio.css`.
+
+### 9.5 Cómo se repitió
+
+```powershell
+.\tools\ds-probe.ps1 -Page preview/radio.html -Repo design-system\.worktrees\inputs -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\radio-kit.js
+.\tools\ds-probe.ps1 -Page preview/radio.html -Repo design-system\.worktrees\inputs -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\radio-adv.js
+.\tools\ds-probe.ps1 -Page preview/radio.html -Repo design-system\.worktrees\inputs -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\radio-adv.js
+& $n tools\css-audit.js (Resolve-Path design-system\.worktrees\inputs).Path
+& $n tools\motion-audit.js (Resolve-Path design-system\.worktrees\inputs).Path
+& $n tools\cdp-states.js --url http://127.0.0.1:8347/preview/radio.html --width 1280 --height 900 --setup tools\probes\radio-states.js
+& $n tools\cdp-keys.js --url http://127.0.0.1:8347/preview/radio.html --width 1280 --height 900 --setup tools\probes\radio-keys.js --keys ArrowDown,ArrowDown --after tools\probes\radio-keys-after.js
+```
+
+`tools/probes/radio-adv.js` es el probe adversario (fila de error suelta,
+geometría sin escalar, ausencia de selectores ajenos y desborde) y queda fuera
+del paquete, como los demás probes. La medición de píxeles se hizo con un
+driver CDP propio sobre `CSS.forcePseudoState` y `Page.captureScreenshot`,
+también fuera del paquete.
+
+**Veredicto de la re-verificación: 0 P1, 2 P2 corregidos (A1, A2); 3 P3
+aceptados. La paridad con el kit se mantiene y el error ya gana en los cinco
+estados en cualquier composición de la fila.**

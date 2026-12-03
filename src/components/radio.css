@@ -40,7 +40,7 @@
   letter-spacing: var(--md-sys-typescale-body-small-tracking);
 }
 
-/* ExtensiÃ³n: M3 no define estado de error para radio buttons. */
+/* Extensión: M3 no define estado de error para radio buttons. */
 .m3-radio-group--error .m3-radio-group__support {
   color: var(--md-sys-color-error);
 }
@@ -98,15 +98,15 @@
   color: var(--md-sys-color-on-surface-variant);
   /* La capa de estado no sigue a currentColor: el kit la pinta con on-surface
    * aunque el anillo sin seleccionar sea on-surface-variant, y en pulsado los
-   * dos colores se intercambian. Anillo y punto sÃ­ van en currentColor. */
+   * dos colores se intercambian. Anillo y punto sí van en currentColor. */
   --_m3-radio-state-color: var(--md-sys-color-on-surface);
   /* Anillo y punto usan currentColor: basta con animar el color del control.
-   * El color no es geometrÃ­a, asÃ­ que va con effects (sin overshoot) y a la
-   * velocidad de un componente pequeÃ±o (fast, 150 ms), como Checkbox. */
+   * El color no es geometría, así que va con effects (sin overshoot) y a la
+   * velocidad de un componente pequeño (fast, 150 ms), como Checkbox. */
   transition: color var(--md-sys-motion-effects-fast);
 }
 
-/* Estado layer: cÃ­rculo de 40 dp centrado en el target. */
+/* Estado layer: círculo de 40 dp centrado en el target. */
 .m3-radio__control::before {
   content: "";
   position: absolute;
@@ -125,9 +125,9 @@
     opacity var(--md-sys-motion-effects-fast);
 }
 
-/* Icono: cÃ­rculo de 20 dp con lÃ­nea de 2 dp sin seleccionar. El borde toma
- * currentColor, asÃ­ que el cambio de color ya lo anima el control; una
- * transiciÃ³n propia aquÃ­ solo duplicarÃ­a la curva. */
+/* Icono: círculo de 20 dp con línea de 2 dp sin seleccionar. El borde toma
+ * currentColor, así que el cambio de color ya lo anima el control; una
+ * transición propia aquí solo duplicaría la curva. */
 .m3-radio__control::after {
   content: "";
   position: absolute;
@@ -152,15 +152,15 @@
   opacity: 0;
   transform: scale(0);
   transform-origin: center;
-  /* Salida: effects fast, sin rebote. Un spring aquÃ­ cruzarÃ­a el 0 y el punto
-   * volverÃ­a a verse (espejado, pero es un cÃ­rculo) durante la salida. */
+  /* Salida: effects fast, sin rebote. Un spring aquí cruzaría el 0 y el punto
+   * volvería a verse (espejado, pero es un círculo) durante la salida. */
   transition:
     opacity var(--md-sys-motion-effects-fast),
     transform var(--md-sys-motion-effects-fast);
 }
 
 /* --- Seleccionado --------------------------------------------------------- */
-/* M3 dibuja anillo y punto del mismo color (primary); no rellena el cÃ­rculo. */
+/* M3 dibuja anillo y punto del mismo color (primary); no rellena el círculo. */
 
 .m3-radio__input:checked ~ .m3-radio__label .m3-radio__control {
   --_m3-radio-state-color: var(--md-sys-color-primary);
@@ -170,7 +170,7 @@
 .m3-radio__input:checked ~ .m3-radio__label .m3-radio__dot {
   opacity: 1;
   transform: scale(1);
-  /* Entrada: spring corto de tamaÃ±o (spatial fast, 350 ms); la opacidad se
+  /* Entrada: spring corto de tamaño (spatial fast, 350 ms); la opacidad se
    * queda en effects para que el rebote no parpadee. */
   transition:
     opacity var(--md-sys-motion-effects-fast),
@@ -179,8 +179,8 @@
 
 /* --- Estados -------------------------------------------------------------- */
 
-/* Hover: 8 % del color de la capa (on-surface; primary si estÃ¡ marcado). Solo
- * con puntero fino: en tÃ¡ctil se queda pegado tras el toque. */
+/* Hover: 8 % del color de la capa (on-surface; primary si está marcado). Solo
+ * con puntero fino: en táctil se queda pegado tras el toque. */
 @media (hover: hover) {
   .m3-radio__input:not(:disabled)
     ~ .m3-radio__label:hover
@@ -188,10 +188,11 @@
     opacity: var(--state-hover);
   }
 
-  /* Sin seleccionar, el anillo sube a on-surface en hover
-   * (md.comp.radio-button.unselected.hover.icon.color). El error conserva
-   * `error` en los cinco estados. */
-  .m3-radio:where(:not(.m3-radio-group--error *))
+  /* Sin seleccionar, el anillo sube a on-surface en hover, foco y pulsado
+   * (md.comp.radio-button.unselected.*.icon.color). El error conserva `error`
+   * en los cinco estados, también cuando la clase del grupo va en la propia
+   * fila: por eso el guard excluye la clase sola además de sus descendientes. */
+  .m3-radio:where(:not(.m3-radio-group--error, .m3-radio-group--error *))
     .m3-radio__input:not(:disabled, :checked)
     ~ .m3-radio__label:hover
     .m3-radio__control {
@@ -200,7 +201,7 @@
 }
 
 /* Foco: anillo de teclado + 10 % de capa de estado. El outline no ocupa
- * espacio, asÃ­ que el icono no cambia de tamaÃ±o al enfocar. */
+ * espacio, así que el icono no cambia de tamaño al enfocar. */
 .m3-radio__input:not(:disabled):focus-visible ~ .m3-radio__label .m3-radio__control::after {
   outline: 3px solid var(--md-sys-color-primary);
   outline-offset: 2px; /* mismo anillo que base.css, Checkbox y Switch */
@@ -210,22 +211,22 @@
   opacity: var(--state-focus);
 }
 
-.m3-radio:where(:not(.m3-radio-group--error *))
+.m3-radio:where(:not(.m3-radio-group--error, .m3-radio-group--error *))
   .m3-radio__input:not(:disabled, :checked):focus-visible
   ~ .m3-radio__label
   .m3-radio__control {
   color: var(--md-sys-color-on-surface);
 }
 
-/* Pressed: capa sÃ³lida al 10 %, sin cambiar el tamaÃ±o del icono. */
+/* Pressed: capa sólida al 10 %, sin cambiar el tamaño del icono. */
 .m3-radio__input:not(:disabled) ~ .m3-radio__label:active .m3-radio__control::before {
   opacity: var(--state-pressed);
 }
 
 /* Swap del pulsado (md.comp.radio-button.*.pressed.state-layer.color): sin
- * seleccionar la capa pasa a primary; seleccionada, a on-surface. AsÃ­ el
+ * seleccionar la capa pasa a primary; seleccionada, a on-surface. Así el
  * pulsado sigue visible sobre el anillo y no se pierde en un primary al 10 %. */
-.m3-radio:where(:not(.m3-radio-group--error *))
+.m3-radio:where(:not(.m3-radio-group--error, .m3-radio-group--error *))
   .m3-radio__input:not(:disabled, :checked)
   ~ .m3-radio__label:active
   .m3-radio__control {
@@ -233,7 +234,7 @@
   color: var(--md-sys-color-on-surface);
 }
 
-.m3-radio:where(:not(.m3-radio-group--error *))
+.m3-radio:where(:not(.m3-radio-group--error, .m3-radio-group--error *))
   .m3-radio__input:not(:disabled):checked
   ~ .m3-radio__label:active
   .m3-radio__control {
@@ -243,7 +244,7 @@
 /* --- Deshabilitado -------------------------------------------------------- */
 
 /* DisabledSelectedIconOpacity y DisabledUnselectedIconOpacity = 0.38, pero en
- * alfa sobre `on-surface` en vez de `opacity` en la fila: asÃ­ el anillo y el
+ * alfa sobre `on-surface` en vez de `opacity` en la fila: así el anillo y el
  * punto conservan el contraste de Checkbox (3,06:1 oscuro / 2,13:1 claro) y no
  * bajan a 2,17:1 / 1,77:1, que es lo que deja `on-surface-variant` al 38 %. */
 .m3-radio {
@@ -263,11 +264,14 @@
   color: var(--_m3-radio-disabled);
 }
 
-/* --- Error (extensiÃ³n) ---------------------------------------------------- */
+/* --- Error (extensión) ---------------------------------------------------- */
 
-/* El selector empata en especificidad con el de seleccionado y va despuÃ©s, asÃ­
- * que tambiÃ©n tiÃ±e el anillo, el punto y la capa de estado cuando estÃ¡ marcado.
- * Deshabilitado manda el gris del 38 %, asÃ­ que el error no lo pisa. */
+/* El selector empata en especificidad con el de seleccionado y va después, así
+ * que también tiñe el anillo, el punto y la capa de estado cuando está marcado.
+ * Deshabilitado manda el gris del 38 %, así que el error no lo pisa. Las reglas
+ * de énfasis de hover, foco y pulsado excluyen la clase del grupo tanto en un
+ * ancestro como en la propia fila (radio suelto sin `<fieldset>`), para que el
+ * error siga ganando. */
 .m3-radio-group--error
   .m3-radio__input:not(:disabled)
   ~ .m3-radio__label
@@ -287,9 +291,16 @@
     border-color: Highlight;
   }
 
-  /* Los fondos se fuerzan a Canvas: sin esto el punto desaparecerÃ­a. */
+  /* Los fondos se fuerzan a Canvas: sin esto el punto desaparecería. */
   .m3-radio__input:checked ~ .m3-radio__label .m3-radio__dot {
     background: Highlight;
+  }
+
+  /* La capa de estado también es un color de autor: sin esto se fuerza a
+   * Canvas y el hover y el pulsado desaparecen. Checkbox y Switch la fuerzan
+   * igual para no perder el estado en alto contraste. */
+  .m3-radio__control::before {
+    background: CanvasText;
   }
 
   /* Deshabilitado: gris del sistema en vez de la opacidad del 38 %, que sobre
