@@ -69,6 +69,28 @@
         padding-block: 8rem;
       }
 
+      /* A 320 el escenario se queda sin ancho: dos celdas por fila dejan la
+         burbuja `--end` a 23 px del borde y el documento gana scroll
+         horizontal aunque el tooltip esté cerrado. En columna, cada anclaje
+         queda centrado y las burbujas laterales caben. Es andamiaje de la
+         vista previa, no del componente. */
+      @media (max-width: 600px) {
+        .stage {
+          padding-inline: var(--space-2);
+          /* A este ancho un `--start` / `--end` no cabe a un lado del
+             disparador sin el volteo del behavior. El escenario recorta lo
+             que se sale en horizontal en vez de abrir scroll en la página;
+             `clip` deja el eje vertical visible, así que la burbuja sigue
+             sobresaliendo por arriba y por abajo. */
+          overflow-x: clip;
+        }
+
+        .stage--wide {
+          flex-direction: column;
+          gap: var(--space-5);
+        }
+      }
+
       .cell {
         display: grid;
         justify-items: center;
@@ -264,10 +286,11 @@
         </p>
         <h1 class="m3-type-display-small m3-type--emphasized">Tooltip</h1>
         <p class="m3-type-body-large preview__lead">
-          Burbuja de una línea que etiqueta un control sin texto o aclara un
-          icono. Aparece al pasar el puntero y al llegar con el teclado; no
-          acepta puntero, no se enfoca y no tapa al disparador. Recorre la página
-          con el ratón o con <span class="key">Tab</span> para verla.
+          Burbuja que etiqueta un control sin texto o aclara un icono: una línea
+          corta o varias hasta 200 dp de ancho. Aparece al pasar el puntero y al
+          llegar con el teclado; no acepta puntero, no se enfoca y no tapa al
+          disparador. Recorre la página con el ratón o con
+          <span class="key">Tab</span> para verla.
         </p>
       </header>
 
@@ -313,6 +336,37 @@
               </span>
             </span>
             <span class="caption">texto de una línea</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Multilínea</h2>
+        <p class="m3-type-body-medium muted">
+          Segunda variante del kit: ancho fijo de <strong>200 dp</strong> —184 de
+          texto— y alto que crece, cuatro líneas de 16 dp más el padding dan
+          <strong>72 dp</strong>. El paquete no separa las variantes en el
+          marcado: la misma burbuja se ajusta al texto hasta 200 dp y, si no
+          cabe, envuelve y crece en alto. El texto va alineado al inicio de la
+          línea, como en el kit.
+        </p>
+        <div class="stage stage--wide">
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Informe mensual"
+                aria-describedby="tt-multilinea"
+              >
+                <span class="m3-icon" aria-hidden="true">description</span>
+              </button>
+              <span class="m3-tooltip m3-tooltip--top" role="tooltip" id="tt-multilinea">
+                El informe de noviembre está listo y se enviará al equipo en
+                cuanto termine la revisión de la carpeta compartida.
+              </span>
+            </span>
+            <span class="caption">--top · 200 × 72</span>
           </div>
         </div>
       </section>
