@@ -753,7 +753,11 @@
   }
 
   .m3-date-picker__toolbar {
-    padding-inline: var(--space-2);
+    /* El 8 fijo del eje, no `--space-2`: ese token está en rem y a 200 % de
+       texto mide 16, así que el periodo se separaba 8 del eje que comparten
+       la cabecera y la rejilla (medido: 16 frente a 8). Los ejes que dependen
+       de la retícula van en px; solo el aire decorativo escala. */
+    padding-inline: var(--m3-date-picker-padding-inline);
   }
 
   .m3-date-picker__weekdays,

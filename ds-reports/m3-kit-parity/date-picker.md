@@ -31,6 +31,9 @@ de `--m3-date-picker-gap-header` (4 → 36) y se añaden `--m3-date-picker-actio
 `--m3-date-picker-action-radius`.
 
 Fecha: 2026-12-03 · Rama `parity/overlays` · Base `c12502e`, árbol limpio.
+Re-verificado por el agente adversario (§8): un **P2** corregido —el eje del toolbar con
+el texto al 200 % por debajo de 400 px—, tres observaciones P3 y el resto del informe
+confirmado con medida, incluida la aritmética de 572 y el estado hoy + elegido.
 Fuente: espejo `figma/material3` — página **Date & time pickers** (`55141:14175`),
 `COMPONENT_SET` **Modal date picker** (`51954:18136`, 3 variantes), **Input date picker**
 (`51954:18540`), **Docked input date picker [desktop]** (`51954:18567`) y el bloque
@@ -200,10 +203,14 @@ sombra y sin borde. El paquete conserva el **nivel 3** en el modal y el anillo i
 8. **La rejilla ya no se encoge.** `flex: 1 1 auto` → **`flex: 1 0 auto`**. En un modal al
    200 % de texto el flex encogía la rejilla por debajo de sus filas (284 para 384 de
    contenido) y la última semana se pintaba **100 px encima del pie**; ahora la tarjeta
-   scrollea y las filas conservan su altura. Crece igual si el consumidor fija la altura
-   de la tarjeta.
-9. **320.** La consulta `< 400px` mantiene el 8 de relleno y añade el 8 al fin del
-   toolbar; la cabecera y el periodo siguen compartiendo eje con la rejilla.
+   scrollea y las filas conservan su altura. El crecimiento también funciona al revés: si
+   el consumidor da a la tarjeta más alto del natural, la rejilla se queda con el aire
+   sobrante (medido: tarjeta de 700 → rejilla de 464). **Solo el modal scrollea**: el
+   docked conserva `overflow: clip`, así que una altura fijada *menor* que 572 recorta el
+   pie en vez de desplazarlo (§8, P3).
+9. **320.** La consulta `< 400px` mantiene el 8 de relleno y da al toolbar **el mismo 8
+   fijo** (`--m3-date-picker-padding-inline`, no `--space-2`, que es rem) para que la
+   cabecera, el periodo y la rejilla compartan eje también con el texto al 200 %.
 10. **Comentarios.** La cabecera del archivo publica la aritmética nueva (572 y el desfase
     del marco del kit) y cada bloque explica el número que ahora aplica. El bloque
     `forced-colors` no necesitó cambios: el anillo de hoy y el día elegido ya se
@@ -304,7 +311,7 @@ Medido sobre el modal real (`#dp-live`) con `date-picker-a11y.js`:
 | Etiqueta (`on-surface-variant`) | 7,14:1 | 5,24:1 |
 | Periodo (`on-surface-variant`) | 7,14:1 | 5,24:1 |
 | Letras de los días (`on-surface`) | 13,07:1 | 10,40:1 |
-| Número del día (`on-surface`) | 7,14:1 | 5,24:1 |
+| Número del día (`on-surface`) | 13,07:1 | 10,40:1 |
 | Día de otro mes (`on-surface-variant`) | 7,14:1 | 5,24:1 |
 | Hoy (`primary`) | 11,06:1 | 5,23:1 |
 | Acción (`primary`) | 11,06:1 | 5,23:1 |
@@ -369,6 +376,131 @@ letras suben a 13,07 / 10,40 al pasar a `on-surface`. El deshabilitado queda exe
 
 ## 7. Cierre
 
-Cambios en `src/components/date-picker.css` (+136/−51 con el preview) y
-`preview/date-picker.html`. Sin cambios de behavior, sin tokens globales, sin tocar otros
-componentes. El commit es `feat(date-picker): paridad con el Material 3 Design Kit`.
+Cambios en `src/components/date-picker.css` (+136/−51 con el preview, más +6/−1 del
+ajuste del eje que cierra el §8) y `preview/date-picker.html`. Sin cambios de behavior, sin
+tokens globales, sin tocar otros componentes. Los commits son
+`feat(date-picker): paridad con el Material 3 Design Kit` y, tras la re-verificación
+adversaria, `fix(date-picker): mantiene el eje del toolbar con el texto al 200 %`.
+
+## 8. Re-verificación adversaria
+
+Segunda pasada, mismo espejo y medidas nuevas: `date-picker-adv.js` (cuatro bloques,
+solape, eje, anillos contra el recorte, ajuste del pie), `date-picker-states.js` (puntero
+grueso real y árbol de accesibilidad), `date-picker-today-selected.js`,
+`date-picker-flex200.js`, `date-picker-height.js` y `date-picker-coarse.js`, además de los
+probes del §5. **Un defecto corregido** (P2) y tres observaciones que se dejan como están.
+
+### 8.1 La aritmética, contra el espejo y contra el navegador
+
+El marco `Type=Day` (`51954:18137`) mide 524 porque su `Local Calendar grid`
+(`51954:18148`) declara **288** con siete filas de 48 dentro: `Week 6` (`51954:18204`)
+empieza en **y = 1001** y `Local Actions` (`51954:18212`) también, así que el kit pinta la
+sexta semana (1001–1049) **debajo** del pie (1001–1061). La suma honesta es la que sigue el
+paquete: **120 + 56 + 336 + 60 = 572**, y es lo que mide el navegador en las seis tarjetas
+del preview: cabecera **120**, fila de mes **56**, rejilla **336** (fila de letras 48 +
+seis de 48) y pie **60**, con `lastRowToFooter = 0` y `internalOverflow = [0, 0]` en cada
+una. Las seis semanas caben.
+
+### 8.2 El `flex: 1 0 auto` a 200 % (360 y 320)
+
+| Escenario | Tarjeta | Bloques | Última fila → pie | Scroll |
+|---|---|---|---|---|
+| modal real, 360, raíz 32 | 328 × 768 | 364 + 80 + 384 + 140 | 0 | 200 px |
+| modal real, 320, raíz 32 | 288 × 768 | 364 + 80 + 432 + 140 | 0 | 248 px |
+| docked, 360, raíz 32 | 312 × 1016 | 364 + 80 + 432 + 140 | 0 | — |
+
+Contraprueba del valor anterior en la misma ventana (360, raíz 32, modal real): con
+`flex: 1 1 auto` la rejilla caía a **184** para 384 de contenido y la fila 6 acababa
+**200 px dentro del pie**; con `1 0 auto` mide 384, el pie empieza justo donde termina la
+fila y la tarjeta scrollea esos 200. Las filas conservan sus 48 en ambos casos, así que el
+defecto era de encogimiento, no de contenido. El pie envuelve a dos filas (140) y el anillo
+de foco de 5 px (3 + 2) sigue dentro del recorte.
+
+### 8.3 Fila de mes, sin tocar el DOM
+
+- DOM intacto (prev → periodo → next). Tabulación medida dentro del modal real:
+  `Mes anterior` (x 712) → `Mes siguiente` (x 760) → día 17 → Cancelar → Aceptar. De
+  izquierda a derecha, como el orden visual.
+- Árbol de accesibilidad: la rejilla es `grid` con nombre **«diciembre de 2026»** (sale del
+  `aria-labelledby` al periodo); los dos `nav` son `button` con nombre «Mes anterior» y
+  «Mes siguiente». El periodo se anuncia en su sitio, entre las dos flechas, y sigue siendo
+  `aria-live` (`paragraph`, `live: polite`).
+- RTL: `prev` a la derecha de `next` (x 874 / 826) y el nombre de la rejilla es
+  «ديسمبر 2026»; el tabulador entra por el borde de inicio.
+
+### 8.4 Rejilla, hoy y hoy + elegido
+
+- Paso de columna 48, círculo 40, fila de letras 48 con `body-large` 16/24/400
+  `on-surface`; hoy con `outline 1px solid primary` y `offset −1`.
+- **Hoy + elegido, medido** (no solo razonado): se selecciona el 3/12/2026 en el modal real
+  → la celda acumula `--today --selected`, conserva `aria-selected="true"` **y**
+  `aria-current="date"` (uno de cada en toda la tarjeta), círculo 39,98 con fondo `primary`,
+  texto `on-primary`, y `outline 1px primary` con offset −1 sobre el mismo `primary`: el
+  anillo desaparece y la información sigue en el DOM. La cabecera pasa a «3 de diciembre de
+  2026» y el roving queda en esa celda.
+
+### 8.5 Pie
+
+- 60 (8/12/12) con cajas visibles de 40, radio 20 y relleno 16 a 100 %; a 320 × 200 %
+  envuelve a dos filas (140) sin desbordar la tarjeta ni recortar el anillo.
+- Target: con `Emulation.setTouchEmulationEnabled` (el `pointer: coarse` de verdad, no una
+  media emulada) `elementFromPoint` a 3 px por fuera de la caja devuelve la acción por los
+  cuatro lados en Cancelar y en Aceptar. En puntero fino no hay `::after`, igual que
+  `button.css` y `dialog.css`.
+- Los anillos del día en la primera y la última columna caen dentro de la tarjeta en las
+  seis variantes y en los cuatro escenarios.
+
+### 8.6 Accesibilidad
+
+`date-picker-a11y.js` sobre `#dp-live`, idéntico antes y después del ajuste: `role="grid"`
+con **7** columnheaders, **42** gridcells, **1** `aria-selected`, **1** `aria-current`, **1**
+tabbable; foco inicial en el 17/12; `→` 18, `↓` 25, `Inicio` 21, `Fin` 27, `Av Pág`
+27/01/2027, `Re Pág` de vuelta, `Enter` selecciona y actualiza cabecera y roving; target 48
+a ±3 por los cuatro lados; `Esc` cierra y devuelve el foco al disparador. Colores forzados
+con `adv-run --media forced-colors=active`: borde `1px CanvasText` sobre `Canvas`, sin
+sombra, hoy y elegido en `Highlight`, capas de estado en `display: none`.
+
+### 8.7 Regresión
+
+- `preview/dialog.html` a 320 × 800: `scrollWidth 320`, sin desborde.
+- `preview.html` a 320 sí desborda (504), pero es su andamiaje (`header`, `h1` y `section`
+  de 504), no el date picker: ninguna regla del commit sale de `.m3-date-picker*` y el
+  css-audit no encuentra selectores compartidos entre archivos. El commit no toca
+  `preview.html` ni `index.css`.
+- css-audit: 42 archivos, 595 definidas / 572 usadas, PROBLEMAS 0, con los mismos dos
+  tokens ajenos de siempre (`--m3-slider-value`, `--m3-time-picker-angle`). motion-audit:
+  37 archivos, P1 0 · P2 6 · P3 4, sin una línea de `date-picker.css`.
+- `preview/date-picker.html` a 320 y a 1280: `[0, 0]` en el documento y en cada tarjeta.
+
+### 8.8 Defecto corregido — P2
+
+**El eje del toolbar se rompía con el texto al 200 % por debajo de 400 px.** La consulta
+`<400px` daba al toolbar `padding-inline: var(--space-2)`, un token **en rem**: a 100 % son
+8 y coincide con el 8 fijo de cabecera y rejilla, pero con la raíz a 32 px son **16**.
+Medido a 360 × 200 %: cabecera 8, rejilla 8, periodo **16** — el mes arrancaba 8 px a la
+derecha del eje que el §4.9 decía compartir. Ahora el toolbar toma
+`--m3-date-picker-padding-inline`, que es 8 fijo a cualquier tamaño de texto (a 100 % el
+valor no cambia: 8/8 en las seis tarjetas a 320, 16/16 a 1280). Criterio: los ejes que
+dependen de la retícula van en px; solo el aire decorativo (`--space-*`) escala con el
+texto. Commit `fix(date-picker): mantiene el eje del toolbar con el texto al 200 %`.
+
+### 8.9 Observaciones que se dejan como están
+
+- **P3 — docked con altura fijada menor que 572.** `flex: 1 0 auto` + `overflow: clip`
+  dejan el pie fuera de la tarjeta (medido con `block-size: 400px`: el pie acaba en 1327 y
+  la tarjeta en 1215). Antes el flex encogía la rejilla y el pie quedaba dentro, pero con
+  las filas solapadas; es la misma disyuntiva que el kit resuelve recortando su sexta
+  semana (`clipsContent: true`). El contrato no publica altura fija para el docked y el
+  modal —el caso que sí la tiene— ya scrollea. Queda escrito en el §4.8.
+- **P3 — los targets de 48 de los días se solapan 4 px entre columnas a ≤320.** Con
+  `column-gap: 4` e `inset: -4`, el hueco entre dos círculos pertenece al día siguiente. El
+  `::after` no cambió en este commit y el target resultante (44,3) sigue por encima de los
+  24 px de la WCAG 2.5.8.
+- **P3 — la retícula responde al viewport, no al contenedor.** Un docked de 320 dentro de
+  una ventana de 1280 no entra en la consulta `<400px` y dibuja círculos de 34,28 con 8 de
+  hueco; a 320 de ventana son 36,34 con 4 (tabla del §5). Es anterior al commit y
+  arreglarlo pide una container query, no un ajuste de valores.
+- **Corregido en este informe:** la tabla de contraste del §5 atribuía al «número del día»
+  el 7,14 / 5,24, que es el valor del día de otro mes (el probe muestrea el primer
+  `.m3-date-picker__day`, que es el 30 de noviembre). Un día del mes va en `on-surface`:
+  **13,07 / 10,40**.
