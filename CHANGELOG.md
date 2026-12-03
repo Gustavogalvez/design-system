@@ -3,6 +3,47 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.3.0 — 2026-12-02
+
+Navigation rail Expressive (collapsed, expanded y modal) según la guía de M3.
+Sin cambios de clases
+ni de markup existentes: la variante colapsada sigue igual y todo lo nuevo es
+aditivo.
+
+### Añadido
+
+- **Variante expanded** (`m3-navigation-rail--expanded`): 220–360 de ancho, ítem
+  horizontal de 64 con la píldora de 56 a todo el ancho (16 de sangría) y
+  etiqueta `label-large`. La etiqueta activa pasa a `on-secondary-container`.
+- **Variante modal** (`m3-navigation-rail--modal` dentro de
+  `.m3-navigation-rail-container`): panel flotante con radio *large*, elevación
+  2, scrim, foco atrapado y cierre por Escape o scrim.
+- **Menú de expansión**: header con menú que alterna collapsed/expanded o abre
+  el modal, con `aria-expanded` y etiqueta accesible sincronizadas.
+- **FAB anidado** (`.m3-navigation-rail__fab`): elevación 0 en el rail y morph a
+  Extended FAB al expandir.
+- **Badges** (`.m3-navigation-rail__badge`): en la esquina del icono cuando el
+  rail está colapsado y junto a la etiqueta cuando está expandido.
+- **Modificadores**: `--narrow` (80), `--divided` (divisor en el borde del
+  contenido), `--elevated` (nivel 1) y `--center` (destinos centrados sin mover
+  el menú ni el FAB).
+- **Behavior `navigation-rail.js`** con tipos: flechas entre destinos,
+  Home/End, Escape, foco atrapado en el modal y devolución del foco.
+
+### Corregido
+
+- El centrado ya no arrastra el header: usa márgenes automáticos en el primer y
+  último destino.
+- La capa de estado del ítem activo horizontal usa la tinta de la píldora.
+- La variante colapsada conserva sus 96/44/4/56×32 y su entrada de píldora.
+
+### Notas
+
+- El cambio collapsed ↔ expanded es instantáneo: M3 no publica tokens para esa
+  transición y animar solo el ancho deja el ítem en un layout inválido.
+- «Hide when collapsed» se resuelve con la variante modal y un disparador
+  externo. El modo XR (orbe) y el *predictive back* de Android quedan fuera del
+  alcance web.
 ## 0.2.0 — 2026-12-02
 
 Pase de **estilos y movimiento** sobre los 36 componentes, auditado de forma

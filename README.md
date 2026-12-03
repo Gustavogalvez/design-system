@@ -85,7 +85,7 @@ Firefox 128+**.
 
 ## Behaviors
 
-Los módulos de `src/behaviors/` son opcionales. **Nueve de ellos se
+Los módulos de `src/behaviors/` son opcionales. **Diez de ellos se
 autoinicializan al importarse** (`tabs`, `menu` y `time-picker` no). Para
 inicializar a mano:
 
@@ -147,7 +147,7 @@ implica respaldo.
 | Menu | `.m3-menu-anchor` | `behaviors/menu.js` |
 | Navigation bar | `.m3-navigation-bar` | — |
 | Navigation drawer | `.m3-navigation-drawer` | `behaviors/navigation-drawer.js` |
-| Navigation rail | `.m3-navigation-rail` | — |
+| Navigation rail | `.m3-navigation-rail` | `behaviors/navigation-rail.js` (menú y modal) |
 | Progress | `.m3-progress` | — |
 | Radio | `.m3-radio-group` | nativo |
 | Search | `.m3-search` | `behaviors/search.js` |
@@ -242,6 +242,66 @@ Deshabilitado: el atributo nativo `disabled` en el input (la clase
 `m3-field--disabled` existe para contenedores no nativos, pero no deshabilita
 un input por sí sola). Si el campo va sobre un contenedor tonal, define
 `--text-field-label-background` con ese mismo color.
+
+### Navigation rail
+
+Dos variantes con el mismo markup: colapsada (96; 80 con `--narrow`) y expandida
+(220–360 con `--expanded`). El estado es una clase, así que funciona sin JS; el
+behavior añade menú, flechas y modal.
+
+```html
+<nav class="m3-navigation-rail" data-navigation-rail aria-label="Principal">
+  <div class="m3-navigation-rail__header">
+    <button class="m3-navigation-rail__menu m3-icon-button" type="button"
+            aria-expanded="false" aria-label="Expandir navegación"
+            data-navigation-rail-toggle>
+      <span class="m3-icon" aria-hidden="true">menu</span>
+    </button>
+    <a class="m3-navigation-rail__fab m3-fab" href="/crear" aria-label="Crear">
+      <span class="m3-icon" aria-hidden="true">add</span>
+      <span class="m3-navigation-rail__fab-label">Crear</span>
+    </a>
+  </div>
+
+  <a class="m3-navigation-rail__item" href="/hoy" aria-current="page">
+    <span class="m3-navigation-rail__indicator">
+      <span class="m3-icon" aria-hidden="true">home</span>
+    </span>
+    <span class="m3-navigation-rail__label">Hoy</span>
+    <span class="m3-navigation-rail__badge"><span class="m3-badge">3</span></span>
+  </a>
+</nav>
+```
+
+- **Expandido**: `m3-navigation-rail--expanded`. El ítem pasa a fila y la
+  píldora envuelve icono y etiqueta (configuración *full width* de la guía).
+- **Modal**: envuelve el rail expandido en
+  `<div class="m3-navigation-rail-container" data-navigation-rail-modal>` con
+  un `.m3-navigation-rail__scrim` y añade `m3-navigation-rail--modal`. El
+  disparador puede estar fuera con `aria-controls="<id del nav>"`.
+- **Modificadores**: `--narrow` (80), `--divided` (divisor en el borde del
+  contenido), `--elevated` (nivel 1 si el contenido pasa por debajo) y
+  `--center` (destinos centrados; el menú y el FAB siguen arriba).
+- Sin `--expanded`, el rail reserva `TopSpace` (44). Con header, esa franja es
+  el header y crece con el menú y el FAB.
+
+Límites y equivalencias:
+
+- La variante colapsada es el **equivalente funcional al baseline** de M3, que
+  la guía ya no recomienda; el paquete conserva ese comportamiento.
+- El **expanded sustituye al navigation drawer**. Su píldora ocupa todo el
+  ancho, que es la configuración que la guía permite («to resemble the baseline
+  navigation drawer»); la que abraza solo la etiqueta necesitaría otro markup.
+- **«Hide when collapsed»** se resuelve con la variante modal y un disparador
+  externo, no con otro estado.
+- El cambio **collapsed ↔ expanded es instantáneo**: M3 no publica tokens para
+  esa transición y animar solo el ancho deja la etiqueta en un layout inválido.
+- El **icono del menú** cambia de glifo al expandir con
+  `m3-navigation-rail__menu-icon--expand` y `--collapse` (dos `<span>`).
+- Si ocultas la etiqueta visual, el destino necesita **`aria-label`**: el
+  nombre accesible no puede depender de un texto oculto.
+- El **badge** no debe entrar en el nombre accesible: márcalo `aria-hidden` o
+  describe el estado en el `aria-label` del destino.
 
 ### Superficie
 

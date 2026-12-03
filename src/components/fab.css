@@ -34,6 +34,9 @@
   border-radius: var(--m3-fab-shape);
   background: var(--m3-fab-container);
   color: var(--m3-fab-on-container);
+  /* Puede ser un <a>: el subrayado del navegador no pinta nada en una
+   * superficie elevada y aparecía bajo el icono o la etiqueta. */
+  text-decoration: none;
   box-shadow: var(--m3-fab-elevation);
   font-family: inherit;
   line-height: 1;
