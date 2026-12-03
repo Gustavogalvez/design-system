@@ -55,12 +55,13 @@ a Google y en la UE se ha considerado un incumplimiento del RGPD (LG München I,
 ## Personalización por componente
 
 Cada componente expone sus propias variables `--m3-<componente>-*` en su archivo
-CSS (`--m3-button-height`, `--m3-tabs-indicator-thickness`, etc.). Tres no las
-define el CSS y vienen de fuera:
+CSS (`--m3-button-height`, `--m3-tabs-indicator-thickness`, etc.). Estas vienen
+de fuera:
 
 | Variable | Quién la define |
 |---|---|
 | `--m3-slider-value` | El consumidor (0–100) si no usa el `<input type="range">` |
+| `--m3-slider-start` / `--m3-slider-end` | El consumidor, solo en el rango (0–100); el CSS declara 0 y 100 |
 | `--m3-divider-length` | El consumidor, para un divider vertical de longitud fija |
 | `--m3-time-picker-angle` | El behavior del time picker, con el ángulo de la manecilla |
 

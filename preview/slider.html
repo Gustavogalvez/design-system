@@ -617,6 +617,7 @@
                     max="100"
                     step="1"
                     value="30"
+                    name="volumen-min"
                     aria-label="Volumen mínimo"
                     data-unit="%"
                   />
@@ -631,6 +632,7 @@
                     max="100"
                     step="1"
                     value="70"
+                    name="volumen-max"
                     aria-label="Volumen máximo"
                     data-unit="%"
                   />
@@ -900,10 +902,14 @@
         if (!start || !end) continue;
         let drag = null;
         const valueAt = (clientX) => {
-          const rect = range.querySelector(".m3-slider__range").getBoundingClientRect();
+          /* La pista nativa está sangrada 18 px (--_padding). Medir sobre
+           * `.m3-slider__range` desplazaba el valor hasta un 7 % a 320 px. */
+          const track = range
+            .querySelector(".m3-slider__track")
+            .getBoundingClientRect();
           const pct = Math.max(
             0,
-            Math.min(1, (clientX - rect.left) / rect.width)
+            Math.min(1, (clientX - track.left) / track.width)
           );
           const min = Number(start.min || 0);
           const max = Number(start.max || 100);
@@ -917,6 +923,7 @@
         };
         range.addEventListener("pointerdown", (event) => {
           if (event.target.closest("input")) return;
+          if (start.disabled || end.disabled) return;
           const value = valueAt(event.clientX);
           const startValue = Number(start.value);
           const endValue = Number(end.value);

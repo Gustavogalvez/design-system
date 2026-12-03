@@ -249,6 +249,15 @@
     var(--_stop) calc(var(--_stop-alpha) * 100%),
     transparent
   );
+  /* Stop del extremo de inicio. El slider simple nunca deja pista inactiva
+   * allí (el relleno nace en 0), así que arranca apagado; la variante centrada
+   * lo enciende porque sus dos extremos pueden quedar inactivos, como el kit. */
+  --_stop-left-alpha: 0;
+  --_stop-left-color: color-mix(
+    in oklab,
+    var(--_stop) calc(var(--_stop-left-alpha) * 100%),
+    transparent
+  );
 
   -webkit-appearance: none;
   appearance: none;
@@ -276,9 +285,9 @@
   outline: none; /* el foco se dibuja como anillo alrededor del handle */
 }
 
-/* Pista: tres capas. Arriba el relleno activo, en medio el stop de extremo y
-   abajo la pista inactiva (partida en dos si la variante es centrada). El hueco
-   entre activo e inactivo deja ver el fondo. */
+/* Pista: cuatro capas. Arriba el relleno activo, después los stops de extremo
+   (inicio y fin) y abajo la pista inactiva (partida en dos si la variante es
+   centrada). El hueco entre activo e inactivo deja ver el fondo. */
 .m3-slider__input::-webkit-slider-runnable-track {
   block-size: var(--_track);
   border-radius: var(--md-sys-shape-corner-full);
@@ -291,6 +300,7 @@
       transparent var(--_fill-end)
     ),
     radial-gradient(circle, var(--_stop-color) 0 2px, transparent 2px),
+    radial-gradient(circle, var(--_stop-left-color) 0 2px, transparent 2px),
     linear-gradient(
       to right,
       var(--_track-inactive) 0 var(--_rest-a-end),
@@ -298,9 +308,9 @@
       var(--_track-inactive) var(--_rest-b-start)
     );
   background-repeat: no-repeat;
-  background-size: 100% 100%, 4px 4px, 100% 100%;
+  background-size: 100% 100%, 4px 4px, 4px 4px, 100% 100%;
   /* 4 px deja el punto de 4 a 6 dp del borde de la pista, como el kit. */
-  background-position: 0 0, calc(100% - 4px) 50%, 0 0;
+  background-position: 0 0, calc(100% - 4px) 50%, 4px 50%, 0 0;
 }
 
 .m3-slider__input::-webkit-slider-thumb {
@@ -336,13 +346,14 @@
       transparent var(--_fill-end)
     ),
     radial-gradient(circle, var(--_stop-color) 0 2px, transparent 2px),
+    radial-gradient(circle, var(--_stop-left-color) 0 2px, transparent 2px),
     linear-gradient(
       to left,
       var(--_track-inactive) 0 var(--_rest-a-end),
       transparent var(--_rest-a-end) var(--_rest-b-start),
       var(--_track-inactive) var(--_rest-b-start)
     );
-  background-position: 0 0, 4px 50%, 0 0;
+  background-position: 0 0, 4px 50%, calc(100% - 4px) 50%, 0 0;
 }
 
 /* Firefox: la pista y el progreso son elementos separados; el progreso
@@ -411,6 +422,10 @@
     50%,
     calc(var(--_track-center) + var(--_gap-current))
   );
+  /* El extremo de inicio también puede quedar inactivo, así que lleva su stop
+   * (el kit lo repite en la pista inactiva izquierda). Se apaga solo cuando el
+   * relleno nace en el borde, es decir, en el mínimo. */
+  --_stop-left-alpha: clamp(0, calc(var(--m3-slider-value, 50) / 5), 1);
 }
 
 .m3-slider--centered .m3-slider__input::-moz-range-track {
@@ -423,8 +438,29 @@
       var(--_track-active) var(--_fill-start) var(--_fill-end),
       transparent var(--_fill-end) var(--_rest-b-start),
       var(--_track-inactive) var(--_rest-b-start)
-    );
-  background-size: 100% 100%;
+    ),
+    radial-gradient(circle, var(--_stop-left-color) 0 2px, transparent 2px),
+    radial-gradient(circle, var(--_stop-color) 0 2px, transparent 2px);
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 4px 4px, 4px 4px;
+  background-position: 0 0, 4px 50%, calc(100% - 4px) 50%;
+}
+
+/* Mismo espejo que el path de WebKit: `to left` invierte el degradado y los
+ * stops cambian de lado. */
+.m3-slider--centered .m3-slider__input:dir(rtl)::-moz-range-track {
+  background-image:
+    linear-gradient(
+      to left,
+      var(--_track-inactive) 0 var(--_rest-a-end),
+      transparent var(--_rest-a-end) var(--_fill-start),
+      var(--_track-active) var(--_fill-start) var(--_fill-end),
+      transparent var(--_fill-end) var(--_rest-b-start),
+      var(--_track-inactive) var(--_rest-b-start)
+    ),
+    radial-gradient(circle, var(--_stop-left-color) 0 2px, transparent 2px),
+    radial-gradient(circle, var(--_stop-color) 0 2px, transparent 2px);
+  background-position: 0 0, calc(100% - 4px) 50%, 4px 50%;
 }
 
 .m3-slider--centered .m3-slider__input::-moz-range-progress {
@@ -615,9 +651,12 @@
   background-repeat: repeat-x;
 }
 
-/* Deja el punto del asa fuera de la capa inactiva. La máscara tiene dos
- * bandas para que el rango oculte los dos asas. */
-.m3-slider__ticks::before {
+/* Deja el punto del asa fuera de las dos capas de marcas: la inactiva y la
+ * activa. Sin esto, la activa repinta el punto en el hueco de 6 dp junto al
+ * asa (se ve como un punto suelto en 0 y en 100). La máscara tiene dos bandas
+ * para que el rango oculte los dos asas. */
+.m3-slider__ticks::before,
+.m3-slider__ticks::after {
   -webkit-mask-image: linear-gradient(
     to right,
     #000 0 var(--_hole-a-start),
@@ -636,7 +675,8 @@
   );
 }
 
-.m3-slider__ticks:dir(rtl)::before {
+.m3-slider__ticks:dir(rtl)::before,
+.m3-slider__ticks:dir(rtl)::after {
   -webkit-mask-image: linear-gradient(
     to left,
     #000 0 var(--_hole-a-start),
@@ -901,9 +941,14 @@
     display: none;
   }
 
+  /* Los dos inputs del rango ocupan el mismo ancho: si el de arriba recupera el
+   * puntero, se traga todos los clics y el asa de abajo deja de poder
+   * arrastrarse (el usuario solo alcanza el máximo). Se mantiene el puntero
+   * apagado en la caja y activo en cada pomo, como en modo normal: cada asa se
+   * arrastra directamente y la pista la resuelve el consumidor. */
   .m3-slider--range .m3-slider__input {
     padding-inline: 0;
-    pointer-events: auto;
+    pointer-events: none;
   }
 
   .m3-slider__track {

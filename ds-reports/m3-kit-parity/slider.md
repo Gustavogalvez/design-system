@@ -321,3 +321,85 @@ decorativo.
 Debe salir `checks: 139, failures: 0` a 1280 y a 320, `ok: true` con
 `console: []` en la pasada simple, `PROBLEMAS: 0` y ninguna entrada de
 `slider.css` en `motion-audit`.
+
+## 10. Re-verificación adversaria
+
+Sonda propia (independiente de `slider-kit.js`), muestreo de píxeles sobre la
+captura a escala 1, teclado real por CDP, árbol AX, `forced-colors` y
+`prefers-reduced-motion` emulados, a 1280 × 900, 1280 × 7200 y 320 × 800, en
+oscuro y en claro. **84/84 comprobaciones propias, 0 fallos, 0 desborde**, y la
+matriz del autor sigue en **139/0** a 1280 y a 320. `css-audit` 0 problemas y
+`motion-audit` sin entradas de `slider.css`.
+
+### 10.1 Medido y confirmado sin cambios
+
+| Comprobación | Medición |
+|---|---|
+| Tallas (1280 y 320) | pista 16/24/40/56/96; asa 4×44/44/52/68/108; icono 0/0/24/24/32; target 48/48/52/68/108; capa 40×40 centrada en el asa en las cinco |
+| Geometría XS real (píxeles, 640 px de rail) | pista 194–798 (604 × 16); asa 494–497 × 5438–5481 (4 × 44); huecos 488–493 y 498–503 (6 + 6); relleno al 50 % termina en 487 = centro − 8 |
+| Stop de extremo | centro 792 = 6 dp del borde de la pista; **coincide exactamente con la marca 0/100** (delta 0) — la fórmula `calc(100% - 4px)` sí da centro 6 porque el porcentaje resta el tamaño de la imagen |
+| Marcas | 11 puntos de 4 × 4, primero y último a 6 dp; `on-primary` sobre activo, `on-secondary-container` sobre inactivo; a 0/50/80/100 y a 320 (paso 19,2) |
+| Indicador | 48 × 44 exactos (offsetWidth/Height), 4 dp sobre el asa, centrado en el asa salvo ±4 en 0/100 por el clamp al rail; `inverse-surface`/`inverse-on-surface` (7,1 en claro, 7,06 en oscuro) |
+| Centrada | relleno del asa (±8) al ancla del 50 %, sin hueco en el ancla (píxeles: 165–349 con asa en 156,8); RTL espeja correctamente porque la regla `:dir(rtl)` invierte el degradado (350–534 con asa en 543,2) |
+| Rango 30–70 | tramo activo 384–607; asas en 374–377 y 614–617; huecos 6/6; stops a 6 dp en ambos extremos; el stop desaparece cuando no queda pista inactiva |
+| Contrato mínimo | `<div class="m3-slider"><div class="m3-slider__rail"><input type="range">` sin variables: target 48, padding 18, relleno al 50 % del `@property`, 0 desborde; también funciona sin `.m3-slider__rail` |
+| `@property` | `--m3-slider-value: 20%` (inválido) cae al inicial 50 (capa en el centro, no en el 20 %); `--m3-slider-start: 30%` cae a 0 y el degradado no se invalida |
+| Teclado | Tab 4 → volumen; ArrowRight 35→36, Home→0, End→100; salida, indicador, `aria-valuetext` y `--m3-slider-value` siguen al valor. Rango: Tab 17 → mínimo, End→69 (máximo intacto en 70), ←→68; Tab 18 → máximo, Home→31 |
+| AX | `role: slider` nativo; nombres «Volumen», «Volumen mínimo», «Volumen máximo»; `valuemin 0`, `valuemax 100`, valor 35/30/70; el deshabilitado expone `disabled` |
+| Deshabilitado | foco/hover/pulsado forzados no encienden capa, anillo ni indicador; asa 4 |
+| Contraste claro | 6,09 primary/página · 5,65 primary/inactiva · 6,09 on-primary/primary · 6,11 stop/inactiva · 7,10 indicador (recalculado, coincide con el informe) |
+| `forced-colors` / motion | control nativo con `accent-color: Highlight`, decoración oculta, 0 desborde; `state`/`bubble`/`ring` con `transition: none` (el pomo hereda el 1 ms global de `base.css`) |
+
+### 10.2 Diferencias encontradas y corregidas
+
+| # | Severidad | Hallazgo | Evidencia | Corrección |
+|---|---|---|---|---|
+| A | **P2** | La variante centrada **no dibujaba el stop del extremo de inicio**. El kit lo repite en la pista inactiva izquierda (`58008:10982` lo instancia; `58008:10983` y el árbol de `Value=-50` muestran stops a 4–8 px de cada borde). Sin marcas, el control quedaba asimétrico. | Barrido de píxeles: extremo izquierdo 27–60 todo inactivo, sin punto; el derecho sí en 666–669. | Cuarta capa de stop en la pista WebKit (LTR y RTL) y en el path de Firefox (LTR y RTL), gobernada por `--_stop-left-alpha` = `clamp(0, value/5, 1)` en centrada. Verificado: 30–33 a la izquierda y 666–669 a la derecha; en RTL el stop del extremo alto pasa al lado físico correcto (valor 0 → solo izquierda; valor 100 → solo derecha). |
+| B | **P3** | La **capa activa de marcas no estaba enmascarada** alrededor del asa: el clip acaba en `centro ± 2` y el relleno en `centro ± 8`, así que la marca del valor se repintaba en `on-primary` dentro del hueco de 6 dp. En 0 y 100 quedaba un punto suelto sobre el fondo (oscuro sobre oscuro en tema oscuro). | Píxeles: en 100, 789–793 = `on-primary` en el hueco; en 0, 198–202; en el rango 30–70, 612–613 y 378. | La misma `mask-image` de `::before` se aplica a `::after` (LTR y RTL). Verificado: los tres huecos quedan limpios (198-203 en 0, 790-793 en 100 y 608-623 en el asa final del rango) y las marcas del tramo activo siguen en `on-primary`. |
+| C | **P2** | El arrastre desde la pista del **rango** mapeaba `clientX` sobre `.m3-slider__range` (640 px) en vez de sobre la pista (604 px, sangrada 18): el valor caía hasta **5 puntos** por encima en el 10 % y **7** al inicio de la pista a 320. | `pointerdown` sintético en el 10 % de la pista: 12 a 1280 y **15 a 320** (la versión anterior); en el 90 %: 88 y 85. | `valueAt` mide `.m3-slider__track`. Verificado: 10 % → 10 y 90 % → 90 exactos a 1280 y a 320. |
+| D | **P2** | `forced-colors`: con `pointer-events: auto` en los dos inputs, el input superior (máximo) se tragaba **todos** los clics; el asa mínima no se podía arrastrar con puntero (solo con teclado). | `elementFromPoint` en 0/10/30/50/90 % devolvía `m3-slider__input--end`. | El puntero sigue apagado en la caja y activo en cada pomo, como en modo normal; la pista la resuelve el consumidor. Verificado: el 70 % devuelve el input del máximo y el resto la pista (arrastre del asa más cercana); los dos asas siguen pintadas. |
+| E | **P2** | El rango **deshabilitado** de la preview se movía al arrastrar desde la pista: el listener de `pointerdown` no miraba `disabled` y `input.value` se puede escribir por JS. | Con la versión anterior, un `pointerdown` al 90 % dejaba `20/88` a 1280 y `20/85` a 320; con la guarda se queda en `20/60`. | Guarda `if (start.disabled || end.disabled) return;` en el handler. Verificado sin cambios de valor. |
+| F | **P3** | El README no declaraba `--m3-slider-start/end`, que son contrato público del rango, y decía «Tres no las define el CSS». | Tabla de «Personalización por componente». | Fila nueva y frase ajustada. |
+| G | **P3** | Los dos inputs del rango de la preview no tenían `name`, así que un formulario no enviaría los dos valores. | Atributos del markup. | `name="volumen-min"` / `name="volumen-max"`. |
+
+### 10.3 Afirmaciones del informe que no se sostienen
+
+- **`aria-valuetext` en AX.** Chrome **no** expone `aria-valuetext` en el árbol
+  de accesibilidad de un `<input type="range">`: con `aria-valuetext="35 %"` el
+  nodo sigue dando `valuetext: "35"` y `value: 35`. El atributo del DOM existe y
+  lo usan los lectores que lo consultan, pero la fila «AX expone … valuetext
+  «35 %»» de §6 es falsa. Comprobado con un input aislado y con el preview.
+- **«Target 48 en el rango».** El target del rango es la pista completa (48 de
+  alto) para el arrastre del consumidor, pero cada asa mide 4 de ancho y el
+  input tiene `pointer-events: none`: sin el sincronizador, el blanco de puntero
+  de cada asa es 4 × 44/68/108. Es la limitación ya aceptada en §7.13, no un
+  target de 48 por asa.
+
+### 10.4 Desviaciones que quedan
+
+1. **Recorrido del asa 2…W−2 frente a 6…W−6 del kit.** El range nativo siempre
+   centra el pomo a media anchura del borde de la pista; el kit lo separa 6 dp
+   (su marca 0 cae bajo el asa). Por eso en 0 y 100 la marca del extremo queda
+   4 dp al lado del asa. Con la máscara en las dos capas ya no se repinta en el
+   hueco; el punto del extremo es el stop, que sí está a 6 dp.
+2. **`forced-colors` pinta la unión de los dos progresos nativos** (0→máximo)
+   en vez de solo el tramo 30–70. Los dos asas son visibles y operables (teclado
+   y arrastre), pero la lectura visual del tramo activo no es la del rango.
+   Corregirlo exige redibujar la pista con bordes/colores de sistema, fuera del
+   alcance de este bloque.
+3. **Firefox.** El espejo RTL de la centrada se añadió por simetría con el path
+   WebKit, pero no se pudo medir: en este equipo solo hay Chrome. El path de
+   Firefox no dibuja marcas, indicador, icono ni capa, y no reproduce el hueco
+   de 6 dp (§7).
+
+### 10.5 Re-medición tras las correcciones
+
+`slider-kit.js` **139/0** a 1280 × 900 y a 320 × 800; sonda propia **84/84** a
+1280 × 7200 y 320 × 9000, sin desborde; píxeles verificados en los cinco casos
+corregidos (stop de inicio en 30–33, huecos de marcas limpios en 0/100 y en las
+dos asas del rango, 10 % → 10 en el arrastre, hit-test de `forced-colors`,
+rango deshabilitado inmóvil); `css-audit` 0 problemas y `motion-audit` sin
+`slider.css`.
+
+Commit: `fix(slider): stop de inicio en centrada, máscara activa y arrastre del rango`.
+
