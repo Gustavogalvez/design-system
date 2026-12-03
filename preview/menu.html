@@ -195,8 +195,10 @@
         <h1 class="m3-type-headline-medium m3-type--emphasized">Menu</h1>
         <p class="m3-type-body-large lede">
           Superficie temporal de acciones sobre <code>popover</code>, con
-          selección, grupos, atajos y estados deshabilitados. Los menús abiertos
-          de esta página están anclados con CSS Anchor Positioning; el
+          selección, grupos, atajos y estados deshabilitados. Menú vertical
+          expresivo del kit: radio 16, ítems de 48 con icono de 20, gap de 8,
+          <code>surface-container-low</code> y elevación 3. Los menús abiertos de
+          esta página están anclados con CSS Anchor Positioning; el
           comportamiento es el de <code>src/behaviors/menu.js</code>.
         </p>
       </header>
@@ -822,6 +824,46 @@
           </div>
         </div>
       </section>
+      <section class="wide" aria-labelledby="paridad-kit">
+        <h2 class="m3-type-title-large" id="paridad-kit">
+          Paridad con el kit
+        </h2>
+        <p class="m3-type-body-medium hint">
+          Medido contra el <code>COMPONENT_SET</code> «Menu» del Material 3
+          Design Kit y la especificación de menús verticales.
+        </p>
+        <div class="notes m3-type-body-medium">
+          <p>
+            <strong>Contenedor:</strong> radio 16 (<code>CornerLarge</code>),
+            <code>surface-container-low</code>, elevación 3, 4 de aire vertical
+            y ancho 112–280. El kit dibuja sus ejemplos a 208 fijos; aquí el
+            panel se ajusta al contenido con ese mínimo y ese máximo.
+          </p>
+          <p>
+            <strong>Ítem:</strong> 48 de alto, 4 de inset lateral, 12 de
+            relleno, gap 8, iconos de 20, etiqueta <code>label-large</code>
+            (14/20/0.1/500) y apoyo <code>body-small</code>. El kit separa el
+            target de 48 de un state layer de 44 (48 menos 2+2); aquí se pinta
+            el propio box de 48 para no añadir una segunda capa de fondo.
+          </p>
+          <p>
+            <strong>Encabezado y divisor:</strong> encabezado de 32 con
+            <code>label-large</code> y 6/16 de relleno (los 4 del inset más los
+            12 del kit); divisor de 1 con 8 de inset lateral y 4 de aire. El
+            atajo pasa de
+            <code>label-medium</code> a <code>label-large</code>, como el kit.
+          </p>
+          <p>
+            <strong>Fuera de esta pista:</strong> el tema <em>vibrant</em> del
+            kit (contenedor <code>tertiary-container</code> y seleccionado
+            <code>tertiary</code>/<code>on-tertiary</code>) no se publica: el
+            paquete mantiene un único mapeo estándar. Del submenú, el kit solo
+            documenta el movimiento, sin componente; aquí queda la flecha
+            <code>chevron_right</code> como señal, sin motor de submenús.
+          </p>
+        </div>
+      </section>
+
     </main>
 
     <script type="module">

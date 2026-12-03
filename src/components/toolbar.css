@@ -84,16 +84,27 @@
    Píldora del tamaño de su contenido: el consumidor decide dónde va. Para
    fijarla abajo, ver docs/toolbar.md (position: fixed + safe-area-inset); el
    componente no fija nada por sí solo.
-   `100%` es el bloque contenedor: el viewport cuando la barra es fixed. El
-   margen externo de 16 se descuenta para que nunca toque el borde. */
+   `100%` es el bloque contenedor: el viewport cuando la barra es fixed. */
 
 .m3-toolbar--floating {
   inline-size: fit-content;
-  /* El margen externo de 16 (ContainerExternalPadding) se descuenta del bloque
-     contenedor. El segundo término (`100dvw`) evita que una pista de grid o
-     flex dimensionada por max-content ensanche la barra más que la ventana. */
+  /* Dos techos: el bloque contenedor y la ventana menos el margen externo de 16
+     (ContainerExternalPadding), para que la píldora no toque el borde de la
+     pantalla cuando nadie la separa. `100dvw` también frena una pista de grid o
+     flex dimensionada por max-content.
+     Al contenedor NO se le resta el margen: a 320, una píldora de cuatro
+     acciones (220) dentro de una pista de 240 quedaba en 208, los 12 px que
+     faltaban los pagaba el relleno (el último icono tocaba la curva y su target
+     asomaba 4) y las acciones no pueden encogerse: los targets miden 48. El
+     aire con el borde lo pone el layout que la coloca, o el segundo término si
+     el contenedor llega al borde. Medido: 208 → 220 con el target a 8 de cada
+     extremo.
+     `100dvw` incluye el grosor de una barra de scroll clásica: si está visible,
+     el hueco útil es ~15 menor y el margen baja de 16 a 8,5 (la sombra de nivel
+     3 pierde 2,5 por lado). No desborda: `100%` manda antes. Medido con
+     `scrollbar-gutter: stable` a 320 (305 útiles). */
   max-inline-size: min(
-    calc(100% - 2 * var(--m3-toolbar-external-margin)),
+    100%,
     calc(100dvw - 2 * var(--m3-toolbar-external-margin))
   );
   padding-inline: var(--m3-toolbar-floating-inset);
@@ -120,6 +131,16 @@
 .m3-toolbar--vibrant {
   --m3-toolbar-container: var(--md-sys-color-primary-container);
   --m3-toolbar-content: var(--md-sys-color-on-primary-container);
+}
+
+/* Anillo de foco. El global de base.css pinta `primary`; sobre
+   `primary-container` en el esquema oscuro (E1CBFF sobre D5BBFC) mide 1,15:1
+   y el foco deja de verse. Dentro de la variante el anillo toma el rol que la
+   propia barra usa para sus tintas, `on-primary-container`, que da 6,1:1 en
+   oscuro y 6,4:1 en claro. Medido con teclado real: 3px, offset 2, sin recorte
+   en la píldora. */
+.m3-toolbar--vibrant :focus-visible {
+  outline-color: var(--md-sys-color-on-primary-container);
 }
 
 /* --- Slots ---------------------------------------------------------------

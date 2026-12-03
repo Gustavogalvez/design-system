@@ -1,8 +1,18 @@
 /* ==========================================================================
    Tooltip — M3 Expressive
    Burbuja transitoria que añade contexto a un disparador sin texto o con
-   acción poco obvia. Dos variantes: simple (una línea, `inverse-surface`) y
-   rica estática de solo lectura (`surface-container`, elevación 2).
+   acción poco obvia. Dos variantes: simple (una o varias líneas,
+   `inverse-surface`) y rica estática de solo lectura (`surface-container`,
+   elevación 2).
+
+   Kit (página Tooltips, 55141:14261): el COMPONENT_SET Plain Tooltip
+   (54061:33881) trae `Type=Single line` y `Type=Multi line` —104 × 24 y
+   200 × 24 de caja, 200 × 72 con el texto largo—; no modela estados ni
+   prototipo, así que la aparición es decisión propia. Lo que ya coincide:
+   alto mínimo 24, radio 4, padding 8 × 4, body-small 12/16 (tracking 0,4),
+   `inverse-surface` / `inverse-on-surface`, ancho máximo 200 (184 de texto)
+   y ninguna flecha. El rico es un COMPONENT suelto (54061:33872), no un set:
+   radio 12, 16/12/8, gap 4, elevación 2.
 
    Sin JavaScript: la visibilidad la resuelve `:hover` (solo en punteros con
    hover real) y `:has(:focus-visible)` en el disparador. El tooltip nunca

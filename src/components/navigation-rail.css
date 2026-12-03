@@ -8,8 +8,14 @@
      de 56 × 32 con el icono de 24 y la etiqueta debajo.
    · Expanded (`--expanded`): 220–360 de ancho, ítem horizontal de 64 con
      píldora de 56 de alto a todo el ancho (16 de sangría) que envuelve icono y
-     etiqueta, como la configuración "full width" del drawer. `--modal` la
-     convierte en panel flotante con scrim (ver más abajo).
+     etiqueta, como la configuración "full width" del drawer. Los ítems van sin
+     separación entre sí (`between-item-space` 0 del kit); el aire lo pone el
+     inset de 4 de la píldora. `--modal` la convierte en panel flotante con
+     scrim (ver más abajo).
+
+   Cabecera (menú y FAB), como el bloque «Menu & Fab» del kit: 56 de menú,
+   4 de separación y 56 de FAB. La cabecera arranca a 44 (TopSpace) y deja 40
+   hasta el primer destino (`HeaderSpaceMinimum`).
 
    El target de cada destino ocupa el ancho completo del rail, no solo la
    píldora. Sin JavaScript; el behavior opcional añade el menú de expansión,
@@ -40,8 +46,10 @@
   --m3-navigation-rail-expanded-max: 360px; /* ContainerWidthMaximum 360.0.dp */
   --m3-navigation-rail-top-space: 44px; /* TopSpace 44.0.dp */
   --m3-navigation-rail-gap: 4px; /* ItemVerticalSpace 4.0.dp */
-  --m3-navigation-rail-gap-expanded: 6px; /* ContainerVerticalSpace 6.0.dp */
+  --m3-navigation-rail-gap-expanded: 0px; /* between-item-space 0.0.dp */
   --m3-navigation-rail-header-min: 40px; /* HeaderSpaceMinimum 40.0.dp */
+  --m3-navigation-rail-header-gap: 4px; /* «Menu & Fab»: itemSpacing 4.0.dp */
+  --m3-navigation-rail-header-space: 40px; /* header → primer destino 40.0.dp */
   --m3-navigation-rail-indicator-width: 56px; /* ActiveIndicatorWidth 56.0.dp */
   --m3-navigation-rail-indicator-height: 32px; /* ActiveIndicatorHeight 32.0.dp */
   --m3-navigation-rail-indicator-height-expanded: 56px; /* HorizontalItem 56.0.dp */
@@ -49,13 +57,21 @@
   --m3-navigation-rail-icon-label-space: 4px; /* IconLabelSpace 4.0.dp */
   --m3-navigation-rail-icon-label-space-expanded: 8px; /* HorizontalItem 8.0.dp */
   --m3-navigation-rail-leading-space: 16px; /* LeadingSpace 16.0.dp */
+  /* Relleno del ítem horizontal: los 16 de sangría de la píldora más los 16 de
+     aire interno que el kit dibuja dentro del indicador (Expanded Start
+     Padding). El icono queda a 32 del borde del rail, como en la configuración
+     full width del drawer. */
+  --m3-navigation-rail-item-inset-expanded: calc(
+    2 * var(--m3-navigation-rail-leading-space)
+  );
   --m3-navigation-rail-item-height: 64px; /* NavigationRailBaselineItem 64.0.dp */
   /* (64 − 32 − 4 − 16) / 2. La variante collapsed no publica altura de ítem;
      se parte de la baseline y se reparte el aire arriba/abajo. */
   --m3-navigation-rail-item-padding: 6px;
-  /* M3: el relleno del rail es `surface container` (opcional, se puede anular
-     con `transparent`). */
-  --m3-navigation-rail-background: var(--md-sys-color-surface-container);
+  /* M3: el contenedor del rail es `surface` (el kit lo deja sin relleno, sobre
+     la superficie de la página). La variante modal cambia a
+     `surface-container` más abajo. Se puede anular con `transparent`. */
+  --m3-navigation-rail-background: var(--md-sys-color-surface);
 
   position: relative;
   z-index: var(--z-rail);
@@ -124,21 +140,34 @@
 
 /* --- Header: menú y FAB ---------------------------------------------------
    Franja superior del rail, por encima de los destinos. El menú y el FAB van
-   siempre arriba; el FAB nunca por debajo de la navegación. Sin header, el
-   rail reserva TopSpace (44); con header, esa franja es el propio header y
-   crece con su contenido (menú + FAB), empujando los destinos. */
-.m3-navigation-rail:has(> .m3-navigation-rail__header) {
-  padding-block-start: 0;
-}
-
+   siempre arriba; el FAB nunca por debajo de la navegación. La cabecera
+   arranca en el TopSpace (44) y crece con su contenido (menú de 56 + 4 + FAB
+   de 56 = 116), dejando 40 hasta el primer destino. Sin header, el rail
+   conserva los 44 y el primer destino arranca ahí. */
 .m3-navigation-rail__header {
   display: flex;
   flex: none;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
-  min-block-size: var(--m3-navigation-rail-top-space);
-  padding-block: var(--space-2);
+  gap: var(--m3-navigation-rail-header-gap);
+  min-block-size: var(--m3-navigation-rail-header-min);
+  /* El rail ya separa sus hijos con `gap`; el margen descuenta ese hueco para
+     que entre la cabecera y el primer destino queden los 40 del kit. */
+  margin-block-end: calc(
+    var(--m3-navigation-rail-header-space) - var(--m3-navigation-rail-gap)
+  );
+}
+
+/* El kit dibuja el menú del rail como un icon button Medium cuadrado
+ * (56 × 56, radio 16; 24 de icono y 16 de aire). El del paquete mide 40 por
+ * defecto; a 56 el icono queda a 36 del borde en el rail de 96 (sobre el de la
+ * píldora, 20 + 16) y a 32 en el expandido (sobre el del ítem, 16 + 16). */
+.m3-navigation-rail__menu.m3-icon-button {
+  --m3-icon-button-size: 56px;
+  --m3-icon-button-icon-size: 24px;
+  --m3-icon-button-shape: 16px;
+  --m3-icon-button-square-radius: 16px;
+  --m3-icon-button-pressed-shape: 12px;
 }
 
 .m3-navigation-rail--expanded .m3-navigation-rail__header {
@@ -433,13 +462,18 @@
    fluya en la fila y la píldora y la capa se dibujan como seudoelementos del
    enlace, a todo el ancho (16 de sangría) y 56 de alto. Es la configuración
    «full width» que la guía permite para el rail expandido (la que imita al
-   drawer); la que abraza la etiqueta exigiría un markup distinto. */
+   drawer); la que abraza la etiqueta exigiría un markup distinto.
+
+   El kit apila sus píldoras de 56 sin separación (between-item-space 0). Aquí
+   el ítem conserva los 64 del contenedor para que el anillo de foco tenga aire
+   dentro del target, así que las píldoras quedan a 8 (los 4 de inset de cada
+   una) y el ritmo es de 64 por destino. */
 
 .m3-navigation-rail--expanded .m3-navigation-rail__item {
   flex-direction: row;
   justify-content: flex-start;
   gap: var(--m3-navigation-rail-icon-label-space);
-  padding-inline: var(--m3-navigation-rail-leading-space);
+  padding-inline: var(--m3-navigation-rail-item-inset-expanded);
   text-align: start;
 }
 
@@ -619,6 +653,9 @@
 
 .m3-navigation-rail--modal {
   --_m3-navigation-rail-shift: -100%;
+  /* M3: el contenedor modal es `surface-container` (el kit «Type=Floating» lo
+     rellena) mientras el rail acoplado va sobre `surface`. */
+  --m3-navigation-rail-background: var(--md-sys-color-surface-container);
 
   position: relative;
   z-index: 1;

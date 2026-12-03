@@ -1,9 +1,10 @@
 /* ==========================================================================
    Menu — Material 3 Expressive
-   Superficie temporal con acciones. Este archivo cubre el menú baseline
-   (dropdown y exposed dropdown) tal y como lo publica M3: superficie
-   `surface-container`, radio 4, elevación 2, 8 dp de padding vertical,
-   ancho 112–280, ítems de 48 con icono de 24 y etiqueta label-large.
+   Superficie temporal con acciones. Este archivo cubre el menú vertical
+   expresivo del kit: superficie `surface-container-low`, radio 16,
+   elevación 3, 4 dp de inset, ancho 112–280, ítems de 48 con icono de 20,
+   gap de 8, etiqueta y atajo label-large, encabezado de sección de 32 y
+   divisor de 1 dp con 8 dp de inset lateral.
 
    Posicionamiento: el menú es un popover (`popover="manual"`) colocado con
    CSS Anchor Positioning (`position-anchor` + `position-area`). Si el
@@ -47,18 +48,20 @@
 
 .m3-menu {
   /* --- Tokens del componente -------------------------------------------- */
-  --m3-menu-container-color: var(--md-sys-color-surface-container); /* Baseline: Surface container */
+  --m3-menu-container-color: var(--md-sys-color-surface-container-low); /* Vertical menu: Surface container low */
   --m3-menu-min-inline-size: 112px; /* Container width min 112dp */
   --m3-menu-max-inline-size: 280px; /* Container width max 280dp */
-  --m3-menu-padding-block: 8px; /* Container vertical padding 8dp */
+  --m3-menu-padding-block: 4px; /* 2 dp del slot + 2 dp del ítem en el kit */
+  --m3-menu-item-inset: 4px; /* El state layer del ítem nace a 4 dp del borde */
   --m3-menu-item-height: 48px; /* List item height 48dp */
-  --m3-menu-item-padding-block: 12px; /* Padding vertical del ítem (12/16) */
-  --m3-menu-item-padding-inline: 16px; /* Padding horizontal del ítem (12/16) */
-  --m3-menu-item-gap: 12px; /* Padding between elements within an item 12dp */
-  --m3-menu-icon-size: 24px; /* Leading/trailing icon size 24dp */
-  --m3-menu-divider-space: 8px; /* Divider top/bottom padding 8dp */
+  --m3-menu-item-padding-block: 12px; /* Padding vertical del ítem (12/12) */
+  --m3-menu-item-padding-inline: 12px; /* Padding horizontal del ítem */
+  --m3-menu-item-gap: 8px; /* Padding between elements within an item 8dp */
+  --m3-menu-icon-size: 20px; /* Leading/trailing icon size 20dp */
+  --m3-menu-divider-space: 4px; /* Aire sobre y bajo el divisor */
+  --m3-menu-divider-inset: 8px; /* Divider left/right padding 8dp */
   --m3-menu-gap: 4px; /* Separación con el ancla: decisión propia, no publicada */
-  --m3-menu-item-shape: var(--md-sys-shape-corner-extra-small); /* 4dp; inner radius del contenedor */
+  --m3-menu-item-shape: var(--md-sys-shape-corner-extra-small); /* 4dp; inner radius del state layer */
 
   box-sizing: border-box;
   inline-size: max-content;
@@ -73,10 +76,10 @@
   padding-block: var(--m3-menu-padding-block);
   padding-inline: 0;
   border: 0;
-  border-radius: var(--md-sys-shape-corner-extra-small); /* ContainerShape CornerExtraSmall */
+  border-radius: var(--md-sys-shape-corner-large); /* ContainerShape CornerLarge, 16dp */
   background: var(--m3-menu-container-color);
   color: var(--md-sys-color-on-surface);
-  box-shadow: var(--md-sys-elevation-level-2); /* ContainerElevation Level2 */
+  box-shadow: var(--md-sys-elevation-level-3); /* ContainerElevation Level3 */
   font-family: var(--md-ref-typeface-plain);
   text-align: start;
   overflow-y: auto;
@@ -219,13 +222,15 @@
 
 .m3-menu__header {
   display: block;
-  padding-block: var(--space-2) var(--space-1);
-  padding-inline: var(--m3-menu-item-padding-inline);
+  padding-block: 6px;
+  padding-inline: calc(
+    var(--m3-menu-item-inset) + var(--m3-menu-item-padding-inline)
+  );
   color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-label-small-size);
-  line-height: var(--md-sys-typescale-label-small-line);
-  letter-spacing: var(--md-sys-typescale-label-small-tracking);
-  font-weight: var(--md-sys-typescale-label-small-weight);
+  font-size: var(--md-sys-typescale-label-large-size); /* Section label: label large */
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
   overflow-wrap: anywhere;
 }
 
@@ -238,9 +243,11 @@
   align-items: center;
   gap: var(--m3-menu-item-gap);
   box-sizing: border-box;
-  inline-size: 100%;
+  /* El state layer no toca el borde del contenedor: 4 dp de inset. */
+  inline-size: calc(100% - 2 * var(--m3-menu-item-inset));
+  margin-inline: var(--m3-menu-item-inset);
   min-block-size: var(--m3-menu-item-height);
-  margin: 0;
+  margin-block: 0;
   padding-block: var(--m3-menu-item-padding-block);
   padding-inline: var(--m3-menu-item-padding-inline);
   border: 0;
@@ -331,18 +338,19 @@
   overflow-wrap: anywhere;
 }
 
-/* Atajo alineado al final del ítem. No lo anuncia el lector por sí solo: el
- * contrato pide `aria-keyshortcuts` en el ítem. */
+/* Atajo alineado al final del ítem. En el kit usa label-large, no
+ * label-medium. No lo anuncia el lector por sí solo: el contrato pide
+ * `aria-keyshortcuts` en el ítem. */
 .m3-menu__shortcut {
   flex: 0 0 auto;
   max-inline-size: 45%;
   margin-inline-start: auto;
   overflow: hidden;
   color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-label-medium-size);
-  line-height: var(--md-sys-typescale-label-medium-line);
-  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
-  font-weight: var(--md-sys-typescale-label-medium-weight);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -352,7 +360,7 @@
 .m3-menu__divider {
   block-size: 0;
   margin-block: var(--m3-menu-divider-space);
-  margin-inline: 0;
+  margin-inline: var(--m3-menu-divider-inset);
   border: 0;
   border-block-start: 1px solid var(--md-sys-color-outline-variant); /* Divider height 1dp */
   pointer-events: none;

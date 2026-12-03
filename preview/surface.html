@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Superficie — vista previa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../src/index.css" />
+    <style>
+      body { padding: clamp(1.5rem, 5vw, 3rem); }
+      main { max-width: 1100px; margin-inline: auto; display: grid; gap: 2.75rem; }
+      h2 { margin: 0 0 0.5rem; }
+      .hint { color: var(--md-sys-color-on-surface-variant); }
+
+      .theme {
+        display: grid;
+        gap: 1rem;
+        margin-block-start: 1rem;
+        padding: clamp(1rem, 3vw, 1.5rem);
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .levels,
+      .roles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+        gap: 1rem;
+      }
+
+      .cell { display: grid; gap: 0.375rem; align-content: start; }
+      .cell__name { margin: 0; }
+      .cell__meta {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--md-ref-typeface-mono, ui-monospace, monospace);
+      }
+
+      .box {
+        display: grid;
+        align-content: start;
+        gap: 0.25rem;
+        min-block-size: 5.5rem;
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+      }
+      .box__token { font-size: 0.75rem; }
+
+      .combos,
+      .real {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+        gap: 1.25rem;
+        align-items: start;
+      }
+
+      .real__item { display: grid; gap: 0.5rem; align-content: start; }
+      .real__surface {
+        display: grid;
+        gap: 0.25rem;
+        padding: var(--space-4);
+        min-block-size: 4.5rem;
+        align-content: center;
+      }
+      .real__caption {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: 0.75rem;
+        line-height: 1.4;
+      }
+
+      .note {
+        margin-block-start: 1rem;
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Foundations · Material 3 Expressive
+        </p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">Superficie</h1>
+        <p class="m3-type-body-large">
+          La primitiva de superficie que usan sheets, diálogos, tarjetas, menús, snackbar y
+          navigation drawer: seis niveles tonales con su sombra, seis roles de color, borde y
+          forma. El nivel cambia tono y sombra a la vez, así que la jerarquía no depende solo de
+          la sombra.
+        </p>
+      </header>
+
+      <section id="niveles">
+        <h2 class="m3-type-title-large m3-type--emphasized">Elevación 0–5</h2>
+        <p class="m3-type-body-medium hint">
+          Escala de la página <em>Styles</em> del kit (<code>50732:11504</code>–<code>11513</code>):
+          el nivel 0 es <code>surface</code>; 1, <code>surface-container-low</code>; 2,
+          <code>surface-container</code>; 3 y 4, <code>surface-container-high</code>; 5,
+          <code>surface-container-highest</code>. Los componentes del kit no pasan de 3; 4 y 5
+          solo aparecen en la escala y en los estados arrastrados. Cada caja suma
+          <code>--outlined</code>: el nivel cambia tono y sombra, y el borde mantiene la
+          jerarquía legible cuando la sombra desaparece.
+        </p>
+
+        <div class="theme" data-mode="dark">
+          <div class="levels">
+            <div class="cell">
+              <p class="cell__name m3-type-label-large">Nivel 0</p>
+              <p class="cell__meta m3-type-label-small">surface · sin sombra</p>
+              <div
+                class="box m3-surface m3-surface--level-0 m3-surface--outlined"
+                data-level-box="0"
+                data-theme="dark"
+              >
+                <span class="m3-type-body-medium">Texto on-surface</span>
+                <span class="box__token m3-type-label-small">level-0</span>
+              </div>
+            </div>
+
+            <div class="cell">
+              <p class="cell__name m3-type-label-large">Nivel 1</p>
+              <p class="cell__meta m3-type-label-small">container-low</p>
+              <div
+                class="box m3-surface m3-surface--level-1 m3-surface--outlined"
+                data-level-box="1"
+                data-theme="dark"
+              >
+                <span class="m3-type-body-medium">Texto on-surface</span>
+                <span class="box__token m3-type-label-small">level-1</span>
+              </div>
+            </div>
+
+            <div class="cell">
+              <p class="cell__name m3-type-label-large">Nivel 2</p>
+              <p class="cell__meta m3-type-label-small">container</p>
+              <div
+                class="box m3-surface m3-surface--level-2 m3-surface--outlined"
+                data-level-box="2"
+                data-theme="dark"
+              >
+                <span class="m3-type-body-medium">Texto on-surface</span>
+                <span class="box__token m3-type-label-small">level-2</span>
+              </div>
+            </div>
+
+            <div class="cell">
+              <p class="cell__name m3-type-label-large">Nivel 3</p>
+              <p class="cell__meta m3-type-label-small">container-high</p>
+              <div
+                class="box m3-surface m3-surface--level-3 m3-surface--outlined"
+                data-level-box="3"
+                data-theme="dark"
+              >
+                <span class="m3-type-body-medium">Texto on-surface</span>
+                <span class="box__token m3-type-label-small">level-3</span>
+              </div>
+            </div>
+
+            <div class="cell">
+              <p class="cell__name m3-type-label-large">Nivel 4</p>
+              <p class="cell__meta m3-type-label-small">container-high</p>
+              <div
+                class="box m3-surface m3-surface--level-4 m3-surface--outlined"
+                data-level-box="4"
+                data-theme="dark"
+              >
+                <span class="m3-type-body-medium">Texto on-surface</span>
+                <span class="box__token m3-type-label-small">level-4</span>
+              </div>
+            </div>
+
+            <div class="cell">
+              <p class="cell__name m3-type-label-large">Nivel 5</p>
+              <p class="cell__meta m3-type-label-small">container-highest</p>
+              <div
+                class="box m3-surface m3-surface--level-5 m3-surface--outlined"
+                data-level-box="5"
+                data-theme="dark"
+              >
+                <span class="m3-type-body-medium">Texto on-surface</span>
+                <span class="box__token m3-type-label-small">level-5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme" data-mode="light">
+          <div class="levels">
+            <div class="cell">
+              <p class="cell__name m3-type-label-large">Nivel 0</p>
+              <p class="cell__meta m3-type-label-small">surface · sin sombra</p>
+              <div
+                class="box m3-surface m3-surface--level-0 m3-surface--outlined"
+                data-level-box="0"
+                data-theme="light"
+              >
+                <span class="m3-type-body-medium">Texto on-surface</span>
+                <span class="box__token m3-type-label-small">level-0</span>
+              </div>
+            </div>
+
+            <div class="cell">
+              <p class="cell__name m3-type-label-large">Nivel 1</p>
+              <p class="cell__meta m3-type-label-small">container-low</p>
+              <div
+                class="box m3-surface m3-surface--level-1 m3-surface--outlined"
+                data-level-box="1"
+                data-theme="light"
+              >
+                <span class="m3-type-body-medium">Texto on-surface</span>
+                <span class="box__token m3-type-label-small">level-1</span>
+              </div>
+            </div>
+
+            <div class="cell">
+              <p class="cell__name m3-type-label-large">Nivel 2</p>
+              <p class="cell__meta m3-type-label-small">container</p>
+              <div
+                class="box m3-surface m3-surface--level-2 m3-surface--outlined"
+                data-level-box="2"
+                data-theme="light"
+              >
+                <span class="m3-type-body-medium">Texto on-surface</span>
+                <span class="box__token m3-type-label-small">level-2</span>
+              </div>
+            </div>
+
+            <div class="cell">
+              <p class="cell__name m3-type-label-large">Nivel 3</p>
+              <p class="cell__meta m3-type-label-small">container-high</p>
+              <div
+                class="box m3-surface m3-surface--level-3 m3-surface--outlined"
+                data-level-box="3"
+                data-theme="light"
+              >
+                <span class="m3-type-body-medium">Texto on-surface</span>
+                <span class="box__token m3-type-label-small">level-3</span>
+              </div>
+            </div>
+
+            <div class="cell">
+              <p class="cell__name m3-type-label-large">Nivel 4</p>
+              <p class="cell__meta m3-type-label-small">container-high</p>
+              <div
+                class="box m3-surface m3-surface--level-4 m3-surface--outlined"
+                data-level-box="4"
+                data-theme="light"
+              >
+                <span class="m3-type-body-medium">Texto on-surface</span>
+                <span class="box__token m3-type-label-small">level-4</span>
+              </div>
+            </div>
+
+            <div class="cell">
+              <p class="cell__name m3-type-label-large">Nivel 5</p>
+              <p class="cell__meta m3-type-label-small">container-highest</p>
+              <div
+                class="box m3-surface m3-surface--level-5 m3-surface--outlined"
+                data-level-box="5"
+                data-theme="light"
+              >
+                <span class="m3-type-body-medium">Texto on-surface</span>
+                <span class="box__token m3-type-label-small">level-5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="roles">
+        <h2 class="m3-type-title-large m3-type--emphasized">Roles de color</h2>
+        <p class="m3-type-body-medium hint">
+          Los seis contenedores del esquema más el inverso del snackbar. Los rellenos del kit, uno
+          a uno: <code>surface</code> en la tarjeta outlined y el side sheet Standard;
+          <code>low</code> en bottom sheet, menú, side sheet Modal, drawer y tarjeta elevada;
+          <code>high</code> en diálogos y pickers; <code>highest</code> en la tarjeta rellena.
+        </p>
+
+        <div class="roles">
+          <div class="box m3-surface m3-surface--surface" data-role-box="surface">
+            <span class="m3-type-body-medium">surface</span>
+            <span class="box__token m3-type-label-small">on-surface</span>
+          </div>
+          <div class="box m3-surface m3-surface--lowest" data-role-box="lowest">
+            <span class="m3-type-body-medium">container-lowest</span>
+            <span class="box__token m3-type-label-small">on-surface</span>
+          </div>
+          <div class="box m3-surface m3-surface--low" data-role-box="low">
+            <span class="m3-type-body-medium">container-low</span>
+            <span class="box__token m3-type-label-small">on-surface</span>
+          </div>
+          <div class="box m3-surface m3-surface--container" data-role-box="container">
+            <span class="m3-type-body-medium">container</span>
+            <span class="box__token m3-type-label-small">on-surface</span>
+          </div>
+          <div class="box m3-surface m3-surface--high" data-role-box="high">
+            <span class="m3-type-body-medium">container-high</span>
+            <span class="box__token m3-type-label-small">on-surface</span>
+          </div>
+          <div class="box m3-surface m3-surface--highest" data-role-box="highest">
+            <span class="m3-type-body-medium">container-highest</span>
+            <span class="box__token m3-type-label-small">on-surface</span>
+          </div>
+          <div class="box m3-surface m3-surface--inverse" data-role-box="inverse">
+            <span class="m3-type-body-medium">inverse-surface</span>
+            <span class="box__token m3-type-label-small">inverse-on-surface</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="composicion">
+        <h2 class="m3-type-title-large m3-type--emphasized">Nivel, rol y borde</h2>
+        <p class="m3-type-body-medium hint">
+          Un rol explícito gana al tono del nivel y la sombra se conserva: así se reproduce el
+          menú del kit (<code>surface-container-low</code> con la sombra de nivel 3). Con
+          <code>--outlined</code> la jerarquía suma un borde de <code>outline-variant</code>, el
+          mismo de la tarjeta outlined.
+        </p>
+
+        <div class="combos">
+          <div class="cell">
+            <p class="cell__name m3-type-label-large">Menú</p>
+            <p class="cell__meta m3-type-label-small">--low --level-3 --outlined</p>
+            <div
+              class="box m3-surface m3-surface--low m3-surface--level-3 m3-surface--outlined"
+              data-combo="menu"
+            >
+              <span class="m3-type-body-medium">Tono low, sombra 3, borde</span>
+              <span class="box__token m3-type-label-small">nivel 3 · rol low</span>
+            </div>
+          </div>
+
+          <div class="cell">
+            <p class="cell__name m3-type-label-large">Diálogo</p>
+            <p class="cell__meta m3-type-label-small">--high --level-0 --outlined</p>
+            <div
+              class="box m3-surface m3-surface--high m3-surface--level-0 m3-surface--outlined"
+              data-combo="dialog"
+            >
+              <span class="m3-type-body-medium">Tono high, sin sombra</span>
+              <span class="box__token m3-type-label-small">nivel 0 · rol high</span>
+            </div>
+          </div>
+
+          <div class="cell">
+            <p class="cell__name m3-type-label-large">Tarjeta elevada</p>
+            <p class="cell__meta m3-type-label-small">--low --level-1</p>
+            <div
+              class="box m3-surface m3-surface--low m3-surface--level-1"
+              data-combo="card"
+            >
+              <span class="m3-type-body-medium">Tono low, sombra 1</span>
+              <span class="box__token m3-type-label-small">nivel 1 · rol low</span>
+            </div>
+          </div>
+
+          <div class="cell">
+            <p class="cell__name m3-type-label-large">Snackbar</p>
+            <p class="cell__meta m3-type-label-small">--inverse --level-3</p>
+            <div
+              class="box m3-surface m3-surface--inverse m3-surface--level-3"
+              data-combo="snackbar"
+            >
+              <span class="m3-type-body-medium">Tono inverso, sombra 3</span>
+              <span class="box__token m3-type-label-small">nivel 3 · rol inverse</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="superficies">
+        <h2 class="m3-type-title-large m3-type--emphasized">Superficies del kit</h2>
+        <p class="m3-type-body-medium hint">
+          La combinación que usa cada componente real del espejo, montada solo con clases de
+          superficie. Ninguna medida de estas cajas es la del componente: solo el relleno, la
+          sombra y el radio.
+        </p>
+
+        <div class="theme" data-mode="light">
+          <div class="real">
+            <div class="real__item">
+              <div
+                class="real__surface m3-surface m3-surface--low m3-surface--level-3 m3-surface--shape-large"
+                data-kit="menu"
+              >
+                <span class="m3-type-title-small">Menú</span>
+                <span class="m3-type-body-small">surface-container-low · nivel 3 · radio 16</span>
+              </div>
+              <p class="real__caption">Menu <code>58966:4078</code> · sombra <code>50732:11522</code></p>
+            </div>
+
+            <div class="real__item">
+              <div
+                class="real__surface m3-surface m3-surface--high m3-surface--level-0 m3-surface--shape-extra-large"
+                data-kit="dialog"
+              >
+                <span class="m3-type-title-small">Diálogo</span>
+                <span class="m3-type-body-small">surface-container-high · sin sombra · radio 28</span>
+              </div>
+              <p class="real__caption">Dialogs <code>50723:10948</code></p>
+            </div>
+
+            <div class="real__item">
+              <div
+                class="real__surface m3-surface m3-surface--inverse m3-surface--level-3 m3-surface--shape-extra-small"
+                data-kit="snackbar"
+              >
+                <span class="m3-type-body-medium">Snackbar</span>
+                <span class="m3-type-body-small">inverse-surface · nivel 3 · radio 4</span>
+              </div>
+              <p class="real__caption">Snackbar <code>53977:33611</code></p>
+            </div>
+
+            <div class="real__item">
+              <div
+                class="real__surface m3-surface m3-surface--low m3-surface--level-0 m3-surface--shape-large"
+                data-kit="drawer"
+              >
+                <span class="m3-type-title-small">Navigation drawer</span>
+                <span class="m3-type-body-small">surface-container-low · sin sombra · radio 16</span>
+              </div>
+              <p class="real__caption">Navigation drawer <code>51593:5827</code></p>
+            </div>
+
+            <div class="real__item">
+              <div
+                class="real__surface m3-surface m3-surface--surface m3-surface--level-0 m3-surface--outlined m3-surface--shape-medium"
+                data-kit="card-outlined"
+              >
+                <span class="m3-type-title-small">Tarjeta outlined</span>
+                <span class="m3-type-body-small">surface · borde outline-variant · radio 12</span>
+              </div>
+              <p class="real__caption">Cards <code>52346:27574</code></p>
+            </div>
+
+            <div class="real__item">
+              <div
+                class="real__surface m3-surface m3-surface--low m3-surface--level-1 m3-surface--shape-medium"
+                data-kit="card-elevated"
+              >
+                <span class="m3-type-title-small">Tarjeta elevada</span>
+                <span class="m3-type-body-small">surface-container-low · nivel 1 · radio 12</span>
+              </div>
+              <p class="real__caption">Cards <code>52350:27693</code></p>
+            </div>
+
+            <div class="real__item">
+              <div
+                class="real__surface m3-surface m3-surface--surface m3-surface--level-0 m3-surface--shape-none"
+                data-kit="side-sheet-standard"
+              >
+                <span class="m3-type-title-small">Side sheet Standard</span>
+                <span class="m3-type-body-small">surface · sin sombra · sin radio</span>
+              </div>
+              <p class="real__caption">Side sheet <code>53198:27873</code></p>
+            </div>
+
+            <div class="real__item">
+              <div
+                class="real__surface m3-surface m3-surface--low m3-surface--level-0 m3-surface--shape-large"
+                data-kit="side-sheet-modal"
+              >
+                <span class="m3-type-title-small">Side sheet Modal</span>
+                <span class="m3-type-body-small">surface-container-low · sin sombra · radio 16</span>
+              </div>
+              <p class="real__caption">Side sheet <code>53198:27852</code></p>
+            </div>
+
+            <div class="real__item">
+              <div
+                class="real__surface m3-surface m3-surface--low m3-surface--level-3 m3-surface--shape-extra-large"
+                data-kit="bottom-sheet"
+              >
+                <span class="m3-type-title-small">Bottom sheet</span>
+                <span class="m3-type-body-small">surface-container-low · nivel 3 · radio 28 arriba</span>
+              </div>
+              <p class="real__caption">Bottom sheet <code>51827:5860</code></p>
+            </div>
+          </div>
+        </div>
+
+        <p class="note m3-type-body-medium">
+          El kit usa hasta el nivel 3 en componentes. El 4 y el 5 existen en la escala y en los
+          estados arrastrados de tarjetas y listas; aquí se publican los seis para que el
+          consumidor no tenga que inventar la sombra. Ninguna regla de esta página escribe un
+          color ni una sombra con valores literales.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
