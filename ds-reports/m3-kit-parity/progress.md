@@ -10,6 +10,15 @@ el **segmento indeterminado** se quedaba en 45 % de ancho cuando el kit publica
 60 %. Se añade además la variante de **8dp**, que el kit publica y el preview no
 mostraba.
 
+> **Re-verificación adversaria (§8, 2026-12-03, commit auditado `d2deb47`).**
+> La pista circular no quedaba partida: el único hueco caía al final del arco y
+> su ancho visible variaba con el tamaño (3,97 dp a 32, 3,20 a 40, 2,33 a 48).
+> Corregido con el arco complementario: ahora hay dos huecos de 4 dp a
+> 32/40/48 y con trazo de 8. También se corrige la frase «el relleno tapa el
+> stop al 100 %» (coincide en color, no lo cubre) y se documenta un desborde de
+> 44 px de la cabecera del preview a 320 px con la raíz al 200 % (ajeno al
+> componente).
+
 Fecha: 2026-12-03 · Rama `parity/overlays` · Base `ef4159a`
 Fuente: espejo `figma/material3` — página **Loading & progress** (`55141:14252`),
 sus cuatro `COMPONENT_SET` y los *building blocks* de segmento. Consultas con
@@ -80,8 +89,8 @@ Geometría medida en los nodos (todo en px del lienzo = dp):
 | Pista / activo / stop | `secondary-container` / `primary` / `primary` | los mismos roles | igual |
 | **Posición del stop** | al ras del borde final, encima de los últimos 4dp | hermano flex tras `gap: 4px` → hueco de superficie de 4px y barra 8px más corta | **corregido**: absoluto al ras |
 | Stop en 8dp | 4 × 4 separado 2dp del borde | 4 × 4 siempre al ras (no había variante) | **corregido**: `min((grosor − 4) / 2, 6)` |
-| Stop al 100 % | desaparece (no hay stop) | quedaba un punto suelto tras el hueco | **corregido**: el relleno lo tapa |
-| **Pista circular** | partida, hueco de 8dp a cada lado del arco | círculo completo bajo el arco | **corregido**: `stroke-dasharray` derivado de `--m3-progress-value` |
+| Stop al 100 % | desaparece (no hay stop) | quedaba un punto suelto tras el hueco | **corregido**: coincide con el relleno primary |
+| **Pista circular** | partida, hueco de 8dp a cada lado del arco | círculo completo bajo el arco | **corregido en §8**: arco complementario con dos huecos; en `d2deb47` solo había uno |
 | **Circular a 0 %** | solo pista | el remate redondo de un dash 0 pintaba un punto de 4dp | **corregido**: arco apagado en 0 |
 | **Indeterminado lineal** | pico de 60 % de ancho al 20 % de la pista | pico de 45 % al 30 % | **corregido** |
 | Indeterminado circular | arco 10 → 87 % con giro | arco 2 → 60 % con giro (2 vueltas) | se mantiene (D5) |
@@ -244,12 +253,10 @@ del anillo queda a ambos lados del arco y a 0 % no hay punto.
 - **D5 · Rango del arco indeterminado.** El kit solo ofrece dos fotogramas; se
   mantiene 2 → 60 unidades y dos vueltas por ciclo. Compose usa 10 → 87 % en
   6s; no se copia para no romper el ciclo de 2s del paquete.
-- **D6 · Hueco circular fuera de 40dp.** `--m3-progress-gap` sale de
-  `(4 + trazo) / (π × tamaño)`, exacto a 40dp con trazo de 4 (6,37 %) y con
-  trazo de 8 (9,55 %). En las escalas de 24/48dp que el paquete añade el token
-  de 4dp no escala con el diámetro, así que la fórmula se queda corta: 10,6 %
-  frente al 8,5 % ideal a 24dp y 5,3 % frente al 5,8 % a 48dp. A 40dp, que es
-  lo que publica M3, el valor es exacto.
+- **D6 · Hueco circular fuera de 40dp.** Resuelto en la re-verificación (§8.1):
+  la fórmula pasó a usar la circunferencia (`2π · 18/40 · tamaño`) y el trazo
+  escalado, así que el hueco visible se queda en 4dp a 24/32/40/48 y con trazo
+  de 8. La versión de `d2deb47` dividía por el diámetro y se quedaba corta.
 - **D7 · Movimiento reducido.** Se mantiene la receta de la familia: sin
   desplazamiento ni giro, con un pulso lento de opacidad (0,75–1) en lugar de
   congelar el segmento. No hay movimiento, y el arco indeterminado fuerza
@@ -290,3 +297,119 @@ RTL comprobado con `dir="rtl"`: el stop pasa al extremo izquierdo de la pista
   valor sin transición y la pista circular tampoco anima el hueco.
 - El 0 % circular no pinta arco (antes anunciaba visualmente un punto de
   «empezado» que el valor no respaldaba).
+
+## 8. Re-verificación adversaria
+
+Fecha: 2026-12-03 · Commit auditado `d2deb47` · Corrección en
+`fix(progress): parte la pista circular en los dos extremos del arco`.
+Sondas nuevas, fuera del paquete: `tools/probes/progress-adv-gaps.js` (huecos
+reales con `isPointInStroke`), `progress-adv-geom.js` (arco por tamaños y
+movimiento del indeterminado), `progress-adv-aria.js` + árbol AX,
+`progress-adv-reduced.js` (medios emulados), `progress-adv-zoom.js` (componente
+aislado a 320/200 %) y `progress-adv-rtl.js` (relleno y stop en RTL). Chrome
+local, `deviceScaleFactor 1`, fuentes cargadas.
+
+**Veredicto sobre `d2deb47`: con reservas.** El stop, el tamaño, los roles, el
+grosor, el arco apagado en 0 %, el indeterminado lineal y la semántica ARIA
+están bien. La **pista circular no quedaba partida**: el `stroke-dasharray`
+ponía el único hueco al final del arco y ninguno en el arranque, y su ancho
+visible dependía del tamaño. Corregido. Con la corrección, **apto**.
+
+### 8.1 P1 · La pista solo tenía un hueco
+
+`d2deb47` dibujaba el hueco como `[valor − hueco, valor + hueco]`: la mitad cae
+debajo del arco y la otra mitad deja un hueco **solo al final**. En el arranque
+la pista seguía tocando el remate del arco. Medido con `isPointInStroke` (que
+respeta `pathLength`, el dash y los remates) en anillos de 32/40/48:
+
+| | 32 dp | 40 dp | 48 dp |
+|---|---|---|---|
+| `d2deb47`: huecos visibles | 1 | 1 | 1 |
+| `d2deb47`: ancho del hueco | 3,97 dp | 3,20 dp | 2,33 dp |
+| Ahora: huecos visibles | 2 | 2 | 2 |
+| Ahora: ancho de cada hueco | 3,97 dp | 3,99 dp | 3,99 dp |
+
+La pista pasa a ser el **arco complementario**: un dash de
+`100 − valor − 2·hueco` y un hueco de `valor + 2·hueco` que el arco activo tapa
+por dentro, de modo que queda `hueco` visible a cada extremo. El hueco efectivo
+se anula a 0 % (pista entera) y, cuando el complemento mide 0, `stroke-opacity`
+apaga el dash para que un dash de longitud 0 con remate redondo no deje un
+punto suelto junto al arranque. A 100 % la pista desaparece.
+
+También se corrige el denominador: el hueco se calculaba sobre el diámetro
+(`π · tamaño`) y no sobre la circunferencia real (`2π · 18/40 · tamaño`), y no
+contaba el trazo escalado. La fórmula nueva da un hueco central de
+`4 + trazo` dp y **4 dp visibles a cualquier tamaño**: 3,97–3,99 dp medidos a
+32/40/48 y 4,00 dp con trazo de 8. Desaparece D6.
+
+### 8.2 P2 · 320 px con la raíz al 200 %
+
+El componente aislado en 224 px (320 menos los márgenes de la página) cumple:
+pista de 224, stop dentro, etiqueta de 178,2 × 160 que envuelve en 5 líneas sin
+recorte, valor de 21,8 px sin solaparse y anillo de 40 dentro del contenedor.
+La **página demo sí desborda 44 px** (scroll 364 sobre 320): el `h1` «Progress
+indicator» a `display-small` (72 px con la raíz a 32) fija el ancho mínimo en
+316,3 px. Es de la cabecera del preview, no del componente; se deja como P3 y
+se documenta aquí para que no se confunda con la barra o el anillo.
+
+### 8.3 Stop, RTL y 100 %
+
+Con fixtures a 4× y lectura de píxeles: en LTR el relleno ocupa el 25 % de
+inicio (64–352 de una pista 64–1216) y el stop queda en el borde final; en RTL
+el `<progress>` se llena de derecha a izquierda (relleno 928–1216) y el stop
+pasa al extremo izquierdo. Con 4 y 8 dp y valores 0/1/50/100 el stop (4 × 4)
+queda siempre dentro de la pista, a 0 y 2 px del borde. **Al 100 % no asoma**,
+pero no porque el relleno lo tape: el stop se pinta por encima y coincide en
+color `primary` (con un stop rojo de fixture, el rojo aparece en 1200–1215). Se
+corrigió la frase del comentario y del preview («lo tapa» → «coincide y no se
+distingue»); ocultarlo de verdad exigiría leer el valor o cambiar el orden de
+pintado.
+
+### 8.4 Indeterminado lineal
+
+Con el reloj de la animación movido: en 1000 ms de 2000 el segmento arranca en
+128 de 640 (20,0 %) y mide 384 (60,0 %), el `Step 2` del kit; en 3000 ms (fase
+1000) el fotograma es idéntico. El paso máximo entre muestras de 20 ms es
+40,52 px (6,3 % del ancho, ≈2.026 px/s), sin discontinuidad; el reinicio ocurre
+con 0 px visibles a ambos lados (el segmento sale por la derecha y entra por la
+izquierda fuera de la pista), así que no hay salto visible. El `Step 1` sigue
+sin reproducirse exacto (D3).
+
+### 8.5 ARIA
+
+17 `<progress>` nativos, 0 con `role` explícito, 0 con `aria-valuenow`, 0
+indeterminados con valor y 0 sin nombre. El árbol de accesibilidad devuelve
+`role=progressbar`, `valuemin 0`, `valuemax 100` y `value` correcto en los 15
+determinados; los dos indeterminados exponen `value: null` (sin porcentaje). Dos
+nombres se repiten en la demo («Sincronizando notas» 25/80 y «Preparando
+imágenes» 25/80): no es un fallo del componente —el nombre lo pone el
+consumidor—, pero dos barras distintas con el mismo nombre son ambiguas para un
+lector de pantalla; queda como P3 de contenido.
+
+### 8.6 Movimiento reducido
+
+Con `prefers-reduced-motion: reduce` emulado: el lineal queda fijo en 30 % con
+40 % de ancho, el anillo fijo en `30 100` sin giro, y ambos pulsan opacidad
+0,75–1 cada 3 s. La geometría no se mueve en ninguno (`moved: false`).
+**Se mantiene**: es un fundido, no un desplazamiento ni un giro; no hay
+estímulo vestibular y 0,33 Hz queda lejos del umbral de parpadeo (3 Hz). WCAG
+2.3.3 no aplica (no lo dispara una interacción) y 2.2.2 no exige parar
+información que no se mueve, se desplaza ni parpadea; el suelo de 0,75 conserva
+el contraste. Coincide con la receta de Loading indicator.
+
+### 8.7 Verificación
+
+```
+ds-probe 1280 + progress-kit.js        → 288 comprobaciones, failed: []
+ds-probe 320  + progress-kit.js        → 288 comprobaciones, failed: [], docOverflowX 0
+ds-probe 1280 + progress-adv-geom.js   → 23 comprobaciones, failed: []
+ds-probe 320  + progress-adv-zoom.js   → 8 comprobaciones, failed: []
+progress-adv-gaps.js (32/40/48)        → 2 huecos de 3,97–3,99 dp por anillo
+árbol AX (17 barras)                   → 0 roles/aria-valuenow duplicados, 0 sin nombre
+reduced-motion                         → m3-progress-pulse, 3 s, opacidad 0,75–1, sin geometría
+node tools\css-audit.js <worktree>     → PROBLEMAS: 0 (590 definidas / 567 usadas)
+node tools\motion-audit.js <worktree>  → sin entradas de progress (P1 0)
+```
+
+Consola vacía en todas las pasadas. Captura a 4× de la fila circular revisada:
+dos huecos por anillo, 0 % sin punto y 100 % sin pista.

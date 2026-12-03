@@ -40,12 +40,19 @@
   --m3-progress-size: 40px; /* CircularProgressIndicator Size */
   --m3-progress-thickness: 4px; /* ActiveThickness / TrackThickness */
   --m3-progress-value: 0;
+  /* Valor acotado: el dash de la pista y su hueco salen de aquí. */
+  --m3-progress-p: clamp(0, var(--m3-progress-value), 100);
   /* Hueco de la pista circular, en porcentaje del pathLength: TrackActiveSpace
-     (4dp) + el grosor del trazo, sobre la circunferencia. A 40dp son 8dp de
-     125,66dp = 6,37; a 8dp de trazo, 12dp = 9,55. */
+     (4dp) + el trazo, sobre la circunferencia real (2π · 18/40 del tamaño; el
+     pathLength vale 100, no el diámetro). A 40dp son 8dp de 113,1dp = 7,07; a
+     8dp de trazo, 12dp = 10,61. El trazo escala con el tamaño, así que entra en
+     la cuenta: el hueco visible entre remates queda en 4dp a cualquier escala. */
   --m3-progress-gap: calc(
-    (4px + var(--m3-progress-thickness)) / (3.1416 * var(--m3-progress-size)) * 100
+    (4px + var(--m3-progress-thickness) * var(--m3-progress-size) / 40px)
+      / (3.1416 * 0.9 * var(--m3-progress-size)) * 100
   );
+  /* Hueco efectivo: desaparece a 0 % (pista entera) y no pasa de media vuelta. */
+  --m3-progress-gap-2: min(var(--m3-progress-gap), calc(var(--m3-progress-p) / 2));
   /* Ciclo de las animaciones indeterminadas derivado de un token:
      duration-long (500 ms) × 4 = 2 s. */
   --m3-progress-cycle: calc(var(--md-sys-motion-duration-long) * 4);
@@ -144,8 +151,9 @@
 /* Stop indicator: StopSize 4dp, al ras del borde final de la pista
  * (StopTrailingSpace 0). El kit lo superpone a los últimos 4dp del track y
  * Compose lo separa `(grosor − stop) / 2` del borde, con tope de 6dp; a 4dp de
- * pista el desfase es 0. Al 100 % el relleno primary lo tapa solo, sin leer el
- * valor y sin anular el elemento. */
+ * pista el desfase es 0. Al 100 % coincide con el relleno primary (mismo
+ * color), así que no se distingue; no hace falta leer el valor ni anular el
+ * elemento. */
 .m3-progress__stop {
   position: absolute;
   inset-block-start: 50%;
@@ -249,16 +257,24 @@
      en tamaños distintos de 40. El grosor escala con el tamaño (decisión). */
 }
 
-/* Pista partida: hueco de `--m3-progress-gap` a cada lado del arco, como
- * Compose (TrackActiveSpace 4dp + trazo). Con `min()` el hueco desaparece a
- * 0 %, donde la pista vuelve a ser el círculo completo. El patrón mide 100
- * (dash + gap) para no repetirse dentro de la vuelta. */
+/* Pista partida: el kit dibuja el arco complementario al activo, con un hueco
+ * de `TrackActiveSpace + trazo` a cada lado. Se consigue con un solo dash —
+ * (100 − valor − 2·hueco)— y un hueco de (valor + 2·hueco) que el arco activo
+ * tapa por dentro: quedan `hueco` visibles a cada extremo. A 0 % el hueco
+ * efectivo se anula y la pista vuelve a ser el círculo completo. */
 .m3-progress__ring .m3-progress__ring-track {
   stroke: var(--md-sys-color-secondary-container);
-  stroke-dasharray: calc(100 - 2 * min(var(--m3-progress-value), var(--m3-progress-gap)))
-    calc(2 * min(var(--m3-progress-value), var(--m3-progress-gap)));
-  stroke-dashoffset: calc(
-    -1 * var(--m3-progress-value) - min(var(--m3-progress-value), var(--m3-progress-gap))
+  stroke-dasharray:
+    max(0, calc(100 - var(--m3-progress-p) - 2 * var(--m3-progress-gap-2)))
+    calc(var(--m3-progress-p) + 2 * var(--m3-progress-gap-2));
+  stroke-dashoffset: calc(-1 * (var(--m3-progress-p) + var(--m3-progress-gap-2)));
+  /* Con el arco casi completo el complemento mide 0 y un dash de longitud 0
+   * con remate redondo pintaría un punto suelto junto al arranque. Se apaga
+   * cuando no queda pista que dibujar (el kit tampoco la dibuja). */
+  stroke-opacity: clamp(
+    0,
+    calc((100 - var(--m3-progress-p) - 2 * var(--m3-progress-gap-2)) * 1000),
+    1
   );
   transform: rotate(-90deg);
   transform-box: view-box;
@@ -271,7 +287,7 @@
 .m3-progress__ring .m3-progress__ring-active {
   stroke: var(--md-sys-color-primary);
   /* pathLength="100" en el SVG: el valor 0–100 se lee como porcentaje. */
-  stroke-dasharray: clamp(0, var(--m3-progress-value), 100) 100;
+  stroke-dasharray: var(--m3-progress-p) 100;
   transform: rotate(-90deg);
   transform-box: view-box;
   transform-origin: 50% 50%;

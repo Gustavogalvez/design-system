@@ -112,7 +112,8 @@
         <p class="m3-type-body-medium pv-note">
           Pista <code>secondary-container</code>, indicador activo y stop en
           <code>primary</code>. El stop de 4dp va al ras del borde final de la pista,
-          superpuesto a sus últimos 4dp, como en el kit; al 100 % el relleno lo tapa.
+          superpuesto a sus últimos 4dp, como en el kit; al 100 % coincide con el
+          relleno y no se distingue.
         </p>
 
         <div class="pv-demo">
@@ -162,7 +163,7 @@
               </div>
             </div>
             <p class="m3-type-body-small pv-caption">
-              100 % · el stop queda debajo del relleno y desaparece.
+              100 % · el stop coincide con el relleno primary y no se ve.
             </p>
           </div>
         </div>
@@ -196,8 +197,8 @@
         <p class="m3-type-body-medium pv-note">
           El <code>&lt;progress&gt;</code> va oculto visualmente y conserva nombre y valor.
           <code>--m3-progress-value</code> debe repetir el mismo 0–100 para que el anillo
-          SVG sepa cuánto pintar; de ahí salen también los 4dp de hueco de la pista a
-          cada lado del arco (<code>TrackActiveSpace</code>).
+          SVG sepa cuánto pintar; de ahí sale también el hueco visible de 4dp a cada
+          lado del arco (<code>TrackActiveSpace</code> más el trazo, menos los remates).
         </p>
 
         <div class="pv-circular-row">
@@ -338,7 +339,8 @@
         <p class="m3-type-body-medium pv-note">
           El kit publica el indicador en 4dp y en 8dp. Se cambia con
           <code>--m3-progress-thickness</code>: el stop sigue midiendo 4dp y se separa
-          2dp del borde, y el anillo gana trazo y hueco de pista en la misma medida.
+          2dp del borde, y el anillo gana trazo con el hueco central (el hueco visible
+          se mantiene en 4dp).
         </p>
 
         <div class="pv-demo">
