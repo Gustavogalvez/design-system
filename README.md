@@ -11,6 +11,9 @@ funciona en Svelte, Angular, Vue o React.
 
 El código es original y se distribuye bajo **MIT**. Ver `LICENSE`.
 
+**Demo:** [design-system.ggalvez.cl](https://design-system.ggalvez.cl) — la
+landing y la galería con los 37 componentes, en vivo.
+
 ## Uso
 
 ```ts
@@ -343,6 +346,9 @@ del nivel: `--low --level-3` es la combinación del menú.
 `m3-type--emphasized`. Iconos: `m3-icon` + `--18|20|24|32` + `--filled`.
 
 ## Vista previa
+
+En línea: [design-system.ggalvez.cl](https://design-system.ggalvez.cl)
+(galería en [/gallery.html](https://design-system.ggalvez.cl/gallery.html)).
 
 En el repositorio, con cualquier servidor estático:
 
