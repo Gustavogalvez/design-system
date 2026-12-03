@@ -153,6 +153,7 @@
           id="filtros"
         >
           <button class="m3-chip" type="button" aria-pressed="false">
+            <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
             <span class="m3-chip__label">Todos</span>
           </button>
 
@@ -162,10 +163,12 @@
           </button>
 
           <button class="m3-chip" type="button" aria-pressed="false">
+            <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
             <span class="m3-chip__label">Con error</span>
           </button>
 
           <button class="m3-chip" type="button" aria-pressed="false">
+            <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
             <span class="m3-chip__label">Pausados</span>
             <span class="m3-icon m3-icon--18 m3-chip__trailing" aria-hidden="true">
               arrow_drop_down
@@ -175,8 +178,10 @@
         <p class="m3-type-body-medium note">
           <code>aria-pressed</code> es el estado accesible y
           <code>m3-chip--selected</code> el dibujo; el CSS responde a los dos. El
-          check del filtro es decorativo, mide 18 × 18 y ocupa 8 + 18 + 8 al
-          inicio. El chip con desplegable conserva 8 al final.
+          check puede quedarse siempre en el DOM: sin seleccionar se oculta y no
+          reserva hueco, así basta con cambiar <code>aria-pressed</code>. Mide
+          18 × 18 y ocupa 8 + 18 + 8 al inicio. El chip con desplegable conserva
+          8 al final.
         </p>
       </section>
 
@@ -492,7 +497,7 @@
 
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
-        <pre class="code"><code>&lt;!-- Filtro (base): aria-pressed + clase, check decorativo --&gt;
+        <pre class="code"><code>&lt;!-- Filtro (base): aria-pressed + clase, check decorativo (puede estar siempre) --&gt;
 &lt;button class="m3-chip m3-chip--selected" type="button" aria-pressed="true"&gt;
   &lt;span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true"&gt;check&lt;/span&gt;
   &lt;span class="m3-chip__label"&gt;Activos&lt;/span&gt;
@@ -524,28 +529,16 @@
 
     <script>
       (() => {
-        /* Filtros: el atributo es el estado y la clase el dibujo. El check se
-         * inserta y se retira para que la etiqueta se desplace con el spring. */
+        /* Filtros: el atributo es el estado y la clase el dibujo. El check vive
+         * siempre en el DOM; el CSS lo esconde sin seleccionar y lo enseña con
+         * la animación al marcar, sin que el consumidor toque el DOM. */
         const filtros = document.getElementById("filtros");
-        const check = () => {
-          const icon = document.createElement("span");
-          icon.className = "m3-icon m3-icon--18 m3-chip__check";
-          icon.setAttribute("aria-hidden", "true");
-          icon.textContent = "check";
-          return icon;
-        };
-
         filtros.addEventListener("click", (event) => {
           const chip = event.target.closest(".m3-chip");
           if (!chip || !chip.hasAttribute("aria-pressed")) return;
           const on = chip.getAttribute("aria-pressed") === "true";
           chip.setAttribute("aria-pressed", String(!on));
           chip.classList.toggle("m3-chip--selected", !on);
-          if (!on) {
-            chip.prepend(check());
-          } else {
-            chip.querySelector(".m3-chip__check")?.remove();
-          }
         });
 
         /* Entrada: el chip entero quita la etiqueta; Suprimir y Retroceso

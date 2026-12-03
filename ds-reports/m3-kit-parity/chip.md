@@ -19,6 +19,14 @@ de markup de los consumidores actuales sigue valiendo. Se **añaden**
 seleccionado ahora se dibuja también con `aria-pressed="true"` o
 `aria-selected="true"` sin necesidad de la clase.
 
+La **re-verificación adversaria** del mismo día confirmó la matriz y corrigió
+cuatro defectos que la primera pasada no cubría: el check visible encima de la
+etiqueta cuando el markup lo conserva sin seleccionar, el anillo de foco
+recortado en el grupo con scroll, el glifo del avatar recortado a 200 % y el
+padding vertical heredado del botón del navegador. También corrige un error
+aritmético de este informe (el chip con icono crece **8**, no 18 px). Detalle en
+§9.
+
 Fecha: 2026-12-03 · Rama `parity/inputs` · Base `6a2ef9f`, árbol limpio.
 Fuente: espejo `figma/material3` — página **Chips** (`55141:14174`),
 `COMPONENT_SET` **Filter chip** (`53923:28270`, 96 variantes), **Suggestion
@@ -136,12 +144,18 @@ archivo. Nada de `index.css`, `tokens.css`, `colors.css`, `README.md`,
   de 12 del input. El resto (icono, gap, tipografía, estados) es común.
 - **Padding del kit.** `16/16` por defecto; `:has(> .m3-icon:first-child)` pone
   8 al inicio y `:has(> .m3-chip__close / __trailing)` pone 8 al final. Por eso
-  un chip con icono líder mide 18 px más que antes (79,19 → 87,19 con la
+  un chip con icono líder mide **8** px más que antes (79,19 → 87,19 con la
   etiqueta de prueba) y uno con icono final no cambia de ancho pero sí de
-  reparto.
+  reparto. El `padding-block` se declara en 0: antes lo aportaba el botón del
+  navegador (1 px en Chrome) y el alto a 200 % dependía del motor.
+- **Chasis.** `padding-block: 0` y `min-height: 32`; el texto de 20 queda
+  centrado por `align-items` sin padding vertical, así el alto es 32 a tamaño
+  normal y 42 a 200 % (40 de línea + 2 de borde), no 44 por el padding del UA.
 - **Entrada.** `--input` baja a 12; el avatar de 24 entra con 4/12 y
   `corner-full`; el cierre aporta el 8 final. El chip del avatar conserva la
-  píldora al seleccionar y al pulsar (el `:active` excluye la variante).
+  píldora al seleccionar y al pulsar (el `:active` excluye la variante). El
+  glifo de respaldo del avatar se queda en 11 px: es una imagen de 24 y, con
+  `label-small` en rem, a 200 % medía 22 y recortaba dos iniciales.
 - **Selección.** `--selected`, `[aria-pressed="true"]` y
   `[aria-selected="true"]` comparten regla. El radio ya no cambia: 8 en reposo,
   seleccionado y pulsado, como el kit. El borde sigue pintándose transparente
@@ -149,7 +163,10 @@ archivo. Nada de `index.css`, `tokens.css`, `colors.css`, `README.md`,
 - **Check.** La caja se fija en 18 × 18 (grid centrado) y el hueco de 34 se
   reserva por padding, así que el check entra con la animación de opacidad y
   escala sin empujar la etiqueta. La clase nueva es `m3-chip__check`; el markup
-  anterior (icono primero sin clase) sigue funcionando por compatibilidad.
+  anterior (icono primero sin clase) sigue funcionando por compatibilidad. El
+  check **puede quedarse siempre en el DOM**: sin seleccionar se oculta
+  (`visibility: hidden`, `animation: none`) y no reserva hueco, así que el
+  consumidor solo cambia `aria-pressed` o la clase.
 - **Colores por tipo.** El icono líder pasa a `primary`; cierre y desplegable
   heredan la tinta; la asistencia escribe `on-surface` y su capa
   `on-surface-variant`. Sugerencia y entrada conservan su icono `primary` al
@@ -167,7 +184,9 @@ archivo. Nada de `index.css`, `tokens.css`, `colors.css`, `README.md`,
   contain`), con `flex: none` en los chips de la fila con scroll: sin eso el
   `flex-shrink` los dejaba en el ancho del padding y las etiquetas desaparecían
   (se vio en la captura de la primera pasada). Es lo que publican las dos
-  variantes de `Layout`.
+  variantes de `Layout`. La fila con scroll añade **8 inline** que el kit no
+  publica: su puerto de scroll recortaba 5 px del anillo de foco del primer y
+  último chip con el teclado.
 - **Alto contraste.** Se añade la regla del elevado (sin ella el
   `surface-container-low` y la sombra sobrevivían a `forced-colors`), el icono
   líder pasa a `inherit` y la capa usa `currentColor`. La paleta Canvas /
@@ -229,13 +248,14 @@ Roboto; por eso todos los anchos salen 2,19 px por encima del kit (69,19 vs 67;
 
 ### 5.2 Estados reales y teclado
 
-Con `cdp-keys.js` (Espacio) y un `keydown` sintético para Retroceso (el arnés
-solo mapea Tab, Espacio, flechas y PageDown):
+Con `keys-adv.js` (copia de `cdp-keys.js` que añade Suprimir, Retroceso y
+Enter; el arnés original solo mapea Tab, Espacio, flechas y PageDown):
 
 | Comprobación | Resultado |
 |---|---|
-| Espacio en «Todos» | `aria-pressed=true`, clase `--selected`, check insertado, fondo `secondary-container`, padding 34, foco conservado |
-| Retroceso en «Quitar Ana» | `defaultPrevented`, chip eliminado, foco a «Quitar Bruno», estado «Se ha quitado Ana. Quedan 2.» |
+| Espacio en «Todos» | `aria-pressed=true`, clase `--selected`, check visible (ya en el DOM, oculto antes), fondo `secondary-container`, padding 34, foco conservado |
+| Espacio en «Activos» | vuelve a `aria-pressed=false`, check oculto, padding 16, foco conservado |
+| Retroceso / Suprimir / Enter en «Quitar Ana» | chip eliminado, foco a «Quitar Bruno», estado «Se ha quitado Ana. Quedan 2.» |
 | Clic en los tres chips de entrada | 0 chips, foco al grupo, «Se ha quitado carpeta Diseño. No quedan etiquetas.» |
 | Consola | `[]` en las dos pruebas |
 
@@ -269,7 +289,7 @@ que faltaba se detectó en esta medición: sin ella el fondo seguía siendo
 | Check e iconos | `aria-hidden="true"`; el nombre accesible es la etiqueta |
 | Entrada | `button` con nombre de acción; `role="status"` anuncia el borrado |
 | 320 × 800 | `scrollWidth = clientWidth = 320`, **0** de desborde en las dos corridas |
-| 200 % de texto | chip **44** de alto, padding **50/32**, gap **16**, check a **17** del borde, sin recorte ni scroll |
+| 200 % de texto | chip **42** de alto (40 de línea + 2 de borde, sin padding vertical del UA), padding **50/32**, gap **16**, check a **17** del borde, sin recorte ni scroll |
 | RTL | check a **9** del borde derecho, cierre a **9** del izquierdo, etiqueta a **13** del derecho, padding 12/8 |
 
 A 200 % el check sigue midiendo 18 y el hueco crece con el espacio (16), gracias
@@ -332,10 +352,11 @@ transición computada es **1 ms** (la regla global de `base.css` con
 
 | Archivo | Cambio |
 |---|---|
-| `design-system/src/components/chip.css` | tipos, estilos, padding del kit, avatar, icono final, check 18, colores por tipo y estado, elevado, deshabilitado, grupo, `forced-colors` del elevado y comentarios |
-| `design-system/preview/chip.html` | reescrito por tipos y estilos; toggle de filtros, entrada con borrado por teclado, grupos, estados, RTL, claro y contrato; grid `minmax(0, 1fr)` |
-| `ds-reports/m3-kit-parity/chip.md` | este informe |
+| `design-system/src/components/chip.css` | tipos, estilos, padding del kit, avatar, icono final, check 18, colores por tipo y estado, elevado, deshabilitado, grupo, `forced-colors` del elevado, `padding-block: 0`, check oculto sin seleccionar, avatar a 11 px, 8 inline en `--scroll` y comentarios |
+| `design-system/preview/chip.html` | reescrito por tipos y estilos; toggle de filtros con el check siempre en el DOM, entrada con borrado por teclado, grupos, estados, RTL, claro y contrato; grid `minmax(0, 1fr)` |
+| `ds-reports/m3-kit-parity/chip.md` | este informe, con la re-verificación adversaria en §9 |
 | `tools/probes/chip-kit.js` | probe de la matriz de los cuatro sets (fuera del paquete) |
+| `tools/probes/chip-adv*.js`, `tools/keys-adv.js` | sondas adversarias independientes (fuera del paquete) |
 
 ## 8. Cómo re-verificar
 
@@ -360,3 +381,86 @@ archivos, P1 0, P2 6, P3 4); en colores forzados Canvas / CanvasText /
 Highlight / HighlightText / GrayText con el elevado en Canvas y sin sombra; y en
 el árbol de accesibilidad `button` con nombre en los 50 chips, incluidos los de
 entrada («Quitar …»).
+
+## 9. Re-verificación adversaria
+
+Sondas propias, sin reutilizar `chip-kit.js`: `chip-adv.js` (geometría,
+selección, deshabilitado, elevado, contraste, grupo, RTL, contrato),
+`chip-adv-200.js` (200 %), `chip-adv-hover.js` (hover forzado por CDP),
+`chip-adv-forced.js` (colores forzados), `chip-adv-regression.js` (preview.html
+y toolbar.html antes/después) y `keys-adv.js` (copia de `cdp-keys.js` con
+Suprimir, Retroceso y Enter). Todo fuera del paquete, en `tools/`.
+
+### 9.1 Veredicto adversario
+
+**Paridad alta confirmada. P1: 0. P2: 2, ambos corregidos.** La matriz del kit
+se reproduce al píxel en las 12 configuraciones de geometría (padding 16/16,
+8/16, 16/8, 12/12, 8/12, 12/8, 4/12, 4/8; icono 18; avatar 24; gap 8; alto 32;
+radio 8; borde 1). Los cuatro tipos, los estados, el elevado, el grupo, RTL y
+los colores forzados quedan medidos. Quedan tres P3 de criterio (contraste del
+borde, `aria-only` sin check y avatar en alto contraste) y dos P3 corregidos
+(glifo del avatar a 200 % y padding vertical del navegador).
+
+### 9.2 Defectos medidos y corregidos
+
+| # | Sev. | Síntoma (medición) | Corrección |
+|---|---|---|---|
+| 1 | **P2** | Chip con `m3-chip__check` en el DOM y **sin** seleccionar: el check seguía visible, `padding-inline-start` 8 y `gap` **−18**; el glifo caía encima de la etiqueta. El consumidor que solo cambia `aria-pressed` (lo que el informe anuncia) rompía el chip al desmarcar. | Regla de inactivo: `visibility: hidden`, `opacity: 0`, `animation: none`; el hueco de 34 solo con selección y el padding vuelve a 16/16 (69,19 de ancho, igual que sin check). El preview deja el check siempre en el DOM y solo alterna `aria-pressed`. |
+| 2 | **P2** | Grupo `--scroll`: el anillo de foco (3 + offset 2) se recortaba **5 px** en el primer chip (`clippedLeft = −5`). | `padding-inline: 8` en `--scroll` (el kit no lo publica); `clippedLeft = 3`. |
+| 3 | P3 | Avatar con dos iniciales a 200 %: glifo de 22 px, `scrollWidth` **26 > 24**, recorte de 1.4.4. | Glifo de respaldo fijo en 11 px (el avatar es una imagen de 24); a 200 % mide 24/24 sin recorte. |
+| 4 | P3 | `padding-block` computaba **1/1** (UA del botón); a 200 % el alto era 44 por ese padding, no por el texto. | `padding-block: 0`; 32 a tamaño normal, **42** a 200 % (40 de línea + 2 de borde). |
+| 5 | P3 | `aria-pressed` sin check en el DOM: contenedor seleccionado pero **sin check** y 16 de padding (69,19 frente a 85 del kit con etiqueta de 35). | No se puede crear la ligadura desde CSS sin pisar el `::before` de la capa ni el `::after` del target. Se documenta: el check es markup; ahora puede quedarse siempre y el CSS lo gobierna. |
+| 6 | P3 | Borde `outline-variant` contra superficie: **2,10** (oscuro) y **1,92** (claro), por debajo de 3:1. | Token heredado y idéntico al del kit; no se toca en esta campaña. El texto sí pasa: 8,43 / 15,44 / 6,04 / 8,08 en oscuro y 5,79 / 6,11 / 5,79 en claro. |
+| 7 | P3 | El informe decía «18 px más» con las cifras 79,19 → 87,19, que son **8**. | Corregido en §4. |
+
+Observaciones aceptadas: el avatar conserva sus colores M3 en `forced-colors`
+(`forced-color-adjust: none` desactiva el ajuste del subárbol; es decorativo,
+`aria-hidden`, y su texto mantiene 6:1); `aria-selected` en un `<button>` solo es
+válido si el consumidor usa semántica de pestañas.
+
+### 9.3 Evidencia
+
+```
+chip-adv.js        1280 y 320 → 119 checks · 0 failures · console []
+chip-adv-200.js    320        →  15 checks · 0 failures
+                   42 de alto · padding 50/32 · check 18 a 17 del borde · gap 16
+                   avatar 24 sin recorte · página 320/320
+chip-kit.js        1280 y 320 → 178 checks · 0 failures
+css-audit          42 archivos · PROBLEMAS: 0
+motion-audit       37 archivos · P1 0 · P2 6 · P3 4 (idéntico a 6a2ef9f)
+```
+
+Estados reales con `keys-adv.js`: Espacio y Enter marcan «Todos» (aria-pressed,
+clase, check visible, padding 34, foco conservado) y desmarcan «Activos» (check
+oculto, padding 16); Suprimir, Retroceso y Enter quitan «Ana» y enfocan
+«Bruno» con «Se ha quitado Ana. Quedan 2.»; el clic quita igual; al quitar el
+último chip el foco va al grupo y el estado dice «No quedan etiquetas»; el orden
+de tabulación es Ana → Bruno → Diseño → siguiente sección (el `tabindex="-1"`
+del grupo no entra). El árbol de accesibilidad da `button` con nombre en los 50
+chips, incluidos «Quitar Ana», «Quitar Bruno» y «Quitar carpeta Diseño».
+
+Colores forzados: sin seleccionar Canvas/CanvasText; seleccionado
+Highlight/HighlightText; elevado Canvas/CanvasText **sin sombra**; deshabilitado
+Canvas/GrayText; deshabilitado seleccionado GrayText/Canvas; `forced-color-adjust:
+none` en los cinco y el anillo de foco en Highlight. Hover del elevado forzado
+por CDP: sombra **level2** y capa del 8 %, fondo sin cambiar.
+
+Regresión: en `preview.html` los tres chips crecen 8 px (108,31 → 116,31;
+121,91 → 129,91; 89,22 → 97,22), el icono líder pasa a `primary` y el
+seleccionado a radio 8, todo consecuencia del kit; `preview.html` ya desbordaba
+a 320 en la base (columna de 504, `scrollWidth` 528) y sigue igual, así que no
+hay desborde nuevo. El chip de `toolbar.html` («Lápiz», sin icono) queda idéntico
+(68,48 × 32, 16/16) y la página sigue en 320/320.
+
+### 9.4 Cómo repetir la re-verificación
+
+```powershell
+.\tools\ds-probe.ps1 -Page preview/chip.html -Repo design-system\.worktrees\inputs -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\chip-adv.js
+.\tools\ds-probe.ps1 -Page preview/chip.html -Repo design-system\.worktrees\inputs -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\chip-adv.js
+.\tools\ds-probe.ps1 -Page preview/chip.html -Repo design-system\.worktrees\inputs -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\chip-adv-200.js
+.\tools\ds-probe.ps1 -Page preview.html,preview/toolbar.html -Repo design-system\.worktrees\inputs -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\chip-adv-regression.js
+# con tools\serve.js en 8797:
+& $n tools\keys-adv.js --url http://127.0.0.1:8797/preview/chip.html --setup tools\probes\chip-adv-keys-ana.js --keys Delete --after tools\probes\chip-adv-keys-after.js
+& $n tools\adv-run.js --url http://127.0.0.1:8797/preview/chip.html --media "forced-colors=active" --eval tools\probes\chip-adv-forced.js
+& $n tools\adv-run.js --url http://127.0.0.1:8797/preview/chip.html --force ".m3-chip--elevated:hover" --eval tools\probes\chip-adv-hover.js
+```

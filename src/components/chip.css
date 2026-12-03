@@ -19,7 +19,8 @@
  * transparente, con el mismo radio 8 (el kit no cambia la forma al seleccionar
  * ni al pulsar). Elevado: surface-container-low + level1.
  * El check del filtro va en posición absoluta con el hueco de 34 reservado por
- * padding: la etiqueta se desplaza con el spring espacial al insertarlo. */
+ * padding: la etiqueta se desplaza con el spring espacial al mostrarlo. Puede
+ * quedarse siempre en el DOM: sin seleccionar se oculta y no reserva hueco. */
 
 .m3-chip {
   --m3-chip-height: 32px; /* Chips Height */
@@ -38,8 +39,12 @@
   align-items: center;
   gap: var(--space-2); /* IconLabelSpace 8dp */
   min-height: var(--m3-chip-height);
-  /* 16 en los dos lados sin icono; con icono, 8 en el lado del icono. */
+  /* 16 en los dos lados sin icono; con icono, 8 en el lado del icono. El
+   * padding vertical es 0: el `min-height` de 32 centra la línea de 20. Sin
+   * declararlo, el padding-block del botón del navegador (1 px en Chrome, otro
+   * en Firefox) entraba en la caja y el alto a 200 % dependía del motor. */
   padding-inline: var(--space-4);
+  padding-block: 0;
   border: var(--m3-chip-border-width) solid var(--md-sys-color-outline-variant); /* UnselectedOutlineWidth 1dp */
   border-radius: var(--m3-chip-radius);
   background: transparent;
@@ -70,8 +75,8 @@
     box-shadow var(--md-sys-motion-effects-default),
     color var(--md-sys-motion-effects-fast),
     /* El hueco del check es geometría: la etiqueta se desplaza con el spring
-     * en vez de saltar 18 px al insertar el icono. El final también entra: al
-     * aparecer el icono pasa de 16 a 8 y ese cambio mueve el borde y al vecino. */
+     * en vez de saltar 18 px al mostrarlo. El final también entra: al aparecer
+     * el icono pasa de 16 a 8 y ese cambio mueve el borde y al vecino. */
     padding-inline-start var(--md-sys-motion-spatial-fast),
     padding-inline-end var(--md-sys-motion-spatial-fast);
 }
@@ -145,8 +150,12 @@
 
 /* Con icono líder, 8 al inicio y 16 al final: no es simétrico, el lado del
  * texto conserva el padding completo del kit. El favicon y el logo de
- * Assistive ocupan el mismo hueco de 18. */
-.m3-chip:has(> :is(.m3-icon, .m3-chip__media):first-child) {
+ * Assistive ocupan el mismo hueco de 18. El check queda fuera: su hueco lo
+ * pone la regla de selección (34) y, sin seleccionar, no debe encoger el
+ * padding del chip. */
+.m3-chip:has(> :is(.m3-icon, .m3-chip__media):first-child):not(
+    :has(> .m3-chip__check:first-child)
+  ) {
   padding-inline-start: var(--space-2);
 }
 
@@ -167,7 +176,10 @@
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-on-surface-variant);
   color: var(--md-sys-color-surface);
-  font-size: var(--md-sys-typescale-label-small-size);
+  /* El avatar es una imagen de 24: el glifo de respaldo no sigue el zoom de
+   * texto. Con label-small en rem, a 200 % medía 22 y dos iniciales se
+   * recortaban (26 > 24, pérdida de contenido de 1.4.4). */
+  font-size: 11px;
   line-height: 1;
   object-fit: cover;
 }
@@ -229,7 +241,8 @@
 .m3-chip > .m3-chip__check,
 .m3-chip:is(.m3-chip--selected, [aria-pressed="true"], [aria-selected="true"]):not(
     .m3-chip--input,
-    .m3-chip--suggestion
+    .m3-chip--suggestion,
+    .m3-chip--assistive
   )
   > .m3-icon:first-child {
   position: absolute;
@@ -247,10 +260,25 @@
     m3-chip-check-scale var(--md-sys-motion-spatial-fast) both;
 }
 
-.m3-chip:has(> .m3-chip__check),
+/* El check puede quedarse en el DOM: el consumidor solo cambia aria-pressed (o
+ * la clase) y el CSS lo enseña. Sin seleccionar no se pinta ni reserva hueco;
+ * si no, el span absoluto caía encima de la etiqueta con el padding de 8 del
+ * icono líder. La animación se reinicia al volver a seleccionar porque esta
+ * regla deja de aplicar. */
+.m3-chip:not(.m3-chip--selected, [aria-pressed="true"], [aria-selected="true"])
+  > .m3-chip__check {
+  visibility: hidden;
+  opacity: 0;
+  animation: none;
+}
+
+.m3-chip:is(.m3-chip--selected, [aria-pressed="true"], [aria-selected="true"]):has(
+    > .m3-chip__check
+  ),
 .m3-chip:is(.m3-chip--selected, [aria-pressed="true"], [aria-selected="true"]):not(
     .m3-chip--input,
-    .m3-chip--suggestion
+    .m3-chip--suggestion,
+    .m3-chip--assistive
   ):has(> .m3-icon:first-child) {
   padding-inline-start: calc(var(--space-2) * 2 + 18px); /* 34 */
 }
@@ -331,6 +359,10 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-padding-inline: var(--space-2);
+  /* El puerto de scroll recorta el anillo de foco (3 + offset 2) del primer y
+   * último chip. El kit no publica padding inline en el grupo, pero sin 8 el
+   * anillo se ve cortado a la izquierda con el teclado. */
+  padding-inline: var(--space-2);
 }
 
 /* En una fila con scroll los chips no se encogen: sin esto el flex-shrink los
