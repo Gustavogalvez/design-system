@@ -265,7 +265,8 @@
         <p class="hint m3-type-body-medium">
           El <code>&lt;nav&gt;</code> es el panel: ancho máximo 360, alto 100 %
           de la cáscara y relleno <code>surface-container-low</code>. Indicador
-          de 56 de alto, icono de 24 y contenido a 28 del borde. Solo un
+          de 56 de alto, icono de 24 y contenido a 28 del borde. La cabecera es
+          una fila de 56 con el texto <code>label-large</code> centrado. Solo un
           <code>aria-current="page"</code>.
         </p>
 
@@ -279,7 +280,7 @@
                 class="m3-navigation-drawer__headline"
                 id="drawer-standard-title"
               >
-                Correo
+                Correo<span class="visually-hidden"> (estándar)</span>
               </h3>
               <ul class="m3-navigation-drawer__list">
                 <li>
@@ -400,9 +401,10 @@
           Secciones, separador y scroll
         </h2>
         <p class="hint m3-type-body-medium">
-          Un separador <code>.m3-divider</code> a todo el ancho separa grupos,
-          nunca destinos sueltos. La cáscara mide 22 rem: la lista scrollea
-          dentro del panel y el contenido de la derecha no se mueve.
+          Un separador <code>.m3-divider</code> de 304 con sangría de 28 separa
+          grupos, nunca destinos sueltos; la línea no añade aire vertical. La
+          cáscara mide 22 rem: la lista scrollea dentro del panel y el contenido
+          de la derecha no se mueve.
         </p>
 
         <div class="shell shell--short">
@@ -729,7 +731,7 @@
                   class="m3-navigation-drawer__headline"
                   id="drawer-open-title"
                 >
-                  Correo
+                  Correo<span class="visually-hidden"> (modal)</span>
                 </h3>
                 <ul class="m3-navigation-drawer__list">
                   <li>
@@ -1001,7 +1003,7 @@
                   class="m3-navigation-drawer__headline"
                   id="drawer-light-title"
                 >
-                  Correo
+                  Correo<span class="visually-hidden"> (tema claro)</span>
                 </h3>
                 <ul class="m3-navigation-drawer__list">
                   <li>
@@ -1079,7 +1081,7 @@
           >
             <div class="m3-navigation-drawer__scroll">
               <h3 class="m3-navigation-drawer__headline" id="drawer-rtl-title">
-                البريد
+                البريد<span class="visually-hidden"> (RTL)</span>
               </h3>
               <ul class="m3-navigation-drawer__list">
                 <li>
@@ -1207,7 +1209,7 @@
                   class="m3-navigation-drawer__headline"
                   id="drawer-rtl-modal-title"
                 >
-                  البريد
+                  البريد<span class="visually-hidden"> (modal RTL)</span>
                 </h3>
                 <ul class="m3-navigation-drawer__list">
                   <li>
@@ -1275,7 +1277,7 @@
                   class="m3-navigation-drawer__headline"
                   id="drawer-zoom-title"
                 >
-                  Correo
+                  Correo<span class="visually-hidden"> (texto al 200 %)</span>
                 </h3>
                 <ul class="m3-navigation-drawer__list">
                   <li>
@@ -1352,6 +1354,14 @@
             <strong>Shape:</strong> M3 publica <code>CornerLargeEnd</code> (16)
             en el borde final, y el componente lo aplica en ambas variantes. Se
             puede cambiar con <code>--m3-navigation-drawer-end-radius</code>.
+          </li>
+          <li>
+            <strong>Medidas del kit:</strong> píldora de 336 × 56, icono de 24 a
+            28, hueco de 12 y etiqueta <code>label-large</code> a 64. Cabecera y
+            sección comparten fila de 56 con el texto a 28; el divisor mide 304
+            (inset 28) y no añade margen vertical. El kit dibuja el panel suelto
+            con 16 en las cuatro esquinas; M3 publica <code>0,16,16,0</code>, que
+            es lo que aplica el componente.
           </li>
           <li>
             <strong>Etiquetas:</strong> M3 pide truncar antes que envolver. Aquí
