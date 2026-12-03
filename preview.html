@@ -22,6 +22,7 @@
       html {
         color-scheme: dark;
         background: var(--md-sys-color-surface);
+        scroll-padding-block-start: 72px;
       }
       [data-mode="light"] {
         color-scheme: light;
@@ -31,24 +32,6 @@
         background: var(--md-sys-color-surface);
         color: var(--md-sys-color-on-surface);
         font-family: var(--md-ref-typeface-plain);
-      }
-      [hidden] {
-        display: none !important;
-      }
-
-      .skip-link {
-        position: absolute;
-        inset-block-start: -100%;
-        inset-inline-start: 16px;
-        z-index: 10;
-        padding: 12px 16px;
-        border-radius: 12px;
-        background: var(--md-sys-color-primary);
-        color: var(--md-sys-color-on-primary);
-        font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
-      }
-      .skip-link:focus-visible {
-        inset-block-start: 8px;
       }
 
       .top-bar {
@@ -92,9 +75,15 @@
         white-space: nowrap;
         font: 600 1rem/1.5rem var(--md-ref-typeface-brand);
       }
-      @media (max-width: 420px) {
+      @media (max-width: 599px) {
         .brand-name {
-          font-size: 0.875rem;
+          position: absolute;
+          inline-size: 1px;
+          block-size: 1px;
+          margin: -1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
         }
       }
       .top-nav {
@@ -272,6 +261,7 @@
         display: flex;
         align-items: center;
         gap: 12px;
+        flex-wrap: wrap;
       }
       .category-icon {
         display: grid;
@@ -312,6 +302,19 @@
       .chips a {
         text-decoration: none;
       }
+      /* En una tarjeta estrecha o con el texto al 200 %, el chip crece en alto
+       * y la etiqueta envuelve en vez de recortarse con puntos suspensivos. */
+      .chips .m3-chip {
+        max-inline-size: 100%;
+        block-size: auto;
+        min-block-size: var(--m3-chip-height, 32px);
+      }
+      .chips .m3-chip__label {
+        overflow: visible;
+        text-overflow: clip;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
 
       /* --- Capacidades --------------------------------------------------- */
       .capabilities {
@@ -346,13 +349,68 @@
         font: 400 0.875rem/1.375rem var(--md-ref-typeface-plain);
       }
 
-      /* --- Inicio rápido ------------------------------------------------- */
-      .start {
+      /* --- Tokens -------------------------------------------------------- */
+      .tokens {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: 16px;
       }
       @media (min-width: 840px) {
+        .tokens {
+          grid-template-columns: 1.2fr 1fr;
+          align-items: start;
+        }
+      }
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      @media (min-width: 600px) {
+        .swatches {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      .swatch {
+        display: grid;
+        gap: 6px;
+      }
+      .swatch span {
+        display: block;
+        block-size: 64px;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: 16px;
+        background: var(--swatch);
+      }
+      .swatch code {
+        color: var(--md-sys-color-on-surface-variant);
+        font: 500 0.75rem/1rem var(--md-ref-typeface-mono);
+      }
+      .type-samples {
+        display: grid;
+        gap: 8px;
+        padding: 20px;
+        border-radius: 16px;
+        background: var(--md-sys-color-surface-container-low);
+      }
+      .type-samples p {
+        margin: 0;
+      }
+
+      @media (forced-colors: active) {
+        .stat,
+        .category,
+        .capability {
+          border: 1px solid CanvasText;
+        }
+      }
+
+      /* --- Inicio rápido ------------------------------------------------- */
+      .start {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }      @media (min-width: 840px) {
         .start {
           grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
           align-items: start;
@@ -384,7 +442,8 @@
         font-family: var(--md-ref-typeface-mono);
         font-size: 0.8125rem;
         line-height: 1.6;
-        white-space: pre;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
       }
 
       /* --- Pie ----------------------------------------------------------- */
@@ -632,9 +691,45 @@
             <h3>Temas claro y oscuro</h3>
             <p>
               Se alternan con <code>data-mode</code> y respetan la paleta del
-              consumidor. Los modos de medio y alto contraste están en los tokens.
+              consumidor; los componentes se mantienen legibles en
+              <code>forced-colors</code>.
             </p>
           </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="tokens">
+        <div class="section-head">
+          <h2 id="tokens">Tokens</h2>
+          <p class="section-note">Color y tipografía con roles semánticos, no valores sueltos.</p>
+        </div>
+        <div class="tokens" data-landing-tokens>
+          <div class="swatches">
+            <div class="swatch" style="--swatch: var(--md-sys-color-primary)">
+              <span></span><code>primary</code>
+            </div>
+            <div class="swatch" style="--swatch: var(--md-sys-color-secondary)">
+              <span></span><code>secondary</code>
+            </div>
+            <div class="swatch" style="--swatch: var(--md-sys-color-tertiary)">
+              <span></span><code>tertiary</code>
+            </div>
+            <div class="swatch" style="--swatch: var(--md-sys-color-error)">
+              <span></span><code>error</code>
+            </div>
+            <div class="swatch" style="--swatch: var(--md-sys-color-surface-container)">
+              <span></span><code>surface-container</code>
+            </div>
+            <div class="swatch" style="--swatch: var(--md-sys-color-outline-variant)">
+              <span></span><code>outline-variant</code>
+            </div>
+          </div>
+          <div class="type-samples">
+            <p class="m3-type-display-small m3-type--emphasized">Display</p>
+            <p class="m3-type-headline-small">Headline</p>
+            <p class="m3-type-title-medium">Title medium</p>
+            <p class="m3-type-body-medium">Body medium para el texto de lectura.</p>
+          </div>
         </div>
       </section>
 
@@ -646,8 +741,9 @@
         <div class="start">
           <div class="start-copy">
             <p>
-              Instala el paquete o copia <code>src/</code> en tu proyecto. Importa la
-              hoja completa, o solo el componente que uses.
+              Copia <code>src/</code> en tu proyecto, o instala el paquete y deja
+              que tu bundler resuelva el nombre. En CSS nativo, la ruta apunta a la
+              hoja.
             </p>
             <p>
               Los behaviors se importan aparte y se inicializan sobre un nodo. Sin
@@ -660,7 +756,8 @@
           </div>
           <pre data-landing-start><code>npm install @gustavogalveza/design-system
 
-@import "@gustavogalveza/design-system/index.css";
+/* copia src/ a tu proyecto */
+@import "./src/index.css";
 
 &lt;button class="m3-button m3-button--filled"&gt;
   &lt;span class="m3-button__label"&gt;Guardar&lt;/span&gt;
