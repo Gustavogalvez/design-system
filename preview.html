@@ -70,9 +70,8 @@
         font: 700 16px/1 var(--md-ref-typeface-brand);
       }
       .brand-name {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        min-inline-size: 0;
+        overflow-wrap: break-word;
         font: 600 1rem/1.5rem var(--md-ref-typeface-brand);
       }
       @media (max-width: 599px) {
@@ -275,7 +274,7 @@
       }
       .category h3 {
         flex: 1;
-        min-inline-size: 0;
+        min-inline-size: min-content;
         margin: 0;
         font: 600 1.125rem/1.5rem var(--md-ref-typeface-brand);
         overflow-wrap: break-word;
@@ -754,9 +753,7 @@
               documenta los límites y las decisiones.
             </p>
           </div>
-          <pre data-landing-start><code>npm install @gustavogalveza/design-system
-
-/* copia src/ a tu proyecto */
+          <pre data-landing-start><code>/* copia src/ a tu proyecto */
 @import "./src/index.css";
 
 &lt;button class="m3-button m3-button--filled"&gt;
