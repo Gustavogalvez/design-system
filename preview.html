@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Design system — vista previa sin framework</title>
+    <title>Material 3 Expressive — design system</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -16,312 +16,808 @@
     />
     <link rel="stylesheet" href="./src/index.css" />
     <style>
+      /* Landing de resumen: qué se puede usar, cómo empezar y dónde verlo.
+       * Sigue el layout de feed de M3: cabecera, bloques de contenido en
+       * tarjetas y una rejilla que pasa de 1 a 2 y 3 columnas. */
+      html {
+        color-scheme: dark;
+        background: var(--md-sys-color-surface);
+        scroll-padding-block-start: 72px;
+      }
+      [data-mode="light"] {
+        color-scheme: light;
+      }
       body {
-        padding: clamp(1.5rem, 5vw, 3rem);
+        margin: 0;
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-plain);
       }
-      .preview {
-        max-width: 1100px;
+
+      .top-bar {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-block-size: 64px;
+        padding-inline: 16px;
+        border-block-end: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface);
+      }
+      @media (min-width: 600px) {
+        .top-bar {
+          padding-inline: 24px;
+        }
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-inline-size: 0;
+      }
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        flex: none;
+        inline-size: 40px;
+        block-size: 40px;
+        border-radius: 12px;
+        background: var(--md-sys-color-primary);
+        color: var(--md-sys-color-on-primary);
+        font: 700 16px/1 var(--md-ref-typeface-brand);
+      }
+      .brand-name {
+        min-inline-size: 0;
+        overflow-wrap: break-word;
+        font: 600 1rem/1.5rem var(--md-ref-typeface-brand);
+      }
+      @media (max-width: 599px) {
+        .brand-name {
+          position: absolute;
+          inline-size: 1px;
+          block-size: 1px;
+          margin: -1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+      }
+      .top-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex: none;
+      }
+      .top-link {
+        padding: 10px 12px;
+        border-radius: 999px;
+        color: var(--md-sys-color-primary);
+        text-decoration: none;
+        font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
+      }
+      .top-link:hover {
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+      }
+      .top-link:focus-visible {
+        outline: 3px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+      @media (max-width: 639px) {
+        .top-link--optional {
+          display: none;
+        }
+      }
+
+      .page {
+        max-inline-size: 1200px;
         margin-inline: auto;
+        padding-inline: 16px;
+      }
+      @media (min-width: 600px) {
+        .page {
+          padding-inline: 24px;
+        }
+      }
+
+      /* --- Hero ---------------------------------------------------------- */
+      .hero {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: clamp(2rem, 5vw, 3rem);
+        gap: 16px;
+        padding-block: 48px 32px;
       }
-      .preview section {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 1rem;
-        padding-top: 2rem;
-        border-top: 1px solid var(--md-sys-color-outline-variant);
+      @media (min-width: 840px) {
+        .hero {
+          padding-block: 72px 40px;
+        }
       }
-      .row {
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        justify-self: start;
+        margin: 0;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+        font: 500 0.75rem/1rem var(--md-ref-typeface-plain);
+        letter-spacing: 0.04em;
+      }
+      .hero h1 {
+        max-inline-size: 18ch;
+        margin: 0;
+        font-family: var(--md-ref-typeface-brand);
+        font-size: var(--md-sys-typescale-display-small-size);
+        line-height: var(--md-sys-typescale-display-small-line);
+        letter-spacing: -0.02em;
+        font-weight: 600;
+        overflow-wrap: break-word;
+      }
+      @media (min-width: 840px) {
+        .hero h1 {
+          font-size: var(--md-sys-typescale-display-medium-size);
+          line-height: var(--md-sys-typescale-display-medium-line);
+        }
+      }
+      .lede {
+        max-inline-size: 60ch;
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: 1rem;
+        line-height: 1.6;
+        overflow-wrap: break-word;
+      }
+      @media (min-width: 840px) {
+        .lede {
+          font-size: 1.125rem;
+        }
+      }
+      .hero-actions {
         display: flex;
         flex-wrap: wrap;
+        gap: 8px;
+        margin-block-start: 8px;
+      }
+
+      /* --- Cifras -------------------------------------------------------- */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+        gap: 12px;
+        padding-block-end: 8px;
+      }
+      .stat {
+        display: grid;
+        gap: 2px;
+        padding: 20px;
+        border-radius: 24px;
+        background: var(--md-sys-color-surface-container-low);
+      }
+      .stat strong {
+        font: 600 2rem/2.5rem var(--md-ref-typeface-brand);
+        color: var(--md-sys-color-primary);
+      }
+      .stat span {
+        color: var(--md-sys-color-on-surface-variant);
+        font: 400 0.875rem/1.25rem var(--md-ref-typeface-plain);
+      }
+
+      /* --- Secciones ----------------------------------------------------- */
+      .section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding-block: 40px 8px;
+      }
+      .section-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .section h2 {
+        margin: 0;
+        font: 600 1.5rem/2rem var(--md-ref-typeface-brand);
+        letter-spacing: -0.01em;
+      }
+      .section-note {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+        font: 400 0.875rem/1.25rem var(--md-ref-typeface-plain);
+      }
+
+      /* --- Categorías ---------------------------------------------------- */
+      .category-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      @media (min-width: 840px) {
+        .category-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (min-width: 1200px) {
+        .category-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      .category {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 24px;
+        border-radius: 24px;
+        background: var(--md-sys-color-surface-container-low);
+      }
+      .category-head {
+        display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .category-icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        inline-size: 40px;
+        block-size: 40px;
+        border-radius: 12px;
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+      }
+      .category h3 {
+        flex: 1;
+        min-inline-size: min-content;
+        margin: 0;
+        font: 600 1.125rem/1.5rem var(--md-ref-typeface-brand);
+        overflow-wrap: break-word;
+      }
+      .category-count {
+        flex: none;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+        font: 500 0.75rem/1rem var(--md-ref-typeface-plain);
+      }
+      .category p {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+        font: 400 0.875rem/1.25rem var(--md-ref-typeface-plain);
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-block-start: 4px;
+      }
+      .chips a {
+        text-decoration: none;
+      }
+      /* En una tarjeta estrecha o con el texto al 200 %, el chip crece en alto
+       * y la etiqueta envuelve en vez de recortarse con puntos suspensivos. */
+      .chips .m3-chip {
+        max-inline-size: 100%;
+        block-size: auto;
+        min-block-size: var(--m3-chip-height, 32px);
+      }
+      .chips .m3-chip__label {
+        overflow: visible;
+        text-overflow: clip;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      /* --- Capacidades --------------------------------------------------- */
+      .capabilities {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      @media (min-width: 840px) {
+        .capabilities {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .capability {
+        display: grid;
+        gap: 8px;
+        padding: 24px;
+        border-radius: 24px;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface);
+      }
+      .capability .m3-icon {
+        font-size: 28px;
+        color: var(--md-sys-color-primary);
+      }
+      .capability h3 {
+        margin: 0;
+        font: 600 1.0625rem/1.5rem var(--md-ref-typeface-brand);
+      }
+      .capability p {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+        font: 400 0.875rem/1.375rem var(--md-ref-typeface-plain);
+      }
+
+      /* --- Tokens -------------------------------------------------------- */
+      .tokens {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      @media (min-width: 840px) {
+        .tokens {
+          grid-template-columns: 1.2fr 1fr;
+          align-items: start;
+        }
       }
       .swatches {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-        gap: 0.75rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
       }
-      .swatches div {
+      @media (min-width: 600px) {
+        .swatches {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      .swatch {
         display: grid;
-        gap: 0.5rem;
+        gap: 6px;
       }
-      .swatches span {
+      .swatch span {
         display: block;
-        height: 56px;
+        block-size: 64px;
         border: 1px solid var(--md-sys-color-outline-variant);
-        border-radius: var(--md-sys-shape-corner-medium);
+        border-radius: 16px;
+        background: var(--swatch);
       }
-      .cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-        gap: 0.5rem;
+      .swatch code {
+        color: var(--md-sys-color-on-surface-variant);
+        font: 500 0.75rem/1rem var(--md-ref-typeface-mono);
       }
-      .fields {
+      .type-samples {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 1.5rem;
-        max-width: 720px;
+        gap: 8px;
+        padding: 20px;
+        border-radius: 16px;
+        background: var(--md-sys-color-surface-container-low);
       }
-      .stack {
+      .type-samples p {
+        margin: 0;
+      }
+
+      @media (forced-colors: active) {
+        .stat,
+        .category,
+        .capability {
+          border: 1px solid CanvasText;
+        }
+      }
+
+      /* --- Inicio rápido ------------------------------------------------- */
+      .start {
         display: grid;
-        gap: 0.75rem;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }      @media (min-width: 840px) {
+        .start {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          align-items: start;
+        }
+      }
+      .start-copy {
+        display: grid;
+        gap: 12px;
+        align-content: start;
+      }
+      .start-copy p {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+        font: 400 0.875rem/1.375rem var(--md-ref-typeface-plain);
+      }
+      .start-copy code {
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+      }
+      .start pre {
+        margin: 0;
+        padding: 20px;
+        border-radius: 16px;
+        background: var(--md-sys-color-surface-container-highest);
+        overflow: auto;
+      }
+      .start code {
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: 0.8125rem;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      /* --- Pie ----------------------------------------------------------- */
+      .footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-block-start: 48px;
+        padding-block: 24px 32px;
+        border-block-start: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .footer p {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+        font: 400 0.8125rem/1.25rem var(--md-ref-typeface-plain);
+      }
+      .footer nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .footer a {
+        padding: 8px 10px;
+        border-radius: 8px;
+        color: var(--md-sys-color-primary);
+        text-decoration: none;
+        font: 500 0.8125rem/1.25rem var(--md-ref-typeface-plain);
+      }
+      .footer a:hover {
+        background: var(--md-sys-color-surface-container-high);
+      }
+      .footer a:focus-visible {
+        outline: 3px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
       }
     </style>
   </head>
   <body>
-    <main class="preview">
-      <header>
-        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
-          Material 3 Expressive · CSS
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">M3</span>
+        <span class="brand-name">Material 3 Expressive</span>
+      </div>
+      <nav class="top-nav" aria-label="Principal">
+        <a class="top-link" href="./gallery.html">Galería</a>
+        <a
+          class="top-link top-link--optional"
+          href="https://github.com/Gustavogalvez/design-system#readme"
+          >Documentación</a
+        >
+        <button class="m3-icon-button" type="button" data-landing-theme aria-label="Cambiar a tema claro">
+          <span class="m3-icon" aria-hidden="true">light_mode</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="page" id="contenido" tabindex="-1">
+      <section class="hero" data-landing-hero>
+        <p class="eyebrow">
+          <span class="m3-icon" aria-hidden="true">auto_awesome</span>
+          <span>Versión <span data-version>0.4.0</span> · sin framework</span>
         </p>
-        <h1 class="m3-type-display-small m3-type--emphasized">
-          Sistema de diseño
-        </h1>
-        <p class="m3-type-body-large">
-          Esta página no carga ningún framework. Si se ve bien aquí, se ve bien
-          en Svelte, Angular, Vue o React.
+        <h1>Material 3 Expressive en HTML y CSS nativo</h1>
+        <p class="lede">
+          Un paquete de componentes, tokens y behaviors para construir interfaces
+          Material 3 sin React, sin dependencias y sin runtime obligatorio. Todo lo
+          que ves en la galería es el propio paquete.
         </p>
-      </header>
-
-      <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">Componentes</h2>
-        <p class="m3-type-body-medium">
-          También puedes verlos todos seguidos en la
-          <a href="./gallery.html">galería</a>.
-        </p>
-        <ul class="row" style="list-style: none; padding: 0; margin: 0">
-          <li><a class="m3-button m3-button--outlined" href="./preview/badge.html">Badge</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/bottom-sheet.html">Bottom sheet</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/app-bar.html">App bar</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/button-group.html">Button group</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/button.html">Button</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/card.html">Card</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/carousel.html">Carousel</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/checkbox.html">Checkbox</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/chip.html">Chip</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/date-picker.html">Date picker</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/dialog.html">Dialog</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/divider.html">Divider</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/extended-fab.html">Extended FAB</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/fab.html">FAB</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/fab-menu.html">FAB menu</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/field.html">Field</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/icon-button.html">Icon button</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/list.html">List</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/menu.html">Menu</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/loading-indicator.html">Loading indicator</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/navigation-rail.html">Navigation rail</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/navigation-drawer.html">Navigation drawer</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/navigation-bar.html">Navigation bar</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/progress.html">Progress</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/radio.html">Radio</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/search.html">Search</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/segmented-button.html">Segmented button</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/slider.html">Slider</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/side-sheet.html">Side sheet</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/snackbar.html">Snackbar</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/split-button.html">Split button</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/surface.html">Surface</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/tabs.html">Tabs</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/time-picker.html">Time picker</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/switch.html">Switch</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/toolbar.html">Toolbar</a></li>
-          <li><a class="m3-button m3-button--outlined" href="./preview/tooltip.html">Tooltip</a></li>
-        </ul>
-      </section>
-
-      <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">Color</h2>
-        <div class="swatches">
-          <div>
-            <span style="background: var(--md-sys-color-primary)"></span>
-            <code class="m3-type-label-small">primary</code>
-          </div>
-          <div>
-            <span style="background: var(--md-sys-color-secondary)"></span>
-            <code class="m3-type-label-small">secondary</code>
-          </div>
-          <div>
-            <span style="background: var(--md-sys-color-tertiary)"></span>
-            <code class="m3-type-label-small">tertiary</code>
-          </div>
-          <div>
-            <span style="background: var(--md-sys-color-error)"></span>
-            <code class="m3-type-label-small">error</code>
-          </div>
-          <div>
-            <span style="background: var(--md-sys-color-surface-container-high)"></span>
-            <code class="m3-type-label-small">surface-container-high</code>
-          </div>
-          <div>
-            <span style="background: var(--md-sys-color-outline)"></span>
-            <code class="m3-type-label-small">outline</code>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">Tipografía</h2>
-        <div class="stack">
-          <p class="m3-type-display-large m3-type--emphasized">Display</p>
-          <p class="m3-type-headline-medium">Headline</p>
-          <p class="m3-type-title-medium m3-type--emphasized">Title emphasized</p>
-          <p class="m3-type-body-large">Body large para párrafos y descripciones.</p>
-          <p class="m3-type-label-small">Label small</p>
-        </div>
-      </section>
-
-      <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">Botones</h2>
-        <div class="row">
-          <button class="m3-button m3-button--filled">
-            <span class="m3-icon m3-icon--20" aria-hidden="true">check</span>
-            <span class="m3-button__label">Relleno</span>
-          </button>
-          <button class="m3-button m3-button--tonal">
-            <span class="m3-button__label">Tonal</span>
-          </button>
-          <button class="m3-button m3-button--outlined">
-            <span class="m3-button__label">Contorno</span>
-          </button>
-          <button class="m3-button m3-button--text">
-            <span class="m3-button__label">Texto</span>
-          </button>
-          <button class="m3-button m3-button--elevated">
-            <span class="m3-button__label">Elevado</span>
-          </button>
-        </div>
-        <div class="row">
-          <button class="m3-button m3-button--filled m3-button--sm">
-            <span class="m3-button__label">Pequeño</span>
-          </button>
-          <button class="m3-button m3-button--outlined" disabled>
-            <span class="m3-button__label">Deshabilitado</span>
-          </button>
-        </div>
-      </section>
-
-      <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">Chips</h2>
-        <div class="row">
-          <button class="m3-chip">
-            <span class="m3-icon m3-icon--18" aria-hidden="true">refresh</span>
-            <span class="m3-chip__label">Actualizar</span>
-          </button>
-          <button class="m3-chip m3-chip--selected" aria-pressed="true">
-            <span class="m3-icon m3-icon--18" aria-hidden="true">check</span>
-            <span class="m3-chip__label">Solo activos</span>
-          </button>
-          <button class="m3-chip">
-            <span class="m3-icon m3-icon--18" aria-hidden="true">close</span>
-            <span class="m3-chip__label">Docker</span>
-          </button>
-        </div>
-      </section>
-
-      <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">Tarjetas</h2>
-        <div class="cards">
-          <a class="m3-card m3-card--elevated m3-card--interactive" href="#">
-            <p class="m3-type-title-medium m3-type--emphasized">Elevada</p>
-            <p class="m3-type-body-medium">Sombra de nivel 1, hover nivel 2.</p>
+        <div class="hero-actions">
+          <a class="m3-button m3-button--filled" data-landing-link="gallery" href="./gallery.html">
+            <span class="m3-icon" aria-hidden="true">grid_view</span>
+            <span class="m3-button__label">Ver la galería</span>
           </a>
-          <div class="m3-card m3-card--filled">
-            <p class="m3-type-title-medium m3-type--emphasized">Rellena</p>
-            <p class="m3-type-body-medium">Tono de superficie alto.</p>
+          <a
+            class="m3-button m3-button--tonal"
+            href="https://github.com/Gustavogalvez/design-system#readme"
+          >
+            <span class="m3-button__label">Leer el README</span>
+          </a>
+          <a
+            class="m3-button m3-button--outlined"
+            data-landing-link="npm"
+            href="https://www.npmjs.com/package/@gustavogalveza/design-system"
+          >
+            <span class="m3-button__label">npm</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="stats" data-landing-stats aria-label="Cifras del paquete">
+        <div class="stat"><strong>37</strong><span>componentes</span></div>
+        <div class="stat"><strong>6</strong><span>categorías</span></div>
+        <div class="stat"><strong>13</strong><span>behaviors</span></div>
+        <div class="stat"><strong>0</strong><span>dependencias</span></div>
+      </section>
+
+      <section class="section" aria-labelledby="categorias">
+        <div class="section-head">
+          <h2 id="categorias">Qué puedes usar</h2>
+          <p class="section-note">Cada componente enlaza a su demo en la galería.</p>
+        </div>
+        <div class="category-grid" data-landing-categories>
+          <article class="category" data-category>
+            <header class="category-head">
+              <span class="category-icon"><span class="m3-icon" aria-hidden="true">smart_button</span></span>
+              <h3>Acciones</h3>
+              <span class="category-count">9</span>
+            </header>
+            <p>Botones, FAB y grupos para la acción principal de cada pantalla.</p>
+            <div class="chips">
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-button"><span class="m3-chip__label">Button</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-icon-button"><span class="m3-chip__label">Icon button</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-fab"><span class="m3-chip__label">FAB</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-extended-fab"><span class="m3-chip__label">Extended FAB</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-fab-menu"><span class="m3-chip__label">FAB menu</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-button-group"><span class="m3-chip__label">Button group</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-segmented-button"><span class="m3-chip__label">Segmented button</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-split-button"><span class="m3-chip__label">Split button</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-chip"><span class="m3-chip__label">Chip</span></a>
+            </div>
+          </article>
+
+          <article class="category" data-category>
+            <header class="category-head">
+              <span class="category-icon"><span class="m3-icon" aria-hidden="true">edit_note</span></span>
+              <h3>Formularios</h3>
+              <span class="category-count">6</span>
+            </header>
+            <p>Entrada de datos con label flotante, búsqueda y controles nativos.</p>
+            <div class="chips">
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-field"><span class="m3-chip__label">Field</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-search"><span class="m3-chip__label">Search</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-checkbox"><span class="m3-chip__label">Checkbox</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-radio"><span class="m3-chip__label">Radio</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-switch"><span class="m3-chip__label">Switch</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-slider"><span class="m3-chip__label">Slider</span></a>
+            </div>
+          </article>
+
+          <article class="category" data-category>
+            <header class="category-head">
+              <span class="category-icon"><span class="m3-icon" aria-hidden="true">explore</span></span>
+              <h3>Navegación</h3>
+              <span class="category-count">7</span>
+            </header>
+            <p>Barras, rail, drawer, pestañas y menús para moverte por la app.</p>
+            <div class="chips">
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-app-bar"><span class="m3-chip__label">App bar</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-tabs"><span class="m3-chip__label">Tabs</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-menu"><span class="m3-chip__label">Menu</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-navigation-bar"><span class="m3-chip__label">Navigation bar</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-navigation-drawer"><span class="m3-chip__label">Navigation drawer</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-navigation-rail"><span class="m3-chip__label">Navigation rail</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-toolbar"><span class="m3-chip__label">Toolbar</span></a>
+            </div>
+          </article>
+
+          <article class="category" data-category>
+            <header class="category-head">
+              <span class="category-icon"><span class="m3-icon" aria-hidden="true">dashboard</span></span>
+              <h3>Contenedores</h3>
+              <span class="category-count">8</span>
+            </header>
+            <p>Tarjetas, listas, hojas, diálogos y selectores de fecha y hora.</p>
+            <div class="chips">
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-card"><span class="m3-chip__label">Card</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-carousel"><span class="m3-chip__label">Carousel</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-list"><span class="m3-chip__label">List</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-dialog"><span class="m3-chip__label">Dialog</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-bottom-sheet"><span class="m3-chip__label">Bottom sheet</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-side-sheet"><span class="m3-chip__label">Side sheet</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-date-picker"><span class="m3-chip__label">Date picker</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-time-picker"><span class="m3-chip__label">Time picker</span></a>
+            </div>
+          </article>
+
+          <article class="category" data-category>
+            <header class="category-head">
+              <span class="category-icon"><span class="m3-icon" aria-hidden="true">notifications_active</span></span>
+              <h3>Feedback</h3>
+              <span class="category-count">6</span>
+            </header>
+            <p>Estados, avisos y ayuda contextual para saber qué está pasando.</p>
+            <div class="chips">
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-badge"><span class="m3-chip__label">Badge</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-progress"><span class="m3-chip__label">Progress</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-loading-indicator"><span class="m3-chip__label">Loading indicator</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-snackbar"><span class="m3-chip__label">Snackbar</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-divider"><span class="m3-chip__label">Divider</span></a>
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-tooltip"><span class="m3-chip__label">Tooltip</span></a>
+            </div>
+          </article>
+
+          <article class="category" data-category>
+            <header class="category-head">
+              <span class="category-icon"><span class="m3-icon" aria-hidden="true">layers</span></span>
+              <h3>Superficie</h3>
+              <span class="category-count">1</span>
+            </header>
+            <p>La primitiva de superficie: niveles de elevación, tono y borde.</p>
+            <div class="chips">
+              <a class="m3-chip m3-chip--suggestion" data-component-link href="./gallery.html#c-surface"><span class="m3-chip__label">Surface</span></a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="capacidades">
+        <div class="section-head">
+          <h2 id="capacidades">Lo que incluye</h2>
+          <p class="section-note">Sin build, sin runtime y sin dependencias.</p>
+        </div>
+        <div class="capabilities">
+          <article class="capability" data-landing-capability>
+            <span class="m3-icon" aria-hidden="true">palette</span>
+            <h3>Tokens de color, tipo, forma y movimiento</h3>
+            <p>
+              <code>tokens.css</code> trae la escala completa y <code>colors.css</code>
+              una paleta por defecto. Puedes sustituir los roles sin tocar los
+              componentes.
+            </p>
+          </article>
+          <article class="capability" data-landing-capability>
+            <span class="m3-icon" aria-hidden="true">extension</span>
+            <h3>Behaviors ESM opcionales</h3>
+            <p>
+              Menús, hojas, selectores, rail y tooltips con teclado, foco y ARIA.
+              Se importan solo los que uses; el CSS funciona sin ellos.
+            </p>
+          </article>
+          <article class="capability" data-landing-capability>
+            <span class="m3-icon" aria-hidden="true">accessible</span>
+            <h3>Accesibilidad medida</h3>
+            <p>
+              Cada componente se mide con CDP real: teclado, árbol de accesibilidad,
+              contraste, alto contraste y movimiento reducido.
+            </p>
+          </article>
+          <article class="capability" data-landing-capability>
+            <span class="m3-icon" aria-hidden="true">contrast</span>
+            <h3>Temas claro y oscuro</h3>
+            <p>
+              Se alternan con <code>data-mode</code> y respetan la paleta del
+              consumidor; los componentes se mantienen legibles en
+              <code>forced-colors</code>.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="tokens">
+        <div class="section-head">
+          <h2 id="tokens">Tokens</h2>
+          <p class="section-note">Color y tipografía con roles semánticos, no valores sueltos.</p>
+        </div>
+        <div class="tokens" data-landing-tokens>
+          <div class="swatches">
+            <div class="swatch" style="--swatch: var(--md-sys-color-primary)">
+              <span></span><code>primary</code>
+            </div>
+            <div class="swatch" style="--swatch: var(--md-sys-color-secondary)">
+              <span></span><code>secondary</code>
+            </div>
+            <div class="swatch" style="--swatch: var(--md-sys-color-tertiary)">
+              <span></span><code>tertiary</code>
+            </div>
+            <div class="swatch" style="--swatch: var(--md-sys-color-error)">
+              <span></span><code>error</code>
+            </div>
+            <div class="swatch" style="--swatch: var(--md-sys-color-surface-container)">
+              <span></span><code>surface-container</code>
+            </div>
+            <div class="swatch" style="--swatch: var(--md-sys-color-outline-variant)">
+              <span></span><code>outline-variant</code>
+            </div>
           </div>
-          <div class="m3-card m3-card--outlined">
-            <p class="m3-type-title-medium m3-type--emphasized">Contorno</p>
-            <p class="m3-type-body-medium">Borde con outline variant.</p>
+          <div class="type-samples">
+            <p class="m3-type-display-small m3-type--emphasized">Display</p>
+            <p class="m3-type-headline-small">Headline</p>
+            <p class="m3-type-title-medium">Title medium</p>
+            <p class="m3-type-body-medium">Body medium para el texto de lectura.</p>
           </div>
         </div>
       </section>
 
-      <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">Switch</h2>
-        <div class="stack">
-          <label class="m3-switch">
-            <input class="m3-switch__input" type="checkbox" role="switch" checked />
-            <span class="m3-switch__track" aria-hidden="true">
-              <span class="m3-switch__state"></span>
-              <span class="m3-switch__thumb"></span>
-            </span>
-            <span class="m3-switch__text">
-              <span class="m3-type-body-large">Notificaciones</span>
-              <span class="m3-type-body-small m3-switch__support">Avisos de estado.</span>
-            </span>
-          </label>
-          <label class="m3-switch">
-            <input class="m3-switch__input" type="checkbox" role="switch" />
-            <span class="m3-switch__track" aria-hidden="true">
-              <span class="m3-switch__state"></span>
-              <span class="m3-switch__thumb"></span>
-            </span>
-            <span class="m3-switch__text">
-              <span class="m3-type-body-large">Apagado</span>
-            </span>
-          </label>
-          <label class="m3-switch">
-            <input class="m3-switch__input" type="checkbox" role="switch" disabled />
-            <span class="m3-switch__track" aria-hidden="true">
-              <span class="m3-switch__state"></span>
-              <span class="m3-switch__thumb"></span>
-            </span>
-            <span class="m3-switch__text">
-              <span class="m3-type-body-large">Deshabilitado</span>
-            </span>
-          </label>
+      <section class="section" aria-labelledby="inicio">
+        <div class="section-head">
+          <h2 id="inicio">Empieza en dos líneas</h2>
+          <p class="section-note">HTML nativo; el CSS es todo lo que necesitas.</p>
         </div>
-      </section>
+        <div class="start">
+          <div class="start-copy">
+            <p>
+              Copia <code>src/</code> en tu proyecto, o instala el paquete y deja
+              que tu bundler resuelva el nombre. En CSS nativo, la ruta apunta a la
+              hoja.
+            </p>
+            <p>
+              Los behaviors se importan aparte y se inicializan sobre un nodo. Sin
+              ellos, el componente sigue siendo válido y accesible.
+            </p>
+            <p>
+              La galería muestra cada variante con su contrato de marcado; el README
+              documenta los límites y las decisiones.
+            </p>
+          </div>
+          <pre data-landing-start><code>/* copia src/ a tu proyecto */
+@import "./src/index.css";
 
-      <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">Campos</h2>
-        <div class="fields">
-          <div class="m3-field">
-            <div class="m3-field__control">
-              <input class="m3-field__input" id="p-name" placeholder=" " aria-describedby="p-name-support" />
-              <label class="m3-field__label" for="p-name">Nombre</label>
-            </div>
-            <p class="m3-field__support" id="p-name-support">Texto de apoyo.</p>
-          </div>
-          <div class="m3-field">
-            <div class="m3-field__control">
-              <input
-                class="m3-field__input"
-                id="p-mail"
-                placeholder=" "
-                value="ejemplo@dominio.test"
-                aria-describedby="p-mail-support"
-              />
-              <label class="m3-field__label" for="p-mail">Correo</label>
-            </div>
-            <p class="m3-field__support" id="p-mail-support">Nunca se envía.</p>
-          </div>
-          <div class="m3-field m3-field--error">
-            <div class="m3-field__control">
-              <input
-                class="m3-field__input"
-                id="p-bad"
-                placeholder=" "
-                value="sin arroba"
-                aria-invalid="true"
-                aria-describedby="p-bad-support"
-              />
-              <label class="m3-field__label" for="p-bad">Correo</label>
-            </div>
-            <p class="m3-field__support" id="p-bad-support">Falta el arroba.</p>
-          </div>
-          <div class="m3-field">
-            <div class="m3-field__control">
-              <input class="m3-field__input" id="p-off" placeholder=" " value="No editable" disabled />
-              <label class="m3-field__label" for="p-off">Deshabilitado</label>
-            </div>
-          </div>
+&lt;button class="m3-button m3-button--filled"&gt;
+  &lt;span class="m3-button__label"&gt;Guardar&lt;/span&gt;
+&lt;/button&gt;</code></pre>
         </div>
       </section>
     </main>
+
+    <footer class="page">
+      <div class="footer">
+        <p>MIT · Hecho con tokens de Material 3 Expressive.</p>
+        <nav aria-label="Enlaces del proyecto">
+          <a data-landing-link="gallery" href="./gallery.html">Galería</a>
+          <a data-landing-link="repo" href="https://github.com/Gustavogalvez/design-system">Repositorio</a>
+          <a data-landing-link="npm" href="https://www.npmjs.com/package/@gustavogalveza/design-system">npm</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module">
+      const root = document.documentElement;
+      const theme = document.querySelector("[data-landing-theme]");
+      const version = document.querySelector("[data-version]");
+
+      function readMode() {
+        try {
+          return localStorage.getItem("gallery-mode") || "dark";
+        } catch {
+          return "dark";
+        }
+      }
+
+      function writeMode(mode) {
+        try {
+          localStorage.setItem("gallery-mode", mode);
+        } catch {
+          /* almacenamiento bloqueado: el tema funciona sin persistir */
+        }
+      }
+
+      function applyMode(mode) {
+        root.dataset.mode = mode;
+        const dark = mode !== "light";
+        theme.querySelector(".m3-icon").textContent = dark ? "light_mode" : "dark_mode";
+        theme.setAttribute("aria-label", dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
+      }
+
+      applyMode(readMode());
+
+      theme.addEventListener("click", () => {
+        const next = root.dataset.mode === "light" ? "dark" : "light";
+        applyMode(next);
+        writeMode(next);
+      });
+
+      fetch("./package.json")
+        .then((response) => (response.ok ? response.json() : null))
+        .then((pkg) => {
+          if (pkg?.version) version.textContent = pkg.version;
+        })
+        .catch(() => {
+          /* la versión de respaldo ya está en el marcado */
+        });
+    </script>
   </body>
 </html>
