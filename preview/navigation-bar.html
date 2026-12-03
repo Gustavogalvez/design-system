@@ -131,7 +131,7 @@
                 Destino activo con indicador, icono relleno y etiqueta en negrita.
               </p>
             </div>
-            <nav class="m3-navigation-bar" aria-label="Navegación principal">
+            <nav class="m3-navigation-bar" aria-label="Navegación principal: tres destinos">
               <ul class="m3-navigation-bar__list">
                 <li class="m3-navigation-bar__item">
                   <a class="m3-navigation-bar__destination" href="#" aria-current="page">
@@ -184,7 +184,7 @@
                 badge se ancla al icono.
               </p>
             </div>
-            <nav class="m3-navigation-bar" aria-label="Navegación principal">
+            <nav class="m3-navigation-bar" aria-label="Navegación principal: cinco destinos">
               <ul class="m3-navigation-bar__list">
                 <li class="m3-navigation-bar__item">
                   <a class="m3-navigation-bar__destination" href="#">
@@ -257,7 +257,7 @@
                 repartiéndose por igual y la píldora se ciñe a cada uno.
               </p>
             </div>
-            <nav class="m3-navigation-bar" aria-label="Navegación principal">
+            <nav class="m3-navigation-bar" aria-label="Navegación principal: cuatro destinos">
               <ul class="m3-navigation-bar__list">
                 <li class="m3-navigation-bar__item">
                   <a class="m3-navigation-bar__destination" href="#">
@@ -319,7 +319,7 @@
                 El último destino está activo y «Avisos» lleva un badge de punto.
               </p>
             </div>
-            <nav class="m3-navigation-bar" aria-label="Navegación principal">
+            <nav class="m3-navigation-bar" aria-label="Navegación principal: activo al final">
               <ul class="m3-navigation-bar__list">
                 <li class="m3-navigation-bar__item">
                   <a class="m3-navigation-bar__destination" href="#">
@@ -393,7 +393,7 @@
             </div>
             <nav
               class="m3-navigation-bar m3-navigation-bar--horizontal"
-              aria-label="Navegación principal"
+              aria-label="Navegación principal: ítems horizontales"
             >
               <ul class="m3-navigation-bar__list">
                 <li class="m3-navigation-bar__item">
@@ -454,7 +454,7 @@
                 Los roles se invierten solos: el componente no fija colores.
               </p>
             </div>
-            <nav class="m3-navigation-bar" aria-label="Navegación principal">
+            <nav class="m3-navigation-bar" aria-label="Navegación principal: tema claro">
               <ul class="m3-navigation-bar__list">
                 <li class="m3-navigation-bar__item">
                   <a class="m3-navigation-bar__destination" href="#">
@@ -595,7 +595,10 @@
             La píldora mide 64 × 32 con 80 de alto de barra
             (<code>TallContainerHeight</code>). El set compacto del kit (64 de alto)
             dibuja 56 × 32; aquí se sigue la variante alta, que es la que publica
-            <code>ActiveIndicatorWidth 64</code>.
+            <code>ActiveIndicatorWidth 64</code>. Cambiar solo
+            <code>--m3-navigation-bar-height</code> a 64 no acorta la barra: el
+            contenido ya mide 80. El set compacto exige además 6 arriba y abajo y la
+            píldora a 56.
           </p>
           <p>
             La barra no se fija al fondo por sí sola. El consumidor decide con

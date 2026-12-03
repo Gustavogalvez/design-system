@@ -19,7 +19,12 @@
   --m3-navigation-bar-icon-label-space: 4px; /* ItemActiveIndicatorIconLabelSpace 4.0.dp */
   /* M3 publica la altura total, no el reparto interno. 12 + 32 + 4 + 16 + 16
      = 80: el indicador arranca a 12 del borde superior y la etiqueta deja 16
-     debajo. Decisión propia. */
+     debajo. Decisión propia.
+     El alto es `min-block-size`, no una caja rígida: bajar solo
+     `--m3-navigation-bar-height` a 64 no acorta la barra, porque el contenido
+     ya mide 80. El set compacto del kit (64) exige además los dos inset a 6 y
+     la píldora a 56; con esas cuatro custom properties la barra mide 64
+     (medido a 1280 con 3 destinos). */
   --m3-navigation-bar-inset-block-start: 12px;
   --m3-navigation-bar-inset-block-end: 16px;
 
@@ -350,7 +355,10 @@
    Sin sombra ni fondos tonales: el borde separa la barra y el indicador usa
    los colores del sistema. El icono va sobre Highlight; la etiqueta vertical
    queda sobre Canvas y la horizontal, dentro de la píldora. La negrita
-   conserva la selección. */
+   conserva la selección.
+   El texto inactivo vuelve a CanvasText. El activo, al ser un enlace, toma
+   LinkText (amarillo) en la variante vertical; la horizontal, dentro de la
+   píldora, usa HighlightText. */
 
 @media (forced-colors: active) {
   .m3-navigation-bar {
