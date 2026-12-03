@@ -1,16 +1,32 @@
 /* ==========================================================================
-   Text field outlined — Material 3 Expressive
-   Alto 56, radio 4, outline 1 que pasa a 2 en foco. La etiqueta flota del
-   centro al borde superior sin mover ni un píxel del texto.
-   Variante única: outlined (ver docs/field.md). Lo que comparte con Search es
-   la anatomía del input: tipografía, caret, deshabilitado y autofill.
+   Text field — Material 3 Expressive
+   Dos estilos del kit: outlined (por defecto) y filled (`--filled`).
+   Alto 56 en ambos. Outlined: radio 4 en las cuatro esquinas, outline 1 que
+   pasa a 3 en foco. Filled: radio 4 arriba, indicador inferior de 1 que pasa
+   a 3 en foco. La etiqueta flota del centro a su sitio sin mover el texto.
+   Lo que Search reutiliza (tipografía, caret, deshabilitado, autofill) vive
+   en `.m3-field__input`; lo específico de cada estilo se acota a su clase
+   para no tocar la barra de búsqueda.
    ========================================================================== */
 
 .m3-field {
   /* --- Tokens del componente --------------------------------------------- */
-  --m3-field-height: 56px; /* OutlinedTextField ContainerHeight 56.0.dp */
+  --m3-field-height: 56px; /* ContainerHeight 56.0.dp */
   --m3-field-padding: var(--space-4); /* Left/right padding without icons 16dp */
   --m3-field-label-gap: var(--space-1); /* Label populated padding 4dp */
+  /* Recorrido vertical de la etiqueta al flotar. Outlined: medio campo, el
+   * centro de la etiqueta cae sobre el borde. Filled lo sobreescribe. */
+  --m3-field-label-float-y: calc(-50% - var(--m3-field-height) / 2);
+  /* Inicio del texto y de la etiqueta en reposo. Con un icono inicial pasa a
+   * 52 (icono de 48 + 4 de hueco). */
+  --m3-field-label-inset: var(--m3-field-padding);
+  /* Donde cae la etiqueta ya flotada. Con icono inicial el kit la deja 4 px
+   * más a la derecha (20 de texto en vez de 16). */
+  --m3-field-label-float-inset: calc(var(--m3-field-padding) - var(--m3-field-label-gap));
+  /* Hover del kit: outlined sube la etiqueta a on-surface; filled la deja en
+   * on-surface-variant. */
+  --m3-field-label-hover-color: var(--md-sys-color-on-surface);
+  --m3-field-indicator: inset 0 0 0 0 transparent;
 
   display: grid;
   gap: var(--space-1); /* Supporting text top padding 4dp */
@@ -45,7 +61,8 @@
    * lo aporta una sombra que crece (spatial) sin tocar `border-width`. */
   transition:
     border-color var(--md-sys-motion-effects-fast),
-    box-shadow var(--md-sys-motion-spatial-fast);
+    box-shadow var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-fast);
 }
 
 .m3-field__input::placeholder {
@@ -53,24 +70,25 @@
   opacity: 1;
 }
 
-/* --- Foco: 2 px desde el borde, sin reflow ---------------------------------
- * `border-width` 1 → 2 encogía el área de contenido y, mientras animaba, movía
- * el texto ~1 px. El borde se queda en 1 y el píxel que falta lo pinta una
- * sombra interior que pasa de 0 a 1 px con la curva espacial: el borde exterior
+/* --- Foco: 3 px desde el borde, sin reflow --------------------------------
+ * `border-width` 1 → 3 encogía el área de contenido y, mientras animaba, movía
+ * el texto ~2 px. El borde se queda en 1 y los 2 px que faltan los pinta una
+ * sombra interior que pasa de 0 a 2 px con la curva espacial: el borde exterior
  * no se mueve, el contenido tampoco y el anillo crece hacia dentro.
+ * FocusOutlineWidth del kit: 3.0.dp (md.comp.outlined-text-field.focus.outline.width).
  * Va acotado a `.m3-field__control` para no pintar nada dentro de Search, que
  * reutiliza `.m3-field__input` en su barra. */
 .m3-field__control > .m3-field__input {
   --m3-field-ring-color: var(--md-sys-color-primary);
   --m3-field-autofill-cover: inset 0 0 0 0 transparent;
   --m3-field-focus-ring: inset 0 0 0 0 transparent;
-  box-shadow: var(--m3-field-focus-ring), var(--m3-field-autofill-cover);
+  box-shadow: var(--m3-field-indicator), var(--m3-field-focus-ring), var(--m3-field-autofill-cover);
 }
 
 .m3-field__control > .m3-field__input:focus {
-  outline: none; /* el anillo de 2 px es el indicador; base.css daría 3 px más */
+  outline: none; /* el anillo completo es el indicador; base.css daría 3 px más */
   border-color: var(--md-sys-color-primary);
-  --m3-field-focus-ring: inset 0 0 0 1px var(--m3-field-ring-color); /* FocusOutlineWidth 2.0.dp */
+  --m3-field-focus-ring: inset 0 0 0 2px var(--m3-field-ring-color); /* 1 + 2 = 3 */
 }
 
 /* HoverOutlineWidth 1.0.dp: solo cambia el color, nunca el grosor. La guarda
@@ -79,6 +97,12 @@
 @media (hover: hover) and (pointer: fine) {
   .m3-field__control > .m3-field__input:hover:not(:disabled):not(:focus) {
     border-color: var(--md-sys-color-on-surface);
+  }
+
+  /* Hovered label text: outlined lo sube a on-surface; en filled se queda en
+   * on-surface-variant (la variable ya lo refleja). */
+  .m3-field__control > .m3-field__input:hover:not(:disabled):not(:focus) + .m3-field__label {
+    color: var(--m3-field-label-hover-color);
   }
 }
 
@@ -101,7 +125,7 @@
   /* Anclada al alto del campo, no al 50 % del envoltorio: si el consumidor
    * estira el control, la etiqueta sigue centrada en el input. */
   inset-block-start: calc(var(--m3-field-height) / 2);
-  inset-inline-start: var(--m3-field-padding);
+  inset-inline-start: var(--m3-field-label-inset);
   padding-inline: 0;
   background-color: transparent;
   color: var(--md-sys-color-on-surface-variant);
@@ -128,10 +152,9 @@
 .m3-field__input:focus + .m3-field__label,
 .m3-field__input:not(:placeholder-shown) + .m3-field__label {
   /* El texto no se mueve en horizontal: 12 + 4 de padding = 16 de reposo. */
-  inset-inline-start: calc(var(--m3-field-padding) - var(--m3-field-label-gap));
+  inset-inline-start: var(--m3-field-label-float-inset);
   padding-inline: var(--m3-field-label-gap);
-  /* Medio campo hacia arriba: el centro de la etiqueta cae sobre el borde. */
-  translate: 0 calc(-50% - var(--m3-field-height) / 2);
+  translate: 0 var(--m3-field-label-float-y);
   font-size: var(--md-sys-typescale-body-small-size);
   letter-spacing: var(--md-sys-typescale-body-small-tracking);
   background-color: var(--text-field-label-background, var(--md-sys-color-surface));
@@ -149,9 +172,15 @@
 }
 
 /* El error gana al hover y al foco: el borde no debe volver a neutro ni a
- * primary. El selector de hover repite la especificidad del hover normal
- * (`.m3-field__control > .m3-field__input:hover…`) para poder ganarle. */
-.m3-field--error .m3-field__control > .m3-field__input:hover:not(:disabled):not(:focus),
+ * primary. El hover repite la especificidad del hover normal
+ * (`.m3-field__control > .m3-field__input:hover…`) y vive dentro de la misma
+ * guarda de puntero fino, para poder ganarle también en táctil. */
+@media (hover: hover) and (pointer: fine) {
+  .m3-field--error .m3-field__control > .m3-field__input:hover:not(:disabled):not(:focus) {
+    border-color: var(--md-sys-color-error);
+  }
+}
+
 .m3-field--error .m3-field__input:focus {
   border-color: var(--md-sys-color-error);
 }
@@ -159,6 +188,13 @@
 .m3-field--error .m3-field__label,
 .m3-field--error .m3-field__support {
   color: var(--md-sys-color-error);
+}
+
+/* El hover no debe devolver la etiqueta al gris neutro. El kit usa
+ * on-error-container en el hover del error; se mantiene `error` para no
+ * introducir un rol que el resto del paquete no usa. */
+.m3-field.m3-field--error {
+  --m3-field-label-hover-color: var(--md-sys-color-error);
 }
 
 .m3-field--error .m3-field__input:focus + .m3-field__label {
@@ -179,6 +215,114 @@
   opacity: 0.38;
 }
 
+/* --- Filled ----------------------------------------------------------------
+ * Contenedor `surface-container-highest` con las esquinas de arriba a 4 y las
+ * de abajo a 0. Sin outline: el borde inferior es el indicador activo (1 px en
+ * reposo y hover, 3 en foco), así que el texto se coloca con padding y no
+ * depende del alto del borde. Etiqueta en reposo centrada (16/24) y flotada a
+ * 12/16 a 8 px del borde superior, sin parche de fondo ni desplazamiento
+ * horizontal: en filled no hay outline que tapar. */
+.m3-field--filled {
+  --m3-field-label-float-y: calc(-50% - (var(--m3-field-height) / 2) + 16px);
+  --m3-field-label-hover-color: var(--md-sys-color-on-surface-variant);
+  --m3-field-indicator: inset 0 -1px 0 0 var(--md-sys-color-on-surface-variant);
+}
+
+.m3-field--filled .m3-field__input {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
+  /* Texto de entrada 24..48 (Input text container del kit): 56 − 24 − 8. */
+  padding-block: 24px 8px;
+  background-color: var(--md-sys-color-surface-container-highest);
+}
+
+/* La rejilla de sombras la declara la base con las variables; aquí solo se
+ * sustituye el indicador y se deja que el foco cambie su grosor. El foco de
+ * filled es el indicador inferior de 3 px más la etiqueta en primary: no hay
+ * anillo exterior, igual que en el kit (la regla de foco general ya pone
+ * `outline: none`). Cumple 2.4.7: el indicador es visible y contrasta con el
+ * contenedor. */
+.m3-field--filled .m3-field__control > .m3-field__input:focus {
+  --m3-field-focus-ring: inset 0 -3px 0 0 var(--m3-field-ring-color); /* FocusIndicator 3.0.dp */
+}
+
+/* Capa de estado del hover: on-surface al 8 % mezclado con el contenedor
+ * (md.comp.filled-text-field.hover.state-layer.opacity) y el indicador sube a
+ * on-surface, con el mismo grosor de 1 px. Se mezcla sobre el fondo, no con una
+ * capa encima, para que el cambio sí pueda animarse con `background-color`. */
+@media (hover: hover) and (pointer: fine) {
+  .m3-field--filled .m3-field__control > .m3-field__input:hover:not(:disabled):not(:focus) {
+    --m3-field-indicator: inset 0 -1px 0 0 var(--md-sys-color-on-surface);
+    background-color: color-mix(
+      in oklab,
+      var(--md-sys-color-on-surface) 8%,
+      var(--md-sys-color-surface-container-highest)
+    );
+  }
+}
+
+/* Etiqueta flotada de filled: misma x que en reposo y sin fondo. */
+.m3-field--filled .m3-field__input:focus + .m3-field__label,
+.m3-field--filled .m3-field__input:not(:placeholder-shown) + .m3-field__label {
+  inset-inline-start: var(--m3-field-label-inset);
+  padding-inline: 0;
+  background-color: transparent;
+  translate: 0 var(--m3-field-label-float-y);
+}
+
+/* Error en filled: el indicador se vuelve error y el foco lo engorda a 3. */
+.m3-field--filled.m3-field--error .m3-field__control > .m3-field__input {
+  --m3-field-indicator: inset 0 -1px 0 0 var(--md-sys-color-error);
+  --m3-field-ring-color: var(--md-sys-color-error);
+}
+
+.m3-field--filled.m3-field--error .m3-field__control > .m3-field__input:focus {
+  --m3-field-focus-ring: inset 0 -3px 0 0 var(--md-sys-color-error);
+}
+
+/* --- Iconos ---------------------------------------------------------------
+ * El kit reserva a cada extremo el target de un icon-button (48) y deja 4 de
+ * hueco con el texto: el input pasa a 52 de padding en ese lado y la etiqueta
+ * en reposo arranca en la misma x. El icono inicial no es interactivo: los
+ * clics lo atraviesan y enfocan el campo. El final sí puede llevar un botón
+ * (limpiar, mostrar contraseña), así que conserva sus eventos. */
+.m3-field__leading,
+.m3-field__trailing {
+  position: absolute;
+  inset-block-start: calc((var(--m3-field-height) - 48px) / 2);
+  inline-size: 48px;
+  block-size: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-field__leading {
+  inset-inline-start: 0;
+  pointer-events: none;
+}
+
+.m3-field__trailing {
+  inset-inline-end: 0;
+}
+
+.m3-field__control:has(.m3-field__leading) .m3-field__label {
+  --m3-field-label-inset: 52px;
+  --m3-field-label-float-inset: var(--m3-field-padding);
+}
+
+.m3-field__control:has(.m3-field__leading) .m3-field__input {
+  padding-inline-start: 52px;
+}
+
+.m3-field__control:has(.m3-field__trailing) .m3-field__input {
+  padding-inline-end: 52px;
+}
+
+.m3-field--error .m3-field__trailing {
+  color: var(--md-sys-color-error);
+}
+
 /* --- Autofill --------------------------------------------------------------
  * Chrome pinta su propio fondo de autofill; sobre `background: transparent`
  * deja texto claro encima de un amarillo ajeno a la paleta. Se cubre con el
@@ -191,6 +335,11 @@
   -webkit-text-fill-color: var(--md-sys-color-on-surface);
   caret-color: var(--md-sys-color-primary);
   transition: none;
+}
+
+/* En filled el tono del campo no es `surface` sino el del contenedor. */
+.m3-field--filled .m3-field__control > .m3-field__input:is(:autofill, :-webkit-autofill) {
+  --m3-field-autofill-cover: inset 0 0 0 100px var(--md-sys-color-surface-container-highest);
 }
 
 /* --- Alto contraste -------------------------------------------------------- */
@@ -207,8 +356,8 @@
   }
 
   .m3-field__control > .m3-field__input:focus {
-    border-width: 2px;
-    padding-inline: calc(var(--m3-field-padding) - 1px);
+    border-width: 3px; /* mismo grosor que el anillo de foco del kit */
+    padding-inline: calc(var(--m3-field-padding) - 2px);
   }
 
   .m3-field__label {
@@ -218,6 +367,23 @@
 
   .m3-field__support {
     color: GrayText;
+  }
+
+  /* Filled: el indicador inferior es sombra; se dibuja con un borde inferior
+   * de 1 px y el padding se compensa para no mover el texto. */
+  .m3-field--filled .m3-field__input {
+    border: 0;
+    border-bottom: 1px solid CanvasText;
+    padding-block: 24px 7px;
+  }
+
+  .m3-field--filled .m3-field__label {
+    background-color: Canvas;
+  }
+
+  .m3-field--filled .m3-field__control > .m3-field__input:focus {
+    border-bottom-width: 3px;
+    padding-block: 24px 5px;
   }
 
   /* Error: borde doble, más grueso que el foco normal. */
