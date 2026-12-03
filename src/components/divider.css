@@ -1,7 +1,8 @@
 /* ==========================================================================
    Divider — Material 3 Expressive
    Línea de 1dp en `outline-variant` (no `outline`), sin sombra ni elevación.
-   Variantes: completa (100%), inset (16/0), middle-inset (16/16) y vertical.
+   Variantes: completa (100%), inset (16/0), middle-inset (16/16) y vertical,
+   que hereda los insets en el eje de bloque (16 arriba / 16+16).
    Es un elemento decorativo: no tiene estados, no tiene target y no entra en
    el orden de tabulación.
 
@@ -61,8 +62,16 @@
    flujo de bloque no existe stretch y el alto restante no se puede repartir en
    CSS: si el divisor es el único hijo, `min-block-size: 100%` lo lleva a todo
    el alto del padre; si hay hermanos, un 100 % desbordaba el contenedor, así
-   que ahí manda `--m3-divider-length` (toolbar.css lo fija en 24 y lo centra). */
+   que ahí manda `--m3-divider-length` (toolbar.css lo fija en 24 y lo centra).
+   El kit también publica la vertical con inset, pero en el eje de bloque:
+   `Vertical/Inset` (51816:5864) deja 16 arriba y `Vertical/Middle-inset`
+   (51816:5866) 16 arriba y 16 abajo, con la línea en 104 y 88 dentro de la
+   caja de 120. Los insets horizontales no aplican a la vertical, así que los
+   márgenes en línea se anulan aquí. */
 .m3-divider--vertical {
+  --m3-divider-block-start: 0px;
+  --m3-divider-block-end: 0px;
+
   align-self: stretch;
   inline-size: 0;
   block-size: var(--m3-divider-length, auto);
@@ -70,11 +79,29 @@
   border: 0;
   border-inline-start: var(--m3-divider-thickness) solid
     var(--md-sys-color-outline-variant);
-  margin: 0;
+  margin-block: var(--m3-divider-block-start) var(--m3-divider-block-end);
+  margin-inline: 0;
 }
 
+/* `:only-child` no puede sumar el margen al 100 % del padre: se descuenta para
+   que la línea siga dentro de la caja. Con `--m3-divider-length` el alto es
+   explícito y el margen queda fuera, como en el kit. */
 .m3-divider--vertical:only-child {
-  min-block-size: var(--m3-divider-length, 100%);
+  min-block-size: var(
+    --m3-divider-length,
+    calc(100% - var(--m3-divider-block-start) - var(--m3-divider-block-end))
+  );
+}
+
+/* Insets verticales: `Inset` sangra 16 por arriba y `Middle-inset` 16 por
+   arriba y por abajo. */
+.m3-divider--vertical.m3-divider--inset {
+  --m3-divider-block-start: var(--m3-divider-inset-start);
+}
+
+.m3-divider--vertical.m3-divider--middle-inset {
+  --m3-divider-block-start: var(--m3-divider-inset-start);
+  --m3-divider-block-end: var(--m3-divider-inset-end);
 }
 
 /* En una fila flex el divisor horizontal no tiene tamaño intrínseco y mide 0
@@ -82,12 +109,6 @@
    de la fila, así que aquí solo hace falta para la horizontal. */
 .m3-divider--grow {
   flex: 1 1 auto;
-}
-
-/* Los insets horizontales no aplican a la vertical: ahí el aire va en block. */
-.m3-divider--vertical.m3-divider--inset,
-.m3-divider--vertical.m3-divider--middle-inset {
-  margin-inline: 0;
 }
 
 /* Sin movimiento: M3 no define transición ni animación para el divisor (su
