@@ -84,12 +84,19 @@
 }
 
 /* `:only-child` no puede sumar el margen al 100 % del padre: se descuenta para
-   que la línea siga dentro de la caja. Con `--m3-divider-length` el alto es
-   explícito y el margen queda fuera, como en el kit. */
+   que la línea siga dentro de la caja. Con `--m3-divider-length` en píxeles el
+   alto es explícito y el margen queda fuera, como en el kit (104 y 24 caben en
+   la caja de 120 y en la barra). El `min()` y el `max` recortan el `100 %`
+   explícito o una longitud mayor que la caja al espacio útil: un solo hijo no
+   puede pintar fuera de su padre, y sin el recorte `--m3-divider-length: 100 %`
+   desbordaba 16 por abajo (medido en bloque, fila y columna flex y grid). */
 .m3-divider--vertical:only-child {
-  min-block-size: var(
-    --m3-divider-length,
+  min-block-size: min(
+    var(--m3-divider-length, 100%),
     calc(100% - var(--m3-divider-block-start) - var(--m3-divider-block-end))
+  );
+  max-block-size: calc(
+    100% - var(--m3-divider-block-start) - var(--m3-divider-block-end)
   );
 }
 

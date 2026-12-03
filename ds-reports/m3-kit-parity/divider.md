@@ -249,3 +249,160 @@ inferior (inset) o 16 por encima (middle-inset).
 - No existe `ds-docs/divider.md`, así que no hay documentación de componente que
   desincronizar. `README.md` solo lista la clase y `--m3-divider-length`; no
   menciona los insets, así que tampoco queda desactualizado por este cambio.
+
+## 8. Re-verificación adversaria
+
+**Veredicto: la paridad es correcta y la regresión es cero, con un agujero real
+en el caso límite del solo hijo que se corrige aquí.** Se atacó el commit con
+probes nuevos que no repiten las comprobaciones del informe: matriz de
+`:only-child` en bloque, bloque con relleno, fila y columna flex y grid (con y
+sin `--m3-divider-length`); contraste calculado en los dos modos; RTL; 200 % de
+texto; alto contraste forzado por CDP; árbol de accesibilidad; y medición
+antes/después de los cuatro consumidores. Un solo defecto de código
+(P2, corregido), un requisito del encargo que no se puede cumplir sin romper la
+paridad (P2, argumentado) y dos P3 de preview/documentación.
+
+### 8.1 Lo que se atacó
+
+| Ataque | Medición | Resultado |
+|---|---|---|
+| `Vertical/Inset` en fila de 120 | margen 16/0, línea 104, empieza 16 abajo, termina en el borde | igual al kit |
+| `Vertical/Middle-inset` en fila de 120 | margen 16/16, línea 88, 16 arriba y 16 abajo | igual al kit |
+| `:only-child` en caja de 120, sin longitud, 5 contenedores | 104 / 88 (88 / 72 con 8 de relleno); desborde 0 | sin desborde |
+| `:only-child` + `--m3-divider-length: 100%` | **línea 120 + 16 de margen → desborde 16** en bloque, fila, columna y grid; 8 con relleno 8 | **fallaba; corregido** |
+| `:only-child` + longitud en px (104 / 88 / 24) | 104 / 88 / 24 exactos; 104 sobre middle se recorta a 88 porque 104 + 32 no cabe en 120 | se respeta lo que cabe |
+| Horizontal completa / inset / middle | 880 / 832 / 816 a 1280 y 272 / 224 / 208 a 320; 1 px; `outline-variant` | igual al kit |
+| Subcabecera como composición | caja 25 = 1 + 4 + 20; línea 848 (1280) y 240 (320); relleno 0/16/0/16; etiqueta 14/20 · 500 · +0,0994 en `on-surface-variant` | reproduce el kit sin clase nueva |
+| `role`/`aria-orientation` | 3 de 3 verticales `separator` + `vertical`; horizontal `<hr>` sin `aria-orientation` | correcto |
+| Árbol de accesibilidad (CDP) | verticales: `role=separator`, `orientation=vertical`, nombre vacío; horizontal: `separator`, `orientation=horizontal` | anuncia lo que debe |
+| Foco | `tabIndex -1` en los 13, ninguno recibe foco programático, `pointer-events: none` | 0 focusables |
+| Contraste de la línea | ver 8.2 | 1,83–2,10 : 1 |
+| `forced-colors: active` (emulado de verdad) | línea 1 px, `rgb(255,255,255)` sobre `Canvas rgb(0,0,0)` → **21 : 1** | D6 confirmada con números |
+| RTL | inset 32/16 → 16/32 (espejo), middle 32/32, vertical borde derecho 1 px y margen de bloque 16/0 intacto, sin desborde | correcto |
+| 200 % de texto | inset 16 → 32, filas del divisor sin desborde, solo-hijo 56 dentro de 120, subcabecera 25 → 49 | correcto |
+| 320 | `docOverflowX 0`, `wide []`, consola `[]` | sin desborde |
+| Consumidores (antes/después) | ver 8.3 | idénticos |
+
+La subcabecera del kit (`Horizontal/Divider with subhead`) **no se convierte en
+un componente de facto**: no hay ninguna clase oculta de la que dependa. La
+receta son tres declaraciones del consumidor (contenedor con `display: grid`,
+`gap: 4px` y `padding-inline: 16px`) sobre `<hr class="m3-divider">` y
+`m3-type-label-large`, y se reproduce igual a 1280 y a 320. Lo único que faltaba
+era que el preview lo dijera con esas palabras y no con un panel duplicado.
+
+### 8.2 Contraste: el 3 : 1 del encargo no lo cumple ni el kit
+
+| Par | Paquete | Kit M3 | ¿3 : 1? |
+|---|---|---|---|
+| Claro, sobre `surface` | 2,02 | 1,62 | no |
+| Claro, sobre `surface-container` | 1,83 | 1,48 | no |
+| Oscuro, sobre `surface` | 2,10 | 1,83 | no |
+| Oscuro, sobre `surface-container` | 1,90 | 1,74 | no |
+
+`outline-variant` es el rol que el kit enlaza en los siete componentes y M3
+declara el divisor decorativo, sin mínimo de contraste. Subir la línea a 3 : 1
+obligaría a cambiar de rol o de paleta, que es una decisión global de
+`colors.css` y rompería la paridad que este commit persigue. El paquete **ya
+supera al kit en los cuatro pares**; se deja como está y se documenta el número.
+En `forced-colors` el requisito sí se cumple con holgura (21 : 1) sin regla
+propia, así que el P2 del auditor de movimiento sigue siendo innecesario.
+
+### 8.3 Regresión en consumidores
+
+Medido con el CSS del commit anterior (`6a2ef9f`) y con el de esta rama, misma
+página y mismo probe:
+
+| Consumidor | Antes | Después |
+|---|---|---|
+| `toolbar` | 1 × 24, `--m3-divider-length: 24px`, margen 0/0 | 1 × 24, igual |
+| `navigation-drawer` | 6 líneas 360 × 1, margen 8/8 | igual |
+| `list` (`::before` de fila) | 1 px, `inset-inline` 16/16 | igual |
+| `side-sheet` (`--divided`) | 1 px | igual |
+
+`list` y `side-sheet` no consumen `.m3-divider`: pintan su propio
+`border-block-start` con el mismo rol (duplicación previa a este commit). Se
+miden igualmente para descartar arrastre; no cambian.
+
+### 8.4 Corrección aplicada
+
+`src/components/divider.css`, solo la regla del solo hijo. El `min-block-size`
+gana al `max-block-size` cuando es mayor (regla de CSS), así que recortar solo
+con `max` no bastaba: medido, la línea seguía en 120 y desbordaba 16. Se recorta
+también el mínimo:
+
+```diff
+ .m3-divider--vertical:only-child {
+-  min-block-size: var(
+-    --m3-divider-length,
+-    calc(100% - var(--m3-divider-block-start) - var(--m3-divider-block-end))
+-  );
++  min-block-size: min(
++    var(--m3-divider-length, 100%),
++    calc(100% - var(--m3-divider-block-start) - var(--m3-divider-block-end))
++  );
++  max-block-size: calc(
++    100% - var(--m3-divider-block-start) - var(--m3-divider-block-end)
++  );
+ }
+```
+
+Consecuencia: dentro de un solo hijo, una longitud mayor que la caja se recorta
+al espacio útil. Es lo único que puede significar «solo hijo»: la caja manda. Un
+`--m3-divider-length: 104px` con inset 16 sigue midiendo 104; uno de 120 en la
+caja de 120 con inset mide 104 y no desborda.
+
+`preview/divider.html`: las dos filas nuevas repetían el panel «Sin inset» con
+el texto «la línea va de borde a borde», describiendo un divisor que no estaba
+en ese panel. Pasan a «Texto» / «Inset» y «Texto» / «Middle-inset», y la línea
+de medidas de la sección nombra el inset de bloque (16 / 16+16).
+
+### 8.5 Verificación
+
+```powershell
+.\tools\ds-probe.ps1 -Page preview/divider.html -Repo design-system\.worktrees\overlays `
+  -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\divider-adversary.js
+#   → checks 53 · failed [] · console [] · docOverflowX 0
+
+.\tools\ds-probe.ps1 -Page preview/divider.html -Repo design-system\.worktrees\overlays `
+  -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\divider-adversary.js
+#   → checks 53 · failed [] · console [] · docOverflowX 0
+
+# paridad del commit original, sin tocar
+.\tools\ds-probe.ps1 -Page preview/divider.html -Repo design-system\.worktrees\overlays `
+  -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\divider-kit.js   # 63 · failed []
+.\tools\ds-probe.ps1 -Page preview/divider.html -Repo design-system\.worktrees\overlays `
+  -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\divider-kit.js    # 63 · failed []
+
+# consumidores y alto contraste forzado
+.\tools\ds-probe.ps1 -Page preview/toolbar.html,preview/navigation-drawer.html,preview/list.html,preview/side-sheet.html `
+  -Repo design-system\.worktrees\overlays -Width 1280 -Height 900 -Mode json -Local `
+  -Eval tools\probes\divider-consumers.js                                     # sin cambios vs 6a2ef9f
+node tools/cdp-states-hcfocus.js --url .../preview/divider.html --setup tools/probes/divider-hc.js
+#   → forcedColors: 1 px, rgb(255,255,255) sobre Canvas rgb(0,0,0) = 21 : 1
+#   → ax: 3 verticales separator/vertical, 1 horizontal separator/horizontal
+
+node tools/css-audit.js design-system\.worktrees\overlays                        # PROBLEMAS: 0
+node tools/motion-audit.js design-system\.worktrees\overlays                     # P1 0 · P2 6 · P3 4
+```
+
+A 320 con 200 % de texto la **página** desborda 176 px, pero no es el divisor:
+las filas del divisor dan `overflowX 0` y la misma página en `6a2ef9f` desborda
+193. Es el ancho mínimo del texto del preview (palabras largas y `code`), previo
+a este commit.
+
+### 8.6 Prioridades
+
+- **P1: ninguna.** No hay pérdida de datos, ni regresión, ni bloqueo de
+  accesibilidad.
+- **P2 (corregido):** `:only-child` con `--m3-divider-length: 100%` (o una
+  longitud mayor que la caja) desbordaba por el margen del inset. Ahora se
+  recorta al espacio útil en los cinco contenedores.
+- **P2 (aceptado, medido):** la línea no llega a 3 : 1 sobre `surface` ni
+  `surface-container` en ninguno de los dos modos. Es el rol `outline-variant`
+  del kit, que mide aún menos; no se toca la paleta en un commit de paridad.
+- **P3 (corregido):** copia duplicada «Sin inset» en las dos filas nuevas del
+  preview.
+- **P3 (no tocado):** `README.md` no describe los insets verticales ni la receta
+  de la subcabecera; el paquete no tiene documentación por componente, así que
+  añadirlo solo aquí sería incoherente. Queda anotado para la pasada de
+  documentación, igual que el `PLAN.md`.
