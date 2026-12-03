@@ -118,6 +118,7 @@
       /* --- Panel de lista ------------------------------------------------- */
       .list-head {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 12px;
         padding: 20px 16px 12px;
       }
@@ -151,6 +152,7 @@
         display: flex;
         align-items: center;
         gap: 12px;
+        min-inline-size: 0;
         min-block-size: 56px;
         padding-inline: 16px;
         border-radius: 28px;
@@ -195,10 +197,6 @@
         color: var(--md-sys-color-on-surface-variant);
         font: 500 0.75rem/1rem var(--md-ref-typeface-plain);
         letter-spacing: 0.04em;
-      }
-
-      [data-gallery-section] + [data-gallery-section] {
-        margin-block-start: 8px;
       }
 
       [data-gallery-section] + [data-gallery-section] {
