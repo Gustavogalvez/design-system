@@ -3,6 +3,4 @@ dist/
 .worktrees/
 
 
-ds-reports/**
-!ds-reports/**/
-!ds-reports/**/*.md
+ds-reports/

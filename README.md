@@ -176,8 +176,10 @@ módulos solo añaden teclado, foco y posición. Se importan como ESM desde
 ```
 
 Variantes: `--filled`, `--tonal`, `--outlined`, `--text`, `--elevated`.
-Altura: 40 por defecto, `--sm` para 32. Icono: `.m3-icon .m3-icon--20` con
-`aria-hidden="true"` si es decorativo.
+Tallas: `--sm` (XSmall 32), base (Small 40), `--md` (56), `--lg` (96) y
+`--xl` (136); `--square` cambia la píldora por la forma de 12–28. Icono:
+`.m3-icon .m3-icon--20` con `aria-hidden="true"` si es decorativo.
+Alternancia: `aria-pressed="true"` pinta el seleccionado.
 
 ### Chip
 
@@ -188,7 +190,10 @@ Altura: 40 por defecto, `--sm` para 32. Icono: `.m3-icon .m3-icon--20` con
 </button>
 ```
 
-Seleccionado: `m3-chip--selected` + `aria-pressed="true"`.
+Seleccionado: `m3-chip--selected` + `aria-pressed="true"`. Tipos: filtro (base),
+`--suggestion`, `--assistive` y `--input` (avatar, cierre y desplegable);
+`--elevated` para el contenedor tonal. Los grupos usan `.m3-chip-group`, con
+`--scroll` si no deben envolver.
 
 ### Tarjeta
 
@@ -328,7 +333,9 @@ Límites y equivalencias:
 ### Superficie
 
 `m3-surface` + `--surface|lowest|low|container|high|highest`,
-`--shape-{none…full}` y `--pad-{none|sm|md|lg}`.
+`--level-0…5` (tono + sombra de la escala), `--inverse`, `--outlined`,
+`--shape-{none…full}` y `--pad-{none|sm|md|lg}`. Un rol explícito gana al tono
+del nivel: `--low --level-3` es la combinación del menú.
 
 ### Tipografía e iconos
 
@@ -340,7 +347,7 @@ Límites y equivalencias:
 En el repositorio, con cualquier servidor estático:
 
 - `preview.html`: índice con una entrada por componente.
-- `gallery.html`: los 36 seguidos en una sola página (iframes con carga
+- `gallery.html`: los 37 seguidos en una sola página (iframes con carga
   diferida), con índice pegajoso y enlace a cada demo suelta.
 - `preview/<componente>.html`: la demo completa de ese componente.
 
