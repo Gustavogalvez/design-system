@@ -163,6 +163,14 @@
   min-block-size: var(--m3-card-actions-block-size);
 }
 
+/* La barra de acciones vive dentro del contenido (el kit solo la dibuja ahí).
+ * Como hermana de la cabecera —la otra forma razonable de componerla— la
+ * tarjeta ya no pone relleno (lo delegó en los slots), así que lo recupera
+ * aquí: sin esto los botones tocan el borde y la cabecera. */
+.m3-card:has(> :is(.m3-card__header, .m3-card__content)) > .m3-card__actions {
+  padding: var(--space-4);
+}
+
 /* --- Media ----------------------------------------------------------------
    A sangre: cancela el relleno de la tarjeta y la esquina la recorta el
    contenedor. Con slots el relleno vale 0 y no hay nada que cancelar. */
@@ -177,25 +185,38 @@
 
 /* --- Horizontal -----------------------------------------------------------
    El kit la dibuja de 80 de alto: contenido a 16 y media de 80 × 80 pegada al
-   borde final. La media es el último hijo, así que en RTL cambia de lado sola. */
+   borde final. La media es el último hijo, así que en RTL cambia de lado sola.
+   La fila necesita el slot de contenido, que es el que agrupa el texto; sin él
+   (texto suelto, media sola) la tarjeta se queda apilada: una fila de párrafos
+   hermanos se comprime a una palabra por línea y la media no llega al borde. */
 
-.m3-card--horizontal {
+.m3-card--horizontal:has(> .m3-card__content) {
   display: flex;
   align-items: stretch;
 }
 
+/* Los bloques que el kit no dibuja en la horizontal (cuerpo y acciones) ocupan
+ * la línea entera: al lado del título lo dejarían en 50 de ancho (25 a 320). */
 .m3-card--horizontal > .m3-card__content {
   display: flex;
   flex: 1 1 auto;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--m3-card-inline-gap);
 }
 
+/* El título se queda con el hueco que deja lo que tiene al lado. Base 0 para
+ * que la fila no se parta por el ancho *natural* de un título largo: con base
+ * automática el avatar se iba solo a la segunda línea a 320. */
 .m3-card--horizontal > .m3-card__content > .m3-card__headline {
-  flex: 1 1 auto;
+  flex: 1 1 0;
 }
 
-.m3-card--horizontal > .m3-card__media {
+.m3-card--horizontal > .m3-card__content > :is(.m3-card__body, .m3-card__actions) {
+  flex: 1 1 100%;
+}
+
+.m3-card--horizontal:has(> .m3-card__content) > .m3-card__media {
   flex: 0 0 var(--m3-card-horizontal-media-size);
   align-self: stretch;
   inline-size: var(--m3-card-horizontal-media-size);

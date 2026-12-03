@@ -220,6 +220,7 @@ supuestas.
   (`scrollWidth == clientWidth`, `scrollHeight == clientHeight`) en las dos
   anchuras. `preview/carousel.html` a 320 sigue en `docOverflowX 0`; los elementos
   que asoman de la ventana son los del `scroller` horizontal, que es su diseño.
+  (§7 suma una tarjeta de demo y vuelve a medir: 21 y 0.)
 - **css-audit**: 42 archivos, **570 → 580** definidas y **546 → 557** usadas, 0
   problemas. Las 10 nuevas son los tokens de card; la usada de más es
   `--state-dragged`, que estaba en `tokens.css` sin usar y ahora la consume
@@ -350,3 +351,105 @@ mismo rol y grosor que `m3-divider`; el texto queda muy por encima de 4,5:1.
     paquete usa los tokens de la escala (0,0125 em = 0,2 px y 0,0143 em = 0,2 px).
     Es el mismo caso del resto de componentes: la escala es global y no se reescribe
     por tarjeta.
+
+## 7. Re-verificación adversaria
+
+**Veredicto: paridad alta confirmada, con cuatro correcciones.** La geometría del kit
+(cabecera 72, contenido 16 con bloques a 32, acciones 40 con gap 8, horizontal 80 con
+media 80 × 80), la escalera de estados, la capa de arrastre y la media a sangre resisten
+la medición con pseudo-clases reales, RTL, alto contraste y 200 % de texto. Lo que no
+resistía era el **contrato de los slots nuevos fuera de su sitio canónico**: dos
+combinaciones legítimas de clases públicas (`--horizontal` + `__actions`, `--horizontal`
++ `__body`) aplastaban el título a una columna de 25–50 px, y `__actions` como hermana de
+`__header` perdía el relleno y tocaba el borde. Las cuatro van corregidas y medidas; el
+resto se conserva.
+
+Fecha: 2026-12-02 · Rama `feat/m3-kit-parity` · Base atacada `d9d2cf7`. Medición con
+`tools/ds-probe.ps1` (`tools/probes/card-kit.js`, `card-adv-matrix.js`,
+`card-adv-zoom.js`, `card-adv-hzoom.js`) y `tools/cdp-states.js` (`card-states.js`,
+`card-hc.js`, pseudo-clases forzadas, `forced-colors`, puntero grueso y árbol de
+accesibilidad). Los probes siguen fuera del repositorio del paquete.
+
+### 7.1 Lo que se confirma, medido
+
+| Prueba | Medida |
+|---|---|
+| Sin slots (dos párrafos) | 360 × 78, relleno **16/16/16/16**, hijos a 17, sin ritmo impuesto: idéntico a la base (`--m3-card-padding` vale lo mismo que el `--space-4` anterior) |
+| Sin slots con media | media **358 × 120** con `start`/`end` 1 (solo el borde), título a 137: el sangrado no cambia |
+| `:has()` con 0 hijos | relleno 16; con 1 (`__content`) 0 y el slot pone 16; con 2 (`__header` + `__content`) 72 + 128 y **ni relleno duplicado ni hueco** entre bloques |
+| Media antes / después del contenido | a sangre en los dos órdenes (358 en 360; `top` 1 y 129) |
+| Media dentro de `__content` | 326, sin sangrar: el slot la recorta a su caja. Es lo esperable; queda anotado |
+| Horizontal | **82** con media **80 × 80** al final; sin media, 82; a 320, **106 / 126** cuando el título parte a dos líneas y la media las acompaña (104 / 124) |
+| RTL | la media cambia de lado sola (`start` 1) y la cabecera se espeja (título a 60 del borde libre, avatar al otro lado) |
+| Estados (pseudo-clases reales) | elevada **1 → 2 → 1 → 1**, rellena **0 → 1 → 1 → 1**, contorno **0 → 1 → 0 → 0**; capas **0.08 / 0.10 / 0.10**; anillo 3 px a 2 en `primary` en las tres, también en la rellena |
+| Arrastre | 4 / 3 / 3 con capa **0.16** y `cursor: grabbing`; al quitar la clase vuelve a 1 / 0 sin quedar pegada (medido con 320 ms de espera: la transición no engaña) |
+| Alto contraste | borde 1 `CanvasText` en las tres, `box-shadow: none`, capa `CanvasText` con `forced-color-adjust: none`, deshabilitada `GrayText` + 0.38 |
+| 200 % de texto | `docOverflowX 0` en 1280 y en 320; las 21 tarjetas del preview con `scroll` 0 |
+| Accesibilidad | `role=link`, nombre compuesto («Elevada 1 → 2 en hover La sombra…»), target 361 × 338, anillo 3/2 en `primary` |
+
+### 7.2 P1 y P2 encontrados
+
+| # | Sev. | Combinación | Antes (medido) | Después (medido) |
+|---|---|---|---|---|
+| 1 | **P1** | `--horizontal` + `__actions` | el título queda en **49,97** de ancho a 360 (los botones 164 y partidos en dos filas); a 320 con 200 % de texto, título de **25,08** y tarjeta de **684** de alto | título 246 / 174 y las acciones a línea completa debajo (246 × 40); tarjeta 138 / 328 |
+| 2 | **P2** | `--horizontal` + `__body` | título de **49,63** y cuerpo de 180 **al lado**, no debajo | título 246 y cuerpo 246 debajo; 118 de alto |
+| 3 | **P2** | `__actions` hermana de `__header` | botones **al borde** (`start` 1) y pegados a la cabecera: la tarjeta había delegado el relleno y nadie lo devolvía | `padding: 16` → caja de 72 (40 + 2 × 16); botones a 17 |
+| 4 | **P2** | `--horizontal` sin `__content` | título a **41,86** (una palabra por línea), media a 116 del borde y 164 de hueco muerto al final | la tarjeta se queda apilada: 198, texto a 16 y media a sangre 358 |
+| 5 | P3 | `--horizontal` + `__header` | media a 133 del borde final, con hueco muerto | resuelto por 4: apilada |
+
+El nº 1 es el único que rompe de verdad: es una composición que un consumidor escribe sin
+pensar (tarjeta horizontal con «Descartar / Guardar»). El nº 2 no desborda, pero deja el
+título en una columna de 50 y el cuerpo al lado. El nº 3 aparece en cuanto se compone
+cabecera + acciones sin contenido, que es la otra forma natural de cerrar una tarjeta.
+
+### 7.3 Correcciones
+
+`src/components/card.css`:
+
+1. `--horizontal` solo entra en modo fila con `:has(> .m3-card__content)`. Sin el slot de
+   contenido no hay nada que agrupar: la fila comprimía los párrafos sueltos a una palabra
+   por línea y dejaba la media a mitad de tarjeta. La media horizontal se condiciona igual,
+   así que sin `__content` la tarjeta se comporta como la apilada.
+2. `__content` en horizontal pasa a `flex-wrap: wrap` y `__body` / `__actions` toman
+   `flex: 1 1 100%`: ocupan la línea entera debajo del título, que conserva su ancho.
+3. El título de la horizontal usa `flex: 1 1 0` (base 0) en vez de `auto`: con base
+   automática el avatar se iba solo a una segunda línea a 320 y la tarjeta crecía de 106 a
+   138. Es el detalle que se coló en la primera pasada de esta revisión y que la medición a
+   320 detectó.
+4. `__actions` como hija directa de una tarjeta con slots recupera el `padding: 16` que la
+   tarjeta ya no pone.
+
+`preview/card.html`: una tarjeta más en «Horizontal» (título, subtítulo, acciones y media)
+para que la composición corregida quede a la vista y no vuelva a romperse sin que nadie lo
+note. El preview pasa de 20 a 21 tarjetas; §5 lo anota.
+
+Nada de esto toca los estados, la elevación, el arrastre, el alto contraste, el movimiento
+reducido ni la media apilada: `css-audit` sigue en **42 archivos, 580 definidas / 557
+usadas, 0 problemas** y `motion-audit` en **37 archivos, P1 0 · P2 6 · P3 4**, con
+`card.css` fuera de los avisos.
+
+### 7.4 Descartado, con medición
+
+1. **`--horizontal` a 320 con 200 % de texto.** La columna del título queda en 29,7 px
+   (32 de relleno + 32 de gap, ambos en `rem`, más 40 del avatar y 80 de la media dentro de
+   165) y el título se parte letra a letra: la tarjeta mide 942 y 1134 de alto. No hay
+   desborde (`docOverflow` 0), pero es ilegible. Se descarta corregirlo aquí: la única
+   salida limpia es una *container query*, y eso exige `container-type: inline-size` en
+   **todas** las tarjetas, que rompe el ancho intrínseco de una tarjeta como ítem flex
+   (`align-items: flex-start`) para ganar un caso extremo. Se anota como límite conocido de
+   la orientación; a 320 sin doblar el texto el diseño es correcto (106 / 126).
+2. **La media estirada cuando hay acciones.** Con `align-self: stretch` la media acompaña el
+   alto de la fila: 80 × 136 con acciones a 360 y 80 × 184 a 320. Es la misma regla que el
+   título de dos líneas (80 × 104 / 124), que el informe ya aceptó; fijarla en 80 × 80
+   dejaría un hueco.
+3. **Tarjeta con slots y algún hijo suelto.** `:has()` pone el relleno a 0 y el hijo que no
+   es slot queda a sangre (medido: `p` a `start` 1). Es el precio de delegar el relleno y
+   solo afecta a quien mezcle las dos formas durante una migración; se documenta, no se
+   parchea con `:not()` sobre cada hijo posible.
+4. **El anillo de foco con `--dragging`.** La capa y la elevación están guardadas con
+   `:not(.m3-card--dragging)`, pero el `outline` del foco no. Medido: arrastrando y con
+   `:focus-visible` forzado, el anillo sigue ahí. Se conserva: es la única señal de foco y
+   con ratón real `:focus-visible` no se activa al arrastrar.
+5. **Capa de estado en alto contraste.** Al 8 % sobre `Canvas` es casi invisible. No es de
+   este commit (el bloque `forced-colors` no cambió) y el borde de `CanvasText`, que sí es
+   visible, distingue las tres variantes.
