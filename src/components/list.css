@@ -8,7 +8,9 @@
    contenido puede crecer con el zoom de texto. 16 de sangría y 16 de hueco
    entre slots; el colchón vertical es 4 y 12 a tres líneas (el kit dibuja 8
    en una caja de contenido fija de 40: su frame cuenta el overline oculto, así
-   que el número no es trasplantable).
+   que el número no es trasplantable). El colchón de 4 sale de `--space-1`
+   (0,25rem): con la raíz al 200 % mide 8 y la fila de una línea pasa a 64,
+   que sigue por encima del target de 48; el de 12 es px fijo.
    Forma expresiva: 4 en reposo, 12 al pasar el cursor, 16 en foco, pulsado y
    seleccionado. Solo cambia el radio: la caja no se mueve ni el texto se
    recompone (0 px de layout). El morph va por `motion-spatial-fast`; color y
@@ -338,9 +340,10 @@ button.m3-list__row {
 
 /* `aria-current` es el estado; `--selected` es el mismo dibujo para quien no
  * use navegación. La segunda señal es el peso de la etiqueta (emphasized) más
- * el check que aporta el markup. */
+ * el check que aporta el markup. `aria-current="false"` es un valor válido de
+ * ARIA que significa «no es el actual»: no debe pintarse como seleccionado. */
 .m3-list__item--selected,
-.m3-list__row[aria-current] {
+.m3-list__row[aria-current]:not([aria-current="false"]) {
   --m3-list-shape: var(--md-sys-shape-corner-large);
   --m3-list-shape-hover: var(--md-sys-shape-corner-large);
 }
@@ -349,13 +352,13 @@ button.m3-list__row {
  * navigation-drawer y navigation-rail para el destino activo, así que una fila
  * seleccionada significa lo mismo en toda la biblioteca. La capa de estado
  * hereda `on-secondary-container` por `currentColor`. */
-.m3-list__row[aria-current],
+.m3-list__row[aria-current]:not([aria-current="false"]),
 .m3-list__item--selected .m3-list__row {
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
 }
 
-.m3-list__row[aria-current]
+.m3-list__row[aria-current]:not([aria-current="false"])
   :is(.m3-list__overline, .m3-list__supporting, .m3-list__trailing, .m3-list__leading),
 .m3-list__item--selected
   .m3-list__row
@@ -363,7 +366,7 @@ button.m3-list__row {
   color: inherit;
 }
 
-.m3-list__row[aria-current] .m3-list__label,
+.m3-list__row[aria-current]:not([aria-current="false"]) .m3-list__label,
 .m3-list__item--selected .m3-list__row .m3-list__label {
   font-weight: var(--md-sys-typescale-emphasized-body-large-weight);
 }
@@ -425,7 +428,7 @@ button.m3-list__row {
   }
 
   /* La selección conserva un borde de sistema (además del peso de etiqueta). */
-  .m3-list__row[aria-current],
+  .m3-list__row[aria-current]:not([aria-current="false"]),
   .m3-list__item--selected .m3-list__row {
     outline: 2px solid Highlight;
     outline-offset: -2px;

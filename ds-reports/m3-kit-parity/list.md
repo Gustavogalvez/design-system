@@ -318,3 +318,181 @@ Accesibilidad comprobada en el probe y en el marcado:
   alargar la página.
 - `search` y `side-sheet` usan `.m3-list__trailing`; heredan el peso 500 y el
   tracking +0,1. Las alturas no cambian (medido antes y después).
+
+## 9. Re-verificación adversaria
+
+Fecha: 2026-12-03. Mismo worktree, sobre `b497329` más el commit de esta
+sección. El ataque no reutiliza `list-kit.js` (que comprueba lo que el informe
+afirma): mide con probes nuevos y, donde puede, contra el árbol de `4767cd8`
+copiado a `%TEMP%` para comparar el antes real.
+
+Instrumentos:
+
+- `tools/probes/list-adv.js` — 1280 × 900 y 320 × 800, texto normal y raíz a
+  32 px en la misma sesión. Filas reales, controles, subcabeceras, selección,
+  contraste calculado sobre el fondo efectivo y estrés de texto largo en cajas
+  de 320 / 240 / 200.
+- `tools/probes/list-adv-align.js` — alineación de la subcabecera con la
+  primera etiqueta y separación con la lista.
+- `tools/probes/list-adv-hc.js` y `list-adv-hc-ring.js` — `forced-colors` por
+  `Emulation.setEmulatedMedia`, con `:focus-visible` forzado por
+  `CSS.forcePseudoState`.
+- `tools/probes/list-consumers.js` — alturas y trailing de `bottom-sheet`,
+  `search` y `side-sheet`, contra la rama y contra `4767cd8`.
+
+### 9.1 Alturas con texto largo
+
+La fila de tres líneas del preview mide 88 con el texto que trae, a 1280 y a
+320, y la etiqueta no envuelve en ninguno de los dos. Con texto largo la fila
+crece (la altura es un mínimo, como declara la cabecera) pero el contenido
+nunca pasa bajo el trailing: el `.m3-list__text` es `flex: 1 1 auto` con
+`min-inline-size: 0` y `overflow-wrap: anywhere`, así que se estrecha y
+envuelve; medido solape texto/trailing = 0 en las 35 filas de la página y en
+las nueve cajas de estrés, en LTR y RTL.
+
+| Caja (px) | Tres líneas | Dos líneas | Switch en dos líneas |
+|---|---|---|---|
+| 320 · texto normal | 148 (2 + 3 líneas) | 120 | 96 |
+| 240 · texto normal | 256 | 208 | 140 |
+| 200 · texto normal | 360 | 276 | 228 |
+| 320 · raíz 32 | 568 | 464 | 280 |
+| 1280 · raíz 32 | 184 | — | — |
+
+En la página real: tres líneas 88 a 1280 y a 320; 184 y 272 con la raíz al
+200 %. `rowScrollX` = 0 y `textClip` = false en todas. El 108 original no era
+solo el copy: con «Servidor el servidor de ejemplo» la etiqueta envolvía a dos
+líneas a 1280 y la fila medía 108. El texto nuevo no envuelve a 1280 ni a 320.
+
+### 9.2 Trailing con controles
+
+| Comprobación | Medido |
+|---|---|
+| Controles | 5 (2 checkbox, 2 radio, 1 switch) |
+| Target | 48 × 48 × 4 · 52 × 48 (52 × 64 a 200 %) |
+| Filas | 56 · 56 · 72 · 72 · 72 (a 200 %: 64 · 64 · 104 · 104 · 192, por el texto) |
+| Pista del switch | 52 × 32, constante a 100 % y 200 %; centrada en la fila de 72 |
+| Focos por fila | 1 en las cinco filas con control; 0 descendientes enfocables en las filas que son enlace o botón |
+| Recorte del anillo | 0 ancestros con `overflow` que corte; `visible` en las cinco, a 320 y 1280, a 100 % y 200 % |
+
+El anillo del radio mide 58 × 58 (48 + 3 + 2 por lado) dentro de un slot de 48:
+con el `overflow: hidden` anterior se habría recortado. La captura con
+`:focus-visible` forzado a 320 muestra el círculo completo, y el del switch
+(62 × 42) también. El checkbox pinta el anillo sobre la caja de 18, que cabe
+aun con recorte; los tres pasan por el `:has`.
+
+### 9.3 Subcabecera
+
+| Medida | 100 % | 200 % |
+|---|---|---|
+| Alto | 48 | 64 |
+| Relleno en línea | 16 / 16 | 16 / 16 |
+| Tipografía | 14/20 · 500 · +0,0994 | 28/40 · 500 · +0,1988 |
+| Contraste | 8,43 | 8,43 |
+
+- El texto empieza exactamente donde la primera etiqueta de la lista: 116 en
+  las dos a 1280, 64 en las dos a 320 con raíz 32.
+- Separación con la lista: 0; `margin` 0.
+- Fuera de `<ul>` (`closest("ul")` = null), `cursor: auto`, sin fondo y sin
+  `hover` propio: no es interactiva ni hereda el estado de la fila.
+- Jerarquía: `h1` (List), `h2` (cada sección) y `h3` para las dos
+  subcabeceras; ninguna salta de nivel.
+
+### 9.4 Selección y foco
+
+- `aria-current="page"` sigue dibujando `secondary-container` /
+  `on-secondary-container`, radio 16, etiqueta 500 y el check del markup.
+- Apoyo y trailing dentro de una fila seleccionada heredan
+  `on-secondary-container` (medido en una caja de 320 con apoyo y trailing:
+  los tres colores son el mismo y el contraste es 6,04).
+- Foco de teclado real (`list-styles.mjs`): anillo 3 `primary` a 2, radio 16,
+  capa 0,10. `:focus-visible` presente.
+- `aria-selected` no se dibuja, y es correcto: la fila es un enlace o un botón,
+  donde `aria-selected` no es válido sin roles de listbox; el estado de
+  navegación es `aria-current`. Una variante listbox necesitaría
+  `role="option"` y su propio selector; no se añade CSS muerto.
+
+**Defecto corregido.** `[aria-current]` casaba también con
+`aria-current="false"`, que ARIA define como «no es el actual». Una fila con
+ese valor se pintaba seleccionada (fondo, peso 500, radio 16). Se añadió
+`:not([aria-current="false"])` a los cinco selectores (forma, fondo, herencia
+del color, peso y borde de alto contraste). Medido: antes
+`rgb(29,41,23) / 500 / 16`; después `transparente / 400 / 4`. `aria-current="page"`
+sigue igual.
+
+### 9.5 Contraste y alto contraste
+
+| Pieza | Frente / fondo | Ratio |
+|---|---|---|
+| Etiqueta | `on-surface` sobre `surface` | 15,44 |
+| Apoyo y overline | `on-surface-variant` sobre `surface` | 8,43 |
+| Trailing de texto | `on-surface-variant` sobre `surface` | 8,43 |
+| Subcabecera | `on-surface-variant` sobre `surface` | 8,43 |
+| Seleccionado (etiqueta, apoyo, trailing) | `on-secondary-container` sobre `secondary-container` | 6,04 |
+| Checkbox sin marcar (borde) | 8,43 · radio 13,06 · switch 13,06 | ≥ 3 |
+
+En `forced-colors` (Chrome 158): la selección conserva `outline: 2px solid
+Highlight` por dentro; el foco de la fila es un anillo de 3 a 2 que el
+navegador fuerza a `Highlight`; los tres controles fuerzan su anillo a
+`CanvasText` (checkbox y switch) o al color de sistema del radio.
+Marcados: relleno `Highlight` con glifo `HighlightText`; sin marcar:
+`CanvasText` sobre `Canvas`. Control y selección se distinguen por forma
+(relleno contra contorno) y por posición (borde final contra toda la fila),
+aunque ambos usen `Highlight`. La capa de estado se anula (`content: none`).
+
+### 9.6 Regresión
+
+Contra el árbol de `4767cd8` (misma página, mismo probe):
+
+| Consumidor | Filas antes | Filas después |
+|---|---|---|
+| `bottom-sheet` | 56 · 56 · 56 · 56 | idénticas |
+| `search` | 56 · 56 · 72 · 72 · 72 · 56 · 56 · 56 · 56 | idénticas |
+| `side-sheet` | 72 · 72 · 72 · 72 | idénticas |
+| `side-sheet` a 320 | 96 · 72 · 96 · 72 | idénticas |
+
+El trailing de `search` y `side-sheet` pasa de 400/+0,2 a 500/+0,1, como
+documenta §8. Desborde 0 en los tres a 1280 y a 320. `preview.html` a 320
+sigue con 208 px de desborde **preexistente** (idéntico antes y después,
+origen en la cabecera y la fila de botones del índice): no se toca.
+
+### 9.7 Segundo defecto corregido
+
+El ejemplo del radio metía `<div class="m3-radio">` dentro de
+`<span class="m3-list__trailing">`: contenido de flujo dentro de un elemento
+de frase. Pasa a `<span class="m3-radio">` (`.m3-radio` ya es `display: flex`).
+Geometría idéntica: control 48 × 48, fila 72, target 48.
+
+### 9.8 Matices que el informe no decía
+
+- El colchón de 4 es `--space-1` = 0,25 rem, así que **a 200 % de raíz mide 8**
+  y la fila de una línea pasa de 56 a 64 (sigue por encima del target de 48);
+  el de 12 de tres líneas es px y no escala. Corregido el comentario de
+  `list.css`; no se cambia el valor porque 8 es el espaciado del sistema y el
+  mínimo no se rompe.
+- `aria-current="false"` y `aria-selected` no aparecían en el informe: el
+  primero era un fallo real, el segundo es una ausencia correcta.
+
+### 9.9 Veredicto
+
+**Paridad correcta.** Sin P1. Dos P2, ambos corregidos en este commit:
+`aria-current="false"` pintaba la fila como seleccionada y el ejemplo del
+radio usaba marcado inválido. Alturas, trailing con controles, subcabecera,
+foco, contraste, alto contraste y consumidores se sostienen con las medidas de
+§9.1–§9.6.
+
+```powershell
+.\tools\ds-probe.ps1 -Page preview/list.html -Repo design-system\.worktrees\overlays `
+  -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\list-adv.js
+#   → failCount 0
+.\tools\ds-probe.ps1 -Page preview/list.html -Repo design-system\.worktrees\overlays `
+  -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\list-adv.js
+#   → failCount 0 · overflowX 0 · bleed []
+.\tools\ds-probe.ps1 -Page preview/list.html -Repo design-system\.worktrees\overlays `
+  -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\list-kit.js
+#   → failed: [] · 42 comprobaciones
+node tools\css-audit.js design-system\.worktrees\overlays
+#   → PROBLEMAS: 0
+node tools\probes\list-styles.mjs --repo design-system\.worktrees\overlays
+#   → hover 12 / 0,08 · pulsado 16 / 0,10 · foco 3 primary a 2 · RTL 16/16 ·
+#     320 sin desborde · texto al 200 % sin recorte
+```
