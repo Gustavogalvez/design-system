@@ -127,9 +127,7 @@
       /* Emulación solo del preview: reproduce el bloque de movimiento
        * reducido del componente para poder verlo sin cambiar el sistema. */
       .pv-reduced .m3-loading-indicator__arc {
-        stroke-dasharray: 30 100;
-        stroke-dashoffset: 0;
-        transform: rotate(-90deg);
+        rotate: 0deg;
         animation: m3-loading-indicator-pulse
           calc(var(--m3-loading-indicator-cycle) * 1.5) ease-in-out infinite
           !important;
@@ -142,16 +140,18 @@
         <p class="m3-type-label-large pv-kicker">Feedback · Material 3 Expressive</p>
         <h1 class="m3-type-display-small m3-type--emphasized">Loading indicator</h1>
         <p class="m3-type-body-large pv-note">
-          Indicador de espera corta (200 ms – 5 s): arco circular indeterminado que
-          gira y crece. Incluye el círculo contenido de M3 y un panel de carga con
-          etiqueta opcional. No mide avance y nunca pasa a progress indicator.
+          Indicador de espera corta (200 ms – 5 s): forma sólida indeterminada que
+          gira y muta entre las siete formas Material. Incluye el círculo contenido
+          de M3 y un panel de carga con etiqueta opcional. No mide avance y nunca
+          pasa a progress indicator.
         </p>
       </header>
 
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Indicador suelto</h2>
         <p class="m3-type-body-medium pv-note">
-          Caja de 48 dp con el indicador activo de 38 dp y trazo de 4. El rol
+          Caja de 48 dp con la forma activa de 38 dp (un relleno sin trazo que
+          mide entre 28 y 34 dp según el paso). El rol
           <code>progressbar</code> va sin <code>aria-valuenow</code>: es
           indeterminado y no se anuncia ningún porcentaje.
         </p>
@@ -165,7 +165,7 @@
             >
               <span class="m3-loading-indicator__shape" aria-hidden="true">
                 <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                  <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
                 </svg>
               </span>
             </span>
@@ -180,7 +180,7 @@
             >
               <span class="m3-loading-indicator__shape" aria-hidden="true">
                 <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                  <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
                 </svg>
               </span>
             </span>
@@ -202,7 +202,7 @@
           <div class="m3-loading-indicator m3-loading-indicator--panel" role="status">
             <span class="m3-loading-indicator__shape" aria-hidden="true">
               <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
               </svg>
             </span>
             <p class="m3-loading-indicator__label">Cargando artículos</p>
@@ -211,7 +211,7 @@
           <div class="m3-loading-indicator m3-loading-indicator--panel" role="status">
             <span class="m3-loading-indicator__shape" aria-hidden="true">
               <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
               </svg>
             </span>
             <span class="visually-hidden">Cargando artículos</span>
@@ -227,8 +227,8 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Tamaños</h2>
         <p class="m3-type-body-medium pv-note">
           Solo cambia <code>--m3-loading-indicator-size</code>. El indicador
-          activo conserva la proporción 38/48 y el trazo escala con la caja, de
-          24 a 240 dp.
+          activo conserva la proporción 38/48 y la forma (un vector) escala con
+          la caja, de 24 a 240 dp.
         </p>
 
         <div class="pv-sizes">
@@ -241,7 +241,7 @@
             >
               <span class="m3-loading-indicator__shape" aria-hidden="true">
                 <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                  <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
                 </svg>
               </span>
             </span>
@@ -257,7 +257,7 @@
             >
               <span class="m3-loading-indicator__shape" aria-hidden="true">
                 <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                  <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
                 </svg>
               </span>
             </span>
@@ -273,7 +273,7 @@
             >
               <span class="m3-loading-indicator__shape" aria-hidden="true">
                 <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                  <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
                 </svg>
               </span>
             </span>
@@ -289,7 +289,7 @@
             >
               <span class="m3-loading-indicator__shape" aria-hidden="true">
                 <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                  <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
                 </svg>
               </span>
             </span>
@@ -316,7 +316,7 @@
             >
               <span class="m3-loading-indicator__shape" aria-hidden="true">
                 <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                  <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
                 </svg>
               </span>
             </span>
@@ -332,7 +332,7 @@
               >
                 <span class="m3-loading-indicator__shape" aria-hidden="true">
                   <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                    <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                    <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
                   </svg>
                 </span>
               </span>
@@ -353,7 +353,7 @@
             >
               <span class="m3-loading-indicator__shape" aria-hidden="true">
                 <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                  <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
                 </svg>
               </span>
             </span>
@@ -365,7 +365,7 @@
             >
               <span class="m3-loading-indicator__shape" aria-hidden="true">
                 <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                  <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
                 </svg>
               </span>
             </span>
@@ -373,7 +373,7 @@
             <div class="m3-loading-indicator m3-loading-indicator--panel" role="status">
               <span class="m3-loading-indicator__shape" aria-hidden="true">
                 <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                  <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
                 </svg>
               </span>
               <p class="m3-loading-indicator__label">Preparando la vista</p>
@@ -388,7 +388,7 @@
           <div class="m3-loading-indicator m3-loading-indicator--panel" role="status">
             <span class="m3-loading-indicator__shape" aria-hidden="true">
               <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
               </svg>
             </span>
             <p class="m3-loading-indicator__label">جارٍ تحميل المقال</p>
@@ -401,14 +401,14 @@
           >
             <span class="m3-loading-indicator__shape" aria-hidden="true">
               <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
               </svg>
             </span>
           </span>
         </div>
         <p class="m3-type-body-medium pv-note">
-          El anillo no se espeja: es simétrico. El panel hereda la dirección y
-          centra el texto sin propiedades físicas.
+          La forma no se espeja: gira sobre su centro. El panel hereda la
+          dirección y centra el texto sin propiedades físicas.
         </p>
       </section>
 
@@ -416,9 +416,9 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Movimiento reducido</h2>
         <p class="m3-type-body-medium pv-note">
           Con <code>prefers-reduced-motion: reduce</code> no hay giro ni
-          crecimiento: queda un arco fijo que pulsa en opacidad. Esta sección
-          emula el estado con una clase del preview; la regla real está en el
-          <code>@media</code> del componente.
+          mutación: queda el primer paso, quieto, que pulsa en opacidad. Esta
+          sección emula el estado con una clase del preview; la regla real está
+          en el <code>@media</code> del componente.
         </p>
 
         <div class="pv-row">
@@ -430,24 +430,25 @@
             >
               <span class="m3-loading-indicator__shape" aria-hidden="true">
                 <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                  <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                  <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
                 </svg>
               </span>
             </span>
-            <span class="m3-type-body-small pv-caption">Arco fijo · pulso 0.75 → 1</span>
+            <span class="m3-type-body-small pv-caption">Forma quieta · pulso 0.75 → 1</span>
           </div>
 
           <div class="m3-loading-indicator m3-loading-indicator--panel" role="status">
             <span class="m3-loading-indicator__shape" aria-hidden="true">
               <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
-                <circle class="m3-loading-indicator__arc" cx="19" cy="19" r="17" pathLength="100"></circle>
+                <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
               </svg>
             </span>
             <p class="m3-loading-indicator__label">Cargando artículos</p>
           </div>
         </div>
         <p class="m3-type-body-small pv-caption">
-          El arco fijo no se anuncia como 30 %: el rol sigue siendo indeterminado.
+          La forma quieta no se anuncia como porcentaje: el rol sigue siendo
+          indeterminado.
         </p>
       </section>
 
@@ -463,10 +464,13 @@
               determinado; este componente no.
             </p>
             <p class="m3-type-body-medium pv-note">
-              La anatomía Expressive (morfosis en bucle de siete formas) no está
-              implementada: exigiría varias rutas y cambiar el marcado publicado.
-              Se mantiene el arco que gira y crece, con dos vueltas por ciclo y
-              un arco mínimo de 2/100.
+              La forma activa es un relleno, no un arco: el kit publica siete
+              pasos y Compose los pinta con <code>Fill</code> entre SoftBurst,
+              Cookie9Sided, Pentagon, Pill, Sunny, Cookie4Sided y Oval. Aquí se
+              dibujan esos mismos polígonos redondeados y muestreados a 64
+              vértices; la mutación anima <code>clip-path</code> porque Chrome
+              no interpola <code>d</code>. El contorno es una aproximación, no
+              el trazado original del kit.
             </p>
             <code class="pv-code">&lt;span class="m3-loading-indicator" role="progressbar" aria-label="Cargando noticias"&gt; … &lt;/span&gt;</code>
             <code class="pv-code">&lt;div class="m3-loading-indicator m3-loading-indicator--panel" role="status"&gt; … &lt;/div&gt;</code>
@@ -477,7 +481,7 @@
               No hay estado deshabilitado ni hover/focus: no es interactivo. Al
               terminar el proceso se retira del DOM o se oculta con
               <code>hidden</code>; nunca se deja como decoración. En colores
-              forzados el arco pasa a <code>Highlight</code> y los contenedores
+              forzados la forma pasa a <code>Highlight</code> y los contenedores
               recuperan borde de sistema.
             </p>
             <p class="m3-type-body-small pv-caption">

@@ -1,34 +1,46 @@
 /* ==========================================================================
    Loading indicator — M3 Expressive
-   Espera corta (200 ms – 5 s): un arco circular indeterminado que gira y
-   crece. Sustituye al progress indicator circular indeterminado en esperas
-   cortas y NUNCA pasa a determinado.
+   Espera corta (200 ms – 5 s): una forma sólida indeterminada que gira y muta
+   entre las siete formas Material. Sustituye al progress indicator circular
+   indeterminado en esperas cortas y NUNCA pasa a determinado.
 
-   Geometría publicada (component-tokens.md → LoadingIndicator):
-     ActiveSize = 38dp · ContainerWidth/Height = 48dp · ContainerShape = full.
-   El trazo de 4dp no figura en ese juego de tokens; se toma de
-   CircularProgressIndicator.ActiveThickness (decisión documentada).
+   Geometría publicada por el kit (Loading & progress → «Loading indicator»,
+   58005:8555, 14 variantes = Steps 1–7 × Show container):
+     ContainerWidth/Height = 48dp · ActiveSize = 38dp · ContainerShape = full.
+     La forma activa es un RELLENO (el vector del kit no lleva trazo) y su caja
+     estática mide 33×34, 34×34, 34×32, 30×30, 34×34, 28×28 y 30×30 según el
+     paso: crece y se encoge al mutar.
+     Color: forma en `primary`; con contenedor, forma en `on-primary-container`
+     sobre un círculo `primary-container` de 48dp, sin borde ni sombra. El kit
+     no publica ninguna variante `surface` + sombra.
 
-   No implementado (decisión):
-     - Anatomía Expressive: M3 describe el indicador activo como una morfosis
-       en bucle de siete formas Material. Reproducirla exige varias rutas y
-       cambiar el marcado publicado (hoy un solo <circle>), así que se mantiene
-       el arco que gira y crece. Es la misma familia de espera que el progress
-       circular indeterminado, pero separado: este nunca pasa a determinado.
-     - El trazo escala con el tamaño (4 unidades sobre un viewBox de 38): a
-       48dp mide exactamente 4dp. Fijarlo en 4px a cualquier tamaño exigiría
-       `vector-effect: non-scaling-stroke`, que rompe `pathLength` y con él el
-       mapeo del arco (2–55 sobre 100).
+   Cadencia publicada por el kit: cada paso encadena al siguiente con
+   `AFTER_TIMEOUT` + un SMART_ANIMATE de 400 ms con curva (0.2, 0, 0, 1) — la
+   `emphasized` de M3 —, así que el ciclo de siete pasos dura 2,8 s. Compose
+   (`LoadingIndicator.kt`) usa 650 ms por mutación y un giro global de 4666 ms;
+   el reparto es el mismo (siete cuartos de vuelta más una vuelta completa), así
+   que el paquete toma la cadencia del kit y el giro de Compose: 990° por ciclo,
+   90° por paso más 360° de giro global, interpolados linealmente (ver
+   «Movimiento»).
 
-   Sin <progress>: el componente no mide avance y no debe confundirse con uno
-   que sí puede medirlo. La raíz lleva el rol y el SVG es decorativo. Se usa
-   SVG inline en vez de conic-gradient porque el arco necesita extremos
-   redondeados (`stroke-linecap: round`) y animar el ángulo de un gradiente
-   exigiría @property, que no está en todos los motores.
+   Desviación documentada (D1): las siluetas. El kit publica siete trazados
+   vectoriales que el espejo REST no expone y que `androidx.graphics.shapes`
+   genera con su propio algoritmo de esquinas; aquí se dibujan los mismos siete
+   polígonos de `MaterialShapes` (SoftBurst, Cookie9Sided, Pentagon, Pill,
+   Sunny, Cookie4Sided, Oval) redondeados y muestreados a 64 vértices. La caja
+   estática de cada paso coincide con la del kit; el contorno es una
+   aproximación, no el trazado original.
 
-   Contrato: .m3-loading-indicator[role="progressbar"] > __shape > __ring >
-   __arc. Variantes: --contained (círculo M3) y --panel (contenedor de carga
-   con etiqueta opcional).
+   La mutación se hace con `clip-path: polygon()` y no animando `d`: Chrome 158
+   no interpola `d` (lo comprobamos con dos fotogramas y con el ciclo completo)
+   y `polygon()` sí, con la misma lista de vértices en los ocho fotogramas.
+
+   Marcado: un `<rect>` que llena el viewBox y se recorta con el polígono; el
+   SVG es decorativo y la raíz lleva el rol. Contrato:
+   .m3-loading-indicator[role="progressbar"] > __shape > __ring > __arc (el
+   nombre `__arc` se conserva por compatibilidad, aunque la forma ya no sea un
+   arco). Variantes: --contained (círculo M3) y --panel (contenedor de carga con
+   etiqueta opcional, extensión del paquete).
    ========================================================================== */
 
 /* --- Raíz y geometría ----------------------------------------------------- */
@@ -41,11 +53,13 @@
     var(--m3-loading-indicator-size) * 38 / 48
   );
   --m3-loading-indicator-color: var(--md-sys-color-primary);
-  /* Ciclo propio: 3 × duration-long = 1.5 s. M3 no publica keyframes ni
-     duración para el bucle; es una decisión derivada de un token. Progress usa
-     4 × long = 2 s con la misma receta: espera más larga y arco mayor. */
+  /* 400 ms por paso (kit) sobre duration-long = 500 ms. */
+  --m3-loading-indicator-step: calc(
+    var(--md-sys-motion-duration-long) * 0.8
+  );
+  /* Siete pasos por ciclo = 2,8 s. */
   --m3-loading-indicator-cycle: calc(
-    var(--md-sys-motion-duration-long) * 3
+    var(--m3-loading-indicator-step) * 7
   );
 
   box-sizing: border-box;
@@ -57,7 +71,7 @@
   vertical-align: middle;
 }
 
-/* Caja de 48dp que centra el indicador activo de 38dp. Se separa de la raíz
+/* Caja de 48dp que centra la forma activa de 38dp. Se separa de la raíz
  * para que la variante panel pueda conservar el tamaño aunque el contenedor
  * crezca. */
 .m3-loading-indicator__shape {
@@ -70,34 +84,25 @@
 .m3-loading-indicator__ring {
   inline-size: var(--m3-loading-indicator-active-size);
   block-size: var(--m3-loading-indicator-active-size);
-  /* El trazo puede sobresalir del viewBox con tamaños grandes. */
   overflow: visible;
 }
 
 .m3-loading-indicator__arc {
-  fill: none;
-  stroke: var(--m3-loading-indicator-color);
-  /* 4 unidades sobre un viewBox de 38 = 4dp al tamaño por defecto, y escala
-   * con el indicador para conservar la proporción. */
-  stroke-width: 4;
-  stroke-linecap: round;
-  /* Arco estático de reserva: si la animación no corre (o está desactivada),
-   * el componente sigue leyéndose como un indicador. */
-  stroke-dasharray: 30 100;
-  stroke-dashoffset: 0;
-  transform: rotate(-90deg);
+  fill: var(--m3-loading-indicator-color);
+  /* Forma estática de reserva: el primer paso del kit. Los porcentajes se
+   * resuelven contra la caja de 38dp, así que la forma escala con ella. */
+  clip-path: polygon(18.24% 26.95%, 23.16% 27.15%, 25.69% 22.35%, 27.94% 17.38%, 30.2% 12.42%, 33.23% 7.95%, 37.08% 10.64%, 39.62% 15.36%, 44.69% 14.42%, 49.43% 11.72%, 54.17% 9.03%, 59.02% 6.54%, 62.94% 8.4%, 61.84% 13.72%, 64.46% 17.78%, 69.87% 18.46%, 75.29% 19.07%, 80.71% 19.69%, 85.44% 21.92%, 82.61% 26.25%, 79.68% 30.5%, 83.01% 34.69%, 87.03% 38.37%, 91.06% 42.05%, 94.74% 46.05%, 92.5% 49.72%, 87.1% 50.31%, 85.26% 54.87%, 86.36% 60.22%, 87.45% 65.56%, 88.47% 70.92%, 86.64% 75.33%, 81.76% 73.05%, 76.84% 72.85%, 74.31% 77.65%, 72.06% 82.62%, 69.8% 87.58%, 66.77% 92.05%, 62.92% 89.36%, 60.38% 84.64%, 55.31% 85.58%, 50.57% 88.28%, 45.83% 90.97%, 40.98% 93.46%, 37.06% 91.6%, 38.16% 86.28%, 35.54% 82.22%, 30.13% 81.54%, 24.71% 80.93%, 19.29% 80.31%, 14.56% 78.08%, 17.39% 73.75%, 20.32% 69.5%, 16.99% 65.31%, 12.97% 61.63%, 8.94% 57.95%, 5.26% 53.95%, 7.5% 50.28%, 12.9% 49.69%, 14.74% 45.13%, 13.64% 39.78%, 12.55% 34.44%, 11.53% 29.08%, 13.36% 24.67%);
+  rotate: 0deg;
   transform-box: view-box;
   transform-origin: 50% 50%;
-  animation:
-    m3-loading-indicator-spin var(--m3-loading-indicator-cycle) linear infinite,
-    m3-loading-indicator-sweep var(--m3-loading-indicator-cycle)
-      var(--md-sys-motion-easing-standard) infinite;
+  animation: m3-loading-indicator-morph var(--m3-loading-indicator-cycle)
+    linear infinite;
 }
 
 /* --- Variante contenida ---------------------------------------------------
    Círculo de 48dp que separa el indicador del contenido de fondo. M3 cambia
    el color del indicador a on-primary-container cuando el contenedor es
-   visible. */
+   visible. Sin borde ni sombra: el kit no los publica. */
 
 .m3-loading-indicator--contained {
   --m3-loading-indicator-color: var(--md-sys-color-on-primary-container);
@@ -109,7 +114,7 @@
 /* --- Contenedor de carga -------------------------------------------------
    Superficie para colocar el indicador centrado sobre contenido o en el
    hueco donde aparecerá el contenido. No es la variante «contained» de M3:
-   es un panel de carga con etiqueta opcional. */
+   es un panel de carga con etiqueta opcional, añadido por el paquete. */
 
 .m3-loading-indicator--panel {
   box-sizing: border-box;
@@ -141,68 +146,79 @@
 }
 
 /* --- Movimiento -----------------------------------------------------------
-   Receta compartida con Progress (familia de espera): ciclo derivado de
-   --md-sys-motion-duration-long, giro lineal con un número entero de vueltas
-   por ciclo y arco que crece y se encoge con la curva estándar. Loading usa un
-   ciclo más corto y un arco más pequeño para no leerse como el mismo
-   componente.
+   Siete pasos de 400 ms. En cada uno la forma muta a la siguiente y el conjunto
+   gira un cuarto de vuelta; el giro global reparte además 360° por ciclo (990°
+   en total, múltiplo de 90°, así que el reinicio no salta). El reparto del giro
+   es el de Compose: `progress · 90 + targetAngle + globalRotation`.
 
-   Dos vueltas por ciclo (720°), como el anillo de Progress. Con una vuelta
-   por ciclo el giro quedaba en 240°/s, más lento que el propio Progress
-   (360°/s); dos vueltas lo dejan en 480°/s, acorde con un ciclo más corto y
-   con una espera breve. 720° es múltiplo de 360°, así que el reinicio del giro
-   no salta.
+   La interpolación es lineal en los dos ejes. Compose muta con un muelle
+   (damping 0.6, 650 ms) y el kit encadena los pasos con la curva emphasized;
+   aquí no se reproduce ese rebote porque el ciclo del kit (400 ms por paso) es
+   más corto: con 7 rebotes por ciclo el giro se lee como un tirón. Lineal
+   mantiene el giro a 354°/s constante y la mutación repartida en el paso.
 
-   El arco va de 2 a 55 unidades de un pathLength de 100. Con los extremos
-   redondos eso se ve como ~21° en el mínimo (un punto alargado por los dos
-   remates) y ~211° en el máximo: 2 unidades sobre 106,8 de circunferencia más
-   los dos remates de 2 unidades.
-   El final del ciclo repite la fase inicial: el patrón mide 2 + 100 = 102 y el
-   offset termina en -102, una vuelta completa del patrón, de modo que el
-   último fotograma y el primero son idénticos. Sin eso habría un salto de
-   arco: el `stroke-dashoffset` se reinicia a 0. */
+   Los ocho fotogramas declaran el polígono completo con los mismos 64 vértices:
+   `clip-path` interpola vértice a vértice y el ciclo cierra con el fotograma
+   inicial. */
 
-@keyframes m3-loading-indicator-spin {
-  from {
-    transform: rotate(-90deg);
-  }
-  to {
-    transform: rotate(630deg);
-  }
-}
-
-@keyframes m3-loading-indicator-sweep {
+@keyframes m3-loading-indicator-morph {
+  /* paso 1 · soft burst */
   0% {
-    stroke-dasharray: 2 100;
-    stroke-dashoffset: 0;
+    clip-path: polygon(18.24% 26.95%, 23.16% 27.15%, 25.69% 22.35%, 27.94% 17.38%, 30.2% 12.42%, 33.23% 7.95%, 37.08% 10.64%, 39.62% 15.36%, 44.69% 14.42%, 49.43% 11.72%, 54.17% 9.03%, 59.02% 6.54%, 62.94% 8.4%, 61.84% 13.72%, 64.46% 17.78%, 69.87% 18.46%, 75.29% 19.07%, 80.71% 19.69%, 85.44% 21.92%, 82.61% 26.25%, 79.68% 30.5%, 83.01% 34.69%, 87.03% 38.37%, 91.06% 42.05%, 94.74% 46.05%, 92.5% 49.72%, 87.1% 50.31%, 85.26% 54.87%, 86.36% 60.22%, 87.45% 65.56%, 88.47% 70.92%, 86.64% 75.33%, 81.76% 73.05%, 76.84% 72.85%, 74.31% 77.65%, 72.06% 82.62%, 69.8% 87.58%, 66.77% 92.05%, 62.92% 89.36%, 60.38% 84.64%, 55.31% 85.58%, 50.57% 88.28%, 45.83% 90.97%, 40.98% 93.46%, 37.06% 91.6%, 38.16% 86.28%, 35.54% 82.22%, 30.13% 81.54%, 24.71% 80.93%, 19.29% 80.31%, 14.56% 78.08%, 17.39% 73.75%, 20.32% 69.5%, 16.99% 65.31%, 12.97% 61.63%, 8.94% 57.95%, 5.26% 53.95%, 7.5% 50.28%, 12.9% 49.69%, 14.74% 45.13%, 13.64% 39.78%, 12.55% 34.44%, 11.53% 29.08%, 13.36% 24.67%);
+    rotate: 0deg;
   }
-  50% {
-    stroke-dasharray: 55 100;
-    stroke-dashoffset: -20;
+  /* paso 2 · cookie 9 */
+  14.2857% {
+    clip-path: polygon(16.48% 25.04%, 17.65% 20.73%, 20.06% 16.99%, 23.76% 14.54%, 28.11% 13.56%, 32.58% 13.47%, 36.89% 12.37%, 40.61% 9.91%, 44.22% 7.28%, 48.41% 5.8%, 52.84% 6.08%, 56.86% 7.99%, 60.36% 10.78%, 64.3% 12.86%, 68.7% 13.52%, 73.16% 13.72%, 77.39% 15.12%, 80.74% 18.04%, 82.74% 22.01%, 83.67% 26.38%, 85.19% 30.57%, 88.02% 34.01%, 91.35% 36.99%, 93.83% 40.69%, 94.74% 45.03%, 93.88% 49.4%, 91.84% 53.38%, 90.17% 57.51%, 89.96% 61.95%, 90.64% 66.37%, 90.32% 70.82%, 88.4% 74.82%, 85.05% 77.74%, 80.98% 79.58%, 76.97% 81.53%, 73.83% 84.69%, 71.51% 88.51%, 68.52% 91.82%, 64.57% 93.84%, 60.13% 94.11%, 55.81% 93%, 51.51% 91.8%, 47.07% 92.03%, 42.82% 93.44%, 38.43% 94.2%, 34.06% 93.4%, 30.38% 90.91%, 27.68% 87.36%, 25.25% 83.62%, 21.8% 80.81%, 17.66% 79.12%, 13.74% 76.98%, 10.75% 73.7%, 9.35% 69.48%, 9.43% 65.02%, 10.05% 60.6%, 9.38% 56.19%, 7.38% 52.21%, 5.63% 48.1%, 5.26% 43.67%, 6.71% 39.48%, 9.53% 36.02%, 12.88% 33.06%, 15.34% 29.35%);
+    rotate: 141.43deg;
   }
+  /* paso 3 · pentagon */
+  28.5714% {
+    clip-path: polygon(16.55% 28.3%, 20.06% 25.83%, 23.56% 23.36%, 27.07% 20.88%, 30.57% 18.41%, 34.08% 15.94%, 37.58% 13.46%, 41.09% 10.99%, 44.83% 8.91%, 48.98% 7.91%, 53.23% 8.31%, 57.17% 9.97%, 60.73% 12.36%, 64.23% 14.84%, 67.74% 17.31%, 71.24% 19.78%, 74.75% 22.26%, 78.25% 24.73%, 81.76% 27.2%, 85.26% 29.68%, 88.76% 32.16%, 91.88% 35.09%, 94.01% 38.78%, 94.74% 42.99%, 94.14% 47.22%, 92.82% 51.31%, 91.46% 55.37%, 90.1% 59.44%, 88.74% 63.51%, 87.38% 67.58%, 86.02% 71.65%, 84.67% 75.72%, 83.31% 79.79%, 81.84% 83.82%, 79.58% 87.44%, 76.3% 90.18%, 72.31% 91.69%, 68.05% 92.09%, 63.76% 92.09%, 59.47% 92.09%, 55.18% 92.09%, 50.89% 92.09%, 46.6% 92.09%, 42.31% 92.09%, 38.02% 92.09%, 33.73% 92.09%, 29.44% 91.99%, 25.28% 91.01%, 21.63% 88.8%, 18.91% 85.5%, 17.17% 81.6%, 15.81% 77.53%, 14.45% 73.46%, 13.09% 69.39%, 11.73% 65.32%, 10.37% 61.25%, 9.01% 57.18%, 7.66% 53.12%, 6.3% 49.05%, 5.26% 44.89%, 5.36% 40.62%, 6.89% 36.64%, 9.63% 33.37%, 13.05% 30.78%);
+    rotate: 282.86deg;
+  }
+  /* paso 4 · pill */
+  42.8571% {
+    clip-path: polygon(23.09% 28.92%, 25.81% 26.2%, 28.52% 23.48%, 31.24% 20.77%, 34.08% 18.18%, 37.17% 15.9%, 40.51% 14%, 44.04% 12.49%, 47.72% 11.42%, 51.51% 10.77%, 55.34% 10.53%, 59.16% 10.88%, 62.96% 11.43%, 66.71% 12.27%, 70.36% 13.46%, 73.84% 15.07%, 77.09% 17.11%, 80.03% 19.58%, 82.56% 22.46%, 84.67% 25.67%, 86.33% 29.13%, 87.59% 32.75%, 88.47% 36.49%, 89.05% 40.29%, 89.46% 44.11%, 89.29% 47.94%, 88.7% 51.74%, 87.69% 55.44%, 86.25% 59%, 84.39% 62.36%, 82.17% 65.49%, 79.62% 68.36%, 76.91% 71.08%, 74.19% 73.8%, 71.48% 76.52%, 68.76% 79.23%, 65.92% 81.82%, 62.83% 84.1%, 59.49% 86%, 55.96% 87.51%, 52.28% 88.58%, 48.49% 89.23%, 44.66% 89.47%, 40.84% 89.12%, 37.04% 88.57%, 33.29% 87.73%, 29.64% 86.54%, 26.16% 84.93%, 22.91% 82.89%, 19.97% 80.42%, 17.44% 77.54%, 15.33% 74.33%, 13.67% 70.87%, 12.41% 67.25%, 11.53% 63.51%, 10.95% 59.71%, 10.54% 55.89%, 10.71% 52.06%, 11.3% 48.26%, 12.31% 44.56%, 13.75% 41%, 15.61% 37.64%, 17.83% 34.51%, 20.38% 31.64%);
+    rotate: 424.29deg;
+  }
+  /* paso 5 · sunny */
+  57.1429% {
+    clip-path: polygon(16.5% 22.92%, 17.94% 18.79%, 21.74% 16.66%, 26.16% 16.24%, 30.6% 15.88%, 35% 15.36%, 38.69% 12.93%, 42.07% 10.05%, 45.46% 7.16%, 49.4% 5.26%, 53.59% 6.44%, 57.02% 9.27%, 60.4% 12.16%, 63.89% 14.9%, 68.21% 15.79%, 72.64% 16.14%, 77.08% 16.5%, 81.21% 17.94%, 83.34% 21.74%, 83.76% 26.16%, 84.12% 30.6%, 84.64% 35%, 87.07% 38.69%, 89.95% 42.07%, 92.84% 45.46%, 94.74% 49.4%, 93.56% 53.59%, 90.73% 57.02%, 87.84% 60.4%, 85.1% 63.89%, 84.21% 68.21%, 83.86% 72.64%, 83.5% 77.08%, 82.06% 81.21%, 78.26% 83.34%, 73.84% 83.76%, 69.4% 84.12%, 65% 84.64%, 61.31% 87.07%, 57.93% 89.95%, 54.54% 92.84%, 50.6% 94.74%, 46.41% 93.56%, 42.98% 90.73%, 39.6% 87.84%, 36.11% 85.1%, 31.79% 84.21%, 27.36% 83.86%, 22.92% 83.5%, 18.79% 82.06%, 16.66% 78.26%, 16.24% 73.84%, 15.88% 69.4%, 15.36% 65%, 12.93% 61.31%, 10.05% 57.93%, 7.16% 54.54%, 5.26% 50.6%, 6.44% 46.41%, 9.27% 42.98%, 12.16% 39.6%, 14.9% 36.11%, 15.79% 31.79%, 16.14% 27.36%);
+    rotate: 565.71deg;
+  }
+  /* paso 6 · cookie 4 */
+  71.4286% {
+    clip-path: polygon(22.16% 21.7%, 19.31% 17.9%, 18.31% 13.53%, 22.87% 13.16%, 27.46% 14.43%, 31.93% 16.06%, 36.33% 17.86%, 40.71% 19.73%, 45.09% 21.6%, 49.47% 23.47%, 53.85% 25.34%, 58.23% 27.2%, 62.61% 29.07%, 67.11% 30.52%, 71.34% 28.66%, 74.76% 25.34%, 78.3% 22.16%, 82.1% 19.31%, 86.47% 18.31%, 86.84% 22.87%, 85.57% 27.46%, 83.94% 31.93%, 82.14% 36.33%, 80.27% 40.71%, 78.4% 45.09%, 76.53% 49.47%, 74.66% 53.85%, 72.8% 58.23%, 70.93% 62.61%, 69.48% 67.11%, 71.34% 71.34%, 74.66% 74.76%, 77.84% 78.3%, 80.69% 82.1%, 81.69% 86.47%, 77.13% 86.84%, 72.54% 85.57%, 68.07% 83.94%, 63.67% 82.14%, 59.29% 80.27%, 54.91% 78.4%, 50.53% 76.53%, 46.15% 74.66%, 41.77% 72.8%, 37.39% 70.93%, 32.89% 69.48%, 28.66% 71.34%, 25.24% 74.66%, 21.7% 77.84%, 17.9% 80.69%, 13.53% 81.69%, 13.16% 77.13%, 14.43% 72.54%, 16.06% 68.07%, 17.86% 63.67%, 19.73% 59.29%, 21.6% 54.91%, 23.47% 50.53%, 25.34% 46.15%, 27.2% 41.77%, 29.07% 37.39%, 30.52% 32.89%, 28.66% 28.66%, 25.34% 25.24%);
+    rotate: 707.14deg;
+  }
+  /* paso 7 · oval */
+  85.7143% {
+    clip-path: polygon(26.36% 31.69%, 29.04% 29.01%, 31.73% 26.33%, 34.47% 23.71%, 37.4% 21.31%, 40.52% 19.16%, 43.81% 17.28%, 47.25% 15.67%, 50.79% 14.32%, 54.35% 13.02%, 57.92% 11.73%, 61.6% 10.83%, 65.38% 10.53%, 69.15% 10.84%, 72.83% 11.75%, 76.34% 13.17%, 79.61% 15.08%, 82.51% 17.52%, 84.94% 20.43%, 86.85% 23.7%, 88.26% 27.21%, 89.16% 30.89%, 89.47% 34.67%, 89.16% 38.44%, 88.25% 42.12%, 86.96% 45.69%, 85.66% 49.25%, 84.31% 52.79%, 82.7% 56.23%, 80.82% 59.52%, 78.66% 62.64%, 76.26% 65.57%, 73.64% 68.31%, 70.96% 70.99%, 68.27% 73.67%, 65.53% 76.29%, 62.6% 78.69%, 59.48% 80.84%, 56.19% 82.72%, 52.75% 84.33%, 49.21% 85.68%, 45.65% 86.98%, 42.08% 88.27%, 38.4% 89.17%, 34.62% 89.47%, 30.85% 89.16%, 27.17% 88.25%, 23.66% 86.83%, 20.39% 84.92%, 17.49% 82.48%, 15.06% 79.57%, 13.15% 76.3%, 11.74% 72.79%, 10.84% 69.11%, 10.53% 65.33%, 10.84% 61.56%, 11.75% 57.88%, 13.04% 54.31%, 14.34% 50.75%, 15.69% 47.21%, 17.3% 43.77%, 19.18% 40.48%, 21.34% 37.36%, 23.74% 34.43%);
+    rotate: 848.57deg;
+  }
+  /* cierra el ciclo (paso 1) · soft burst */
   100% {
-    stroke-dasharray: 2 100;
-    stroke-dashoffset: -102;
+    clip-path: polygon(18.24% 26.95%, 23.16% 27.15%, 25.69% 22.35%, 27.94% 17.38%, 30.2% 12.42%, 33.23% 7.95%, 37.08% 10.64%, 39.62% 15.36%, 44.69% 14.42%, 49.43% 11.72%, 54.17% 9.03%, 59.02% 6.54%, 62.94% 8.4%, 61.84% 13.72%, 64.46% 17.78%, 69.87% 18.46%, 75.29% 19.07%, 80.71% 19.69%, 85.44% 21.92%, 82.61% 26.25%, 79.68% 30.5%, 83.01% 34.69%, 87.03% 38.37%, 91.06% 42.05%, 94.74% 46.05%, 92.5% 49.72%, 87.1% 50.31%, 85.26% 54.87%, 86.36% 60.22%, 87.45% 65.56%, 88.47% 70.92%, 86.64% 75.33%, 81.76% 73.05%, 76.84% 72.85%, 74.31% 77.65%, 72.06% 82.62%, 69.8% 87.58%, 66.77% 92.05%, 62.92% 89.36%, 60.38% 84.64%, 55.31% 85.58%, 50.57% 88.28%, 45.83% 90.97%, 40.98% 93.46%, 37.06% 91.6%, 38.16% 86.28%, 35.54% 82.22%, 30.13% 81.54%, 24.71% 80.93%, 19.29% 80.31%, 14.56% 78.08%, 17.39% 73.75%, 20.32% 69.5%, 16.99% 65.31%, 12.97% 61.63%, 8.94% 57.95%, 5.26% 53.95%, 7.5% 50.28%, 12.9% 49.69%, 14.74% 45.13%, 13.64% 39.78%, 12.55% 34.44%, 11.53% 29.08%, 13.36% 24.67%);
+    rotate: 990deg;
   }
 }
 
 /* --- Movimiento reducido -------------------------------------------------
-   Sin giro ni crecimiento: arco fijo de 30/100 que pulsa en opacidad entre
-   0.75 y 1 (el suelo garantiza 3:1 en el mínimo). El pulso dura 1.5 ciclos = 2.25 s (~0.44 Hz, muy por debajo de
-   los 3 Hz que marcan el riesgo fotosensible) y usa ease-in-out, así que no
-   hay escalón ni parpadeo: es un latido lento. Progress usa la misma receta con su
-   propio ritmo (3 s), porque su ciclo base es 2 s y no 1,5.
+   Sin giro ni mutación: queda el primer paso, quieto, que pulsa en opacidad
+   entre 0.75 y 1 (el suelo garantiza 3:1 en el mínimo). El pulso dura 1.5
+   ciclos = 4,2 s (~0.24 Hz, muy por debajo de los 3 Hz que marcan el riesgo
+   fotosensible) y usa ease-in-out, así que no hay escalón ni parpadeo: es un
+   latido lento. Progress usa la misma receta con su propio ritmo.
 
    El `!important` es necesario porque base.css recorta toda animación con
    duración 1 ms e iteración 1 y lo hace con `*`. Aquí la clase (0,1,0) gana
    al selector universal (0,0,0) y el shorthand restituye duración e
-   iteración; verificado: se aplican 2.25 s e `infinite`. */
+   iteración. */
 
 @media (prefers-reduced-motion: reduce) {
   .m3-loading-indicator__arc {
-    stroke-dasharray: 30 100;
-    stroke-dashoffset: 0;
-    transform: rotate(-90deg);
+    rotate: 0deg;
     animation: m3-loading-indicator-pulse
       calc(var(--m3-loading-indicator-cycle) * 1.5) ease-in-out infinite
       !important;
@@ -212,9 +228,10 @@
 @keyframes m3-loading-indicator-pulse {
   0%,
   100% {
-    /* Suelo 0.75 y no 0.45: con 0.45 el arco bajaba a 1,91-2,06:1 en el mínimo del
-   * pulso, por debajo del 3:1 de contraste para elementos no textuales. */
-  opacity: 0.75;
+    /* Suelo 0.75 y no 0.45: con 0.45 la forma bajaba a 1,91-2,06:1 en el
+   * mínimo del pulso, por debajo del 3:1 de contraste para elementos no
+   * textuales. */
+    opacity: 0.75;
   }
   50% {
     opacity: 1;
@@ -222,12 +239,12 @@
 }
 
 /* --- Alto contraste ------------------------------------------------------
-   En colores forzados el SVG y los fondos tonalizados se aplanan. El trazo
-   pasa a Highlight y los contenedores recuperan un borde de sistema. */
+   En colores forzados los fondos tonalizados se aplanan. La forma pasa a
+   Highlight y los contenedores recuperan un borde de sistema. */
 
 @media (forced-colors: active) {
   .m3-loading-indicator__arc {
-    stroke: Highlight;
+    fill: Highlight;
   }
 
   .m3-loading-indicator--contained {
