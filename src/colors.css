@@ -1,5 +1,10 @@
 /* Paleta por defecto del sistema: violeta, generada con @material/material-color-utilities (Apache-2.0), esquema SchemeExpressive.
- * El consumidor puede sobrescribir los roles con sus propios [data-theme][data-mode]. */
+ * El consumidor puede sobrescribir los roles con sus propios [data-theme][data-mode].
+ *
+ * Contraste de roles suaves: `secondary-container` y `surface-container-low`
+ * quedan en 1.0–1.3:1 contra `surface`, como el baseline de M3. No sirven como
+ * único límite de un grupo de controles; para clusters usá `filled`/`outlined`
+ * o generá una paleta con 3:1. El texto sobre esos roles sí supera 4.5:1. */
 
 [data-mode="light"] {
   color-scheme: light;

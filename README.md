@@ -89,7 +89,7 @@ Firefox 128+**.
 
 ## Behaviors
 
-Los módulos de `src/behaviors/` son opcionales. **Diez de ellos se
+Los módulos de `src/behaviors/` son opcionales. **Doce de ellos se
 autoinicializan al importarse** (`tabs`, `menu` y `time-picker` no). Para
 inicializar a mano:
 
@@ -101,7 +101,7 @@ initAllMenus(document.querySelector("#mi-zona"));
 
 ### Tipos
 
-El paquete incluye las declaraciones de los doce módulos
+El paquete incluye las declaraciones de los quince módulos
 (`src/behaviors/*.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 
@@ -170,6 +170,21 @@ implica respaldo.
 Los comportamientos son **opcionales**: el CSS funciona sin JavaScript; los
 módulos solo añaden teclado, foco y posición. Se importan como ESM desde
 `src/behaviors/` y cada archivo documenta su contrato en el JSDoc.
+
+### Deshabilitado y truncado
+
+Dos módulos transversales cubren lo que el CSS no puede:
+
+| Necesidad | Selector | Módulo |
+|---|---|---|
+| Un `aria-disabled` no debe recibir foco | `[aria-disabled="true"]` | `behaviors/disabled.js` |
+| El texto recortado debe poder leerse | `[data-m3-truncation]` | `behaviors/truncation.js` |
+
+`disabled.js` guarda el `tabindex` previo y lo restaura si el elemento se
+habilita. `truncation.js` copia el texto a `title` **solo cuando hay desborde**
+y lo retira al dejar de haberlo. Se autoinicializa en los elementos que el CSS
+recorta por diseño (chip, toolbar, snackbar, carousel, listas `--truncate` y
+menú); para cualquier otro, añade `data-m3-truncation`.
 
 ### Botón
 

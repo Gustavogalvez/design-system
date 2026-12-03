@@ -223,7 +223,7 @@
               <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Volver">
                 <span class="m3-icon" aria-hidden="true">arrow_back</span>
               </button>
-              <h2 class="m3-toolbar__title">Informe trimestral</h2>
+              <h2 class="m3-toolbar__title" data-m3-truncation>Informe trimestral</h2>
             </div>
             <div class="m3-toolbar__actions">
               <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Compartir">
@@ -683,6 +683,7 @@
     </main>
     <script type="module">
       import { initToolbars } from "../src/behaviors/toolbar.js";
+      import "../src/behaviors/truncation.js";
       /* El módulo ya se autoinicializa; se llama por claridad del ejemplo. */
       initToolbars();
     </script>
