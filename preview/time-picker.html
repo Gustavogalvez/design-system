@@ -116,6 +116,20 @@
 
       .viewport .m3-time-picker {
         inline-size: 100%;
+        /* El demo de 320 se mide en su marco, no en el viewport de la página:
+           se le dan los mismos tokens que la consulta `< 400px` para que
+           enseñe la variante estrecha también a 1280. */
+        --m3-time-picker-padding-inline: 16px;
+        --m3-time-picker-padding-block: 16px;
+        --m3-time-picker-time-width: 66px;
+        --m3-time-picker-field-width: 66px;
+      }
+
+      .viewport .m3-time-picker__time,
+      .viewport .m3-time-picker__separator,
+      .viewport .m3-time-picker__input {
+        font-size: var(--md-sys-typescale-display-medium-size);
+        line-height: var(--md-sys-typescale-display-medium-line);
       }
 
       @media (width < 480px) {
@@ -231,6 +245,11 @@
             <p class="demo-state" data-status="tp1">10:10 AM</p>
             <div class="notes m3-type-body-medium">
               <p>
+                Tarjeta de 328 × 520: 24 de relleno arriba y a los lados, 20
+                entre cabecera, selector y pie, 36 hasta la esfera. La esfera
+                mide 256 y cada número vive en un target de 48 a radio 102.
+              </p>
+              <p>
                 Toca un número de la esfera para fijar la hora; después salta a
                 los minutos. El campo de la cabecera indica qué se edita.
               </p>
@@ -323,12 +342,19 @@
             <p class="demo-state" data-status="tp2">10:10 AM</p>
             <div class="notes m3-type-body-medium">
               <p>
+                Tarjeta de 328 × 243: campo de 96 × 72 con la hora en
+                display-large (57) y etiqueta a 7. El periodo baja a 52 × 72 y
+                el pie mide 68.
+              </p>
+              <p>
                 Horas 0–23 y minutos 0–59. Al salir del campo se normaliza a dos
                 dígitos y, si el valor se sale del rango, se recorta.
               </p>
               <p>
                 Los campos son <code>&lt;input type="number"&gt;</code> con
-                <code>min</code>/<code>max</code>: funcionan sin JavaScript.
+                <code>min</code>/<code>max</code> y nombre accesible en su
+                <code>&lt;label&gt;</code>: funcionan sin JavaScript y las
+                flechas del teclado suben y bajan el valor.
               </p>
             </div>
           </div>
@@ -640,9 +666,12 @@
             </div>
           </div>
           <p class="hint m3-type-body-medium">
-            A 320 px el contenedor baja a 16 de padding y la hora a
-            display-medium; la esfera se ajusta al ancho disponible sin
-            desbordar. Si no cabe, la entrada de texto es la alternativa.
+            En una ventana de 320 px el contenedor baja a 16 de relleno, los
+            campos de la hora a 66 × 80 y la hora a display-medium; la esfera se
+            ajusta al ancho disponible (220 y números de 41,25 en esa ventana) y
+            esta demo, medida en un marco de 320, se queda con los 254 que le
+            deja el marco. Si la esfera queda chica, la entrada de texto es la
+            alternativa.
           </p>
         </div>
       </section>
@@ -822,11 +851,12 @@
             conmutación de vista.
           </p>
           <p>
-            <strong>200 %</strong>: el contenedor mide como máximo 328 px y los
-            textos de la cabecera usan la escala; a 320 px de viewport el ancho
-            se reduce y la hora baja a display-medium. En
-            <code>forced-colors</code> el seleccionado se conserva con
-            <code>Highlight</code> y borde, y la manecilla pasa a
+            <strong>200 %</strong>: a tamaño normal la tarjeta mide 328 y los
+            textos usan la escala; con la raíz al 200 % crece hasta el ancho
+            disponible (412 medidos) y los campos acompañan en vez de recortar
+            los dígitos. A 320 px de viewport manda el ancho y la hora baja a
+            display-medium. En <code>forced-colors</code> el seleccionado se
+            conserva con <code>Highlight</code> y borde, y la manecilla pasa a
             <code>CanvasText</code>.
           </p>
           <p>

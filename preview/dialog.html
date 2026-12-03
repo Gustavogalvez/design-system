@@ -297,7 +297,7 @@
               <div class="stage__page" aria-hidden="true"></div>
               <dialog
                 class="m3-dialog"
-                role="alertdialog"
+                role="dialog"
                 id="basico-1"
                 open
                 data-gallery
@@ -429,7 +429,7 @@
               <div class="stage__page" aria-hidden="true"></div>
               <dialog
                 class="m3-dialog"
-                role="alertdialog"
+                role="dialog"
                 id="basico-4"
                 open
                 data-gallery
@@ -476,14 +476,15 @@
           La cabecera y las acciones quedan fijas; solo scrollea el cuerpo. El
           conjunto no pasa de <code>min(100dvh − 48px, 90dvh)</code> y el
           cuerpo descuenta la cabecera y las acciones con
-          <code>max-block-size</code>. Aquí el tope es el escenario, no la
-          ventana.
+          <code>max-block-size</code>. El separador de 1 dp es el
+          <code>Show divider</code> del kit, a sangre y con 16 dp sobre el
+          cuerpo. Aquí el tope es el escenario, no la ventana.
         </p>
         <div class="stage stage--scroll">
           <div class="stage__page" aria-hidden="true"></div>
           <dialog
             class="m3-dialog"
-            role="alertdialog"
+            role="dialog"
             id="largo"
             open
             data-gallery
@@ -536,6 +537,7 @@
                 en la carpeta legal de la cuenta.
               </p>
             </div>
+            <div class="m3-dialog__divider"></div>
             <div class="m3-dialog__actions">
               <button class="m3-dialog__action" type="button" data-close>
                 Cerrar
@@ -547,7 +549,8 @@
           </dialog>
         </div>
         <p class="caption">
-          el cuerpo scrollea · la cabecera y las acciones no se mueven
+          el cuerpo scrollea · el separador marca el límite · las acciones no se
+          mueven
         </p>
         <div class="actions-row">
           <button
@@ -566,10 +569,12 @@
         </h2>
         <p class="m3-type-body-medium muted">
           Ocupa el viewport, radio 0 y app bar de 56 dp con el cierre como única
-          navegación y una acción de texto. El cuerpo scrollea por dentro. M3
-          la reserva para compacto: en medium y expanded usa el básico. Es el
-          único diálogo sobre el que puede aparecer otro diálogo (por ejemplo,
-          si el guardado falla).
+          navegación y una acción de texto. El cuerpo scrollea por dentro. Con
+          texto al 200 % en una ventana estrecha la app bar pasa a dos filas
+          —titular a ancho completo— para que todo quepa. M3 la reserva para
+          compacto: en medium y expanded usa el básico. Es el único diálogo
+          sobre el que puede aparecer otro diálogo (por ejemplo, si el guardado
+          falla).
         </p>
         <div class="demo-grid">
           <figure class="demo-figure">
@@ -918,11 +923,14 @@
         </h2>
         <p class="m3-type-body-medium muted">
           El contenedor no hereda estados: M3 excluye los diálogos de hover,
-          foco y pulsado. Las acciones sí: capa al 8 % en hover y al 10 % en
-          foco y pulsado, con el anillo global de 3 px y, al pulsar, la píldora
-          se estrecha a 8 dp. Pasa el puntero y recorre con
-          <span class="key">Tab</span>. La confirmación puede deshabilitarse
-          hasta que haya una elección; la acción dismissiva nunca.
+          foco y pulsado. Las acciones sí: capa al 8 % en hover y en pulsado y
+          al 10 % en foco, con el anillo global de 3 px y, al pulsar, la
+          píldora se estrecha a 8 dp. La caja visible mide 40 dp de alto
+          (Button Small) y el target de 48 sale de un pseudo-elemento en
+          puntero grueso, así que el bloque de acciones mide 24 + 40 + 24 = 88.
+          Pasa el puntero y recorre con <span class="key">Tab</span>. La
+          confirmación puede deshabilitarse hasta que haya una elección; la
+          acción dismissiva nunca.
         </p>
         <div class="demo-grid">
           <figure class="demo-figure">

@@ -8,8 +8,10 @@
  *
  * Geometría publicada:
  *   LinearProgressIndicator Height/ActiveThickness/TrackThickness = 4dp
- *   LinearProgressIndicator StopSize = 4dp, TrackActiveSpace = 4dp
+ *   LinearProgressIndicator StopSize = 4dp, TrackActiveSpace = 4dp,
+ *     StopTrailingSpace = 0 (el stop va al ras del borde final de la pista)
  *   CircularProgressIndicator Size = 40dp, ActiveThickness/TrackThickness = 4dp
+ *   CircularProgressIndicator TrackActiveSpace = 4dp (hueco a cada lado del arco)
  *   ProgressIndicator ActiveShape/StopShape/TrackShape = CornerFull
  *
  * No implementado (decisiones):
@@ -19,6 +21,11 @@
  *     fiable. Se deja la forma plana, que es la variante por defecto.
  *   - Buffer: <progress> en web no expone un rol de buffer (solo valor
  *     determinado o indeterminado). La pista secundaria hace de resto.
+ *   - Hueco de 4dp entre el indicador activo y el resto de la pista en el
+ *     lineal: el relleno y la pista son el mismo pseudo-elemento del motor y
+ *     CSS no puede leer el atributo `value` para recortar 4dp el relleno. En
+ *     el circular sí se hace, porque el arco se dibuja con
+ *     `--m3-progress-value`.
  *   - El trazo del anillo escala con `--m3-progress-size` (4 unidades sobre un
  *     viewBox de 40): a 40dp mide exactamente 4dp y a 24/48dp mantiene la
  *     proporción. Fijarlo en 4px a cualquier tamaño exigiría
@@ -26,12 +33,26 @@
  *     mapeo 0–100 del valor.
  *
  * Contrato del consumidor: para el circular, `--m3-progress-value` (0–100)
- * debe ir sincronizado con el atributo `value` del <progress>. */
+ * debe ir sincronizado con el atributo `value` del <progress>. De ahí salen el
+ * arco y el hueco de la pista. */
 
 .m3-progress {
   --m3-progress-size: 40px; /* CircularProgressIndicator Size */
   --m3-progress-thickness: 4px; /* ActiveThickness / TrackThickness */
   --m3-progress-value: 0;
+  /* Valor acotado: el dash de la pista y su hueco salen de aquí. */
+  --m3-progress-p: clamp(0, var(--m3-progress-value), 100);
+  /* Hueco de la pista circular, en porcentaje del pathLength: TrackActiveSpace
+     (4dp) + el trazo, sobre la circunferencia real (2π · 18/40 del tamaño; el
+     pathLength vale 100, no el diámetro). A 40dp son 8dp de 113,1dp = 7,07; a
+     8dp de trazo, 12dp = 10,61. El trazo escala con el tamaño, así que entra en
+     la cuenta: el hueco visible entre remates queda en 4dp a cualquier escala. */
+  --m3-progress-gap: calc(
+    (4px + var(--m3-progress-thickness) * var(--m3-progress-size) / 40px)
+      / (3.1416 * 0.9 * var(--m3-progress-size)) * 100
+  );
+  /* Hueco efectivo: desaparece a 0 % (pista entera) y no pasa de media vuelta. */
+  --m3-progress-gap-2: min(var(--m3-progress-gap), calc(var(--m3-progress-p) / 2));
   /* Ciclo de las animaciones indeterminadas derivado de un token:
      duration-long (500 ms) × 4 = 2 s. */
   --m3-progress-cycle: calc(var(--md-sys-motion-duration-long) * 4);
@@ -78,12 +99,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* La pista nativa ocupa el espacio restante; el stop vive al final. */
+/* La pista nativa ocupa todo el ancho; el stop se superpone a su extremo. */
 .m3-progress__track {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 4px; /* TrackActiveSpace */
   block-size: var(--m3-progress-thickness);
   border-radius: var(--md-sys-shape-corner-full);
 }
@@ -128,13 +148,26 @@
   transition: width var(--md-sys-motion-spatial-default);
 }
 
-/* Stop indicator: solo en lineal determinado (StopSize 4dp). */
+/* Stop indicator: StopSize 4dp, al ras del borde final de la pista
+ * (StopTrailingSpace 0). El kit lo superpone a los últimos 4dp del track y
+ * Compose lo separa `(grosor − stop) / 2` del borde, con tope de 6dp; a 4dp de
+ * pista el desfase es 0. Al 100 % coincide con el relleno primary (mismo
+ * color), así que no se distingue; no hace falta leer el valor ni anular el
+ * elemento. */
 .m3-progress__stop {
-  flex: none;
-  inline-size: 4px; /* StopSize */
-  block-size: 4px; /* StopSize */
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: clamp(
+    0px,
+    calc((var(--m3-progress-thickness) - 4px) / 2),
+    6px
+  );
+  inline-size: min(4px, var(--m3-progress-thickness)); /* StopSize */
+  block-size: min(4px, var(--m3-progress-thickness));
+  translate: 0 -50%;
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-primary);
+  pointer-events: none;
 }
 
 /* Indeterminado: el valor nativo no pinta nada; la barra la dibuja el ::after.
@@ -149,7 +182,6 @@
 }
 
 .m3-progress__track:has(> progress:indeterminate) {
-  gap: 0;
   overflow: hidden;
 }
 
@@ -172,20 +204,22 @@
     var(--md-sys-motion-easing-standard) infinite;
 }
 
-/* Geometría de animación propia (M3 no publica estos valores): el segmento
- * lineal crece del 30 % al 45 % y el arco circular recorre 2–60 unidades sobre
- * un pathLength de 100. El giro circular da dos vueltas por ciclo.
- * El bucle no salta: en 0 % el segmento queda en [-31 %, -1 %] y en 100 % en
+/* Geometría tomada del storyboard del kit (Linear-indeterminate, Step 0/1/2):
+ * Step 0 no dibuja segmento; Step 2 —la mitad del recorrido— mide 241 de 404
+ * (60 %) y arranca en el 20 % de la pista, que es el keyframe del 50 %. Step 1
+ * (30 % de ancho al 11 %) es un fotograma intermedio cuyo instante el kit no
+ * publica, así que no se reproduce exacto.
+ * El bucle no salta: en 0 % el segmento está en [-30 %, 0 %] y en 100 % en
  * [100 %, 130 %], es decir, fuera de la pista por ambos extremos, así que el
  * reinicio ocurre cuando no se ve nada (el barrido visible es ~90 % del ciclo). */
 @keyframes m3-progress-linear-indeterminate {
   0% {
-    inset-inline-start: -31%;
+    inset-inline-start: -30%;
     inline-size: 30%;
   }
   50% {
-    inset-inline-start: 30%;
-    inline-size: 45%;
+    inset-inline-start: 20%;
+    inline-size: 60%;
   }
   100% {
     inset-inline-start: 100%;
@@ -217,26 +251,57 @@
 .m3-progress__ring .m3-progress__ring-active {
   fill: none;
   stroke-width: var(--m3-progress-thickness);
+  /* El kit dibuja pista y arco con el mismo remate redondo. */
+  stroke-linecap: round;
   /* Sin `non-scaling-stroke`: en Chromium rompe `pathLength` y el arco miente
      en tamaños distintos de 40. El grosor escala con el tamaño (decisión). */
 }
 
+/* Pista partida: el kit dibuja el arco complementario al activo, con un hueco
+ * de `TrackActiveSpace + trazo` a cada lado. Se consigue con un solo dash —
+ * (100 − valor − 2·hueco)— y un hueco de (valor + 2·hueco) que el arco activo
+ * tapa por dentro: quedan `hueco` visibles a cada extremo. A 0 % el hueco
+ * efectivo se anula y la pista vuelve a ser el círculo completo. */
 .m3-progress__ring .m3-progress__ring-track {
   stroke: var(--md-sys-color-secondary-container);
+  stroke-dasharray:
+    max(0, calc(100 - var(--m3-progress-p) - 2 * var(--m3-progress-gap-2)))
+    calc(var(--m3-progress-p) + 2 * var(--m3-progress-gap-2));
+  stroke-dashoffset: calc(-1 * (var(--m3-progress-p) + var(--m3-progress-gap-2)));
+  /* Con el arco casi completo el complemento mide 0 y un dash de longitud 0
+   * con remate redondo pintaría un punto suelto junto al arranque. Se apaga
+   * cuando no queda pista que dibujar (el kit tampoco la dibuja). */
+  stroke-opacity: clamp(
+    0,
+    calc((100 - var(--m3-progress-p) - 2 * var(--m3-progress-gap-2)) * 1000),
+    1
+  );
+  transform: rotate(-90deg);
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition:
+    stroke-dasharray var(--md-sys-motion-spatial-default),
+    stroke-dashoffset var(--md-sys-motion-spatial-default);
 }
 
 .m3-progress__ring .m3-progress__ring-active {
   stroke: var(--md-sys-color-primary);
-  stroke-linecap: round;
   /* pathLength="100" en el SVG: el valor 0–100 se lee como porcentaje. */
-  stroke-dasharray: clamp(0, var(--m3-progress-value), 100) 100;
+  stroke-dasharray: var(--m3-progress-p) 100;
   transform: rotate(-90deg);
   transform-box: view-box;
   transform-origin: 50% 50%;
   transition: stroke-dasharray var(--md-sys-motion-spatial-default);
+  /* Un dash de longitud 0 con remate redondo pinta un punto que el kit no
+   * tiene (su variante 0 % solo dibuja la pista): se apaga en 0 exacto y
+   * cualquier valor mayor lo enciende. */
+  opacity: clamp(0, calc(var(--m3-progress-value) * 1000), 1);
 }
 
 .m3-progress--circular:has(> progress:indeterminate) .m3-progress__ring-active {
+  /* Sin valor no hay contrato de `--m3-progress-value` (queda en 0): el arco
+   * animado siempre se ve, aunque el apagado de 0 % de abajo también aplique. */
+  opacity: 1;
   animation:
     m3-progress-circular-spin var(--m3-progress-cycle) linear infinite,
     m3-progress-circular-arc var(--m3-progress-cycle)
@@ -304,6 +369,10 @@
   }
 
   .m3-progress__ring .m3-progress__ring-active {
+    transition: none !important;
+  }
+
+  .m3-progress__ring .m3-progress__ring-track {
     transition: none !important;
   }
 

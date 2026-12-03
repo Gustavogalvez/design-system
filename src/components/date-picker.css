@@ -22,10 +22,15 @@
                + .m3-date-picker__row[role=row] > __day[role=gridcell]
        + .m3-date-picker__footer (__action Cancelar + __action Aceptar)
 
-   Geometría publicada (DatePickerModal v0_210 + guía de date pickers):
-   contenedor 360 × 568, radio 28, elevación 3, cabecera 120, celda de día
-   40 × 40 con radio full, capa de estado 40, anillo de hoy de 1 dp y target
-   de 48. Lo que M3 no publica va marcado como decisión propia.
+   Geometría publicada (DatePickerModal v0_210 + guía de date pickers, y el
+   Modal date picker del kit, nodo 51954:18136):
+   contenedor 360 × 572 (120 de cabecera + 56 de fila de mes + 336 de rejilla
+   + 60 de pie), radio 28, elevación 3, celda de día 40 × 40 con radio full,
+   capa de estado 40, anillo de hoy de 1 dp dentro del círculo y target de 48.
+   El marco del kit mide 524 porque su rejilla declara 288 con seis semanas de
+   48 dentro (la sexta se sale bajo el pie): la aritmética de su propia
+   variante docked, 48 × 7, es la que se sigue aquí. Lo que M3 no publica va
+   marcado como decisión propia.
 
    Movimiento (tokens de src/tokens.css):
    - Color, opacidad y capas de estado: `--md-sys-motion-effects-*` (sin
@@ -43,10 +48,13 @@
   --m3-date-picker-inline-size: 360px; /* ContainerWidth 360.0.dp */
   --m3-date-picker-shape: var(--md-sys-shape-corner-extra-large); /* CornerExtraLarge 28dp */
   --m3-date-picker-container-color: var(--md-sys-color-surface-container-high);
+  /* 120 = 16 de relleno + 16 de etiqueta + 36 de hueco + 40 de fecha + 12. */
   --m3-date-picker-header-block: 120px; /* HeaderContainerHeight 120.0.dp */
   --m3-date-picker-padding-inline: 16px; /* decisión: 16 + 328 + 16 = 360 */
-  --m3-date-picker-gap-header: 4px; /* decisión: retícula base de 4 */
-  --m3-date-picker-toolbar-block: 56px; /* decisión: target 48 + 8 de aire */
+  /* 36 entre la etiqueta y la fecha: es lo que mide el kit entre la caja de la
+     etiqueta (16) y el titular (40) dentro de su cabecera de 120. */
+  --m3-date-picker-gap-header: 36px;
+  --m3-date-picker-toolbar-block: 56px; /* SelectionRowHeight 56.0.dp */
   --m3-date-picker-date-size: 40px; /* DateContainerWidth/Height 40.0.dp */
   --m3-date-picker-state-layer: 40px; /* DateStateLayerWidth/Height 40.0.dp */
   --m3-date-picker-target: 48px; /* target accesible 48 × 48 */
@@ -59,6 +67,12 @@
      pasaría por debajo de 0 y el botón enseñaría esquinas rectas durante
      ~200 ms. Mismo criterio que button.css, icon-button.css y dialog.css. */
   --m3-date-picker-round-radius: calc(var(--m3-date-picker-target) / 2);
+  /* Text button del pie: caja visible de 40 (Button Small) con radio 20 y
+     target de 48 por `::after`, como Button y las acciones del diálogo. */
+  --m3-date-picker-action-block: 40px;
+  --m3-date-picker-action-radius: calc(
+    var(--m3-date-picker-action-block) / 2
+  );
   /* El docked no lleva sombra: su límite es un anillo interior de 1 px. La
      variante modal cambia esta variable por la elevación de nivel 3. */
   --m3-date-picker-elevation: inset 0 0 0 1px
@@ -87,7 +101,12 @@
 /* --- Cabecera -------------------------------------------------------------
    Etiqueta (para qué fecha es) y fecha elegida en headline-large. M3 pide
    que la fecha seleccionada sea el texto dominante de la cabecera; la
-   etiqueta da contexto sin competir con ella.
+   etiqueta da contexto sin competir con ella. La cabecera mide 120 exactos:
+   16 de relleno arriba, 16 de etiqueta, 36 de hueco, 40 de fecha y 12 abajo.
+   El kit alinea el texto a 24 porque rotula con la forma corta («Mon, Aug 17»);
+   aquí el 16 del paquete se conserva porque la forma larga española («17 de
+   diciembre de 2026») a 32 px necesita 328 de ancho: con 24 se parte en dos
+   líneas y la tarjeta crece 41 por encima de los 120 publicados.
    ------------------------------------------------------------------------- */
 
 .m3-date-picker__header {
@@ -97,7 +116,10 @@
   gap: var(--m3-date-picker-gap-header);
   flex: none;
   min-block-size: var(--m3-date-picker-header-block);
-  padding: var(--space-4) var(--m3-date-picker-padding-inline) var(--space-5);
+  /* 12 = 11 + 1 del borde inferior: el bloque mide 120 exactos con la línea
+     de 1 dentro, como la cabecera del kit (16 + 16 + 36 + 40 + 11 + 1). */
+  padding: var(--space-4) var(--m3-date-picker-padding-inline)
+    calc(var(--space-3) - 1px);
   border-block-end: 1px solid var(--md-sys-color-outline-variant); /* OutlineWidth 1.0.dp */
   background: var(--m3-date-picker-container-color);
 }
@@ -132,19 +154,32 @@
 }
 
 /* --- Selector de mes y año ------------------------------------------------
-   Tres columnas: mes anterior, periodo, mes siguiente. M3 usa menu buttons
-   para mes y año; aquí no hay menús (ver límites en el doc) y las flechas
-   son el selector. El periodo es texto, no un botón: no promete un menú.
+   Dos zonas: el periodo en el borde de inicio y las flechas juntas en el de
+   fin, que es como dibuja el kit su fila de selección (360 × 56, 16 al inicio
+   y 12 al fin, con los dos icon buttons de 48 pegados). M3 usa menu buttons
+   para mes y año; aquí no hay menús (ver límites en el doc), así que el
+   periodo es texto y las flechas son el selector. El texto del periodo
+   comparte el eje de 16 de la cabecera y de la rejilla.
+   El orden del DOM sigue siendo anterior → periodo → siguiente, así que el
+   tabulador entra por la flecha de la izquierda y sale por la de la derecha,
+   igual que el orden visual.
    ------------------------------------------------------------------------- */
 
 .m3-date-picker__toolbar {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: var(--space-1);
   flex: none;
   min-block-size: var(--m3-date-picker-toolbar-block);
-  padding-inline: calc(var(--m3-date-picker-padding-inline) - var(--space-1));
+  padding-inline: var(--m3-date-picker-padding-inline) var(--space-3);
+}
+
+.m3-date-picker__toolbar > .m3-date-picker__nav:first-child {
+  grid-area: 1 / 2; /* mes anterior, pegado al periodo en el DOM */
+}
+
+.m3-date-picker__toolbar > .m3-date-picker__nav:last-child {
+  grid-area: 1 / 3; /* mes siguiente, el último de la fila */
 }
 
 .m3-date-picker__nav {
@@ -236,14 +271,23 @@
 }
 
 .m3-date-picker__period {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
   min-inline-size: 0;
+  min-block-size: var(--m3-date-picker-date-size); /* 40 del Menu button del kit */
   margin: 0;
-  color: var(--md-sys-color-primary); /* MenuButtonLabelColor Primary */
+  padding-inline: 0;
+  /* El kit pinta la etiqueta del mes con el color del Menu button
+     (on-surface-variant). Al no ser un botón aquí, el color tampoco promete
+     un menú y la fecha de la cabecera sigue siendo el texto dominante. */
+  color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-label-large-size);
   line-height: var(--md-sys-typescale-label-large-line);
   letter-spacing: var(--md-sys-typescale-label-large-tracking);
   font-weight: var(--md-sys-typescale-label-large-weight);
-  text-align: center;
+  text-align: start;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -263,11 +307,17 @@
   container-type: inline-size;
   /* Sin hueco entre la fila de días de la semana y la primera semana: la
      propia fila de 48 ya centra el número y deja aire. Así el conjunto mide
-     568 como el contenedor publicado. */
+     336 (48 + 6 × 48) y la tarjeta 572, la aritmética del kit contando la
+     sexta semana (su marco declara 524 y la deja fuera). */
   gap: 0;
-  flex: 1 1 auto;
+  /* Crece si el consumidor fija la altura de la tarjeta, pero no se encoge:
+     con `flex-shrink: 1` un modal al 200 % de texto apretaba la rejilla por
+     debajo de sus filas (284 para 384 de contenido) y la última semana se
+     pintaba encima del pie. Ahora la tarjeta scrollea y las filas conservan
+     su altura. */
+  flex: 1 0 auto;
   min-block-size: 0;
-  padding-block: 0 var(--space-2);
+  padding-block: 0;
   padding-inline: var(--m3-date-picker-padding-inline);
 }
 
@@ -284,17 +334,19 @@
 }
 
 .m3-date-picker__weekdays {
-  min-block-size: var(--space-6); /* 32: etiqueta de 20 + 6 arriba y abajo */
+  min-block-size: var(--m3-date-picker-target); /* 48: la fila de días del kit */
   align-items: center;
 }
 
 .m3-date-picker__weekday {
   min-inline-size: 0;
-  color: var(--md-sys-color-on-surface-variant); /* WeekdayLabelColor */
-  font-size: var(--md-sys-typescale-label-large-size);
-  line-height: var(--md-sys-typescale-label-large-line);
-  letter-spacing: var(--md-sys-typescale-label-large-tracking);
-  font-weight: var(--md-sys-typescale-label-large-weight);
+  /* La cabecera de columna del kit usa el mismo cuerpo que el número del día
+     (16/24) y on-surface, no el color atenuado de los días de otro mes. */
+  color: var(--md-sys-color-on-surface); /* WeekdayLabelColor On surface */
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  font-weight: var(--md-sys-typescale-body-large-weight);
   text-align: center;
   /* A 200 % «miércoles» no cabe en 40 px: se permite una segunda línea antes
      que truncar, porque «mar» y «mié» recortados son indistinguibles. La fila
@@ -408,12 +460,16 @@
   opacity: var(--state-pressed);
 }
 
-/* Hoy: anillo de 1 dp separado 2 del círculo, en primary. El color del texto
-   también pasa a primary para no depender solo del anillo. */
+/* Hoy: anillo de 1 dp en primary pegado al borde interior del círculo de 40,
+   que es como lo dibuja el kit (stroke INSIDE sobre el contenedor de 40, sin
+   separación). El color del texto también pasa a primary para no depender
+   solo del anillo. */
 .m3-date-picker__day--today {
   outline: var(--m3-date-picker-today-outline) solid
     var(--md-sys-color-primary); /* DateTodayOutlineColor */
-  outline-offset: 2px; /* decisión: separa el anillo del relleno elegido */
+  /* -1 deja el anillo dentro del círculo. Con `outline-offset: 0` se pintaría
+     por fuera y el día mediría 42 en vez de 40. */
+  outline-offset: calc(-1 * var(--m3-date-picker-today-outline));
   color: var(--md-sys-color-primary); /* TodayDateContentColor */
 }
 
@@ -445,8 +501,12 @@
   animation: m3-date-picker-day-in var(--md-sys-motion-spatial-fast);
 }
 
-/* Hoy y elegido a la vez: se conserva el anillo exterior para no perder la
-   señal de "hoy" dentro del relleno. */
+/* Hoy y elegido a la vez: el anillo vuelve a primary para no teñir el borde
+   del relleno. Sobre el círculo primary el anillo es del mismo color, así que
+   la señal de «hoy» cede ante la de «elegido», como en el kit y en Compose
+   (el anillo de hoy solo se dibuja cuando el día no está elegido). M3 no
+   escribe una regla para la combinación y el importe de texto queda en
+   on-primary. */
 .m3-date-picker__day--selected.m3-date-picker__day--today {
   outline-color: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
@@ -477,7 +537,10 @@
 
 /* --- Acciones -------------------------------------------------------------
    Dos text buttons al pie, alineados al borde de fin (en LTR, la derecha).
-   Aceptar va el último en el DOM para quedar pegado a ese borde.
+   Aceptar va el último en el DOM para quedar pegado a ese borde. El pie mide
+   60 con las dos cajas visibles de 40: 8 arriba (4 de relleno + 4 del target),
+   40 de botón y 12 abajo (8 de relleno + 4 del target), la misma aritmética
+   que el kit (4 + 48 + 8 con la caja de 40 centrada en el target de 48).
    ------------------------------------------------------------------------- */
 
 .m3-date-picker__footer {
@@ -487,7 +550,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2);
-  padding: var(--space-2) var(--m3-date-picker-padding-inline);
+  padding: var(--space-2) var(--space-3) var(--space-3);
 }
 
 .m3-date-picker__action {
@@ -498,10 +561,10 @@
   align-items: center;
   justify-content: center;
   min-inline-size: var(--m3-date-picker-target);
-  min-block-size: var(--m3-date-picker-target);
-  padding-inline: var(--space-3);
+  min-block-size: var(--m3-date-picker-action-block);
+  padding-inline: var(--space-4); /* Leading/TrailingSpace 16dp */
   border: 0;
-  border-radius: var(--m3-date-picker-round-radius);
+  border-radius: var(--m3-date-picker-action-radius);
   background: transparent;
   color: var(--md-sys-color-primary); /* TextButtonLabelColor Primary */
   font-family: var(--md-ref-typeface-plain);
@@ -553,13 +616,35 @@
   border-radius: var(--md-sys-shape-corner-small);
 }
 
+/* Target táctil de 48 con `::after` en puntero grueso, como button.css: la
+   caja visible se queda en 40 y el aire del target no participa del layout,
+   así que el pie no crece. */
+@media (pointer: coarse) {
+  .m3-date-picker__action::after {
+    content: "";
+    position: absolute;
+    inset: -4px; /* (target 48 − caja 40) / 2 */
+    border-radius: inherit;
+  }
+}
+
+/* El botón de texto deshabilitado del kit pinta la etiqueta en `on-surface`
+   al 38 % (State layer al 0.38 sobre on-surface), no en el rol `primary`
+   atenuado: sobre `surface-container-high` el primario al 38 % se leía como un
+   texto teñido. Mismo criterio que dialog.css. */
 .m3-date-picker__action:disabled {
-  color: color-mix(in oklab, var(--md-sys-color-primary) 38%, transparent);
+  color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 38%,
+    transparent
+  );
   cursor: not-allowed;
 }
 
 /* Aceptar es la acción de avance: se distingue con el peso enfatizado, no
-   con un contenedor distinto (M3 usa text buttons en el pie del picker). */
+   con un contenedor distinto (el kit usa el mismo text button en primary y
+   regular para Cancelar y OK; el peso es la marca expresiva del paquete, el
+   mismo recurso que en Button y Dialog). */
 .m3-date-picker__action--confirm {
   font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
 }
@@ -660,23 +745,24 @@
    ------------------------------------------------------------------------- */
 
 /* 400 es el punto en el que siete columnas de 40 dejan de caber con 16 de
-   padding; por debajo se aprieta la retícula en vez de desbordar. */
+   padding; por debajo se aprieta la retícula en vez de desbordar. La
+   cabecera, el periodo y la rejilla comparten el 8 resultante. */
 @media (width < 400px) {
   .m3-date-picker {
     --m3-date-picker-padding-inline: 8px; /* decisión: 8 + 7 columnas fluidas */
   }
 
   .m3-date-picker__toolbar {
-    padding-inline: var(--space-1);
+    /* El 8 fijo del eje, no `--space-2`: ese token está en rem y a 200 % de
+       texto mide 16, así que el periodo se separaba 8 del eje que comparten
+       la cabecera y la rejilla (medido: 16 frente a 8). Los ejes que dependen
+       de la retícula van en px; solo el aire decorativo escala. */
+    padding-inline: var(--m3-date-picker-padding-inline);
   }
 
   .m3-date-picker__weekdays,
   .m3-date-picker__row {
     column-gap: var(--space-1);
-  }
-
-  .m3-date-picker__header {
-    padding-inline: var(--m3-date-picker-padding-inline);
   }
 
   .m3-date-picker-modal {
