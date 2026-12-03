@@ -93,6 +93,18 @@
         gap: var(--space-5);
       }
 
+      /* La docked ocupa todo el ancho. En una pista de móvil el relleno del
+         lienzo la dejaba en 240 y el ejemplo vibrant (título + cuatro
+         controles) se quedaba sin sitio: el título bajaba a 0 y dos targets de
+         48 se solapaban 9,28. Solo en pantallas estrechas el lienzo cede su
+         relleno horizontal. */
+      @media (max-width: 420px) {
+        .stage--flush-sm {
+          padding-inline: 0;
+          border-radius: 0;
+        }
+      }
+
       /* Las barras de la demo no se fijan: se quedan en el flujo. */
       .demo-figure {
         display: grid;
@@ -259,9 +271,13 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Floating</h2>
         <p class="m3-type-body-medium muted">
-          Píldora de <code>CornerFull</code>, alto 64, relleno lateral de 8,
-          elevación 3 y margen externo de 16. Su ancho es el del contenido,
-          capado para no tocar el borde.
+          Píldora de <code>CornerFull</code>, alto 64, relleno lateral de 8 y
+          elevación 3. Su ancho es el del contenido (168 con tres acciones y
+          220 con cuatro, como el kit) y no pasa del contenedor ni de la ventana
+          menos 16 por lado. Los targets de 48 no encogen: con 220 de pista el
+          relleno de 8 se conserva en los dos extremos; por debajo de 220 la
+          píldora es más estrecha que sus cuatro acciones y la última asoma,
+          porque el paquete no trae menú de desbordamiento.
         </p>
         <div class="stage stage--stack">
           <figure class="demo-figure">
@@ -314,7 +330,8 @@
               </div>
             </div>
             <figcaption class="caption">
-              Con título: la píldora crece hasta el máximo y el título trunca
+              Con título: la píldora crece con el contenido y el título trunca
+              cuando no cabe
             </figcaption>
           </figure>
         </div>
@@ -443,12 +460,12 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Vibrant y estados</h2>
         <p class="m3-type-body-medium muted">
           El esquema <code>--vibrant</code> cambia contenedor y contenido a
-          <code>primary-container</code> / <code>on-primary-container</code>.
-          Abajo: conmutado, deshabilitado y una acción enfatizada con
-          <code>.m3-button--filled</code>. La selección la dibuja
-          <code>icon-button</code> (forma, glifo relleno y color).
+          <code>primary-container</code> / <code>on-primary-container</code>, en
+          la docked y en la píldora. Abajo: conmutado, deshabilitado y una
+          acción enfatizada con <code>.m3-button--filled</code>. La selección la
+          dibuja <code>icon-button</code> (forma, glifo relleno y color).
         </p>
-        <div class="stage stage--stack">
+        <div class="stage stage--stack stage--flush-sm">
           <figure class="demo-figure">
             <footer
               class="m3-toolbar m3-toolbar--docked m3-toolbar--vibrant"
@@ -496,6 +513,28 @@
             <figcaption class="caption">
               Normal · conmutada · deshabilitada (hover, focus y pressed se
               prueban con el puntero y Tab)
+            </figcaption>
+          </figure>
+
+          <figure class="demo-figure">
+            <div
+              class="m3-toolbar m3-toolbar--floating m3-toolbar--vibrant"
+              role="toolbar"
+              aria-label="Formato de la selección"
+              style="justify-self: center"
+            >
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Negrita" aria-pressed="true">
+                <span class="m3-icon" aria-hidden="true">format_bold</span>
+              </button>
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Cursiva">
+                <span class="m3-icon" aria-hidden="true">format_italic</span>
+              </button>
+              <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Subrayado">
+                <span class="m3-icon" aria-hidden="true">format_underlined</span>
+              </button>
+            </div>
+            <figcaption class="caption">
+              .m3-toolbar--floating.m3-toolbar--vibrant
             </figcaption>
           </figure>
         </div>
@@ -593,6 +632,30 @@
       </section>
 
       <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Paridad con el kit
+        </h2>
+        <p class="m3-type-body-medium muted">
+          Medido contra el <em>Material 3 Design Kit</em> (página Toolbars):
+          misma altura de 64, el target de 48 de cada acción a 8 del borde en la
+          píldora y a 16 en la docked, relleno lateral de 8 y 16, separación de
+          4 y la píldora en 168 con tres acciones y 220 con cuatro, como los
+          ejemplos del kit. La docked no lleva sombra; la flotante, elevación 3.
+          Quedan fuera la orientación vertical y la XR toolbar.
+        </p>
+        <div class="nota m3-type-body-medium">
+          <p>
+            <strong>Orientación vertical.</strong> El kit dibuja una píldora
+            vertical de 64 × 168. El paquete no la publica: el behavior de la
+            barra mueve el foco con izquierda y derecha, y una barra vertical
+            necesita arriba y abajo. Anunciar
+            <code>aria-orientation="vertical"</code> sin esas teclas sería una
+            promesa que la barra no cumple.
+          </p>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Colocación fija</h2>
         <p class="m3-type-body-medium muted">
           La píldora no se posiciona sola. Para anclarla al fondo y centrada,
@@ -607,9 +670,11 @@
   z-index: var(--z-bar);
 }</code></pre>
         <p class="m3-type-body-medium muted">
-          El componente ya capa el ancho a <code>100% - 32px</code> (el
-          <code>100%</code> es el viewport cuando es <code>fixed</code>), así
-          que a 320 mide como máximo 288 y no toca el borde. La docked tampoco
+          El componente ya capa el ancho a la ventana menos <code>32px</code>
+          (16 por lado), así que a 320 mide como máximo 288 y no toca el borde
+          aunque el contenedor llegue al borde. Con barra de scroll clásica el
+          hueco útil baja ~15 y el margen queda en 8,5 (la sombra pierde 2,5 por
+          lado): no desborda, pero el aire es menor. La docked tampoco
           se fija sola: si la anclas abajo, su
           <code>padding-block-end</code> ya suma el área segura sin robar altura
           al contenido.

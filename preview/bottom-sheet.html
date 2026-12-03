@@ -248,8 +248,9 @@
         <p class="m3-type-body-medium muted">
           Sin scrim y sin foco atrapado: se coloca al final de la pantalla y el
           resto de la interfaz sigue siendo usable. Radio de 28 en las esquinas
-          superiores, handle de 32 × 4 centrado y contenido con padding 24/16.
-          El handle aquí es decorativo (<code>div</code> con
+          superiores, handle de 32 × 4 en un área de 36 (16 + 4 + 16) y padding
+          de 16 en cabecera y contenido, como el kit. El handle aquí es
+          decorativo (<code>div</code> con
           <code>aria-hidden</code>): sin arrastre ni cambio de altura.
         </p>
         <div class="stage">
@@ -564,6 +565,14 @@
                     <p class="m3-type-body-medium">
                       Volver a pulsarlo la devuelve a esta altura.
                     </p>
+                    <p class="m3-type-body-medium">
+                      En la posición replegada el contenido largo scrollea dentro
+                      de la hoja; la cabecera y el asa quedan siempre a la vista.
+                    </p>
+                    <p class="m3-type-body-medium">
+                      La hoja nunca tapa la barra superior: el margen que deja
+                      arriba queda por encima del borde redondeado.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -611,6 +620,14 @@
                     <p class="m3-type-body-medium">
                       Volver a pulsarlo la devuelve a esta altura.
                     </p>
+                    <p class="m3-type-body-medium">
+                      En la posición replegada el contenido largo scrollea dentro
+                      de la hoja; la cabecera y el asa quedan siempre a la vista.
+                    </p>
+                    <p class="m3-type-body-medium">
+                      La hoja nunca tapa la barra superior: el margen que deja
+                      arriba queda por encima del borde redondeado.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -626,7 +643,7 @@
         </h2>
         <p class="m3-type-body-medium muted">
           Sin márgenes laterales por debajo de 640 px: la hoja ocupa el ancho
-          completo y el contenido conserva 24 px de padding. El texto envuelve
+          completo y el contenido conserva 16 px de padding. El texto envuelve
           con <code>overflow-wrap: anywhere</code> y las acciones bajan de
           línea. A 200 % de zoom esta caja equivale a 160 px CSS: nada desborda
           en horizontal.
@@ -679,8 +696,9 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
         <p class="m3-type-body-medium muted">
           Los roles cambian con el tema: contenedor
-          <code>surface-container-low</code>, handle y cierre en
-          <code>on-surface-variant</code>, scrim negro al 32 % en ambos temas.
+          <code>surface-container-low</code>, handle en <code>outline</code> (el
+          color del kit), cierre en <code>on-surface-variant</code> y scrim
+          negro al 32 % en ambos temas.
           El anillo de foco usa <code>primary</code>.
         </p>
         <div class="demo-panel" data-mode="light">

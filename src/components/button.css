@@ -1,39 +1,69 @@
 /* Button — M3 Expressive.
- * Variantes: filled, tonal, outlined, text, elevated. Alturas: 40 / 32 (sm).
+ * Variantes: filled, tonal, outlined, text, elevated.
+ * Tallas (kit): XSmall 32, Small 40 (base), Medium 56, Large 96, XLarge 136.
+ * Forma: Round (media altura) o Square; al pulsar baja a 8/12/16 y al
+ * alternar (aria-pressed) toma la forma contraria, como el kit.
  * States layer con ::before; target táctil 48 con ::after en puntero grueso. */
 
 .m3-button {
   /* ButtonSmall (component-tokens v0_11_0): ContainerHeight 40,
    * Leading/TrailingSpace 16, IconLabelSpace 8, IconSize 20,
-   * PressedContainerShape CornerSmall. ButtonXSmall comparte todo salvo la
-   * altura (32). */
+   * PressedContainerShape CornerSmall. El resto de tallas está más abajo. */
   --m3-button-height: 40px;
+  --m3-button-padding-inline: var(--space-4); /* Leading/TrailingSpace 16dp */
+  --m3-button-gap: var(--space-2); /* IconLabelSpace 8dp */
   --m3-button-icon-size: 20px;
-  --m3-button-pressed-radius: var(--md-sys-shape-corner-small); /* 8 */
   /* CornerFull en una caja de 40 px son 20 de radio: la mitad de la altura.
    * `corner-full` vale 999 y border-radius se interpola como número, así que
    * el spring espacial (overshoot 1.67) lo llevaría por debajo de 0 al pulsar
    * y el botón enseñaría esquinas rectas ~200 ms. Mismo criterio que
    * icon-button.css y split-button.css. */
   --m3-button-radius: calc(var(--m3-button-height) / 2);
+  /* Type=Square del kit: 12 en XS/S, 16 en M y 28 en L/XL. */
+  --m3-button-square-radius: var(--md-sys-shape-corner-medium); /* 12 */
+  /* PressedContainerShape: 8 en XS/S, 12 en M y 16 en L/XL. */
+  --m3-button-pressed-radius: var(--md-sys-shape-corner-small); /* 8 */
+  /* Opacidad de la capa pulsada. El kit pinta hover y pressed con la capa
+   * Opacity-08; el token global --state-pressed reserva el 10 % para el foco,
+   * así que la talla se fija aquí, no en tokens.css. */
+  --m3-button-pressed-opacity: 0.08;
+  /* El kit sube la sombra del elevado con la talla: level1 en XS/S, level2 en
+   * M y level3 en L/XL, sin cambiarla entre estados. */
+  --m3-button-elevation: var(--md-sys-elevation-level-1);
+  --m3-button-label-size: var(--md-sys-typescale-label-large-size);
+  --m3-button-label-line: var(--md-sys-typescale-label-large-line);
+  --m3-button-label-tracking: var(--md-sys-typescale-label-large-tracking);
+  --m3-button-label-weight: var(--md-sys-typescale-label-large-weight);
 
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2); /* IconLabelSpace 8dp */
+  gap: var(--m3-button-gap);
   min-height: var(--m3-button-height);
-  padding-inline: var(--space-4); /* Leading/TrailingSpace 16dp */
+  padding-inline: var(--m3-button-padding-inline);
+  /* El kit da padding vertical (alto − línea) / 2. Con `min-height` a secas el
+   * alto de una línea coincide, pero una etiqueta que parte toca el borde:
+   * este padding conserva el aire del kit al crecer y descuenta el borde, que
+   * también forma parte de la caja. La línea del kit mide igual que el icono
+   * en las cinco tallas (20/20/24/32/40), así que la cuenta es exacta. */
+  padding-block: max(
+    0px,
+    calc(
+      (var(--m3-button-height) - var(--m3-button-label-line)) / 2 -
+        var(--m3-button-border-width)
+    )
+  );
   border: 1px solid transparent;
   /* El borde reduce la caja de padding: el target de `::after` lo descuenta. */
   --m3-button-border-width: 1px;
   border-radius: var(--m3-button-radius);
   text-decoration: none;
   font-family: var(--md-ref-typeface-plain);
-  font-size: var(--md-sys-typescale-label-large-size);
-  line-height: var(--md-sys-typescale-label-large-line);
-  letter-spacing: var(--md-sys-typescale-label-large-tracking);
-  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--m3-button-label-size);
+  line-height: var(--m3-button-label-line);
+  letter-spacing: var(--m3-button-label-tracking);
+  font-weight: var(--m3-button-label-weight);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -73,11 +103,11 @@
 }
 
 .m3-button:active:not(:disabled)::before {
-  opacity: var(--state-pressed);
+  opacity: var(--m3-button-pressed-opacity);
 }
 
-/* M3 Expressive: al pulsar cambia la forma, no se encoge. El radio baja de
- * full (20 / 16) a 8, el PressedContainerShape de S y XS. */
+/* M3 Expressive: al pulsar cambia la forma, no se encoge. El radio baja al
+ * PressedContainerShape de la talla (8/12/16). */
 .m3-button:active:not(:disabled) {
   border-radius: var(--m3-button-pressed-radius);
 }
@@ -86,9 +116,69 @@
   cursor: not-allowed;
 }
 
+/* --- Tamaños ------------------------------------------------------------- */
+
+/* Small (40) es el valor por defecto del kit. XSmall conserva sus nombres
+ * públicos (`--sm` y `--xs`); Medium, Large y XLarge se añaden aquí. */
+
+.m3-button--xs,
 .m3-button--sm {
-  --m3-button-height: 32px; /* ButtonXSmall ContainerHeight; padding sigue en 16 */
-  padding-inline: var(--space-4);
+  --m3-button-height: 32px; /* XSmall ContainerHeight */
+  --m3-button-padding-inline: var(--space-3); /* 12 */
+  --m3-button-gap: var(--space-1); /* 4 */
+  --m3-button-square-radius: var(--md-sys-shape-corner-medium); /* 12 */
+  --m3-button-pressed-radius: var(--md-sys-shape-corner-small); /* 8 */
+}
+
+.m3-button--md {
+  --m3-button-height: 56px; /* Medium ContainerHeight */
+  --m3-button-padding-inline: var(--space-5); /* 24 */
+  --m3-button-gap: var(--space-2); /* 8 */
+  --m3-button-icon-size: 24px;
+  --m3-button-square-radius: var(--md-sys-shape-corner-large); /* 16 */
+  --m3-button-pressed-radius: var(--md-sys-shape-corner-medium); /* 12 */
+  --m3-button-elevation: var(--md-sys-elevation-level-2);
+  --m3-button-label-size: var(--md-sys-typescale-title-medium-size);
+  --m3-button-label-line: var(--md-sys-typescale-title-medium-line);
+  --m3-button-label-tracking: var(--md-sys-typescale-title-medium-tracking);
+  --m3-button-label-weight: var(--md-sys-typescale-title-medium-weight);
+}
+
+.m3-button--lg {
+  --m3-button-height: 96px; /* Large ContainerHeight */
+  --m3-button-padding-inline: var(--space-7); /* 48 */
+  --m3-button-gap: var(--space-3); /* 12 */
+  --m3-button-icon-size: 32px;
+  --m3-button-square-radius: var(--md-sys-shape-corner-extra-large); /* 28 */
+  --m3-button-pressed-radius: var(--md-sys-shape-corner-large); /* 16 */
+  --m3-button-border-width: 2px; /* OutlinedOutlineWidth 2dp */
+  --m3-button-elevation: var(--md-sys-elevation-level-3);
+  --m3-button-label-size: var(--md-sys-typescale-headline-small-size);
+  --m3-button-label-line: var(--md-sys-typescale-headline-small-line);
+  --m3-button-label-tracking: var(--md-sys-typescale-headline-small-tracking);
+  --m3-button-label-weight: var(--md-sys-typescale-headline-small-weight);
+}
+
+.m3-button--xl {
+  --m3-button-height: 136px; /* XLarge ContainerHeight */
+  --m3-button-padding-inline: var(--space-8); /* 64 */
+  --m3-button-gap: var(--space-4); /* 16 */
+  --m3-button-icon-size: 40px;
+  --m3-button-square-radius: var(--md-sys-shape-corner-extra-large); /* 28 */
+  --m3-button-pressed-radius: var(--md-sys-shape-corner-large); /* 16 */
+  --m3-button-border-width: 2px; /* OutlinedOutlineWidth 2dp */
+  --m3-button-elevation: var(--md-sys-elevation-level-3);
+  --m3-button-label-size: var(--md-sys-typescale-headline-large-size);
+  --m3-button-label-line: var(--md-sys-typescale-headline-large-line);
+  --m3-button-label-tracking: var(--md-sys-typescale-headline-large-tracking);
+  --m3-button-label-weight: var(--md-sys-typescale-headline-large-weight);
+}
+
+/* --- Forma --------------------------------------------------------------- */
+
+/* Type=Square: el radio deja de ser la media altura. */
+.m3-button--square {
+  --m3-button-radius: var(--m3-button-square-radius);
 }
 
 .m3-button__label {
@@ -97,13 +187,15 @@
   white-space: normal;
 }
 
-/* IconSize 20dp (S y XS). Sin esto el glifo sale a 24, el default de
- * `.m3-icon`, y el hueco icono-etiqueta deja de ser el de la ficha. `flex: none`
+/* IconSize por talla (20/24/32/40). Sin esto el glifo sale a 24, el default de
+ * `.m3-icon`, y el hueco icono-etiqueta deja de ser el del kit. `flex: none`
  * evita que el icono se comprima cuando la etiqueta no cabe y se parte. */
 .m3-button .m3-icon {
   flex: none;
   font-size: var(--m3-button-icon-size);
 }
+
+/* --- Variantes ----------------------------------------------------------- */
 
 .m3-button--filled {
   background: var(--md-sys-color-primary);
@@ -118,81 +210,84 @@
 .m3-button--elevated {
   background: var(--md-sys-color-surface-container-low);
   color: var(--md-sys-color-primary);
-  box-shadow: var(--md-sys-elevation-level-1);
-}
-
-@media (hover: hover) {
-  .m3-button--elevated:hover:not(:disabled) {
-    box-shadow: var(--md-sys-elevation-level-2);
-  }
-}
-
-/* ElevatedButton PressedContainerElevation es Level1. Con ratón `:active` y
- * `:hover` coinciden, y sin esta regla el pulsado se quedaba en Level2. */
-.m3-button--elevated:not(:disabled):active {
-  box-shadow: var(--md-sys-elevation-level-1);
+  box-shadow: var(--m3-button-elevation);
 }
 
 .m3-button--outlined {
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
   border-color: var(--md-sys-color-outline);
+  border-width: var(--m3-button-border-width);
 }
 
 .m3-button--text {
   background: transparent;
   color: var(--md-sys-color-primary);
-  padding-inline: var(--space-3);
   /* Sin borde: en forced-colors el `transparent` de la base se promueve a
-   * ButtonText y el botón de texto se confundiría con outlined. */
+   * ButtonText y el botón de texto se confundiría con outlined. El kit da al
+   * texto el mismo Leading/TrailingSpace que al resto de variantes. */
   border-width: 0;
   --m3-button-border-width: 0px;
 }
 
+/* --- Alternancia (toggle) ------------------------------------------------ */
+
+/* El kit separa «Toggle button» (Selected=False/True): al seleccionar cambia
+ * relleno, tinta y forma. El CSS no cambia aria-pressed; solo dibuja. */
+
+.m3-button[aria-pressed="true"] {
+  /* Round seleccionado toma el radio cuadrado y Square el full: la forma
+   * contraria, como en el kit. */
+  --m3-button-radius: var(--m3-button-square-radius);
+}
+
+.m3-button--square[aria-pressed="true"] {
+  --m3-button-radius: calc(var(--m3-button-height) / 2);
+}
+
+.m3-button--filled[aria-pressed="false"] {
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-button--filled[aria-pressed="true"] {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.m3-button--tonal[aria-pressed="true"] {
+  background: var(--md-sys-color-secondary);
+  color: var(--md-sys-color-on-secondary);
+}
+
+.m3-button--outlined[aria-pressed="true"] {
+  background: var(--md-sys-color-inverse-surface);
+  border-color: transparent;
+  color: var(--md-sys-color-inverse-on-surface);
+}
+
+.m3-button--elevated[aria-pressed="true"] {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+/* El kit no publica un toggle de texto. Se usa el par de selección del
+ * paquete (chips y segmentos) para que el estado se lea sin inventar roles. */
+.m3-button--text[aria-pressed="true"] {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
 /* --- Deshabilitado -------------------------------------------------------- */
 
-/* El contenedor baja al 10 % y la etiqueta al 38 % (M3), en lugar de aplicar
- * opacidad al botón entero, que dejaba el texto ilegible en claro. */
-.m3-button--filled:disabled {
-  background: color-mix(in oklab, var(--md-sys-color-primary) 10%, transparent);
-  /* on-surface al 38 %, no on-primary: sobre el fondo claro se perdía (1.06:1). */
+/* El kit unifica el deshabilitado en las cinco variantes: contenedor
+ * on-surface al 10 % y etiqueta on-surface al 38 %. El outlined conserva su
+ * borde a contraste pleno y el elevado pierde la sombra. */
+.m3-button:disabled {
+  background: color-mix(in oklab, var(--md-sys-color-on-surface) 10%, transparent);
+  /* on-surface al 38 %, no el rol de la variante: sobre el fondo claro se perdía. */
   color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
-}
-
-.m3-button--tonal:disabled {
-  background: color-mix(in oklab, var(--md-sys-color-secondary-container) 10%, transparent);
-  color: color-mix(in oklab, var(--md-sys-color-on-secondary-container) 38%, transparent);
-}
-
-.m3-button--elevated:disabled {
-  background: color-mix(in oklab, var(--md-sys-color-surface-container-low) 10%, transparent);
-  color: color-mix(in oklab, var(--md-sys-color-primary) 38%, transparent);
   box-shadow: var(--md-sys-elevation-level-0);
-}
-
-/* Hover de las variantes con contenedor: nivel 1 (tokens Filled/Tonal). Solo
- * con puntero fino: en táctil `:hover` se queda pegado tras el toque y la
- * sombra no baja. */
-@media (hover: hover) {
-  .m3-button--filled:not(:disabled):hover,
-  .m3-button--tonal:not(:disabled):hover {
-    box-shadow: var(--md-sys-elevation-level-1);
-  }
-}
-
-/* Al pulsar, el token vuelve a nivel 0. */
-.m3-button--filled:not(:disabled):active,
-.m3-button--tonal:not(:disabled):active {
-  box-shadow: var(--md-sys-elevation-level-0);
-}
-
-.m3-button--outlined:disabled {
-  border-color: color-mix(in oklab, var(--md-sys-color-outline) 12%, transparent);
-  color: color-mix(in oklab, var(--md-sys-color-on-surface-variant) 38%, transparent);
-}
-
-.m3-button--text:disabled {
-  color: color-mix(in oklab, var(--md-sys-color-primary) 38%, transparent);
 }
 
 /* --- Alto contraste ------------------------------------------------------- */
@@ -220,6 +315,7 @@
     inset: calc(-4px - var(--m3-button-border-width, 0px));
   }
 
+  .m3-button--xs::after,
   .m3-button--sm::after {
     inset: calc(-8px - var(--m3-button-border-width, 0px));
   }

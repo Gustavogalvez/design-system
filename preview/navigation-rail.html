@@ -211,7 +211,11 @@
         <p class="hint m3-type-body-medium">
           El rail llena la altura de la cáscara, arranca a 44 del borde superior
           (<code>TopSpace</code>) y separa los destinos 4
-          (<code>ItemVerticalSpace</code>).
+          (<code>ItemVerticalSpace</code>). Sin cabecera, el primer destino
+          arranca en esos 44. Cuando la lleva —menú de 56, 4 de separación y FAB
+          de 56, como el bloque «Menu &amp; Fab» del kit—, la cabecera mide 116 y
+          deja 40 hasta el primer destino (<code>HeaderSpaceMinimum</code>); se
+          ve en el ejemplo con menú y FAB, más abajo.
         </p>
 
         <div class="shell">
@@ -473,9 +477,13 @@
       <p class="hint m3-type-body-medium">
         Variante <code>--expanded</code>: entre 220 y 360 de ancho, ítem
         horizontal de 64 con la píldora de 56 a todo el ancho (16 de sangría,
-        <code>FullWidthLeadingSpace</code>). La etiqueta activa pasa a
+        <code>FullWidthLeadingSpace</code>). Los destinos van sin separación
+        entre sí (<code>between-item-space</code> 0, como apila el kit sus
+        píldoras de 56); aquí quedan a 8 porque la píldora lleva 4 de inset
+        dentro del target de 64. La etiqueta activa pasa a
         <code>on-secondary-container</code>, como corresponde al ítem
-        horizontal.
+        horizontal. El rail acoplado usa <code>surface</code>; la variante modal,
+        <code>surface-container</code>.
       </p>
 
       <div class="shell">
@@ -675,9 +683,10 @@
       <h2 class="m3-type-title-large m3-type--emphasized">Modal</h2>
       <p class="hint m3-type-body-medium">
         El rail expandido modal flota sobre el contenido con radio
-        <code>large</code>, elevación 2 y scrim. Se abre desde un icono de menú
-        (aquí en el contenido, como si fuera la app bar), atrapa el foco,
-        bloquea el scroll y cierra con <code>Escape</code> o con el scrim.
+        <code>large</code>, fondo <code>surface-container</code>, elevación 2 y
+        scrim. Se abre desde un icono de menú (aquí en el contenido, como si
+        fuera la app bar), atrapa el foco, bloquea el scroll y cierra con
+        <code>Escape</code> o con el scrim.
       </p>
 
       <div class="shell shell--short">
@@ -695,7 +704,7 @@
       </div>
 
       <div class="m3-navigation-rail-container" data-navigation-rail-modal role="dialog" aria-modal="true" aria-label="Navegación modal" aria-hidden="true">
-        <div class="m3-navigation-rail__scrim" data-navigation-rail-scrim></div>
+        <div class="m3-navigation-rail__scrim" data-navigation-rail-scrim aria-hidden="true"></div>
         <nav class="m3-navigation-rail m3-navigation-rail--expanded m3-navigation-rail--modal"
              id="rail-modal" data-navigation-rail aria-label="Navegación modal">
           <div class="m3-navigation-rail__header">

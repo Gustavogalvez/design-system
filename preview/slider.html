@@ -55,6 +55,31 @@
       .pv-caption {
         color: var(--md-sys-color-on-surface-variant);
       }
+      .pv-sizes {
+        display: grid;
+        gap: var(--space-5);
+      }
+      .pv-size {
+        display: grid;
+        gap: var(--space-2);
+      }
+      .pv-size__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-3);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .pv-pair {
+        display: grid;
+        gap: var(--space-5);
+      }
+      @media (min-width: 720px) {
+        .pv-pair {
+          grid-template-columns: 1fr 1fr;
+          gap: var(--space-6);
+        }
+      }
       .pv-tonal {
         display: grid;
         gap: var(--space-5);
@@ -79,12 +104,20 @@
         gap: var(--space-2);
       }
       /* Solo para la exposición estática del estado de foco: la regla real del
-         componente depende de :focus-visible y aparece al tabular. */
+         componente depende de :focus-visible y aparece al tabular. El espacio
+         bajo la cabecera deja sitio al indicador de 48 × 44. */
+      .pv-focus .m3-slider__rail {
+        margin-block-start: 3.25rem;
+      }
       .pv-focus .m3-slider__rail::after {
         opacity: 1;
       }
       .pv-focus .m3-slider__state {
         opacity: var(--state-focus);
+      }
+      .pv-focus .m3-slider__bubble {
+        opacity: 1;
+        scale: 1;
       }
     </style>
   </head>
@@ -95,9 +128,10 @@
         <h1 class="m3-type-display-small m3-type--emphasized">Slider</h1>
         <p class="m3-type-body-large pv-note">
           Slider estándar sobre <code>&lt;input type="range"&gt;</code> nativo, sin
-          JavaScript. Pista de 16 dp, handle de 4×44 dp, hueco de 6 dp a cada lado
-          del handle, capa de estado de 40 dp y target de 48 dp. El valor se
-          muestra fuera del control con <code>&lt;output&gt;</code>.
+          JavaScript. Pista de 16 dp, asa de 4×44 dp, hueco de 6 dp a cada lado del
+          asa, capa de estado de 40 dp y target de 48 dp. Incluye las cinco tallas
+          del kit, indicador de valor, marcas de 4 dp, variante centrada y rango
+          de dos asas.
         </p>
       </header>
 
@@ -120,14 +154,15 @@
                   max="100"
                   step="1"
                   value="0"
-                  aria-label="Nivel"
+                  aria-label="Nivel bajo"
                 />
                 <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__bubble" aria-hidden="true">0</span>
               </div>
             </div>
             <p class="m3-type-body-small pv-caption">
-              0 · sin pista activa; el handle queda en el extremo y el stop marca
-              el final de la pista.
+              0 · sin pista activa; el asa queda en el extremo y el stop de 4 dp
+              marca el final de la pista, a 6 dp del borde.
             </p>
           </div>
 
@@ -141,13 +176,14 @@
                   max="100"
                   step="1"
                   value="50"
-                  aria-label="Nivel"
+                  aria-label="Nivel medio"
                 />
                 <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__bubble" aria-hidden="true">50</span>
               </div>
             </div>
             <p class="m3-type-body-small pv-caption">
-              50 · pista activa y pista inactiva separadas por el hueco del handle.
+              50 · pista activa y pista inactiva separadas por el hueco del asa.
             </p>
           </div>
 
@@ -161,14 +197,15 @@
                   max="100"
                   step="1"
                   value="100"
-                  aria-label="Nivel"
+                  aria-label="Nivel alto"
                 />
                 <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__bubble" aria-hidden="true">100</span>
               </div>
             </div>
             <p class="m3-type-body-small pv-caption">
               100 · pista activa completa; el stop de extremo se desvanece porque
-              el hueco del handle lo alcanza.
+              el hueco del asa lo alcanza.
             </p>
           </div>
         </div>
@@ -179,7 +216,9 @@
         <p class="m3-type-body-medium pv-note">
           El nombre accesible sale del <code>&lt;label for&gt;</code>. El valor va
           en un <code>&lt;output for&gt;</code> fuera del control, con
-          <code>aria-hidden</code> para no duplicar lo que ya anuncia el range.
+          <code>aria-hidden</code> para no duplicar lo que ya anuncia el range. Al
+          pulsar o al llegar con el teclado aparece el indicador de 48 × 44 del
+          kit, con el mismo valor.
         </p>
 
         <div class="pv-demo">
@@ -198,45 +237,217 @@
                 max="100"
                 step="1"
                 value="35"
+                data-unit="%"
               />
               <span class="m3-slider__state" aria-hidden="true"></span>
+              <span class="m3-slider__bubble" aria-hidden="true">35</span>
             </div>
           </div>
         </div>
       </section>
 
       <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">Iconos de extremo</h2>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tallas</h2>
         <p class="m3-type-body-medium pv-note">
-          M3 coloca los iconos de escala <strong>fuera</strong> del slider; el
-          icono insertado en la pista solo existe a partir de la talla M y no se
-          usa en XS. Los iconos son decorativos: el nombre lo aporta la etiqueta y
-          el rango lo anuncia el propio control.
+          Las cinco tallas del kit (<code>Size</code>): pista 16 / 24 / 40 / 56 /
+          96 dp y asa 4×44 / 4×44 / 4×52 / 4×68 / 4×108. El target crece con el
+          asa a partir de M; la capa de estado sigue en 40 dp y el anillo en 48 o
+          en el alto del asa + 4.
+        </p>
+
+        <div class="pv-sizes">
+          <div class="pv-size">
+            <div class="pv-size__head">
+              <span class="m3-type-label-large">XSmall</span>
+              <span class="m3-type-body-small">pista 16 · asa 4×44</span>
+            </div>
+            <div class="m3-slider" style="--m3-slider-value: 40">
+              <div class="m3-slider__rail">
+                <input class="m3-slider__input" type="range" min="0" max="100" value="40" aria-label="XSmall" />
+                <span class="m3-slider__state" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pv-size">
+            <div class="pv-size__head">
+              <span class="m3-type-label-large">Small</span>
+              <span class="m3-type-body-small">pista 24 · asa 4×44</span>
+            </div>
+            <div class="m3-slider m3-slider--small" style="--m3-slider-value: 40">
+              <div class="m3-slider__rail">
+                <input class="m3-slider__input" type="range" min="0" max="100" value="40" aria-label="Small" />
+                <span class="m3-slider__state" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pv-size">
+            <div class="pv-size__head">
+              <span class="m3-type-label-large">Medium</span>
+              <span class="m3-type-body-small">pista 40 · asa 4×52 · icono 24</span>
+            </div>
+            <div class="m3-slider m3-slider--medium" style="--m3-slider-value: 40">
+              <div class="m3-slider__rail">
+                <input class="m3-slider__input" type="range" min="0" max="100" value="40" aria-label="Medium" />
+                <span class="m3-slider__state" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pv-size">
+            <div class="pv-size__head">
+              <span class="m3-type-label-large">Large</span>
+              <span class="m3-type-body-small">pista 56 · asa 4×68 · icono 24</span>
+            </div>
+            <div class="m3-slider m3-slider--large" style="--m3-slider-value: 40">
+              <div class="m3-slider__rail">
+                <input class="m3-slider__input" type="range" min="0" max="100" value="40" aria-label="Large" />
+                <span class="m3-slider__state" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pv-size">
+            <div class="pv-size__head">
+              <span class="m3-type-label-large">XLarge</span>
+              <span class="m3-type-body-small">pista 96 · asa 4×108 · icono 32</span>
+            </div>
+            <div class="m3-slider m3-slider--xlarge" style="--m3-slider-value: 40">
+              <div class="m3-slider__rail">
+                <input class="m3-slider__input" type="range" min="0" max="100" value="40" aria-label="XLarge" />
+                <span class="m3-slider__state" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Stop y marcas</h2>
+        <p class="m3-type-body-medium pv-note">
+          El stop de extremo (4 dp) siempre cierra la pista inactiva. Las marcas
+          son la propiedad <code>Show stops</code> del kit, apagada por defecto:
+          11 puntos de 4×4 a cada 10 %, a 6 dp de los extremos. Sobre la pista
+          activa se pintan en <code>on-primary</code>; sobre la inactiva, en
+          <code>on-secondary-container</code>.
         </p>
 
         <div class="pv-demo">
-          <div class="m3-slider" style="--m3-slider-value: 60">
-            <div class="m3-slider__head">
-              <label class="m3-slider__label" for="pv-volumen-iconos">Volumen</label>
-              <output class="m3-slider__value" for="pv-volumen-iconos" aria-hidden="true">60</output>
-            </div>
-            <div class="m3-slider__row">
-              <span class="m3-slider__icon material-symbols-outlined" aria-hidden="true">volume_mute</span>
+          <div class="pv-rule">
+            <div class="m3-slider" style="--m3-slider-value: 40">
+              <div class="m3-slider__head">
+                <label class="m3-slider__label" for="pv-marcas">Nivel con marcas</label>
+                <output class="m3-slider__value" for="pv-marcas" aria-hidden="true">40</output>
+              </div>
               <div class="m3-slider__rail">
                 <input
                   class="m3-slider__input"
-                  id="pv-volumen-iconos"
-                  name="volumen-iconos"
+                  id="pv-marcas"
+                  name="marcas"
                   type="range"
                   min="0"
                   max="100"
-                  step="1"
-                  value="60"
+                  step="10"
+                  value="40"
+                  data-unit="%"
                 />
                 <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__ticks" aria-hidden="true"></span>
+                <span class="m3-slider__bubble" aria-hidden="true">40</span>
               </div>
-              <span class="m3-slider__icon material-symbols-outlined" aria-hidden="true">volume_up</span>
             </div>
+            <p class="m3-type-body-small pv-caption">
+              40 · el punto central queda bajo el asa y no se ve; los de la
+              izquierda pasan a <code>on-primary</code>.
+            </p>
+          </div>
+
+          <div class="pv-rule">
+            <div class="m3-slider" style="--m3-slider-value: 80">
+              <div class="m3-slider__rail">
+                <input
+                  class="m3-slider__input"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="10"
+                  value="80"
+                  aria-label="Nivel ochenta con marcas"
+                />
+                <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__ticks" aria-hidden="true"></span>
+                <span class="m3-slider__bubble" aria-hidden="true">80</span>
+              </div>
+            </div>
+            <p class="m3-type-body-small pv-caption">
+              80 · el stop de los 100 sigue visible porque queda pista inactiva.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Iconos en la pista</h2>
+        <p class="m3-type-body-medium pv-note">
+          El kit inserta el icono <strong>dentro</strong> de la pista a partir de
+          la talla M (24 dp en M/L, 32 en XL), a 8 dp del inicio. El color cambia
+          de <code>on-secondary-container</code> a <code>on-primary</code> cuando
+          el relleno activo lo alcanza. La fila con iconos fuera
+          (<code>.m3-slider__row</code>) sigue disponible como extensión.
+        </p>
+
+        <div class="pv-demo pv-pair">
+          <div class="pv-rule">
+            <div class="m3-slider m3-slider--medium" style="--m3-slider-value: 0">
+              <div class="m3-slider__head">
+                <span class="m3-slider__label">Volumen (0)</span>
+                <output class="m3-slider__value" aria-hidden="true">0</output>
+              </div>
+              <div class="m3-slider__rail">
+                <input
+                  class="m3-slider__input"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="0"
+                  aria-label="Volumen con icono, cero"
+                  data-unit="%"
+                />
+                <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__icon m3-slider__icon--inset material-symbols-outlined" aria-hidden="true">volume_mute</span>
+                <span class="m3-slider__bubble" aria-hidden="true">0</span>
+              </div>
+            </div>
+            <p class="m3-type-body-small pv-caption">
+              Icono inactivo: <code>on-secondary-container</code>, 24 dp.
+            </p>
+          </div>
+
+          <div class="pv-rule">
+            <div class="m3-slider m3-slider--medium" style="--m3-slider-value: 60">
+              <div class="m3-slider__head">
+                <span class="m3-slider__label">Volumen (60)</span>
+                <output class="m3-slider__value" aria-hidden="true">60</output>
+              </div>
+              <div class="m3-slider__rail">
+                <input
+                  class="m3-slider__input"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="60"
+                  aria-label="Volumen con icono, sesenta"
+                  data-unit="%"
+                />
+                <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__icon m3-slider__icon--inset material-symbols-outlined" aria-hidden="true">volume_up</span>
+                <span class="m3-slider__bubble" aria-hidden="true">60</span>
+              </div>
+            </div>
+            <p class="m3-type-body-small pv-caption">
+              Icono sobre la pista activa: <code>on-primary</code>.
+            </p>
           </div>
         </div>
       </section>
@@ -244,14 +455,15 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Estados</h2>
         <p class="m3-type-body-medium pv-note">
-          <strong>Hover</strong> (capa al 8 %) y <strong>pressed</strong> (capa al
-          10 %, handle de 2 dp) se ven pasando el cursor o manteniendo pulsado.
-          Abajo, un slider con foco de teclado y otro deshabilitado.
+          <strong>Hover</strong> (capa al 8 %) y <strong>pulsado</strong> (capa al
+          10 %, asa de 2 dp e indicador de valor) se ven pasando el cursor o
+          manteniendo pulsado. Abajo, un slider con foco de teclado (anillo e
+          indicador) y otro deshabilitado.
         </p>
 
         <div class="pv-demo">
-          <div class="pv-rule">
-            <div class="m3-slider pv-focus" style="--m3-slider-value: 45">
+          <div class="pv-rule pv-focus">
+            <div class="m3-slider" style="--m3-slider-value: 45">
               <div class="m3-slider__head">
                 <label class="m3-slider__label" for="pv-foco">Con foco (anillo de 48 dp)</label>
                 <output class="m3-slider__value" for="pv-foco" aria-hidden="true">45</output>
@@ -266,8 +478,10 @@
                   max="100"
                   step="1"
                   value="45"
+                  data-unit="%"
                 />
                 <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__bubble" aria-hidden="true">45</span>
               </div>
             </div>
             <p class="m3-type-body-small pv-caption">
@@ -295,10 +509,188 @@
                   disabled
                 />
                 <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__ticks" aria-hidden="true"></span>
+                <span class="m3-slider__bubble" aria-hidden="true">60</span>
               </div>
             </div>
             <p class="m3-type-body-small pv-caption">
-              38 % en pista activa y handle, 12 % en pista inactiva.
+              38 % en pista activa, asa, stop y marcas; 12 % en pista inactiva.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Centrada</h2>
+        <p class="m3-type-body-medium pv-note">
+          La variante <code>Centered slider</code> del kit nace en el 50 %: la
+          pista activa crece del centro al asa, sin hueco en el ancla. El ejemplo
+          usa el dominio −100…100 del kit; con <code>0…100</code> el ancla sigue
+          siendo el 50 %.
+        </p>
+
+        <div class="pv-demo pv-pair">
+          <div class="pv-rule">
+            <div class="m3-slider m3-slider--centered" style="--m3-slider-value: 20">
+              <div class="m3-slider__head">
+                <label class="m3-slider__label" for="pv-centrada-neg">Balance</label>
+                <output class="m3-slider__value" for="pv-centrada-neg" aria-hidden="true">-60</output>
+              </div>
+              <div class="m3-slider__rail">
+                <input
+                  class="m3-slider__input"
+                  id="pv-centrada-neg"
+                  type="range"
+                  min="-100"
+                  max="100"
+                  step="10"
+                  value="-60"
+                  data-signed="true"
+                />
+                <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__bubble" aria-hidden="true">-60</span>
+              </div>
+            </div>
+            <p class="m3-type-body-small pv-caption">
+              −60 · el relleno va del asa al centro; la pista inactiva queda a la
+              izquierda del asa.
+            </p>
+          </div>
+
+          <div class="pv-rule">
+            <div class="m3-slider m3-slider--centered" style="--m3-slider-value: 80">
+              <div class="m3-slider__head">
+                <label class="m3-slider__label" for="pv-centrada-pos">Balance</label>
+                <output class="m3-slider__value" for="pv-centrada-pos" aria-hidden="true">+60</output>
+              </div>
+              <div class="m3-slider__rail">
+                <input
+                  class="m3-slider__input"
+                  id="pv-centrada-pos"
+                  type="range"
+                  min="-100"
+                  max="100"
+                  step="10"
+                  value="60"
+                  data-signed="true"
+                />
+                <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__bubble" aria-hidden="true">+60</span>
+              </div>
+            </div>
+            <p class="m3-type-body-small pv-caption">
+              +60 · el relleno sale del centro; el hueco de 6 dp queda en el lado
+              del asa.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Rango</h2>
+        <p class="m3-type-body-medium pv-note">
+          La variante <code>Range slider</code> usa dos
+          <code>&lt;input type="range"&gt;</code> superpuestos, cada uno con su
+          nombre y su valor. La pista combinada pinta el tramo activo entre las
+          dos asas y un stop en cada extremo mientras quede pista inactiva. Las
+          marcas siguen el tramo activo.
+        </p>
+
+        <div class="pv-demo">
+          <div class="pv-rule">
+            <div
+              class="m3-slider m3-slider--range"
+              style="--m3-slider-start: 30; --m3-slider-end: 70"
+            >
+              <div class="m3-slider__head">
+                <span class="m3-slider__label">Rango de volumen</span>
+                <output class="m3-slider__value" data-range-output aria-hidden="true">30 % – 70 %</output>
+              </div>
+              <div class="m3-slider__range">
+                <div class="m3-slider__track" aria-hidden="true"></div>
+                <span class="m3-slider__ticks" aria-hidden="true"></span>
+                <div class="m3-slider__rail m3-slider__rail--start">
+                  <input
+                    class="m3-slider__input m3-slider__input--start"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="30"
+                    name="volumen-min"
+                    aria-label="Volumen mínimo"
+                    data-unit="%"
+                  />
+                  <span class="m3-slider__state" aria-hidden="true"></span>
+                  <span class="m3-slider__bubble" aria-hidden="true">30</span>
+                </div>
+                <div class="m3-slider__rail m3-slider__rail--end">
+                  <input
+                    class="m3-slider__input m3-slider__input--end"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="70"
+                    name="volumen-max"
+                    aria-label="Volumen máximo"
+                    data-unit="%"
+                  />
+                  <span class="m3-slider__state" aria-hidden="true"></span>
+                  <span class="m3-slider__bubble" aria-hidden="true">70</span>
+                </div>
+              </div>
+            </div>
+            <p class="m3-type-body-small pv-caption">
+              30–70 · el stop de la izquierda sigue visible (queda pista
+              inactiva); el de la derecha también.
+            </p>
+          </div>
+
+          <div class="pv-rule">
+            <div
+              class="m3-slider m3-slider--range"
+              style="--m3-slider-start: 20; --m3-slider-end: 60"
+            >
+              <div class="m3-slider__head">
+                <span class="m3-slider__label">Rango deshabilitado</span>
+                <output class="m3-slider__value" data-range-output aria-hidden="true">20 % – 60 %</output>
+              </div>
+              <div class="m3-slider__range">
+                <div class="m3-slider__track" aria-hidden="true"></div>
+                <div class="m3-slider__rail m3-slider__rail--start">
+                  <input
+                    class="m3-slider__input m3-slider__input--start"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="20"
+                    aria-label="Volumen mínimo deshabilitado"
+                    data-unit="%"
+                    disabled
+                  />
+                  <span class="m3-slider__state" aria-hidden="true"></span>
+                </div>
+                <div class="m3-slider__rail m3-slider__rail--end">
+                  <input
+                    class="m3-slider__input m3-slider__input--end"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="60"
+                    aria-label="Volumen máximo deshabilitado"
+                    data-unit="%"
+                    disabled
+                  />
+                  <span class="m3-slider__state" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+            <p class="m3-type-body-small pv-caption">
+              Los dos inputs deshabilitados: pista activa al 38 % y marcas al
+              38 %, sin foco ni hover.
             </p>
           </div>
         </div>
@@ -327,8 +719,10 @@
                 max="100"
                 step="1"
                 value="70"
+                data-unit="%"
               />
               <span class="m3-slider__state" aria-hidden="true"></span>
+              <span class="m3-slider__bubble" aria-hidden="true">70</span>
             </div>
           </div>
         </div>
@@ -338,8 +732,8 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">De derecha a izquierda</h2>
         <p class="m3-type-body-medium pv-note">
           El range nativo se refleja con <code>dir="rtl"</code>: el valor crece
-          de derecha a izquierda. El relleno activo, el hueco del handle, el stop
-          y la capa de estado se espejan con propiedades lógicas y
+          de derecha a izquierda. El relleno activo, el hueco del asa, el stop y
+          la capa de estado se espejan con propiedades lógicas y
           <code>:dir()</code>; el degradado no tiene dirección lógica propia.
         </p>
 
@@ -359,14 +753,15 @@
                 max="100"
                 step="1"
                 value="30"
+                data-unit="%"
               />
               <span class="m3-slider__state" aria-hidden="true"></span>
+              <span class="m3-slider__bubble" aria-hidden="true">30</span>
             </div>
           </div>
           <p class="m3-type-body-small pv-caption">
-            30 % en RTL: la pista activa nace en el borde derecho, el handle
-            queda a un 30 % del inicio lógico y el stop cierra el extremo
-            izquierdo.
+            30 % en RTL: la pista activa nace en el borde derecho, el asa queda a
+            un 30 % del inicio lógico y el stop cierra el extremo izquierdo.
           </p>
         </div>
       </section>
@@ -377,8 +772,11 @@
           <p class="m3-type-body-medium pv-note">
             El CSS no puede leer el valor vivo de un range. Sincroniza
             <code>--m3-slider-value</code> (0–100, sin unidad) en el contenedor
-            <code>.m3-slider</code> y el texto del <code>&lt;output&gt;</code> en el
-            evento <code>input</code>. Esa sincronización es del consumidor: el
+            <code>.m3-slider</code>, el texto del <code>&lt;output&gt;</code>, el
+            del indicador y <code>aria-valuetext</code> en el evento
+            <code>input</code>. En el rango se sincronizan
+            <code>--m3-slider-start</code> y <code>--m3-slider-end</code> y se
+            evita que las asas se crucen. Esa sincronización es del consumidor: el
             componente no incluye JavaScript.
           </p>
           <code class="pv-code">&lt;div class="m3-slider" style="--m3-slider-value: 35"&gt;
@@ -389,12 +787,26 @@
   &lt;div class="m3-slider__rail"&gt;
     &lt;input class="m3-slider__input" id="volumen" type="range" min="0" max="100" value="35" /&gt;
     &lt;span class="m3-slider__state" aria-hidden="true"&gt;&lt;/span&gt;
+    &lt;span class="m3-slider__bubble" aria-hidden="true"&gt;35&lt;/span&gt;
   &lt;/div&gt;
 &lt;/div&gt;</code>
           <p class="m3-type-body-medium pv-note">
-            En Firefox el relleno activo lo pinta <code>::-moz-range-progress</code>
-            y sigue al valor sin sincronización; el hueco de 6 dp alrededor del
-            handle es exclusivo del motor webkit y no se reproduce allí.
+            Para las marcas añade
+            <code>&lt;span class="m3-slider__ticks" aria-hidden="true"&gt;</code>
+            dentro del rail. Para las tallas, <code>.m3-slider--small</code>,
+            <code>--medium</code>, <code>--large</code> o <code>--xlarge</code>.
+            Para centrada, <code>.m3-slider--centered</code>; para rango,
+            <code>.m3-slider--range</code> con
+            <code>.m3-slider__range</code>,
+            <code>.m3-slider__track</code> y dos rails con
+            <code>--start</code>/<code>--end</code>.
+          </p>
+          <p class="m3-type-body-medium pv-note">
+            En Firefox el relleno activo del slider simple lo pinta
+            <code>::-moz-range-progress</code> y sigue al valor sin
+            sincronización; el hueco de 6 dp alrededor del asa es exclusivo del
+            motor webkit y no se reproduce allí. En el rango, la pista combinada
+            sí dibuja el hueco en ambos motores.
           </p>
         </div>
       </section>
@@ -402,19 +814,137 @@
 
     <script>
       // Solo para la demo. El componente es CSS puro; en producción esta
-      // sincronización (--m3-slider-value + <output>) la hace el consumidor.
+      // sincronización (--m3-slider-value + <output> + indicador) la hace el
+      // consumidor.
+      const percentOf = (input) => {
+        const min = Number(input.min || 0);
+        const max = Number(input.max || 100);
+        return max === min ? 0 : ((Number(input.value) - min) / (max - min)) * 100;
+      };
+      const signed = (input) => input.dataset.signed === "true";
+      const unit = (input) => input.dataset.unit || "";
+      const display = (input) => {
+        const value = Number(input.value);
+        return `${signed(input) && value > 0 ? "+" : ""}${input.value}`;
+      };
+      const spoken = (input) =>
+        `${display(input)}${unit(input) ? ` ${unit(input)}` : ""}`;
+
+      const syncBubble = (input) => {
+        const rail = input.closest(".m3-slider__rail");
+        const bubble = rail && rail.querySelector(".m3-slider__bubble");
+        if (bubble) bubble.textContent = display(input);
+      };
+
+      const syncSimple = (input) => {
+        const slider = input.closest(".m3-slider");
+        if (!slider || slider.classList.contains("m3-slider--range")) return;
+        slider.style.setProperty("--m3-slider-value", percentOf(input));
+        const output = slider.querySelector(".m3-slider__value");
+        if (output) output.textContent = spoken(input);
+        input.setAttribute("aria-valuetext", spoken(input));
+        syncBubble(input);
+      };
+
+      const syncRange = (range, changed) => {
+        const start = range.querySelector(".m3-slider__input--start");
+        const end = range.querySelector(".m3-slider__input--end");
+        if (!start || !end) return;
+        const step = Number(start.step) || 1;
+        const min = Number(start.min || 0);
+        const max = Number(start.max || 100);
+        // Se recorta el asa que se movió, no la contraria: End en el mínimo
+        // no debe empujar el máximo hasta el tope.
+        if (Number(start.value) > Number(end.value) - step) {
+          if (changed === end) {
+            end.value = String(Number(start.value) + step);
+          } else {
+            start.value = String(Number(end.value) - step);
+          }
+        }
+        start.value = String(
+          Math.max(min, Math.min(Number(start.value), Number(end.value) - step))
+        );
+        end.value = String(
+          Math.min(max, Math.max(Number(end.value), Number(start.value) + step))
+        );
+        range.style.setProperty("--m3-slider-start", percentOf(start));
+        range.style.setProperty("--m3-slider-end", percentOf(end));
+        for (const input of [start, end]) {
+          input.setAttribute("aria-valuetext", spoken(input));
+          syncBubble(input);
+        }
+        const output = range.querySelector("[data-range-output]");
+        if (output) output.textContent = `${spoken(start)} – ${spoken(end)}`;
+      };
+
       for (const input of document.querySelectorAll(".m3-slider__input")) {
         input.addEventListener("input", () => {
-          const slider = input.closest(".m3-slider");
-          if (!slider) return;
-          const min = Number(input.min || 0);
-          const max = Number(input.max || 100);
-          const value = Number(input.value);
-          const percent = max === min ? 0 : ((value - min) / (max - min)) * 100;
-          slider.style.setProperty("--m3-slider-value", percent);
-          const output = slider.querySelector(".m3-slider__value");
-          if (output) output.textContent = input.value;
+          const range = input.closest(".m3-slider--range");
+          if (range) syncRange(range, input);
+          else syncSimple(input);
         });
+      }
+
+      // Estado inicial: <output>, indicador, aria-valuetext y variables.
+      for (const input of document.querySelectorAll(".m3-slider__input")) {
+        if (!input.closest(".m3-slider--range")) syncSimple(input);
+      }
+      for (const range of document.querySelectorAll(".m3-slider--range")) {
+        syncRange(range, range.querySelector(".m3-slider__input--start"));
+      }
+
+      // Arrastrar desde la pista del rango: los asas ya son nativas, pero el
+      // hueco entre ellas no. El clic elige el asa más cercana y la arrastra.
+      for (const range of document.querySelectorAll(".m3-slider--range")) {
+        const start = range.querySelector(".m3-slider__input--start");
+        const end = range.querySelector(".m3-slider__input--end");
+        if (!start || !end) continue;
+        let drag = null;
+        const valueAt = (clientX) => {
+          /* La pista nativa está sangrada 18 px (--_padding). Medir sobre
+           * `.m3-slider__range` desplazaba el valor hasta un 7 % a 320 px. */
+          const track = range
+            .querySelector(".m3-slider__track")
+            .getBoundingClientRect();
+          const pct = Math.max(
+            0,
+            Math.min(1, (clientX - track.left) / track.width)
+          );
+          const min = Number(start.min || 0);
+          const max = Number(start.max || 100);
+          const step = Number(start.step) || 1;
+          const raw = min + pct * (max - min);
+          return Math.round(raw / step) * step;
+        };
+        const apply = (input, value) => {
+          input.value = String(value);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        };
+        range.addEventListener("pointerdown", (event) => {
+          if (event.target.closest("input")) return;
+          if (start.disabled || end.disabled) return;
+          const value = valueAt(event.clientX);
+          const startValue = Number(start.value);
+          const endValue = Number(end.value);
+          const target =
+            Math.abs(value - startValue) <= Math.abs(value - endValue)
+              ? start
+              : end;
+          drag = target;
+          target.focus();
+          apply(target, value);
+          range.setPointerCapture(event.pointerId);
+          event.preventDefault();
+        });
+        range.addEventListener("pointermove", (event) => {
+          if (drag) apply(drag, valueAt(event.clientX));
+        });
+        const stop = () => {
+          drag = null;
+        };
+        range.addEventListener("pointerup", stop);
+        range.addEventListener("pointercancel", stop);
       }
     </script>
   </body>

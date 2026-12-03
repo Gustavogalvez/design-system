@@ -302,7 +302,9 @@
           <p class="m3-type-body-medium demo-note">
             Izquierda: punto con <code>m3-badge--hidden</code>, contador en cero.
             Derecha: badge grande sin etiqueta; <code>:empty</code> lo deja de
-            pintar. El nodo sigue en el DOM para poder alternarlo.
+            pintar, pero un badge con solo espacios no es <code>:empty</code>:
+            recorta el dato antes de pintarlo. El nodo sigue en el DOM para
+            poder alternarlo.
           </p>
         </div>
       </section>
@@ -367,6 +369,46 @@
             </a>
           </div>
         </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Anclaje sobre el icono</h2>
+        <div class="row">
+          <div class="demo-destination">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">chat_bubble</span>
+              <span class="m3-badge" aria-hidden="true">3</span>
+            </span>
+            <span class="demo-label">Grande, 16</span>
+          </div>
+
+          <div class="demo-destination">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">notifications</span>
+              <span class="m3-badge m3-badge--dot" aria-hidden="true"></span>
+            </span>
+            <span class="demo-label">Punto, 6</span>
+          </div>
+
+          <div class="demo-destination">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon" aria-hidden="true">group</span>
+              <span class="m3-badge" aria-hidden="true">999+</span>
+            </span>
+            <span class="demo-label">Máximo, 34</span>
+          </div>
+        </div>
+        <p class="m3-type-body-medium demo-note">
+          El contenedor de 16 solapa la caja del icono 12 × 14 dp: deja 2 dp por
+          encima del borde superior y 4 dp por fuera del borde de cierre. El
+          punto de 6 se sienta dentro de la esquina, con 6 × 6 dp de solape. Son
+          las medidas del kit, que cuenta hacia dentro las distancias 12 y 14
+          que publica M3. El ancho crece hacia el borde de cierre, como la
+          instancia del kit (<code>constraints</code> LEFT/TOP), para que un
+          contador largo no se coma el icono. El máximo publicado es 34 dp para
+          cuatro caracteres; el paquete no recorta: trunca el dato antes de
+          pintarlo.
+        </p>
       </section>
 
       <section>

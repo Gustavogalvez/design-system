@@ -127,11 +127,11 @@
       }
 
       .demo-pressed::before {
-        opacity: var(--state-pressed);
+        opacity: var(--m3-button-pressed-opacity);
       }
 
       .demo-pressed {
-        border-radius: var(--md-sys-shape-corner-small);
+        border-radius: var(--m3-button-pressed-radius);
       }
     </style>
   </head>
@@ -144,8 +144,10 @@
         <h1 class="m3-type-display-small m3-type--emphasized">Button</h1>
         <p class="m3-type-body-large note">
           Acción discreta sobre <code>&lt;button&gt;</code> nativo. Cinco colores,
-          dos alturas y cambio de forma al pulsar. La etiqueta usa
-          <code>label-large</code>; el icono guía mide 20 dp y es decorativo.
+          cinco tallas (32 a 136) y dos formas —redonda o cuadrada—; al pulsar el
+          radio baja al <em>PressedContainerShape</em> de la talla. La etiqueta usa
+          la escala <code>label-large</code> hasta Small y sube con la talla; el
+          icono guía mide 20, 24, 32 o 40 dp y es decorativo.
         </p>
       </header>
 
@@ -176,48 +178,73 @@
         <p class="m3-type-body-medium note">
           El relleno es la acción principal; tonal y contorno bajan el énfasis;
           texto es la acción opcional. Elevado solo se justifica sobre un fondo
-          cargado.
+          cargado. Solo el elevado lleva sombra; el relleno ya no se levanta al
+          pasar el ratón, como en el kit.
         </p>
       </section>
 
       <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">
-          Tamaños e icono
-        </h2>
-        <div class="row">
-          <button class="m3-button m3-button--tonal" type="button">
-            <span class="m3-icon m3-icon--20" aria-hidden="true">download</span>
-            <span class="m3-button__label">Descargar</span>
-          </button>
-
-          <button class="m3-button m3-button--outlined m3-button--sm" type="button">
-            <span class="m3-button__label">Pequeño</span>
-          </button>
-
-          <button class="m3-button m3-button--filled m3-button--sm" type="button">
-            <span class="m3-icon m3-icon--20" aria-hidden="true">check</span>
-            <span class="m3-button__label">Pequeño con icono</span>
-          </button>
-
-          <a class="m3-button m3-button--outlined" href="#contrato">
-            <span class="m3-button__label">Enlace con forma de botón</span>
-          </a>
-        </div>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tamaños</h2>
         <div class="stack">
           <div class="measure">
-            <button class="m3-button m3-button--filled" type="button">
-              <span class="m3-icon m3-icon--20" aria-hidden="true">save</span>
-              <span class="m3-button__label">40 · padding 16 · icono 20</span>
-            </button>
-            <code>gap 8 · radio 20 · pulsado radio 8</code>
+            <div class="row">
+              <button class="m3-button m3-button--filled m3-button--xs" type="button">
+                <span class="m3-icon m3-icon--20" aria-hidden="true">check</span>
+                <span class="m3-button__label">XSmall</span>
+              </button>
+              <button class="m3-button m3-button--tonal" type="button">
+                <span class="m3-button__label">Small</span>
+              </button>
+              <button class="m3-button m3-button--outlined m3-button--md" type="button">
+                <span class="m3-icon m3-icon--24" aria-hidden="true">download</span>
+                <span class="m3-button__label">Medium</span>
+              </button>
+            </div>
+            <code>32 / 40 / 56 · padding 12 / 16 / 24 · gap 4 / 8 / 8</code>
           </div>
+
           <div class="measure">
-            <button class="m3-button m3-button--outlined m3-button--sm" type="button">
-              <span class="m3-button__label">32 · padding 16</span>
-            </button>
-            <code>ButtonXSmall: alto 32 · Leading/TrailingSpace 16</code>
+            <div class="row">
+              <button class="m3-button m3-button--filled m3-button--lg" type="button">
+                <span class="m3-icon m3-icon--32" aria-hidden="true">save</span>
+                <span class="m3-button__label">Large</span>
+              </button>
+              <button class="m3-button m3-button--elevated m3-button--xl" type="button">
+                <span class="m3-icon" aria-hidden="true">rocket_launch</span>
+                <span class="m3-button__label">XLarge</span>
+              </button>
+            </div>
+            <code>96 / 136 · padding 48 / 64 · gap 12 / 16 · icono 32 / 40</code>
           </div>
         </div>
+        <p class="m3-type-body-medium note">
+          Small es el tamaño por defecto (sin modificador). <code>--sm</code> y
+          <code>--xs</code> son alias de XSmall; <code>--md</code>,
+          <code>--lg</code> y <code>--xl</code> completan la matriz del kit.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Forma</h2>
+        <div class="row">
+          <button class="m3-button m3-button--filled" type="button">
+            <span class="m3-button__label">Round · 40</span>
+          </button>
+          <button class="m3-button m3-button--filled m3-button--square" type="button">
+            <span class="m3-button__label">Square · 40</span>
+          </button>
+          <button class="m3-button m3-button--tonal m3-button--md m3-button--square" type="button">
+            <span class="m3-button__label">Square · 56</span>
+          </button>
+          <button class="m3-button m3-button--outlined m3-button--lg m3-button--square" type="button">
+            <span class="m3-button__label">Square · 96</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          <code>Type=Round</code> usa media altura; <code>Type=Square</code>
+          toma 12 en XS/S, 16 en M y 28 en L/XL. Al pulsar, ambos tipos bajan a
+          8 / 12 / 16.
+        </p>
       </section>
 
       <section>
@@ -236,14 +263,61 @@
           </button>
 
           <button class="m3-button m3-button--filled demo-pressed" type="button">
-            <span class="m3-button__label">Pulsado 10 % + radio 8</span>
+            <span class="m3-button__label">Pulsado 8 % + forma</span>
           </button>
         </div>
         <p class="m3-type-body-medium note">
           Los tres últimos son una simulación con los mismos valores del CSS: la
-          capa real solo aparece con el ratón o el teclado. Tabulá por la página
-          para comprobar el foco nativo y mantené pulsado un botón para ver el
-          cambio de forma.
+          capa real solo aparece con el ratón o el teclado. El kit pinta hover y
+          pressed con la misma capa Opacity-08; lo que distingue el pulsado es el
+          cambio de radio, sin <code>translate</code> ni <code>scale</code>.
+          Tabulá por la página para comprobar el foco nativo.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Alternancia</h2>
+        <p class="m3-type-body-medium note">
+          <code>aria-pressed</code> dibuja el <em>Toggle button</em> del kit:
+          cambia relleno, tinta y forma. El CSS no cambia el atributo.
+        </p>
+        <div class="row">
+          <button class="m3-button m3-button--filled" type="button" aria-pressed="false">
+            <span class="m3-button__label">Filled off</span>
+          </button>
+          <button class="m3-button m3-button--filled" type="button" aria-pressed="true">
+            <span class="m3-button__label">Filled on</span>
+          </button>
+          <button class="m3-button m3-button--tonal" type="button" aria-pressed="true">
+            <span class="m3-button__label">Tonal on</span>
+          </button>
+          <button class="m3-button m3-button--elevated" type="button" aria-pressed="true">
+            <span class="m3-button__label">Elevado on</span>
+          </button>
+          <button class="m3-button m3-button--outlined" type="button" aria-pressed="true">
+            <span class="m3-button__label">Contorno on</span>
+          </button>
+          <button class="m3-button m3-button--text" type="button" aria-pressed="true">
+            <span class="m3-button__label">Texto on</span>
+          </button>
+        </div>
+        <div class="row">
+          <button
+            class="m3-button m3-button--tonal m3-button--square"
+            type="button"
+            aria-pressed="true"
+          >
+            <span class="m3-button__label">Square on · full</span>
+          </button>
+          <button class="m3-button m3-button--outlined m3-button--md" type="button" aria-pressed="true">
+            <span class="m3-button__label">Medium on</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Filled sin seleccionar usa <code>surface-container</code>; tonal pasa a
+          <code>secondary</code>, contorno a <code>inverse-surface</code> y
+          elevado/relleno a <code>primary</code>. Un Round seleccionado toma el
+          radio cuadrado y un Square seleccionado pasa a full.
         </p>
       </section>
 
@@ -273,9 +347,9 @@
           </button>
         </div>
         <p class="m3-type-body-medium note">
-          Contenedor al 10 % y etiqueta al 38 %, sin sombra en ninguna variante:
-          el elevado deshabilitado baja a nivel 0 y mezcla el contenedor al
-          10 %, como pide M3.
+          Las cinco variantes comparten el deshabilitado del kit: contenedor
+          <code>on-surface</code> al 10 % y etiqueta al 38 %. El contorno conserva
+          su borde a contraste pleno y el elevado pierde la sombra.
         </p>
       </section>
 
@@ -358,6 +432,15 @@
         <pre class="code"><code>&lt;button class="m3-button m3-button--filled" type="button"&gt;
   &lt;span class="m3-icon m3-icon--20" aria-hidden="true"&gt;add&lt;/span&gt;
   &lt;span class="m3-button__label"&gt;Nuevo aviso&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;button class="m3-button m3-button--tonal m3-button--md" type="button"&gt;
+  &lt;span class="m3-button__label"&gt;Medium&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;button class="m3-button m3-button--outlined m3-button--square"
+        type="button" aria-pressed="true"&gt;
+  &lt;span class="m3-button__label"&gt;Seleccionado&lt;/span&gt;
 &lt;/button&gt;
 
 &lt;a class="m3-button m3-button--outlined" href="/documentos"&gt;

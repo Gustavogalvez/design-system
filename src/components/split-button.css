@@ -3,12 +3,12 @@
 
    Una acción principal y un menú de acciones relacionadas. La parte principal
    reusa `.m3-button` (tipografía, capa de estado, foco y target táctil); la
-   flecha lleva geometría propia porque es un cuadrado de 48 de ancho sin
-   etiqueta. El desplegable es la superficie de `menu.css`: aquí no se
-   reimplementa, solo se ancla a la flecha.
+   flecha lleva geometría propia porque es un cuadrado sin etiqueta. El
+   desplegable es la superficie de `menu.css`: aquí no se reimplementa, solo se
+   ancla a la flecha.
 
    Contrato resumido:
-     <div class="m3-split-button m3-split-button--filled">
+     <div class="m3-split-button m3-split-button--filled" role="group">
        <button class="m3-button m3-split-button__main" type="button">…</button>
        <button class="m3-split-button__toggle" type="button"
                data-m3-menu-trigger aria-haspopup="menu"
@@ -17,25 +17,55 @@
        <div class="m3-menu" id="menu-1" role="menu" popover="manual">…</div>
      </div>
 
-   Geometría publicada (SplitButtonSmall / SplitButtonXSmall, tokens 18_0_18):
-   altura 40 / 32, BetweenSpace 2, radio exterior 50 %, radio interior 4,
-   flecha de 48 de ancho con icono de 22 y padding 13/13, giro de 180°.
+   Cinco tallas (Split button 57994:15751). La talla se declara en la mitad
+   principal con las clases de `.m3-button` — de ahí salen tipografía e icono —
+   y el contenedor la lee con `:has()` para escalar la flecha, los radios y el
+   hueco icono-etiqueta. XSmall conserva el atajo `--sm` en el contenedor, que
+   también fija su hueco de 4 (el de `.m3-button` sería 8).
+
+     Talla    Alto  Padding principal  Flecha  Icono flecha  Desfase  Radio int.  Hover/pressed
+     XSmall    32      12 / 10            48        22          -1         4             8
+     Small     40      16 / 12            48        22          -1         4            12
+     Medium    56      24 / 24            56        26          -2         4            12
+     Large     96      48 / 48            96        38          -3         8            20
+     XLarge   136      64 / 64           136        50          -6        12            20
+
+   BetweenSpace 2, radio exterior = media altura en cada mitad, borde outlined
+   de 1 dp en las cinco tallas. Hover y pulsado cambian solo la esquina
+   interior (la que da al hueco) y la capa al 8 %; Selected — `aria-expanded`
+   mientras el menú está abierto o `aria-pressed` en un uso de alternancia —
+   sube los cuatro radios a la media altura y lleva la capa al 10 %.
    ========================================================================== */
 
 .m3-split-button {
   /* --- Tokens del componente -------------------------------------------- */
-  --m3-split-button-height: 40px; /* SplitButtonSmall ContainerHeight 40.0.dp */
+  --m3-split-button-height: 40px; /* Small ContainerHeight 40.0.dp */
   --m3-split-button-gap: 2px; /* BetweenSpace 2.0.dp */
-  --m3-split-button-inner-radius: var(--md-sys-shape-corner-extra-small); /* Inner corner 4dp (S/XS) */
-  --m3-split-button-main-pad-start: 16px; /* LeadingButtonLeadingSpace 16.0.dp */
-  --m3-split-button-main-pad-end: 12px; /* LeadingButtonTrailingSpace 12.0.dp */
-  --m3-split-button-toggle-size: 48px; /* 13 + 22 + 13 = TrailingButton 48dp */
-  --m3-split-button-icon-size: 22px; /* TrailingIconSize 22.0.dp */
-  /* (alto visible - 48 del target) / 2: negativo, hacia fuera */
-  --m3-split-button-target-inset: calc(
-    (var(--m3-split-button-height) - 48px) / 2
-  );
+  /* Hueco icono-etiqueta de la principal (IconLabelSpace del kit: 4 · 8 · 8 ·
+   * 12 · 16). Se declara por talla porque XSmall puede pedirse solo con el
+   * atajo `--sm` del contenedor, sin clase en `.m3-button`, y entonces el hueco
+   * se quedaba en el 8 de Small. */
+  --m3-split-button-main-gap: var(--space-2); /* Small IconLabelSpace 8.0.dp */
+  --m3-split-button-main-pad-start: 16px; /* Small LeadingButtonLeadingSpace 16.0.dp */
+  --m3-split-button-main-pad-end: 12px; /* Small LeadingButtonTrailingSpace 12.0.dp */
+  /* XSmall y Small miden 48 de ancho con 32/40 de alto; de Medium en adelante
+   * la flecha es un cuadrado de la altura. */
+  --m3-split-button-toggle-size: max(48px, var(--m3-split-button-height));
+  --m3-split-button-icon-size: 22px; /* TrailingIconSize 22.0.dp (XS y S) */
   --m3-split-button-icon-offset: -1px; /* Menu icon offset from center, S: -1dp */
+  /* El desfase se espeja en RTL sin duplicar el valor por talla. */
+  --m3-split-button-icon-shift: var(--m3-split-button-icon-offset);
+  /* Target de 48: en XS y S la caja visible es más baja y el ::after crece
+   * hacia fuera; de Medium en adelante la caja ya llega y no se toca. */
+  --m3-split-button-target-inset: min(
+    0px,
+    calc((var(--m3-split-button-height) - 48px) / 2)
+  );
+
+  /* Esquina interior en reposo (la que da al hueco): 4 en XS/S/M, 8 en L y 12
+   * en XL. En hover y pulsado sube al valor de la talla (8 · 12 · 12 · 20 · 20). */
+  --m3-split-button-inner-radius: var(--md-sys-shape-corner-extra-small); /* 4 */
+  --m3-split-button-inner-radius-active: var(--md-sys-shape-corner-medium); /* 12 */
 
   /* El estado vivo de cada radio. Las reglas de hover, foco y pulsado solo
    * cambian estas variables; las longhands de cada mitad las consumen. */
@@ -48,20 +78,16 @@
   --m3-split-button-main-inner-radius: var(--m3-split-button-inner-radius);
   --m3-split-button-toggle-inner-radius: var(--m3-split-button-inner-radius);
 
+  /* Capa del estado seleccionado: el kit la publica al 10 %, por encima del
+   * hover (8 %). */
+  --m3-split-button-selected-layer: 0.1;
+  /* Sombra del elevado: escala con la talla como en `.m3-button`. */
+  --m3-split-button-elevation: var(--md-sys-elevation-level-1);
+
   /* Filled es el valor por defecto; cada variante los redefine. */
   --m3-split-button-container-color: var(--md-sys-color-primary);
   --m3-split-button-content-color: var(--md-sys-color-on-primary);
   --m3-split-button-ring-color: var(--md-sys-color-on-primary);
-  --m3-split-button-disabled-container: color-mix(
-    in oklab,
-    var(--md-sys-color-primary) 10%,
-    transparent
-  );
-  --m3-split-button-disabled-content: color-mix(
-    in oklab,
-    var(--md-sys-color-on-surface) 38%,
-    transparent
-  );
 
   position: relative;
   display: inline-flex;
@@ -71,19 +97,60 @@
   vertical-align: middle;
 }
 
-/* --- Tamaño pequeño ------------------------------------------------------- */
+/* --- Tallas --------------------------------------------------------------- */
 
-.m3-split-button--sm {
-  --m3-split-button-height: 32px; /* SplitButtonXSmall ContainerHeight 32.0.dp */
+/* XSmall. El atajo `--sm` del contenedor se conserva; si la talla viaja en la
+ * mitad principal, `:has()` la lee igual. La tipografía no cambia (label-large
+ * en XS y S), así que el atajo no necesita tocar `.m3-button`. */
+.m3-split-button--sm,
+.m3-split-button:has(> :is(.m3-button--xs, .m3-button--sm)) {
+  --m3-split-button-height: 32px; /* XSmall ContainerHeight 32.0.dp */
+  --m3-split-button-main-gap: var(--space-1); /* XSmall IconLabelSpace 4.0.dp */
   --m3-split-button-main-pad-start: 12px; /* XSmall LeadingButtonLeadingSpace 12.0.dp */
   --m3-split-button-main-pad-end: 10px; /* XSmall LeadingButtonTrailingSpace 10.0.dp */
+  --m3-split-button-inner-radius-active: var(--md-sys-shape-corner-small); /* 8 */
 }
 
-/* El target del botón principal lo calcula `.m3-button::after` con la altura
- * de 40. En --sm la caja baja a 32 sin cambiar la clase del botón, así que el
- * ajuste de `.m3-button--sm` se repite aquí; sin él el target queda en 40. */
-.m3-split-button--sm .m3-split-button__main::after {
-  inset-block: calc(-8px - var(--m3-button-border-width, 0px));
+/* Medium, Large y XLarge. Medium solo necesita altura, padding e icono; Large
+ * y XLarge suben además el radio interior en reposo (8 y 12) y la sombra del
+ * elevado. La tipografía y el hueco icono-etiqueta llegan con la clase de
+ * `.m3-button` de la mitad principal; aquí solo se replica lo que usa la
+ * flecha. */
+.m3-split-button:has(> .m3-button--md) {
+  --m3-split-button-height: 56px; /* Medium ContainerHeight 56.0.dp */
+  --m3-split-button-main-gap: var(--space-2); /* Medium IconLabelSpace 8.0.dp */
+  --m3-split-button-main-pad-start: var(--space-5); /* 24 */
+  --m3-split-button-main-pad-end: var(--space-5); /* 24 */
+  --m3-split-button-icon-size: 26px;
+  --m3-split-button-icon-offset: -2px;
+  /* Explícito: si el contenedor conserva `--sm`, la regla de XSmall (0,1,0)
+   * dejaría el hover en 8 en vez del 12 de Medium. */
+  --m3-split-button-inner-radius-active: var(--md-sys-shape-corner-medium);
+  --m3-split-button-elevation: var(--md-sys-elevation-level-2);
+}
+
+.m3-split-button:has(> .m3-button--lg) {
+  --m3-split-button-height: 96px; /* Large ContainerHeight 96.0.dp */
+  --m3-split-button-main-gap: var(--space-3); /* Large IconLabelSpace 12.0.dp */
+  --m3-split-button-main-pad-start: var(--space-7); /* 48 */
+  --m3-split-button-main-pad-end: var(--space-7); /* 48 */
+  --m3-split-button-icon-size: 38px;
+  --m3-split-button-icon-offset: -3px;
+  --m3-split-button-inner-radius: var(--md-sys-shape-corner-small); /* 8 */
+  --m3-split-button-inner-radius-active: var(--md-sys-shape-corner-large-increased); /* 20 */
+  --m3-split-button-elevation: var(--md-sys-elevation-level-3);
+}
+
+.m3-split-button:has(> .m3-button--xl) {
+  --m3-split-button-height: 136px; /* XLarge ContainerHeight 136.0.dp */
+  --m3-split-button-main-gap: var(--space-4); /* XLarge IconLabelSpace 16.0.dp */
+  --m3-split-button-main-pad-start: var(--space-8); /* 64 */
+  --m3-split-button-main-pad-end: var(--space-8); /* 64 */
+  --m3-split-button-icon-size: 50px;
+  --m3-split-button-icon-offset: -6px;
+  --m3-split-button-inner-radius: var(--md-sys-shape-corner-medium); /* 12 */
+  --m3-split-button-inner-radius-active: var(--md-sys-shape-corner-large-increased); /* 20 */
+  --m3-split-button-elevation: var(--md-sys-elevation-level-3);
 }
 
 /* --- Parte principal ------------------------------------------------------ */
@@ -96,6 +163,16 @@
 .m3-split-button .m3-split-button__main:active:not(:disabled) {
   flex: 0 1 auto;
   min-inline-size: 0;
+  /* La parte principal reusa `.m3-button`: si no hereda la altura del split,
+   * su padding vertical se calcula con los 40 por defecto y `--sm` deja de
+   * medir 32. */
+  --m3-button-height: var(--m3-split-button-height);
+  /* El hueco icono-etiqueta también viene del kit, no de `.m3-button`: en
+   * XSmall (atajo `--sm`) el botón no lleva clase de talla y mediría 8. */
+  --m3-button-gap: var(--m3-split-button-main-gap);
+  /* El outlined del split mide 1 dp en las cinco tallas, también en Large y
+   * XLarge, donde `.m3-button--lg/--xl` publican 2. */
+  --m3-button-border-width: 1px;
   min-block-size: var(--m3-split-button-height);
   padding-inline: var(--m3-split-button-main-pad-start)
     var(--m3-split-button-main-pad-end);
@@ -105,6 +182,14 @@
   border-end-start-radius: var(--m3-split-button-main-outer-radius);
   border-start-end-radius: var(--m3-split-button-main-inner-radius);
   border-end-end-radius: var(--m3-split-button-main-inner-radius);
+}
+
+/* Target de 48 en las dos tallas pequeñas. Reemplaza al ajuste que solo
+ * cubría `--sm`: `.m3-button::after` no conoce la talla del split. */
+.m3-split-button .m3-split-button__main::after {
+  inset-block: calc(
+    var(--m3-split-button-target-inset) - var(--m3-button-border-width, 0px)
+  );
 }
 
 /* --- Botón de la flecha --------------------------------------------------- */
@@ -158,7 +243,7 @@
 
 /* Target de 48 × 48 sin mover la caja visible. El ::after se resuelve contra
  * la caja de padding, así que se descuenta el borde de 1 px: 4 + 1 arriba y
- * abajo en 40 (9 en 32). En horizontal llega justo al borde de la caja. */
+ * abajo en 40 (9 en 32, 1 en 56 o más). En horizontal llega justo al borde. */
 .m3-split-button__toggle::after {
   content: "";
   position: absolute;
@@ -175,8 +260,9 @@
   font-size: var(--m3-split-button-icon-size);
   line-height: 1;
   pointer-events: none;
-  /* Corrección óptica de -1 dp mientras el botón no está seleccionado. */
-  translate: var(--m3-split-button-icon-offset) 0;
+  /* Corrección óptica: el kit descentra el glifo hacia el borde interior, con
+   * un desfase que crece con la talla. */
+  translate: var(--m3-split-button-icon-shift) 0;
   transition:
     transform var(--md-sys-motion-duration-medium)
       var(--md-sys-motion-easing-standard),
@@ -195,101 +281,56 @@
   --m3-split-button-container-color: var(--md-sys-color-secondary-container);
   --m3-split-button-content-color: var(--md-sys-color-on-secondary-container);
   --m3-split-button-ring-color: var(--md-sys-color-on-secondary-container);
-  --m3-split-button-disabled-container: color-mix(
-    in oklab,
-    var(--md-sys-color-secondary-container) 10%,
-    transparent
-  );
-  --m3-split-button-disabled-content: color-mix(
-    in oklab,
-    var(--md-sys-color-on-secondary-container) 38%,
-    transparent
-  );
 }
 
 .m3-split-button--elevated {
   --m3-split-button-container-color: var(--md-sys-color-surface-container-low);
   --m3-split-button-content-color: var(--md-sys-color-primary);
   --m3-split-button-ring-color: var(--md-sys-color-primary);
-  --m3-split-button-disabled-container: color-mix(
-    in oklab,
-    var(--md-sys-color-surface-container-low) 10%,
-    transparent
-  );
-  --m3-split-button-disabled-content: color-mix(
-    in oklab,
-    var(--md-sys-color-primary) 38%,
-    transparent
-  );
 }
 
 .m3-split-button--outlined {
   --m3-split-button-container-color: transparent;
   --m3-split-button-content-color: var(--md-sys-color-on-surface-variant);
   --m3-split-button-ring-color: var(--md-sys-color-primary);
-  --m3-split-button-disabled-container: transparent;
-  --m3-split-button-disabled-content: color-mix(
-    in oklab,
-    var(--md-sys-color-on-surface-variant) 38%,
-    transparent
-  );
 }
 
 /* El contorno es de cada parte, no compartido: entre las dos queda el hueco
- * de 2 dp que pide M3. */
+ * de 2 dp que pide M3. El kit usa `outline-variant`, no `outline`, en las cinco
+ * tallas. */
 .m3-split-button--outlined
   :is(.m3-split-button__main, .m3-split-button__toggle) {
-  border-color: var(--md-sys-color-outline);
+  border-color: var(--md-sys-color-outline-variant);
 }
 
 /* --- Elevación ------------------------------------------------------------ */
 
+/* El kit no publica sombra para el split elevado (sus variantes no llevan
+ * `effects`), pero sí para el botón elevado en las cinco tallas: se conserva,
+ * con el nivel de la talla, para que las dos piezas del mismo color se lean
+ * igual. La sombra no cambia entre estados, como en `.m3-button`. */
 .m3-split-button--elevated
   :is(.m3-split-button__main, .m3-split-button__toggle) {
-  box-shadow: var(--md-sys-elevation-level-1);
-}
-
-/* Elevación en hover. Solo con puntero fino: en táctil `:hover` se queda
- * pegado tras el toque y la sombra no baja, igual que en button.css. Cada
- * mitad tiene su propia interacción, así que solo se eleva la apuntada. */
-@media (hover: hover) {
-  .m3-split-button--elevated
-    :is(.m3-split-button__main, .m3-split-button__toggle):hover:not(:disabled) {
-    box-shadow: var(--md-sys-elevation-level-2);
-  }
-
-  /* Hover de las variantes con contenedor: nivel 1 (tokens de Button). */
-  .m3-split-button--filled
-    :is(.m3-split-button__main, .m3-split-button__toggle):hover:not(:disabled),
-  .m3-split-button--tonal
-    :is(.m3-split-button__main, .m3-split-button__toggle):hover:not(:disabled) {
-    box-shadow: var(--md-sys-elevation-level-1);
-  }
-}
-
-/* Al pulsar, el token vuelve a nivel 0 en filled/tonal y a nivel 1 en
- * elevated (PressedContainerElevation). Sin la regla de elevated, `:active`
- * seguía heredando el nivel 2 del hover. */
-.m3-split-button--filled
-  :is(.m3-split-button__main, .m3-split-button__toggle):active:not(:disabled),
-.m3-split-button--tonal
-  :is(.m3-split-button__main, .m3-split-button__toggle):active:not(:disabled) {
-  box-shadow: var(--md-sys-elevation-level-0);
-}
-
-.m3-split-button--elevated
-  :is(.m3-split-button__main, .m3-split-button__toggle):active:not(:disabled) {
-  box-shadow: var(--md-sys-elevation-level-1);
+  box-shadow: var(--m3-split-button-elevation);
 }
 
 /* --- Deshabilitado -------------------------------------------------------- */
 
-/* Contenedor al 10 % y contenido al 38 %: se aplica por parte para que el
- * hueco central siga mostrando el fondo de la página. */
+/* Contenedor on-surface al 10 % y contenido al 38 %, igual en las cuatro
+ * variantes: el kit no conserva el rol de color al deshabilitar. Se aplica por
+ * parte para que el hueco central siga mostrando el fondo de la página. */
 .m3-split-button .m3-split-button__main:disabled,
 .m3-split-button .m3-split-button__toggle:disabled {
-  background: var(--m3-split-button-disabled-container);
-  color: var(--m3-split-button-disabled-content);
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 10%,
+    transparent
+  );
+  color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 38%,
+    transparent
+  );
   box-shadow: var(--md-sys-elevation-level-0);
   cursor: not-allowed;
 }
@@ -298,7 +339,7 @@
   :is(.m3-split-button__main, .m3-split-button__toggle):disabled {
   border-color: color-mix(
     in oklab,
-    var(--md-sys-color-outline) 12%,
+    var(--md-sys-color-on-surface) 10%,
     transparent
   );
 }
@@ -310,14 +351,17 @@
 /* --- Estados -------------------------------------------------------------- */
 
 @media (hover: hover) {
-  /* `md.comp.split-button.small` publica esquina interior 12 en hover (y en
-   * pulsado): el pase anterior la había bajado a 8, más cerrada que el token. */
+  /* Hover y pulsado solo morfan la esquina que da al hueco: exterior intacto. */
   .m3-split-button__main:hover:not(:disabled) {
-    --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-medium);
+    --m3-split-button-main-inner-radius: var(
+      --m3-split-button-inner-radius-active
+    );
   }
 
   .m3-split-button__toggle:hover:not(:disabled) {
-    --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-medium);
+    --m3-split-button-toggle-inner-radius: var(
+      --m3-split-button-inner-radius-active
+    );
   }
 
   .m3-split-button__toggle:hover:not(:disabled)::before {
@@ -326,9 +370,9 @@
 }
 
 /* El anillo va por dentro: con 2 dp de hueco, un anillo exterior de 3 + 2 se
- * pegaría al de la parte vecina y las dos acciones se leerían como una.
- * El foco NO cambia la forma: M3 no publica una forma de foco y las reglas que
- * bajaban la esquina interior a 8 la dejaban en un tercer valor (ni 4 ni 12). */
+ * pegaría al de la parte vecina y las dos acciones se leerían como una. El kit
+ * lo dibuja exterior porque puede ocultarlo tras la mitad vecina; con `outline`
+ * eso no es posible sin markup extra. Se anota como desviación. */
 .m3-split-button .m3-split-button__main:focus-visible,
 .m3-split-button .m3-split-button__toggle:focus-visible {
   outline: 3px solid var(--m3-split-button-ring-color);
@@ -339,31 +383,36 @@
   opacity: var(--state-focus); /* 10 % */
 }
 
-/* Al pulsar la mitad se vuelve más cuadrada, como el resto de botones M3: el
- * radio exterior baja a CornerSmall (8) y el interior sube a CornerMedium (12),
- * que es lo que publican `pressed.inner.corner.size` y `hovered`. El borde, el
- * padding y la caja no cambian: solo el radio. */
+/* Al pulsar, el kit deja el exterior a media altura y sube solo el interior al
+ * valor de hover; la capa es la misma Opacity-08 que el hover (el 10 % es del
+ * ripple transitorio). */
 .m3-split-button__main:active:not(:disabled) {
-  --m3-split-button-main-inner-radius: var(--md-sys-shape-corner-medium);
-  --m3-split-button-main-outer-radius: var(--md-sys-shape-corner-small);
+  --m3-split-button-main-inner-radius: var(
+    --m3-split-button-inner-radius-active
+  );
 }
 
 .m3-split-button__toggle:active:not(:disabled) {
-  --m3-split-button-toggle-inner-radius: var(--md-sys-shape-corner-medium);
-  --m3-split-button-toggle-outer-radius: var(--md-sys-shape-corner-small);
+  --m3-split-button-toggle-inner-radius: var(
+    --m3-split-button-inner-radius-active
+  );
 }
 
 .m3-split-button__toggle:active:not(:disabled)::before {
-  opacity: var(--state-pressed); /* 10 % */
+  opacity: var(--state-hover); /* 8 % */
 }
 
 /* --- Abierto / seleccionado ----------------------------------------------- */
 
-/* TrailingInnerSelectedCornerCornerSizePercent 50: el radio interior sube al
- * 50 % y la flecha queda como cápsula. El icono se centra y gira 180°. Se usa
- * la mitad de la altura, no `corner-full` (999): con 999 el clamp aplastaba el
- * radio exterior a 0,4 px. */
-.m3-split-button__toggle[aria-expanded="true"]:not(:disabled) {
+/* Selected (TrailingSelected): el radio interior sube al 50 % — la flecha queda
+ * como cápsula — y la capa al 10 %. Se usa la mitad de la altura, no
+ * `corner-full` (999): con 999 el clamp aplastaba el radio exterior. Se llega
+ * desde `aria-expanded` mientras el menú está abierto y desde `aria-pressed`
+ * cuando el consumidor usa la flecha como alternancia. */
+.m3-split-button__toggle:is(
+    [aria-expanded="true"],
+    [aria-pressed="true"]
+  ):not(:disabled) {
   --m3-split-button-toggle-inner-radius: var(--m3-split-button-outer-radius);
 }
 
@@ -371,8 +420,16 @@
  * especificidad con el bloque de hover, esta regla —posterior— mantiene el
  * 10 %. `:not(:disabled)` evita que un toggle abierto y luego deshabilitado
  * conserve la capa frente a la regla de deshabilitado. */
-.m3-split-button__toggle[aria-expanded="true"]:not(:disabled)::before {
-  opacity: 0.1; /* 10 % de estado seleccionado */
+.m3-split-button__toggle:is(
+    [aria-expanded="true"],
+    [aria-pressed="true"]
+  ):not(:disabled)::before {
+  opacity: var(--m3-split-button-selected-layer);
+}
+
+/* El glifo se centra al seleccionar; solo el menú abierto lo gira. */
+.m3-split-button__toggle[aria-pressed="true"] .m3-icon {
+  translate: 0 0;
 }
 
 .m3-split-button__toggle[aria-expanded="true"] .m3-icon {
@@ -401,7 +458,9 @@
 /* --- RTL ------------------------------------------------------------------ */
 
 .m3-split-button:dir(rtl) {
-  --m3-split-button-icon-offset: 1px;
+  --m3-split-button-icon-shift: calc(
+    -1 * var(--m3-split-button-icon-offset)
+  );
 }
 
 /* --- Alto contraste ------------------------------------------------------- */
@@ -412,7 +471,7 @@
     border: 1px solid ButtonText;
   }
 
-  .m3-split-button__toggle[aria-expanded="true"] {
+  .m3-split-button__toggle:is([aria-expanded="true"], [aria-pressed="true"]) {
     border-color: Highlight;
   }
 

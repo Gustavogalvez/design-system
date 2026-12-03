@@ -126,24 +126,33 @@
           Lista horizontal de elementos visuales sobre <code>&lt;ul&gt;</code> +
           <code>&lt;li&gt;</code> + <code>&lt;a&gt;</code>. Scroll nativo
           (<code>overflow-x: auto</code> + scroll-snap), sin JavaScript: rueda, trackpad,
-          táctil, <kbd>Tab</kbd> y puntos ancla. Multi-browse, hero y uncontained.
+          táctil, <kbd>Tab</kbd>, puntos ancla y controles ancla. Las cinco disposiciones
+          del kit —multi-browse, hero, hero centrado, uncontained y multi-relación de
+          aspecto— más el modo de pantalla completa.
         </p>
       </header>
 
       <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Multi-browse</h2>
         <p class="m3-type-body-medium hint">
-          Grande, mediano y pequeño conviviendo. Radio 28, separación 8 y padding lateral 16.
-          El pequeño siempre queda parcialmente visible: esa es la señal de que hay más,
-          porque la barra de scroll está oculta. Desplaza con trackpad o táctil.
+          Grande, mediano y pequeño conviviendo. Grande 188 × 204, mediano 120 × 204 y
+          pequeño 56 × 204: los tres anchos de la fila móvil del kit, con radio 28,
+          separación 8 y padding lateral 16. El pequeño (solo imagen) siempre queda
+          parcialmente visible: esa es la señal de que hay más, porque la barra de scroll
+          está oculta.
         </p>
         <div class="frame">
           <div class="frame__note">
             <p class="m3-type-title-small">Cartelera del fin de semana</p>
             <p class="m3-type-body-small">7 elementos · snap obligatorio</p>
           </div>
-          <div class="m3-carousel m3-carousel--multi-browse">
-            <ul class="m3-carousel__scroller" role="list" aria-label="Cartelera del fin de semana">
+          <div
+            class="m3-carousel m3-carousel--multi-browse"
+            role="region"
+            aria-roledescription="carrusel"
+            aria-label="Cartelera del fin de semana"
+          >
+            <ul class="m3-carousel__scroller" role="list">
               <li class="m3-carousel__item m3-carousel__item--large">
                 <a class="m3-carousel__link" href="#mb-1">
                   <img
@@ -241,17 +250,40 @@
       <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Hero</h2>
         <p class="m3-type-body-medium hint">
-          Un elemento grande por vista con el siguiente asomando. Radio 28 y
-          <code>scroll-snap-stop: always</code>: se recorre de uno en uno. Los puntos son
-          enlaces ancla —sin JS— y su caja táctil mide 48.
+          Un elemento grande por vista —316 × 204 en 412, el 83,16 % del contenido— con el
+          siguiente asomando 56. Radio 28 y <code>scroll-snap-stop: always</code>: se
+          recorre de uno en uno. Los puntos y las flechas son enlaces ancla —sin JS— y su
+          caja táctil mide 48. Aquí el alto sube a 320 porque la página es ancha; el valor
+          del kit (204) es el de por defecto.
         </p>
         <div class="frame">
           <div class="frame__bar">
             <span class="m3-type-title-small">Estrenos de la semana</span>
-            <a class="m3-type-label-large" href="#estrenos-todos">Ver todo</a>
+            <div class="m3-carousel__controls">
+              <a
+                class="m3-carousel__control"
+                href="#hero-5"
+                aria-label="Anterior: Cartas del sur"
+              >
+                <span class="m3-icon" aria-hidden="true">chevron_left</span>
+              </a>
+              <a
+                class="m3-carousel__control"
+                href="#hero-2"
+                aria-label="Siguiente: Bajo el agua clara"
+              >
+                <span class="m3-icon" aria-hidden="true">chevron_right</span>
+              </a>
+            </div>
           </div>
-          <div class="m3-carousel m3-carousel--hero">
-            <ul class="m3-carousel__scroller" role="list" aria-label="Estrenos de la semana">
+          <div
+            class="m3-carousel m3-carousel--hero"
+            role="region"
+            aria-roledescription="carrusel"
+            aria-label="Estrenos de la semana"
+            style="--m3-carousel-item-block-size: 320px"
+          >
+            <ul class="m3-carousel__scroller" role="list">
               <li class="m3-carousel__item" id="hero-1">
                 <a class="m3-carousel__link" href="#hero-1">
                   <img
@@ -348,15 +380,131 @@
       </section>
 
       <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Hero centrado</h2>
+        <p class="m3-type-body-medium hint">
+          La tarjeta activa va centrada y las vecinas asoman 56 por cada lado: 252 × 204 en
+          412, con <code>scroll-snap-align: center</code> y dos espaciadores en los extremos
+          para que la primera y la última también queden centradas. El kit dibuja la fila en
+          mitad del recorrido; en reposo la primera tarjeta se centra y deja libre el hueco
+          del asomo anterior.
+        </p>
+        <div class="frame" style="max-inline-size: 412px">
+          <div
+            class="m3-carousel m3-carousel--center-aligned-hero"
+            role="region"
+            aria-roledescription="carrusel"
+            aria-label="Selección de la semana"
+          >
+            <ul class="m3-carousel__scroller" role="list">
+              <li class="m3-carousel__item" id="ca-1">
+                <a class="m3-carousel__link" href="#ca-1">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%235b7fb8'/%3E%3Ccircle cx='300' cy='70' r='100' fill='%23ffffff' fill-opacity='.16'/%3E%3Cpath d='M0 300L140 130 280 300Z' fill='%23000' fill-opacity='.16'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Ciudad abierta</span>
+                    <span class="m3-carousel__label">Arquitectura · 45 min</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item" id="ca-2">
+                <a class="m3-carousel__link" href="#ca-2">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23704f8c'/%3E%3Ccircle cx='120' cy='200' r='90' fill='%23ffffff' fill-opacity='.14'/%3E%3Crect x='250' y='40' width='110' height='110' rx='28' fill='%23ffffff' fill-opacity='.12'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Talleres de barrio</span>
+                    <span class="m3-carousel__label">Oficios · 30 min</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item" id="ca-3">
+                <a class="m3-carousel__link" href="#ca-3">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%233f7f6c'/%3E%3Cpath d='M0 280L120 60 240 280Z' fill='%23ffffff' fill-opacity='.16'/%3E%3Cpath d='M180 300L310 100 400 300Z' fill='%23000' fill-opacity='.12'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Rutas de agua</span>
+                    <span class="m3-carousel__label">Naturaleza · 1 h</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item" id="ca-4">
+                <a class="m3-carousel__link" href="#ca-4">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23b07a3c'/%3E%3Ccircle cx='210' cy='140' r='110' fill='%23ffffff' fill-opacity='.14'/%3E%3Ccircle cx='210' cy='140' r='52' fill='%23000' fill-opacity='.1'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Cocina de mercado</span>
+                    <span class="m3-carousel__label">Gastronomía · 25 min</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item" id="ca-5">
+                <a class="m3-carousel__link" href="#ca-5">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%238a4f68'/%3E%3Ccircle cx='90' cy='90' r='70' fill='%23ffffff' fill-opacity='.16'/%3E%3Cpath d='M0 300L400 150 400 300Z' fill='%23000' fill-opacity='.14'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Voces del sur</span>
+                    <span class="m3-carousel__label">Música · 1 h 20 min</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+            <div class="m3-carousel__dots" role="group" aria-label="Posiciones de la selección">
+              <a
+                class="m3-carousel__dot"
+                href="#ca-1"
+                aria-current="true"
+                aria-label="Ir a la posición 1"
+              >
+                <span class="m3-carousel__dot-mark" aria-hidden="true"></span>
+              </a>
+              <a class="m3-carousel__dot" href="#ca-2" aria-label="Ir a la posición 2">
+                <span class="m3-carousel__dot-mark" aria-hidden="true"></span>
+              </a>
+              <a class="m3-carousel__dot" href="#ca-3" aria-label="Ir a la posición 3">
+                <span class="m3-carousel__dot-mark" aria-hidden="true"></span>
+              </a>
+              <a class="m3-carousel__dot" href="#ca-4" aria-label="Ir a la posición 4">
+                <span class="m3-carousel__dot-mark" aria-hidden="true"></span>
+              </a>
+              <a class="m3-carousel__dot" href="#ca-5" aria-label="Ir a la posición 5">
+                <span class="m3-carousel__dot-mark" aria-hidden="true"></span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Uncontained</h2>
         <p class="m3-type-body-medium hint">
           Tamaño único y flujo hasta el borde: sin padding final, el siguiente elemento se
-          corta contra la ventana. Snap de proximidad, que suaviza al soltar sin secuestrar
-          el gesto.
+          corta contra la ventana. En 412 la tarjeta mide 154 × 204 (38,9 % del contenido,
+          dos y media a la vista) y en contenedores anchos se queda en los 163 del kit, así
+          que el carrusel crece mostrando más tarjetas. Snap de proximidad, que suaviza al
+          soltar sin secuestrar el gesto.
         </p>
         <div class="frame">
-          <div class="m3-carousel m3-carousel--uncontained">
-            <ul class="m3-carousel__scroller" role="list" aria-label="Recomendaciones">
+          <div
+            class="m3-carousel m3-carousel--uncontained"
+            role="region"
+            aria-roledescription="carrusel"
+            aria-label="Recomendaciones"
+          >
+            <ul class="m3-carousel__scroller" role="list">
               <li class="m3-carousel__item">
                 <a class="m3-carousel__link" href="#un-1">
                   <img
@@ -428,17 +576,183 @@
       </section>
 
       <section>
-        <h2 class="m3-type-title-large m3-type--emphasized">Alturas distintas</h2>
+        <h2 class="m3-type-title-large m3-type--emphasized">Multi-relación de aspecto</h2>
         <p class="m3-type-body-medium hint">
-          El alto es un mínimo, no una altura fija: se ajusta por elemento con
-          <code>--m3-carousel-item-block-size</code>. Los elementos se centran en vertical y
-          el texto puede crecer al 200 % sin recortarse.
+          Tarjetas de 204 de alto cuyo ancho sale de la proporción: <code>16:9</code> 362,
+          <code>4:3</code> 271, <code>1:1</code> 204, <code>3:4</code> 153 y
+          <code>9:16</code> 116, las cinco del set Multi-ratio items del kit. El alto manda
+          (204) y el ancho se calcula; en pantallas estrechas la tarjeta ancha se recorta
+          contra el scroller, como en el kit.
         </p>
         <div class="frame">
-          <div class="m3-carousel m3-carousel--multi-browse">
-            <ul class="m3-carousel__scroller" role="list" aria-label="Alturas mixtas">
-              <li class="m3-carousel__item m3-carousel__item--large">
-                <a class="m3-carousel__link" href="#alt-1" style="--m3-carousel-item-block-size: 260px">
+          <div
+            class="m3-carousel m3-carousel--multi-aspect"
+            role="region"
+            aria-roledescription="carrusel"
+            aria-label="Formatos"
+          >
+            <ul class="m3-carousel__scroller" role="list">
+              <li class="m3-carousel__item m3-carousel__item--16-9">
+                <a class="m3-carousel__link" href="#ma-1">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 225'%3E%3Crect width='400' height='225' fill='%234f6f9e'/%3E%3Ccircle cx='320' cy='50' r='70' fill='%23ffffff' fill-opacity='.16'/%3E%3Cpath d='M0 225L140 90 280 225Z' fill='%23000' fill-opacity='.14'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Panorámica</span>
+                    <span class="m3-carousel__label">16:9</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--4-3">
+                <a class="m3-carousel__link" href="#ma-2">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%235c8a5d'/%3E%3Ccircle cx='110' cy='90' r='70' fill='%23ffffff' fill-opacity='.18'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Clásica</span>
+                    <span class="m3-carousel__label">4:3</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--1-1">
+                <a class="m3-carousel__link" href="#ma-3">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Crect width='300' height='300' fill='%23b07a3c'/%3E%3Ccircle cx='150' cy='150' r='90' fill='%23ffffff' fill-opacity='.15'/%3E%3Ccircle cx='150' cy='150' r='42' fill='%23000' fill-opacity='.1'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Cuadrada</span>
+                    <span class="m3-carousel__label">1:1</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--3-4">
+                <a class="m3-carousel__link" href="#ma-4">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400'%3E%3Crect width='300' height='400' fill='%23704f8c'/%3E%3Ccircle cx='150' cy='120' r='80' fill='%23ffffff' fill-opacity='.14'/%3E%3Cpath d='M0 400L300 200 300 400Z' fill='%23000' fill-opacity='.12'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Retrato</span>
+                    <span class="m3-carousel__label">3:4</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item m3-carousel__item--9-16">
+                <a class="m3-carousel__link" href="#ma-5" aria-label="Vertical 9:16">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 225 400'%3E%3Crect width='225' height='400' fill='%233f7f86'/%3E%3Ccircle cx='112' cy='130' r='70' fill='%23ffffff' fill-opacity='.16'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Historia</span>
+                    <span class="m3-carousel__label">9:16</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Pantalla completa</h2>
+        <p class="m3-type-body-medium hint">
+          Una tarjeta por vista, a sangre: sin padding en el scroller y el mismo radio 28. El
+          kit la dibuja de 412 × 892; aquí el alto se acota a 420 para que la página siga
+          siendo navegable, con <code>--m3-carousel-full-screen-block-size</code>. El alto por
+          defecto es la ventana (<code>100dvh</code>).
+        </p>
+        <div class="frame">
+          <div class="frame__bar">
+            <span class="m3-type-title-small">Galería a pantalla completa</span>
+            <div class="m3-carousel__controls">
+              <a class="m3-carousel__control" href="#fs-3" aria-label="Anterior: Una por vista">
+                <span class="m3-icon" aria-hidden="true">chevron_left</span>
+              </a>
+              <a class="m3-carousel__control" href="#fs-2" aria-label="Siguiente: Sin márgenes">
+                <span class="m3-icon" aria-hidden="true">chevron_right</span>
+              </a>
+            </div>
+          </div>
+          <div
+            class="m3-carousel m3-carousel--full-screen"
+            role="region"
+            aria-roledescription="carrusel"
+            aria-label="Galería a pantalla completa"
+            style="--m3-carousel-full-screen-block-size: 420px"
+          >
+            <ul class="m3-carousel__scroller" role="list">
+              <li class="m3-carousel__item" id="fs-1">
+                <a class="m3-carousel__link" href="#fs-1">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 900'%3E%3Crect width='400' height='900' fill='%236b4f9e'/%3E%3Ccircle cx='300' cy='180' r='150' fill='%23ffffff' fill-opacity='.12'/%3E%3Cpath d='M0 900L180 380 400 900Z' fill='%23000' fill-opacity='.18'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Todo el alto</span>
+                    <span class="m3-carousel__label">1 de 3 · desliza</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item" id="fs-2">
+                <a class="m3-carousel__link" href="#fs-2">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 900'%3E%3Crect width='400' height='900' fill='%233f7f6c'/%3E%3Ccircle cx='120' cy='520' r='140' fill='%23ffffff' fill-opacity='.14'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Sin márgenes</span>
+                    <span class="m3-carousel__label">2 de 3 · desliza</span>
+                  </span>
+                </a>
+              </li>
+              <li class="m3-carousel__item" id="fs-3">
+                <a class="m3-carousel__link" href="#fs-3">
+                  <img
+                    class="m3-carousel__media"
+                    alt=""
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 900'%3E%3Crect width='400' height='900' fill='%23a9763d'/%3E%3Cpath d='M0 900L400 300 400 900Z' fill='%23ffffff' fill-opacity='.12'/%3E%3C/svg%3E"
+                  />
+                  <span class="m3-carousel__content">
+                    <span class="m3-carousel__title">Una por vista</span>
+                    <span class="m3-carousel__label">3 de 3 · desliza</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Alturas distintas</h2>
+        <p class="m3-type-body-medium hint">
+          El alto por defecto es 204, el de las tarjetas del kit; es un mínimo, no una altura
+          fija, y se ajusta por elemento con <code>--m3-carousel-item-block-size</code> en el
+          <code>&lt;li&gt;</code>. Los elementos se centran en vertical y el título crece al
+          200 % sin recortarse: la tarjeta gana alto. La etiqueta es de una línea y abrevia
+          con puntos suspensivos.
+        </p>
+        <div class="frame">
+          <div
+            class="m3-carousel m3-carousel--multi-browse"
+            role="region"
+            aria-roledescription="carrusel"
+            aria-label="Alturas mixtas"
+          >
+            <ul class="m3-carousel__scroller" role="list">
+              <li class="m3-carousel__item m3-carousel__item--large" style="--m3-carousel-item-block-size: 260px">
+                <a class="m3-carousel__link" href="#alt-1">
                   <img
                     class="m3-carousel__media"
                     alt=""
@@ -450,8 +764,8 @@
                   </span>
                 </a>
               </li>
-              <li class="m3-carousel__item m3-carousel__item--medium">
-                <a class="m3-carousel__link" href="#alt-2" style="--m3-carousel-item-block-size: 180px">
+              <li class="m3-carousel__item m3-carousel__item--medium" style="--m3-carousel-item-block-size: 180px">
+                <a class="m3-carousel__link" href="#alt-2">
                   <img
                     class="m3-carousel__media"
                     alt=""
@@ -463,11 +777,10 @@
                   </span>
                 </a>
               </li>
-              <li class="m3-carousel__item m3-carousel__item--small">
+              <li class="m3-carousel__item m3-carousel__item--small" style="--m3-carousel-item-block-size: 220px">
                 <a
                   class="m3-carousel__link"
                   href="#alt-3"
-                  style="--m3-carousel-item-block-size: 220px"
                   aria-label="Alto 220, pequeño"
                 >
                   <img
@@ -480,8 +793,8 @@
                   </span>
                 </a>
               </li>
-              <li class="m3-carousel__item m3-carousel__item--large">
-                <a class="m3-carousel__link" href="#alt-4" style="--m3-carousel-item-block-size: 320px">
+              <li class="m3-carousel__item m3-carousel__item--large" style="--m3-carousel-item-block-size: 320px">
+                <a class="m3-carousel__link" href="#alt-4">
                   <img
                     class="m3-carousel__media"
                     alt=""
@@ -501,12 +814,18 @@
       <section>
         <h2 class="m3-type-title-large m3-type--emphasized">En 320 px</h2>
         <p class="m3-type-body-medium hint">
-          Ancho de móvil compacto: el grande y el mediano caben y el pequeño asoma recortado.
-          El texto se mantiene en una o dos líneas.
+          Ancho de móvil compacto: el grande se reduce al 49,47 % del contenido, el mediano al
+          31,58 % y el pequeño se queda en 56. La tarjeta mediana baja a 96 y, con 64 de
+          texto, pierde el título (la etiqueta sigue); la grande conserva las dos líneas.
         </p>
         <div class="frame frame--narrow">
-          <div class="m3-carousel m3-carousel--multi-browse">
-            <ul class="m3-carousel__scroller" role="list" aria-label="Cartelera compacta">
+          <div
+            class="m3-carousel m3-carousel--multi-browse"
+            role="region"
+            aria-roledescription="carrusel"
+            aria-label="Cartelera compacta"
+          >
+            <ul class="m3-carousel__scroller" role="list">
               <li class="m3-carousel__item m3-carousel__item--large">
                 <a class="m3-carousel__link" href="#sm-1">
                   <img
@@ -570,8 +889,13 @@
           el título mide lo mismo que sobre el fondo aunque la imagen sea clara.
         </p>
         <div class="frame" data-mode="light">
-          <div class="m3-carousel m3-carousel--multi-browse">
-            <ul class="m3-carousel__scroller" role="list" aria-label="Cartelera en claro">
+          <div
+            class="m3-carousel m3-carousel--multi-browse"
+            role="region"
+            aria-roledescription="carrusel"
+            aria-label="Cartelera en claro"
+          >
+            <ul class="m3-carousel__scroller" role="list">
               <li class="m3-carousel__item m3-carousel__item--large">
                 <a class="m3-carousel__link" href="#lt-1">
                   <img
@@ -635,8 +959,13 @@
           derecha y no hay <code>left</code>, <code>right</code> ni <code>translateX</code>.
         </p>
         <div class="frame" dir="rtl" lang="ar">
-          <div class="m3-carousel m3-carousel--multi-browse">
-            <ul class="m3-carousel__scroller" role="list" aria-label="فعاليات نهاية الأسبوع">
+          <div
+            class="m3-carousel m3-carousel--multi-browse"
+            role="region"
+            aria-roledescription="carrusel"
+            aria-label="فعاليات نهاية الأسبوع"
+          >
+            <ul class="m3-carousel__scroller" role="list">
               <li class="m3-carousel__item m3-carousel__item--large">
                 <a class="m3-carousel__link" href="#rtl-1">
                   <img
@@ -700,8 +1029,13 @@
           0.38 y fuera del orden de tabulación. No se anuncia como enlace porque no lo es.
         </p>
         <div class="frame">
-          <div class="m3-carousel m3-carousel--multi-browse">
-            <ul class="m3-carousel__scroller" role="list" aria-label="Funciones no disponibles">
+          <div
+            class="m3-carousel m3-carousel--multi-browse"
+            role="region"
+            aria-roledescription="carrusel"
+            aria-label="Funciones no disponibles"
+          >
+            <ul class="m3-carousel__scroller" role="list">
               <li class="m3-carousel__item m3-carousel__item--large">
                 <a class="m3-carousel__link" href="#dis-1">
                   <img
@@ -757,17 +1091,22 @@
           <p>
             La tarjeta es un solo objetivo: el enlace la llena y <kbd>Tab</kbd> recorre una
             parada por elemento. Al enfocar una tarjeta fuera de la vista, el navegador la
-            trae y el snap la alinea.
+            trae y el snap la alinea. El carrusel es <code>role="region"</code> con
+            <code>aria-roledescription="carrusel"</code> y <code>aria-label</code>; los
+            controles anterior/siguiente son enlaces de 48 × 48 con anillo de foco.
           </p>
           <p>
             La barra de scroll está oculta para no sumar altura; la señal de overflow es el
-            elemento siguiente, siempre recortado. No hay flechas ni controles dentro del
-            carrusel: «Ver todo» va fuera, debajo, con 4 de separación.
+            elemento siguiente, siempre recortado. El kit <strong>no modela indicadores</strong>
+            para el carrusel: los puntos y las flechas son una extensión del paquete. Las
+            flechas avanzan a un destino fijo, como los puntos, porque sin JS no hay «siguiente
+            según la posición actual»; con un behavior se cambian por
+            <code>&lt;button&gt;</code> manteniendo las clases.
           </p>
           <p>
-            Necesitan JavaScript: avance automático, botones anterior/siguiente, sincronizar
-            los puntos al desplazar a mano, el morphing de tamaño y el parallax. El CSS no
-            los incluye y el navegador no los puede resolver solo.
+            Necesitan JavaScript: avance automático, sincronizar los puntos y las flechas al
+            desplazar a mano, el morphing de tamaño y el parallax. El CSS no los incluye y el
+            navegador no los puede resolver solo.
           </p>
           <p>
             Con <code>prefers-reduced-motion</code> se apagan el scroll suave y la escala de

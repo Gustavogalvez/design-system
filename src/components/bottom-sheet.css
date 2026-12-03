@@ -6,11 +6,13 @@
    - Modal: encima de un scrim, role="dialog" aria-modal="true", con foco
      atrapado. Su comportamiento está en src/behaviors/bottom-sheet.js.
 
-   Geometría publicada (SheetBottom v0_210 + guía de bottom sheets):
-   radio 28 solo en las esquinas superiores, ancho completo hasta 640, handle
-   de 32 × 4 con target de 48 (22 arriba + 4 + 22 abajo), color de contenedor
-   surface-container-low, handle en on-surface-variant, elevación 1 y scrim
-   en modal. La hoja modal arranca como máximo al 50 % del alto de la ventana.
+   Geometría del kit (Set `Bottom sheet` 51827:5859, 412 × 480 por variante):
+   radio 28 solo en las esquinas superiores, ancho completo, padding de 16 en
+   cabecera y contenido, handle de 32 × 4 centrado en un área de 36 (16 + 4 +
+   16), relleno surface-container-low, handle en outline, elevación 1 en la
+   standard y scrim negro al 32 % en la modal. El kit no modela ventanas
+   grandes: el tope de 640 y los márgenes de 56 salen de la guía, no del set.
+   La hoja modal arranca como máximo al 50 % del alto de la ventana.
    ========================================================================== */
 
 /* --- Contenedor común -----------------------------------------------------
@@ -22,16 +24,25 @@
   /* --- Tokens del componente -------------------------------------------- */
   --m3-bottom-sheet-max-inline-size: 640px; /* max-width de la guía */
   --m3-bottom-sheet-shape: var(--md-sys-shape-corner-extra-large); /* CornerExtraLargeTop 28 */
-  /* Padding del contenido: 16 en bloque y 24 en línea. M3 no publica el
-     padding interno de la hoja; el 24 coincide con el de las side sheets y
-     el 16 con la retícula base de 4. */
+  /* Padding de la cabecera y del contenido: 16 en línea, el que publica el
+     kit (Header 52101:25676 con 16 de padding y bloque Content con la zona
+     segura a 16 del borde). Los 24 anteriores no estaban en el kit. */
   --m3-bottom-sheet-padding-block: var(--space-4);
-  --m3-bottom-sheet-padding-inline: var(--space-5);
+  --m3-bottom-sheet-padding-inline: var(--space-4);
   --m3-bottom-sheet-handle-width: 32px; /* DockedDragHandleWidth 32.0.dp */
   --m3-bottom-sheet-handle-height: 4px; /* DockedDragHandleHeight 4.0.dp */
-  --m3-bottom-sheet-handle-target: 48px; /* target accesible 48 */
+  /* Target horizontal: la barra de 32 más 8 de aire a cada lado. */
+  --m3-bottom-sheet-handle-target: 48px;
+  /* Área del handle en el kit: 16 + 4 + 16 = 36. Es también el target
+     vertical: el target no puede medir 48 de alto sin invadir la cabecera,
+     que empieza justo a 36 (ver el bloque «Drag handle»). */
+  --m3-bottom-sheet-handle-area: 36px;
+  /* Capa de estado del handle. La de 40 de un icon button no cabe en 36 sin
+     sobresalir por el borde superior de la hoja, que recorta con overflow:
+     clip; 32 deja 2 de aire arriba y abajo. */
+  --m3-bottom-sheet-handle-state-layer: 32px;
   --m3-bottom-sheet-close-size: 48px; /* target de icon button 48 */
-  --m3-bottom-sheet-handle-color: var(--md-sys-color-on-surface-variant);
+  --m3-bottom-sheet-handle-color: var(--md-sys-color-outline); /* Drag handle 51827:5862 */
   --m3-bottom-sheet-icon-size: 24px; /* IconSize 24.0.dp */
   --m3-bottom-sheet-state-layer: 40px; /* StateLayerSize 40.0.dp */
   --m3-bottom-sheet-background: var(--md-sys-color-surface-container-low);
@@ -106,8 +117,9 @@
   );
   /* Alto de partida de la animación: el contenido, acotado al 50 % de la
      ventana. Con ventanas muy bajas se garantiza el mínimo que mantiene
-     handle, contenido y acciones a la vista: 196 = 48 + 60 + 32 + 56. */
-  --m3-bottom-sheet-min-block-size: 196px;
+     handle, contenido y acciones a la vista: 172 = 36 (área del handle) +
+     48 (cabecera con el cierre) + 32 (padding del contenido) + 56 (acciones). */
+  --m3-bottom-sheet-min-block-size: 172px;
   --m3-bottom-sheet-collapsed-block-size: max(
     var(--m3-bottom-sheet-min-block-size),
     min(50dvh, var(--m3-bottom-sheet-max-block-size))
@@ -274,10 +286,15 @@
 }
 
 /* --- Drag handle ---------------------------------------------------------
-   Affordance opcional. Geometría 32 × 4 centrada dentro de un target de
-   48 × 48: 22 arriba + 4 + 22 abajo, los paddings que publica M3. Si el
-   elemento es un <button> (hoja redimensionable) hereda estados y foco; si es
-   un <div> (hoja estática) es decorativo y se marca aria-hidden.
+   Affordance opcional. El kit dibuja 32 × 4 centrados en un área de 36
+   (16 arriba + 4 + 16 abajo). El target es 48 de ancho por 36 de alto: 36 es
+   el alto del área del kit y el máximo que cabe sin pisar la cabecera, que
+   empieza justo a 36. Un target de 48 de alto solapaba 12 con la cabecera y
+   se comía el primer renglón del título cuando el texto cruzaba el centro
+   (medido: 296 px² del título en una hoja de 320). La barra, la capa de
+   estado y el anillo comparten centro. Si el elemento es un <button> (hoja
+   redimensionable) hereda estados y foco; si es un <div> (hoja estática) es
+   decorativo y se marca aria-hidden.
    ------------------------------------------------------------------------- */
 
 .m3-bottom-sheet__handle {
@@ -289,7 +306,7 @@
   flex: none;
   align-self: center; /* Drag handle alignment (horizontal): Center */
   inline-size: var(--m3-bottom-sheet-handle-target);
-  block-size: var(--m3-bottom-sheet-handle-target);
+  block-size: var(--m3-bottom-sheet-handle-area);
   margin: 0;
   padding: 0;
   border: 0;
@@ -307,7 +324,7 @@
   transition: color var(--md-sys-motion-effects-fast);
 }
 
-/* Capa de estado de 40 centrada en el target de 48. `z-index: -1` la deja
+/* Capa de estado de 32 centrada en el área de 36. `z-index: -1` la deja
    sobre el fondo transparente del botón y bajo la barra. */
 .m3-bottom-sheet__handle:is(button)::before {
   content: "";
@@ -315,8 +332,8 @@
   z-index: -1;
   inset: 0;
   margin: auto;
-  inline-size: var(--m3-bottom-sheet-state-layer);
-  block-size: var(--m3-bottom-sheet-state-layer);
+  inline-size: var(--m3-bottom-sheet-handle-state-layer);
+  block-size: var(--m3-bottom-sheet-handle-state-layer);
   border-radius: var(--md-sys-shape-corner-full);
   background: currentColor;
   opacity: 0;
@@ -366,6 +383,13 @@
   gap: var(--space-2);
   padding-block: var(--space-3) 0;
   padding-inline: var(--m3-bottom-sheet-padding-inline);
+}
+
+/* Con asa delante, el área de 36 ya deja 16 libres bajo la barra: la cabecera
+   no añade aire propio y el título arranca a 36 del borde, como el contenido
+   del kit. Sin asa no hay área que separe, así que se queda el 12. */
+.m3-bottom-sheet__handle + .m3-bottom-sheet__header {
+  padding-block-start: 0;
 }
 
 .m3-bottom-sheet__headline {

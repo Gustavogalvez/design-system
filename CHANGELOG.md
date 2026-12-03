@@ -3,6 +3,67 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.4.0 — 2026-12-03
+
+Paridad con el **Material 3 Design Kit** componente a componente (37
+componentes), medida contra el espejo local del kit: geometría, variantes,
+estados, color, tipografía y accesibilidad. Todo lo añadido es aditivo; los
+cambios visibles se listan abajo.
+
+### Añadido
+
+- **Tallas y formas**: `button` y `icon-button` cubren XSmall–XLarge con
+  `--square`; `fab` añade `--medium` y los roles plenos (`--*-filled`);
+  `extended-fab` y `fab-menu` exponen los seis colores del kit.
+- **Chip**: los cuatro tipos (`--assistive`, `--input`, `--suggestion`, filtro
+  base), `--elevated` y `.m3-chip-group--scroll`.
+- **Field**: familia `--filled`, slots `__leading`/`__trailing` y
+  `__counter` en el apoyo.
+- **List**: `__subheader` y trailing con checkbox, radio o switch.
+- **Segmented button**: densidades `--density-1/-2/-3` y modo solo icono.
+- **Slider**: cinco tallas, indicador de valor, marcas, modo centrado y rango.
+- **Surface**: `--level-0…5`, `--inverse` y `--outlined`.
+- **Dialog**: `__divider`; `time-picker` y `date-picker` completan el pie y la
+  anatomía del kit.
+- **Tabs**: indicador ceñido al contenido, forma con icono en línea y badge
+  accesible («Bandeja, 12 sin leer»).
+
+### Cambiado
+
+- `button --sm` pasa a ser el XSmall del kit: padding 12 (antes 16). El resto de
+  tallas son nuevas.
+- `menu` adopta la geometría expresiva: radio 16, `surface-container-low`,
+  elevación 3 e ítem de 48 con inset.
+- `loading-indicator` cambia el arco por la **forma sólida** del kit (markup
+  interno `<circle>` → `<rect>`); clases y contrato se conservan.
+- `navigation-rail`: `TopSpace` de 44 bajo la cabecera, menú de 56 y separación
+  entre destinos de 0 en el expandido.
+- `navigation-bar`: píldora del activo de 64×32 en la variante de 80.
+
+### Corregido
+
+- Targets que se comían clics o quedaban por debajo de 48 (badge, asa del
+  bottom-sheet, acción del snackbar, toolbar a 320).
+- Foco invisible o recortado: anillos sobre relleno del mismo color (grupo
+  conectado, toolbar vibrant, rail en alto contraste) y anillos cortados por
+  `overflow`.
+- `fab-menu`: al cerrar, `Tab` caía en `body`; la lista cerrada pasa a `inert`.
+- `search`: el botón de limpiar se mostraba en un campo vacío sin `placeholder`
+  (`data-m3-search-filled` en `behaviors/search.js`).
+- `tooltip`: `Esc` cierra al instante con persistencia reciente y `show()`
+  repetido ya no se cierra a sí mismo.
+- `tabs`/`navigation-bar`: orden del nombre accesible con badge.
+- `date-picker`/`dialog`: a 320 con texto al 200 % el pie y la rejilla ya no se
+  solapan y la app bar envuelve a dos filas.
+
+### Notas
+
+- Los ejes que dependen de la retícula usan `px`; los tokens de espaciado en
+  `rem` se reservan para aire decorativo (el 200 % de texto ya no desborda).
+- Las desviaciones conscientes de cada componente están en el comentario del CSS
+  y en `ds-reports/m3-kit-parity/` (fuera del paquete publicado).
+
+
 ## 0.3.0 — 2026-12-02
 
 Navigation rail Expressive (collapsed, expanded y modal) según la guía de M3.

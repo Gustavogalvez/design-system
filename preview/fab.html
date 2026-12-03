@@ -196,18 +196,20 @@
         </p>
         <h1 class="m3-type-display-small m3-type--emphasized">FAB</h1>
         <p class="m3-type-body-large preview__lead">
-          Botón de acción flotante: 40, 56 (por defecto) y 96 px, con tres
-          colores de contenedor y elevación 3. El CSS no impone posición; la
-          sección de colocación enseña un dock con márgenes y safe area.
+          Botón de acción flotante: 56 (default del kit), 80 y 96 px, más el
+          small de 40; con tres contenedores y tres roles plenos, y elevación 3.
+          El CSS no impone posición; la sección de colocación enseña un dock con
+          márgenes y safe area.
         </p>
       </header>
 
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Tamaños</h2>
         <p class="m3-type-body-medium muted">
-          Small de 40, medium de 56 (clase base, sin modificador) y large de 96.
-          El icono mide 24 en small y medium, y 36 en large. El radio es 12 en
-          small, 16 en medium y 28 en large.
+          Small de 40 (del FAB clásico, no está en el set del kit), default de
+          56 (clase base, sin modificador), medium de 80 y large de 96. El icono
+          mide 24 en small y default, 28 en medium y 36 en large. El radio es 12
+          en small, 16 en default, 20 en medium y 28 en large.
         </p>
         <div class="stage">
           <div class="cell">
@@ -225,7 +227,18 @@
             <button class="m3-fab" type="button" aria-label="Añadir un elemento">
               <span class="m3-icon" aria-hidden="true">add</span>
             </button>
-            <span class="caption"><strong>medium (defecto)</strong><br />56 · icono 24 · r16</span>
+            <span class="caption"><strong>default</strong><br />56 · icono 24 · r16</span>
+          </div>
+
+          <div class="cell">
+            <button
+              class="m3-fab m3-fab--medium"
+              type="button"
+              aria-label="Añadir un elemento"
+            >
+              <span class="m3-icon" aria-hidden="true">add</span>
+            </button>
+            <span class="caption"><strong>medium</strong><br />80 · icono 28 · r20</span>
           </div>
 
           <div class="cell">
@@ -244,16 +257,21 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Color</h2>
         <p class="m3-type-body-medium muted">
-          Primary container por defecto; secondary y tertiary con el modificador.
-          El icono usa el <code>on-*-container</code> correspondiente y la capa
-          de estado toma ese mismo color.
+          Seis valores de <code>Color</code> como en el kit: tres contenedores
+          (primary es el de por defecto) y tres roles plenos. El icono usa el
+          <code>on-*</code> correspondiente y la capa de estado toma ese mismo
+          color. <code>--primary-container</code>,
+          <code>--secondary-container</code> y <code>--tertiary-container</code>
+          nombran los contenedores de forma explícita; <code>--secondary</code>
+          y <code>--tertiary</code> son alias heredados de los dos últimos, y
+          <code>--*-filled</code>, los roles plenos.
         </p>
         <div class="stage">
           <div class="cell">
             <button class="m3-fab" type="button" aria-label="Redactar un mensaje">
               <span class="m3-icon" aria-hidden="true">edit</span>
             </button>
-            <span class="caption"><strong>primary</strong><br />.m3-fab</span>
+            <span class="caption"><strong>primary container</strong><br />.m3-fab</span>
           </div>
 
           <div class="cell">
@@ -264,7 +282,7 @@
             >
               <span class="m3-icon" aria-hidden="true">share</span>
             </button>
-            <span class="caption"><strong>secondary</strong><br />.m3-fab--secondary</span>
+            <span class="caption"><strong>secondary container</strong><br />.m3-fab--secondary</span>
           </div>
 
           <div class="cell">
@@ -275,7 +293,42 @@
             >
               <span class="m3-icon" aria-hidden="true">download</span>
             </button>
-            <span class="caption"><strong>tertiary</strong><br />.m3-fab--tertiary</span>
+            <span class="caption"><strong>tertiary container</strong><br />.m3-fab--tertiary</span>
+          </div>
+        </div>
+
+        <div class="stage">
+          <div class="cell">
+            <button
+              class="m3-fab m3-fab--primary-filled"
+              type="button"
+              aria-label="Añadir desde el rol primario"
+            >
+              <span class="m3-icon" aria-hidden="true">add</span>
+            </button>
+            <span class="caption"><strong>primary</strong><br />.m3-fab--primary-filled</span>
+          </div>
+
+          <div class="cell">
+            <button
+              class="m3-fab m3-fab--secondary-filled"
+              type="button"
+              aria-label="Marcar como favorito"
+            >
+              <span class="m3-icon" aria-hidden="true">bookmark</span>
+            </button>
+            <span class="caption"><strong>secondary</strong><br />.m3-fab--secondary-filled</span>
+          </div>
+
+          <div class="cell">
+            <button
+              class="m3-fab m3-fab--tertiary-filled"
+              type="button"
+              aria-label="Publicar el cambio"
+            >
+              <span class="m3-icon" aria-hidden="true">publish</span>
+            </button>
+            <span class="caption"><strong>tertiary</strong><br />.m3-fab--tertiary-filled</span>
           </div>
         </div>
       </section>
@@ -283,12 +336,13 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Estados</h2>
         <p class="m3-type-body-medium muted">
-          Reposo con elevación 3; hover con 8 % y elevación 4; pressed con 10 % y
-          elevación 3. La capa cubre la caja, no el target. Sombra y capa se
-          animan con tokens de efectos (200 y 150 ms); con movimiento reducido,
-          el cambio es instantáneo. Hover y pressed se congelan aquí con las
-          variables internas para poder verlos en una captura; en uso real los
-          dispara el puntero.
+          Como el kit: reposo con elevación 3, hover con 8 % y elevación 4,
+          foco con 10 % y elevación 3, pressed con 10 % y elevación 3. La capa
+          cubre la caja, no el target. Sombra y capa se animan con tokens de
+          efectos (200 y 150 ms); con movimiento reducido, el cambio es
+          instantáneo. Los cuatro estados se congelan aquí con las variables
+          internas para poder verlos en una captura; en uso real los dispara el
+          puntero o el teclado.
         </p>
         <div class="stage stage--tight">
           <div class="cell">
@@ -311,6 +365,22 @@
               <span class="m3-icon" aria-hidden="true">bolt</span>
             </button>
             <span class="caption"><strong>hover</strong><br />8 % · elevación 4</span>
+          </div>
+
+          <div class="cell">
+            <button
+              class="m3-fab"
+              type="button"
+              aria-label="Estado de foco (demostración)"
+              style="
+                --m3-fab-state-opacity: var(--state-focus);
+                outline: 3px solid var(--md-sys-color-on-surface);
+                outline-offset: 2px;
+              "
+            >
+              <span class="m3-icon" aria-hidden="true">bolt</span>
+            </button>
+            <span class="caption"><strong>foco</strong><br />10 % · anillo 3</span>
           </div>
 
           <div class="cell">
@@ -432,8 +502,8 @@
 
         <div class="demo-panel" data-mode="light">
           <p class="m3-type-body-medium muted">
-            Claro: los tres contenedores mantienen el par
-            <code>on-*-container</code> y el icono sigue por encima de 6:1.
+            Claro: los seis valores mantienen su par <code>on-*</code> y el
+            icono sigue por encima de 6:1.
           </p>
           <div
             class="stage stage--tight"
@@ -455,6 +525,27 @@
               aria-label="Descargar (claro)"
             >
               <span class="m3-icon" aria-hidden="true">download</span>
+            </button>
+            <button
+              class="m3-fab m3-fab--primary-filled"
+              type="button"
+              aria-label="Añadir con el rol primario (claro)"
+            >
+              <span class="m3-icon" aria-hidden="true">add</span>
+            </button>
+            <button
+              class="m3-fab m3-fab--secondary-filled"
+              type="button"
+              aria-label="Marcar con el rol secundario (claro)"
+            >
+              <span class="m3-icon" aria-hidden="true">bookmark</span>
+            </button>
+            <button
+              class="m3-fab m3-fab--tertiary-filled"
+              type="button"
+              aria-label="Publicar con el rol terciario (claro)"
+            >
+              <span class="m3-icon" aria-hidden="true">publish</span>
             </button>
           </div>
         </div>
@@ -500,9 +591,18 @@
   &lt;span class="m3-icon" aria-hidden="true"&gt;edit&lt;/span&gt;
 &lt;/button&gt;
 
-&lt;!-- secondary / tertiary --&gt;
+&lt;!-- tallas: 56 por defecto, 80 y 96 --&gt;
+&lt;button class="m3-fab m3-fab--medium" type="button" aria-label="Redactar"&gt;…&lt;/button&gt;
+&lt;button class="m3-fab m3-fab--large" type="button" aria-label="Redactar"&gt;…&lt;/button&gt;
+
+&lt;!-- contenedores: secondary y tertiary --&gt;
 &lt;button class="m3-fab m3-fab--secondary" type="button" aria-label="Compartir"&gt;
   &lt;span class="m3-icon" aria-hidden="true"&gt;share&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;!-- roles plenos: primary, secondary y tertiary --&gt;
+&lt;button class="m3-fab m3-fab--primary-filled" type="button" aria-label="Añadir"&gt;
+  &lt;span class="m3-icon" aria-hidden="true"&gt;add&lt;/span&gt;
 &lt;/button&gt;</code></pre>
 
         <pre class="demo-code"><code>&lt;!-- Icono direccional: se espeja solo en RTL --&gt;

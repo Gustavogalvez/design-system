@@ -5,11 +5,13 @@
    - Standard: permanente, dentro del layout, sin scrim y sin elevación.
    - Modal: sobre un scrim, elevación 1, role="dialog" + aria-modal="true";
      lo controla src/behaviors/side-sheet.js.
-   Geometría publicada: ancho máximo 400, relleno lateral 24 (16 cuando hay
-   icono de navegación), separación de 12 entre elementos superiores, acciones
-   inferiores de 72 con 16 arriba y 24 abajo, radio interior de 16.
-   M3 no publica un ancho por defecto para la hoja: se adopta 360, el mismo
-   valor que usa el navigation drawer, dentro del rango 256–400.
+   Geometría del kit (página Sheets, `53198:27851`): ancho 320 con tope 400,
+   cabecera de 76 (12 arriba, 48 del target, 16 abajo) con 24 de relleno al
+   inicio —4 cuando lleva navegación, para que el icono quede a 16— y 12 al
+   final, contenido con 24 por los cuatro lados y acciones de 60 más 20 de
+   aire inferior (12 arriba, 8 de separación). El borde de anclaje queda recto
+   siempre; el interior lo redondea solo la modal (16) y la standard se separa
+   del cuerpo con una línea de 1 (`outline-variant`), sin radio.
    Movimiento: la modal entra y sale con `translate` (spatial default, 500 ms)
    desde su borde y el scrim funde con effects default (200 ms). La propiedad
    `display` es discreta y espera al final del recorrido, así que el cierre no
@@ -18,17 +20,24 @@
 
 .m3-side-sheet {
   /* --- Tokens del componente -------------------------------------------- */
-  --m3-side-sheet-width: 360px; /* ancho por defecto: decisión (máx. M3: 400) */
+  --m3-side-sheet-width: 320px; /* ancho del kit; rango M3 256–400 */
   --m3-side-sheet-min-width: 256px; /* mínimo del rango de trabajo: decisión */
   --m3-side-sheet-max-width: 400px; /* Max-width 400dp */
   --m3-side-sheet-padding: 24px; /* Start/end padding 24dp */
-  --m3-side-sheet-padding-with-icon: 16px; /* Start padding with icon 16dp */
+  --m3-side-sheet-padding-with-icon: 4px; /* 4 + 48 de target: icono a 16 */
+  --m3-side-sheet-header-top: 12px; /* Header padding-top 12dp */
+  --m3-side-sheet-header-bottom: 16px; /* Header padding-bottom 16dp */
+  --m3-side-sheet-header-end: 12px; /* Header padding-right 12dp */
   --m3-side-sheet-top-gap: 12px; /* Padding between top elements 12dp */
-  --m3-side-sheet-actions-height: 72px; /* Bottom actions height 72dp */
-  --m3-side-sheet-actions-top: 16px; /* Bottom actions top padding 16dp */
-  --m3-side-sheet-actions-bottom: 24px; /* Bottom actions bottom padding 24dp */
+  /* La barra de acciones reserva el target de 48 del botón, no su caja visible
+     de 40: 12 + 48 + 20 = 80, más la línea de 1 = 81 (los 61 + 20 del kit). */
+  --m3-side-sheet-actions-height: 80px;
+  /* El kit mide 12/20 alrededor del target; como la caja del botón mide 40, el
+     relleno visible de la barra es 12 + 4 y 20 + 4. */
+  --m3-side-sheet-actions-top: 16px;
+  --m3-side-sheet-actions-bottom: 24px;
   --m3-side-sheet-list-inset: 8px; /* 24 − 16 de la fila de list = texto a 24 */
-  --m3-side-sheet-inner-radius: var(--md-sys-shape-corner-large); /* 16dp */
+  --m3-side-sheet-inner-radius: var(--md-sys-shape-corner-large); /* 16dp; la standard lo anula */
   --m3-side-sheet-background: var(--md-sys-color-surface-container-low);
   --m3-side-sheet-elevation: var(--md-sys-elevation-level-0);
   --m3-side-sheet-icon-size: 24px; /* IconSize 24.0.dp */
@@ -48,6 +57,9 @@
   display: flex;
   flex: none;
   flex-direction: column;
+  /* 320 del kit, tope 400. `min(100%, …)` es lo único que hace la hoja
+     compacta: por debajo de 320 encoge con la ventana y por encima se queda en
+     320, con franja de scrim (el kit no modela compacta). */
   inline-size: min(
     100%,
     clamp(
@@ -72,9 +84,10 @@
   background: var(--m3-side-sheet-background);
   color: var(--md-sys-color-on-surface);
   box-shadow: var(--m3-side-sheet-elevation);
-  /* El borde de anclaje queda recto; el que mira al contenido se redondea.
-     En un panel alineado al borde final, ese lado es siempre inline-start:
-     izquierda en LTR y derecha en RTL. Las propiedades lógicas lo resuelven. */
+  /* El borde de anclaje queda recto; el que mira al contenido lo redondea
+     solo la modal. En un panel alineado al borde final, ese lado es siempre
+     inline-start: izquierda en LTR y derecha en RTL. Las propiedades lógicas
+     lo resuelven (la standard anula el radio y dibuja ahí su línea). */
   border-start-start-radius: var(--m3-side-sheet-inner-radius);
   border-start-end-radius: var(--md-sys-shape-corner-none);
   border-end-start-radius: var(--m3-side-sheet-inner-radius);
@@ -89,8 +102,24 @@
 
 .m3-side-sheet--standard {
   /* StandardContainerElevation: Level 0. El consumidor lo coloca como último
-     hijo del layout; el cuerpo se encoge a su lado. */
+     hijo del layout; el cuerpo se encoge a su lado. El kit lo apoya en
+     `surface` y lo separa del cuerpo con una línea de 1 en el borde interior
+     (el mismo lado que redondea la modal), sin radio. */
+  --m3-side-sheet-background: var(--md-sys-color-surface);
+  --m3-side-sheet-inner-radius: var(--md-sys-shape-corner-none);
   --m3-side-sheet-elevation: var(--md-sys-elevation-level-0);
+  /* La línea va como sombra interior y no como borde: un borde desplazaría
+     1 px toda la retícula de 24 y con ella el título y el contenido. El kit no
+     dibuja sombra en la standard, así que la propiedad queda para la línea. */
+  --m3-side-sheet-divider: inset 1px 0 0 var(--md-sys-color-outline-variant);
+
+  box-shadow: var(--m3-side-sheet-divider);
+}
+
+/* En RTL el borde interior es el derecho: la línea cambia de lado. */
+:dir(rtl) .m3-side-sheet--standard,
+[dir="rtl"] .m3-side-sheet--standard {
+  --m3-side-sheet-divider: inset -1px 0 0 var(--md-sys-color-outline-variant);
 }
 
 .m3-side-sheet--modal {
@@ -207,16 +236,26 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--m3-side-sheet-top-gap);
+  /* Sin hueco horizontal entre icono y título: el kit los pega y el aire lo
+     aporta el target de 48 (12 por cada lado del icono). El vertical se queda
+     para cuando la cabecera envuelva. */
+  gap: var(--m3-side-sheet-top-gap) 0;
   box-sizing: border-box;
   min-inline-size: 0;
-  min-block-size: calc(var(--m3-side-sheet-target-size) + 24px);
+  /* 76 = 12 arriba + 48 del target + 16 abajo. Con subtítulo crece solo. */
+  min-block-size: calc(
+    var(--m3-side-sheet-header-top) + var(--m3-side-sheet-target-size) +
+      var(--m3-side-sheet-header-bottom)
+  );
   margin: 0;
-  padding-block: 12px;
-  padding-inline: var(--m3-side-sheet-padding);
+  padding-block: var(--m3-side-sheet-header-top)
+    var(--m3-side-sheet-header-bottom);
+  /* El target de 48 del cierre deja su capa de estado a 16 del borde final. */
+  padding-inline: var(--m3-side-sheet-padding) var(--m3-side-sheet-header-end);
 }
 
-/* Con icono de navegación, M3 reduce el relleno inicial a 16. */
+/* Con icono de navegación, M3 reduce el relleno inicial a 4: el target de 48
+   avanza el icono hasta 16 del borde, como en el kit. */
 .m3-side-sheet__header:has(.m3-side-sheet__back) {
   padding-inline-start: var(--m3-side-sheet-padding-with-icon);
 }
@@ -230,7 +269,9 @@
 
 .m3-side-sheet__title {
   margin: 0;
-  color: var(--md-sys-color-on-surface);
+  /* El título del kit es `on-surface-variant`: la hoja es contenido
+     secundario y su cabecera no compite con el cuerpo. */
+  color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-ref-typeface-brand);
   font-size: var(--md-sys-typescale-title-large-size);
   line-height: var(--md-sys-typescale-title-large-line);
@@ -320,6 +361,14 @@
   outline-offset: 2px;
 }
 
+/* La navegación arranca a 4 del borde de la hoja (kit), así que un anillo
+   exterior de 3 + 2 se recorta contra `overflow-x: clip` (medido: borde del
+   anillo a −1 px de la hoja, 1 de sus 3 px invisible). En el back el anillo va
+   dentro del target, igual que en la app bar. */
+.m3-side-sheet__icon-button.m3-side-sheet__back:focus-visible {
+  outline-offset: -3px;
+}
+
 .m3-side-sheet__icon-button:focus-visible::before {
   opacity: var(--state-focus); /* 10 % */
 }
@@ -356,8 +405,8 @@
   min-inline-size: 0;
   min-block-size: 0;
   margin: 0;
-  padding-block: 0 var(--m3-side-sheet-padding);
-  padding-inline: var(--m3-side-sheet-padding);
+  /* La zona segura del building block deja 24 por los cuatro lados. */
+  padding: var(--m3-side-sheet-padding);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -371,10 +420,11 @@
 }
 
 /* Variante para listas: el contenido aporta 8 y la fila de list sus 16, de modo
-   que el texto queda a 24 sin duplicar el relleno lateral de la hoja. */
+   que el texto queda a 24 sin duplicar el relleno lateral de la hoja. Tampoco
+   suma relleno arriba: la fila ya trae el suyo y la lista empieza donde acaba
+   la cabecera. */
 .m3-side-sheet__content--flush {
-  padding-inline: var(--m3-side-sheet-list-inset);
-  padding-block-end: var(--space-2);
+  padding: 0 var(--m3-side-sheet-list-inset) var(--space-2);
 }
 
 .m3-side-sheet__content > :first-child {
@@ -415,6 +465,8 @@
   gap: var(--space-2);
   box-sizing: border-box;
   min-inline-size: 0;
+  /* 80 de target más la línea del separador. El botón (40 de caja) se centra
+     en el aire que deja el target, como en el kit. */
   min-block-size: var(--m3-side-sheet-actions-height);
   margin: 0;
   padding-block: var(--m3-side-sheet-actions-top)
@@ -427,16 +479,6 @@
 .m3-side-sheet__actions > * {
   flex: 0 0 auto;
   max-inline-size: 100%;
-}
-
-/* --- Tablet/escritorio estrecho ---------------------------------------- */
-
-/* Por debajo de 400 px el modal ocupa todo el ancho: no queda sitio para el
-   scrim ni para una hoja parcial. Conserva el radio interior de 16. */
-@media (max-width: 400px) {
-  .m3-side-sheet--modal {
-    --m3-side-sheet-width: 100%;
-  }
 }
 
 /* --- Alto contraste ----------------------------------------------------- */

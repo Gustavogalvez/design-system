@@ -1,9 +1,16 @@
 /* ==========================================================================
    List — Material 3 Expressive
    Lista vertical sobre <ul>/<li> nativos. El ítem interactivo es un <a> o un
-   <button>; nunca se anidan acciones dentro de él.
+   <button>; nunca se anidan acciones dentro de él. La fila con un control al
+   final (checkbox, radio, switch) es estática: el control es el único target y
+   toma su nombre de la etiqueta de la fila.
    Alturas: 56 (una línea), 72 (dos) y 88 (tres). Las tres son mínimos: el
-   contenido puede crecer con el zoom de texto.
+   contenido puede crecer con el zoom de texto. 16 de sangría y 16 de hueco
+   entre slots; el colchón vertical es 4 y 12 a tres líneas (el kit dibuja 8
+   en una caja de contenido fija de 40: su frame cuenta el overline oculto, así
+   que el número no es trasplantable). El colchón de 4 sale de `--space-1`
+   (0,25rem): con la raíz al 200 % mide 8 y la fila de una línea pasa a 64,
+   que sigue por encima del target de 48; el de 12 es px fijo.
    Forma expresiva: 4 en reposo, 12 al pasar el cursor, 16 en foco, pulsado y
    seleccionado. Solo cambia el radio: la caja no se mueve ni el texto se
    recompone (0 px de layout). El morph va por `motion-spatial-fast`; color y
@@ -34,6 +41,29 @@
 /* El contenedor no pinta fondo: la lista se apoya en la superficie donde vive
  * (surface en página, surface-container-* dentro de una tarjeta). */
 
+/* --- Subcabecera de sección ---------------------------------------------- */
+
+/* El kit de Lists no publica subcabecera. La medida sale de la tabla de M3
+ * (tile de 48 dp, 16 de sangría, label large) y del `Divider with subhead` del
+ * kit, cuya etiqueta es 14/20 · 500. Va fuera del <ul>, como encabezado del
+ * bloque: dentro rompería la semántica de lista (`<li>` sin ítem) o exigiría
+ * un rol extra. */
+.m3-list__subheader {
+  display: flex;
+  align-items: center;
+  min-block-size: 48px;
+  margin: 0;
+  /* 12 + 24 (label large) + 12 = 48; con el texto al 200 % crece a 64. */
+  padding-block: 12px;
+  padding-inline: var(--m3-list-leading-space, 16px);
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+}
+
 /* --- Ítem y alturas ------------------------------------------------------ */
 
 .m3-list__item {
@@ -61,10 +91,12 @@
   box-sizing: border-box;
   min-block-size: var(--m3-list-item-height);
   margin: 0;
-  /* 4 de colchón vertical: con texto al 200 % la fila crece y el contenido no
-   * llega a tocar la esquina redondeada del estado. A 56/72/88 no cambia nada
-   * salvo con imagen líder de 56: ahí el colchón sumaba 8 y la fila de una
-   * línea medía 64, así que esa combinación lo anula (ver abajo). */
+  /* 4 de colchón vertical: la altura es un mínimo y el contenido de una línea
+   * mide 24, así que cualquier valor hasta 16 da exactamente 56. El kit dibuja
+   * 8 dentro de una caja de contenido fija de 40 (su frame cuenta el overline
+   * oculto); trasplantar ese 8 no reproduce nada y movía a los consumidores que
+   * no etiquetan la fila. Con 4, además, un control de 48 cabe justo: 48 + 4 +
+   * 4 = 56. */
   padding-block: var(--space-1);
   padding-inline: var(--m3-list-leading-space) var(--m3-list-leading-space);
   border: 0;
@@ -90,11 +122,12 @@
   padding-inline-end: var(--m3-list-trailing-padding);
 }
 
-/* La imagen líder mide exactamente la altura de la fila de una línea: el
- * colchón vertical la hacía crecer a 64 y rompía `ItemLeadingImageHeight 56`
- * × `ItemOneLineContainerHeight 56`. Solo aplica a una/dos líneas: en tres
- * líneas manda el `padding-block: 12px` de su regla (0,2,0), que esta regla
- * pisaría por especificidad. */
+/* La imagen líder mide exactamente la altura de la fila de una línea: con el
+ * colchón vertical la fila crecería a 64 (56 + 4 + 4) y rompería
+ * `ItemLeadingImageHeight 56` × `ItemOneLineContainerHeight 56`. Solo aplica a
+ * una línea: en dos, 56 + 8 = 64 cabe en 72; en tres manda el
+ * `padding-block: 12px` de su regla (0,2,0), que esta pisaría por
+ * especificidad. */
 .m3-list__item:not(.m3-list__item--three-line, .m3-list__item--two-line)
   > .m3-list__row:has(> .m3-list__leading .m3-list__media) {
   padding-block: 0;
@@ -140,11 +173,31 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* `text-align: end` sigue al borde final en LTR y RTL (el kit alinea a la
+   * derecha). */
+  text-align: end;
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-ref-typeface-plain);
-  font-size: var(--md-sys-typescale-body-medium-size);
-  line-height: var(--md-sys-typescale-body-medium-line);
-  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  /* Label large 14/20 · 500 · +0,1: el `Trailing element` del list item
+   * expresivo del kit (y el texto visible de sus instancias en Search). El
+   * list item baseline publica 11/16 para «Trailing supporting text»; el set
+   * expresivo, que es el que fija forma y estados aquí, usa 14/20. Solo
+   * cambian peso y tracking respecto al body-medium anterior. */
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+}
+
+/* Con un control dentro, el slot deja de recortar: el anillo de foco del
+ * control se dibuja 5 px fuera de su caja y `overflow: hidden` lo cortaría.
+ * Tampoco hay texto que truncar. */
+.m3-list__trailing:has(> :is(.m3-checkbox, .m3-radio, .m3-switch)) {
+  display: flex;
+  align-items: center;
+  max-inline-size: none;
+  overflow: visible;
+  white-space: normal;
 }
 
 /* El icono se centra siempre; el hueco solo existe cuando comparte el slot con
@@ -287,9 +340,10 @@ button.m3-list__row {
 
 /* `aria-current` es el estado; `--selected` es el mismo dibujo para quien no
  * use navegación. La segunda señal es el peso de la etiqueta (emphasized) más
- * el check que aporta el markup. */
+ * el check que aporta el markup. `aria-current="false"` es un valor válido de
+ * ARIA que significa «no es el actual»: no debe pintarse como seleccionado. */
 .m3-list__item--selected,
-.m3-list__row[aria-current] {
+.m3-list__row[aria-current]:not([aria-current="false"]) {
   --m3-list-shape: var(--md-sys-shape-corner-large);
   --m3-list-shape-hover: var(--md-sys-shape-corner-large);
 }
@@ -298,13 +352,13 @@ button.m3-list__row {
  * navigation-drawer y navigation-rail para el destino activo, así que una fila
  * seleccionada significa lo mismo en toda la biblioteca. La capa de estado
  * hereda `on-secondary-container` por `currentColor`. */
-.m3-list__row[aria-current],
+.m3-list__row[aria-current]:not([aria-current="false"]),
 .m3-list__item--selected .m3-list__row {
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
 }
 
-.m3-list__row[aria-current]
+.m3-list__row[aria-current]:not([aria-current="false"])
   :is(.m3-list__overline, .m3-list__supporting, .m3-list__trailing, .m3-list__leading),
 .m3-list__item--selected
   .m3-list__row
@@ -312,7 +366,7 @@ button.m3-list__row {
   color: inherit;
 }
 
-.m3-list__row[aria-current] .m3-list__label,
+.m3-list__row[aria-current]:not([aria-current="false"]) .m3-list__label,
 .m3-list__item--selected .m3-list__row .m3-list__label {
   font-weight: var(--md-sys-typescale-emphasized-body-large-weight);
 }
@@ -374,7 +428,7 @@ button.m3-list__row {
   }
 
   /* La selección conserva un borde de sistema (además del peso de etiqueta). */
-  .m3-list__row[aria-current],
+  .m3-list__row[aria-current]:not([aria-current="false"]),
   .m3-list__item--selected .m3-list__row {
     outline: 2px solid Highlight;
     outline-offset: -2px;

@@ -55,12 +55,13 @@ a Google y en la UE se ha considerado un incumplimiento del RGPD (LG München I,
 ## Personalización por componente
 
 Cada componente expone sus propias variables `--m3-<componente>-*` en su archivo
-CSS (`--m3-button-height`, `--m3-tabs-indicator-thickness`, etc.). Tres no las
-define el CSS y vienen de fuera:
+CSS (`--m3-button-height`, `--m3-tabs-indicator-thickness`, etc.). Estas vienen
+de fuera:
 
 | Variable | Quién la define |
 |---|---|
 | `--m3-slider-value` | El consumidor (0–100) si no usa el `<input type="range">` |
+| `--m3-slider-start` / `--m3-slider-end` | El consumidor, solo en el rango (0–100); el CSS declara 0 y 100 |
 | `--m3-divider-length` | El consumidor, para un divider vertical de longitud fija |
 | `--m3-time-picker-angle` | El behavior del time picker, con el ángulo de la manecilla |
 
@@ -175,8 +176,10 @@ módulos solo añaden teclado, foco y posición. Se importan como ESM desde
 ```
 
 Variantes: `--filled`, `--tonal`, `--outlined`, `--text`, `--elevated`.
-Altura: 40 por defecto, `--sm` para 32. Icono: `.m3-icon .m3-icon--20` con
-`aria-hidden="true"` si es decorativo.
+Tallas: `--sm` (XSmall 32), base (Small 40), `--md` (56), `--lg` (96) y
+`--xl` (136); `--square` cambia la píldora por la forma de 12–28. Icono:
+`.m3-icon .m3-icon--20` con `aria-hidden="true"` si es decorativo.
+Alternancia: `aria-pressed="true"` pinta el seleccionado.
 
 ### Chip
 
@@ -187,7 +190,10 @@ Altura: 40 por defecto, `--sm` para 32. Icono: `.m3-icon .m3-icon--20` con
 </button>
 ```
 
-Seleccionado: `m3-chip--selected` + `aria-pressed="true"`.
+Seleccionado: `m3-chip--selected` + `aria-pressed="true"`. Tipos: filtro (base),
+`--suggestion`, `--assistive` y `--input` (avatar, cierre y desplegable);
+`--elevated` para el contenedor tonal. Los grupos usan `.m3-chip-group`, con
+`--scroll` si no deben envolver.
 
 ### Tarjeta
 
@@ -242,6 +248,27 @@ Deshabilitado: el atributo nativo `disabled` en el input (la clase
 `m3-field--disabled` existe para contenedores no nativos, pero no deshabilita
 un input por sí sola). Si el campo va sobre un contenedor tonal, define
 `--text-field-label-background` con ese mismo color.
+
+Variantes y piezas: `m3-field--filled` (contenedor relleno e indicador
+inferior), `m3-field__leading` y `m3-field__trailing` (cajas de 48; el líder
+deja pasar el clic y el final admite un `m3-icon-button`) y
+`m3-field__counter` como segundo hijo de `m3-field__support` para el contador.
+
+```html
+<div class="m3-field m3-field--filled">
+  <div class="m3-field__control">
+    <textarea class="m3-field__input" id="mensaje" placeholder=" " rows="3"></textarea>
+    <label class="m3-field__label" for="mensaje">Mensaje</label>
+  </div>
+  <p class="m3-field__support">
+    <span>Hasta 200 caracteres.</span>
+    <span class="m3-field__counter">0/200</span>
+  </p>
+</div>
+```
+
+El alto es `3.5rem` (56 a 16 de raíz): crece con el tamaño de texto del usuario
+y el `<textarea>` crece con sus filas.
 
 ### Navigation rail
 
@@ -306,7 +333,9 @@ Límites y equivalencias:
 ### Superficie
 
 `m3-surface` + `--surface|lowest|low|container|high|highest`,
-`--shape-{none…full}` y `--pad-{none|sm|md|lg}`.
+`--level-0…5` (tono + sombra de la escala), `--inverse`, `--outlined`,
+`--shape-{none…full}` y `--pad-{none|sm|md|lg}`. Un rol explícito gana al tono
+del nivel: `--low --level-3` es la combinación del menú.
 
 ### Tipografía e iconos
 
@@ -318,7 +347,7 @@ Límites y equivalencias:
 En el repositorio, con cualquier servidor estático:
 
 - `preview.html`: índice con una entrada por componente.
-- `gallery.html`: los 36 seguidos en una sola página (iframes con carga
+- `gallery.html`: los 37 seguidos en una sola página (iframes con carga
   diferida), con índice pegajoso y enlace a cada demo suelta.
 - `preview/<componente>.html`: la demo completa de ese componente.
 

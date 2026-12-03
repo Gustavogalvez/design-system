@@ -5,7 +5,8 @@
  * cubre: abrir y cerrar la vista, `Esc`, devolver el foco al disparador,
  * `ArrowDown`/`ArrowUp` por sugerencias y resultados, `aria-expanded` en los
  * disparadores y el evento `search:submit`. No inyecta estilos ni depende de
- * librerías.
+ * librerías. También mantiene `data-m3-search-filled` en cada formulario para
+ * que el limpiar del CSS funcione aunque el campo no declare `placeholder`.
  *
  * Contrato de markup (ver docs/search.md):
  *
@@ -90,6 +91,19 @@ function formInput(form) {
   return input instanceof HTMLInputElement ? input : null;
 }
 
+/**
+ * Refleja si el campo tiene texto en el formulario. Es la señal que el CSS usa
+ * para el limpiar cuando el `input` no declara `placeholder` y
+ * `:placeholder-shown` no puede describir el estado vacío. Se actualiza con
+ * `input` (tecleo, pegado, limpiar) y `search` (Esc en `type=search`).
+ * @param {HTMLFormElement} form
+ */
+function syncFilled(form) {
+  const input = formInput(form);
+  if (!input) return;
+  form.dataset.m3SearchFilled = input.value.length > 0 ? "true" : "false";
+}
+
 /* --- Formularios ---------------------------------------------------------- */
 
 /**
@@ -141,12 +155,20 @@ function wireForm(form) {
 
   form.addEventListener("submit", onSubmit);
   form.addEventListener("click", onClick);
+  /* El limpiar del CSS también depende de estas dos señales: `search` es el
+     evento con el que el navegador vacía `type=search` al pulsar Esc. */
+  const onFilled = () => syncFilled(form);
+  form.addEventListener("input", onFilled);
+  form.addEventListener("search", onFilled);
+  syncFilled(form);
 
   FORMS.set(form, {
     refs: 1,
     cleanup() {
       form.removeEventListener("submit", onSubmit);
       form.removeEventListener("click", onClick);
+      form.removeEventListener("input", onFilled);
+      form.removeEventListener("search", onFilled);
     },
   });
 
@@ -294,6 +316,11 @@ class SearchController {
       openerInput.value
     ) {
       viewInput.value = openerInput.value;
+    }
+    /* El valor copiado no emite eventos: se refresca la señal del limpiar. */
+    if (viewInput instanceof HTMLInputElement) {
+      const viewForm = viewInput.closest("form");
+      if (viewForm instanceof HTMLFormElement) syncFilled(viewForm);
     }
 
     this._focusInitial();

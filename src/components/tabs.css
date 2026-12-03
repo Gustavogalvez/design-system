@@ -3,13 +3,22 @@
    Navegación entre secciones relacionadas del mismo nivel de jerarquía:
    <div role="tablist"> + <button role="tab"> + <div role="tabpanel">.
 
-   Primarias: indicador de 3 con 2 de sangría y esquinas redondeadas, icono
-   apilado opcional sobre la etiqueta (contenedor de 64).
-   Secundarias: indicador de 2 a todo el ancho, sin icono, etiqueta on-surface.
+   Primarias: indicador de 3 pegado al contenido (ancho de la etiqueta o del
+   icono menos 2 de sangría por lado), icono de 24 apilado sobre la etiqueta
+   en un contenedor de 64, o solo icono en uno de 48.
+   Secundarias: indicador de 2 a todo el ancho, etiqueta on-surface. Con icono,
+   el glifo va delante de la etiqueta en una fila de 48 (kit: «Label & icon»).
 
    Sin JavaScript: los <button> reciben foco, hover y pressed de forma nativa;
    src/behaviors/tabs.js añade roving tabindex, flechas, Home/End y el cambio
    de panel. El CSS no importa ese archivo.
+
+   Medidas del kit (página Tabs, 54563:40023 y bloques «Primary/Secondary
+   tabs/*»): alto 48 · 64 · 48 · 48 · 48; sangría 16; indicador 1 de 3 alto y
+   ancho del contenido − 4, centrado, con las esquinas superiores de 3;
+   indicador 2 de 2 alto y ancho completo; icono 24; icono–etiqueta 2 apilado
+   y 8 en línea; etiqueta–badge 4; divisor de 1 outline-variant; foco de 3 px
+   secondary con radio 12.
    ========================================================================== */
 
 .m3-tabs {
@@ -17,15 +26,19 @@
   --m3-tabs-height: 48px; /* ContainerHeight 48.0.dp (solo etiqueta) */
   --m3-tabs-height-icon: 64px; /* IconAndLabelTextContainerHeight 64.0.dp */
   --m3-tabs-indicator-height: 3px; /* ActiveIndicatorHeight 3.0.dp */
-  --m3-tabs-indicator-inset: 2px; /* indicador primario: 2 de sangría por lado */
+  /* El kit sangra el indicador 2 sobre el CONTENIDO (etiqueta o icono), no
+     sobre la pestaña: una etiqueta de 24 deja una barra de 20. */
+  --m3-tabs-indicator-inset: 2px;
   --m3-tabs-icon-size: 24px; /* IconSize 24.0.dp */
-  /* M3 publica 4 entre texto y badge, pero no la separación apilada
-     icono–etiqueta. Se usa 4 para ambas: decisión propia. */
-  --m3-tabs-icon-label-space: 4px;
+  --m3-tabs-icon-label-space: 2px; /* icono–etiqueta apilada (kit: gap 2) */
+  --m3-tabs-icon-label-space-inline: 8px; /* icono–etiqueta en línea (secundaria) */
   --m3-tabs-label-badge-space: 4px; /* padding entre texto y badge 4.0.dp */
-  /* M3 no publica padding lateral de pestaña. 8 evita que una etiqueta de dos
-     líneas toque el borde de su sección. Decisión propia. */
-  --m3-tabs-padding-inline: var(--space-2);
+  /* 16 por lado en las cinco configuraciones del kit. En px, como el resto de
+     las medidas del componente: a 200 % de texto el relleno no crece y la
+     etiqueta conserva el ancho que necesita para envolver. */
+  --m3-tabs-padding-inline: 16px;
+  /* Divisor del contenedor: el indicador se apoya en él. */
+  --m3-tabs-divider: 1px; /* DividerHeight 1.0.dp */
 
   display: block;
   color: var(--md-sys-color-on-surface-variant);
@@ -33,10 +46,10 @@
 }
 
 /* --- Contenedor desplazable y divisor ------------------------------------
-   El divisor de 1 (DividerHeight) va dibujado dentro del alto del contenedor
-   con una sombra interior: no suma altura ni desplaza las pestañas. El scroll
-   horizontal vive aquí, no en la lista, para que el divisor siga ocupando
-   todo el ancho aunque el contenido se desplace. */
+   El divisor de 1 va dibujado dentro del alto del contenedor con una sombra
+   interior: no suma altura ni desplaza las pestañas. El scroll horizontal
+   vive aquí, no en la lista, para que el divisor siga ocupando todo el ancho
+   aunque el contenido se desplace. */
 
 .m3-tabs__scroller {
   position: relative;
@@ -50,7 +63,7 @@
   scrollbar-width: none;
   scroll-behavior: smooth;
   background: var(--md-sys-color-surface); /* Container — Surface */
-  box-shadow: inset 0 -1px 0 var(--md-sys-color-outline-variant); /* Divider — Outline variant */
+  box-shadow: inset 0 calc(-1 * var(--m3-tabs-divider)) 0 var(--md-sys-color-outline-variant);
 }
 
 /* Sin barra también en WebKit (Firefox ya la oculta con scrollbar-width). */
@@ -81,23 +94,28 @@
 /* --- Pestaña -------------------------------------------------------------
    El <button> completo es el objetivo táctil: mínimo 48 × 48. La capa de
    estado es un ::before del tamaño de la pestaña y el indicador se pinta
-   encima, en el borde inferior. */
+   encima, apoyado en el divisor.
+
+   La rejilla (y no flex) de las primarias es lo que deja medir el contenido:
+   el indicador se coloca en la columna del contenido y toma su ancho sin JS
+   ni envoltorio. */
 
 .m3-tabs__tab {
   position: relative;
   isolation: isolate; /* contiene la capa de estado con z-index negativo */
-  display: flex;
-  flex: 1 1 0; /* secciones iguales */
-  flex-direction: row;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: 1fr;
   align-items: center;
+  align-content: center;
   justify-content: center;
-  gap: var(--m3-tabs-label-badge-space);
+  column-gap: var(--m3-tabs-label-badge-space);
   box-sizing: border-box;
+  flex: 1 1 0; /* secciones iguales */
   min-inline-size: 48px; /* target mínimo */
   min-block-size: var(--m3-tabs-height);
   margin: 0;
-  padding-block: var(--space-1);
-  padding-inline: var(--m3-tabs-padding-inline);
+  padding: 0 var(--m3-tabs-padding-inline);
   border: 0;
   border-radius: var(--md-sys-shape-corner-none); /* ContainerShape CornerNone */
   background: transparent;
@@ -115,14 +133,28 @@
   transition: color var(--md-sys-motion-effects-fast);
 }
 
-/* Con icono, el contenido se apila: 10 + 24 + 4 + 20 + 6 = 64. Los 10 de
-   arriba dejan 2 de aire al badge, que se superpone 8 al glifo y asoma por
-   encima; los 6 de abajo cierran la altura publicada. */
-.m3-tabs__tab:has(.m3-tabs__icon) {
-  flex-direction: column;
-  gap: var(--m3-tabs-icon-label-space);
+/* Con icono y etiqueta el contenido se apila: 10 + 24 + 2 + 20 + 8 = 64.
+   Los 8 de abajo dejan el indicador pegado al divisor. En la secundaria no:
+   su icono va delante de la etiqueta en una fila de 48. */
+.m3-tabs:not(.m3-tabs--secondary)
+  .m3-tabs__tab:has(.m3-tabs__icon):has(.m3-tabs__label) {
+  grid-auto-flow: row;
+  grid-template-rows: auto auto; /* icono, etiqueta */
+  justify-items: center;
+  row-gap: var(--m3-tabs-icon-label-space);
+  padding-block: 10px 8px;
   min-block-size: var(--m3-tabs-height-icon);
-  padding-block: 10px 6px;
+}
+
+/* Secundaria con icono: glifo delante, en la misma fila. El hueco de 8 se
+   reparte entre el gap de 4 que ya existe y 4 de margen en el icono, para no
+   separar también la etiqueta del badge. */
+.m3-tabs--secondary
+  .m3-tabs__tab:has(.m3-tabs__icon):has(.m3-tabs__label)
+  > .m3-tabs__icon {
+  margin-inline-end: calc(
+    var(--m3-tabs-icon-label-space-inline) - var(--m3-tabs-label-badge-space)
+  );
 }
 
 /* --- Icono ---------------------------------------------------------------
@@ -160,33 +192,41 @@
 
 /* --- Badge ---------------------------------------------------------------
    Reutiliza badge.css. En línea (sin icono) se sienta tras la etiqueta con
-   los 4 publicados; sobre el icono se ancla al glifo con .m3-badge-anchor. */
+   los 4 publicados; sobre el icono se ancla al glifo con .m3-badge-anchor.
+   El nombre accesible de la pestaña va en el orden «Etiqueta 3»: el badge es
+   decorativo y la cifra se escribe en el aria-label de la pestaña. */
 
 .m3-tabs__tab > .m3-badge {
   flex: none;
+  justify-self: center;
   pointer-events: none;
 }
 
-/* badge.css publica el punto con 6 de ancho pero conserva el mínimo de 16 de
-   alto del badge grande; dentro de una pestaña lo igualamos para que sea un
-   círculo. No se edita badge.css: el ajuste queda acotado a las tabs. */
+/* El punto ya mide 6 × 6 en badge.css: allí `.m3-badge--dot` repone el mínimo
+   de 6 que la base del badge grande deja en 16. Esta regla repite el alto con
+   la especificidad de las pestañas, para que un tema que suba `.m3-badge` no
+   convierta el punto en una elipse dentro de una tab, sin tocar badge.css. */
 .m3-tabs .m3-badge--dot {
   min-block-size: 6px;
 }
 
 /* --- Capa de estado ------------------------------------------------------
-   currentColor del contenido sobre toda la pestaña. Un solo estado a la vez:
-   hover < foco < pressed. */
+   La pestaña usa on-surface y la seleccionada primary, como el kit, no el
+   color del contenido. Un solo estado a la vez: hover < foco < pressed. */
 
 .m3-tabs__tab::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: currentColor;
+  background: var(--md-sys-color-on-surface);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+.m3-tabs__tab[aria-selected="true"]::before {
+  background: var(--md-sys-color-primary);
 }
 
 @media (hover: hover) {
@@ -195,8 +235,11 @@
   }
 }
 
+/* Anillo del kit: 3 px secondary, dentro del borde y con radio 12. El radio
+   solo se declara al enfocar para no redondear el fondo del consumidor. */
 .m3-tabs__tab:focus-visible {
-  outline: 3px solid var(--md-sys-color-primary);
+  border-radius: 12px;
+  outline: 3px solid var(--md-sys-color-secondary);
   outline-offset: -3px; /* dentro de la pestaña: no se recorta al desplazar */
 }
 
@@ -209,15 +252,22 @@
 }
 
 /* --- Indicador activo ----------------------------------------------------
-   Primario: 3 de alto, 2 de sangría por lado (ancho mínimo de la pestaña 48
-   deja 44, por encima del mínimo publicado de 24) y esquinas superiores
-   redondeadas. Entra y sale con spring espacial; la opacidad va con uno de
-   efectos, que no rebota. */
+   Primario: 3 de alto, ancho del contenido menos 2 por lado y esquinas
+   superiores redondeadas. Se coloca de forma absoluta en la columna del
+   contenido de la rejilla: así mide lo que la etiqueta (o el icono) sin JS y
+   sin envoltorio, y se apoya en el divisor.
+
+   Entra y sale con spring espacial; la opacidad va con uno de efectos, que no
+   rebota. */
 
 .m3-tabs__indicator {
   position: absolute;
+  /* La caja de referencia es la columna 1, la del contenido: el ancho sale de
+     la etiqueta (o del icono) sin JS. Sin fila, el eje de bloque es el borde
+     de la pestaña, así el indicador cae siempre sobre el divisor. */
+  grid-column: 1 / 2;
   inset-inline: var(--m3-tabs-indicator-inset);
-  inset-block-end: 0;
+  inset-block-end: var(--m3-tabs-divider);
   block-size: var(--m3-tabs-indicator-height);
   /* ActiveIndicatorShape: 3, 3, 0, 0 (navigation.md, Measurements). Es un
      subrayado que nace del divisor: solo se redondean las esquinas
@@ -226,9 +276,9 @@
      RoundedCornerShape(3.0.dp) del volcado de tokens no recoge ese 0. */
   border-radius: 3px 3px 0 0;
   /* El rebote del spring vive en `::before` y se recorta aquí: con `scaleX`
-     sobre el indicador, el 5,5 % de sobrepaso sacaba la barra 7,8 px por lado
-     del tab e invadía al vecino, cuando la sangría publicada es 2. Ahora la
-     barra puede rebotar sin salir nunca de su caja. */
+     sobre el indicador, el 5,5 % de sobrepaso sacaría la barra del contenido,
+     cuando la sangría publicada es 2. Ahora la barra puede rebotar sin salir
+     nunca de su caja. */
   overflow: clip;
   pointer-events: none;
   opacity: 0;
@@ -264,10 +314,22 @@
 
 /* --- Secundarias ---------------------------------------------------------
    Indicador más simple: 2 de alto y todo el ancho, sin esquinas redondeadas.
-   La etiqueta activa es On surface (no Primary) y no llevan icono. */
+   La etiqueta activa es On surface (no Primary). Como el indicador no mide el
+   contenido, la pestaña vuelve a flex: la etiqueta envuelve igual con el
+   icono delante y el badge detrás. */
+
+.m3-tabs--secondary .m3-tabs__tab {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+}
 
 .m3-tabs--secondary .m3-tabs__indicator {
+  /* La pestaña secundaria es flex: la caja de referencia del indicador es su
+     padding, así que cubre de borde a borde aunque el contenido no la llene. */
   inset-inline: 0;
+  inset-block-end: var(--m3-tabs-divider);
   block-size: 2px; /* indicador secundario: 2.0.dp */
   border-radius: var(--md-sys-shape-corner-none);
 }
@@ -278,8 +340,7 @@
 
 /* --- Desplazable ---------------------------------------------------------
    Ancho por contenido, no repartido: la etiqueta conserva su largo y el
-   contenedor desplaza. El padding lateral se mantiene igual con etiquetas
-   largas (M3 pide padding consistente). */
+   contenedor desplaza. El padding lateral de 16 ya es el del kit. */
 
 .m3-tabs--scrollable .m3-tabs__list {
   inline-size: max-content;
@@ -288,7 +349,6 @@
 
 .m3-tabs--scrollable .m3-tabs__tab {
   flex: 0 0 auto;
-  padding-inline: var(--space-4); /* 16: no publicado; decisión propia */
 }
 
 /* --- Panel ---------------------------------------------------------------

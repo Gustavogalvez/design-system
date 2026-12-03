@@ -10,6 +10,11 @@
       href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
       rel="stylesheet"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../src/index.css" />
     <style>
       body { padding: clamp(1.5rem, 5vw, 3rem); }
@@ -17,17 +22,36 @@
       h2 { margin: 0 0 0.75rem; }
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
         gap: 8px; /* separación máxima entre tarjetas */
       }
+      /* Media del kit: 360 × 188 en la apilada. */
       .media {
-        block-size: 120px;
         background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
       }
+      .media--tall { block-size: 188px; }
+      .media--short { block-size: 120px; }
+      /* Solo la demo: una tarjeta sin slots no pone ritmo entre sus hijos. */
+      .bare { display: grid; gap: 8px; }
+      /* Avatar del kit: 40 de caja, primary-container. */
+      .avatar {
+        display: grid;
+        place-items: center;
+        flex: 0 0 40px;
+        inline-size: 40px;
+        block-size: 40px;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+      }
       .long { max-inline-size: 240px; }
-      /* El contenido de una tarjeta-botón es de frase (span), así que sin esto
-         el título y el apoyo se pintan en la misma línea. */
-      .grid > .m3-card > span { display: block; }
+      .hint { color: var(--md-sys-color-on-surface-variant); }
+      .states {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
     </style>
   </head>
   <body>
@@ -38,65 +62,299 @@
         </p>
         <h1 class="m3-type-headline-medium m3-type--emphasized">Card</h1>
         <p class="m3-type-body-large">
-          Tres variantes, interactiva y estática, con imagen a sangre y contenido
-          sin espacios.
+          Apilada y horizontal, tres variantes, con y sin imagen y con y sin acciones.
+          Cabecera de 72, contenido de 16 con bloques a 32 y acciones de 40.
         </p>
       </header>
 
       <section>
-        <h2 class="m3-type-title-large m3-type--emphasized">Estáticas</h2>
+        <h2 class="m3-type-title-large m3-type--emphasized">Apilada · con imagen y acciones</h2>
+        <p class="m3-type-body-medium hint">
+          Anatomía completa del kit: cabecera de 72 (12 + 48 del target + 12) con título,
+          subhead, avatar y acción; media a sangre de 360 × 188; contenido con título, cuerpo
+          y dos botones separados 32 del cuerpo.
+        </p>
         <div class="grid">
-          <div class="m3-card m3-card--elevated">
-            <p class="m3-type-title-medium m3-type--emphasized">Elevada</p>
-            <p class="m3-type-body-medium">Sombra nivel 1 en reposo.</p>
-          </div>
-          <div class="m3-card m3-card--filled">
-            <p class="m3-type-title-medium m3-type--emphasized">Rellena</p>
-            <p class="m3-type-body-medium">Tono de superficie alto.</p>
-          </div>
-          <div class="m3-card m3-card--outlined">
-            <p class="m3-type-title-medium m3-type--emphasized">Contorno</p>
-            <p class="m3-type-body-medium">Borde con outline variant.</p>
-          </div>
+          <article class="m3-card m3-card--elevated">
+            <div class="m3-card__header">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Ana Rivas</p>
+                <p class="m3-card__subtitle">Hace 2 h</p>
+              </div>
+              <span class="avatar m3-type-title-small" aria-hidden="true">A</span>
+              <button class="m3-icon-button" type="button" aria-label="Más opciones de Ana Rivas">
+                <span class="m3-icon" aria-hidden="true">more_vert</span>
+              </button>
+            </div>
+            <span class="m3-card__media media media--tall" aria-hidden="true"></span>
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Cumbre de diseño</p>
+                <p class="m3-card__subtitle">Sábado · 10:00</p>
+              </div>
+              <p class="m3-card__body">
+                Tres salas abiertas, talleres simultáneos y una mesa redonda para cerrar.
+              </p>
+              <div class="m3-card__actions">
+                <button class="m3-button m3-button--text" type="button">
+                  <span class="m3-button__label">Descartar</span>
+                </button>
+                <button class="m3-button m3-button--filled" type="button">
+                  <span class="m3-button__label">Guardar</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="m3-card m3-card--filled">
+            <div class="m3-card__header">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Bruno Salas</p>
+                <p class="m3-card__subtitle">Ayer</p>
+              </div>
+              <span class="avatar m3-type-title-small" aria-hidden="true">B</span>
+              <button class="m3-icon-button" type="button" aria-label="Más opciones de Bruno Salas">
+                <span class="m3-icon" aria-hidden="true">more_vert</span>
+              </button>
+            </div>
+            <span class="m3-card__media media media--tall" aria-hidden="true"></span>
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Taller de tipografía</p>
+                <p class="m3-card__subtitle">Jueves · 18:30</p>
+              </div>
+              <p class="m3-card__body">
+                Del trazo al sistema: cómo elegir una familia y sostenerla en producto.
+              </p>
+              <div class="m3-card__actions">
+                <button class="m3-button m3-button--text" type="button">
+                  <span class="m3-button__label">Descartar</span>
+                </button>
+                <button class="m3-button m3-button--filled" type="button">
+                  <span class="m3-button__label">Guardar</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="m3-card m3-card--outlined">
+            <div class="m3-card__header">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Carla Núñez</p>
+                <p class="m3-card__subtitle">Hace 3 días</p>
+              </div>
+              <span class="avatar m3-type-title-small" aria-hidden="true">C</span>
+              <button class="m3-icon-button" type="button" aria-label="Más opciones de Carla Núñez">
+                <span class="m3-icon" aria-hidden="true">more_vert</span>
+              </button>
+            </div>
+            <span class="m3-card__media media media--tall" aria-hidden="true"></span>
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Revisión de portafolio</p>
+                <p class="m3-card__subtitle">Viernes · 09:00</p>
+              </div>
+              <p class="m3-card__body">
+                Cuatro piezas, veinte minutos y una devolución escrita al terminar.
+              </p>
+              <div class="m3-card__actions">
+                <button class="m3-button m3-button--text" type="button">
+                  <span class="m3-button__label">Descartar</span>
+                </button>
+                <button class="m3-button m3-button--filled" type="button">
+                  <span class="m3-button__label">Guardar</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Apilada · sin imagen ni acciones</h2>
+        <p class="m3-type-body-medium hint">
+          El slot de media y la barra de acciones son opcionales: el contenido mide lo mismo y
+          la tarjeta se encoge hasta su texto.
+        </p>
+        <div class="grid">
+          <article class="m3-card m3-card--elevated">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Resumen semanal</p>
+                <p class="m3-card__subtitle">Lunes</p>
+              </div>
+              <p class="m3-card__body">Trece tareas cerradas y dos pendientes de revisión.</p>
+            </div>
+          </article>
+          <article class="m3-card m3-card--filled">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Resumen semanal</p>
+                <p class="m3-card__subtitle">Lunes</p>
+              </div>
+              <p class="m3-card__body">Trece tareas cerradas y dos pendientes de revisión.</p>
+            </div>
+          </article>
+          <article class="m3-card m3-card--outlined">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Resumen semanal</p>
+                <p class="m3-card__subtitle">Lunes</p>
+              </div>
+              <p class="m3-card__body">Trece tareas cerradas y dos pendientes de revisión.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Horizontal</h2>
+        <p class="m3-type-body-medium hint">
+          La del kit: 80 de alto, contenido de 16 y media de 80 × 80 pegada al borde final.
+          La última va sin media.
+        </p>
+        <div class="grid">
+          <article class="m3-card m3-card--elevated m3-card--horizontal">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Noche de jazz</p>
+                <p class="m3-card__subtitle">Sábado · 20:00</p>
+              </div>
+              <span class="avatar m3-type-title-small" aria-hidden="true">J</span>
+            </div>
+            <span class="m3-card__media media" aria-hidden="true"></span>
+          </article>
+
+          <article class="m3-card m3-card--filled m3-card--horizontal">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Mercado de diseño</p>
+                <p class="m3-card__subtitle">Domingo · 11:00</p>
+              </div>
+              <span class="avatar m3-type-title-small" aria-hidden="true">M</span>
+            </div>
+            <span class="m3-card__media media" aria-hidden="true"></span>
+          </article>
+
+          <article class="m3-card m3-card--outlined m3-card--horizontal">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Sin imagen</p>
+                <p class="m3-card__subtitle">Solo texto</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="m3-card m3-card--outlined m3-card--horizontal">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Con acciones</p>
+                <p class="m3-card__subtitle">Debajo del texto</p>
+              </div>
+              <div class="m3-card__actions">
+                <button class="m3-button m3-button--text" type="button">
+                  <span class="m3-button__label">Descartar</span>
+                </button>
+                <button class="m3-button m3-button--filled" type="button">
+                  <span class="m3-button__label">Guardar</span>
+                </button>
+              </div>
+            </div>
+            <span class="m3-card__media media" aria-hidden="true"></span>
+          </article>
         </div>
       </section>
 
       <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Interactivas</h2>
+        <p class="m3-type-body-medium hint">
+          La tarjeta entera es el objetivo: hover 8 %, foco 10 % con anillo de 3, pulsado 10 %.
+          La elevada sube a nivel 2 al pasar el puntero; la rellena y la de contorno, a nivel 1.
+        </p>
         <div class="grid">
           <a class="m3-card m3-card--elevated m3-card--interactive" href="#elevada">
-            <p class="m3-type-title-medium m3-type--emphasized">Elevada</p>
-            <p class="m3-type-body-medium">Hover sube a nivel 2.</p>
+            <span class="m3-card__media media media--tall" aria-hidden="true"></span>
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Elevada</p>
+                <p class="m3-card__subtitle">1 → 2 en hover</p>
+              </div>
+              <p class="m3-card__body">La sombra sigue al puntero sin mover la caja.</p>
+            </div>
           </a>
           <a class="m3-card m3-card--filled m3-card--interactive" href="#rellena">
-            <p class="m3-type-title-medium m3-type--emphasized">Rellena</p>
-            <p class="m3-type-body-medium">Hover a nivel 1.</p>
+            <span class="m3-card__media media media--tall" aria-hidden="true"></span>
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Rellena</p>
+                <p class="m3-card__subtitle">0 → 1 en hover</p>
+              </div>
+              <p class="m3-card__body">El foco y el pulsado se quedan en nivel 1.</p>
+            </div>
           </a>
           <a class="m3-card m3-card--outlined m3-card--interactive" href="#contorno">
-            <p class="m3-type-title-medium m3-type--emphasized">Contorno</p>
-            <p class="m3-type-body-medium">Hover a nivel 1.</p>
+            <span class="m3-card__media media media--tall" aria-hidden="true"></span>
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Contorno</p>
+                <p class="m3-card__subtitle">Vuelve a 0 al enfocar</p>
+              </div>
+              <p class="m3-card__body">Borde de 1 con outline-variant, sin sombra en reposo.</p>
+            </div>
           </a>
         </div>
       </section>
 
       <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Como botón</h2>
+        <p class="m3-type-body-medium hint">
+          El mismo componente sobre <code>&lt;button&gt;</code>: sin submisión por defecto y con
+          el texto alineado al inicio.
+        </p>
         <div class="grid">
           <button class="m3-card m3-card--filled m3-card--interactive" type="button">
-            <span class="m3-type-title-medium m3-type--emphasized">Botón tarjeta</span>
-            <span class="m3-type-body-medium">El texto va alineado al inicio.</span>
+            <span class="m3-card__content">
+              <span class="m3-card__headline">
+                <span class="m3-card__title">Botón tarjeta</span>
+                <span class="m3-card__subtitle">Un solo objetivo</span>
+              </span>
+              <span class="m3-card__body">El texto va alineado al inicio y el cuerpo crece solo.</span>
+            </span>
           </button>
         </div>
       </section>
 
       <section>
-        <h2 class="m3-type-title-large m3-type--emphasized">Con imagen a sangre</h2>
+        <h2 class="m3-type-title-large m3-type--emphasized">Arrastrada</h2>
+        <p class="m3-type-body-medium hint">
+          Estado que publica el kit: capa al 16 % y elevación de arrastre (4 en la elevada, 3 en
+          la rellena y la de contorno). Solo CSS: la clase la pone quien implementa el arrastre.
+        </p>
         <div class="grid">
-          <a class="m3-card m3-card--outlined m3-card--interactive" href="#media">
-            <span class="m3-card__media media" aria-hidden="true"></span>
-            <span class="m3-type-title-medium m3-type--emphasized">Imagen</span>
-            <span class="m3-type-body-medium">La esquina recorta la media.</span>
-          </a>
+          <div class="m3-card m3-card--elevated m3-card--interactive m3-card--dragging">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Elevada</p>
+                <p class="m3-card__subtitle">Nivel 4</p>
+              </div>
+            </div>
+          </div>
+          <div class="m3-card m3-card--filled m3-card--interactive m3-card--dragging">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Rellena</p>
+                <p class="m3-card__subtitle">Nivel 3</p>
+              </div>
+            </div>
+          </div>
+          <div class="m3-card m3-card--outlined m3-card--interactive m3-card--dragging">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Contorno</p>
+                <p class="m3-card__subtitle">Nivel 3</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -104,21 +362,62 @@
         <h2 class="m3-type-title-large m3-type--emphasized">Deshabilitada</h2>
         <div class="grid">
           <a class="m3-card m3-card--filled m3-card--disabled" aria-disabled="true">
-            <span class="m3-type-title-medium m3-type--emphasized">Sin acción</span>
-            <span class="m3-type-body-medium">Opacidad 0.38, sin href ni foco.</span>
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Sin acción</p>
+                <p class="m3-card__subtitle">No disponible</p>
+              </div>
+              <p class="m3-card__body">Opacidad 0.38, sin href ni foco.</p>
+            </div>
           </a>
         </div>
       </section>
 
       <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Contenido sin espacios</h2>
+        <p class="m3-type-body-medium hint">
+          Una URL sin espacios se parte dentro del contenido sin desbordar la tarjeta.
+        </p>
         <div class="grid">
           <div class="m3-card m3-card--outlined long">
-            <p class="m3-type-title-medium m3-type--emphasized">URL larga</p>
-            <p class="m3-type-body-medium">
-              https://ejemplo.cl/una/ruta/extremadamente/larga/sin/espacios/que/debe/dividirse/sin/romper/la/tarjeta
-            </p>
+            <div class="m3-card__content">
+              <p class="m3-card__title">URL larga</p>
+              <p class="m3-card__body">
+                https://ejemplo.cl/una/ruta/extremadamente/larga/sin/espacios/que/debe/dividirse/sin/romper/la-tarjeta
+              </p>
+            </div>
           </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Sin slots</h2>
+        <p class="m3-type-body-medium hint">
+          La forma anterior sigue valiendo: la tarjeta conserva su relleno de 16 y el consumidor
+          pone el ritmo entre sus hijos. La media cancela el relleno y sangra hasta la esquina.
+        </p>
+        <div class="grid">
+          <div class="m3-card m3-card--elevated bare">
+            <p class="m3-type-title-medium m3-type--emphasized">Sin slots</p>
+            <p class="m3-type-body-medium">El título y el cuerpo los coloca el consumidor.</p>
+          </div>
+          <div class="m3-card m3-card--outlined bare">
+            <span class="m3-card__media media media--short" aria-hidden="true"></span>
+            <p class="m3-type-title-medium m3-type--emphasized">Con media</p>
+            <p class="m3-type-body-medium">La imagen sigue llegando al borde.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Estados y medidas</h2>
+        <div class="states m3-type-body-medium">
+          <span>Radio 12</span>
+          <span>Contenido 16 · bloques a 32</span>
+          <span>Cabecera 72 (12 · 16/4)</span>
+          <span>Acciones 40 · gap 8</span>
+          <span>Horizontal 80 · media 80</span>
+          <span>Hover 8 % · foco 10 % · pulsado 10 % · arrastre 16 %</span>
         </div>
       </section>
     </main>

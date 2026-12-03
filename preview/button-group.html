@@ -146,6 +146,16 @@
       .demo-pressed {
         border-radius: var(--md-sys-shape-corner-small);
       }
+
+      /* El shorthand de arriba no basta en el conectado: los radios por esquina
+         del componente (0,2,0) ganan al shorthand (0,1,0) y el extremo seguía
+         midiendo 20. Se repite el par de esquinas exteriores con el radio
+         pulsado real de la talla (12 en Small). El interior no se toca: es lo
+         que evita la muesca contra el vecino. */
+      .m3-button-group--connected > .demo-pressed {
+        border-start-start-radius: var(--m3-button-group-pressed-radius);
+        border-end-start-radius: var(--m3-button-group-pressed-radius);
+      }
     </style>
   </head>
   <body>
@@ -156,10 +166,12 @@
         </p>
         <h1 class="m3-type-display-small m3-type--emphasized">Button group</h1>
         <p class="m3-type-body-large note">
-          Contenedor para varios <code>.m3-button</code>. Separa 8 px (12 px en
-          <code>--sm</code>) y, en <strong>connected</strong>, deja 2 px entre
-          segmentos, con radio interior de 8 y extremos a media altura. No
-          reimplementa el botón ni gestiona selección.
+          Contenedor para varios <code>.m3-button</code>. El grupo estándar
+          separa los botones con el hueco del kit según su talla —18 px en
+          XSmall, 12 en Small y 8 de Medium en adelante—; <strong>connected</strong>
+          los une con 2 px, radios interiores por talla (4 / 8 / 8 / 16 / 20) y
+          extremos a media altura. No reimplementa el botón ni gestiona
+          selección.
         </p>
       </header>
 
@@ -184,8 +196,52 @@
           </button>
         </div>
         <p class="m3-type-body-medium note">
-          Separación de 8 px (<code>--space-2</code>). Mezclar variantes sirve
-          para jerarquizar; la acción principal conserva el relleno.
+          Separación de 12 px con el botón por defecto (Small). El kit la escala
+          con la talla —18 en XSmall, 12 en Small y 8 de Medium en adelante— y
+          el grupo la lee de la talla de cada botón. Mezclar variantes sirve para
+          jerarquizar; la acción principal conserva el relleno.
+        </p>
+
+        <div
+          class="m3-button-group"
+          role="group"
+          aria-label="Formato del texto"
+        >
+          <button
+            class="m3-icon-button m3-icon-button--tonal"
+            type="button"
+            aria-label="Negrita"
+          >
+            <span class="m3-icon" aria-hidden="true">format_bold</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--tonal"
+            type="button"
+            aria-label="Cursiva"
+          >
+            <span class="m3-icon" aria-hidden="true">format_italic</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--tonal"
+            type="button"
+            aria-label="Subrayado"
+          >
+            <span class="m3-icon" aria-hidden="true">format_underlined</span>
+          </button>
+          <button
+            class="m3-icon-button m3-icon-button--tonal"
+            type="button"
+            aria-label="Enlace"
+          >
+            <span class="m3-icon" aria-hidden="true">link</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          <code>Button type = Icon</code> en el kit: cuatro icon buttons con la
+          misma separación. El hueco lo pone el contenedor, así que cualquier
+          hijo de la talla correcta lo hereda; la conexión de
+          <code>.m3-icon-button</code> (radios compartidos) no está cubierta, ver
+          informe.
         </p>
       </section>
 
@@ -228,40 +284,26 @@
         </div>
         <p class="m3-type-body-medium note">
           Separación de 2 px (<code>BetweenSpace</code> de M3) con el borde de
-          cada segmento intacto: no hay borde compartido. El radio interior es
-          de 8 px y el exterior es media altura (20 px, o 16 px en
-          <code>--sm</code>). En <code>filled</code>/<code>tonal</code> no se
+          cada segmento intacto: no hay borde compartido. El radio interior lo
+          publica el kit por talla (4 en XSmall, 8 en Small y Medium, 16 en Large
+          y 20 en XLarge) y el exterior es media altura (16 · 20 · 28 · 48 · 68).
+          En <code>filled</code>/<code>tonal</code> no se
           tiñe ningún borde: la separación la da el hueco. El primer y el último
           botón reciben el radio exterior automáticamente; en una línea no hacen
           falta clases de posición. Al pulsar solo morpha el extremo exterior
-          (20 → 8) y el interior no se mueve, así que no se abre muesca contra
-          el vecino. El grupo no marca selección: para un control segmentado,
-          <code>aria-pressed</code> sigue siendo responsabilidad del consumidor,
-          como en el ejemplo de arriba. Desviación conocida: el grupo mide lo que
-          mide su contenido y no ocupa la superficie disponible (M3 lo describe a
-          ancho completo); para eso, <code>inline-size: 100%</code> en el grupo y
-          <code>flex: 1</code> en los segmentos.
+          (20 → 12 en Small) y el interior no se mueve, así que no se abre muesca
+          contra el vecino. El grupo no marca selección: para un control
+          segmentado, <code>aria-pressed</code> sigue siendo responsabilidad del
+          consumidor, como en el ejemplo de arriba. Desviación conocida: el grupo
+          mide lo que mide su contenido y no ocupa la superficie disponible (M3 lo
+          describe a ancho completo); para eso, <code>inline-size: 100%</code> en
+          el grupo y <code>flex: 1</code> en los segmentos.
         </p>
       </section>
 
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Tamaños</h2>
         <div class="stack">
-          <div class="measure">
-            <div class="m3-button-group m3-button-group--md">
-              <button class="m3-button m3-button--outlined" type="button">
-                <span class="m3-button__label">Día</span>
-              </button>
-              <button class="m3-button m3-button--outlined" type="button">
-                <span class="m3-button__label">Semana</span>
-              </button>
-              <button class="m3-button m3-button--outlined" type="button">
-                <span class="m3-button__label">Mes</span>
-              </button>
-            </div>
-            <code>--md · separación 8 · altura 40 (del botón)</code>
-          </div>
-
           <div class="measure">
             <div class="m3-button-group m3-button-group--sm">
               <button class="m3-button m3-button--outlined m3-button--sm" type="button">
@@ -274,7 +316,61 @@
                 <span class="m3-button__label">Mes</span>
               </button>
             </div>
-            <code>--sm · separación 12 · altura 32 (del botón)</code>
+            <code>--sm (XSmall) · 32 de alto · hueco 18</code>
+          </div>
+
+          <div class="measure">
+            <div class="m3-button-group">
+              <button class="m3-button m3-button--outlined" type="button">
+                <span class="m3-button__label">Día</span>
+              </button>
+              <button class="m3-button m3-button--outlined" type="button">
+                <span class="m3-button__label">Semana</span>
+              </button>
+              <button class="m3-button m3-button--outlined" type="button">
+                <span class="m3-button__label">Mes</span>
+              </button>
+            </div>
+            <code>sin clase (Small) · 40 de alto · hueco 12</code>
+          </div>
+
+          <div class="measure">
+            <div class="m3-button-group m3-button-group--md">
+              <button class="m3-button m3-button--outlined m3-button--md" type="button">
+                <span class="m3-button__label">Día</span>
+              </button>
+              <button class="m3-button m3-button--outlined m3-button--md" type="button">
+                <span class="m3-button__label">Semana</span>
+              </button>
+              <button class="m3-button m3-button--outlined m3-button--md" type="button">
+                <span class="m3-button__label">Mes</span>
+              </button>
+            </div>
+            <code>--md (Medium) · 56 de alto · hueco 8</code>
+          </div>
+
+          <div class="measure">
+            <div class="m3-button-group">
+              <button class="m3-button m3-button--outlined m3-button--lg" type="button">
+                <span class="m3-button__label">Día</span>
+              </button>
+              <button class="m3-button m3-button--outlined m3-button--lg" type="button">
+                <span class="m3-button__label">Semana</span>
+              </button>
+            </div>
+            <code>--lg (Large) · 96 de alto · hueco 8</code>
+          </div>
+
+          <div class="measure">
+            <div class="m3-button-group">
+              <button class="m3-button m3-button--outlined m3-button--xl" type="button">
+                <span class="m3-button__label">Día</span>
+              </button>
+              <button class="m3-button m3-button--outlined m3-button--xl" type="button">
+                <span class="m3-button__label">Semana</span>
+              </button>
+            </div>
+            <code>--xl (XLarge) · 136 de alto · hueco 8</code>
           </div>
 
           <div class="measure">
@@ -291,12 +387,41 @@
                 <span class="m3-button__label">Mes</span>
               </button>
             </div>
-            <code>connected --sm · altura 32 · radios de extremo 16</code>
+            <code>connected XSmall · interior 4 · extremos 16</code>
+          </div>
+
+          <div class="measure">
+            <div class="m3-button-group m3-button-group--connected">
+              <button class="m3-button m3-button--tonal m3-button--md" type="button">
+                <span class="m3-button__label">Día</span>
+              </button>
+              <button class="m3-button m3-button--tonal m3-button--md" type="button">
+                <span class="m3-button__label">Semana</span>
+              </button>
+            </div>
+            <code>connected Medium · interior 8 · extremos 28</code>
+          </div>
+
+          <div class="measure">
+            <div class="m3-button-group m3-button-group--connected">
+              <button class="m3-button m3-button--tonal m3-button--xl" type="button">
+                <span class="m3-button__label">Día</span>
+              </button>
+              <button class="m3-button m3-button--tonal m3-button--xl" type="button">
+                <span class="m3-button__label">Semana</span>
+              </button>
+            </div>
+            <code>connected XLarge · interior 20 · extremos 68</code>
           </div>
         </div>
         <p class="m3-type-body-medium note">
-          El grupo no cambia la altura de sus hijos: 40 px con el botón normal y
-          32 px con <code>--sm</code>. El tamaño solo ajusta la separación.
+          El grupo no cambia la altura de sus hijos: la aporta el botón
+          (32 · 40 · 56 · 96 · 136). La talla decide el hueco del grupo estándar
+          (18 · 12 · 8 · 8 · 8) y el radio interior del conectado
+          (4 · 8 · 8 · 16 · 20); el exterior es siempre media altura. Las clases
+          <code>--sm</code> y <code>--md</code> del grupo siguen disponibles como
+          atajo, pero basta la talla del botón: el grupo la lee con
+          <code>:has()</code>.
         </p>
       </section>
 
@@ -382,8 +507,9 @@
         </div>
         <p class="m3-type-body-medium note">
           Los estados son los del botón. Al pulsar un botón connected los radios
-          interiores se quedan en 8 y solo el extremo exterior baja a 8: el morph
-          no abre muescas ni mueve al vecino. Los tres últimos son una
+          interiores conservan el valor de su talla y solo el extremo exterior
+          baja al radio pulsado de esa talla (12 en Small, 32 en XLarge): el
+          morph no abre muescas ni mueve al vecino. Los tres últimos son una
           simulación con los valores del CSS; tabulá para ver el foco real.
         </p>
       </section>
@@ -505,6 +631,13 @@
   &lt;/button&gt;
   ...
 &lt;/div&gt;</code></pre>
+        <p class="m3-type-body-medium note">
+          La talla del botón (<code>--xs</code> / <code>--sm</code>,
+          <code>--md</code>, <code>--lg</code>, <code>--xl</code>) decide el hueco
+          y el radio interior del grupo; las clases <code>--sm</code> y
+          <code>--md</code> del contenedor solo hacen falta como atajo o en
+          navegadores sin <code>:has()</code>.
+        </p>
       </section>
     </main>
   </body>

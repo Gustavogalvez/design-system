@@ -80,6 +80,16 @@
       .nota p {
         margin: 0;
       }
+      /* Subcabecera del kit: 16 a cada lado y 4 entre la línea y la etiqueta. */
+      .demo-subhead {
+        display: grid;
+        gap: var(--space-1);
+        padding-inline: var(--space-4);
+      }
+      .demo-subhead__label {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
       .medida {
         font-family: var(--md-ref-typeface-mono);
         font-size: var(--md-sys-typescale-label-small-size);
@@ -186,6 +196,26 @@
       </section>
 
       <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Con subcabecera
+        </h2>
+        <p class="m3-type-body-medium muted">
+          El kit publica «Horizontal/Divider with subhead»: la línea, 4dp y una
+          etiqueta de 14/20 en <code>on-surface-variant</code>, con 16dp a cada
+          lado. No añade clase propia: se compone con el divisor y
+          <code>label-large</code> dentro de un contenedor con 16 de relleno
+          lateral.
+        </p>
+        <div class="demo-subhead">
+          <hr class="m3-divider" />
+          <p class="m3-type-label-large demo-subhead__label">Subcabecera</p>
+        </div>
+        <p class="medida">
+          alto 25dp = 1 + 4 + 20 · relleno 16/16 · etiqueta label-large
+        </p>
+      </section>
+
+      <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Vertical</h2>
         <p class="m3-type-body-medium muted">
           Coloca contenido en paralelo en pantallas grandes. No hay
@@ -228,9 +258,53 @@
           </div>
         </div>
         <p class="medida">
-          inline-size: 1dp · block-size: todo el alto del padre (o
-          --m3-divider-length)
+          inline-size: 1dp · block-size: padre − insets (o
+          --m3-divider-length) · inset de bloque 16 / 16+16
         </p>
+        <p class="m3-type-body-medium muted">
+          El kit también publica la vertical con sangría, pero en el eje de
+          bloque: <code>Vertical/Inset</code> deja 16 arriba (la línea mide 104
+          en la caja de 120) y <code>Vertical/Middle-inset</code>, 16 arriba y
+          abajo (88). Los insets horizontales no se aplican.
+        </p>
+        <div class="demo-row">
+          <div class="panel">
+            <p class="m3-type-title-small">Texto</p>
+            <p class="m3-type-body-small muted">
+              El contenido que queda a los dos lados de la línea.
+            </p>
+          </div>
+          <div
+            class="m3-divider m3-divider--vertical m3-divider--inset"
+            role="separator"
+            aria-orientation="vertical"
+          ></div>
+          <div class="panel">
+            <p class="m3-type-title-small">Inset</p>
+            <p class="m3-type-body-small muted">
+              16 arriba; la línea ocupa el resto del alto.
+            </p>
+          </div>
+        </div>
+        <div class="demo-row">
+          <div class="panel">
+            <p class="m3-type-title-small">Texto</p>
+            <p class="m3-type-body-small muted">
+              El mismo contenido, con aire arriba y abajo de la línea.
+            </p>
+          </div>
+          <div
+            class="m3-divider m3-divider--vertical m3-divider--middle-inset"
+            role="separator"
+            aria-orientation="vertical"
+          ></div>
+          <div class="panel">
+            <p class="m3-type-title-small">Middle-inset</p>
+            <p class="m3-type-body-small muted">
+              16 arriba y 16 abajo: separa dos bloques sin tocar los bordes.
+            </p>
+          </div>
+        </div>
       </section>
 
       <section>
