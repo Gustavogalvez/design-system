@@ -1,25 +1,56 @@
 /* Card — Material 3 Expressive.
- * Geometría (containment.md, Cards): radio 12dp (CornerMedium del token
- * `ContainerShape`) y 16dp de padding; los 8dp entre tarjetas los pone la
- * colección (grid, lista o carrusel), no la tarjeta. No hay token de altura
- * mínima: la caja mide lo que mide su contenido.
- * Elevación (component-tokens.md, FilledCard / ElevatedCard / OutlinedCard):
- *   elevada   1 → hover 2 → pressed 1
- *   rellena   0 → hover 1 → pressed 0
- *   contorno  0 → hover 1 → pressed 0 (OutlineWidth 1.0.dp, sin sombra)
- * El foco no mueve la elevación: FocusContainerElevation es el nivel de reposo
- * en las tres variantes.
- * La capa de estado (hover 8 %, focus 10 %, pressed 10 %; interaction.md)
- * toma el color del contenido y va en un ::before bajo el contenido, para que
- * funcione en cualquier variante y elemento.
+ * Geometría (Cards, Stacked card / Horizontal card): radio 12 (CornerMedium del
+ * token `ContainerShape`). El bloque de contenido mide 16 por los cuatro lados y
+ * separa sus tres bloques con 32; las acciones ocupan 40 de caja y separan sus
+ * botones 8. La cabecera mide 72 (12 + 48 del target + 12), con 16 al inicio y 4
+ * al final: en el kit el glifo de 24 queda a 16 de los dos bordes porque vive en
+ * un target de 48; con el icon button de 40 del paquete queda a 13. La media
+ * sangra hasta la esquina en las dos orientaciones; en la horizontal mide 80 y
+ * va al final de la fila.
+ * Los 8dp entre tarjetas los pone la colección (grid, lista o carrusel), no la
+ * tarjeta. No hay token de altura mínima: la caja mide lo que mide su contenido
+ * (el kit dibuja 360 × 480 y 360 × 80, que son el lienzo del componente).
+ * Elevación (Cards, las tres variantes del kit):
+ *   elevada   1 → hover 2 → focus 1 → pressed 1 → arrastrada 4
+ *   rellena   0 → hover 1 → focus 1 → pressed 1 → arrastrada 3
+ *   contorno  0 → hover 1 → focus 0 → pressed 0 → arrastrada 3
+ * El foco no mueve la elevación más allá de lo que publica el kit: en la elevada
+ * se queda en el nivel de reposo y en la de contorno no la sube.
+ * La capa de estado (hover 8 %, focus 10 %, pressed 10 %, arrastrada 16 %;
+ * interaction.md) toma el color del contenido y va en un ::before bajo el
+ * contenido, para que funcione en cualquier variante y elemento.
  */
 
 .m3-card {
+  /* --- Tokens del componente (kit, Cards) --------------------------------
+     El relleno propio es el de la tarjeta sin slots y, a la vez, lo que la media
+     cancela para llegar al borde. Con slots el relleno lo aporta cada bloque y
+     esta variable vale 0. */
+  --m3-card-padding: var(--space-4);
+  /* Text content: 32 entre título, cuerpo y acciones. */
+  --m3-card-block-gap: var(--space-6);
+  /* Texto ↔ lo que tiene al lado (avatar o acción): 16 en la cabecera y en la
+     orientación horizontal. */
+  --m3-card-inline-gap: var(--space-4);
+  /* Título y subtítulo van pegados dentro de su bloque; la cabecera los separa 4
+     (el kit tiene dos ritmos: 0 en el contenido y 4 en la cabecera). */
+  --m3-card-headline-gap: 0px;
+  /* Header: 72 = 12 + 48 del target + 12, con 16 al inicio y 4 al final. */
+  --m3-card-header-block-size: 72px;
+  --m3-card-header-padding-block: 12px;
+  --m3-card-header-padding-inline: var(--space-4) 4px;
+  /* Actions: 40 de caja (los 48 del target del botón la desbordan 4 por lado en
+     el kit, no en la caja) y 8 entre botones. */
+  --m3-card-actions-block-size: 40px;
+  --m3-card-actions-gap: var(--space-2);
+  /* Media de la orientación horizontal: 80 × 80 al final de la fila. */
+  --m3-card-horizontal-media-size: 80px;
+
   position: relative;
   isolation: isolate;
   display: block;
   min-inline-size: 0;
-  padding: var(--space-4);
+  padding: var(--m3-card-padding);
   border: 1px solid transparent; /* OutlineWidth 1.0.dp (solo outlined) */
   border-radius: var(--md-sys-shape-corner-medium);
   /* El contenedor siempre lo pinta la variante; sin esto un <button> sin
@@ -43,14 +74,136 @@
     opacity var(--md-sys-motion-effects-fast);
 }
 
-/* Media a sangre: cancela el padding y el contenedor recorta la esquina. */
+/* Una tarjeta con slots delega el relleno en cada bloque: así la media llega a
+ * la esquina sin márgenes negativos y la cabecera puede tener el suyo (12 en
+ * bloque, 4 al final). Una tarjeta sin slots conserva el relleno de 16 y el
+ * consumidor pone el ritmo entre sus hijos, como hasta ahora. */
+.m3-card:has(> :is(.m3-card__header, .m3-card__content)) {
+  --m3-card-padding: 0px;
+}
+
+/* --- Slots ---------------------------------------------------------------- */
+
+/* Cabecera del kit: cabecera + subhead + (avatar) + acción, 72 de alto. */
+.m3-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--m3-card-inline-gap);
+  min-block-size: var(--m3-card-header-block-size);
+  padding-block: var(--m3-card-header-padding-block);
+  padding-inline: var(--m3-card-header-padding-inline);
+}
+
+.m3-card__header > .m3-card__headline {
+  flex: 1 1 auto;
+}
+
+/* El título y su apoyo forman un solo bloque: 0 entre ellos en el contenido y
+ * 4 en la cabecera, como el kit. */
+.m3-card__headline {
+  display: grid;
+  gap: var(--m3-card-headline-gap);
+  min-inline-size: 0;
+}
+
+/* Los dos bloques que el kit llama Header/Subhead separan 4 (la cabecera de la
+ * apilada y el texto de la horizontal); el Title/Subtitle del contenido, 0. */
+.m3-card__header .m3-card__headline,
+.m3-card--horizontal > .m3-card__content > .m3-card__headline {
+  --m3-card-headline-gap: 4px;
+}
+
+/* Text content del kit: título, cuerpo y acciones separados 32 dentro de 16. */
+.m3-card__content {
+  display: grid;
+  gap: var(--m3-card-block-gap);
+  min-inline-size: 0;
+  padding: var(--space-4);
+}
+
+/* Roles del kit: Title = title-medium `on-surface`, Subtitle y cuerpo =
+ * body-medium `on-surface-variant`. El subhead de la cabecera es `on-surface`
+ * en el kit, no `on-surface-variant`. */
+.m3-card__title {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  text-wrap: pretty;
+}
+
+.m3-card__subtitle,
+.m3-card__body {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+  text-wrap: pretty;
+}
+
+.m3-card__header .m3-card__subtitle {
+  color: var(--md-sys-color-on-surface);
+}
+
+/* Barra de acciones: al final de la línea, 40 de caja y 8 entre botones. El
+ * kit no la deja envolver; aquí sí, porque a 320 una etiqueta larga desbordaría
+ * la tarjeta y el desborde se paga antes que el ritmo. */
+.m3-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--m3-card-actions-gap);
+  min-block-size: var(--m3-card-actions-block-size);
+}
+
+/* --- Media ----------------------------------------------------------------
+   A sangre: cancela el relleno de la tarjeta y la esquina la recorta el
+   contenedor. Con slots el relleno vale 0 y no hay nada que cancelar. */
+
 .m3-card__media {
   display: block;
-  inline-size: calc(100% + var(--space-4) * 2);
-  margin: calc(var(--space-4) * -1);
-  margin-block-end: var(--space-4);
+  inline-size: calc(100% + var(--m3-card-padding) * 2);
+  margin: calc(var(--m3-card-padding) * -1);
+  margin-block-end: var(--m3-card-padding);
   object-fit: cover;
 }
+
+/* --- Horizontal -----------------------------------------------------------
+   El kit la dibuja de 80 de alto: contenido a 16 y media de 80 × 80 pegada al
+   borde final. La media es el último hijo, así que en RTL cambia de lado sola. */
+
+.m3-card--horizontal {
+  display: flex;
+  align-items: stretch;
+}
+
+.m3-card--horizontal > .m3-card__content {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--m3-card-inline-gap);
+}
+
+.m3-card--horizontal > .m3-card__content > .m3-card__headline {
+  flex: 1 1 auto;
+}
+
+.m3-card--horizontal > .m3-card__media {
+  flex: 0 0 var(--m3-card-horizontal-media-size);
+  align-self: stretch;
+  inline-size: var(--m3-card-horizontal-media-size);
+  block-size: auto;
+  margin: 0;
+}
+
+/* --- Variantes ------------------------------------------------------------ */
 
 .m3-card--elevated {
   background: var(--md-sys-color-surface-container-low);
@@ -91,47 +244,77 @@
 /* Hover solo con puntero fino: en táctil `:hover` se queda pegado tras el
  * toque y ni la capa ni la sombra bajan. Misma guarda que el resto del
  * paquete (navigation-drawer, snackbar); las tarjetas deshabilitadas no
- * heredan estado (interaction.md). */
+ * heredan estado (interaction.md) y la arrastrada manda sobre hover y pulsado. */
 @media (hover: hover) and (pointer: fine) {
-  .m3-card--interactive:hover:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled)::before {
+  .m3-card--interactive:hover:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging)::before {
     opacity: var(--state-hover);
   }
 
-  .m3-card--elevated.m3-card--interactive:hover:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled) {
+  .m3-card--elevated.m3-card--interactive:hover:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging) {
     box-shadow: var(--md-sys-elevation-level-2);
   }
 
-  .m3-card--filled.m3-card--interactive:hover:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled),
-  .m3-card--outlined.m3-card--interactive:hover:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled) {
+  .m3-card--filled.m3-card--interactive:hover:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging),
+  .m3-card--outlined.m3-card--interactive:hover:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging) {
     box-shadow: var(--md-sys-elevation-level-1);
   }
 }
 
-.m3-card--interactive:focus-visible::before {
+.m3-card--interactive:focus-visible:not(.m3-card--dragging)::before {
   opacity: var(--state-focus);
 }
 
-.m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled)::before {
+.m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging)::before {
   opacity: var(--state-pressed);
 }
 
-/* El pulsado vuelve al nivel de reposo del token, y va después del hover con
- * la misma especificidad: con ratón `:active` y `:hover` coinciden. */
-.m3-card--elevated.m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled) {
+/* El foco y el pulsado conservan el nivel del kit: la elevada se queda en 1 y la
+ * rellena sube a 1 (no vuelve a 0). Va después del hover con la misma
+ * especificidad: con ratón `:active` y `:focus-visible` coinciden con `:hover`. */
+.m3-card--elevated.m3-card--interactive:focus-visible:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging),
+.m3-card--elevated.m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging) {
   box-shadow: var(--md-sys-elevation-level-1);
 }
 
-.m3-card--filled.m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled),
-.m3-card--outlined.m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled) {
+.m3-card--filled.m3-card--interactive:focus-visible:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging),
+.m3-card--filled.m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging) {
+  box-shadow: var(--md-sys-elevation-level-1);
+}
+
+.m3-card--outlined.m3-card--interactive:focus-visible:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging),
+.m3-card--outlined.m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging) {
   box-shadow: var(--md-sys-elevation-level-0);
 }
 
 /* El foco conserva la forma de la tarjeta: base.css ya no fuerza radio en el
  * anillo y el outline sigue el `border-radius`. 3dp a 2dp de distancia, el
- * mismo anillo que el resto del paquete. */
+ * mismo anillo que el resto del paquete. El kit lo pinta en `secondary`; aquí
+ * va en `primary` para no abrir una excepción en el paquete. */
 .m3-card--interactive:focus-visible {
   outline: 3px solid var(--md-sys-color-primary);
   outline-offset: 2px;
+}
+
+/* --- Arrastrada -----------------------------------------------------------
+   Estado publicado por el kit para la tarjeta que se arrastra: la capa sube al
+   16 % y la elevación al nivel de arrastre de cada variante. Es solo CSS: la
+   clase la pone quien implementa el arrastre. */
+
+.m3-card--dragging.m3-card--interactive::before {
+  opacity: var(--state-dragged);
+}
+
+.m3-card--elevated.m3-card--dragging {
+  box-shadow: var(--md-sys-elevation-level-4);
+}
+
+.m3-card--filled.m3-card--dragging,
+.m3-card--outlined.m3-card--dragging {
+  box-shadow: var(--md-sys-elevation-level-3);
+}
+
+.m3-card--interactive.m3-card--dragging {
+  cursor: grabbing;
 }
 
 /* --- Deshabilitada -------------------------------------------------------- */
