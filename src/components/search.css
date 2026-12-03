@@ -2,9 +2,9 @@
    Search — Material 3 Expressive
    Dos superficies con un mismo lenguaje: la barra (`.m3-search`) y la vista
    (`.m3-search-view`). La barra es un campo de búsqueda de 56 dp, radio full,
-   `surface-container-high` y un target de 48 por acción. La vista añade la
-   cabecera (volver + campo + cierre) y una zona de sugerencias/resultados con
-   scroll propio.
+   `surface-container-high`, padding de 4 y un target de 48 por acción; el texto
+   arranca a 56 del borde. La vista añade la cabecera y una zona de
+   sugerencias/resultados con scroll propio.
 
    Composición: la barra reutiliza `.m3-field__input` para tipografía, caret y
    estado deshabilitado, y `.m3-icon-button` para micrófono, limpiar, avatar,
@@ -27,6 +27,11 @@
        <div class="m3-search-view__content">…</div>
      </section>
 
+   La cabecera es un flex con hueco de 4: admite volver y cerrar fuera de la
+   barra (contrato que usa `behaviors/search.js`) o dentro de ella, como en los
+   layouts del kit. En ese caso el botón de volver vive en `__leading`, que ya es
+   el target de 48, y el cierre en `__actions`.
+
    Movimiento: la vista se funde y entra en spatial-fast (350 ms); el cierre
    recorre la misma transición al revés, con `display`/`overlay` retrasadas por
    `allow-discrete` para que el contenido no se corte a media salida. La barra
@@ -46,11 +51,15 @@
   --m3-search-avatar-size: 30px; /* SearchBar AvatarSize 30.0.dp */
   --m3-search-max-inline-size: 720px; /* Search bar container max 720dp */
   --m3-search-min-inline-size: 360px; /* Search bar container min 360dp */
-  /* Decisiones propias (ver docs/search.md): aire óptico del icono y de las
-     acciones dentro del target de 48. */
-  --m3-search-leading-space: 16px;
-  --m3-search-trailing-space: 8px;
-  --m3-search-leading-gap: 8px;
+  /* Geometría del kit: padding del contenedor 4, target inicial de 48 y 4 de
+     separación (`ContainerPadding 4.0.dp`, `LeadingIconButton 48.0.dp`,
+     `itemSpacing 4.0.dp`). El texto arranca a 56 del borde, como en los tres
+     layouts de la página Search. */
+  --m3-search-edge: 4px;
+  --m3-search-leading-target: 48px;
+  --m3-search-leading-gap: 4px;
+  --m3-search-trailing-space: 4px;
+  /* 8 entre cajas de 40: los targets de 48 de dos acciones quedan contiguos. */
   --m3-search-actions-gap: 8px;
 
   /* El morph de márgenes al enfocar (24 → 12 en la guía de search) pertenece
@@ -69,7 +78,7 @@
   min-block-size: var(--m3-search-height);
   margin: 0;
   padding-block: 0;
-  padding-inline: var(--m3-search-leading-space) var(--m3-search-trailing-space);
+  padding-inline: var(--m3-search-edge);
   border: 0;
   border-radius: var(--md-sys-shape-corner-full); /* ContainerShape CornerFull */
   background: var(--md-sys-color-surface-container-high); /* ContainerColor */
@@ -103,13 +112,15 @@
 
 /* Icono de lupa no interactivo: la guía pide un icono de búsqueda decorativo o
  * un icon button de navegación. Si se necesita un botón, el consumidor pone un
- * `.m3-icon-button` aquí. */
+ * `.m3-icon-button` aquí. El slot es el target de 48 del kit (40 de caja +
+ * 4 de aire), así el glifo queda a 16 del borde y el texto a 56 tanto si el
+ * slot pinta la lupa como si lleva un botón. */
 .m3-search__leading {
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: var(--m3-search-icon-size);
-  block-size: var(--m3-search-icon-size);
+  inline-size: var(--m3-search-leading-target);
+  block-size: var(--m3-search-leading-target);
   margin-inline-end: var(--m3-search-leading-gap);
   color: var(--md-sys-color-on-surface-variant);
 }
@@ -123,19 +134,6 @@
   overflow: hidden;
   font-size: var(--m3-search-icon-size);
   line-height: 1;
-}
-
-/* Si el slot lleva el icon button de navegación que permite la guía, la caja
- * de 24 crece a los 40 visuales del botón (target 48 con su `::after`) y el
- * margen negativo recentra el glifo donde estaba: el campo no se desplaza y
- * el control no desborda la barra de 56. */
-.m3-search__leading:has(> .m3-icon-button) {
-  inline-size: var(--m3-icon-button-size, 40px);
-  block-size: var(--m3-icon-button-size, 40px);
-  margin-inline: calc(
-      (var(--m3-search-icon-size) - var(--m3-icon-button-size, 40px)) / 2
-    )
-    0;
 }
 
 /* --- Campo ---------------------------------------------------------------- */
@@ -179,9 +177,9 @@
 /* Composición con `.m3-field`: se conserva su tipografía, caret y
  * deshabilitado, y se anula la geometría de campo outlined. La especificidad
  * (0,3,0) gana a `.m3-field__input:focus` (0,2,0) sin importar el orden de los
- * imports. */
+ * imports. El reset del hover vive en su guarda de puntero fino, como el del
+ * propio campo. */
 .m3-search .m3-field__input,
-.m3-search .m3-field__input:hover:not(:disabled),
 .m3-search .m3-field__input:focus {
   block-size: auto;
   padding-block: 0;
@@ -189,6 +187,17 @@
   border: 0;
   border-radius: 0;
   background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .m3-search .m3-field__input:hover:not(:disabled) {
+    block-size: auto;
+    padding-block: 0;
+    padding-inline: 0 var(--m3-search-trailing-space);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
 }
 
 .m3-search .m3-field__input:focus {
@@ -199,16 +208,20 @@
 /* --- Acciones ------------------------------------------------------------- */
 
 /* Micrófono, limpiar y avatar. Los targets de 48 se tocan pero no se solapan:
- * 40 de caja + 8 de hueco = 48. */
+ * 40 de caja + 8 de hueco = 48. El margen final deja el target de la última
+ * acción a 4 del borde, como el bloque trailing del kit. */
 .m3-search__actions {
   display: flex;
   align-items: center;
   flex: none;
   gap: var(--m3-search-actions-gap);
+  margin-inline-end: var(--m3-search-edge);
 }
 
 /* El botón de limpiar solo existe cuando hay texto. Sin JS: `:placeholder-shown`
- * describe el estado vacío del input. */
+ * describe el estado vacío del input, así que el campo necesita un
+ * `placeholder` (aunque sea un espacio) para que el limpiar se retire al
+ * vaciarlo. */
 .m3-search .m3-search__clear {
   display: none;
 }
@@ -304,8 +317,11 @@
 
 .m3-search-view {
   /* --- Tokens del componente -------------------------------------------- */
-  --m3-search-view-header-height: 72px; /* FullScreenHeaderContainerHeight 72.0.dp */
+  --m3-search-view-header-height: 72px; /* FullScreenHeaderContainerHeight 72.0.dp;
+     el layout del kit, con la barra sola, usa 56 (--m3-search-height). */
   --m3-search-view-edge: 12px; /* margen del docked: 24 → 12 al enfocar */
+  --m3-search-view-inline: var(--space-1); /* aire de la cabecera; el kit usa 12
+     cuando la barra ocupa el ancho completo del layout activo. */
   --m3-search-view-max-inline-size: 720px; /* Docked container max 720dp */
   --m3-search-view-min-inline-size: 360px; /* Docked container min 360dp */
   --m3-search-view-min-block-size: 240px; /* Docked container min 240dp */
@@ -508,7 +524,7 @@ dialog.m3-search-view--docked[open] {
   box-sizing: border-box;
   min-block-size: var(--m3-search-view-header-height);
   padding-block: 0;
-  padding-inline: var(--space-1);
+  padding-inline: var(--m3-search-view-inline);
   background: transparent;
 }
 
