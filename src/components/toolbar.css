@@ -98,7 +98,11 @@
      asomaba 4) y las acciones no pueden encogerse: los targets miden 48. El
      aire con el borde lo pone el layout que la coloca, o el segundo término si
      el contenedor llega al borde. Medido: 208 → 220 con el target a 8 de cada
-     extremo. */
+     extremo.
+     `100dvw` incluye el grosor de una barra de scroll clásica: si está visible,
+     el hueco útil es ~15 menor y el margen baja de 16 a 8,5 (la sombra de nivel
+     3 pierde 2,5 por lado). No desborda: `100%` manda antes. Medido con
+     `scrollbar-gutter: stable` a 320 (305 útiles). */
   max-inline-size: min(
     100%,
     calc(100dvw - 2 * var(--m3-toolbar-external-margin))
@@ -127,6 +131,16 @@
 .m3-toolbar--vibrant {
   --m3-toolbar-container: var(--md-sys-color-primary-container);
   --m3-toolbar-content: var(--md-sys-color-on-primary-container);
+}
+
+/* Anillo de foco. El global de base.css pinta `primary`; sobre
+   `primary-container` en el esquema oscuro (E1CBFF sobre D5BBFC) mide 1,15:1
+   y el foco deja de verse. Dentro de la variante el anillo toma el rol que la
+   propia barra usa para sus tintas, `on-primary-container`, que da 6,1:1 en
+   oscuro y 6,4:1 en claro. Medido con teclado real: 3px, offset 2, sin recorte
+   en la píldora. */
+.m3-toolbar--vibrant :focus-visible {
+  outline-color: var(--md-sys-color-on-primary-container);
 }
 
 /* --- Slots ---------------------------------------------------------------
