@@ -164,10 +164,11 @@ que el token manda.
    con `::before` al 8/10 %, glifo de 24, anillo de foco de 3 a −3 y estado
    deshabilitado al 38 %. Se pueden usar como `<a>` (por defecto, sin JS) o como
    `<button>` (el reset de botón está puesto).
-8. **Mediana**: conserva el título desde 360 de ancho de carrusel; por debajo se
-   recorta con el mismo patrón accesible que la pequeña. Va con
-   `container-type: inline-size` en `.m3-carousel` y una `@container`, como ya hace
-   date-picker: la decisión depende del ancho real de la caja, no de la ventana.
+8. **Mediana**: conserva el título desde 104 de ancho de tarjeta (120 desde 360 de
+   carrusel); por debajo se recorta con el mismo patrón accesible que la pequeña.
+   Va con `container-type: inline-size` en `.m3-carousel__item--medium` y una
+   `@container`: la decisión depende del ancho real de la caja, no de la ventana.
+   El contenedor **no** puede vivir en `.m3-carousel` (ver §9.1).
 9. Los bloques de movimiento reducido y alto contraste incorporan los controles.
 
 ### `preview/carousel.html`
@@ -294,8 +295,8 @@ gap **4**, título **16/24 peso 500**, etiqueta **11/16 peso 500** y el mismo co
 4. **Compacto por debajo de 412.** El kit no modela 320, solo 412 y 600. Por debajo
    se añaden dos suelos —mediano 96, uncontained 120— y el asomo del hero centrado
    se encoge (14,74 % del contenido) para que la tarjeta centrada no se quede en
-   110 px. Además, con el carrusel por debajo de 360 la mediana pierde el título:
-   en 96 de caja quedan 64 de texto y la palabra se parte. Los tres se resuelven
+   110 px. Además, con la tarjeta mediana por debajo de 104 —96 a 320— pierde el
+   título: quedan 64 de texto y la palabra se parte. Los tres se resuelven
    con proporción o `@container`, nunca con media queries de ventana.
 5. **Multi-relación de aspecto en compacto.** El ancho sale del alto y la
    proporción, así que a 320 la tarjeta 16:9 (362) se recorta contra el scroller.
@@ -346,3 +347,145 @@ velo con roles del tema en vez de negro al 50 %, los suelos del compacto que el
 kit no modela, los indicadores y controles como extensión ancla y el alto como
 decisión del consumidor. Sin desbordes a 320, consola limpia, `css-audit` y
 `motion-audit` en los valores de la base.
+
+La re-verificación adversaria (§9) dejó la retícula intacta y corrigió tres cosas
+ajenas a la paridad: el contenedor de consulta que colapsaba el componente en una
+fila flex, el respaldo de `dvh` y un título partido a mitad de palabra.
+
+## 9. Re-verificación adversaria
+
+Segunda pasada, con el rol de adversario y potestad para reescribir o revertir con
+medición. Se atacaron los seis puntos del encargo —alto único, anchos, hero,
+pantalla completa, accesibilidad y regresión— con probes nuevos sobre el mismo
+`ds-probe` (`carousel-adv-text`, `-titles`, `-snap`, `-snap-smooth`, `-medium`,
+`-contain`, `-hero`, `-fs`, `-fs2`, `-anchors`) más dos drivers propios:
+`tools/cdp-keys.js` (teclado real con `Input.dispatchKeyEvent`) y
+`tools/states-probe.ps1` (pseudo-estados y árbol de accesibilidad).
+
+### 9.1 Corregido: `container-type` en la raíz colapsaba el componente (P1)
+
+El kit y el comportamiento de caja eran correctos, pero `container-type: inline-size`
+en `.m3-carousel` aplica contención de tamaño en línea: el componente deja de
+contar su contenido y, cuando nadie más fija su ancho, vale cero.
+
+| Contexto del consumidor | Antes | Después |
+|---|---|---|
+| Bloque en un marco (preview) | 1078 | 1078 |
+| Fila `display: flex` sin `flex` | **0** (tarjetas de 48) | 783 |
+| Envoltorio `display: inline-block` | **85** | 783 |
+| Grid `auto` | 834 | 834 |
+
+Medido clonando el primer carrusel dentro de cada contenedor: 783 es lo que mide
+el mismo clon con la contención desactivada (`container-type: normal`), así que
+«después» es el tamaño que el componente tendría sin la consulta. Es una regresión
+introducida por este commit, no del paquete anterior.
+
+Corrección: el contenedor de consulta pasa a `.m3-carousel__item--medium`, cuyo
+ancho lo fija `flex-basis` —es definido, así que la contención no lo colapsa— y la
+consulta pasa de 359 de carrusel a **103 de tarjeta**. El resultado es el mismo en
+todo el rango, porque la tarjeta es la que decide:
+
+| Ancho de carrusel | Mediano | Título |
+|---|---|---|
+| 320 (270) | 96 | oculto (antes también) |
+| 360 | 103,6 | visible (antes también) |
+| 412 | 120 | visible |
+| 1280 · sección «En 320 px» (318) | 96 | oculto (antes también) |
+
+### 9.2 Corregido: `100dvh` sin respaldo (P2)
+
+El token por defecto era `100dvh` a secas. En un navegador que no lo parsea
+(Safari < 15,4, Chrome < 108, Firefox < 101, WebView antiguos) la sustitución deja
+la propiedad inválida y la pantalla completa se queda con el **alto del texto**.
+Medido sustituyendo el token por un valor no soportado (`100zz`, el mismo efecto
+que un `dvh` desconocido):
+
+| Estado | Token | Alto del carrusel | Tarjeta |
+|---|---|---|---|
+| Antes, `dvh` entendido | `100dvh` | 800 | 270 × 800 |
+| Antes, `dvh` no entendido | inválido | **108** | 270 × 108 |
+| Después, `dvh` entendido | `100dvh` | 800 | 270 × 800 |
+| Después, `dvh` no entendido | `100vh` | 800 | 270 × 800 |
+
+El respaldo es `100vh` en el token y `@supports (block-size: 100dvh)` para subir al
+viewport dinámico. Comprobado quitando el bloque `@supports` de la hoja en tiempo
+de ejecución: el token vuelve a `100vh` y el alto sigue siendo la ventana. El
+consumidor conserva el mando por elemento (`style="--m3-carousel-full-screen-block-size: 420px"`).
+
+### 9.3 Corregido: título cortado a mitad de palabra (P2)
+
+Con la mediana ya visible, «Ruta gastronómica» en la tarjeta de 120 (88 de texto)
+dejaba una línea de **102 px recortada por `overflow: hidden`, sin puntos
+suspensivos**: se leía «gastronómic» pegado al borde. `overflow-wrap: break-word`
+deja que la palabra se parta y que el `line-clamp` cierre con «…». Medido: títulos
+con `scrollWidth > clientWidth` pasan de 1 a 0 en 1280 y siguen en 0 en 320.
+
+### 9.4 Descartado con medición
+
+- **Alto 204 con texto de 1–3 líneas y al 200 %.** El título va a `title-medium`
+  16/24 con clamp de 2 y la etiqueta a `label-small` 11/16; el enlace fija
+  `min-block-size`, no `block-size`, así que la tarjeta **crece** (204 → 244 con
+  la raíz a 32 px) en todas las disposiciones de alto mínimo. Ni una tarjeta
+  recorta texto: el título queda 56 px por debajo del borde superior y la etiqueta
+  16 por encima del inferior. Única excepción: `.m3-carousel--multi-aspect` fija
+  204 y el contenido pide 212 al 200 %; los 8 px que se recortan son del padding
+  superior del velo —transparente a propósito—, no del texto. No se toca.
+- **Anchos 188/120/56 a 320.** Once cajas de 270 con 238 de contenido; grande
+  117,7, mediano 96 y pequeño 56. Se calculó para cada tarjeta si existe una
+  posición de reposo que la muestre entera: **todas la tienen**, y en el máximo
+  real (`467 = scrollWidth − clientWidth`) la última queda de 136,5 a 254,2 de
+  270. Ninguna tarjeta inalcanzable y ningún corte en el borde.
+- **Multi-relación a 320: la tarjeta ancha no pierde contenido.** La 16:9 (362,7)
+  y la 4:3 (272) son más anchas que el scroller (238). Con snap obligatorio el
+  reposo inicial las corta, pero Chrome ofrece también el reposo con el borde
+  derecho alineado (`scrollTo` suave: 125 para la 16:9, 405 para la 4:3), de modo
+  que la banda que falta se ve en el paso siguiente. Se conserva el diseño del
+  kit —alto fijo, ancho por proporción— sin cambios.
+- **Hero 83,16 % y hero centrado.** 197,9 de 238 en 320 y 869,8 de 1046 en 1280
+  (83,2 %); asomo pintado 48,1 y 184,2 —el «168» de §5 es el asomo de contenido,
+  sin el padding final—. El centrado con espaciadores queda en **0 / 0,2 / 0,3 px**
+  de desvío para la primera y la última tarjeta, a 320 y a 1280, y las cinco se
+  dejan centradas (máximo 0,5). El primer y el último elemento se alcanzan.
+- **Pantalla completa en contenedor con scroll.** A `100dvh` dentro de un host de
+  300 con `overflow: auto`: el carrusel mide 800, el host scrollea 500 y el
+  scroller interno sigue funcionando con las tarjetas al 100 % del ancho (320).
+  No colapsa; el desborde del host es el significado de «pantalla completa».
+- **Teclado y snap.** 12 Tab reales: 7 tarjetas, 2 controles y las tarjetas del
+  hero; `:focus-visible` con anillo `3 px / −3` dentro del elemento. Flecha derecha
+  con el foco en una tarjeta mueve el hero de 0 a 206 —un paso de snap— y deja la
+  siguiente a 16 del borde. El scroller no entra en el orden de tabulación en
+  Chrome (`tabIndex −1`): su `:focus-visible` es defensa para consumidores que
+  pongan `tabindex="0"`, no código muerto que estorbe.
+- **Accesibilidad de la región.** Sin cambios tras mover el contenedor de
+  consulta: `role=region` + `aria-roledescription=carrusel` + nombre, lista
+  `role=list` sin nombre duplicado, enlace `link` con nombre completo y
+  `focusable: true`, cuatro controles de 48 × 48 con capa 0 / 0,08 / 0,10 y anillo
+  `3 px / −3`; puntero grueso en 48 y alto contraste con `Highlight`.
+- **Anclas de demostración sin destino.** 35 enlaces `#mb-*`, `#ma-*`, `#alt-*`…
+  apuntan a ids que no existen. Comprobado que el clic **no** mueve la página
+  (2761 → 2761), así que no rompen nada; solo las tres secciones nuevas llevan
+  ids. Queda como deuda de la demo, no del componente.
+- **Regresión.** Consola `[]` en 1280, 412 × 3000 y 320; `docOverflowX 0` en las
+  tres; `preview/card.html` sin desborde en 1280 y 320 (`card.css` intacto);
+  `preview.html` limpio; `css-audit` 584 / 561 con 0 problemas; `motion-audit`
+  P1 0 · P2 6 · P3 4, idéntico a la base y con `carousel.css` fuera de los avisos.
+  La fila del kit en 412 se re-midió después de los cambios: 188 · 120 · 56, 316,
+  252, 154 y 362,7 / 272 / 204 / 153 / 114,8, todas de 204.
+
+### 9.5 Texto del preview corregido
+
+Dos notas afirmaban más de lo medido: «el texto puede crecer al 200 % sin
+recortarse» (la etiqueta es de una línea y abrevia con puntos: 11 de 42 etiquetas
+se truncan al 200 %) y «el texto se mantiene en una o dos líneas» en 320 (la
+mediana pierde el título). Ahora dicen lo que pasa.
+
+### 9.6 Veredicto de la re-verificación
+
+**Se mantiene la paridad alta y el componente queda más robusto.** Ninguna de las
+medidas del kit se movió; lo que apareció fue periferia: un colapso por contención
+de tamaño que solo se ve al sacar el carrusel del marco del preview (P1), la falta
+de respaldo de `dvh` (P2) y un título partido que el ojo detecta en la tarjeta
+mediana (P2). Los tres se corrigieron y se volvieron a medir. Los seis ataques del
+encargo que no encontraban nada —alto con 200 %, anchos y snap a 320, centrado del
+hero, pantalla completa en un scroller, accesibilidad y regresión— quedaron
+documentados con su número para que la próxima pasada no los repita.

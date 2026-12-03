@@ -38,7 +38,11 @@
   --m3-carousel-item-max: var(--m3-carousel-hero-max);
   --m3-carousel-center-peek: min(var(--m3-carousel-small-size), 14.74%);
   --m3-carousel-item-ratio: 1; /* solo multi-relación de aspecto */
-  --m3-carousel-full-screen-block-size: 100dvh;
+  /* Alto de la pantalla completa: `100vh` de respaldo y `100dvh` cuando el
+     navegador lo entiende (ver `@supports` más abajo). Un navegador que no
+     parsea `dvh` deja la propiedad inválida y el carrusel se queda con el alto
+     del texto —medido 108 px—: sin respaldo, la vista a sangre desaparece. */
+  --m3-carousel-full-screen-block-size: 100vh;
 
   /* Zona de texto: 16 por los cuatro lados y 4 entre título y etiqueta, como
      el frame `Content` del kit (padding 16, itemSpacing 4, alineado abajo). */
@@ -64,9 +68,20 @@
   background: var(--m3-carousel-container-color);
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-ref-typeface-plain);
-  /* El carrusel es su propio contenedor de consulta: el ancho real de la caja
-     decide si la tarjeta mediana conserva el título (ver más abajo). */
-  container-type: inline-size;
+  /* Sin `container-type` en la raíz. La contención de tamaño en línea ignora el
+     contenido, así que un carrusel dimensionado por su contenido colapsa: en
+     una fila flex medía 0 y en un `inline-block` 85, donde sin contención mide
+     783. El contenedor de consulta vive en la tarjeta mediana, que tiene ancho
+     propio y no depende de su contenido. */
+}
+
+/* `100dvh` no existe antes de Safari 15.4, Chrome 108 o Firefox 101. La
+   declaración de arriba cubre esos navegadores; aquí se afina al viewport
+   dinámico cuando hay soporte. */
+@supports (block-size: 100dvh) {
+  .m3-carousel {
+    --m3-carousel-full-screen-block-size: 100dvh;
+  }
 }
 
 /* --- Scroller -------------------------------------------------------------
@@ -215,6 +230,10 @@
   -webkit-line-clamp: 2; /* máximo dos líneas en compacto */
   line-clamp: 2;
   overflow: hidden;
+  /* Una palabra más ancha que la tarjeta (la mediana son 88 de texto) se
+     partía a mitad y el recorte la dejaba sin puntos suspensivos. Partirla
+     deja que el clamp cierre con «…». */
+  overflow-wrap: break-word;
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-title-medium-size);
@@ -253,11 +272,17 @@
   padding: 0;
 }
 
-/* Por debajo del ancho que modela el kit (412) la mediana baja a 96 de ancho y
-   el título se queda sin sitio: los 64 de texto parten la palabra. Se oculta el
-   título —no la etiqueta— con el mismo recorte accesible que el pequeño. En 360
-   o más manda el kit, que sí pinta texto en la mediana. */
-@container (max-width: 359px) {
+/* La tarjeta mediana es su propio contenedor de consulta: su ancho lo fija
+   `flex-basis`, así que la contención no la colapsa y el título se decide por
+   la caja real de la tarjeta, no por la ventana. Por debajo de 104 de tarjeta
+   quedan menos de 72 de texto —a 320 mide 96 y deja 64— y la palabra se parte:
+   se oculta el título —no la etiqueta— con el mismo recorte accesible que el
+   pequeño. Desde 104 manda el kit, que sí pinta texto en la mediana. */
+.m3-carousel__item--medium {
+  container-type: inline-size;
+}
+
+@container (max-width: 103px) {
   .m3-carousel__item--medium .m3-carousel__title {
     position: absolute;
     inline-size: 1px;
