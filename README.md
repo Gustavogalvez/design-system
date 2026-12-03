@@ -243,6 +243,27 @@ Deshabilitado: el atributo nativo `disabled` en el input (la clase
 un input por sí sola). Si el campo va sobre un contenedor tonal, define
 `--text-field-label-background` con ese mismo color.
 
+Variantes y piezas: `m3-field--filled` (contenedor relleno e indicador
+inferior), `m3-field__leading` y `m3-field__trailing` (cajas de 48; el líder
+deja pasar el clic y el final admite un `m3-icon-button`) y
+`m3-field__counter` como segundo hijo de `m3-field__support` para el contador.
+
+```html
+<div class="m3-field m3-field--filled">
+  <div class="m3-field__control">
+    <textarea class="m3-field__input" id="mensaje" placeholder=" " rows="3"></textarea>
+    <label class="m3-field__label" for="mensaje">Mensaje</label>
+  </div>
+  <p class="m3-field__support">
+    <span>Hasta 200 caracteres.</span>
+    <span class="m3-field__counter">0/200</span>
+  </p>
+</div>
+```
+
+El alto es `3.5rem` (56 a 16 de raíz): crece con el tamaño de texto del usuario
+y el `<textarea>` crece con sus filas.
+
 ### Navigation rail
 
 Dos variantes con el mismo markup: colapsada (96; 80 con `--narrow`) y expandida

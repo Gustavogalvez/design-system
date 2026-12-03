@@ -1,9 +1,10 @@
 /* ==========================================================================
    Text field — Material 3 Expressive
    Dos estilos del kit: outlined (por defecto) y filled (`--filled`).
-   Alto 56 en ambos. Outlined: radio 4 en las cuatro esquinas, outline 1 que
-   pasa a 3 en foco. Filled: radio 4 arriba, indicador inferior de 1 que pasa
-   a 3 en foco. La etiqueta flota del centro a su sitio sin mover el texto.
+   Alto 56 a 16 de raíz (3.5rem, crece con el texto del usuario) en ambos.
+   Outlined: radio 4 en las cuatro esquinas, outline 1 que pasa a 3 en foco.
+   Filled: radio 4 arriba, indicador inferior de 1 que pasa a 3 en foco.
+   La etiqueta flota del centro a su sitio sin mover el texto.
    Lo que Search reutiliza (tipografía, caret, deshabilitado, autofill) vive
    en `.m3-field__input`; lo específico de cada estilo se acota a su clase
    para no tocar la barra de búsqueda.
@@ -11,7 +12,10 @@
 
 .m3-field {
   /* --- Tokens del componente --------------------------------------------- */
-  --m3-field-height: 56px; /* ContainerHeight 56.0.dp */
+  /* 56 a 16 de raíz. En rem para que el campo crezca con el tamaño de texto
+   * del usuario: a 200 % (raíz 32) mide 112 y la etiqueta flotada no invade el
+   * valor. ContainerHeight 56.0.dp a tamaño por defecto. */
+  --m3-field-height: 3.5rem;
   --m3-field-padding: var(--space-4); /* Left/right padding without icons 16dp */
   --m3-field-label-gap: var(--space-1); /* Label populated padding 4dp */
   /* Recorrido vertical de la etiqueta al flotar. Outlined: medio campo, el
@@ -29,6 +33,8 @@
   --m3-field-indicator: inset 0 0 0 0 transparent;
 
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* el input no impone su ancho intrínseco */
+  min-inline-size: 0;
   gap: var(--space-1); /* Supporting text top padding 4dp */
 }
 
@@ -39,11 +45,14 @@
 .m3-field__control {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
   align-self: start;
 }
 
 .m3-field__input {
   inline-size: 100%;
+  min-inline-size: 0;
   block-size: var(--m3-field-height);
   margin: 0;
   padding-block: 0;
@@ -68,6 +77,19 @@
 .m3-field__input::placeholder {
   color: var(--md-sys-color-on-surface-variant);
   opacity: 1;
+}
+
+/* Multilínea: la misma clase sobre un <textarea>. Crece con las filas y el
+ * tirador vertical, con el alto 56 como mínimo. En outlined el texto arranca
+ * a 16 para no tocar la etiqueta flotada; en filled ya lo hace a 24. */
+.m3-field__input:is(textarea) {
+  block-size: auto;
+  min-block-size: var(--m3-field-height);
+  resize: vertical;
+}
+
+.m3-field:not(.m3-field--filled) .m3-field__input:is(textarea) {
+  padding-block: var(--m3-field-padding);
 }
 
 /* --- Foco: 3 px desde el borde, sin reflow --------------------------------
@@ -211,6 +233,21 @@
   letter-spacing: var(--md-sys-typescale-body-small-tracking);
 }
 
+/* Contador: el apoyo admite un extremo derecho (n/m) sin cambiar el caso
+ * normal. El kit no dibuja contador; esta es la estructura mínima para que el
+ * hueco del apoyo lo coloque a la derecha en vez de dejarlo pegado al texto. */
+.m3-field__support:has(.m3-field__counter) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+}
+
+.m3-field__counter {
+  color: var(--md-sys-color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
 .m3-field--disabled {
   opacity: 0.38;
 }
@@ -223,7 +260,7 @@
  * 12/16 a 8 px del borde superior, sin parche de fondo ni desplazamiento
  * horizontal: en filled no hay outline que tapar. */
 .m3-field--filled {
-  --m3-field-label-float-y: calc(-50% - (var(--m3-field-height) / 2) + 16px);
+  --m3-field-label-float-y: calc(-50% - (var(--m3-field-height) / 2) + 1rem);
   --m3-field-label-hover-color: var(--md-sys-color-on-surface-variant);
   --m3-field-indicator: inset 0 -1px 0 0 var(--md-sys-color-on-surface-variant);
 }
@@ -231,8 +268,9 @@
 .m3-field--filled .m3-field__input {
   border: 0;
   border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
-  /* Texto de entrada 24..48 (Input text container del kit): 56 − 24 − 8. */
-  padding-block: 24px 8px;
+  /* Texto de entrada 24..48 (Input text container del kit): 56 − 24 − 8. En
+   * rem conserva la proporción cuando el usuario agranda el texto. */
+  padding-block: 1.5rem 0.5rem;
   background-color: var(--md-sys-color-surface-container-highest);
 }
 
@@ -241,8 +279,11 @@
  * filled es el indicador inferior de 3 px más la etiqueta en primary: no hay
  * anillo exterior, igual que en el kit (la regla de foco general ya pone
  * `outline: none`). Cumple 2.4.7: el indicador es visible y contrasta con el
- * contenedor. */
+ * contenedor.
+ * El indicador de reposo (1 px neutro) se apaga en foco: la primera sombra se
+ * pinta encima de la segunda y dejaba un filo gris sobre el anillo primary. */
 .m3-field--filled .m3-field__control > .m3-field__input:focus {
+  --m3-field-indicator: inset 0 0 0 0 transparent;
   --m3-field-focus-ring: inset 0 -3px 0 0 var(--m3-field-ring-color); /* FocusIndicator 3.0.dp */
 }
 
@@ -276,7 +317,17 @@
   --m3-field-ring-color: var(--md-sys-color-error);
 }
 
+/* Hover del error en filled: el indicador conserva el color de error. Sin
+ * esta regla el hover de filled (más específico que la base de error) lo
+ * devolvía a on-surface y el campo parecía válido al pasar el ratón. */
+@media (hover: hover) and (pointer: fine) {
+  .m3-field--filled.m3-field--error .m3-field__control > .m3-field__input:hover:not(:disabled):not(:focus) {
+    --m3-field-indicator: inset 0 -1px 0 0 var(--md-sys-color-error);
+  }
+}
+
 .m3-field--filled.m3-field--error .m3-field__control > .m3-field__input:focus {
+  --m3-field-indicator: inset 0 0 0 0 transparent;
   --m3-field-focus-ring: inset 0 -3px 0 0 var(--md-sys-color-error);
 }
 
@@ -304,6 +355,13 @@
 
 .m3-field__trailing {
   inset-inline-end: 0;
+  /* La caja de 48 es un pasillo: un icono decorativo dentro no debe tragarse
+   * el clic (debe enfocar el campo). Solo los controles reales lo recuperan. */
+  pointer-events: none;
+}
+
+.m3-field__trailing :is(button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])) {
+  pointer-events: auto;
 }
 
 .m3-field__control:has(.m3-field__leading) .m3-field__label {
@@ -358,6 +416,11 @@
   .m3-field__control > .m3-field__input:focus {
     border-width: 3px; /* mismo grosor que el anillo de foco del kit */
     padding-inline: calc(var(--m3-field-padding) - 2px);
+  }
+
+  /* Filled no tiene borde lateral: compensar 2 px movería el texto. */
+  .m3-field--filled:not(.m3-field--error) .m3-field__control > .m3-field__input:focus {
+    padding-inline: var(--m3-field-padding);
   }
 
   .m3-field__label {
