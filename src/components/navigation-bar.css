@@ -4,7 +4,7 @@
    destinos de igual importancia, icono sobre etiqueta. Sin JavaScript.
    Alturas: 80 con ítems verticales (TallContainerHeight), 64 con ítems
    horizontales (ContainerHeight, ventanas medianas).
-   Indicador activo: 56 × 32 CornerFull (vertical) y 40 de alto con 16 de
+   Indicador activo: 64 × 32 CornerFull (vertical) y 40 de alto con 16 de
    sangría (horizontal). Capa de estado `currentColor` sobre el indicador.
    El relleno entra con spring espacial (escala en un solo eje, desde el
    centro del icono) y la capa de estado con spring de efectos.
@@ -13,7 +13,7 @@
 .m3-navigation-bar {
   /* --- Tokens del componente -------------------------------------------- */
   --m3-navigation-bar-height: 80px; /* TallContainerHeight 80.0.dp */
-  --m3-navigation-bar-indicator-inline: 56px; /* NavigationBarVerticalItem ActiveIndicatorWidth 56.0.dp */
+  --m3-navigation-bar-indicator-inline: 64px; /* NavigationBarVerticalItem ActiveIndicatorWidth 64.0.dp */
   --m3-navigation-bar-indicator-block: 32px; /* NavigationBarVerticalItem ActiveIndicatorHeight 32.0.dp */
   --m3-navigation-bar-icon-size: 24px; /* IconSize 24.0.dp */
   --m3-navigation-bar-icon-label-space: 4px; /* ItemActiveIndicatorIconLabelSpace 4.0.dp */
@@ -73,8 +73,9 @@
   min-block-size: var(--m3-navigation-bar-height);
   padding-block: var(--m3-navigation-bar-inset-block-start)
     var(--m3-navigation-bar-inset-block-end);
-  /* Sin respiro lateral: a 320/5 el segmento de 64 deja 56 útiles y una
-     etiqueta de 9 letras se partiría a media palabra. */
+  /* Sin respiro lateral: con cinco destinos a 320 px el segmento queda por
+     debajo de los 64 y cualquier padding interno dejaría la etiqueta de nueve
+     letras partida a media palabra. */
   padding-inline: 0;
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-ref-typeface-plain);
@@ -101,7 +102,7 @@
   inset-block-start: var(--m3-navigation-bar-inset-block-start);
   inset-inline: 0;
   margin-inline: auto;
-  /* 56 como máximo: a 320 px con cinco destinos el segmento baja de 56 y la
+  /* 64 como máximo: a 320 px con cinco destinos el segmento baja de 64 y la
      píldora se ciñe a él en vez de invadir la vecina. */
   inline-size: min(var(--m3-navigation-bar-indicator-inline), 100%);
   block-size: var(--m3-navigation-bar-indicator-block);
@@ -112,7 +113,7 @@
 .m3-navigation-bar__destination::before {
   background: var(--md-sys-color-secondary-container);
   opacity: 0;
-  /* La píldora entra creciendo desde un círculo de 32 (su alto) hasta los 56.
+  /* La píldora entra creciendo desde un círculo de 32 (su alto) hasta los 64.
    * Con `scaleX` el radio se aplanaba a una elipse (9,5 frente a 15 en el rail)
    * y la capa de estado quedaba más ancha que el relleno; animar el ancho
    * mantiene el estadio exacto y no puede desbordar la caja. */
@@ -147,10 +148,12 @@
   opacity: var(--state-focus);
 }
 
-/* El anillo de foco rodea el indicador (56 × 32) en vez del segmento, así no
-   se recorta al fondo de la ventana ni invade destinos vecinos. El offset de 1
-   deja el anillo (3 + 1) justo en el borde superior de la caja de la etiqueta:
-   no se solapa con ella ni siquiera con un line-height más apretado. */
+/* El anillo de foco rodea el indicador (64 × 32) en vez del segmento, así no
+   se recorta al fondo de la ventana ni toca la etiqueta. El offset de 1 deja
+   el anillo (3 + 1) justo en el borde superior de la caja de la etiqueta: no
+   se solapa con ella ni siquiera con un line-height más apretado. Con cinco
+   destinos a 320 px (segmento 54) asoma 4 px sobre el margen transparente del
+   vecino; nunca sobre otra píldora, porque solo hay una activa. */
 .m3-navigation-bar__destination:focus-visible .m3-navigation-bar__icon {
   border-radius: var(--md-sys-shape-corner-full);
   outline: 3px solid var(--md-sys-color-primary);
@@ -163,7 +166,7 @@
 
 /* --- Contenido ----------------------------------------------------------- */
 
-/* Caja de 56 × 32 que coincide con el indicador. El glifo de 24 se centra
+/* Caja de 64 × 32 que coincide con el indicador. El glifo de 24 se centra
    dentro; el badge se ancla al glifo, no a la caja. Se ciñe al segmento igual
    que la píldora para que el anillo de foco siga coincidiendo con ella. */
 .m3-navigation-bar__icon {

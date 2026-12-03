@@ -116,7 +116,7 @@
         <h1 class="m3-type-headline-medium m3-type--emphasized">Navigation bar</h1>
         <p class="m3-type-body-large">
           Barra inferior de 3–5 destinos sobre <code>&lt;nav&gt;</code> y
-          <code>&lt;a&gt;</code>. Indicador activo de 56 × 32, icono relleno,
+          <code>&lt;a&gt;</code>. Indicador activo de 64 × 32, icono relleno,
           etiqueta en negrita y capa de estado. Sin JavaScript.
         </p>
       </header>
@@ -160,10 +160,11 @@
                     <span class="m3-navigation-bar__icon">
                       <span class="m3-badge-anchor">
                         <span class="m3-icon m3-icon--24" aria-hidden="true">notifications</span>
-                        <span class="m3-badge">4</span>
+                        <span class="m3-badge" aria-hidden="true">4</span>
                       </span>
                     </span>
                     <span class="m3-navigation-bar__label">Avisos</span>
+                    <span class="visually-hidden"> 4</span>
                   </a>
                 </li>
               </ul>
@@ -222,10 +223,74 @@
                     <span class="m3-navigation-bar__icon">
                       <span class="m3-badge-anchor">
                         <span class="m3-icon m3-icon--24" aria-hidden="true">notifications</span>
-                        <span class="m3-badge">12</span>
+                        <span class="m3-badge" aria-hidden="true">12</span>
                       </span>
                     </span>
                     <span class="m3-navigation-bar__label">Avisos</span>
+                    <span class="visually-hidden"> 12</span>
+                  </a>
+                </li>
+                <li class="m3-navigation-bar__item">
+                  <a class="m3-navigation-bar__destination" href="#">
+                    <span class="m3-navigation-bar__icon">
+                      <span class="m3-badge-anchor">
+                        <span class="m3-icon m3-icon--24" aria-hidden="true">person</span>
+                      </span>
+                    </span>
+                    <span class="m3-navigation-bar__label">Perfil</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Cuatro destinos</h2>
+        <div class="frames">
+          <div class="phone">
+            <div class="phone__body">
+              <p class="m3-type-title-small">Buscar</p>
+              <p class="m3-type-body-small">
+                La matriz del kit cubre 3, 4 y 5 destinos: los segmentos siguen
+                repartiéndose por igual y la píldora se ciñe a cada uno.
+              </p>
+            </div>
+            <nav class="m3-navigation-bar" aria-label="Navegación principal">
+              <ul class="m3-navigation-bar__list">
+                <li class="m3-navigation-bar__item">
+                  <a class="m3-navigation-bar__destination" href="#">
+                    <span class="m3-navigation-bar__icon">
+                      <span class="m3-badge-anchor">
+                        <span class="m3-icon m3-icon--24" aria-hidden="true">home</span>
+                      </span>
+                    </span>
+                    <span class="m3-navigation-bar__label">Inicio</span>
+                  </a>
+                </li>
+                <li class="m3-navigation-bar__item">
+                  <a class="m3-navigation-bar__destination" href="#">
+                    <span class="m3-navigation-bar__icon">
+                      <span class="m3-badge-anchor">
+                        <span class="m3-icon m3-icon--24" aria-hidden="true">notifications</span>
+                        <span class="m3-badge" aria-hidden="true">2</span>
+                      </span>
+                    </span>
+                    <span class="m3-navigation-bar__label">Avisos</span>
+                    <span class="visually-hidden"> 2</span>
+                  </a>
+                </li>
+                <li class="m3-navigation-bar__item">
+                  <a class="m3-navigation-bar__destination" href="#" aria-current="page">
+                    <span class="m3-navigation-bar__icon">
+                      <span class="m3-badge-anchor">
+                        <span class="m3-icon m3-icon--24 m3-icon--filled" aria-hidden="true"
+                          >search</span
+                        >
+                      </span>
+                    </span>
+                    <span class="m3-navigation-bar__label">Buscar</span>
                   </a>
                 </li>
                 <li class="m3-navigation-bar__item">
@@ -418,10 +483,11 @@
                     <span class="m3-navigation-bar__icon">
                       <span class="m3-badge-anchor">
                         <span class="m3-icon m3-icon--24" aria-hidden="true">notifications</span>
-                        <span class="m3-badge">3</span>
+                        <span class="m3-badge" aria-hidden="true">3</span>
                       </span>
                     </span>
                     <span class="m3-navigation-bar__label">Avisos</span>
+                    <span class="visually-hidden"> 3</span>
                   </a>
                 </li>
                 <li class="m3-navigation-bar__item">
@@ -517,6 +583,19 @@
             La barra de navegación <strong>no hereda el estado deshabilitado</strong>
             (matriz de estados de <code>interaction.md</code>): si un destino no está
             disponible, se quita en vez de mostrarlo apagado.
+          </p>
+          <p>
+            El badge numérico es decorativo para el lector de pantalla
+            (<code>aria-hidden</code>) y el número se repite en un
+            <code>.visually-hidden</code> detrás de la etiqueta: el nombre accesible
+            queda «Avisos 4», no «4 Avisos». El orden del DOM no cambia y el badge
+            sigue anclado al icono.
+          </p>
+          <p>
+            La píldora mide 64 × 32 con 80 de alto de barra
+            (<code>TallContainerHeight</code>). El set compacto del kit (64 de alto)
+            dibuja 56 × 32; aquí se sigue la variante alta, que es la que publica
+            <code>ActiveIndicatorWidth 64</code>.
           </p>
           <p>
             La barra no se fija al fondo por sí sola. El consumidor decide con
