@@ -4,339 +4,804 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Galería — Material 3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="./src/index.css" />
     <style>
-      body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
-      .top { padding: 32px 24px 16px; }
-      .top h1 { font: 600 40px/1.1 var(--md-ref-typeface-brand); margin: 0 0 8px; }
-      .top p { max-width: 60ch; color: var(--md-sys-color-on-surface-variant); margin: 0; }
-      .nav { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px;
-             padding: 10px 24px; background: var(--md-sys-color-surface-container);
-             border-block: 1px solid var(--md-sys-color-outline-variant); }
-      .nav a { font: 500 12px/1 var(--md-ref-typeface-plain); color: var(--md-sys-color-primary);
-               text-decoration: none; padding: 8px 10px; border-radius: 999px; }
-      .nav a:hover, .nav a:focus-visible { background: var(--md-sys-color-primary-container);
-               color: var(--md-sys-color-on-primary-container); }
-      .entries { display: grid; gap: 24px; padding: 24px; }
-      .entry { border: 1px solid var(--md-sys-color-outline-variant); border-radius: 16px; overflow: hidden;
-               background: var(--md-sys-color-surface-container-low); scroll-margin-top: 64px; }
-      .entry__head { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-                     padding: 12px 16px; }
-      .entry__head h2 { margin: 0; font: 600 20px/1.2 var(--md-ref-typeface-brand); }
-      .entry__open { font: 500 14px/1 var(--md-ref-typeface-plain); color: var(--md-sys-color-primary); }
-      .entry__frame { display: block; inline-size: 100%; block-size: 760px; border: 0;
-                      border-block-start: 1px solid var(--md-sys-color-outline-variant); background: #000; }
-      @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+      /* Layout list-detail según M3: una lista de componentes y el detalle del
+       * seleccionado. Compacto (<840): un panel con botón atrás; expandido
+       * (>=840): dos paneles, fijo de 360 y flexible. Grande (>=1200): 412.
+       * Márgenes 16 en compacto y 24 desde 600; separación 24. */
+      html {
+        color-scheme: dark;
+        background: var(--md-sys-color-surface);
+      }
+      [data-mode="light"] {
+        color-scheme: light;
+      }
+      body {
+        margin: 0;
+        block-size: 100vh;
+        overflow: hidden;
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-plain);
+      }
+      @supports (block-size: 100dvh) {
+        body {
+          block-size: 100dvh;
+        }
+      }
+
+      .skip-link {
+        position: absolute;
+        inset-block-start: -100%;
+        inset-inline-start: 16px;
+        z-index: 10;
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: var(--md-sys-color-primary);
+        color: var(--md-sys-color-on-primary);
+        font: 500 14px/20px var(--md-ref-typeface-plain);
+      }
+      .skip-link:focus-visible {
+        inset-block-start: 8px;
+      }
+
+      /* `.m3-icon-button` fija `display`, así que el atributo `hidden` no
+       * basta por sí solo en los controles. */
+      [hidden] {
+        display: none !important;
+      }
+
+      .gallery {
+        --pane: 360px;
+        --gap: 24px;
+        --pad: 24px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--gap);
+        padding: var(--pad);
+        block-size: 100%;
+        box-sizing: border-box;
+      }
+      @media (max-width: 599px) {
+        .gallery {
+          --pad: 16px;
+        }
+      }
+      @media (min-width: 840px) {
+        .gallery {
+          grid-template-columns: var(--pane) minmax(0, 1fr);
+        }
+      }
+      @media (min-width: 1200px) {
+        .gallery {
+          --pane: 412px;
+        }
+      }
+
+      /* Compacto: un solo panel. El atributo data-view lo elige. */
+      @media (max-width: 839px) {
+        .gallery[data-view="list"] .detail-pane,
+        .gallery[data-view="detail"] .list-pane {
+          display: none;
+        }
+      }
+
+      .list-pane,
+      .detail-pane {
+        min-inline-size: 0;
+        min-block-size: 0;
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        overflow: clip;
+        display: flex;
+        flex-direction: column;
+      }
+      .list-pane {
+        background: var(--md-sys-color-surface-container-low);
+      }
+      .detail-pane {
+        background: var(--md-sys-color-surface);
+        border: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      /* --- Panel de lista ------------------------------------------------- */
+      .list-head {
+        display: grid;
+        gap: 12px;
+        padding: 20px 16px 12px;
+      }
+      .list-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .list-mark {
+        display: grid;
+        place-items: center;
+        inline-size: 40px;
+        block-size: 40px;
+        border-radius: 12px;
+        background: var(--md-sys-color-primary);
+        color: var(--md-sys-color-on-primary);
+        font: 700 16px/1 var(--md-ref-typeface-brand);
+        letter-spacing: 0.02em;
+      }
+      .list-head h1 {
+        margin: 0;
+        font: 600 24px/32px var(--md-ref-typeface-brand);
+        letter-spacing: -0.01em;
+      }
+      .list-sub {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+        font: 400 14px/20px var(--md-ref-typeface-plain);
+      }
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-block-size: 56px;
+        padding-inline: 16px;
+        border-radius: 28px;
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .search .m3-icon {
+        flex: none;
+        font-size: 24px;
+      }
+      .search input {
+        flex: 1;
+        min-inline-size: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--md-sys-color-on-surface);
+        font: 400 16px/24px var(--md-ref-typeface-plain);
+      }
+      .search input::placeholder {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .search:focus-within {
+        outline: 3px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+      .search kbd {
+        flex: none;
+        padding: 2px 6px;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: 4px;
+        color: var(--md-sys-color-on-surface-variant);
+        font: 500 11px/16px var(--md-ref-typeface-mono);
+      }
+      @media (max-width: 599px) {
+        .search kbd {
+          display: none;
+        }
+      }
+      .list-count {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+        font: 500 12px/16px var(--md-ref-typeface-plain);
+        letter-spacing: 0.04em;
+      }
+
+      .list-scroll {
+        flex: 1;
+        min-block-size: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 4px 8px 16px;
+      }
+      .list-scroll .m3-list__subheader:not(:first-child) {
+        margin-block-start: 8px;
+      }
+      .empty {
+        margin: 24px 16px;
+        color: var(--md-sys-color-on-surface-variant);
+        font: 400 14px/20px var(--md-ref-typeface-plain);
+      }
+
+      /* --- Panel de detalle ----------------------------------------------- */
+      .detail-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-block-size: 64px;
+        padding: 8px 8px 8px 12px;
+        border-block-end: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .detail-titles {
+        flex: 1;
+        min-inline-size: 0;
+      }
+      .detail-titles h2 {
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font: 500 22px/28px var(--md-ref-typeface-brand);
+        letter-spacing: 0;
+      }
+      .detail-kicker {
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--md-sys-color-on-surface-variant);
+        font: 500 12px/16px var(--md-ref-typeface-plain);
+        letter-spacing: 0.04em;
+      }
+      .detail-actions {
+        display: flex;
+        gap: 4px;
+        flex: none;
+      }
+
+      .detail-body {
+        position: relative;
+        flex: 1;
+        min-block-size: 0;
+        display: flex;
+      }
+      .detail-frame {
+        flex: 1;
+        inline-size: 100%;
+        block-size: 100%;
+        border: 0;
+        background: var(--md-sys-color-surface);
+      }
+      .detail-frame[hidden] {
+        display: none;
+      }
+      .placeholder {
+        flex: 1;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 8px;
+        padding: 24px;
+        text-align: center;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .placeholder .m3-icon {
+        font-size: 48px;
+      }
+      .placeholder p {
+        margin: 0;
+        max-inline-size: 34ch;
+        font: 400 14px/20px var(--md-ref-typeface-plain);
+      }
+      .placeholder .placeholder-title {
+        color: var(--md-sys-color-on-surface);
+        font: 500 16px/24px var(--md-ref-typeface-plain);
+      }
+
+      .visually-hidden {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .list-pane,
+        .detail-pane {
+          transition: background-color var(--md-sys-motion-effects-fast);
+        }
+      }
     </style>
   </head>
   <body>
-    <header class="top">
-      <h1>Galería de componentes</h1>
-      <p>
-        Los 36 componentes de Material 3 Expressive del paquete, cada uno con su
-        demo real. Se cargan a medida que bajas. Cada bloque enlaza a su página
-        suelta.
-      </p>
-    </header>
-    <nav class="nav" aria-label="Componentes">
-        <a href="#c-app-bar">App Bar</a>
-        <a href="#c-badge">Badge</a>
-        <a href="#c-bottom-sheet">Bottom Sheet</a>
-        <a href="#c-button">Button</a>
-        <a href="#c-button-group">Button Group</a>
-        <a href="#c-card">Card</a>
-        <a href="#c-carousel">Carousel</a>
-        <a href="#c-checkbox">Checkbox</a>
-        <a href="#c-chip">Chip</a>
-        <a href="#c-date-picker">Date Picker</a>
-        <a href="#c-dialog">Dialog</a>
-        <a href="#c-divider">Divider</a>
-        <a href="#c-extended-fab">Extended Fab</a>
-        <a href="#c-fab">Fab</a>
-        <a href="#c-fab-menu">Fab Menu</a>
-        <a href="#c-field">Field</a>
-        <a href="#c-icon-button">Icon Button</a>
-        <a href="#c-list">List</a>
-        <a href="#c-loading-indicator">Loading Indicator</a>
-        <a href="#c-menu">Menu</a>
-        <a href="#c-navigation-bar">Navigation Bar</a>
-        <a href="#c-navigation-drawer">Navigation Drawer</a>
-        <a href="#c-navigation-rail">Navigation Rail</a>
-        <a href="#c-progress">Progress</a>
-        <a href="#c-radio">Radio</a>
-        <a href="#c-search">Search</a>
-        <a href="#c-segmented-button">Segmented Button</a>
-        <a href="#c-side-sheet">Side Sheet</a>
-        <a href="#c-slider">Slider</a>
-        <a href="#c-snackbar">Snackbar</a>
-        <a href="#c-split-button">Split Button</a>
-          <a href="#c-surface">Surface</a>
-        <a href="#c-switch">Switch</a>
-        <a href="#c-tabs">Tabs</a>
-        <a href="#c-time-picker">Time Picker</a>
-        <a href="#c-toolbar">Toolbar</a>
-        <a href="#c-tooltip">Tooltip</a>
-    </nav>
-    <main class="entries">
-      <section class="entry" id="c-app-bar">
-        <header class="entry__head">
-          <h2>App Bar</h2>
-          <a class="entry__open" href="./preview/app-bar.html" target="_blank" rel="noopener">Abrir sola</a>
+    <a class="skip-link" href="#gallery-heading">Saltar a la lista</a>
+
+    <div class="gallery" data-gallery data-view="list">
+      <aside class="list-pane" data-gallery-list aria-labelledby="gallery-heading">
+        <header class="list-head">
+          <div class="list-brand">
+            <span class="list-mark" aria-hidden="true">M3</span>
+            <h1 id="gallery-heading" tabindex="-1">Galería</h1>
+          </div>
+          <p class="list-sub">37 componentes · Material 3 Expressive</p>
+          <div class="search">
+            <span class="m3-icon" aria-hidden="true">search</span>
+            <label class="visually-hidden" for="gallery-search">Buscar componente</label>
+            <input
+              id="gallery-search"
+              type="search"
+              data-gallery-search
+              placeholder="Buscar componente"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <kbd aria-hidden="true">/</kbd>
+          </div>
+          <p class="list-count" data-gallery-count aria-live="polite">37 componentes</p>
         </header>
-        <iframe class="entry__frame" src="./preview/app-bar.html" loading="lazy" title="Demo de App Bar"></iframe>
-      </section>
-      <section class="entry" id="c-badge">
-        <header class="entry__head">
-          <h2>Badge</h2>
-          <a class="entry__open" href="./preview/badge.html" target="_blank" rel="noopener">Abrir sola</a>
+
+        <nav class="list-scroll" aria-label="Componentes">
+          <section data-gallery-section>
+            <h2 class="m3-list__subheader">Acciones</h2>
+            <ul class="m3-list">
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-button" data-gallery-item data-id="button" data-label="Button" data-name="button boton acciones">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">smart_button</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Button</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-icon-button" data-gallery-item data-id="icon-button" data-label="Icon button" data-name="icon button boton de icono acciones">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">touch_app</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Icon button</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-fab" data-gallery-item data-id="fab" data-label="FAB" data-name="fab boton flotante acciones">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">add</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">FAB</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-extended-fab" data-gallery-item data-id="extended-fab" data-label="Extended FAB" data-name="extended fab boton flotante extendido acciones">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">add_circle</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Extended FAB</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-fab-menu" data-gallery-item data-id="fab-menu" data-label="FAB menu" data-name="fab menu flotante acciones">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">speed</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">FAB menu</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-button-group" data-gallery-item data-id="button-group" data-label="Button group" data-name="button group grupo de botones acciones">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">view_module</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Button group</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-segmented-button" data-gallery-item data-id="segmented-button" data-label="Segmented button" data-name="segmented button segmentado acciones">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">view_week</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Segmented button</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-split-button" data-gallery-item data-id="split-button" data-label="Split button" data-name="split button dividido acciones">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">call_split</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Split button</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-chip" data-gallery-item data-id="chip" data-label="Chip" data-name="chip etiqueta acciones">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">label</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Chip</span></span>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section data-gallery-section>
+            <h2 class="m3-list__subheader">Formularios</h2>
+            <ul class="m3-list">
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-field" data-gallery-item data-id="field" data-label="Field" data-name="field campo de texto formularios">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">input</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Field</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-search" data-gallery-item data-id="search" data-label="Search" data-name="search busqueda formularios">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">search</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Search</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-checkbox" data-gallery-item data-id="checkbox" data-label="Checkbox" data-name="checkbox casilla formularios">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">check_box</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Checkbox</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-radio" data-gallery-item data-id="radio" data-label="Radio" data-name="radio opcion formularios">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">radio_button_checked</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Radio</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-switch" data-gallery-item data-id="switch" data-label="Switch" data-name="switch interruptor formularios">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">toggle_on</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Switch</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-slider" data-gallery-item data-id="slider" data-label="Slider" data-name="slider deslizante formularios">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">tune</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Slider</span></span>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section data-gallery-section>
+            <h2 class="m3-list__subheader">Navegación</h2>
+            <ul class="m3-list">
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-app-bar" data-gallery-item data-id="app-bar" data-label="App bar" data-name="app bar barra superior navegacion">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">web_asset</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">App bar</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-tabs" data-gallery-item data-id="tabs" data-label="Tabs" data-name="tabs pestanas navegacion">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">tab</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Tabs</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-menu" data-gallery-item data-id="menu" data-label="Menu" data-name="menu acciones navegacion">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">more_vert</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Menu</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-navigation-bar" data-gallery-item data-id="navigation-bar" data-label="Navigation bar" data-name="navigation bar barra de navegacion navegacion">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">bottom_navigation</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Navigation bar</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-navigation-drawer" data-gallery-item data-id="navigation-drawer" data-label="Navigation drawer" data-name="navigation drawer panel de navegacion navegacion">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">menu_open</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Navigation drawer</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-navigation-rail" data-gallery-item data-id="navigation-rail" data-label="Navigation rail" data-name="navigation rail rail de navegacion navegacion">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">view_sidebar</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Navigation rail</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-toolbar" data-gallery-item data-id="toolbar" data-label="Toolbar" data-name="toolbar barra de herramientas navegacion">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">construction</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Toolbar</span></span>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section data-gallery-section>
+            <h2 class="m3-list__subheader">Contenedores</h2>
+            <ul class="m3-list">
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-card" data-gallery-item data-id="card" data-label="Card" data-name="card tarjeta contenedores">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">crop_landscape</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Card</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-carousel" data-gallery-item data-id="carousel" data-label="Carousel" data-name="carousel carrusel contenedores">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">view_carousel</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Carousel</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-list" data-gallery-item data-id="list" data-label="List" data-name="list lista contenedores">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">list</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">List</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-dialog" data-gallery-item data-id="dialog" data-label="Dialog" data-name="dialog dialogo contenedores">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">chat_bubble</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Dialog</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-bottom-sheet" data-gallery-item data-id="bottom-sheet" data-label="Bottom sheet" data-name="bottom sheet hoja inferior contenedores">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">vertical_align_bottom</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Bottom sheet</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-side-sheet" data-gallery-item data-id="side-sheet" data-label="Side sheet" data-name="side sheet hoja lateral contenedores">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">vertical_split</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Side sheet</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-date-picker" data-gallery-item data-id="date-picker" data-label="Date picker" data-name="date picker selector de fecha contenedores">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">calendar_month</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Date picker</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-time-picker" data-gallery-item data-id="time-picker" data-label="Time picker" data-name="time picker selector de hora contenedores">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">schedule</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Time picker</span></span>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section data-gallery-section>
+            <h2 class="m3-list__subheader">Feedback</h2>
+            <ul class="m3-list">
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-badge" data-gallery-item data-id="badge" data-label="Badge" data-name="badge insignia feedback">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">notifications</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Badge</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-progress" data-gallery-item data-id="progress" data-label="Progress" data-name="progress progreso feedback">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">linear_scale</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Progress</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-loading-indicator" data-gallery-item data-id="loading-indicator" data-label="Loading indicator" data-name="loading indicator indicador de carga feedback">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">progress_activity</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Loading indicator</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-snackbar" data-gallery-item data-id="snackbar" data-label="Snackbar" data-name="snackbar aviso feedback">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">campaign</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Snackbar</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-divider" data-gallery-item data-id="divider" data-label="Divider" data-name="divider divisor feedback">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">horizontal_rule</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Divider</span></span>
+                </a>
+              </li>
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-tooltip" data-gallery-item data-id="tooltip" data-label="Tooltip" data-name="tooltip ayuda emergente feedback">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">tooltip</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Tooltip</span></span>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section data-gallery-section>
+            <h2 class="m3-list__subheader">Superficie</h2>
+            <ul class="m3-list">
+              <li class="m3-list__item">
+                <a class="m3-list__row" href="#c-surface" data-gallery-item data-id="surface" data-label="Surface" data-name="surface superficie contenedores">
+                  <span class="m3-list__leading"><span class="m3-icon" aria-hidden="true">layers</span></span>
+                  <span class="m3-list__text"><span class="m3-list__label">Surface</span></span>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <p class="empty" data-gallery-empty hidden>
+            Ningún componente coincide con <span data-gallery-query></span>.
+          </p>
+        </nav>
+      </aside>
+
+      <main class="detail-pane" data-gallery-detail aria-labelledby="detail-title">
+        <header class="detail-bar">
+          <button
+            class="m3-icon-button"
+            type="button"
+            data-gallery-back
+            aria-label="Volver a la lista"
+            hidden
+          >
+            <span class="m3-icon" aria-hidden="true">arrow_back</span>
+          </button>
+          <div class="detail-titles">
+            <h2 id="detail-title" tabindex="-1">Elige un componente</h2>
+            <p class="detail-kicker" data-gallery-kicker>Lista de componentes</p>
+          </div>
+          <span class="detail-actions">
+            <a
+              class="m3-icon-button"
+              data-gallery-open
+              href="#"
+              target="_blank"
+              rel="noopener"
+              aria-label="Abrir la demo en una pestaña nueva"
+              hidden
+            >
+              <span class="m3-icon" aria-hidden="true">open_in_new</span>
+            </a>
+            <button class="m3-icon-button" type="button" data-gallery-theme aria-label="Cambiar a tema claro">
+              <span class="m3-icon" aria-hidden="true">light_mode</span>
+            </button>
+          </span>
         </header>
-        <iframe class="entry__frame" src="./preview/badge.html" loading="lazy" title="Demo de Badge"></iframe>
-      </section>
-      <section class="entry" id="c-bottom-sheet">
-        <header class="entry__head">
-          <h2>Bottom Sheet</h2>
-          <a class="entry__open" href="./preview/bottom-sheet.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/bottom-sheet.html" loading="lazy" title="Demo de Bottom Sheet"></iframe>
-      </section>
-      <section class="entry" id="c-button">
-        <header class="entry__head">
-          <h2>Button</h2>
-          <a class="entry__open" href="./preview/button.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/button.html" loading="lazy" title="Demo de Button"></iframe>
-      </section>
-      <section class="entry" id="c-button-group">
-        <header class="entry__head">
-          <h2>Button Group</h2>
-          <a class="entry__open" href="./preview/button-group.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/button-group.html" loading="lazy" title="Demo de Button Group"></iframe>
-      </section>
-      <section class="entry" id="c-card">
-        <header class="entry__head">
-          <h2>Card</h2>
-          <a class="entry__open" href="./preview/card.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/card.html" loading="lazy" title="Demo de Card"></iframe>
-      </section>
-      <section class="entry" id="c-carousel">
-        <header class="entry__head">
-          <h2>Carousel</h2>
-          <a class="entry__open" href="./preview/carousel.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/carousel.html" loading="lazy" title="Demo de Carousel"></iframe>
-      </section>
-      <section class="entry" id="c-checkbox">
-        <header class="entry__head">
-          <h2>Checkbox</h2>
-          <a class="entry__open" href="./preview/checkbox.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/checkbox.html" loading="lazy" title="Demo de Checkbox"></iframe>
-      </section>
-      <section class="entry" id="c-chip">
-        <header class="entry__head">
-          <h2>Chip</h2>
-          <a class="entry__open" href="./preview/chip.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/chip.html" loading="lazy" title="Demo de Chip"></iframe>
-      </section>
-      <section class="entry" id="c-date-picker">
-        <header class="entry__head">
-          <h2>Date Picker</h2>
-          <a class="entry__open" href="./preview/date-picker.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/date-picker.html" loading="lazy" title="Demo de Date Picker"></iframe>
-      </section>
-      <section class="entry" id="c-dialog">
-        <header class="entry__head">
-          <h2>Dialog</h2>
-          <a class="entry__open" href="./preview/dialog.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/dialog.html" loading="lazy" title="Demo de Dialog"></iframe>
-      </section>
-      <section class="entry" id="c-divider">
-        <header class="entry__head">
-          <h2>Divider</h2>
-          <a class="entry__open" href="./preview/divider.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/divider.html" loading="lazy" title="Demo de Divider"></iframe>
-      </section>
-      <section class="entry" id="c-extended-fab">
-        <header class="entry__head">
-          <h2>Extended Fab</h2>
-          <a class="entry__open" href="./preview/extended-fab.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/extended-fab.html" loading="lazy" title="Demo de Extended Fab"></iframe>
-      </section>
-      <section class="entry" id="c-fab">
-        <header class="entry__head">
-          <h2>Fab</h2>
-          <a class="entry__open" href="./preview/fab.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/fab.html" loading="lazy" title="Demo de Fab"></iframe>
-      </section>
-      <section class="entry" id="c-fab-menu">
-        <header class="entry__head">
-          <h2>Fab Menu</h2>
-          <a class="entry__open" href="./preview/fab-menu.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/fab-menu.html" loading="lazy" title="Demo de Fab Menu"></iframe>
-      </section>
-      <section class="entry" id="c-field">
-        <header class="entry__head">
-          <h2>Field</h2>
-          <a class="entry__open" href="./preview/field.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/field.html" loading="lazy" title="Demo de Field"></iframe>
-      </section>
-      <section class="entry" id="c-icon-button">
-        <header class="entry__head">
-          <h2>Icon Button</h2>
-          <a class="entry__open" href="./preview/icon-button.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/icon-button.html" loading="lazy" title="Demo de Icon Button"></iframe>
-      </section>
-      <section class="entry" id="c-list">
-        <header class="entry__head">
-          <h2>List</h2>
-          <a class="entry__open" href="./preview/list.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/list.html" loading="lazy" title="Demo de List"></iframe>
-      </section>
-      <section class="entry" id="c-loading-indicator">
-        <header class="entry__head">
-          <h2>Loading Indicator</h2>
-          <a class="entry__open" href="./preview/loading-indicator.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/loading-indicator.html" loading="lazy" title="Demo de Loading Indicator"></iframe>
-      </section>
-      <section class="entry" id="c-menu">
-        <header class="entry__head">
-          <h2>Menu</h2>
-          <a class="entry__open" href="./preview/menu.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/menu.html" loading="lazy" title="Demo de Menu"></iframe>
-      </section>
-      <section class="entry" id="c-navigation-bar">
-        <header class="entry__head">
-          <h2>Navigation Bar</h2>
-          <a class="entry__open" href="./preview/navigation-bar.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/navigation-bar.html" loading="lazy" title="Demo de Navigation Bar"></iframe>
-      </section>
-      <section class="entry" id="c-navigation-drawer">
-        <header class="entry__head">
-          <h2>Navigation Drawer</h2>
-          <a class="entry__open" href="./preview/navigation-drawer.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/navigation-drawer.html" loading="lazy" title="Demo de Navigation Drawer"></iframe>
-      </section>
-      <section class="entry" id="c-navigation-rail">
-        <header class="entry__head">
-          <h2>Navigation Rail</h2>
-          <a class="entry__open" href="./preview/navigation-rail.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/navigation-rail.html" loading="lazy" title="Demo de Navigation Rail"></iframe>
-      </section>
-      <section class="entry" id="c-progress">
-        <header class="entry__head">
-          <h2>Progress</h2>
-          <a class="entry__open" href="./preview/progress.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/progress.html" loading="lazy" title="Demo de Progress"></iframe>
-      </section>
-      <section class="entry" id="c-radio">
-        <header class="entry__head">
-          <h2>Radio</h2>
-          <a class="entry__open" href="./preview/radio.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/radio.html" loading="lazy" title="Demo de Radio"></iframe>
-      </section>
-      <section class="entry" id="c-search">
-        <header class="entry__head">
-          <h2>Search</h2>
-          <a class="entry__open" href="./preview/search.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/search.html" loading="lazy" title="Demo de Search"></iframe>
-      </section>
-      <section class="entry" id="c-segmented-button">
-        <header class="entry__head">
-          <h2>Segmented Button</h2>
-          <a class="entry__open" href="./preview/segmented-button.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/segmented-button.html" loading="lazy" title="Demo de Segmented Button"></iframe>
-      </section>
-      <section class="entry" id="c-side-sheet">
-        <header class="entry__head">
-          <h2>Side Sheet</h2>
-          <a class="entry__open" href="./preview/side-sheet.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/side-sheet.html" loading="lazy" title="Demo de Side Sheet"></iframe>
-      </section>
-      <section class="entry" id="c-slider">
-        <header class="entry__head">
-          <h2>Slider</h2>
-          <a class="entry__open" href="./preview/slider.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/slider.html" loading="lazy" title="Demo de Slider"></iframe>
-      </section>
-      <section class="entry" id="c-snackbar">
-        <header class="entry__head">
-          <h2>Snackbar</h2>
-          <a class="entry__open" href="./preview/snackbar.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/snackbar.html" loading="lazy" title="Demo de Snackbar"></iframe>
-      </section>
-      <section class="entry" id="c-split-button">
-        <header class="entry__head">
-          <h2>Split Button</h2>
-          <a class="entry__open" href="./preview/split-button.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/split-button.html" loading="lazy" title="Demo de Split Button"></iframe>
-      </section>
-      <section class="entry" id="c-surface">
-        <header class="entry__head">
-          <h2>Surface</h2>
-          <a class="entry__open" href="./preview/surface.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/surface.html" loading="lazy" title="Demo de Surface"></iframe>
-      </section>
-      <section class="entry" id="c-switch">
-        <header class="entry__head">
-          <h2>Switch</h2>
-          <a class="entry__open" href="./preview/switch.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/switch.html" loading="lazy" title="Demo de Switch"></iframe>
-      </section>
-      <section class="entry" id="c-tabs">
-        <header class="entry__head">
-          <h2>Tabs</h2>
-          <a class="entry__open" href="./preview/tabs.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/tabs.html" loading="lazy" title="Demo de Tabs"></iframe>
-      </section>
-      <section class="entry" id="c-time-picker">
-        <header class="entry__head">
-          <h2>Time Picker</h2>
-          <a class="entry__open" href="./preview/time-picker.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/time-picker.html" loading="lazy" title="Demo de Time Picker"></iframe>
-      </section>
-      <section class="entry" id="c-toolbar">
-        <header class="entry__head">
-          <h2>Toolbar</h2>
-          <a class="entry__open" href="./preview/toolbar.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/toolbar.html" loading="lazy" title="Demo de Toolbar"></iframe>
-      </section>
-      <section class="entry" id="c-tooltip">
-        <header class="entry__head">
-          <h2>Tooltip</h2>
-          <a class="entry__open" href="./preview/tooltip.html" target="_blank" rel="noopener">Abrir sola</a>
-        </header>
-        <iframe class="entry__frame" src="./preview/tooltip.html" loading="lazy" title="Demo de Tooltip"></iframe>
-      </section>
-    </main>
+
+        <div class="detail-body">
+          <div class="placeholder" data-gallery-placeholder>
+            <span class="m3-icon" aria-hidden="true">widgets</span>
+            <p class="placeholder-title">Elige un componente</p>
+            <p>La demo se carga aquí mismo. También puedes abrirla en una pestaña nueva.</p>
+          </div>
+          <iframe class="detail-frame" data-gallery-frame title="Demo del componente" hidden></iframe>
+        </div>
+      </main>
+    </div>
+
+    <script type="module">
+      const gallery = document.querySelector("[data-gallery]");
+      const search = document.querySelector("[data-gallery-search]");
+      const count = document.querySelector("[data-gallery-count]");
+      const empty = document.querySelector("[data-gallery-empty]");
+      const emptyQuery = document.querySelector("[data-gallery-query]");
+      const back = document.querySelector("[data-gallery-back]");
+      const open = document.querySelector("[data-gallery-open]");
+      const theme = document.querySelector("[data-gallery-theme]");
+      const frame = document.querySelector("[data-gallery-frame]");
+      const placeholder = document.querySelector("[data-gallery-placeholder]");
+      const title = document.getElementById("detail-title");
+      const kicker = document.querySelector("[data-gallery-kicker]");
+      const items = [...document.querySelectorAll("[data-gallery-item]")];
+      const sections = [...document.querySelectorAll("[data-gallery-section]")];
+      const compact = window.matchMedia("(max-width: 839px)");
+      const selected = () => document.querySelector('[data-gallery-item][aria-current="page"]');
+
+      const normalize = (text) =>
+        text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+      function setCount(n) {
+        count.textContent = n === 1 ? "1 componente" : `${n} componentes`;
+      }
+
+      function filter() {
+        const q = normalize(search.value.trim());
+        let shown = 0;
+        for (const item of items) {
+          const hit = !q || normalize(item.dataset.name).includes(q);
+          item.closest("li").hidden = !hit;
+          if (hit) shown += 1;
+        }
+        for (const section of sections) {
+          section.hidden = ![...section.querySelectorAll("li")].some((li) => !li.hidden);
+        }
+        empty.hidden = shown !== 0;
+        emptyQuery.textContent = `«${search.value.trim()}»`;
+        setCount(shown);
+      }
+
+      function select(id, { focus = false } = {}) {
+        const item = items.find((a) => a.dataset.id === id);
+        if (!item) return;
+        for (const other of items) other.removeAttribute("aria-current");
+        item.setAttribute("aria-current", "page");
+
+        const name = item.dataset.label;
+        title.textContent = name;
+        kicker.textContent = item.closest("section").querySelector(".m3-list__subheader").textContent;
+        open.href = `./preview/${id}.html`;
+        open.hidden = false;
+        frame.title = `Demo de ${name}`;
+        frame.src = `./preview/${id}.html`;
+        frame.hidden = false;
+        placeholder.hidden = true;
+
+        if (compact.matches) {
+          gallery.dataset.view = "detail";
+          back.hidden = false;
+        }
+        item.scrollIntoView({ block: "nearest" });
+        if (focus) title.focus({ preventScroll: true });
+      }
+
+      function clearSelection() {
+        for (const item of items) item.removeAttribute("aria-current");
+        title.textContent = "Elige un componente";
+        kicker.textContent = "Lista de componentes";
+        open.hidden = true;
+        frame.hidden = true;
+        frame.removeAttribute("src");
+        frame.title = "Demo del componente";
+        placeholder.hidden = false;
+        if (compact.matches) {
+          gallery.dataset.view = "list";
+          back.hidden = true;
+        }
+      }
+
+      function applyMode(mode, doc = document) {
+        doc.documentElement.dataset.mode = mode;
+        const dark = mode !== "light";
+        theme.querySelector(".m3-icon").textContent = dark ? "light_mode" : "dark_mode";
+        theme.setAttribute("aria-label", dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
+        if (doc === document) localStorage.setItem("gallery-mode", mode);
+      }
+
+      function syncModeToFrame() {
+        if (!frame.contentDocument) return;
+        try {
+          applyMode(document.documentElement.dataset.mode, frame.contentDocument);
+        } catch {
+          /* same-origin en la galería local; si no, se ignora */
+        }
+      }
+
+      /* --- Eventos ------------------------------------------------------- */
+      search.addEventListener("input", filter);
+
+      search.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          search.value = "";
+          filter();
+          search.blur();
+        }
+        if (event.key === "ArrowDown") {
+          const first = items.find((a) => !a.closest("li").hidden);
+          if (first) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+        const tag = document.activeElement?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        event.preventDefault();
+        search.focus();
+      });
+
+      back.addEventListener("click", () => {
+        gallery.dataset.view = "list";
+        back.hidden = true;
+        selected()?.focus();
+      });
+
+      theme.addEventListener("click", () => {
+        const next = document.documentElement.dataset.mode === "light" ? "dark" : "light";
+        applyMode(next);
+        syncModeToFrame();
+      });
+
+      frame.addEventListener("load", syncModeToFrame);
+
+      window.addEventListener("hashchange", () => {
+        const id = location.hash.replace(/^#c-/, "");
+        if (id && location.hash.startsWith("#c-")) {
+          select(id, { focus: compact.matches });
+          if (compact.matches) gallery.dataset.view = "detail";
+        } else {
+          clearSelection();
+        }
+      });
+
+      compact.addEventListener("change", () => {
+        if (!compact.matches) {
+          back.hidden = true;
+          gallery.dataset.view = "list";
+        } else {
+          gallery.dataset.view = selected() ? "detail" : "list";
+          back.hidden = !selected();
+        }
+      });
+
+      /* --- Estado inicial ------------------------------------------------- */
+      applyMode(localStorage.getItem("gallery-mode") || "dark");
+      const initial = location.hash.replace(/^#c-/, "");
+      if (initial && location.hash.startsWith("#c-")) select(initial);
+    </script>
   </body>
 </html>
