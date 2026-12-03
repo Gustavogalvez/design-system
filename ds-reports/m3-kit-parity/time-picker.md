@@ -136,6 +136,7 @@ El paquete conserva el **nivel 3** en la tarjeta flotante (la que vive en el
 | Ritmo vertical | 20 · 36 (selector→esfera) | 16 · 16 | **20 · 36** ✓ |
 | Selector | 280 × 80 | 276 × 98 | **280 × 80** ✓ |
 | Separador | 24 | 8 | **24** ✓ |
+| Separador (entrada) | 24 × 72 | 24 × 80 (el mínimo de la esfera ganaba al 72) | **24 × 72** ✓ |
 | Huecos del selector | 0 dentro de la caja; 12 al periodo | 8 entre todo | **0 + 12** ✓ |
 | Periodo (dial) | 52 × 80 (2 × 40) | 52 × 98 (2 × 48) | **52 × 80** ✓ |
 | Periodo (entrada) | 52 × 72 (2 × 36) | 52 × 98 | **52 × 72** ✓ |
@@ -195,7 +196,10 @@ El paquete conserva el **nivel 3** en la tarjeta flotante (la que vive en el
    **display-large (57/64)**, como el `TimeField` del kit; el hueco campo→etiqueta
    baja de 8 a **7** para que el bloque mida 95. El ancho del campo es
    `max(96px, 1.3em)`: a tamaño normal son los 96 del kit y a 200 % de texto crece
-   con los dígitos en vez de recortarlos (§5).
+   con los dígitos en vez de recortarlos (§5). El separador de esta vista se ata al
+   campo: el `min-block-size` de 80 de la esfera ganaba al `block-size` de 72 y la
+   caja medía 24 × 80, con los dos puntos 4 px por debajo del kit; se iguala al
+   campo y vuelve a los **24 × 72**.
 7. **Acciones.** La fila mide **68** (48 + 20 de relleno inferior), arranca a 12 del
    borde con `margin-inline-start: calc(12px − relleno-inline)` y deja las acciones
    a 24 del fin. Los text buttons pasan a **40 visibles, radio 20 y relleno 16**
@@ -256,7 +260,7 @@ El paquete conserva el **nivel 3** en la tarjeta flotante (la que vive en el
 | Escenario | Tarjeta | Cabecera | Selector | Esfera | Acciones |
 |---|---|---|---|---|---|
 | Dial (`#tp1`) | 328 × 520 | 40; etiqueta a 24; hueco 20 | 280 × 80; 96 + 24 + 96 + 12 + 52; periodo 52 × 80 (2 × 40) | 256; handles de 48 a radio 102; centro 8; manecilla 2 | 292 × 68; icono a 12; text buttons 89,13 × 40 y 51,16 × 40, radio 20, relleno 16 |
-| Entrada (`#tp2`) | 328 × 243 | 40; etiqueta a 24; hueco 20 | 280 × 95; campos 96 × 72 + 7; periodo 52 × 72 | — | 292 × 68; 12 al inicio, 24 al fin |
+| Entrada (`#tp2`) | 328 × 243 | 40; etiqueta a 24; hueco 20 | 280 × 95; campos 96 × 72 + 7; ":" 24 × 72; periodo 52 × 72 | — | 292 × 68; 12 al inicio, 24 al fin |
 | Claro (`#tp4`) | 328 × 520 | idem dial | idem | idem | idem |
 | RTL (`#tp5`) | 328 × 520 | etiqueta a 24 | periodo a la izquierda; las acciones al espejo (icono a 12 de la derecha) | números en sentido antihorario; manecilla espejada | icono 48 y text buttons de 40 |
 | Demo de 320 dentro de 1280 (`#tp6`) | 286 × 510 | 40 | 254 × 80; 66 + 24 + 66 + 12 + 52 | 254; números de 47,63 | 258 × 68 |
@@ -273,7 +277,7 @@ de la esfera miden 48 y su centro cae a 102 del centro.
 | Escenario | Tarjeta | Selector | Esfera | Periodo | Acciones |
 |---|---|---|---|---|---|
 | Dial (`#tp1`) | 252 × 476 | 220 × 80; 66 + 24 + 66 + 12 + 52 | 220; handles de 41,25 a radio 87,38 | 52 × 80 (2 × 40), target 48 | 224 × 68; text buttons de 40 |
-| Entrada (`#tp2`) | 252 × 235 | 220 × 95; campos 66 × 72 | — | 52 × 72 (2 × 36), target 48 | 224 × 68 |
+| Entrada (`#tp2`) | 252 × 235 | 220 × 95; campos 66 × 72; ":" 24 × 72 | — | 52 × 72 (2 × 36), target 48 | 224 × 68 |
 | Modal | 252 × 476 | idem | idem | idem | idem |
 
 Antes: 254 × 464 y 254 × 228, con el periodo de 98 y el handle a 81,38. La tarjeta
@@ -390,11 +394,12 @@ campaña (solo CSS y HTML). Se anota como límite.
 
 ### 6.7 320 + texto al 200 %
 
-El preview a 320 con la raíz a 32 px deja a la tarjeta 190 px de contenido (los
-rellenos del marco de demostración también crecen con `rem`) mientras el selector
-necesita 220 de mínimo: el documento no gana scroll horizontal, pero el selector se
-sale del marco del preview. Es un límite del marco de la demo en ese extremo, no
-del componente a tamaño normal; a 320 × 100 % la tarjeta mide 252 y todo cabe.
+El preview a 320 con la raíz a 32 px deja a la tarjeta 190 px de ancho (158 de
+contenido; los rellenos del marco de demostración también crecen con `rem`) mientras
+el selector necesita 220 de mínimo: el documento no gana scroll horizontal, pero el
+selector se sale del marco del preview. Es un límite del marco de la demo en ese
+extremo, no del componente a tamaño normal; a 320 × 100 % la tarjeta mide 252 y todo
+cabe.
 
 ## 7. Lo que se descarta
 
@@ -407,3 +412,69 @@ del componente a tamaño normal; a 320 × 100 % la tarjeta mide 252 y todo cabe.
 - **Las variantes de 24 h y horizontal**: ver §6.5.
 - **El borde visible del kit en el campo de la hora**: el kit no dibuja borde; el
   paquete tampoco (solo el contorno de foco y el relleno). Se conserva.
+
+## 8. Re-verificación adversaria
+
+Fecha: 2026-12-03 · mismo worktree (`parity/overlays`), sobre `55e21fa`. Sondas
+nuevas fuera del repositorio: `tools/probes/time-picker-adv.js`, `-ring-setup.js` y
+`-hc-adv.js`, más `tools/adv-run.js` (`--root-font 32`, `--media
+forced-colors=active`, `--force`), `tools/cdp-keys.js` y muestreo de píxel del PNG
+con `System.Drawing`. Sin cambios de behavior ni de marcado.
+
+### 8.1 Ataques y mediciones
+
+| Ataque | Medición | Resultado |
+|---|---|---|
+| Aritmética 1280 | dial **328,00 × 520,00**; entrada **328,00 × 243,00**; pie 292 × 68 en ambas | ✓ |
+| Aritmética 320 | **252 × 476** y **252 × 235**; selector 220 × 80/95; pie 224 × 68 | ✓ |
+| Aritmética 200 % (raíz 32) | **412,38 × 600** y **444,38 × 347**; campo 148,19 × 144; pie 68 | ✓ |
+| Desborde de bloques | selector, esfera y fila de acciones dentro de la caja de contenido; la fila arranca a 12 del borde por diseño (`margin-inline-start: -12`), no desborda la tarjeta | ✓ |
+| Anillo de foco de la esfera | el contorno (3 + offset 2) sobresale **3 px** del círculo en 12/3/6/9 y 131 de radio frente a 133 de recorte (1280), 113 frente a 115 (320); `overflow-clip-margin: 5px`; píxel del PNG en el 12: `#BCA9D6`/`#C3B0DD` sobre `#20172C` justo fuera de la esfera | ✓ |
+| Handles vecinos | 48 con centros a 52,8 → separación **4,79**; 41,25 con centros a 45,21 → **3,97**; 41,63 → 4,01 | ✓ |
+| Número seleccionado | 16 px; contraste **6,10** (oscuro) y **6,09** (claro); no elegido 12,19 / 9,85 | ✓ |
+| Periodo | `elementFromPoint` en los cuatro lados: arriba **8**, abajo **7** (dial) y **12 / 11** (entrada); izquierda/derecha 0 porque la caja ya mide 52; sin solape con separador, números, esfera ni acciones; la tarjeta no cambia de alto | ✓ |
+| Acciones | text buttons de 40, radio 20, relleno 16; `::after` = 48 y queda **20 px dentro** del borde derecho/inferior de la tarjeta; no se pisan entre sí (se tocan en los 8 de gap) ni con el icon button; pie completo a 320 | ✓ |
+| Entrada display-large | campo 96 × 72, hueco **7**; "10" mide 54,5 en 88 interiores; a 200 % el campo crece a 148,19 y el texto (100,97) cabe en 132,19 (`scrollWidth === clientWidth`) | ✓ |
+| Nombre accesible | `<label for>` visible → `labels` = «Hora»/«Minuto»; `aria-label` nulo, sin duplicado | ✓ |
+| Teclado | 2 × `ArrowDown` en el campo: 10 → **08** y `status` 08:10 AM; `ArrowRight` en la esfera: foco a «Hora 11»; **un solo** `tabindex="0"` y un `aria-pressed="true"`; `Tab` sale del grupo al conmutador; `Tab` + `Espacio` en el periodo deja **PM** y 10:10 PM | ✓ |
+| Colores forzados | hora, número y periodo elegidos con **Highlight `#1AEBFF` + HighlightText `#000`**; resto Canvas/CanvasText; tarjeta 328 × 520 con `outline` de 1 dentro; anillo del handle elegido visible (`#B5A4CE` sobre negro); deshabilitados en GrayText | ✓ |
+| `dialog` y `preview.html` a 320 | `dialog`: sin consola ni desborde; `preview.html`: consola limpia, pero `scrollWidth` 528 > 320, que **ya existía** (el archivo no se toca en este commit) | ✓ (sin regresión) |
+| css-audit / motion-audit | 42 archivos, 603/580, **0 problemas**; motion **P1 0 · P2 6 · P3 4**, igual que la base y sin time-picker | ✓ |
+
+La matriz de §1 y las tablas de §5 se reproducen medida a medida salvo el
+separador de la entrada, que era el único número falso.
+
+### 8.2 Corregido (P2)
+
+**Separador de la entrada: 24 × 80 en vez de 24 × 72.** El `min-block-size: 80` de
+la esfera ganaba al `block-size: 72` de la vista de texto, así que la caja medía 24
+× 80 y los dos puntos caían 4 px por debajo del kit: a 100 % el centro de tinta del
+":" estaba en 434,5 y el de los dígitos en 422,5 (12 px). Se iguala el mínimo al
+campo (`min-block-size: var(--m3-time-picker-field-height)`): el separador mide
+**24 × 72** en 1280, 320, 200 % y colores forzados, el centro de tinta sube a 430,5
+(8 px, la geometría del kit de 72) y la tarjeta sigue en 328 × 243 (252 × 235 a
+320). El dial conserva su separador de 24 × 80.
+
+### 8.3 Veredicto
+
+**P1: 0.** **P2: 1, corregido** (separador de la entrada). No se encontró ningún
+desborde, recorte de anillo, solape de targets ni pérdida de texto en los tres
+tamaños pedidos; el comportamiento y el contrato accesible quedan intactos.
+
+P3 anotados, sin tocar: (a) en `forced-colors` la tarjeta de la entrada mide 328 ×
+245 porque el borde de 1 px del campo suma 2 al mínimo de 72 — solo en ese modo;
+(b) a 320 + 200 % la demo del preview deja 190 de tarjeta (158 de contenido) y los
+hijos del selector (232) se salen del marco: es el límite del marco, no del
+componente, que en una tarjeta de 320 cabe; (c) `cdp-keys` envía `rawKeyDown` y
+Chrome no sintetiza el clic nativo de `Enter` (tampoco en un botón suelto), así que
+el «Enter selecciona» se verificó por el camino real del clic con `Espacio`
+(`detail === 0`), que es el que usa el behavior; (d) la tabla de soporte del README
+no lista `overflow-clip-margin`, la única dependencia nueva de este cambio.
+
+```powershell
+.\tools\ds-probe.ps1 -Page preview/time-picker.html -Repo design-system\.worktrees\overlays -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\time-picker-adv.js
+.\tools\ds-probe.ps1 -Page preview/time-picker.html -Repo design-system\.worktrees\overlays -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\time-picker-adv.js
+node tools\adv-run.js --url http://127.0.0.1:PORT/preview/time-picker.html --width 1280 --root-font 32 --eval tools\probes\time-picker-adv.js
+node tools\adv-run.js --url http://127.0.0.1:PORT/preview/time-picker.html --media "forced-colors=active" --eval tools\probes\time-picker-hc-adv.js
+node tools\cdp-keys.js --url http://127.0.0.1:PORT/preview/time-picker.html --setup tools\probes\time-picker-key-dial.js --keys ArrowRight,Enter --after tools\probes\time-picker-key-after.js
+```

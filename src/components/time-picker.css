@@ -640,9 +640,14 @@
   align-items: flex-start;
 }
 
+/* El separador mide lo mismo que el campo (24 × 72). El `min-block-size` de 80
+   de la esfera no debe ganar al `block-size` del kit: con el mínimo de 80 la
+   caja medía 24 × 80 y los dos puntos caían 4 px más abajo que la caja del
+   campo (y ~8 más que en el kit). */
 .m3-time-picker__view--input .m3-time-picker__separator {
   align-self: flex-start;
   block-size: var(--m3-time-picker-field-height);
+  min-block-size: var(--m3-time-picker-field-height);
 }
 
 /* En la entrada de texto el periodo del kit mide 72 (dos mitades de 36); el
