@@ -54,8 +54,9 @@ Datos que fijan la anatomía (nodos `58966:4078`, `58966:4061`, `58966:4101`):
   (`54778:418`, claro `#FFD8E4`) con tinta `on-tertiary-container`, radio 4. El
   check ocupa el slot leading. Los estados usan el state layer de
   `on-surface` al 8 % (hover/pressed) y 10 % (focus).
-- **Encabezado de sección**: 208 × **32**, relleno 6 arriba/abajo y 12 a los
-  lados, `label-large` 14/20/500, `on-surface-variant`, icono trailing opcional
+- **Encabezado de sección**: 208 × **32**, relleno 6 arriba/abajo y 16 a los
+  lados (los 4 del inset más los 12 del frame interno), `label-large` 14/20/500,
+  `on-surface-variant`, icono trailing opcional
   de 20.
 - **Divisor**: línea de **1 dp**, dentro de un frame de 4 (2+2 de aire), con
   `paddingLeft/Right` **8**, color `outline-variant` (`54778:431`, claro
@@ -90,7 +91,7 @@ expresivo del seleccionado, así que la referencia correcta es el set vertical.
 | Alto del ítem | 48 | 48 | 48 |
 | Etiqueta / apoyo | label-large / body-small | igual | igual |
 | Atajo | label-large 14/20 | label-medium 12/16 | **label-large** |
-| Encabezado | 32 · label-large · 6/12 | 28 · label-small · 8/4 · 16 | **32 · label-large · 6/16** |
+| Encabezado | 32 · label-large · 6/16 (4 de inset + 12) | 28 · label-small · 8/4 · 16 | **32 · label-large · 6/16** |
 | Divisor | 1 · inset 8 · 4 de aire | 1 · inset 0 · 8 de aire | **1 · inset 8 · 4** |
 | Ancho | 208 en el frame; 112–280 publicado | 112–280, hug | 112–280, hug |
 | Alto del menú de acciones | — (contenido distinto) | 273 | 241 |
@@ -118,7 +119,7 @@ apoyo y encabezado **8,08:1**, seleccionado `on-tertiary-container` sobre
   del kit. El texto sigue a 16 del borde (4 + 12).
 - **Ítem**: relleno 12/12 (antes 16/12), gap 8 (antes 12), iconos 20 (antes 24).
 - **Atajo**: de `label-medium` a `label-large`.
-- **Encabezado**: 32 de alto con 6/12 de relleno y `label-large`; `on-surface-variant`
+- **Encabezado**: 32 de alto con 6/16 de relleno y `label-large`; `on-surface-variant`
   se mantiene.
 - **Divisor**: `margin-block` 4 (antes 8) y `margin-inline` 8 (antes 0).
 
@@ -165,7 +166,8 @@ paneles abiertos quedan a 7–8 del borde; el 7 es el redondeo de
 - `Tab` cierra y deja salir el foco; no queda un menú abierto sin salida.
 - Anillo real tras teclado: `3px solid rgb(239 224 255)` con `offset -3px`
   (`on-surface`), visible dentro del ítem. Sobre el seleccionado cambia a
-  `on-tertiary-container` (6,07:1).
+  `on-tertiary-container`: 6,07:1 en reposo y 5,28:1 con la capa de foco del
+  10 % encima.
 - Encabezados y divisores no son focusables (`tabIndex -1`); los ítems
   deshabilitados con `aria-disabled` sí reciben foco y no se activan.
 
@@ -218,6 +220,14 @@ paneles abiertos quedan a 7–8 del borde; el 7 es el redondeo de
    comportamiento asociado.
 7. **Gap de 2 entre slots de grupo.** Es el `itemSpacing` del auto-layout del
    kit, no una medida publicada; el encabezado y el divisor ya separan.
+   Medido en el espejo: el divisor del componente vive en un frame de **4**
+   (1 de línea + 2+2 de aire) con 8 de `paddingLeft/Right` *dentro del state
+   layer* (que ya está a 4), y la instancia es `FIXED` a 220: dentro del slot de
+   208 desborda y se recorta. El paquete usa 8 desde el borde del panel y 4+4 de
+   aire (`margin-block: 4`), es decir la huella del grupo es 9 y no 4. Se
+   mantiene porque la composición del kit no es fiable en ese punto y porque 8/4
+   son las medidas del brief y del set baseline; queda anotada la diferencia de
+   5 en el ritmo entre grupos.
 8. **Separación con el ancla (4).** No la publica el kit; se conserva la
    decisión del paquete y su `position-try-fallbacks`.
 

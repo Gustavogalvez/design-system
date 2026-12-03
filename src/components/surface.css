@@ -46,7 +46,7 @@
    traiga ya su propia superficie. Esta hoja se importa antes que todos los
    componentes en `index.css`, así que `.m3-menu`, `.m3-dialog`, `.m3-card` o
    `.m3-snackbar` conservan su relleno y su sombra aunque se les añada
-   `--level-N` (medido: menú + `--level-3` sigue en nivel 2; diálogo +
+   `--level-N` (medido: menú + `--level-1` sigue en nivel 3; diálogo +
    `--level-0`, en nivel 3). Para cambiar la elevación de un componente se toca
    su hoja, no el marcado. Por lo mismo, `--outlined` no repinta el `border` de
    una tarjeta: la variante `--outlined` de la tarjeta es la que lo pinta.
