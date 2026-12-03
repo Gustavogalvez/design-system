@@ -29,9 +29,13 @@
   --m3-side-sheet-header-bottom: 16px; /* Header padding-bottom 16dp */
   --m3-side-sheet-header-end: 12px; /* Header padding-right 12dp */
   --m3-side-sheet-top-gap: 12px; /* Padding between top elements 12dp */
-  --m3-side-sheet-actions-height: 72px; /* Actions 12 + 40 de botón + 20 */
-  --m3-side-sheet-actions-top: 12px; /* Buttons padding-top 12dp */
-  --m3-side-sheet-actions-bottom: 20px; /* 20dp libres bajo los botones */
+  /* La barra de acciones reserva el target de 48 del botón, no su caja visible
+     de 40: 12 + 48 + 20 = 80, más la línea de 1 = 81 (los 61 + 20 del kit). */
+  --m3-side-sheet-actions-height: 80px;
+  /* El kit mide 12/20 alrededor del target; como la caja del botón mide 40, el
+     relleno visible de la barra es 12 + 4 y 20 + 4. */
+  --m3-side-sheet-actions-top: 16px;
+  --m3-side-sheet-actions-bottom: 24px;
   --m3-side-sheet-list-inset: 8px; /* 24 − 16 de la fila de list = texto a 24 */
   --m3-side-sheet-inner-radius: var(--md-sys-shape-corner-large); /* 16dp; la standard lo anula */
   --m3-side-sheet-background: var(--md-sys-color-surface-container-low);
@@ -53,6 +57,9 @@
   display: flex;
   flex: none;
   flex-direction: column;
+  /* 320 del kit, tope 400. `min(100%, …)` es lo único que hace la hoja
+     compacta: por debajo de 320 encoge con la ventana y por encima se queda en
+     320, con franja de scrim (el kit no modela compacta). */
   inline-size: min(
     100%,
     clamp(
@@ -354,6 +361,14 @@
   outline-offset: 2px;
 }
 
+/* La navegación arranca a 4 del borde de la hoja (kit), así que un anillo
+   exterior de 3 + 2 se recorta contra `overflow-x: clip` (medido: borde del
+   anillo a −1 px de la hoja, 1 de sus 3 px invisible). En el back el anillo va
+   dentro del target, igual que en la app bar. */
+.m3-side-sheet__icon-button.m3-side-sheet__back:focus-visible {
+  outline-offset: -3px;
+}
+
 .m3-side-sheet__icon-button:focus-visible::before {
   opacity: var(--state-focus); /* 10 % */
 }
@@ -450,6 +465,8 @@
   gap: var(--space-2);
   box-sizing: border-box;
   min-inline-size: 0;
+  /* 80 de target más la línea del separador. El botón (40 de caja) se centra
+     en el aire que deja el target, como en el kit. */
   min-block-size: var(--m3-side-sheet-actions-height);
   margin: 0;
   padding-block: var(--m3-side-sheet-actions-top)
@@ -462,16 +479,6 @@
 .m3-side-sheet__actions > * {
   flex: 0 0 auto;
   max-inline-size: 100%;
-}
-
-/* --- Tablet/escritorio estrecho ---------------------------------------- */
-
-/* Por debajo de 400 px el modal ocupa todo el ancho: no queda sitio para el
-   scrim ni para una hoja parcial. Conserva el radio interior de 16. */
-@media (max-width: 400px) {
-  .m3-side-sheet--modal {
-    --m3-side-sheet-width: 100%;
-  }
 }
 
 /* --- Alto contraste ----------------------------------------------------- */
