@@ -1,5 +1,6 @@
 /* Checkbox — M3 Expressive. Markup nativo: input checkbox + label, sin JavaScript.
- * Contenedor 18, radio 2, icono 18, capa de estado 40 (ShapeCornerFull), target 48.
+ * Contenedor 18, radio 2, trazo 2, icono 18, capa de estado 40 (ShapeCornerFull),
+ * target 48; el guion del estado mixto es un relleno de 12 × 2, como el kit.
  * El estado indeterminado es la propiedad nativa `input.indeterminate` (la fija
  * el consumidor por JS); el CSS lo estiliza con :indeterminate. */
 
@@ -92,6 +93,7 @@
 .m3-checkbox__box::after {
   content: "check";
   position: absolute;
+  z-index: 1; /* la marca va sobre la capa de estado, que también está posicionada */
   top: 50%;
   left: 50%;
   width: 18px; /* IconSize 18dp */
@@ -116,31 +118,26 @@
     transform var(--md-sys-motion-effects-fast);
 }
 
-/* Guion del estado mixto. Vive en `::before` y no en `::after` para que al
- * salir de indeterminado el `content` no cambie: compartiendo seudoelemento, el
- * check sustituía al guion en el primer fotograma y se veía un check
- * desvaneciéndose 150 ms. Mismas métricas que el check. */
+/* Guion del estado mixto (vector 12 × 2 del kit, el mismo trazo de 2 que el
+ * contenedor). Vive en `::before` y no en `::after` para que al salir de
+ * indeterminado el `content` no cambie: compartiendo seudoelemento, el check
+ * sustituía al guion en el primer fotograma y se veía un check desvaneciéndose
+ * 150 ms. Se dibuja en vez de usar la ligadura `remove`: a 18 px esa ligadura
+ * mide 10 × 2 y el kit publica 12 × 2. */
 .m3-checkbox__box::before {
-  content: "remove";
+  content: "";
   position: absolute;
+  z-index: 1; /* idem: el guion no se tiñe con la capa de hover, foco o pulsado */
   top: 50%;
   left: 50%;
-  width: 18px; /* IconSize 18dp */
-  font-family: "Material Symbols Outlined";
-  font-size: 18px; /* IconSize 18dp */
-  font-weight: normal;
-  font-style: normal;
-  line-height: 18px;
-  letter-spacing: normal;
-  text-align: center;
-  font-feature-settings: "liga";
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
-  color: var(--m3-checkbox-icon-color);
+  width: 12px; /* guion del kit: 12 × 2 en el contenedor de 18 */
+  height: 2px; /* 2dp de trazo, como el contenedor */
+  background: var(--m3-checkbox-icon-color);
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.6);
   transform-origin: center;
   transition:
-    color var(--md-sys-motion-effects-default),
+    background-color var(--md-sys-motion-effects-default),
     opacity var(--md-sys-motion-effects-fast),
     transform var(--md-sys-motion-effects-fast);
 }
@@ -191,11 +188,18 @@
 
 /* Entrada del check: 350 ms de forma (spring spatial) frente a los 150 ms de
  * salida. Con :where() la especificidad queda en la de la regla base, así el
- * bloque de movimiento reducido la sigue pudiendo anular. */
-:where(.m3-checkbox__input:checked) ~ .m3-checkbox__box::after,
-:where(.m3-checkbox__input:indeterminate) ~ .m3-checkbox__box::before {
+ * bloque de movimiento reducido la sigue pudiendo anular. El guion transiciona
+ * su relleno, no un color de texto. */
+:where(.m3-checkbox__input:checked) ~ .m3-checkbox__box::after {
   transition:
     color var(--md-sys-motion-effects-default),
+    opacity var(--md-sys-motion-effects-fast),
+    transform var(--md-sys-motion-spatial-fast);
+}
+
+:where(.m3-checkbox__input:indeterminate) ~ .m3-checkbox__box::before {
+  transition:
+    background-color var(--md-sys-motion-effects-default),
     opacity var(--md-sys-motion-effects-fast),
     transform var(--md-sys-motion-spatial-fast);
 }
@@ -318,9 +322,13 @@
 }
 
 .m3-checkbox__input:disabled:checked ~ .m3-checkbox__box::after,
-.m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::after,
-.m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::before {
+.m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::after {
   color: var(--md-sys-color-surface);
+}
+
+/* El guion es un relleno, no un glifo: se atenúa con `background`. */
+.m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::before {
+  background: var(--md-sys-color-surface);
 }
 
 .m3-checkbox__input:disabled ~ .m3-checkbox__text .m3-checkbox__support {
@@ -385,9 +393,12 @@
   }
 
   .m3-checkbox__input:checked ~ .m3-checkbox__box::after,
-  .m3-checkbox__input:indeterminate ~ .m3-checkbox__box::after,
-  .m3-checkbox__input:indeterminate ~ .m3-checkbox__box::before {
+  .m3-checkbox__input:indeterminate ~ .m3-checkbox__box::after {
     color: HighlightText;
+  }
+
+  .m3-checkbox__input:indeterminate ~ .m3-checkbox__box::before {
+    background: HighlightText;
   }
 
   /* El anillo de foco tiene que ser un color del sistema: con `primary` daba
@@ -416,8 +427,11 @@
   }
 
   .m3-checkbox__input:disabled:checked ~ .m3-checkbox__box::after,
-  .m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::after,
-  .m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::before {
+  .m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::after {
     color: Canvas;
+  }
+
+  .m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::before {
+    background: Canvas;
   }
 }
