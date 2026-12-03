@@ -15,8 +15,9 @@
 
    Geometría del kit: contenedor de 48 con una línea y 68 con dos, radio 4,
    relleno 16 × 14, hueco 4 entre texto y controles. La acción es un text
-   button de 40 (píldora completa) y el cierre un target de 48 con círculo
-   visible de 40, ambos centrados en el alto del contenedor.
+   button de 40 (píldora completa) con target de puntero de 48, y el cierre un
+   target de 48 con círculo visible de 40; ambos centrados en el alto del
+   contenedor.
 
    Contrato: `.m3-snackbar-region` (opcional, posiciona) >
    `.m3-snackbar[role="status"]` > `__text` (+ `__message` interno) +
@@ -285,7 +286,8 @@
 }
 
 .m3-snackbar__action {
-  /* Target horizontal de 48; el alto de la píldora es 40, el del kit. */
+  /* Caja visual y de layout de 40 (la píldora del kit); el target de puntero
+   * llega a 48 con el `::after` de abajo. */
   min-inline-size: 48px;
   block-size: 40px;
   padding: 0 12px; /* Leading/TrailingSpace del text button */
@@ -297,9 +299,27 @@
   font-weight: var(--md-sys-typescale-label-large-weight);
   /* Una acción muy larga trunca en vez de dejar el mensaje a 0 px. */
   max-inline-size: 50%;
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* El recorte vive en `__action-label`, no en el botón: con `overflow: hidden`
+ * aquí, el `::after` del target se recortaba y el área de puntero se quedaba
+ * en los 40 de la caja. Solo el contrato antiguo (texto suelto, sin span)
+ * necesita el recorte en el botón. Mismo criterio que `icon-button.css`. */
+.m3-snackbar__action:not(:has(.m3-snackbar__action-label)) {
+  overflow: hidden;
+}
+
+/* Target táctil de 48 (M3): invisible, fuera del flujo y sin cambiar la caja
+ * visual, que sigue midiendo 40. En la barra de 48 llena el alto entero; en
+ * la fila apilada de 44 deja 2 de aire arriba y llega a 2 del borde. */
+.m3-snackbar__action::after {
+  content: "";
+  position: absolute;
+  inset-block: -4px;
+  inset-inline: 0;
+  border-radius: inherit;
 }
 
 /* Alineación con el borde: el kit deja 8 px después de la acción y 0 después

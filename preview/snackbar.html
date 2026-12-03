@@ -198,9 +198,10 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Con acción</h2>
         <p class="m3-type-body-medium muted">
           Una sola acción, como text button en <code>inverse-primary</code>:
-          píldora de 40 dentro de los 48 de la barra y 12 de relleno lateral.
-          Se alcanza con <span class="key">Tab</span>. M3 recomienda «Deshacer»
-          para permitir enmendar una decisión.
+          píldora de 40 dentro de los 48 de la barra, 12 de relleno lateral y
+          target de puntero de 48 (el alto entero de la barra). Se alcanza con
+          <span class="key">Tab</span>. M3 recomienda «Deshacer» para permitir
+          enmendar una decisión.
         </p>
         <div class="stage" data-demo="action">
           <div class="m3-snackbar-region">
@@ -312,7 +313,7 @@
         </p>
         <div class="demo-grid">
           <figure class="demo-figure">
-            <div class="stage" data-demo="stacked">
+            <div class="stage stage--tall" data-demo="stacked">
               <div class="m3-snackbar-region">
                 <div
                   class="m3-snackbar m3-snackbar--open m3-snackbar--stacked"
@@ -333,7 +334,7 @@
           </figure>
 
           <figure class="demo-figure">
-            <div class="stage" data-demo="stacked-close">
+            <div class="stage stage--tall" data-demo="stacked-close">
               <div class="m3-snackbar-region">
                 <div
                   class="m3-snackbar m3-snackbar--open m3-snackbar--stacked"
@@ -534,7 +535,9 @@
         <pre class="demo-code"><code>&lt;div class="m3-snackbar-region m3-snackbar-region--end"&gt;
   &lt;div class="m3-snackbar m3-snackbar--open" role="status" aria-live="polite"&gt;
     &lt;p class="m3-snackbar__text"&gt;&lt;span class="m3-snackbar__message"&gt;Archivo movido a la papelera.&lt;/span&gt;&lt;/p&gt;
-    &lt;button class="m3-snackbar__action" type="button"&gt;Deshacer&lt;/button&gt;
+    &lt;button class="m3-snackbar__action" type="button"&gt;
+      &lt;span class="m3-snackbar__action-label"&gt;Deshacer&lt;/span&gt;
+    &lt;/button&gt;
     &lt;button class="m3-snackbar__close" type="button" aria-label="Cerrar"&gt;
       &lt;span class="m3-icon m3-snackbar__icon" aria-hidden="true"&gt;close&lt;/span&gt;
     &lt;/button&gt;
@@ -551,10 +554,13 @@
 &lt;div class="m3-snackbar" role="status" aria-live="polite" hidden&gt;…&lt;/div&gt;</code></pre>
 
         <p class="m3-type-body-medium muted">
-          Una sola acción como máximo y una sola snackbar a la vez. El
-          temporizador de 4–10 s, el cierre y la acción se implementan en el
-          consumidor: el CSS no escucha clics ni teclas. Si la snackbar lleva
-          acción, no la cierres automáticamente.
+          Una sola acción como máximo y una sola snackbar a la vez. El nombre
+          accesible del cierre va en <code>aria-label</code>, y la etiqueta de
+          la acción en <code>__action-label</code>: es el nodo que recorta con
+          puntos suspensivos cuando no cabe (un texto suelto se corta a
+          seco). El temporizador de 4–10 s, el cierre y la acción se
+          implementan en el consumidor: el CSS no escucha clics ni teclas. Si
+          la snackbar lleva acción, no la cierres automáticamente.
         </p>
       </section>
     </main>
