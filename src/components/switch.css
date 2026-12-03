@@ -2,6 +2,16 @@
  * Track 52×32, borde 2, pomo 16/24/28, capa de estado 40, icono 16, target 48,
  * deshabilitado 12 %/38 %.
  *
+ * Colores de estado del kit (espejo `figma/material3`, 54446:25289):
+ *   apagado  pomo outline → on-surface-variant en hover, foco y pulsado;
+ *            capa on-surface al 8 / 10 / 10 %.
+ *   encendido pomo on-primary → primary-container en hover, foco y pulsado;
+ *            capa primary al 8 / 10 / 10 %; icono on-primary-container sobre
+ *            el pomo primary-container.
+ *   deshabilitado track on-surface 12 % (encendido) o surface-container-highest
+ *            12 % con borde on-surface 12 % (apagado); pomo surface (encendido)
+ *            u on-surface 38 % (apagado); icono al 38 %.
+ *
  * Movimiento: el desplazamiento y el tamaño del pomo son geometría, así que
  * van con el spring espacial fast (350 ms). Color, opacidad e icono son efectos
  * y van con effects fast (150 ms), el token que motion.md asigna justo a los
@@ -9,6 +19,12 @@
  * `all`: cada propiedad declara su familia de spring. */
 
 .m3-switch {
+  /* Color de la capa de estado: on-surface en apagado y primary en encendido
+   * (md.comp.switch.{unselected,selected}.state-layer.color). La capa no puede
+   * seguir a `currentColor`: el texto del switch es on-surface y el pomo cambia
+   * de color por estado, así que sería el color equivocado en los dos casos. */
+  --_m3-switch-state: var(--md-sys-color-on-surface);
+
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -58,18 +74,21 @@
   width: 40px;
   height: 40px;
   border-radius: var(--md-sys-shape-corner-full);
-  /* on-surface en ambos estados: la capa sobresale del track y cae sobre el
-   * surface, donde el color del pomo (outline/on-primary) desaparecería en
-   * tema claro. interaction.md §6 la deriva del contenido; para un switch el
-   * contenido estable es la etiqueta, no el pomo. */
-  background: var(--md-sys-color-on-surface);
+  /* on-surface en reposo (y en el apagado): la capa sobresale del track y cae
+   * sobre el surface, donde el color del pomo (outline/on-primary) desaparecería
+   * en tema claro. interaction.md §6 la deriva del contenido; para un switch el
+   * contenido estable es la etiqueta, no el pomo. Encendido pasa a primary, el
+   * color que el kit le da sobre el relleno primary. */
+  background: var(--_m3-switch-state);
   opacity: 0;
   transform: translateY(-50%);
   pointer-events: none;
   /* Se mueve pegada al pomo: mismo spring espacial, para que el halo no se
-   * desincronice del viaje de 16 → 36. */
+   * desincronice del viaje de 16 → 36. El color cambia con el estado, así que
+   * interpola con effects fast y el swap apagado/encendido no salta. */
   transition:
     inset-inline-start var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-fast),
     opacity var(--md-sys-motion-effects-fast);
 }
 
@@ -100,11 +119,12 @@
  * (IconHandleWidth) y desaparecería el morph 16 → 24 que es la señal de
  * encendido. Por eso el pomo apagado se queda en 16 y no dibuja la X.
  *
- * Rol de color primary: el icono se apoya en el pomo on-primary, así que su
- * pareja es primary (el color del track, que es lo que se ve a través del
- * pomo). on-primary-container no sirve como rol fijo: en esta paleta el modo
- * oscuro lo deja casi igual que on-primary (#4b356c sobre #543e76, contraste
- * 1.1) y el check desaparecía. primary/on-primary siempre son pareja. */
+ * Rol de color: sobre el pomo on-primary del encendido el glifo va en primary
+ * (pareja garantizada en claro y oscuro: en esta paleta el on-primary oscuro
+ * es #543e76 y on-primary-container #4b356c, contraste 1,1, así que el token
+ * del kit desaparecería). Cuando el pomo sube a primary-container (hover, foco
+ * y pulsado) el glifo sí usa on-primary-container, el rol que le asigna el kit
+ * y que sobre primary-container mantiene contraste en los dos modos. */
 .m3-switch__thumb::after {
   content: "check";
   position: absolute;
@@ -124,10 +144,12 @@
   color: var(--md-sys-color-primary);
   opacity: 0;
   /* Entra desde 0.6 (no desde 0) para que el glifo no nazca de la nada; la
-   * opacidad corta en 150 ms y el tamaño acompaña al pomo en 350 ms. */
+   * opacidad corta en 150 ms y el tamaño acompaña al pomo en 350 ms. El color
+   * cambia con el pomo primary-container en hover, foco y pulsado. */
   transform: scale(0.6);
   transform-origin: center;
   transition:
+    color var(--md-sys-motion-effects-fast),
     opacity var(--md-sys-motion-effects-fast),
     transform var(--md-sys-motion-spatial-fast);
   pointer-events: none;
@@ -135,6 +157,10 @@
 
 /* Seleccionado */
 .m3-switch__input:checked ~ .m3-switch__track {
+  /* El pomo del encendido vive sobre primary; la capa también es primary en
+   * el kit, así que solo se ve el halo de 4 px que sobresale del track. */
+  --_m3-switch-state: var(--md-sys-color-primary);
+
   background: var(--md-sys-color-primary);
   border-color: var(--md-sys-color-primary);
 }
@@ -156,13 +182,41 @@
 }
 
 /* Estados. El hover exige puntero fino: en táctil se queda pegado tras el
- * toque y la capa no baja hasta tocar fuera. */
+ * toque y la capa no baja hasta tocar fuera.
+ *
+ * El pomo se enfatiza en hover, foco y pulsado, igual que el kit:
+ *   apagado   outline → on-surface-variant
+ *   encendido on-primary → primary-container, con el icono en
+ *             on-primary-container (md.comp.switch.*.handle.color).
+ * El tamaño solo crece en pulsado (16/24 → 28); el resto de estados conserva
+ * el diámetro del reposo. */
 @media (hover: hover) {
   .m3-switch:hover
     .m3-switch__input:not(:disabled)
     ~ .m3-switch__track
     .m3-switch__state {
     opacity: var(--state-hover);
+  }
+
+  .m3-switch:hover
+    .m3-switch__input:not(:disabled, :checked)
+    ~ .m3-switch__track
+    .m3-switch__thumb {
+    background: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-switch:hover
+    .m3-switch__input:not(:disabled):checked
+    ~ .m3-switch__track
+    .m3-switch__thumb {
+    background: var(--md-sys-color-primary-container);
+  }
+
+  .m3-switch:hover
+    .m3-switch__input:not(:disabled):checked
+    ~ .m3-switch__track
+    .m3-switch__thumb::after {
+    color: var(--md-sys-color-on-primary-container);
   }
 }
 
@@ -173,6 +227,24 @@
 
 .m3-switch__input:focus-visible ~ .m3-switch__track .m3-switch__state {
   opacity: var(--state-focus);
+}
+
+.m3-switch__input:focus-visible:not(:disabled, :checked)
+  ~ .m3-switch__track
+  .m3-switch__thumb {
+  background: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-switch__input:focus-visible:checked:not(:disabled)
+  ~ .m3-switch__track
+  .m3-switch__thumb {
+  background: var(--md-sys-color-primary-container);
+}
+
+.m3-switch__input:focus-visible:checked:not(:disabled)
+  ~ .m3-switch__track
+  .m3-switch__thumb::after {
+  color: var(--md-sys-color-on-primary-container);
 }
 
 .m3-switch:active .m3-switch__input:not(:disabled) ~ .m3-switch__track .m3-switch__state {
@@ -186,13 +258,31 @@
 }
 
 .m3-switch:active
+  .m3-switch__input:not(:disabled, :checked)
+  ~ .m3-switch__track
+  .m3-switch__thumb {
+  background: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-switch:active
   .m3-switch__input:not(:disabled):checked
   ~ .m3-switch__track
   .m3-switch__thumb {
   inset-inline-start: 20px;
+  background: var(--md-sys-color-primary-container);
 }
 
-/* Deshabilitado */
+.m3-switch:active
+  .m3-switch__input:not(:disabled):checked
+  ~ .m3-switch__track
+  .m3-switch__thumb::after {
+  color: var(--md-sys-color-on-primary-container);
+}
+
+/* Deshabilitado. Track al 12 % y pomo al 38 % (md.comp.switch.disabled.*).
+ * Encendido, el pomo es `surface`: el kit y Compose lo dibujan como un hueco
+ * sobre el track on-surface, no como un on-primary que en oscuro se confunde
+ * con el relleno. */
 .m3-switch:has(.m3-switch__input:disabled) {
   cursor: not-allowed;
 }
@@ -205,7 +295,7 @@
   );
   border-color: color-mix(
     in oklab,
-    var(--md-sys-color-outline) 12%,
+    var(--md-sys-color-on-surface) 12%,
     var(--md-sys-color-surface)
   );
 }
@@ -213,7 +303,7 @@
 .m3-switch__input:disabled ~ .m3-switch__track .m3-switch__thumb {
   background: color-mix(
     in oklab,
-    var(--md-sys-color-outline) 38%,
+    var(--md-sys-color-on-surface) 38%,
     var(--md-sys-color-surface)
   );
 }
@@ -221,7 +311,7 @@
 .m3-switch__input:disabled:checked ~ .m3-switch__track {
   background: color-mix(
     in oklab,
-    var(--md-sys-color-primary) 12%,
+    var(--md-sys-color-on-surface) 12%,
     var(--md-sys-color-surface)
   );
   border-color: transparent;
@@ -230,12 +320,13 @@
 .m3-switch__input:disabled:checked ~ .m3-switch__track .m3-switch__thumb {
   /* DisabledSelectedHandleOpacity = 1.0: el pomo mantiene el color, solo el
    * track baja al 12 %. */
-  background: var(--md-sys-color-on-primary);
+  background: var(--md-sys-color-surface);
 }
 
 .m3-switch__input:disabled:checked ~ .m3-switch__track .m3-switch__thumb::after {
   /* DisabledSelectedIconOpacity = 0.38: el icono sí se atenúa sobre el pomo
    * intacto; así el deshabilitado se lee sin apagar el pomo. */
+  color: var(--md-sys-color-on-surface);
   opacity: 0.38;
 }
 

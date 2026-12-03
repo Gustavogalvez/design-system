@@ -41,11 +41,20 @@
       .page h2,
       .page h3 {
         margin: 0;
+        /* A 200 % de texto, «comportamiento» no cabe en 320 sin partirse. */
+        hyphens: auto;
+        overflow-wrap: anywhere;
       }
 
       .hint {
         margin: 0;
         color: var(--md-sys-color-on-surface-variant);
+      }
+
+      /* Los nombres de clase son tokens largos sin puntos de corte: a 200 % de
+         texto empujaban la rejilla de la página más allá de 320. */
+      code {
+        overflow-wrap: anywhere;
       }
 
       .cols {
@@ -140,6 +149,14 @@
         color: var(--md-sys-color-on-surface-variant);
         font-size: var(--md-sys-typescale-body-medium-size);
       }
+
+      .states {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        color: var(--md-sys-color-on-surface-variant);
+        overflow-wrap: anywhere;
+      }
     </style>
   </head>
   <body>
@@ -150,11 +167,13 @@
         </p>
         <h1 class="m3-type-headline-medium m3-type--emphasized">Search</h1>
         <p class="m3-type-body-large">
-          Barra de 56 dp, radio full y <code>surface-container-high</code>; vista
-          con cabecera, contenido con scroll propio, sugerencias recientes y
-          resultados. La barra compone <code>.m3-field__input</code> y
-          <code>.m3-icon-button</code>; los resultados son
-          <code>.m3-list</code>. Pasa el cursor y tabula para ver hover y foco.
+          Barra de 56 dp, radio full, padding 4 y
+          <code>surface-container-high</code>; la lupa de 24 vive en un target de
+          48 y el texto arranca a 56 del borde. Vista con cabecera, contenido con
+          scroll propio, sugerencias recientes y resultados. La barra compone
+          <code>.m3-field__input</code> y <code>.m3-icon-button</code>; los
+          resultados son <code>.m3-list</code>. Pasa el cursor y tabula para ver
+          hover y foco.
         </p>
       </header>
 
@@ -181,7 +200,8 @@
               />
             </form>
             <p class="demo__state">
-              Altura 56, radio full, icono de 24 y target de 48 en las acciones.
+              Altura 56, radio 28, lupa de 24 en un target de 48 y texto a 56;
+              las acciones (48 de target) quedan a 4 del borde.
             </p>
           </div>
 
@@ -195,6 +215,7 @@
                 class="m3-search__input m3-field__input"
                 type="search"
                 value="informes 2026"
+                placeholder="Buscar en el sistema"
                 aria-label="Buscar en el sistema"
               />
               <div class="m3-search__actions">
@@ -287,6 +308,36 @@
               deshabilitados en el markup.
             </p>
           </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Sin placeholder</p>
+            <form class="m3-search" role="search" aria-label="Búsqueda">
+              <span class="m3-search__leading" aria-hidden="true">
+                <span class="m3-icon">search</span>
+              </span>
+              <input
+                class="m3-search__input m3-field__input"
+                type="search"
+                value="informes 2026"
+                aria-label="Buscar sin placeholder"
+              />
+              <div class="m3-search__actions">
+                <button
+                  class="m3-icon-button m3-search__clear"
+                  type="button"
+                  data-m3-search-clear
+                  aria-label="Limpiar búsqueda"
+                >
+                  <span class="m3-icon" aria-hidden="true">cancel</span>
+                </button>
+              </div>
+            </form>
+            <p class="demo__state">
+              Con el behavior cargado, el limpiar también se retira al vaciar
+              este campo: el formulario recibe <code>data-m3-search-filled</code>
+              aunque no haya <code>placeholder</code> que consultar.
+            </p>
+          </div>
         </div>
 
         <div class="demo">
@@ -353,6 +404,7 @@
                       class="m3-search__input m3-field__input"
                       type="search"
                       value="registros"
+                      placeholder="Buscar en el sistema"
                       aria-label="Buscar en el sistema"
                     />
                     <div class="m3-search__actions">
@@ -574,6 +626,104 @@
               los separa la forma, no el color.
             </p>
           </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">
+              Anatomía del kit · acciones dentro
+            </p>
+            <div class="frame frame--tall">
+              <section
+                class="m3-search-view"
+                aria-label="Vista con volver y cerrar dentro de la barra"
+                style="--m3-search-view-header-height: 56px; --m3-search-view-inline: 12px"
+              >
+                <header class="m3-search-view__header">
+                  <form
+                    class="m3-search m3-search--docked"
+                    role="search"
+                    aria-label="Búsqueda"
+                  >
+                    <span class="m3-search__leading">
+                      <button
+                        class="m3-icon-button m3-icon-button--directional"
+                        type="button"
+                        data-m3-search-close
+                        aria-label="Volver"
+                      >
+                        <span class="m3-icon" aria-hidden="true"
+                          >arrow_back</span
+                        >
+                      </button>
+                    </span>
+                    <input
+                      class="m3-search__input m3-field__input"
+                      type="search"
+                      value="registros"
+                      placeholder="Buscar en el sistema"
+                      aria-label="Buscar en el sistema"
+                    />
+                    <div class="m3-search__actions">
+                      <button
+                        class="m3-icon-button"
+                        type="button"
+                        data-m3-search-close
+                        aria-label="Cerrar búsqueda"
+                      >
+                        <span class="m3-icon" aria-hidden="true">close</span>
+                      </button>
+                    </div>
+                  </form>
+                </header>
+                <div class="m3-search-view__content">
+                  <div class="m3-search-view__section">
+                    <h2 class="m3-search-view__heading">Resultados</h2>
+                    <ul class="m3-list">
+                      <li class="m3-list__item">
+                        <button
+                          class="m3-list__row"
+                          type="button"
+                          data-m3-search-item
+                        >
+                          <span class="m3-list__leading">
+                            <span class="m3-icon" aria-hidden="true"
+                              >description</span
+                            >
+                          </span>
+                          <span class="m3-list__text">
+                            <span class="m3-list__label"
+                              >Registros de auditoría</span
+                            >
+                          </span>
+                        </button>
+                      </li>
+                      <li class="m3-list__item">
+                        <button
+                          class="m3-list__row"
+                          type="button"
+                          data-m3-search-item
+                        >
+                          <span class="m3-list__leading">
+                            <span class="m3-icon" aria-hidden="true">folder</span>
+                          </span>
+                          <span class="m3-list__text">
+                            <span class="m3-list__label"
+                              >Registros de sesión</span
+                            >
+                          </span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <p class="demo__state">
+              El kit coloca volver y cerrar dentro del campo: el slot inicial ya
+              es un target de 48, el texto sigue a 56 y la cabecera baja a 56 con
+              la barra a 12 del borde. Las vistas de arriba conservan la cabecera
+              con los botones fuera, que es la que documenta el behavior.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -601,6 +751,7 @@
                       class="m3-search__input m3-field__input"
                       type="search"
                       value="servidor apagado"
+                      placeholder="Buscar en el sistema"
                       aria-label="Buscar en el sistema"
                     />
                     <div class="m3-search__actions">
@@ -656,6 +807,7 @@
                   class="m3-search__input m3-field__input"
                   type="search"
                   value="claro"
+                  placeholder="Buscar en el sistema"
                   aria-label="Buscar en el sistema"
                 />
                 <div class="m3-search__actions">
@@ -748,6 +900,7 @@
                       class="m3-search__input m3-field__input"
                       type="search"
                       value="سجل"
+                      placeholder="ابحث في النظام"
                       aria-label="Buscar en el sistema"
                     />
                   </form>
@@ -847,6 +1000,7 @@
                       class="m3-search__input m3-field__input"
                       type="search"
                       value="notas"
+                      placeholder="Buscar"
                       aria-label="Buscar"
                     />
                   </form>
@@ -1022,6 +1176,24 @@
             </div>
           </div>
         </dialog>
+      </section>
+
+      <section id="medidas">
+        <h2 class="m3-type-title-large m3-type--emphasized">Medidas</h2>
+        <p class="hint m3-type-body-medium">
+          Valores del kit (página <em>Search</em>): la barra, la variante docked y
+          los dos layouts activos comparten la misma geometría.
+        </p>
+        <div class="states m3-type-body-medium">
+          <span>Alto 56 · radio 28 (CornerFull)</span>
+          <span>Padding 4 · lupa de 24 en un target de 48</span>
+          <span>Texto a 56 · body-large 16/24 · on-surface-variant</span>
+          <span>Acciones de 40 con target de 48 · 8 entre cajas · 4 al borde</span>
+          <span>Contenedor surface-container-high · hover 8 % · pulsado 10 %</span>
+          <span>Avatar 30 · deshabilitado 38 %</span>
+          <span>Máximo 720 · mínimo 360 (docked lo libera)</span>
+          <span>Vista: cabecera 72 · 56 con la barra sola · barra sin sombra</span>
+        </div>
       </section>
     </main>
 

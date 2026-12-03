@@ -91,6 +91,24 @@
       .pv-keyboard td {
         color: var(--md-sys-color-on-surface-variant);
       }
+      .pv-stack {
+        display: grid;
+        gap: var(--space-2);
+        justify-items: start;
+      }
+      .pv-measure {
+        display: grid;
+        gap: var(--space-3);
+        justify-items: start;
+        padding: var(--space-4);
+        border: 1px dashed var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-small);
+      }
+      .pv-measure code {
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-body-small-size);
+      }
       /* Texto al 200 %: duplica el tamaño y el interlineado del texto sin tocar
          la geometría del icono (radio, punto y target siguen en dp). */
       .pv-text-200 .m3-radio__text {
@@ -121,7 +139,9 @@
         <p class="m3-type-body-medium pv-note">
           Un grupo debe abrir con una opción seleccionada. Icono de 20 dp,
           capa de estado de 40 dp y fila de 48 dp de alto. El texto queda en
-          <code>on-surface</code> en todos los estados.
+          <code>on-surface</code> en todos los estados; el anillo, en
+          <code>on-surface-variant</code>, sube a <code>on-surface</code> al
+          pasar el puntero, al enfocar y al pulsar.
         </p>
 
         <div class="pv-demo">
@@ -221,9 +241,9 @@
         <p class="m3-type-body-medium pv-note">
           M3 no define un estado de error para radio buttons; solo pide que el
           mensaje vaya junto a los radios. Se implementa como extensión del
-          design system: anillo y punto en <code>error</code>, apoyo en
-          <code>error</code>, más <code>aria-invalid</code> y
-          <code>aria-describedby</code>.
+          design system: anillo, punto y capa de estado en <code>error</code> en
+          los cinco estados, apoyo en <code>error</code>, más
+          <code>aria-invalid</code> y <code>aria-describedby</code>.
         </p>
 
         <div class="pv-pair">
@@ -382,6 +402,56 @@
             </div>
           </fieldset>
         </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Anatomía y medidas</h2>
+        <div class="pv-stack">
+          <div class="pv-measure">
+            <fieldset class="m3-radio-group">
+              <legend class="m3-radio-group__legend">Cifras del kit</legend>
+
+              <div class="m3-radio">
+                <input
+                  class="m3-radio__input"
+                  type="radio"
+                  name="pv-anatomia"
+                  id="pv-anatomia-seleccionado"
+                  checked
+                />
+                <label class="m3-radio__label" for="pv-anatomia-seleccionado">
+                  <span class="m3-radio__control" aria-hidden="true">
+                    <span class="m3-radio__dot"></span>
+                  </span>
+                  <span class="m3-radio__text">Seleccionado: anillo y punto en primary</span>
+                </label>
+              </div>
+
+              <div class="m3-radio">
+                <input
+                  class="m3-radio__input"
+                  type="radio"
+                  name="pv-anatomia"
+                  id="pv-anatomia-sin-marcar"
+                />
+                <label class="m3-radio__label" for="pv-anatomia-sin-marcar">
+                  <span class="m3-radio__control" aria-hidden="true">
+                    <span class="m3-radio__dot"></span>
+                  </span>
+                  <span class="m3-radio__text">Sin marcar: anillo en on-surface-variant</span>
+                </label>
+              </div>
+            </fieldset>
+            <code>target 48 · capa de estado 40 · icono 20 · anillo 2 · punto 10</code>
+          </div>
+        </div>
+        <p class="m3-type-body-medium pv-note">
+          Medidas del Material 3 Design Kit. El icono de 20 dp lleva un anillo
+          de 2 y un punto interior de 10, con 3 de hueco. La capa de estado se
+          pinta en <code>on-surface</code> sin marcar y en <code>primary</code>
+          al marcar; al pulsar se intercambian (primary sin marcar, on-surface
+          marcado), como en Checkbox.
+        </p>
       </section>
 
       <section>
