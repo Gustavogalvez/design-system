@@ -50,7 +50,7 @@
         border-radius: 12px;
         background: var(--md-sys-color-primary);
         color: var(--md-sys-color-on-primary);
-        font: 500 14px/20px var(--md-ref-typeface-plain);
+        font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
       }
       .skip-link:focus-visible {
         inset-block-start: 8px;
@@ -99,6 +99,7 @@
 
       .list-pane,
       .detail-pane {
+        position: relative;
         min-inline-size: 0;
         min-block-size: 0;
         border-radius: var(--md-sys-shape-corner-extra-large);
@@ -138,13 +139,13 @@
       }
       .list-head h1 {
         margin: 0;
-        font: 600 24px/32px var(--md-ref-typeface-brand);
+        font: 600 1.5rem/2rem var(--md-ref-typeface-brand);
         letter-spacing: -0.01em;
       }
       .list-sub {
         margin: 0;
         color: var(--md-sys-color-on-surface-variant);
-        font: 400 14px/20px var(--md-ref-typeface-plain);
+        font: 400 0.875rem/1.25rem var(--md-ref-typeface-plain);
       }
       .search {
         display: flex;
@@ -167,7 +168,7 @@
         outline: 0;
         background: transparent;
         color: var(--md-sys-color-on-surface);
-        font: 400 16px/24px var(--md-ref-typeface-plain);
+        font: 400 1rem/1.5rem var(--md-ref-typeface-plain);
       }
       .search input::placeholder {
         color: var(--md-sys-color-on-surface-variant);
@@ -182,7 +183,7 @@
         border: 1px solid var(--md-sys-color-outline-variant);
         border-radius: 4px;
         color: var(--md-sys-color-on-surface-variant);
-        font: 500 11px/16px var(--md-ref-typeface-mono);
+        font: 500 0.6875rem/1rem var(--md-ref-typeface-mono);
       }
       @media (max-width: 599px) {
         .search kbd {
@@ -192,10 +193,17 @@
       .list-count {
         margin: 0;
         color: var(--md-sys-color-on-surface-variant);
-        font: 500 12px/16px var(--md-ref-typeface-plain);
+        font: 500 0.75rem/1rem var(--md-ref-typeface-plain);
         letter-spacing: 0.04em;
       }
 
+      [data-gallery-section] + [data-gallery-section] {
+        margin-block-start: 8px;
+      }
+
+      [data-gallery-section] + [data-gallery-section] {
+        margin-block-start: 8px;
+      }
       .list-scroll {
         flex: 1;
         min-block-size: 0;
@@ -203,13 +211,10 @@
         overscroll-behavior: contain;
         padding: 4px 8px 16px;
       }
-      .list-scroll .m3-list__subheader:not(:first-child) {
-        margin-block-start: 8px;
-      }
       .empty {
         margin: 24px 16px;
         color: var(--md-sys-color-on-surface-variant);
-        font: 400 14px/20px var(--md-ref-typeface-plain);
+        font: 400 0.875rem/1.25rem var(--md-ref-typeface-plain);
       }
 
       /* --- Panel de detalle ----------------------------------------------- */
@@ -230,8 +235,13 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        font: 500 22px/28px var(--md-ref-typeface-brand);
+        font: 500 1.375rem/1.75rem var(--md-ref-typeface-brand);
         letter-spacing: 0;
+      }
+      /* El título recibe foco al abrir el detalle en compacto: es un destino
+       * programático, no un control, y no debe enseñar el anillo del navegador. */
+      #detail-title:focus {
+        outline: none;
       }
       .detail-kicker {
         margin: 0;
@@ -239,7 +249,7 @@
         text-overflow: ellipsis;
         white-space: nowrap;
         color: var(--md-sys-color-on-surface-variant);
-        font: 500 12px/16px var(--md-ref-typeface-plain);
+        font: 500 0.75rem/1rem var(--md-ref-typeface-plain);
         letter-spacing: 0.04em;
       }
       .detail-actions {
@@ -261,9 +271,6 @@
         border: 0;
         background: var(--md-sys-color-surface);
       }
-      .detail-frame[hidden] {
-        display: none;
-      }
       .placeholder {
         flex: 1;
         display: grid;
@@ -280,11 +287,11 @@
       .placeholder p {
         margin: 0;
         max-inline-size: 34ch;
-        font: 400 14px/20px var(--md-ref-typeface-plain);
+        font: 400 0.875rem/1.25rem var(--md-ref-typeface-plain);
       }
       .placeholder .placeholder-title {
         color: var(--md-sys-color-on-surface);
-        font: 500 16px/24px var(--md-ref-typeface-plain);
+        font: 500 1rem/1.5rem var(--md-ref-typeface-plain);
       }
 
       .visually-hidden {
@@ -306,10 +313,9 @@
     </style>
   </head>
   <body>
-    <a class="skip-link" href="#gallery-heading">Saltar a la lista</a>
-
     <div class="gallery" data-gallery data-view="list">
       <aside class="list-pane" data-gallery-list aria-labelledby="gallery-heading">
+        <a class="skip-link" href="#gallery-heading">Saltar a la lista</a>
         <header class="list-head">
           <div class="list-brand">
             <span class="list-mark" aria-hidden="true">M3</span>
@@ -634,7 +640,7 @@
           <div class="placeholder" data-gallery-placeholder>
             <span class="m3-icon" aria-hidden="true">widgets</span>
             <p class="placeholder-title">Elige un componente</p>
-            <p>La demo se carga aquí mismo. También puedes abrirla en una pestaña nueva.</p>
+            <p>Elige un componente de la lista para ver su demo aquí mismo.</p>
           </div>
           <iframe class="detail-frame" data-gallery-frame title="Demo del componente" hidden></iframe>
         </div>
@@ -726,7 +732,23 @@
         const dark = mode !== "light";
         theme.querySelector(".m3-icon").textContent = dark ? "light_mode" : "dark_mode";
         theme.setAttribute("aria-label", dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
-        if (doc === document) localStorage.setItem("gallery-mode", mode);
+        if (doc === document) writeMode(mode);
+      }
+
+      function readMode() {
+        try {
+          return localStorage.getItem("gallery-mode") || "dark";
+        } catch {
+          return "dark";
+        }
+      }
+
+      function writeMode(mode) {
+        try {
+          localStorage.setItem("gallery-mode", mode);
+        } catch {
+          /* almacenamiento bloqueado: el tema funciona igual, sin persistir */
+        }
       }
 
       function syncModeToFrame() {
@@ -761,10 +783,22 @@
         const tag = document.activeElement?.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA") return;
         event.preventDefault();
+        /* En compacto con el detalle abierto el buscador está tras un panel
+         * oculto: se vuelve a la lista antes de enfocarlo. */
+        if (compact.matches && gallery.dataset.view === "detail") {
+          gallery.dataset.view = "list";
+          back.hidden = true;
+          if (location.hash) {
+            history.replaceState(null, "", location.pathname + location.search);
+          }
+        }
         search.focus();
       });
 
       back.addEventListener("click", () => {
+        if (location.hash) {
+          history.replaceState(null, "", location.pathname + location.search);
+        }
         gallery.dataset.view = "list";
         back.hidden = true;
         selected()?.focus();
@@ -780,9 +814,8 @@
 
       window.addEventListener("hashchange", () => {
         const id = location.hash.replace(/^#c-/, "");
-        if (id && location.hash.startsWith("#c-")) {
+        if (id && items.some((item) => item.dataset.id === id)) {
           select(id, { focus: compact.matches });
-          if (compact.matches) gallery.dataset.view = "detail";
         } else {
           clearSelection();
         }
@@ -799,9 +832,9 @@
       });
 
       /* --- Estado inicial ------------------------------------------------- */
-      applyMode(localStorage.getItem("gallery-mode") || "dark");
+      applyMode(readMode());
       const initial = location.hash.replace(/^#c-/, "");
-      if (initial && location.hash.startsWith("#c-")) select(initial);
+      if (initial && items.some((item) => item.dataset.id === initial)) select(initial);
     </script>
   </body>
 </html>

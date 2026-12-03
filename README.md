@@ -347,8 +347,8 @@ del nivel: `--low --level-3` es la combinación del menú.
 En el repositorio, con cualquier servidor estático:
 
 - `preview.html`: índice con una entrada por componente.
-- `gallery.html`: los 37 seguidos en una sola página (iframes con carga
-  diferida), con índice pegajoso y enlace a cada demo suelta.
+- `gallery.html`: layout **list-detail** con los 37 componentes agrupados por
+  categoría, buscador, un único iframe reutilizado y deep links `#c-<id>`.
 - `preview/<componente>.html`: la demo completa de ese componente.
 
 No carga el portafolio ni Solid: es el contrato visual de la librería.
