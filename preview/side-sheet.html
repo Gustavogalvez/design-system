@@ -256,8 +256,11 @@
         --md-sys-typescale-title-small-line: 2.5rem;
       }
 
+      /* 40rem: con el texto al 200 % la cabecera de la hoja mide 280 con la
+         hoja a 320 y 376 a 270, y las acciones 163; la cáscara necesita ese
+         alto para que todo quepa sin que la hoja entera tenga que desplazarse. */
       .text-200 .shell {
-        block-size: 30rem;
+        block-size: 40rem;
       }
 
       @media (max-width: 40rem) {
@@ -311,10 +314,11 @@
           Standard permanente
         </h2>
         <p class="hint m3-type-body-medium">
-          La hoja ocupa el alto de la cáscara, mide 360 (máximo 400) y se apoya
-          en <code>surface-container-low</code>. El borde interior tiene radio
-          16; el de anclaje queda recto. La cabecera no lleva cierre porque el
-          panel es permanente, pero el cierre visible no es opcional, y el modal siempre lo
+          La hoja ocupa el alto de la cáscara, mide 320 (máximo 400) y se apoya
+          en <code>surface</code>: la separa del cuerpo una línea de 1 en el
+          borde interior, sin radio ni sombra. La cabecera deja 24 al inicio,
+          12 al cierre y 16 bajo el título; el contenido respira 24 por los
+          cuatro lados. El cierre visible no es opcional, y el modal siempre lo
           incluye.
         </p>
 
@@ -474,10 +478,10 @@
           Abierto de forma estática dentro del escenario. El panel lleva
           <code>role="dialog"</code>, <code>aria-modal="true"</code> y el
           contenedor <code>--open</code>. La hoja se apoya en
-          <code>surface-container-low</code> con elevación 1; el scrim usa
-          <code>scrim</code> al 32 %. El contenido usa
-          <code>__content--flush</code> para que la fila de list quede a 24 del
-          borde.
+          <code>surface-container-low</code>, redondea 16 su borde interior y
+          sube a elevación 1; el scrim usa <code>scrim</code> al 32 %. El
+          contenido usa <code>__content--flush</code> para que la fila de list
+          quede a 24 del borde.
         </p>
 
         <div class="stage">
@@ -839,8 +843,8 @@
                 class="m3-type-body-medium"
                 style="color: var(--md-sys-color-on-surface-variant)"
               >
-                La hoja mantiene el borde interior redondeado y el borde de
-                anclaje recto.
+                La hoja standard no lleva radio: el borde de anclaje y el
+                interior quedan rectos y la línea de 1 los separa del cuerpo.
               </p>
             </div>
 
@@ -885,8 +889,8 @@
         <h2 class="m3-type-title-large m3-type--emphasized">RTL</h2>
         <p class="hint m3-type-body-medium">
           Todo usa propiedades lógicas: en <code>dir="rtl"</code> la hoja queda
-          en el borde izquierdo, las esquinas redondeadas pasan al lado derecho
-          y el modal entra deslizando desde la izquierda.
+          en el borde izquierdo, la línea del borde interior pasa al lado
+          derecho y el modal entra deslizando desde la izquierda.
         </p>
 
         <div class="shell shell--short" dir="rtl" lang="ar">
@@ -1078,7 +1082,7 @@
                 class="m3-type-body-medium"
                 style="color: var(--md-sys-color-on-surface-variant)"
               >
-                La hoja mide 360 y no desborda la cáscara. En una ventana de 320
+                La hoja mide 320 y no desborda la cáscara. En una ventana de 320
                 el modal pasa al ancho completo.
               </p>
             </div>
