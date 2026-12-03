@@ -97,7 +97,8 @@
         font-family: var(--md-ref-typeface-mono);
       }
 
-      /* Estados simulados: reproducen los valores del componente. */
+      /* Estados simulados: reproducen los valores del componente. El pomo se
+       * enfatiza como en el kit, así que el demo también cambia su color. */
       .demo-hover .m3-switch__state {
         opacity: var(--state-hover);
       }
@@ -115,14 +116,50 @@
         opacity: var(--state-pressed);
       }
 
-      .demo-pressed .m3-switch__thumb {
+      .demo-hover .m3-switch__track .m3-switch__thumb,
+      .demo-focus .m3-switch__track .m3-switch__thumb,
+      .demo-pressed .m3-switch__track .m3-switch__thumb {
+        background: var(--md-sys-color-on-surface-variant);
+      }
+
+      .m3-switch.demo-hover:has(.m3-switch__input:checked)
+        .m3-switch__track
+        .m3-switch__thumb,
+      .m3-switch.demo-focus:has(.m3-switch__input:checked)
+        .m3-switch__track
+        .m3-switch__thumb,
+      .m3-switch.demo-pressed:has(.m3-switch__input:checked)
+        .m3-switch__track
+        .m3-switch__thumb {
+        background: var(--md-sys-color-primary-container);
+      }
+
+      .m3-switch.demo-hover:has(.m3-switch__input:checked)
+        .m3-switch__track
+        .m3-switch__thumb::after,
+      .m3-switch.demo-focus:has(.m3-switch__input:checked)
+        .m3-switch__track
+        .m3-switch__thumb::after,
+      .m3-switch.demo-pressed:has(.m3-switch__input:checked)
+        .m3-switch__track
+        .m3-switch__thumb::after {
+        color: var(--md-sys-color-on-primary-container);
+      }
+
+      /* Pulsado: 28 px. `:has` mantiene la especificidad por encima de la
+       * regla de encendido, que fija 24 px y el inset 22. */
+      .m3-switch.demo-pressed:has(.m3-switch__input:not(:checked))
+        .m3-switch__thumb {
         inset-inline-start: 0;
         width: 28px;
         height: 28px;
       }
 
-      .demo-pressed.is-on .m3-switch__thumb {
+      .m3-switch.demo-pressed:has(.m3-switch__input:checked)
+        .m3-switch__thumb {
         inset-inline-start: 20px;
+        width: 28px;
+        height: 28px;
       }
     </style>
   </head>
@@ -148,14 +185,14 @@
         </h2>
         <div class="row">
           <label class="m3-switch">
-            <input class="m3-switch__input" type="checkbox" role="switch" checked />
+            <input class="m3-switch__input" type="checkbox" role="switch" checked aria-describedby="desc-notificaciones" />
             <span class="m3-switch__track" aria-hidden="true">
               <span class="m3-switch__state"></span>
               <span class="m3-switch__thumb"></span>
             </span>
             <span class="m3-switch__text">
               <span class="m3-type-body-large">Notificaciones</span>
-              <span class="m3-type-body-small m3-switch__support">
+              <span class="m3-type-body-small m3-switch__support" id="desc-notificaciones">
                 Avisos de estado del laboratorio.
               </span>
             </span>
@@ -262,7 +299,7 @@
               </span>
             </label>
 
-            <label class="m3-switch demo-pressed is-on">
+            <label class="m3-switch demo-pressed">
               <input class="m3-switch__input" type="checkbox" role="switch" checked />
               <span class="m3-switch__track" aria-hidden="true">
                 <span class="m3-switch__state"></span>
@@ -281,6 +318,15 @@
           encendido y 2–30 / 22–50 pulsado.
         </p>
         <p class="m3-type-body-medium note">
+          El color del pomo también cambia con el estado, como en el kit
+          (<code>54446:25289</code>): apagado va en <code>outline</code> y sube a
+          <code>on-surface-variant</code> en hover, foco y pulsado; encendido va
+          en <code>on-primary</code> y baja a <code>primary-container</code> en
+          esos tres estados, con el check en <code>on-primary-container</code>.
+          La capa de estado es <code>on-surface</code> al 8 / 10 / 10 % apagada y
+          <code>primary</code> al 8 / 10 / 10 % encendida.
+        </p>
+        <p class="m3-type-body-medium note">
           Movimiento: el viaje y el tamaño del pomo usan el spring espacial fast
           (<code>350 ms cubic-bezier(0.42, 1.67, 0.21, 0.9)</code>, con el
           rebote corto del track); color, capa de estado e icono usan effects
@@ -295,37 +341,41 @@
         </h2>
         <div class="row">
           <label class="m3-switch">
-            <input class="m3-switch__input" type="checkbox" role="switch" disabled />
+            <input class="m3-switch__input" type="checkbox" role="switch" disabled aria-describedby="desc-off" />
             <span class="m3-switch__track" aria-hidden="true">
               <span class="m3-switch__state"></span>
               <span class="m3-switch__thumb"></span>
             </span>
             <span class="m3-switch__text">
               <span class="m3-type-body-large">Apagado</span>
-              <span class="m3-type-body-small m3-switch__support">
+              <span class="m3-type-body-small m3-switch__support" id="desc-off">
                 Track al 12 %; pomo al 38 %.
               </span>
             </span>
           </label>
 
           <label class="m3-switch">
-            <input class="m3-switch__input" type="checkbox" role="switch" checked disabled />
+            <input class="m3-switch__input" type="checkbox" role="switch" checked disabled aria-describedby="desc-on" />
             <span class="m3-switch__track" aria-hidden="true">
               <span class="m3-switch__state"></span>
               <span class="m3-switch__thumb"></span>
             </span>
             <span class="m3-switch__text">
               <span class="m3-type-body-large">Encendido</span>
-              <span class="m3-type-body-small m3-switch__support">
-                Track al 12 %; pomo intacto, icono al 38 %.
+              <span class="m3-type-body-small m3-switch__support" id="desc-on">
+                Track al 12 %; pomo en surface, icono al 38 %.
               </span>
             </span>
           </label>
         </div>
         <p class="m3-type-body-medium note">
-          M3 mantiene el pomo encendido a opacidad completa: solo baja el track.
-          El icono del pomo baja al 38 %. El switch deshabilitado no recibe foco
-          ni cambia con hover.
+          M3 mantiene el pomo encendido a opacidad completa: solo baja el track,
+          que pasa a <code>on-surface</code> al 12 % con el pomo en
+          <code>surface</code> (un hueco, como en el kit y en Compose). El icono
+          del pomo baja al 38 % en <code>on-surface</code>. Apagado, el track
+          queda en <code>surface-container-highest</code> al 12 % con borde
+          <code>on-surface</code> al 12 % y el pomo al 38 %. El switch
+          deshabilitado no recibe foco ni cambia con hover.
         </p>
       </section>
 
@@ -335,14 +385,14 @@
           <h3 class="m3-type-title-small m3-type--emphasized">Ajustes del panel</h3>
           <div class="settings">
             <label class="m3-switch">
-              <input class="m3-switch__input" type="checkbox" role="switch" checked />
+              <input class="m3-switch__input" type="checkbox" role="switch" checked aria-describedby="desc-refresh" />
               <span class="m3-switch__track" aria-hidden="true">
                 <span class="m3-switch__state"></span>
                 <span class="m3-switch__thumb"></span>
               </span>
               <span class="m3-switch__text">
                 <span class="m3-type-body-large">Actualizar cada minuto</span>
-                <span class="m3-type-body-small m3-switch__support">
+                <span class="m3-type-body-small m3-switch__support" id="desc-refresh">
                   Consulta el estado de los tres equipos.
                 </span>
               </span>
@@ -360,14 +410,14 @@
             </label>
 
             <label class="m3-switch">
-              <input class="m3-switch__input" type="checkbox" role="switch" disabled />
+              <input class="m3-switch__input" type="checkbox" role="switch" disabled aria-describedby="desc-theme" />
               <span class="m3-switch__track" aria-hidden="true">
                 <span class="m3-switch__state"></span>
                 <span class="m3-switch__thumb"></span>
               </span>
               <span class="m3-switch__text">
                 <span class="m3-type-body-large">Tema del sistema</span>
-                <span class="m3-type-body-small m3-switch__support">
+                <span class="m3-type-body-small m3-switch__support" id="desc-theme">
                   Requiere permisos del navegador.
                 </span>
               </span>
@@ -386,14 +436,14 @@
         </h2>
         <div class="panel">
           <label class="m3-switch">
-            <input class="m3-switch__input" type="checkbox" role="switch" checked />
+            <input class="m3-switch__input" type="checkbox" role="switch" checked aria-describedby="desc-teclado" />
             <span class="m3-switch__track" aria-hidden="true">
               <span class="m3-switch__state"></span>
               <span class="m3-switch__thumb"></span>
             </span>
             <span class="m3-switch__text">
               <span class="m3-type-body-large">Probá con Tab y Espacio</span>
-              <span class="m3-type-body-small m3-switch__support">
+              <span class="m3-type-body-small m3-switch__support" id="desc-teclado">
                 Enter no lo alterna en la web.
               </span>
             </span>
@@ -472,14 +522,15 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
         <pre class="code"><code>&lt;label class="m3-switch"&gt;
-  &lt;input class="m3-switch__input" type="checkbox" role="switch" checked /&gt;
+  &lt;input class="m3-switch__input" type="checkbox" role="switch" checked
+         aria-describedby="desc-switch" /&gt;
   &lt;span class="m3-switch__track" aria-hidden="true"&gt;
     &lt;span class="m3-switch__state"&gt;&lt;/span&gt;
     &lt;span class="m3-switch__thumb"&gt;&lt;/span&gt;
   &lt;/span&gt;
   &lt;span class="m3-switch__text"&gt;
     &lt;span class="m3-type-body-large"&gt;Notificaciones&lt;/span&gt;
-    &lt;span class="m3-type-body-small m3-switch__support"&gt;Avisos de estado.&lt;/span&gt;
+    &lt;span class="m3-type-body-small m3-switch__support" id="desc-switch"&gt;Avisos de estado.&lt;/span&gt;
   &lt;/span&gt;
 &lt;/label&gt;</code></pre>
         <p class="m3-type-body-medium note">
