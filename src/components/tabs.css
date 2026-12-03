@@ -202,9 +202,10 @@
   pointer-events: none;
 }
 
-/* badge.css publica el punto con 6 de ancho pero conserva el mínimo de 16 de
-   alto del badge grande; dentro de una pestaña lo igualamos para que sea un
-   círculo. No se edita badge.css: el ajuste queda acotado a las tabs. */
+/* El punto ya mide 6 × 6 en badge.css: allí `.m3-badge--dot` repone el mínimo
+   de 6 que la base del badge grande deja en 16. Esta regla repite el alto con
+   la especificidad de las pestañas, para que un tema que suba `.m3-badge` no
+   convierta el punto en una elipse dentro de una tab, sin tocar badge.css. */
 .m3-tabs .m3-badge--dot {
   min-block-size: 6px;
 }

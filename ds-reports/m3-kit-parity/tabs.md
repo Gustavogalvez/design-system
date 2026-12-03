@@ -19,6 +19,8 @@ componente. La clase pública y el contrato de markup no cambian: siguen
 tabindex y las flechas/Home/End de `src/behaviors/tabs.js` (sin modificarlo).
 
 Fecha: 2026-12-03 · Rama `parity/inputs` · Base `5176d86`, árbol limpio.
+Re-verificación adversaria: **§10** (commit auditado `5c142a1`; 0 P1 · 0 P2 ·
+7 P3, uno corregido en el CSS).
 Fuente: espejo `figma/material3` — página **Tabs** (`55141:14258`),
 `COMPONENT_SET` **Tabs** (`54563:40023`) y los bloques
 **Primary tabs/Label only** (`54563:40268`), **Primary tabs/Icon and label**
@@ -330,3 +332,171 @@ secundario de ancho completo; indicador a 1 px del borde inferior; anillo
 `solid 3px secondary`, offset −3 y radio 12; `css-audit` sin problemas y
 `motion-audit` sin cambios respecto a la base; y en accesibilidad «Bandeja, 12
 sin leer» e «Inicio» como nombres, con `selected=true` y `controls`.
+
+## 10. Re-verificación adversaria
+
+Sobre `5c142a1`, en el mismo worktree y con la rama `parity/inputs` intacta.
+Se repitieron las comprobaciones del informe con probes propios, sin reutilizar
+`tabs-kit.js` salvo para confirmar sus 48/48: matriz de etiquetas de dos líneas,
+badge en línea y sobre el icono, RTL de dos columnas, solo icono en 48, 53 y 56,
+secundaria con badge, una palabra larga sin guiones, 320 y 200 % de texto. Los
+estados y el anillo salen de `cdp-states` con `CSS.forcePseudoState`; el árbol
+AX de `Accessibility.getFullAXTree`; el anillo se muestreó además **píxel a
+píxel** (el `:focus-visible` no se puede forzar desde una eval: en headless el
+documento no tiene foco y `matches(':focus')` es falso, así que el muestreo usa
+las mismas declaraciones en línea).
+
+Probes (fuera del paquete, en `tools/probes/`): `tabs-adv-recheck.js`
+(geometría de los casos límite), `tabs-adv-tight.js` (badge asentado, muchas
+fijas en 320), `tabs-adv-page.js` (preview real a 320 y 200 %), `tabs-adv-states.js`
+(estados, anillo y AX), `tabs-adv-keys.js` (roving y teclado), `tabs-adv-final.js`
+(punto del badge, contraste en claro, RTL y targets), `tabs-adv-ring-shot.js`
+(recorte para el muestreo de píxeles).
+
+### 10.1 Dos líneas: el indicador mide la etiqueta, no la pestaña
+
+Fixtures de 330 px, animaciones de badge asentadas (la primera pasada midió el
+badge a escala 0,6 por la animación de entrada: 12,97 en vez de 21,63 — no es
+un defecto, es el `@keyframes` del badge).
+
+| Caso (1280) | Pestaña | Etiqueta | Indicador | Desvío al centro de la etiqueta |
+|---|---|---|---|---|
+| Etiqueta, 2 líneas | 110 × **48** | 78 × 40 (2 líneas) | **74** | **0,00** |
+| Icono + etiqueta, 2 líneas | 110 × **84** | 78 × 40 (2) | **74** | **0,00** |
+| Etiqueta + badge en línea, 2 líneas | 110 × **48** | 52,38 × 40 (2) | **48,38** | **0,00** |
+| Solo icono (56) | 56 × 48 | — | **20** | icono centrado, 24 en 24 de contenido |
+| Solo icono (320/6 → 53,33) | 53,33 × 48 | — | **20** | el icono entra 1,34 en el padding, sin recorte ni solape |
+
+El alto de 84 del caso icono + dos líneas sale de 10 + 24 + 2 + 40 + 8, y el
+indicador sigue a 1 px del borde. En los tres casos de dos líneas el ancho es
+`etiqueta − 4` y el centro coincide con el de la etiqueta: **no hereda el ancho
+de la pestaña** (110 → 74) ni el del contenido completo cuando hay badge (78 →
+48,38). La etiqueta nunca queda sin ancho: a 200 % miden 78, 78 y 39,86 (el
+badge se lleva su columna) y no recortan (`scrollHeight − clientHeight = 0`,
+`scrollWidth − clientWidth = 0`).
+
+### 10.2 Rejilla, badge y RTL
+
+- **Columna correcta.** En la primaria la columna 1 es la etiqueta (o
+  `max(icono, etiqueta)` en el apilado): con icono y etiqueta de dos líneas el
+  indicador mide `max(24, 78) − 4 = 74`, y con badge en línea mide la etiqueta
+  y no la columna del badge (48,38 sobre 52,38).
+- **RTL.** `grid-column: 1 / 2` es la columna de inicio, que en RTL es la
+  derecha: el indicador queda centrado en la etiqueta (desvío 0,00) y con el
+  badge en línea a su izquierda con los 4 publicados. La primera pestaña cae a
+  la derecha (819,67 · 460,33 · 101) y `inset-inline` no invierte nada.
+- **Secundaria.** Sigue en `flex` con su indicador a todo el ancho (180 en una
+  pestaña de 180; 98 en 320; 90 a 200 %). Con icono y badge: 48 de alto, hueco
+  icono–etiqueta **8,00** y etiqueta–badge **4,00** medidos entre cajas, y el
+  indicador no se ciñe al contenido. La secundaria con dos líneas crece a 160 a
+  200 % sin recorte.
+- **Badge en línea.** La caja asentada es 21,63 × 16 con el mínimo de 16
+  respetado, el hueco real es 4,00 y el grupo etiqueta + badge queda centrado
+  en el contenido. El punto del badge mide **6 × 6** y no sube el alto de la
+  pestaña (64 en icono + etiqueta).
+
+### 10.3 Anillo de foco y contraste
+
+`cdp-states` con el pseudo-estado forzado, en las seis pestañas de muestra:
+
+| Nodo | Anillo | Capa | Contraste (oscuro) |
+|---|---|---|---|
+| Primaria activa | `solid 3px` `secondary`, offset −3, radio 12 | 0,10 `primary` | **9,37** sobre la capa · **11,33** sobre `surface` |
+| Primaria inactiva | ídem | 0,10 `on-surface` | **9,18** · **11,33** |
+| Secundaria activa | ídem | 0,10 `primary` | **9,37** · **11,33** |
+| Solo icono / badge | ídem | 0,10 | **9,37** · **11,33** |
+
+En claro, `secondary` = `#4E6544` sobre `#FEF7FF`: **6,11** contra `surface` y
+**5,31** sobre la capa `primary` al 10 % (`#F0E6F6`). Todo por encima de 3:1 de
+1.4.11; el anillo no depende del tamaño (3 px a 320 y a 200 %), y en
+`forced-colors` toma `Highlight` (`ax-runner` da `rgb(26,235,255)` en la
+etiqueta activa y en la barra).
+
+**Muestreo de píxeles** (pestaña de 120 × 48, indicador 32,13–87,88 en las filas
+44–46, anillo en las 45–47): la fila 47 sale `secondary` y las 44–46
+`primary`; es decir, **el indicador tapa 2 de los 3 px del borde inferior del
+anillo**. En el kit el anillo de foco es una instancia de `50 × 37` (48),
+`50 × 38` (secundaria) y `50 × 53` (icono + etiqueta) a `(3,3)` con trazo de 3
+`OUTSIDE` y radio 12 (`58730:36937`, `36941`, `36951`): su borde inferior queda
+**5 px más arriba** y deja 2 px de aire sobre el indicador. Se anota como P3
+(§10.7 #1): el anillo sigue completo por los lados y por arriba, la barra es
+señal redundante y su color también supera 3:1 contra `surface`.
+
+### 10.4 AX y teclado
+
+| Comprobación | Resultado |
+|---|---|
+| Tablist | `role=tablist`, «Detalle del viaje», orientación horizontal |
+| Nombres | «Resumen»; «Bandeja, 12 sin leer»; «Avisos, hay novedades»; «Inicio»; **ninguna pestaña sin nombre** en las 11 tablists |
+| Badge | `aria-hidden="true"`, fuera del nombre (la cifra va en el `aria-label`, después de la etiqueta) |
+| Panel | `role=tabpanel`, `aria-labelledby` = id de su pestaña, `aria-controls` resuelve en los tres |
+| Roving | un solo `tabindex="0"`; las flechas mueven el foco y el índice (manual), con vuelta en los extremos; `Home`/`End` a los extremos |
+| Clic | selecciona, mueve el roving, oculta los otros dos paneles y emite `m3-tab-change` con `tab`, `panel`, `previousTab` y `previousPanel` |
+| IDs | sin duplicados |
+
+Enter y Espacio **no están en `tabs.js`**: activan por el comportamiento nativo
+del `<button>` (un `click` sintético no lo reproduce, un `click()` real sí). El
+informe lo da por hecho y es correcto, pero conviene decirlo así: el behavior
+solo resuelve flechas, `Home`/`End` y el roving.
+
+### 10.5 Alturas y sangría a 200 % (320 × 800)
+
+Raíz a 32 px, preview real, sin fixtures:
+
+| Configuración | Alto | Etiqueta | Líneas | Indicador | Recorte |
+|---|---|---|---|---|---|
+| Texto (3 fijas) | **120** | 58 | 3 · 2 · 2 | 54 = 58 − 4 | 0 |
+| Icono | **48** | — | — | 20 | 0 |
+| Icono + texto | **164** | 35,5 | 3 · 2 | 31,5 | 0 |
+| Con badge (fila) | **200** | 32,9–58 | 5 · 2 | 28,9–54 | 0 |
+| Secundaria | **120** | 58 | 2 · 3 | 90 (ancho completo) | 0 |
+| Secundaria + icono | **240** | 26 | 6 | 90 | 0 |
+| Desplazable | **48** | 74–157 | 1 | etiqueta − 4 | 0 |
+
+La página sigue en **320/320** (desborde 0) y ningún `.frame` desborda a 100 %
+ni a 200 %; ninguna etiqueta recorta ni se queda sin ancho (mínimo 26). El
+sangrado es 16 en las cinco configuraciones (dos a 200 % no cambia porque está
+en px) y el indicador sigue a 1 px del borde con `bottom: 1` en todos los casos.
+A 200 % el `padding-inline` del preview (que es `var(--space-3)` en `rem`) pasa
+de 12 a 24, no el del componente.
+
+### 10.6 Regresión
+
+- `git show --stat 5c142a1`: solo `tabs.css`, `preview/tabs.html` y este
+  informe. `badge.css` (y `index.css`, `tokens.css`, `colors.css`) con 0 líneas
+  de diferencia; el preview no cambia `badge.css` ni sus cifras.
+- `css-audit`: **PROBLEMAS: 0** (598 definidas · 574 usadas, misma lista).
+- `motion-audit`: 37 archivos · P1 0 · P2 4 · P3 4, **sin entrada para
+  `tabs.css`**, idéntico a la base.
+- `tabs-kit.js`: 48 comprobaciones · `failed: []` a 1280 y a 320 (repetido).
+- `preview/tabs.html` a 320 × 800: 320/320 y 0 desborde; a 200 %, 320/320.
+- `tabs` dentro de `app-bar` o `navigation-rail`: **no existe** en el paquete
+  (solo `tabs.css` menciona `m3-tabs`), así que no hay integración que medir.
+
+### 10.7 Hallazgos
+
+| # | Hallazgo | Severidad | Estado |
+|---|---|---|---|
+| 1 | El borde inferior del anillo de foco comparte filas con el indicador: el indicador tapa 2 de sus 3 px en la pestaña activa. En el kit el anillo termina 5 px más arriba (instancias de 37/38/53 de alto a 3 del borde). Solo afecta a la pestaña seleccionada y enfocada; el anillo sigue visible por los lados y arriba, y la barra es señal redundante. | P3 | Anotado, sin cambio: el brief fija `offset −3` y el anillo no se oculta ni baja de 3:1 |
+| 2 | `.m3-tabs .m3-badge--dot` repite el `min-block-size: 6px` que `badge.css` ya pone en `.m3-badge--dot`, y el comentario afirmaba que badge.css «conserva el mínimo de 16». | P3 | **Comentario corregido** en `tabs.css` (sin cambio de comportamiento) |
+| 3 | Con badge en línea se centra el grupo etiqueta + badge, así que la etiqueta queda 10 px (320) y 12,81 (fixture de 110) a la izquierda del centro de su pestaña y el indicador la sigue. El kit centra la etiqueta y deja que el badge asome al padding de cierre (badge en 44–50 con el contenido en 16–40 de una pestaña de 56). Es el mismo resultado que el `flex` anterior: no es regresión. | P3 | Anotado |
+| 4 | La columna del indicador depende del orden del DOM (`grid-column: 1 / 2` con auto-colocación): un `<badge>` **antes** de la etiqueta —el patrón que el preview usaba antes— pondría la barra sobre la columna del badge. El orden documentado (icono → etiqueta → badge) es correcto. | P3 | Anotado; el contrato de §6 ya fija el orden |
+| 5 | A 200 % y 320 las fijas degradan: la pestaña con badge en línea llega a 5 líneas (200 de alto) y la secundaria con icono a 6 (240) con una columna de 26. Sin recorte ni desborde; es consecuencia de pestañas fijas iguales, no del componente. | P3 | Anotado |
+| 6 | El margen del preview a ≤ 360 px es `var(--space-3)`: 12 px a 100 % y **24 px a 200 %**, así que la pestaña fija baja de 98 a 90 de ancho. El informe dice «margen de 12»; solo vale a 100 %. | P3 | Informe precisado |
+| 7 | Con seis etiquetas fijas en 320 la columna de texto queda en 21,33 y la etiqueta ocupa 3 líneas (60 de alto). Es la sangría de 16 del kit con pestañas iguales, no un defecto; el kit no dibuja un caso así. | P3 | Anotado |
+
+Ningún hallazgo es P1 ni P2: los diez del §3 están corregidos y se reproducen,
+y lo que aparece es aditivo (anillo y badge) o de documentación.
+
+### 10.8 Veredicto
+
+**Paridad confirmada.** El indicador primario mide el contenido − 4 y queda
+centrado en etiquetas de una y dos líneas, con icono, solo icono, con badge en
+línea, desplazable y en RTL; la rejilla toma la columna correcta y la secundaria
+conserva `flex` con su indicador a todo el ancho; el anillo es `solid 3px`
+`secondary`, offset −3 y radio 12 con 9,37 / 11,33 en oscuro y 5,31 / 6,11 en
+claro; los nombres, el roving, las flechas, `Home`/`End`, `aria-controls` y el
+panel funcionan; las alturas son 48/64/48/48/48 a 100 % y crecen sin recorte a
+200 %, y la página no desborda a 320 en ninguno de los dos tamaños de texto.
+**0 P1 · 0 P2 · 7 P3** (uno corregido: el comentario del punto del badge).
+`badge.css` sigue intacto.
