@@ -188,7 +188,7 @@
               role="status"
               aria-live="polite"
             >
-              <p class="m3-snackbar__text"><span class="m3-snackbar__message">Cambios guardados.</span></p>
+              <p class="m3-snackbar__text"><span class="m3-snackbar__message" data-m3-truncation>Cambios guardados.</span></p>
             </div>
           </div>
         </div>
@@ -564,5 +564,8 @@
         </p>
       </section>
     </main>
+    <script type="module">
+      import "../src/behaviors/truncation.js";
+    </script>
   </body>
 </html>

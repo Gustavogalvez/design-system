@@ -3,6 +3,39 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.5.0 — 2026-12-03
+
+Cierre de los tres P1 de la auditoría Foundations M3.
+
+### Añadido
+
+- `behaviors/disabled.js`: retira del orden de tabulación cualquier
+  `[aria-disabled="true"]` enfocable, guarda el `tabindex` previo y lo restaura
+  al habilitar. Observa cambios dinámicos y no usa `inert`, así que el elemento
+  sigue visible para lectores de pantalla.
+- `behaviors/truncation.js`: copia a `title` el texto recortado por elipsis o
+  `line-clamp`, solo cuando hay desborde, y lo retira al dejar de haberlo. Se
+  autoinicializa en chip, toolbar, snackbar, carousel, listas `--truncate` y
+  menú; cualquier otro elemento usa `data-m3-truncation`.
+- Declaraciones `.d.ts` de ambos módulos.
+- Los previews de chip, list, snackbar, menu, carousel y toolbar importan
+  `truncation.js` para demostrar el revelado.
+
+### Corregido
+
+- `components/button.md` afirmaba 3:1 para los botones `tonal` y `elevated`; la
+  paleta por defecto da 1.08:1/1.27:1 y 1.05:1/1.04:1, en línea con el baseline
+  de M3. Se corrige la afirmación y se documenta que los tonos suaves no sirven
+  como único límite de un grupo de controles.
+- `src/colors.css` documenta la excepción de contraste de los roles suaves.
+
+### Documentación
+
+- README: behaviors, selectores y recuento de módulos.
+- Componentes: chip, toolbar, list, card, snackbar, carousel y menu explican
+  `data-m3-truncation` y `behaviors/disabled.js`.
+- Auditoría: los tres P1 quedan cerrados o reclasificados con evidencia.
+
 ## 0.4.1 — 2026-12-03
 
 ### Documentación

@@ -154,7 +154,7 @@
         >
           <button class="m3-chip" type="button" aria-pressed="false">
             <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
-            <span class="m3-chip__label">Todos</span>
+            <span class="m3-chip__label" data-m3-truncation>Todos</span>
           </button>
 
           <button class="m3-chip m3-chip--selected" type="button" aria-pressed="true">
@@ -573,6 +573,9 @@
           quitar(chip);
         });
       })();
+    </script>
+    <script type="module">
+      import "../src/behaviors/truncation.js";
     </script>
   </body>
 </html>

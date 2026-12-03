@@ -258,7 +258,7 @@
                   <span class="m3-menu__text">
                     <span class="m3-menu__label">Editar</span>
                   </span>
-                  <span class="m3-menu__shortcut" aria-hidden="true"
+                  <span class="m3-menu__shortcut" aria-hidden="true" data-m3-truncation
                     >Ctrl+E</span
                   >
                 </button>
@@ -867,6 +867,7 @@
     </main>
 
     <script type="module">
+      import "../src/behaviors/truncation.js";
       import { initAllMenus } from "../src/behaviors/menu.js";
 
       const controllers = initAllMenus(document);
