@@ -25,11 +25,16 @@
         max-inline-size: 960px;
         margin-inline: auto;
         display: grid;
+        /* Una sola columna que puede encogerse: sin `minmax(0, 1fr)` el track
+           `auto` se dimensionaba por el max-content del grupo con scroll y la
+           página desbordaba a 320. */
+        grid-template-columns: minmax(0, 1fr);
         gap: clamp(2rem, 4vw, 2.5rem);
       }
 
       .page section {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-4);
         padding-block-start: var(--space-6);
         border-top: 1px solid var(--md-sys-color-outline-variant);
@@ -38,17 +43,6 @@
       .page h1,
       .page h2 {
         margin: 0;
-      }
-
-      .row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--space-2);
-      }
-
-      .row--loose {
-        gap: var(--space-4) var(--space-5);
       }
 
       .note {
@@ -72,24 +66,17 @@
         border-radius: var(--md-sys-shape-corner-small);
       }
 
-      .search {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        inline-size: min(100%, 520px);
-        padding: var(--space-2) var(--space-3);
-        border: 1px solid var(--md-sys-color-outline);
+      .frame {
+        inline-size: min(100%, 360px);
+        padding: var(--space-2);
+        border: 1px dashed var(--md-sys-color-outline);
         border-radius: var(--md-sys-shape-corner-small);
-        background: var(--md-sys-color-surface-container-lowest);
-        color: var(--md-sys-color-on-surface-variant);
       }
 
-      .search .m3-icon {
-        color: var(--md-sys-color-on-surface-variant);
-      }
-
-      .search__hint {
-        color: var(--md-sys-color-on-surface-variant);
+      .chip-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
       }
 
       .code {
@@ -106,6 +93,11 @@
 
       code {
         font-family: var(--md-ref-typeface-mono);
+      }
+
+      /* Favicon / logo de demostración: el componente solo reserva el hueco. */
+      .demo-media {
+        background: var(--md-sys-color-primary-container);
       }
 
       /* Estados simulados sobre la misma capa ::before del componente. */
@@ -143,25 +135,29 @@
         </p>
         <h1 class="m3-type-display-small m3-type--emphasized">Chip</h1>
         <p class="m3-type-body-large note">
-          Opción contextual sobre <code>&lt;button&gt;</code>: filtra, sugiere o
-          representa un dato. Alto 32, radio 8 sin seleccionar y completo al
-          seleccionar; el pulsado baja a 8. La selección cambia forma y color, y
-          el check lo aporta el markup y entra con los springs de escala y
-          opacidad.
+          Cuatro tipos del kit en una sola clase: filtro (base), sugerencia,
+          asistencia y entrada. Alto 32, radio 8 en todos los estados, icono 18,
+          avatar 24 y <code>label-large</code> 14/20. El padding es 16/16 sin
+          icono, 8/16 con icono líder y 16/8 con icono final; la entrada usa 12
+          y, con avatar, 4/12 y forma de píldora. La selección cambia el
+          contenedor a <code>secondary-container</code> sin cambiar la forma.
         </p>
       </header>
 
       <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">
-          Filtros y selección
-        </h2>
-        <div class="row" role="group" aria-label="Filtrar por estado">
+        <h2 class="m3-type-headline-small m3-type--emphasized">Filtros</h2>
+        <div
+          class="m3-chip-group"
+          role="group"
+          aria-label="Filtrar por estado"
+          id="filtros"
+        >
           <button class="m3-chip" type="button" aria-pressed="false">
             <span class="m3-chip__label">Todos</span>
           </button>
 
           <button class="m3-chip m3-chip--selected" type="button" aria-pressed="true">
-            <span class="m3-icon m3-icon--18" aria-hidden="true">check</span>
+            <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
             <span class="m3-chip__label">Activos</span>
           </button>
 
@@ -171,45 +167,262 @@
 
           <button class="m3-chip" type="button" aria-pressed="false">
             <span class="m3-chip__label">Pausados</span>
+            <span class="m3-icon m3-icon--18 m3-chip__trailing" aria-hidden="true">
+              arrow_drop_down
+            </span>
           </button>
         </div>
         <p class="m3-type-body-medium note">
-          <code>aria-pressed</code> y <code>m3-chip--selected</code> van juntos:
-          el atributo es el estado accesible, la clase es el dibujo. El icono de
-          check es decorativo.
+          <code>aria-pressed</code> es el estado accesible y
+          <code>m3-chip--selected</code> el dibujo; el CSS responde a los dos. El
+          check del filtro es decorativo, mide 18 × 18 y ocupa 8 + 18 + 8 al
+          inicio. El chip con desplegable conserva 8 al final.
         </p>
       </section>
 
       <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">
-          Chip de acción y con icono guía
-        </h2>
-        <div class="row row--loose">
-          <button class="m3-chip" type="button">
-            <span class="m3-icon m3-icon--18" aria-hidden="true">add</span>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Sugerencias</h2>
+        <div class="m3-chip-group" role="group" aria-label="Sugerencias">
+          <button class="m3-chip m3-chip--suggestion" type="button">
+            <span class="m3-icon m3-icon--18" aria-hidden="true">lightbulb</span>
+            <span class="m3-chip__label">Ideas</span>
+          </button>
+
+          <button class="m3-chip m3-chip--suggestion" type="button">
+            <span class="m3-chip__label">Cerca de mí</span>
+          </button>
+
+          <button
+            class="m3-chip m3-chip--suggestion m3-chip--selected"
+            type="button"
+            aria-pressed="true"
+          >
+            <span class="m3-icon m3-icon--18" aria-hidden="true">trending_up</span>
+            <span class="m3-chip__label">Tendencias</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          La sugerencia seleccionada conserva su icono en <code>primary</code> y
+          no añade check: el kit solo cambia el contenedor y la tinta.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Asistencia</h2>
+        <div class="m3-chip-group" role="group" aria-label="Acciones de asistencia">
+          <button class="m3-chip m3-chip--assistive" type="button">
             <span class="m3-chip__label">Añadir a la lista</span>
           </button>
 
-          <button class="m3-chip" type="button">
-            <span class="m3-icon m3-icon--18" aria-hidden="true">label</span>
-            <span class="m3-chip__label">Etiquetas</span>
-          </button>
-
-          <button class="m3-chip" type="button">
+          <button class="m3-chip m3-chip--assistive" type="button">
             <span class="m3-icon m3-icon--18" aria-hidden="true">schedule</span>
             <span class="m3-chip__label">Hoy</span>
           </button>
+
+          <button class="m3-chip m3-chip--assistive" type="button">
+            <span class="m3-chip__media demo-media" aria-hidden="true"></span>
+            <span class="m3-chip__label">Favicon</span>
+          </button>
+
+          <button class="m3-chip m3-chip--assistive" type="button">
+            <span class="m3-chip__media demo-media" aria-hidden="true"></span>
+            <span class="m3-chip__label">Marca</span>
+          </button>
         </div>
         <p class="m3-type-body-medium note">
-          Un chip de acción se anuncia como botón y no lleva
-          <code>aria-pressed</code>. El icono guía es opcional y mide 18 dp.
+          Es una acción, no un filtro: su etiqueta va en
+          <code>on-surface</code> (los otros tres tipos usan
+          <code>on-surface-variant</code>). Favicon y logo comparten el hueco de
+          18; <code>.m3-chip__media</code> lo redondea.
         </p>
       </section>
 
       <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">
-          Etiqueta larga
-        </h2>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Entrada</h2>
+        <div
+          class="m3-chip-group"
+          role="group"
+          aria-label="Personas etiquetadas"
+          id="entrada"
+          tabindex="-1"
+        >
+          <button
+            class="m3-chip m3-chip--input"
+            type="button"
+            aria-label="Quitar Ana"
+            aria-keyshortcuts="Delete Backspace"
+            data-name="Ana"
+          >
+            <span class="m3-chip__avatar" aria-hidden="true">A</span>
+            <span class="m3-chip__label">Ana</span>
+            <span class="m3-icon m3-icon--18 m3-chip__close" aria-hidden="true">close</span>
+          </button>
+
+          <button
+            class="m3-chip m3-chip--input"
+            type="button"
+            aria-label="Quitar Bruno"
+            aria-keyshortcuts="Delete Backspace"
+            data-name="Bruno"
+          >
+            <span class="m3-icon m3-icon--18" aria-hidden="true">person</span>
+            <span class="m3-chip__label">Bruno</span>
+            <span class="m3-icon m3-icon--18 m3-chip__close" aria-hidden="true">close</span>
+          </button>
+
+          <button
+            class="m3-chip m3-chip--input"
+            type="button"
+            aria-label="Quitar carpeta Diseño"
+            aria-keyshortcuts="Delete Backspace"
+            data-name="carpeta Diseño"
+          >
+            <span class="m3-chip__label">Diseño</span>
+            <span class="m3-icon m3-icon--18 m3-chip__close" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note" id="entrada-estado" role="status" aria-live="polite">
+          Tres etiquetas. Pulsa una para quitarla, o enfócala y usa Suprimir o
+          Retroceso.
+        </p>
+        <p class="m3-type-body-medium note">
+          El chip entero es el botón de borrado: no se anidan botones. El
+          <code>aria-label</code> nombra la acción, el icono de cierre es
+          decorativo y <code>aria-keyshortcuts</code> publica las teclas. Con
+          avatar el chip es una píldora (4/12); sin avatar, 12/12.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Estilo elevado</h2>
+        <div class="m3-chip-group" role="group" aria-label="Estilos">
+          <button class="m3-chip" type="button">
+            <span class="m3-chip__label">Outlined</span>
+          </button>
+
+          <button class="m3-chip m3-chip--elevated" type="button">
+            <span class="m3-chip__label">Elevated</span>
+          </button>
+
+          <button class="m3-chip m3-chip--elevated m3-chip--suggestion" type="button">
+            <span class="m3-icon m3-icon--18" aria-hidden="true">lightbulb</span>
+            <span class="m3-chip__label">Sugerencia elevada</span>
+          </button>
+
+          <button class="m3-chip m3-chip--elevated m3-chip--selected" type="button" aria-pressed="true">
+            <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
+            <span class="m3-chip__label">Filtro elevado</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          <code>--elevated</code> pinta <code>surface-container-low</code> sin
+          borde y con <code>level1</code>; el hover sube a
+          <code>level2</code>, como la variante Hovered del kit. El chip de
+          entrada no tiene estilo elevado en el kit.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Grupos</h2>
+        <div class="chip-grid">
+          <div class="frame">
+            <div
+              class="m3-chip-group m3-chip-group--scroll"
+              role="group"
+              aria-label="Fila única con scroll"
+            >
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Todos</span></button>
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Docker</span></button>
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Modelos</span></button>
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Workflows</span></button>
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Extensiones</span></button>
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Presets</span></button>
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Noticias</span></button>
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Vídeo</span></button>
+            </div>
+          </div>
+
+          <div class="frame">
+            <div class="m3-chip-group" role="group" aria-label="Varias filas">
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Docker</span></button>
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Modelos</span></button>
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Workflows</span></button>
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Extensiones</span></button>
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Presets</span></button>
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Noticias</span></button>
+              <button class="m3-chip" type="button"><span class="m3-chip__label">Vídeo</span></button>
+            </div>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          <code>.m3-chip-group</code> publica 8 entre chips, 16 entre filas y 8
+          por arriba y abajo, como las dos variantes de Layout del kit.
+          <code>--scroll</code> deja una sola fila con scroll horizontal y sin
+          barra visible hasta que hace falta.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Estados</h2>
+        <div class="m3-chip-group" role="group" aria-label="Estados">
+          <button class="m3-chip" type="button">
+            <span class="m3-chip__label">Habilitado</span>
+          </button>
+
+          <button class="m3-chip demo-hover" type="button">
+            <span class="m3-chip__label">Hover 8 %</span>
+          </button>
+
+          <button class="m3-chip demo-focus" type="button">
+            <span class="m3-chip__label">Foco 10 % + anillo</span>
+          </button>
+
+          <button class="m3-chip demo-pressed" type="button">
+            <span class="m3-chip__label">Pulsado 10 %</span>
+          </button>
+        </div>
+
+        <div class="m3-chip-group" role="group" aria-label="Seleccionados y deshabilitados">
+          <button class="m3-chip m3-chip--selected" type="button" aria-pressed="true">
+            <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
+            <span class="m3-chip__label">Seleccionado</span>
+          </button>
+
+          <button
+            class="m3-chip m3-chip--selected demo-hover--selected"
+            type="button"
+            aria-pressed="true"
+          >
+            <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
+            <span class="m3-chip__label">Seleccionado en hover</span>
+          </button>
+
+          <button class="m3-chip" type="button" disabled>
+            <span class="m3-chip__label">Deshabilitado</span>
+          </button>
+
+          <button class="m3-chip m3-chip--selected" type="button" disabled aria-pressed="true">
+            <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
+            <span class="m3-chip__label">Sel. deshabilitado</span>
+          </button>
+
+          <button class="m3-chip m3-chip--elevated" type="button" disabled>
+            <span class="m3-chip__label">Elevado deshabilitado</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Los estados con capa son una simulación; los reales aparecen con ratón
+          y teclado. La capa es <code>::before</code> con el color de la tinta:
+          en el seleccionado se mezcla sobre
+          <code>secondary-container</code> y nunca se apilan dos estados. El
+          deshabilitado baja el texto al 38 % de <code>on-surface</code> y el
+          borde al 10 %, y el seleccionado conserva el contenedor al 10 % de
+          <code>on-surface-variant</code>.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Etiqueta larga</h2>
         <div class="narrow">
           <button class="m3-chip" type="button">
             <span class="m3-icon m3-icon--18" aria-hidden="true">filter_alt</span>
@@ -226,128 +439,45 @@
       </section>
 
       <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">Estados</h2>
-        <div class="row row--loose">
-          <button class="m3-chip" type="button">
-            <span class="m3-chip__label">Habilitado</span>
-          </button>
-
-          <button class="m3-chip demo-hover" type="button">
-            <span class="m3-chip__label">Hover 8 %</span>
-          </button>
-
-          <button class="m3-chip demo-focus" type="button">
-            <span class="m3-chip__label">Foco 10 % + anillo</span>
-          </button>
-
-          <button class="m3-chip demo-pressed" type="button">
-            <span class="m3-chip__label">Pulsado 10 % + radio 8</span>
-          </button>
-        </div>
-
-        <div class="row row--loose">
-          <button class="m3-chip m3-chip--selected" type="button" aria-pressed="true">
-            <span class="m3-icon m3-icon--18" aria-hidden="true">check</span>
-            <span class="m3-chip__label">Seleccionado</span>
-          </button>
-
-          <button
-            class="m3-chip m3-chip--selected demo-hover--selected"
-            type="button"
-            aria-pressed="true"
-          >
-            <span class="m3-icon m3-icon--18" aria-hidden="true">check</span>
-            <span class="m3-chip__label">Seleccionado en hover</span>
-          </button>
-        </div>
-        <p class="m3-type-body-medium note">
-          Los estados con capa son una simulación; los reales aparecen con ratón
-          y teclado. La capa es <code>::before</code> con <code>currentColor</code>:
-          en el seleccionado se mezcla sobre <code>secondary-container</code> y
-          nunca se apilan dos estados.
-        </p>
-      </section>
-
-      <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">
-          Deshabilitados
-        </h2>
-        <div class="row row--loose">
-          <button class="m3-chip" type="button" disabled>
-            <span class="m3-chip__label">Sin seleccionar</span>
-          </button>
-
-          <button class="m3-chip m3-chip--selected" type="button" disabled aria-pressed="true">
-            <span class="m3-icon m3-icon--18" aria-hidden="true">check</span>
-            <span class="m3-chip__label">Seleccionado</span>
-          </button>
-
-          <button class="m3-chip" type="button" disabled>
-            <span class="m3-icon m3-icon--18" aria-hidden="true">label</span>
-            <span class="m3-chip__label">Con icono</span>
-          </button>
-        </div>
-        <p class="m3-type-body-medium note">
-          El texto baja al 38 % y el borde al 12 %; el seleccionado deshabilitado
-          conserva su contenedor al 12 %. No se aplica opacidad al chip entero,
-          que dejaría la etiqueta ilegible en claro.
-        </p>
-      </section>
-
-      <section>
-        <h2 class="m3-type-headline-small m3-type--emphasized">En contexto</h2>
-        <div class="search">
-          <span class="m3-icon m3-icon--20" aria-hidden="true">search</span>
-          <span class="search__hint">Buscar en el catálogo…</span>
-        </div>
-        <div class="row" role="group" aria-label="Filtrar el catálogo">
-          <button class="m3-chip m3-chip--selected" type="button" aria-pressed="true">
-            <span class="m3-icon m3-icon--18" aria-hidden="true">check</span>
-            <span class="m3-chip__label">Docker</span>
-          </button>
-          <button class="m3-chip" type="button" aria-pressed="false">
-            <span class="m3-chip__label">Modelos</span>
-          </button>
-          <button class="m3-chip" type="button" aria-pressed="false">
-            <span class="m3-chip__label">Workflows</span>
-          </button>
-          <button class="m3-chip" type="button" aria-pressed="false">
-            <span class="m3-chip__label">Extensiones</span>
-          </button>
-        </div>
-        <p class="m3-type-body-medium note">
-          Mínimo 8 px entre chips; si hay más de dos filas, conviene scroll
-          horizontal o un menú. No apilar chips en vertical.
-        </p>
-      </section>
-
-      <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
-        <div class="row" dir="rtl" role="group" aria-label="تصفية">
+        <div class="m3-chip-group" dir="rtl" role="group" aria-label="تصفية">
           <button class="m3-chip m3-chip--selected" type="button" aria-pressed="true">
-            <span class="m3-icon m3-icon--18" aria-hidden="true">check</span>
+            <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
             <span class="m3-chip__label">نشط</span>
           </button>
           <button class="m3-chip" type="button" aria-pressed="false">
             <span class="m3-chip__label">الكل</span>
           </button>
+          <button
+            class="m3-chip m3-chip--input"
+            type="button"
+            aria-label="إزالة التصنيف"
+            aria-keyshortcuts="Delete Backspace"
+          >
+            <span class="m3-chip__label">وسم</span>
+            <span class="m3-icon m3-icon--18 m3-chip__close" aria-hidden="true">close</span>
+          </button>
         </div>
         <p class="m3-type-body-medium note">
-          <code>gap</code> y <code>padding-inline</code> se espejan solos; el
-          icono sigue antes que la etiqueta en el DOM.
+          <code>gap</code> y <code>padding-inline</code> se espejan solos: el
+          check queda a 8 del borde derecho y el icono de cierre a 8 del
+          izquierdo. El icono sigue antes que la etiqueta en el DOM.
         </p>
       </section>
 
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
         <div class="surface" data-mode="light">
-          <div class="row row--loose">
+          <div class="m3-chip-group" role="group" aria-label="Chips en claro">
             <button class="m3-chip" type="button" aria-pressed="false">
               <span class="m3-chip__label">Sin seleccionar</span>
             </button>
             <button class="m3-chip m3-chip--selected" type="button" aria-pressed="true">
-              <span class="m3-icon m3-icon--18" aria-hidden="true">check</span>
+              <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
               <span class="m3-chip__label">Seleccionado</span>
+            </button>
+            <button class="m3-chip m3-chip--elevated" type="button">
+              <span class="m3-chip__label">Elevado</span>
             </button>
             <button class="m3-chip" type="button" disabled>
               <span class="m3-chip__label">Deshabilitado</span>
@@ -362,17 +492,94 @@
 
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
-        <pre class="code"><code>&lt;button class="m3-chip" type="button" aria-pressed="false"&gt;
-  &lt;span class="m3-chip__label"&gt;Solo activos&lt;/span&gt;
-&lt;/button&gt;
-
+        <pre class="code"><code>&lt;!-- Filtro (base): aria-pressed + clase, check decorativo --&gt;
 &lt;button class="m3-chip m3-chip--selected" type="button" aria-pressed="true"&gt;
-  &lt;span class="m3-icon m3-icon--18" aria-hidden="true"&gt;check&lt;/span&gt;
-  &lt;span class="m3-chip__label"&gt;Solo activos&lt;/span&gt;
+  &lt;span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true"&gt;check&lt;/span&gt;
+  &lt;span class="m3-chip__label"&gt;Activos&lt;/span&gt;
 &lt;/button&gt;
 
-&lt;div role="group" aria-label="Filtrar por estado"&gt;…&lt;/div&gt;</code></pre>
+&lt;!-- Sugerencia: conserva su icono y no lleva check --&gt;
+&lt;button class="m3-chip m3-chip--suggestion" type="button"&gt;
+  &lt;span class="m3-icon m3-icon--18" aria-hidden="true"&gt;lightbulb&lt;/span&gt;
+  &lt;span class="m3-chip__label"&gt;Ideas&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;!-- Asistencia: etiqueta en on-surface --&gt;
+&lt;button class="m3-chip m3-chip--assistive" type="button"&gt;Añadir&lt;/button&gt;
+
+&lt;!-- Entrada: el chip entero borra; Delete/Backspace también --&gt;
+&lt;button class="m3-chip m3-chip--input" type="button"
+        aria-label="Quitar Ana" aria-keyshortcuts="Delete Backspace"&gt;
+  &lt;span class="m3-chip__avatar" aria-hidden="true"&gt;A&lt;/span&gt;
+  &lt;span class="m3-chip__label"&gt;Ana&lt;/span&gt;
+  &lt;span class="m3-icon m3-icon--18 m3-chip__close" aria-hidden="true"&gt;close&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;!-- Estilo y grupo --&gt;
+&lt;button class="m3-chip m3-chip--elevated" type="button"&gt;Elevado&lt;/button&gt;
+&lt;div class="m3-chip-group" role="group" aria-label="Filtrar"&gt;…&lt;/div&gt;
+&lt;div class="m3-chip-group m3-chip-group--scroll" role="group" aria-label="Fila"&gt;…&lt;/div&gt;</code></pre>
       </section>
     </main>
+
+    <script>
+      (() => {
+        /* Filtros: el atributo es el estado y la clase el dibujo. El check se
+         * inserta y se retira para que la etiqueta se desplace con el spring. */
+        const filtros = document.getElementById("filtros");
+        const check = () => {
+          const icon = document.createElement("span");
+          icon.className = "m3-icon m3-icon--18 m3-chip__check";
+          icon.setAttribute("aria-hidden", "true");
+          icon.textContent = "check";
+          return icon;
+        };
+
+        filtros.addEventListener("click", (event) => {
+          const chip = event.target.closest(".m3-chip");
+          if (!chip || !chip.hasAttribute("aria-pressed")) return;
+          const on = chip.getAttribute("aria-pressed") === "true";
+          chip.setAttribute("aria-pressed", String(!on));
+          chip.classList.toggle("m3-chip--selected", !on);
+          if (!on) {
+            chip.prepend(check());
+          } else {
+            chip.querySelector(".m3-chip__check")?.remove();
+          }
+        });
+
+        /* Entrada: el chip entero quita la etiqueta; Suprimir y Retroceso
+         * hacen lo mismo con el foco. El estado se anuncia en role="status". */
+        const entrada = document.getElementById("entrada");
+        const estado = document.getElementById("entrada-estado");
+        const quitar = (chip) => {
+          const nombre =
+            chip.dataset.name || chip.querySelector(".m3-chip__label")?.textContent || "";
+          const chips = [...entrada.querySelectorAll(".m3-chip")];
+          const index = chips.indexOf(chip);
+          chip.remove();
+          const siguiente = chips[index + 1] || chips[index - 1];
+          if (siguiente) siguiente.focus();
+          else entrada.focus();
+          const quedan = entrada.querySelectorAll(".m3-chip").length;
+          estado.textContent = quedan
+            ? `Se ha quitado ${nombre}. Quedan ${quedan}.`
+            : `Se ha quitado ${nombre}. No quedan etiquetas.`;
+        };
+
+        entrada.addEventListener("click", (event) => {
+          const chip = event.target.closest(".m3-chip--input");
+          if (chip) quitar(chip);
+        });
+
+        entrada.addEventListener("keydown", (event) => {
+          if (event.key !== "Delete" && event.key !== "Backspace") return;
+          const chip = event.target.closest(".m3-chip--input");
+          if (!chip) return;
+          event.preventDefault();
+          quitar(chip);
+        });
+      })();
+    </script>
   </body>
 </html>
