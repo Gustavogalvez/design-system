@@ -228,3 +228,147 @@ Para releer el kit:
 & $n "figma\figma-local.mjs" node 53977:33611
 & $n "figma\figma-local.mjs" node 52350:27694
 ```
+
+---
+
+# Re-verificación adversaria
+
+**Veredicto: aceptado.** No hay P1 ni P2. La escala reproduce la pareja
+tono + sombra del kit, la precedencia funciona en los dos órdenes del atributo,
+el contraste se mantiene, `forced-colors` dibuja la señal que falta, ningún
+componente consumidor cambia de geometría y la página se abre sola y sin
+desborde a 320. Se corrige **una** cosa, documental: el contrato no decía que
+las utilidades ceden ante la hoja de cada componente.
+
+Fecha: 2026-12-03 · Rama `parity/navigation` · Ataca `b1138f5` (base `1143c8b`).
+Probes propios: `tools/probes/surface-adv.js` (192 comprobaciones),
+`tools/probes/surface-adv-hc.js` + `tools/cdp-states-hcfocus.js` (contraste
+forzado real) y `tools/probes/surface-geom.js` (huella de geometría).
+
+## A. Independencia de la fuente
+
+Las cinco muestras `50732:11504`–`11508` del espejo se leyeron directamente del
+nodo, no del informe: rellenos `#F7F2FA`, `#F3EDF7`, `#ECE6F0`, `#ECE6F0`,
+`#E6E0E9` (container-low, container, container-high ×2, container-highest) y
+efectos `0 1 3/0 1 2` (nivel 1), `0 2 6 2/0 1 2` (2), `0 4 8 3/0 1 3` (3),
+`0 6 10 4/0 2 3` (4), `0 8 12 6/0 4 4` (5) con alfas .15/.30. Coinciden uno a
+uno con `--md-sys-elevation-level-*` y con la tabla §2. El nivel 4 comparte tono
+con el 3 y solo cambia la sombra, como en el kit (medido, no supuesto).
+
+## B. Niveles 0–5
+
+`surface-adv.js`, 12 cajas (6 × 2 temas) y contraste sobre el texto heredado de
+un hijo real, con alfa compuesto:
+
+| Nivel | Oscuro | Claro | Sombra |
+|---:|---:|---:|---|
+| 0 | 15,44:1 | 12,10:1 | `none` |
+| 1 | 14,80:1 | 11,50:1 | nivel 1 |
+| 2 | 13,92:1 | 10,96:1 | nivel 2 |
+| 3 | 13,07:1 | 10,40:1 | nivel 3 |
+| 4 | 13,07:1 | 10,40:1 | nivel 4 |
+| 5 | 12,19:1 | 9,85:1 | nivel 5 |
+
+Cada relleno es exactamente el token del rol esperado y cada sombra la cadena
+computada del token del nivel: 12/12 tono, 12/12 sombra. Ningún literal (`#`,
+`rgb(`, `hsl(`) en las reglas `.m3-surface*` ni en el `<style>` ni en los
+atributos `style` de la página.
+
+## C. Precedencia
+
+Siete combinaciones × 2 temas × **2 órdenes del atributo** (`--low --level-3` y
+`--level-3 --low`): 28 comparaciones de tono y 28 de sombra, todas iguales entre
+órdenes. Menú `--low --level-3` → `surface-container-low` + sombra 3; diálogo
+`--high --level-0` → `container-high` + `none`; snackbar `--inverse --level-3`
+→ `inverse-surface` + sombra 3 + texto inverso; `--surface/--lowest/--highest`
+ganan al nivel 5/5/0.
+
+Una clase de rol sin nivel da el valor base: 14/14 con su token tonal y
+`box-shadow: none`.
+
+## D. `--inverse` y `--outlined`
+
+| Medida | Oscuro | Claro |
+|---|---:|---:|
+| Texto sobre `inverse-surface` | 7,06:1 | 7,10:1 |
+| Hijo hereda `inverse-on-surface` | sí | sí |
+| Borde de `--outlined` | 1px `solid` | 1px `solid` |
+| Borde vs su propio relleno | 2,02:1 | 1,92:1 |
+| Borde del consumidor (2px) + `--outlined` | 2px | 2px |
+| Caja con altura fija | igual | igual |
+
+`--outlined` no duplica: el shorthand `border` reemplaza el borde del consumidor
+(2px se queda en 2px) y no toca relleno ni radio. Con altura declarada la caja
+no cambia; sin ella suma 1px por lado, lo mismo que cualquier borde, porque
+`box-sizing: border-box` solo fija las medidas declaradas.
+
+En `forced-colors: active` emulado por CDP (`Emulation.setEmulatedMedia`), no
+supuesto:
+
+| Nodo | Borde | Fondo / texto |
+|---|---|---|
+| `--level-3` | `1px solid rgb(255,255,255)` | Canvas / CanvasText |
+| `--level-3 --outlined` | `1px` (sin duplicar) | Canvas / CanvasText |
+| `--low` (sin nivel) | `0px` | Canvas / CanvasText |
+| `--inverse --level-3` | `1px` | Canvas / CanvasText |
+
+El borde de sistema aparece donde el tono y la sombra desaparecen, y el
+`:not(--outlined)` evita el doble borde. El texto queda en 21:1.
+
+## E. Regresión de geometría
+
+Huella de los 7 previews consumidores: posición, tamaño, cuatro bordes, cuatro
+rellenos y cuatro radios de **todos** los elementos, resumida en FNV-1a.
+
+| Preview | Base `1143c8b` | `b1138f5` | |
+|---|---|---|---|
+| card | `ba18c521` | `ba18c521` | igual |
+| menu | `dea40127` | `dea40127` | igual |
+| dialog | `992a2038` | `992a2038` | igual |
+| bottom-sheet | `8a17c325` | `8a17c325` | igual |
+| snackbar | `4d3bbee4` | `4d3bbee4` | igual |
+| navigation-drawer | `9fc8746c` | `9fc8746c` | igual |
+| side-sheet | `e02bacfe` | `e02bacfe` | igual |
+
+Dos rondas por versión, idénticas. Antes de congelar transiciones el snackbar
+oscilaba entre dos huellas en **las dos** versiones (entrada a medio animar):
+no era un cambio, era método. El probe ahora fija `transition/animation: none` y
+cierra las animaciones antes de medir.
+
+## F. Página nueva
+
+320 × 800: `scrollWidth == clientWidth` (320), `console []`, 192/192 y 127/127
+comprobaciones. `preview.html` sigue enlazando 36 previews y ninguna es
+`surface.html`: el índice no se tocó (§6.6 se mantiene). La página no tiene
+enlaces salientes, declara `lang="es"` y un solo `h1`.
+
+`css-audit` → `PROBLEMAS: 0`; `motion-audit` → `37 archivos · P1 0 · P2 5 ·
+P3 4`, sin avisos nuevos (`surface.css` solo aparece en el P3 genérico de
+movimiento reducido, que ya existía porque la hoja no anima nada).
+
+## G. Hallazgos
+
+| # | Hallazgo | Severidad | Acción |
+|---|---|---|---|
+| 1 | El contrato decía que `--level-N` aplica tono y sombra, pero no que cede ante la hoja de cada componente: menú + `--level-3` sigue en nivel 2 y diálogo + `--level-0` en nivel 3, porque `surface.css` se importa antes que todo en `index.css` | **P3** | **corregido**: párrafo «Límite de cascada» en la cabecera de `surface.css` |
+| 2 | El borde de `--outlined` mide 1,92–2,02:1 contra su relleno, por debajo de 3:1. Es el token `outline-variant` del kit (la tarjeta outlined usa el mismo), así que es paridad exacta; en alto contraste pasa a CanvasText | P3 | sin cambio: cambiarlo rompería el kit |
+| 3 | En `forced-colors` el borde del nivel crece 2px una caja de altura por contenido (40 → 42 en el probe) | P3 | sin cambio: es lo que cuesta cualquier borde |
+| 4 | `--outlined` sobre `.m3-card` sin su variante resuelve al `border: 1px solid transparent` de la tarjeta: no repinta. Con `.m3-card--outlined` sí, y sin duplicar | P3 | sin cambio: la tarjeta ya tiene su variante; ahora queda dicho en la cabecera |
+
+Sin P1 ni P2. No se revirtió nada: no había nada que revertir.
+
+## H. Cómo repetir esta pasada
+
+```powershell
+$n = "C:\Program Files\nodejs\node.exe"
+.\tools\ds-probe.ps1 -Page preview/surface.html -Repo design-system\.worktrees\navigation -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\surface-adv.js
+.\tools\ds-probe.ps1 -Page preview/surface.html -Repo design-system\.worktrees\navigation -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\surface-adv.js
+.\tools\ds-probe.ps1 -Page preview/card.html,preview/menu.html,preview/dialog.html,preview/bottom-sheet.html,preview/snackbar.html,preview/navigation-drawer.html,preview/side-sheet.html -Repo design-system\.worktrees\navigation -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\surface-geom.js
+# contraste forzado: servir el repo y medir con CDP
+& $n tools\cdp-states-hcfocus.js --url http://127.0.0.1:<puerto>/preview/surface.html --width 1280 --height 900 --setup tools\probes\surface-adv-hc.js
+```
+
+Esperado: `192 · 0` a 1280 y a 320, siete huellas de geometría estables entre
+rondas, y en alto contraste `1px solid` en los nodos con nivel, `0px` en el rol
+suelto.
+
