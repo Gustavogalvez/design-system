@@ -31,10 +31,16 @@
   --m3-bottom-sheet-padding-inline: var(--space-4);
   --m3-bottom-sheet-handle-width: 32px; /* DockedDragHandleWidth 32.0.dp */
   --m3-bottom-sheet-handle-height: 4px; /* DockedDragHandleHeight 4.0.dp */
-  --m3-bottom-sheet-handle-target: 48px; /* target accesible 48 */
-  /* Alto del área del handle en el kit: 16 + 4 + 16 = 36. La barra se centra
-     en esos 36 y el target de 48 se conserva solapando el resto. */
+  /* Target horizontal: la barra de 32 más 8 de aire a cada lado. */
+  --m3-bottom-sheet-handle-target: 48px;
+  /* Área del handle en el kit: 16 + 4 + 16 = 36. Es también el target
+     vertical: el target no puede medir 48 de alto sin invadir la cabecera,
+     que empieza justo a 36 (ver el bloque «Drag handle»). */
   --m3-bottom-sheet-handle-area: 36px;
+  /* Capa de estado del handle. La de 40 de un icon button no cabe en 36 sin
+     sobresalir por el borde superior de la hoja, que recorta con overflow:
+     clip; 32 deja 2 de aire arriba y abajo. */
+  --m3-bottom-sheet-handle-state-layer: 32px;
   --m3-bottom-sheet-close-size: 48px; /* target de icon button 48 */
   --m3-bottom-sheet-handle-color: var(--md-sys-color-outline); /* Drag handle 51827:5862 */
   --m3-bottom-sheet-icon-size: 24px; /* IconSize 24.0.dp */
@@ -281,12 +287,14 @@
 
 /* --- Drag handle ---------------------------------------------------------
    Affordance opcional. El kit dibuja 32 × 4 centrados en un área de 36
-   (16 arriba + 4 + 16 abajo). El paquete conserva el target de 48 × 48 de la
-   guía y de Compose: la barra arranca a 16 del borde —como en el kit— y los
-   12 de target que sobran se solapan con la cabecera en vez de empujarla, así
-   que el hueco bajo la barra sigue siendo 16. Si el elemento es un <button>
-   (hoja redimensionable) hereda estados y foco; si es un <div> (hoja estática)
-   es decorativo y se marca aria-hidden.
+   (16 arriba + 4 + 16 abajo). El target es 48 de ancho por 36 de alto: 36 es
+   el alto del área del kit y el máximo que cabe sin pisar la cabecera, que
+   empieza justo a 36. Un target de 48 de alto solapaba 12 con la cabecera y
+   se comía el primer renglón del título cuando el texto cruzaba el centro
+   (medido: 296 px² del título en una hoja de 320). La barra, la capa de
+   estado y el anillo comparten centro. Si el elemento es un <button> (hoja
+   redimensionable) hereda estados y foco; si es un <div> (hoja estática) es
+   decorativo y se marca aria-hidden.
    ------------------------------------------------------------------------- */
 
 .m3-bottom-sheet__handle {
@@ -294,23 +302,13 @@
   z-index: 1;
   box-sizing: border-box;
   display: grid;
-  /* La barra va al borde superior del target, no centrada: su centro es el
-     del área de 36 del kit (16 + 2). */
-  place-items: start center;
+  place-items: center;
   flex: none;
   align-self: center; /* Drag handle alignment (horizontal): Center */
   inline-size: var(--m3-bottom-sheet-handle-target);
-  block-size: var(--m3-bottom-sheet-handle-target);
+  block-size: var(--m3-bottom-sheet-handle-area);
   margin: 0;
-  /* 36 − 48 = −12: el target invade la cabecera y no suma alto. */
-  margin-block-end: calc(
-    var(--m3-bottom-sheet-handle-area) - var(--m3-bottom-sheet-handle-target)
-  );
   padding: 0;
-  /* (36 − 4) / 2 = 16 desde el borde superior de la hoja. */
-  padding-block-start: calc(
-    (var(--m3-bottom-sheet-handle-area) - var(--m3-bottom-sheet-handle-height)) / 2
-  );
   border: 0;
   background: transparent;
   color: var(--m3-bottom-sheet-handle-color);
@@ -326,7 +324,7 @@
   transition: color var(--md-sys-motion-effects-fast);
 }
 
-/* Capa de estado de 40 centrada en el target de 48. `z-index: -1` la deja
+/* Capa de estado de 32 centrada en el área de 36. `z-index: -1` la deja
    sobre el fondo transparente del botón y bajo la barra. */
 .m3-bottom-sheet__handle:is(button)::before {
   content: "";
@@ -334,8 +332,8 @@
   z-index: -1;
   inset: 0;
   margin: auto;
-  inline-size: var(--m3-bottom-sheet-state-layer);
-  block-size: var(--m3-bottom-sheet-state-layer);
+  inline-size: var(--m3-bottom-sheet-handle-state-layer);
+  block-size: var(--m3-bottom-sheet-handle-state-layer);
   border-radius: var(--md-sys-shape-corner-full);
   background: currentColor;
   opacity: 0;
