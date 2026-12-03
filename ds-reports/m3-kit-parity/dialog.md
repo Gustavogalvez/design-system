@@ -139,8 +139,11 @@ y la propia campaña (§6.1).
    `button.css`. `min-inline-size: 48` se conserva.
 2. El bloque de acciones queda en **24 + 40 + 24 = 88**, el mismo total que el kit
    (20 + 48 + 20) y con el mismo aire visible de 24 arriba y abajo. Como consecuencia,
-   `--m3-dialog-chrome-block: 160px` pasa a ser **exacto** (24 + 32 + 16 + 24 + 40 + 24),
-   y el total del básico cae 8 px (16 cuando las acciones se apilan).
+   `--m3-dialog-chrome-block: 160px` pasa a ser **exacto para el caso canónico**
+   (24 + 32 + 16 + 24 + 40 + 24) y el total del básico cae 8 px (16 cuando las
+   acciones se apilan). Con el titular partido, las acciones apiladas o el
+   separador el cromo real es mayor; quien encoge el cuerpo es el flex, así que
+   el tope no recorta nada.
 3. Pulsado: `--state-pressed` (10 %) → `--m3-dialog-action-pressed` (8 %), la capa
    Opacity-08 del kit y el mismo valor que `button.css`.
 4. Deshabilitado: `primary` al 38 % → **`on-surface` al 38 %**, el rol que unifica el
@@ -306,3 +309,155 @@ pinta el kit y queda exento de 1.4.3 por ser un componente inactivo. El `on-surf
 Cambios en `src/components/dialog.css` (+93/−28 con el preview) y `preview/dialog.html`.
 Sin cambios de behavior, sin tokens globales, sin tocar otros componentes. El commit es
 `feat(dialog): paridad con el Material 3 Design Kit`.
+
+## 8. Re-verificación adversaria
+
+**Veredicto: paridad alta; 0 P1 abiertos.** El ataque encontró un P1 real en la
+pantalla completa con texto al 200 % que la §5 no cubría (su probe de geometría
+nunca abría el pie con formulario), más tres desviaciones menores. Se corrigieron
+el P1, el separador en pantalla completa y el rol de `#largo`; queda **un P2**
+de orden de foco en las acciones apiladas, medido y documentado abajo.
+
+Medición: `tools/ds-probe.ps1` (1280 × 900 y 320 × 800), `tools/adv-run.js`
+(`--root-font 32`, `--media forced-colors=active`), `cdp-states.js` (estados,
+colores forzados, puntero grueso y árbol de accesibilidad) y `cdp-keys.js` (Tab y
+Escape reales). Probes: `dialog-adv-geom.js`, `dialog-adv-states.js`,
+`dialog-adv-200.js`, `dialog-adv-bp.js`, `dialog-adv-forced.js`,
+`dialog-adv-tabs-*.js`, `dialog-adv-esc-*.js` y `dialog-adv-divider-fs.js`.
+
+### 8.1 P1 corregido: la app bar a 320 y 200 %
+
+Con la raíz a 32 px y la ventana a 320, la rejilla de la app bar
+(`auto / minmax(0,1fr) / auto`) dejaba al titular **54,7 px** (0 en la maqueta de
+222): el `overflow-wrap: break-word` lo partía a **un carácter por línea**, la
+barra medía **672 de los 800** y el pie se iba a `720 → 812`. El `overflow:
+hidden` del diálogo **recortaba los últimos 12 px del botón «Guardar»** y el
+cuerpo se quedaba en 48.
+
+Se corrige con una consulta de contenedor sobre el propio diálogo
+(`container-type: inline-size` y `@container (max-inline-size: 13em)`): en texto
+grande la app bar pasa a dos filas, el titular a ancho completo y el cierre y la
+acción se reparten la primera. El umbral va en `em`, así que dobla con el tamaño
+del texto (208 a 16 px, 416 a 32 px): a 320 no se activa al 100 % y sí al 200 %.
+
+| `#fs-form` modal, 320 × 800 | Antes (32 px) | Después (32 px) |
+|---|---|---|
+| App bar | 672 | 192 |
+| Titular | 54,7 × 672 (12 líneas) | 281 × 112 (2 líneas) |
+| Cuerpo | 48 | 500 |
+| Pie | 720 → 812 (**−12**) | 692 → 800 (0) |
+| `scrollHeight` | 812 | 800 |
+
+Matriz de la consulta (modal, `#fs-form`; «filas» = rejilla de la app bar):
+
+| Ventana | Raíz | App bar | Filas | Pie | Recorte |
+|---|---|---|---|---|---|
+| 320 | 16 | 56 | 1 | 56 | 0 |
+| 320 | 24 | 114 | 2 | 56 | 0 |
+| 320 | 32 | 192 | 2 | 108 | 0 |
+| 360 | 16 | 56 | 1 | 56 | 0 |
+| 360 | 32 | 136 | 2 | 58 | 0 |
+| 480 | 32 | 112 | 1 | 58 | 0 |
+| 1280 | 32 | 56 | 1 | 58 | 0 |
+
+Al 100 % el layout es idéntico al de §5: 305 × 800 con app bar de 56 y pie de 56
+en el modal de 320. La captura a 320 y 32 px muestra el titular «Ficha de
+contacto» en dos líneas, el cuerpo con scroll y los dos botones del pie enteros.
+
+### 8.2 Separador en pantalla completa
+
+`.m3-dialog--full-screen > .m3-dialog__divider` heredaba los `margin-inline:
+−24` del básico: la línea medía **318 en un diálogo de 270** (48 de más) y solo
+el `overflow: hidden` la dejaba a sangre. Ahora mide **270 = ancho del diálogo**
+en `x = 25`, márgenes `0/0` y `scroll` `[0, 0]`.
+
+En el básico no cambia nada: 1 px `outline-variant` (`#4F4261`), borde solo por
+arriba (`1px/0/0/0`), ancho **560 = diálogo** a 1280 y **224 = diálogo** a 320,
+16 px sobre el cuerpo y 24 hasta las acciones.
+
+### 8.3 Caja 40 / target 48 / radio 20
+
+| Escenario | Caja | Radio | Relleno | `::after` |
+|---|---|---|---|---|
+| Acción del cuerpo, 320 | 176 × 40 | 20 | 1/16/1/16 | `-4px` con puntero grueso |
+| Acción del pie, 320 | 81,13 × 40 | 20 | 1/12/1/12 | `-4px` |
+| Cierre de app bar | 48 × 48 | 24 | 0 | no lo necesita |
+
+Con puntero grueso, a **3 px** del borde superior, inferior, izquierdo y derecho
+el hit sigue siendo el botón; a 6 px deja de serlo (o cae en el botón vecino
+cuando las acciones están apiladas: los targets 4 + 4 se tocan, sin hueco muerto
+ni solape). Los cuatro puntos quedan dentro del diálogo
+(`insideDialog: true/true/true/true`) pese al `overflow: hidden` y al radio 28.
+El cierre no lleva `::after`: su caja ya mide 48.
+
+### 8.4 Aritmética 240 / 280
+
+Réplica del kit en la página (312 de ancho fijo, titular «Basic dialog title» y
+el párrafo del kit, dos acciones):
+
+| Variante | Alto medido | Titular | Cuerpo |
+|---|---|---|---|
+| Sin icono | **240** | 32 (1 línea) | 264 × 80 (4 líneas) |
+| Con icono | **280** | 32 | 264 × 80 |
+
+Coincide al píxel con el kit. `chromeActual` = `chromeVar` (160 / 200) en ese
+caso canónico. La variable no es universal: `#basico-4` (titular a 2 líneas)
+mide 232 de cromo con 200 declarados, a 320 las acciones apiladas suman 240/280
+y el separador deja 177. Como el cuerpo es un ítem flex con `min-block-size: 0`,
+el flex lo encoge y el tope nunca recorta; el comentario pasa a decir **mínimo**
+(§4.2).
+
+### 8.5 Modal, foco y roles
+
+- `:modal` real; `role` resuelto en el árbol: `dialog` en `#basico-1`,
+  `#basico-4`, `#fs` y `#largo`; `alertdialog` en `#basico-2`, `#basico-3`,
+  `#claro`, `#rtl`, `#estado` y `#estado-2`. `aria-labelledby` y
+  `aria-describedby` resueltos; `modal: true` con `showModal()`.
+- **Cambio**: `#largo` («Condiciones del servicio», cuerpo con scroll) pasa de
+  `alertdialog` a `dialog`: no es una alerta urgente, aunque pida una decisión.
+- **Foco inicial**: la primera acción, la dismissiva («Ahora no»). **Trampa**:
+  con Tab reales `Cancelar → Descartar → Cancelar`, sin salir del diálogo.
+- **Escape**: cierra (`:modal` falso) y devuelve el foco a «Abrir como modal»;
+  el `overflow` de la raíz vuelve a `visible`.
+- **Fondo inerte**: forzar el foco en un botón de detrás lo deja dentro.
+- Scrim `oklab(0 0 0 / 0.32)`; en colores forzados, `Canvas` opaco.
+
+**P2 abierto (sin cambio):** con las acciones apiladas (< 360) el orden visual
+es confirmación arriba y descarte abajo (M3), pero el DOM —y por tanto el Tab—
+va descarte → confirmación: el foco sube. Se mantiene el orden del kit y el
+contrato «la confirmación es la última del DOM»; alinearlos exige invertir el
+markup del consumidor con `row-reverse`. Ambas acciones son alcanzables, la
+dismisiva recibe el foco inicial y la trampa se mantiene. En el **pie** el orden
+sí coincide (Cancelar → Guardar en DOM, tabulación y visual).
+
+### 8.6 Contraste y colores forzados
+
+Sin cambios: titular 13,07 / 10,40; cuerpo 7,14 / 5,24; acción 11,06 / 5,23;
+icono 9,59 / 5,25 (oscuro / claro). Deshabilitado `on-surface` al 38 %: **3,06**
+en oscuro y **2,09** en claro (el 2,07 de §5 era una décima de redondeo), exento
+por componente inactivo.
+
+Colores forzados: contenedor con borde `1px solid CanvasText`, fondo `Canvas` y
+sin sombra; separador `1px CanvasText` y sin borde inferior; acción `ButtonText`
+y deshabilitada `GrayText`; capas de estado `display: none`; scrim `Canvas`. El
+anillo global (3 px `primary`, offset 2) pasa a `Highlight` por la regla del
+componente.
+
+### 8.7 P3 restantes
+
+1. **Radio con la caja crecida.** A 200 % el text button mide 82 de alto y el
+   radio sigue en 20 (mitad de la caja de diseño de 40), no en 41: la etiqueta
+   envuelta deja de ser una píldora. Mismo criterio que `button.css`; se puede
+   pasar a `calc(100% / 2)` cuando el spring espacial deje de interpolar.
+2. **Formulario del demo a 200 %.** Con el diálogo a 222 de ancho (maqueta) el
+   cuerpo scrollea 17 px en horizontal; es el `m3-field` del ejemplo, no el
+   diálogo (en el modal de 305 no desborda).
+3. **Anillo del cierre al 100 %.** La app bar mide 56 y la caja 48: el anillo de
+   5 px se recorta 1 px contra el borde superior. Precedente del componente y
+   sin efecto práctico; en la app bar de dos filas ya se reservan 8.
+
+### 8.8 Cierre
+
+`css-audit`: 42 archivos, **593 definidas / 570 usadas, 0 problemas**. Consola
+`[]` en 1280 × 900 y 320 × 800; desborde horizontal del documento 0. El commit
+es `fix(dialog): app bar a dos filas con texto grande y separador a sangre`.

@@ -50,7 +50,11 @@
   --m3-dialog-edge: 24px; /* aire mínimo entre el diálogo y la ventana */
   --m3-dialog-bar-padding: 12px; /* 12 + 12 del text button = 24 ópticos */
   --m3-dialog-max-block: 90dvh; /* tope de alto del conjunto */
-  --m3-dialog-chrome-block: 160px; /* cabecera + acciones, sin icono */
+  /* Cromo *mínimo* del básico: 24 + 32 (titular de una línea) + 16 + 24 + 40 +
+     24. Es el tope del cuerpo cuando el diálogo no es su contenedor flex; con
+     el titular partido, las acciones apiladas (< 360) o el separador el cromo
+     real es mayor y quien lo ajusta es el flex (el cuerpo encoge). */
+  --m3-dialog-chrome-block: 160px;
   /* El notch de la etiqueta flotante del text field se pinta con el color del
      diálogo, no con `surface`, para que no aparezca un recorte más claro. */
   --text-field-label-background: var(--md-sys-color-surface-container-high);
@@ -236,6 +240,13 @@
   margin-inline: calc(-1 * var(--m3-dialog-padding));
 }
 
+/* En pantalla completa el contenedor no rellena: la línea mide el 100 % del
+   diálogo y no compensa nada. Sin esto, los −24 la dejaban 48 más ancha y el
+   `overflow: hidden` la recortaba. */
+.m3-dialog--full-screen > .m3-dialog__divider {
+  margin-inline: 0;
+}
+
 /* --- Acciones --------------------------------------------------------------
    Máximo dos, alineadas al borde de fin (en LTR, la derecha) y con la
    confirmación siempre pegada a ese borde: va la última en el DOM. */
@@ -380,6 +391,9 @@
   --m3-dialog-chrome-block: 56px; /* app bar */
   --m3-dialog-edge: 0px;
 
+  /* La app bar se consulta contra este contenedor (ver más abajo). El ancho
+     ya es definido (100 %), así que la contención no cambia la caja. */
+  container-type: inline-size;
   inline-size: 100%; /* ContainerWidth = viewport */
   min-inline-size: 0;
   block-size: 100dvh;
@@ -444,6 +458,39 @@
   line-height: var(--md-sys-typescale-title-large-line);
   letter-spacing: var(--md-sys-typescale-title-large-tracking);
   font-weight: var(--md-sys-typescale-title-large-weight);
+}
+
+/* Con texto al 200 % en una ventana de 320 la columna del titular se queda sin
+   sitio (48 del cierre + 16 + 16 de huecos + la acción no dejan nada) y el
+   titular se parte a un carácter por línea: la barra crecía hasta 672 de los
+   800 y el pie quedaba recortado 12 px. La consulta se mide en `em` contra el
+   propio diálogo, así que el umbral (13em) dobla con el tamaño del texto y no
+   con el ancho del viewport: a 16 px no se activa a 320 y a 32 px sí. El
+   titular pasa a su propia fila, a ancho completo, y el cierre y la acción se
+   reparten la primera. */
+@container (max-inline-size: 13em) {
+  .m3-dialog__app-bar {
+    grid-template-areas:
+      "leading . actions"
+      "headline headline headline";
+    row-gap: var(--space-1);
+    /* Relleno de bloque: deja sitio al anillo de foco (3 + 2) del cierre y de
+       la acción, que si no se recorta contra el borde del diálogo. */
+    padding-block: calc(var(--space-1) + env(safe-area-inset-top))
+      var(--space-2);
+  }
+
+  .m3-dialog__app-bar > .m3-dialog__icon-button {
+    grid-area: leading;
+  }
+
+  .m3-dialog__app-bar > .m3-dialog__action {
+    grid-area: actions;
+  }
+
+  .m3-dialog__app-bar > .m3-dialog__headline {
+    grid-area: headline;
+  }
 }
 
 /* En la app bar y el pie el text button vuelve a 12 de padding: con los 12 de
@@ -559,7 +606,11 @@
   justify-content: flex-end;
   gap: var(--m3-dialog-gap-buttons);
   min-block-size: calc(var(--m3-dialog-bar-size) + env(safe-area-inset-bottom));
-  padding-block-end: env(safe-area-inset-bottom);
+  /* El relleno de bloque deja el anillo de foco (3 + 2) dentro del diálogo y,
+     cuando el pie envuelve a dos filas, el botón no toca el borde. Con una
+     fila de 40 en 56 el aire visible sigue siendo 8: no cambia el caso normal. */
+  padding-block: var(--space-1)
+    calc(var(--space-1) + env(safe-area-inset-bottom));
   padding-inline: var(--m3-dialog-bar-padding);
   box-sizing: border-box;
 }
