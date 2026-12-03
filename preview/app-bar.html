@@ -279,8 +279,10 @@
               </header>
               <div class="screen__body">
                 <p class="m3-type-body-medium">
-                  <code>--centered</code> centra el titular en la barra; la
-                  navegación y las acciones siguen en los bordes.
+                  <code>--centered</code> centra el titular en el hueco entre la
+                  navegación y las acciones; las dos siguen en los bordes. Con
+                  un target de 48 a cada lado —la configuración del kit— el
+                  centro del titular es el de la barra.
                 </p>
               </div>
             </div>
@@ -838,7 +840,10 @@
           <p>
             No incluye search app bar ni la configuración <em>Small-image</em>
             del kit (imagen en lugar del titular). El título centrado se activa
-            con <code>--centered</code>. La barra inferior del kit
+            con <code>--centered</code>: centra en el hueco entre navegación y
+            acciones, así que coincide con el centro de la barra cuando los dos
+            lados miden lo mismo (el caso del kit); con dos acciones en un lado,
+            se desplaza la mitad de la diferencia. La barra inferior del kit
             (<em>Bottom app bar</em>) es otro conjunto, con FAB y su propia
             anatomía, y no forma parte de esta clase.
           </p>

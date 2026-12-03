@@ -151,9 +151,11 @@ titular/apoyo/iconos y altura de small.
    navegación sigue en 12 (4 + 12 = 16). Se resuelve con el selector de
    hermano `.m3-app-bar__leading + .m3-app-bar__title-group`, sin `:has()`.
 5. **`--centered`** (nuevo modificador, aditivo): padding simétrico de 16 y
-   `text-align: center` en el bloque de título. Centra respecto de la barra
-   aunque la navegación y las acciones no midan lo mismo. Cubre la
-   configuración `Small-centered` del kit sin tocar el resto del contrato.
+   `text-align: center` en el bloque de título. Centra en el hueco entre
+   navegación y acciones, que es el centro de la barra cuando los dos lados
+   miden lo mismo (`Small-centered` del kit). Con lados desiguales el centro
+   se desplaza la mitad de la diferencia; ver §7. Cubre la configuración
+   `Small-centered` del kit sin tocar el resto del contrato.
 6. **Estado desplazado sin sombra.** `--m3-app-bar-scrolled-elevation` pasa de
    `level-2` a `level-0` (ninguna) y se documenta cómo subirlo: la variante
    On-scroll del kit no publica `effects`. El fondo sigue siendo
@@ -225,7 +227,8 @@ a las medidas verticales ni a la sangría):
 
 El bloque de texto de small se centra en la fila de 48: con subtítulo mide 44
 y deja 10 arriba y 10 abajo (10 + 44 + 10 = 64); sin subtítulo mide 28 y deja
-18 + 28 + 18 = 64. En `--centered`, la caja del titular va de 68 a 370 en una
+18 + 28 + 18 = 64. En `--centered` y con una acción a cada lado —la
+configuración simétrica del kit— la caja del titular va de 68 a 370 en una
 barra de 438: centro 219 = centro de la barra.
 
 A 320 × 800 las mismas medidas se mantienen; las barras crecen en vertical
@@ -267,9 +270,145 @@ subtítulo 196), sin recortar y sin desbordar el documento.
    `IconButtonSpace 0` los targets de 48 de `.m3-icon-button` se solaparían.
    `icon-button.css` no se ha tocado y no cambia su medición.
 
-## 7. Cierre
+## 7. Re-verificación adversaria
+
+**Veredicto: paridad alta confirmada.** 0 P1. **2 P2** (una de ellas era una
+afirmación falsa sobre `--centered`, corregida aquí en el CSS, el preview y este
+informe; la otra, un token retirado que el informe decía conservado) y **2 P3**.
+Todas las cifras de §3 y §5 se reproducen. El «antes» se midió sirviendo
+`dffd38d` en local (`git archive`) con el mismo probe: no se da por buena la
+columna del informe.
+
+### 7.1 Alturas: mínimas, no rígidas
+
+Barras sintéticas con navegación y dos acciones, sin subtítulo en small,
+medium y large (las flexibles lo llevan: es su razón de ser), midiendo
+`scrollHeight == clientHeight` y la intersección de cajas (`title` contra cada
+`icon-button`). Matriz de 240 casos: 320 y 440 × LTR y RTL × las cinco
+variantes × título corto, medio y largo × `--centered` sí/no × 1 y 2 acciones,
+con subtítulo en las flexibles. **0 solapes, 0 recortes, 0 desborde del
+documento.**
+
+| Variante | 1 línea | 2 líneas | 3 líneas |
+|---|---:|---:|---:|
+| small | 64 | 72 | 100 |
+| medium | 112 | 148 | 184 |
+| medium-flexible | 136 | 172 | 208 |
+| large | 120 | 164 | 208 |
+| large-flexible | 152 | 196 | 240 |
+
+Siempre `8 arriba + 48 de fila + 8 + n·línea + 12` (small: `8 + texto + 8`).
+A 320 el mismo texto produce más líneas y la fórmula no cambia: medium
+112 → 148 (2) → 220 (4); large 120 → 208 (3) → 340 (6); large-flexible
+152 → 240 (3) → 372 (6). Al 200 % de texto (raíz a 32 px) las alturas suben a
+88 / 176 / 264 / 192 / 352 para una línea: los rellenos y los tipos son `rem`,
+el target sigue en 48 y nada se recorta.
+
+### 7.2 Reparto vertical, medido
+
+| Escenario | Titular y | Icono y | Hueco inferior | Gap título↔apoyo |
+|---|---:|---:|---:|---:|
+| small con nav (sin apoyo) | 18 | 8 | 18 | — |
+| small con apoyo | 10 (bloque de 44) | 8 | 10 | 0 |
+| small sin nav · titular x | 18 | — | 18 | — |
+| medium | 64 | 8 | 12 | — |
+| medium + apoyo | 64 | 8 | 12 (36 = 4 + 20 + 12) | 4 |
+| large | 64 | 8 | 12 | — |
+| large + apoyo | 64 | 8 | 12 (44 = 8 + 24 + 12) | 8 |
+
+`leading` sin navegación vuelve a **16** (medido en 440: `titleX` 16) y con
+navegación queda en **56** (`4 + 48 + 4`). La fila de iconos mide 48 aunque el
+kit la dibuje de 56: su `paddingTop` de 8 es el que da el icono a 8.
+
+### 7.3 `--centered`: no centra en la barra con lados desiguales (P2, corregido)
+
+| Caso (320 y 440) | Centro del título − centro de la barra |
+|---|---:|
+| nav + 1 acción | **0** |
+| nav + 2 acciones | **−24** |
+| sin nav + 2 acciones | **−48** |
+| nav + 1 acción, título de 2 líneas + apoyo | 0, sin solape (alto 132 / 88) |
+| nav + 1 acción, título de 5 líneas a 320 | 0, sin solape (alto 156) |
+
+El modificador centra en el **hueco entre navegación y acciones**, no en la
+barra: la afirmación «aunque la navegación y las acciones no midan lo mismo» de
+§4.5 era falsa. La configuración del kit (`Small-centered`: un target de 48 a
+cada lado) sí queda centrada, así que la paridad con el kit se mantiene.
+
+Alternativas medidas y **descartadas** (inyectando la regla en el probe, 320):
+`1fr auto 1fr`, `minmax(0,1fr) minmax(0,auto) minmax(0,1fr)`,
+`1fr minmax(0,auto) 1fr` y `minmax(auto,1fr) auto minmax(auto,1fr)`. Las cuatro
+centran el título corto (Δ 0) pero con texto largo la columna central se queda
+el `max-content` (280 de 320), el titular **se solapa con la navegación y con
+las acciones** y la barra baja de 128 a 72. No compensa: se corrige el texto
+(comentario del CSS, preview y §4.5/§5) y se documenta la condición de
+simetría.
+
+### 7.4 On-scroll: contraste y perceptibilidad
+
+| Modo | Fondo | Título | Apoyo/icono | Salto surface → container |
+|---|---|---:|---:|---:|
+| Oscuro | `#110b1a` → `#1e162b` | 15,44 → **13,92** | 8,43 → **7,60** | 1,11:1 |
+| Claro | `#fef7ff` → `#f5eaff` | 12,10 → **10,96** | 6,10 → **5,53** | 1,10:1 |
+
+Todo por encima de 4,5:1 después del cambio, así que el estado no degrada el
+contraste del título ni de los iconos. El salto de color es perceptible sin
+animación (1,10–1,11 de luminancia relativa, el mismo orden que usa M3 para
+`surface`/`surface-container`); con `prefers-reduced-motion` la transición pasa
+a `none` y el cambio es instantáneo, que es lo que exige el criterio.
+
+### 7.5 Regresión
+
+- **Targets**: los 36 `icon-button` del preview miden **48 × 48**; el avatar,
+  32 × 32. `icon-button.css` no aparece en el commit.
+- **320 × 800**: desborde del documento **0** en `app-bar`, `navigation-rail`,
+  `tabs` y `dialog` (los «offenders» de rail/tabs/dialog viven dentro de sus
+  contenedores con scroll y ya estaban).
+- **css-audit**: 564 definidas / 540 usadas frente a **562 / 538** de `dffd38d`
+  (+3 tokens nuevos, −1 retirado). Las listas de «usadas y no definidas» (2) y
+  «definidas y no usadas» (26) son **idénticas** a la base: el diff de ambos
+  informes solo cambia en los totales.
+- **motion-audit**: salida **idéntica** a la base (37 archivos, P1 0 · P2 6 ·
+  P3 4); `app-bar.css` no aparece.
+- El diff de `app-bar.css` no toca ningún selector fuera de `.m3-app-bar*`.
+
+### 7.6 Accesibilidad
+
+- **Landmarks**: los 16 `<header>` del preview están dentro de un `<section>` y
+  el de la página dentro de `<main>`; `banner` implícitos = **0**, sin
+  duplicar. Jerarquía `h1` → `h2` correcta, título antes del apoyo en el DOM.
+- **Menú**: no hay botón de menú ni `aria-expanded`; el contrato no lo pide (el
+  leading es un `<button>` con `aria-label`). Nada que corregir.
+- **Foco**: `3px solid primary`, `outline-offset: -3` → anillo **dentro** del
+  target de 48, radio 24; medido con la pseudo-clase forzada por CDP, donde
+  `document.activeElement` y `matches(":focus-visible")` dan positivo.
+- **Forced colors**: borde inferior de 1 px `CanvasText`, `--scrolled` a
+  `Canvas`, toggle a `Highlight`, deshabilitado `GrayText` y capa de estado
+  oculta. Medido con `forced-colors=active`.
+
+### 7.7 Correcciones y descartes
+
+1. **P2 corregido — `--centered`.** El comentario del CSS, la nota del preview y
+   §4.5/§5 decían que centraba «aunque los lados no midan lo mismo». Se
+   reescriben con la condición de simetría y el dato medido. Sin cambio de
+   comportamiento: las alternativas rompen el no-solape.
+2. **P2 corregido — token retirado.** `--m3-app-bar-title-block-end` (12 / 24)
+   **sí desapareció** en `3e0774b`, contra lo que afirma §«Intro»
+   («los tokens `--m3-app-bar-*` se mantienen»). Su sustituto es
+   `--m3-app-bar-padding-block-end`. Era interno y no está en `ds-docs`, así que
+   se anota aquí en vez de reintroducir una propiedad sin uso.
+3. **P3 — `ds-docs/app-bar.md`** sigue con 152 y `headline-small` (§6.7). Fuera
+   del repositorio del paquete: no se toca.
+4. **P3 — 200 % de texto sobre 320.** El *documento* del preview desborda 280 px,
+   pero lo hacen los `<code>` largos de las notas (ocultando `h1/h2/p` el
+   desborde baja a 0); las barras no recortan ni desbordan. Es un artefacto de
+   la página de muestra, no del componente.
+
+## 8. Cierre
 
 - Archivos: `src/components/app-bar.css`, `preview/app-bar.html` y este
-  informe. Probe de medición en `tools/probes/app-bar-kit.js` (herramienta,
-  fuera del repositorio).
-- Commit: `feat(app-bar): paridad con el Material 3 Design Kit`. Sin push.
+  informe. Probes de medición en `tools/probes/app-bar-kit.js` y
+  `tools/probes/app-bar-adv-*.js` (herramientas, fuera del repositorio).
+- Commits: `feat(app-bar): paridad con el Material 3 Design Kit` y
+  `fix(app-bar): acota --centered al hueco entre navegacion y acciones`.
+  Sin push.

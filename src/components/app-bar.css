@@ -329,9 +329,14 @@
   padding-inline-start: var(--m3-app-bar-leading-space);
 }
 
-/* Small-centered del kit: el titular se centra en la barra. Con el mismo
- * padding a los dos lados, el centro del bloque coincide con el de la barra
- * aunque la navegación y las acciones no midan lo mismo. */
+/* Small-centered del kit: el titular se centra en el hueco que queda entre la
+ * navegación y las acciones, con el mismo padding a los dos lados. Ese hueco
+ * coincide con la barra cuando los dos lados miden lo mismo, que es la
+ * configuración del kit (un target de 48 a cada lado). Si un lado lleva dos
+ * acciones y el otro una, el centro se desplaza la mitad de la diferencia
+ * (24 px con 48/96): medir los dos lados pide `:has()`, y las rejillas
+ * alternativas (`1fr auto 1fr`) centran a costa de solapar el titular con los
+ * iconos cuando el texto es largo (medido a 320). */
 .m3-app-bar--centered .m3-app-bar__title-group,
 .m3-app-bar--centered .m3-app-bar__leading + .m3-app-bar__title-group {
   padding-inline: var(--m3-app-bar-title-inset);
