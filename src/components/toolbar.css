@@ -84,16 +84,23 @@
    Píldora del tamaño de su contenido: el consumidor decide dónde va. Para
    fijarla abajo, ver docs/toolbar.md (position: fixed + safe-area-inset); el
    componente no fija nada por sí solo.
-   `100%` es el bloque contenedor: el viewport cuando la barra es fixed. El
-   margen externo de 16 se descuenta para que nunca toque el borde. */
+   `100%` es el bloque contenedor: el viewport cuando la barra es fixed. */
 
 .m3-toolbar--floating {
   inline-size: fit-content;
-  /* El margen externo de 16 (ContainerExternalPadding) se descuenta del bloque
-     contenedor. El segundo término (`100dvw`) evita que una pista de grid o
-     flex dimensionada por max-content ensanche la barra más que la ventana. */
+  /* Dos techos: el bloque contenedor y la ventana menos el margen externo de 16
+     (ContainerExternalPadding), para que la píldora no toque el borde de la
+     pantalla cuando nadie la separa. `100dvw` también frena una pista de grid o
+     flex dimensionada por max-content.
+     Al contenedor NO se le resta el margen: a 320, una píldora de cuatro
+     acciones (220) dentro de una pista de 240 quedaba en 208, los 12 px que
+     faltaban los pagaba el relleno (el último icono tocaba la curva y su target
+     asomaba 4) y las acciones no pueden encogerse: los targets miden 48. El
+     aire con el borde lo pone el layout que la coloca, o el segundo término si
+     el contenedor llega al borde. Medido: 208 → 220 con el target a 8 de cada
+     extremo. */
   max-inline-size: min(
-    calc(100% - 2 * var(--m3-toolbar-external-margin)),
+    100%,
     calc(100dvw - 2 * var(--m3-toolbar-external-margin))
   );
   padding-inline: var(--m3-toolbar-floating-inset);
