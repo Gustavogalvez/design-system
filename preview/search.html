@@ -308,6 +308,36 @@
               deshabilitados en el markup.
             </p>
           </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Sin placeholder</p>
+            <form class="m3-search" role="search" aria-label="Búsqueda">
+              <span class="m3-search__leading" aria-hidden="true">
+                <span class="m3-icon">search</span>
+              </span>
+              <input
+                class="m3-search__input m3-field__input"
+                type="search"
+                value="informes 2026"
+                aria-label="Buscar sin placeholder"
+              />
+              <div class="m3-search__actions">
+                <button
+                  class="m3-icon-button m3-search__clear"
+                  type="button"
+                  data-m3-search-clear
+                  aria-label="Limpiar búsqueda"
+                >
+                  <span class="m3-icon" aria-hidden="true">cancel</span>
+                </button>
+              </div>
+            </form>
+            <p class="demo__state">
+              Con el behavior cargado, el limpiar también se retira al vaciar
+              este campo: el formulario recibe <code>data-m3-search-filled</code>
+              aunque no haya <code>placeholder</code> que consultar.
+            </p>
+          </div>
         </div>
 
         <div class="demo">

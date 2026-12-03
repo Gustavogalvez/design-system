@@ -1,12 +1,16 @@
 # Search — paridad con el Material 3 Design Kit
 
-**Veredicto: paridad alta.** La barra ya estaba a 56, radio full, `surface-container-high`,
-targets de 48 y hover del 8 %, pero el texto arrancaba a **48** y el slot inicial medía
-**24** (caja) en lugar del rango de 48 del kit. Ahora el contenedor lleva **padding 4**, el
-slot inicial es un **target de 48** y el texto empieza a **56**; la lupa sigue a 16 del
-borde y el target de la última acción a 4. También se incorpora la anatomía de los layouts
-activos del kit (volver y cerrar **dentro** de la barra), se corrige el limpiar cuando el
-campo no tenía `placeholder` y se alinea el `:hover` del campo compuesto con la guarda de
+**Veredicto: paridad alta, con una corrección de fondo.** La barra ya estaba a 56, radio
+full, `surface-container-high`, targets de 48 y hover del 8 %, pero el texto arrancaba a
+**48** y el slot inicial medía **24** (caja) en lugar del rango de 48 del kit. Ahora el
+contenedor lleva **padding 4**, el slot inicial es un **target de 48** y el texto empieza a
+**56**; la lupa sigue a 16 del borde y el target de la última acción a 4. También se
+incorpora la anatomía de los layouts activos del kit (volver y cerrar **dentro** de la
+barra). La primera pasada **no corrigió** el limpiar sin `placeholder`: añadió
+`placeholder` a los seis campos del preview, pero el CSS solo no puede describir el campo
+vacío sin `:placeholder-shown`. La re-verificación adversaria lo corrige con
+`data-m3-search-filled`, que mantiene `behaviors/search.js`, y deja el caso con
+`placeholder` resuelto en CSS. Se alinea el `:hover` del campo compuesto con la guarda de
 puntero fino. Se conservan todas las clases públicas (`.m3-search`, `__leading`,
 `__input`, `__actions`, `__clear`, `__avatar`, `--docked`, `.m3-search-view*`).
 
@@ -72,8 +76,12 @@ trailing (`Show 2nd trailing icon`). El icono inicial es un *instance swap*: el 
 - **Acciones**: `margin-inline-end: 4px` conserva la última acción con la caja a 8 y el
   target a **4** del borde, como el bloque trailing del kit. El hueco entre cajas sigue en
   8 para que dos targets de 48 queden contiguos.
-- **Limpiar**: se documenta que el campo necesita un `placeholder` (aunque sea un espacio)
-  porque `:placeholder-shown` es la única señal sin JS.
+- **Limpiar**: el CSS lo muestra con `:placeholder-shown`, que exige que el campo
+  declare un `placeholder`; el behavior añade `data-m3-search-filled` en `input` y
+  `search` (el evento con el que el navegador vacía `type=search` al pulsar Esc), así
+  que un campo **sin** `placeholder` también retira el botón al vaciarse. Sin behavior
+  y sin `placeholder` el botón queda oculto por defecto: nunca visible sobre un campo
+  vacío.
 - **Composición con `.m3-field`**: el reset de geometría del `:hover` se mueve dentro de
   `@media (hover: hover) and (pointer: fine)`, como el hover del propio campo. Sin cambio
   visual; desaparece el P2 del `motion-audit`.
@@ -87,9 +95,13 @@ trailing (`Show 2nd trailing icon`). El icono inicial es un *instance swap*: el 
 - **Anatomía del kit** como tercera demo de «Vista de búsqueda»: cabecera de 56 con
   `--m3-search-view-inline: 12px`, volver en `__leading` (sin `aria-hidden`) y cerrar en
   `__actions`. Mide lo que el kit: cabecera 56, barra a 12, glifo a 16, texto a 56 y
-  cierre a 4 del borde.
+  cierre con la caja a 8 y el target a 4 del borde de la barra.
 - **Placeholders** en los seis campos que solo tenían valor (`informes 2026`, `registros`,
-  `servidor apagado`, `claro`, `سجل`, `notas`) para que el limpiar se retire al vaciar.
+  `servidor apagado`, `claro`, `سجل`, `notas`) para que el limpiar se retire al vaciar
+  también sin behavior.
+- **Demo sin `placeholder`** al final de «Barra»: campo con valor y limpiar, sin
+  `placeholder`. Es el caso que el CSS solo no puede resolver y que el behavior cubre con
+  `data-m3-search-filled`; Esc y el propio botón lo vacían y lo retiran.
 - **Medidas**: bloque nuevo con los valores del kit (56, 28, 4, 48, 56, 8/10 %, avatar 30,
   38 %, 360–720 y cabeceras 72/56).
 - **Textos de la barra** actualizados (target de 48, texto a 56) y **cortes de palabra** en
@@ -122,35 +134,42 @@ kit en el preview: cabecera **56** con `padding 0 12`, barra **318** a 12 en una
 
 RTL: el slot inicial queda a la derecha (left 442 de 494, glyph 454, texto a 56 desde la
 derecha, acciones a 8 del borde izquierdo) y el texto del campo usa `padding-inline`
-lógico. 320 px: quince barras, alto 56, texto a 56, `scrollWidth = clientWidth = 320`.
+lógico. 320 px: dieciséis barras (incluye la demo sin `placeholder` y el modal cerrado),
+alto 56, texto a 56, `scrollWidth = clientWidth = 320`.
 
 ## 5. Verificación
 
 ```powershell
-# Geometría del kit (1280 × 900)
+# Geometría del kit (1280 × 900 y 320 × 800)
 .\tools\ds-probe.ps1 -Page preview/search.html -Repo design-system\.worktrees\inputs `
-  -Width 1280 -Height 900 -Mode json -Local -Eval <probe-local>
-# 15 barras · padding 0/4 · leading 48 a 4 · glifo 16 · texto 56 · acciones 4 al borde
-# consola []
+  -Width 1280 -Height 800 -Mode json -Local -Eval tools\probes\search-adv-geom.js
+.\tools\ds-probe.ps1 -Page preview/search.html -Repo design-system\.worktrees\inputs `
+  -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\search-adv-geom.js
+# 16 barras · padding 0/4 · leading 48 a 4 · glifo 16 · texto 56 · caja 8 / target 4 ·
+# targets contiguos (188-236-284 a 320) · texto fuera de los targets · consola []
 
-# Sin desborde a 320
-.\tools\ds-probe.ps1 -Page preview/search.html -Repo design-system\.worktrees\inputs `
-  -Width 320 -Height 800 -Mode json -Local
-# scrollWidth 320 = clientWidth 320 · consola []
+# Limpiar: Esc, Espacio y campo sin placeholder (barra real del demo)
+node tools/cdp-keys.js --url http://127.0.0.1:PORT/preview/search.html#real-a `
+  --setup tools/probes/search-adv-real-setup.js --keys Escape `
+  --after tools/probes/search-adv-real-after.js
+# con placeholder: value "" · display none · fuera del orden · filled false
+node tools/cdp-keys.js --url …/preview/search.html#real-b --setup … --keys Escape --after …
+# sin placeholder: value "" · display none · fuera del orden · filled false
+node tools/cdp-keys.js --url …/preview/search.html#real-clear --setup … --keys Space --after …
+# Espacio en el limpiar: value "" · foco vuelve al input · display none
 
 # Estados, forced-colors, puntero grueso y árbol de accesibilidad
 # (serve.js + tools/cdp-states.js --url http://127.0.0.1:PORT/preview/search.html)
-# hover 0.08 · active 0.10 · foco 2px · AX limpio · consola []
-
-# Teclado
-# Esc en el campo con texto: value "" y limpiar display none (nativo de type=search)
-# Tab + Space en el limpiar: value "" y foco de vuelta en el input
-# Space en el disparador: dialog open, aria-expanded true, foco dentro
-# Esc en la vista: dialog cerrado, aria-expanded false, foco al disparador
+# hover 0.08 · active 0.10 · foco 2px + offset 2 · HC borde 1px (desfase 1px) · AX limpio
 
 # 200 % de texto
-# (serve.js + tools/adv-run.js --root-font 32)
-# 320: scrollWidth 320 = clientWidth 320 · 1280: scrollWidth 1280, barras de 328
+# (adv-run.js --root-font 32) 320: scrollWidth 320 = clientWidth 320 · 1280: 1280
+
+# Regresión de field y de la galería a 320
+.\tools\ds-probe.ps1 -Page preview/field.html -Repo <b5bf1e9^> … -Eval tools\probes\search-adv-field.js
+# 14 campos idénticos antes/después a 1280 y 320
+.\tools\ds-probe.ps1 -Page preview.html -Repo … -Width 320 -Eval tools\probes\page-overflow.js
+# desborde 208 preexistente de la galería, idéntico antes/después (no es del componente)
 
 node tools/css-audit.js ...    # 42 archivos · PROBLEMAS: 0
 node tools/motion-audit.js ... # P1 0 · P2 4 · search.css sin hallazgos
@@ -158,12 +177,17 @@ node tools/motion-audit.js ... # P1 0 · P2 4 · search.css sin hallazgos
 
 Árbol de accesibilidad: el `<form>` expone `role=search` con nombre «Búsqueda»; el input
 `role=searchbox` con «Buscar en el sistema»; el limpiar es un `button` con «Limpiar
-búsqueda» y `tabIndex 0`; la cabecera de la vista es `sectionheader`. El behavior deja
-`aria-expanded` en el disparador y devuelve el foco al cerrar.
+búsqueda» cuando está visible (con `display:none` sale del orden de tabulación y del
+árbol); la cabecera de la vista es `sectionheader`. El behavior deja `aria-expanded` en el
+disparador (`hasPopup: dialog`) y devuelve el foco al cerrar.
 
 **Nota**: `tools/probes/search-kit.js`, que aparece en el enunciado, no existe en el repo
 (como pasó con `field-kit.js`); la medición se hizo con un probe equivalente fuera del
-árbol de trabajo. No se añadieron ficheros de sondeo al paquete.
+árbol de trabajo. La re-verificación adversaria usa `tools/probes/search-adv-geom.js`,
+`search-adv-states.js`, `search-adv-real-setup.js`, `search-adv-real-after.js`,
+`search-adv-modal-setup.js`, `search-adv-modal-after.js`, `search-adv-token.js`,
+`search-adv-field.js` y `page-overflow.js`, todos fuera del paquete. No se añadieron
+ficheros de sondeo al paquete.
 
 ## 6. Desviaciones aceptadas
 
@@ -182,9 +206,10 @@ búsqueda» y `tabIndex 0`; la cabecera de la vista es `sectionheader`. El behav
 4. **Glifo por defecto.** El kit dibuja `menu` en el slot inicial; el paquete usa `search`
    (la guía admite los dos y el *instance swap* del kit lo permite).
 5. **Limpiar condicionado.** El kit publica el trailing siempre; el paquete muestra el
-   limpiar solo con texto (guía de Search y comportamiento del paquete). Requiere
-   `placeholder` en el campo: si no lo hay, `:placeholder-shown` no puede describir el
-   estado vacío sin JS.
+   limpiar solo con texto. Con `placeholder`, `:placeholder-shown` lo resuelve sin JS. Sin
+   `placeholder`, `behaviors/search.js` mantiene `data-m3-search-filled` (tecleo, pegado,
+   Esc y el propio botón). Sin behavior y sin `placeholder` el botón queda oculto por
+   defecto en lugar de quedar visible sobre un campo vacío.
 6. **Radios y tokens de motion.** Se mantiene `--md-sys-shape-corner-full` (999) en lugar
    de 28: a 56 de alto el resultado es el mismo círculo y el token es el publicado para
    `ContainerShape CornerFull`.
@@ -200,3 +225,88 @@ búsqueda» y `tabIndex 0`; la cabecera de la vista es `sectionheader`. El behav
 10. **Tokens renombrados.** `--m3-search-leading-space` desaparece (padding del contenedor
     pasa a `--m3-search-edge`); los tokens son internos del componente y no hay consumidores
     en el paquete fuera de `search.css`.
+## 7. Re-verificación adversaria
+
+Pasada independiente sobre `b5bf1e9` con `tools/probes/search-adv-*.js` (geometría,
+estados, teclado, modal y regresión). **Un P1** corregido y tres hallazgos menores
+documentados.
+
+### P1 — El limpiar sin `placeholder` seguía roto (corregido)
+
+El commit afirmaba haberlo corregido, pero solo añadió `placeholder` a los seis campos
+del preview. Reproducción sobre una barra real con `value="informes 2026"` y el atributo
+`placeholder` retirado: Esc vaciaba el campo (`value ""`, eventos `input` y
+`search`) y el limpiar seguía en `display:grid` y en el orden de tabulación.
+`:placeholder-shown` no puede describir un campo sin `placeholder`, así que el CSS
+solo no alcanza.
+
+Corrección:
+
+- `behaviors/search.js` mantiene `data-m3-search-filled="true|false"` en el formulario
+  desde `input` y `search` (Esc nativo de `type=search`), al cablear y al copiar el
+  valor a la vista.
+- `search.css` exige `[placeholder]` en la regla de `:placeholder-shown` y añade la
+  regla de `data-m3-search-filled`. Sin behavior y sin `placeholder` el botón queda
+  oculto; con behavior funciona en ambos casos.
+
+Medido con `cdp-keys` (Esc real):
+
+| Caso | Valor | Limpiar | En tabulación | `filled` |
+|---|---|---|---|---|
+| con `placeholder` + Esc | `""` | `none` | no | `false` |
+| **sin** `placeholder` + Esc | `""` | **`none`** | **no** | `false` |
+| sin `placeholder`, con valor | `informes 2026` | `grid` | sí | `true` |
+| Espacio sobre el limpiar | `""` | `none` | no | `false` (foco al input) |
+
+### Geometría (sin cambios tras la corrección)
+
+16 barras a 1280 y 320, todas: alto 56, `padding 0 4`, slot 48 a 4, glifo a 16, texto a
+56, última caja a 8 y target a 4, targets contiguos y texto (caja de contenido) fuera de
+todo target. A 320 con dos acciones el input mide 136 y su contenido termina exactamente
+donde empieza el target del limpiar (188); no hay texto bajo el botón ni solape entre
+targets (188-236-236-284). RTL: texto a 56 desde la derecha y acciones a 4 del borde
+izquierdo. 200 % de texto: 320/320 y 1280/1280, barras de 56, sin desborde.
+
+**Token `--m3-search-view-inline`**: declarado en `.m3-search-view`, así que un valor
+en `html`/`body` no lo filtra: las seis vistas clásicas siguen a `4px` y la del kit a
+`12px` con `--m3-search-view-inline: 20px` en la raíz. Cabecera del kit 56, barra a
+12, volver/cerrar con caja a 8 y target a 4 dentro de la barra.
+
+### Contraste, foco y alto contraste
+
+`surface-container-high` generado: oscuro `rgb(37,27,51)` / claro `rgb(241,227,255)`.
+
+| | Texto | Placeholder / icono |
+|---|---|---|
+| Oscuro | 13.07:1 | 7.14:1 |
+| Claro | 10.40:1 | 5.24:1 |
+
+Foco: `2px solid primary` con `outline-offset: 2px` (dentro de la tarjeta docked,
+`-2px`). `forced-colors`: borde `1px CanvasText`, sin sombra; el contenido se
+desplaza exactamente 1 px (input x 57, glifo 17) y la caja sigue a 56.
+
+### AX y modal
+
+`search` con nombre, `searchbox` con nombre, botones con nombre, limpiar fuera del
+orden cuando está oculto. Modal a 320: `dialog.open`, `:modal`, foco en el input,
+`aria-expanded="true"` y `aria-haspopup="dialog"`; Esc cierra, `aria-expanded`
+vuelve a `false` y el foco regresa al disparador; la página no desborda (305/320 con el
+diálogo abierto).
+
+### Regresión
+
+- `preview/field.html`: 14 campos idénticos antes/después de `b5bf1e9` a 1280 y 320
+  (medido sobre el árbol de `b5bf1e9^`).
+- `preview.html` a 320: desborde de 208 px **preexistente** (idéntico en `b5bf1e9^`),
+  de la galería; no lo introduce el componente. Queda como P2 fuera de este alcance.
+- `css-audit`: 0 problemas. `motion-audit`: P1 0, P2 4 (ninguno en `search.css`).
+
+### Hallazgos restantes
+
+- **P2** `preview.html` a 320 desborda 208 px (preexistente, ajeno a Search).
+- **P3** `--m3-search-view-inline` solo se puede sobrescribir en la propia vista o con
+  una regla que la apunte; un valor heredado se ignora por diseño para no filtrar a las
+  vistas clásicas. No está documentado fuera de este informe.
+- **P3** la demo del kit fija `--m3-search-view-inline` y
+  `--m3-search-view-header-height` con `style` en línea; un modificador público sería
+  más reutilizable.
