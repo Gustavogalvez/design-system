@@ -15,6 +15,9 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/checkbox.css" />
+    <link rel="stylesheet" href="../src/components/radio.css" />
+    <link rel="stylesheet" href="../src/components/switch.css" />
     <link rel="stylesheet" href="../src/components/list.css" />
     <style>
       body {
@@ -87,8 +90,9 @@
         <p class="m3-type-body-large">
           Filas de 56, 72 y 88 dp sobre <code>&lt;ul&gt;</code>/<code>&lt;li&gt;</code>.
           El ítem interactivo es un enlace o un botón que ocupa toda la fila; no
-          se anidan acciones. Pasa el cursor y tabula para ver hover, foco y
-          pulsado.
+          se anidan acciones. La fila con un control al final es estática: el
+          control es el único target. Pasa el cursor y tabula para ver hover,
+          foco y pulsado.
         </p>
       </header>
 
@@ -96,7 +100,8 @@
         <h2 class="m3-type-title-large m3-type--emphasized">Alturas</h2>
         <p class="hint m3-type-body-medium">
           La clase describe las líneas de contenido; la altura es un mínimo y la
-          fila crece con el texto.
+          fila crece con el texto. El colchón vertical es 4 (12 a tres líneas):
+          así una fila de una línea con un control de 48 sigue midiendo 56.
         </p>
         <div class="cols">
           <div class="demo">
@@ -172,7 +177,7 @@
                   </span>
                   <span class="m3-list__text">
                     <span class="m3-list__overline">Avisos</span>
-                    <span class="m3-list__label">Servidor el servidor de ejemplo</span>
+                    <span class="m3-list__label">Servidor local</span>
                     <span class="m3-list__supporting"
                       >Se reinició anoche.</span
                     >
@@ -232,6 +237,167 @@
                     <span class="m3-list__supporting">ComfyUI · el equipo de pruebas</span>
                   </span>
                   <span class="m3-list__trailing">Abrir</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="trailing">
+        <h2 class="m3-type-title-large m3-type--emphasized">Trailing</h2>
+        <p class="hint m3-type-body-medium">
+          Texto, icono y controles de selección. La fila con control es estática:
+          el control es el único target (48 de mínimo) y toma su nombre de la
+          etiqueta de la fila. Nunca se anida dentro de un enlace o de un botón.
+        </p>
+        <div class="cols">
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Checkbox · 56 dp</p>
+            <ul class="m3-list">
+              <li class="m3-list__item">
+                <div class="m3-list__row">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">wifi</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label" id="pv-list-wifi">Wi-Fi</span>
+                  </span>
+                  <span class="m3-list__trailing">
+                    <label class="m3-checkbox">
+                      <input
+                        class="m3-checkbox__input"
+                        type="checkbox"
+                        aria-labelledby="pv-list-wifi"
+                        checked
+                      />
+                      <span class="m3-checkbox__box" aria-hidden="true">
+                        <span class="m3-checkbox__state"></span>
+                      </span>
+                    </label>
+                  </span>
+                </div>
+              </li>
+              <li class="m3-list__item">
+                <div class="m3-list__row">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">bluetooth</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label" id="pv-list-bluetooth"
+                      >Bluetooth</span
+                    >
+                  </span>
+                  <span class="m3-list__trailing">
+                    <label class="m3-checkbox">
+                      <input
+                        class="m3-checkbox__input"
+                        type="checkbox"
+                        aria-labelledby="pv-list-bluetooth"
+                      />
+                      <span class="m3-checkbox__box" aria-hidden="true">
+                        <span class="m3-checkbox__state"></span>
+                      </span>
+                    </label>
+                  </span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Radio · 72 dp</p>
+            <fieldset class="m3-radio-group">
+              <legend class="visually-hidden">Tema de la interfaz</legend>
+              <ul class="m3-list">
+                <li class="m3-list__item m3-list__item--two-line">
+                  <div class="m3-list__row">
+                    <span class="m3-list__text">
+                      <span class="m3-list__label" id="pv-list-claro">Claro</span>
+                      <span class="m3-list__supporting">Tema de día</span>
+                    </span>
+                    <span class="m3-list__trailing">
+                      <div class="m3-radio">
+                        <input
+                          class="m3-radio__input"
+                          type="radio"
+                          name="pv-list-tema"
+                          id="pv-list-tema-claro"
+                          aria-labelledby="pv-list-claro"
+                          checked
+                        />
+                        <label
+                          class="m3-radio__label"
+                          for="pv-list-tema-claro"
+                        >
+                          <span class="m3-radio__control" aria-hidden="true">
+                            <span class="m3-radio__dot"></span>
+                          </span>
+                        </label>
+                      </div>
+                    </span>
+                  </div>
+                </li>
+                <li class="m3-list__item m3-list__item--two-line">
+                  <div class="m3-list__row">
+                    <span class="m3-list__text">
+                      <span class="m3-list__label" id="pv-list-oscuro">Oscuro</span>
+                      <span class="m3-list__supporting">Tema de noche</span>
+                    </span>
+                    <span class="m3-list__trailing">
+                      <div class="m3-radio">
+                        <input
+                          class="m3-radio__input"
+                          type="radio"
+                          name="pv-list-tema"
+                          id="pv-list-tema-oscuro"
+                          aria-labelledby="pv-list-oscuro"
+                        />
+                        <label
+                          class="m3-radio__label"
+                          for="pv-list-tema-oscuro"
+                        >
+                          <span class="m3-radio__control" aria-hidden="true">
+                            <span class="m3-radio__dot"></span>
+                          </span>
+                        </label>
+                      </div>
+                    </span>
+                  </div>
+                </li>
+              </ul>
+            </fieldset>
+          </div>
+
+          <div class="demo">
+            <p class="demo__title m3-type-label-medium">Switch · 72 dp</p>
+            <ul class="m3-list">
+              <li class="m3-list__item m3-list__item--two-line">
+                <div class="m3-list__row">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">bedtime</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label" id="pv-list-noche"
+                      >Modo nocturno</span
+                    >
+                    <span class="m3-list__supporting">Atenúa la pantalla</span>
+                  </span>
+                  <span class="m3-list__trailing">
+                    <label class="m3-switch">
+                      <input
+                        class="m3-switch__input"
+                        type="checkbox"
+                        role="switch"
+                        aria-labelledby="pv-list-noche"
+                        checked
+                      />
+                      <span class="m3-switch__track" aria-hidden="true">
+                        <span class="m3-switch__state"></span>
+                        <span class="m3-switch__thumb"></span>
+                      </span>
+                    </label>
+                  </span>
                 </div>
               </li>
             </ul>
@@ -313,7 +479,7 @@
         <h2 class="m3-type-title-large m3-type--emphasized">Seleccionada</h2>
         <p class="hint m3-type-body-medium">
           <code>aria-current="page"</code> más el check del markup. El fondo, el
-          peso bold y el icono son tres señales, no solo color.
+          peso enfatizado y el icono son tres señales, no solo color.
         </p>
         <div class="narrow">
           <ul class="m3-list">
@@ -428,6 +594,51 @@
                 </span>
                 <span class="m3-list__trailing">Hoy</span>
               </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="subcabecera">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Subcabecera de sección
+        </h2>
+        <p class="hint m3-type-body-medium">
+          Tile de 48 dp, 16 de sangría y <code>label large</code> (14/20 · 500)
+          en <code>on-surface-variant</code>. El kit de Lists no la publica: la
+          medida viene de la tabla de M3 y del subhead del divisor. Va fuera del
+          <code>&lt;ul&gt;</code>, como encabezado del bloque, para no romper la
+          semántica de lista.
+        </p>
+        <div class="narrow">
+          <h3 class="m3-list__subheader">Cuenta</h3>
+          <ul class="m3-list">
+            <li class="m3-list__item">
+              <a class="m3-list__row" href="#subcabecera">
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Gustavo A.</span>
+                </span>
+                <span class="m3-list__trailing">Admin</span>
+              </a>
+            </li>
+          </ul>
+          <h3 class="m3-list__subheader">Preferencias</h3>
+          <ul class="m3-list">
+            <li class="m3-list__item">
+              <a class="m3-list__row" href="#subcabecera">
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Tema</span>
+                </span>
+                <span class="m3-list__trailing">Oscuro</span>
+              </a>
+            </li>
+            <li class="m3-list__item">
+              <a class="m3-list__row" href="#subcabecera">
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Idioma</span>
+                </span>
+                <span class="m3-list__trailing">Español</span>
+              </a>
             </li>
           </ul>
         </div>
