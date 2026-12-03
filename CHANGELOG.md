@@ -3,6 +3,13 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.4.1 — 2026-12-03
+
+### Documentación
+
+- El README enlaza la **demo pública**: <https://design-system.ggalvez.cl> y su
+  galería en `/gallery.html`. Sin cambios de código ni de API.
+
 ## 0.4.0 — 2026-12-03
 
 Paridad con el **Material 3 Design Kit** componente a componente (37
