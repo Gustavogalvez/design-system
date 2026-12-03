@@ -50,10 +50,10 @@ modela error ni etiqueta; este componente tampoco los añade.
 | Hover → Foco → Pulsado (apagado) | pomo sube a `on-surface-variant` (`#49454F`); capa `on-surface` al **8 / 10 / 10 %** | `25361` → `25367` → `25373` |
 | Encendido | track `primary` (`#6750A4`), pomo `on-primary` (`#FFFFFF`) | `54446:25290` |
 | Hover → Foco → Pulsado (encendido) | pomo baja a `primary-container` (`#EADDFF`); capa `primary` al **8 / 10 / 10 %**; icono `on-primary-container` (`#4F378A`) | `25296` → `25302` → `25308` |
-| Deshabilitado encendido | track `on-surface` al **10 %**; pomo `surface` (`#FEF7FF`); icono `on-surface` al **38 %** | `54446:25314` |
+| Deshabilitado encendido | track `on-surface` al **10 %**; pomo `surface` (`#FEF7FF`); icono `on-surface` al **38 %** | `54446:25314` (pomo) / `54446:25348` (icono) |
 | Deshabilitado apagado | track `surface-variant` (`#E7E0EC`) al **10 %**; borde `on-surface` al **10 %**; pomo `on-surface` al **38 %** | `54446:25379` |
 | Focus indicator | instancia **56 × 36**, trazo **3** `OUTSIDE`, radio full, `secondary` (`#625B71`) | `58730:36921` |
-| Transición | el set no declara reacciones de prototipo | — |
+| Transición | el `Target` de cada variante declara reacciones de prototipo: hover → reposo y press → pulsado, `SMART_ANIMATE` de **200 ms** `cubic-bezier(0.2, 0, 0, 1)` | `54446:25363` |
 
 El icono del apagado (`Icon=True`) es una X en un pomo de **24** (`25385`), no
 de 16: cambiar el diámetro con el estado es lo que el paquete evita (§6.2).
@@ -109,9 +109,10 @@ Solo `src/components/switch.css` y `preview/switch.html`.
 - **Preview**: los estados simulados ahora cambian también el color del pomo
   (y el check encendido); la fila «Encendido pulsado» medía 24 px porque su
   regla perdía especificidad contra la de `:checked`, y ahora mide 28 con el
-  inset 22 como el componente real. Se añadió `aria-describedby` con `id` en
-  los seis apoyos que lo prometían, y las notas de estados y deshabilitados
-  describen los colores nuevos.
+  inset 22 como el componente real. Se añadieron `aria-labelledby` (texto
+  principal) y `aria-describedby` (apoyo) en los seis apoyos que lo prometían;
+  así el nombre no repite la descripción. Y las notas de estados y
+  deshabilitados describen los colores nuevos.
 
 Ninguna regla existente se movió de orden salvo las de estado, agrupadas en el
 mismo bloque. No se reformateó nada más y las clases públicas son las mismas.
@@ -153,7 +154,10 @@ pomo con desvío 0 en x e y; icono de 16 en todos.
 - 320 × 800: `docOverflowX` 0. El único elemento que supera el viewport es el
   `<code>` del bloque «Contrato», que vive en un `pre` con scroll propio.
 - Tema claro: encendido con pomo `#FEF7FF` y check `#6F4EA1` (6,09); apagado
-  con borde `#8573A0` sobre `#ECDCFF`; deshabilitado con track y pomo al 38 %.
+  con borde `#8573A0` sobre `#ECDCFF`. El deshabilitado *apagado* del preview
+  queda con track al 12 % y pomo al 38 %; el deshabilitado *encendido*, medido
+  en un clon dentro del contenedor claro, da track `#E4DCE9`, pomo `#FEF7FF`
+  (1,27:1) y check efectivo 2,13:1, el mismo hueco que dibuja el kit (§8).
 
 ### 5.3 Auditorías
 
@@ -168,8 +172,8 @@ pomo con desvío 0 en x e y; icono de 16 en todos.
 | Comprobación | Resultado |
 |---|---|
 | Rol nativo | `checkbox` + `role="switch"`; estado en `checked` |
-| Nombre | el texto de la fila (label envolvente) |
-| Descripción | `aria-describedby` en las filas con texto de apoyo |
+| Nombre | el texto principal; `aria-labelledby` en las filas con apoyo para que el apoyo no se cuele en el nombre |
+| Descripción | `aria-describedby` al apoyo, sin duplicar el nombre (árbol AX: «Notificaciones» / «Avisos de estado del laboratorio.») |
 | Foco | anillo 3 px a 2 px, visible solo con `:focus-visible` |
 | Target | alto ≥ 48 en todas las filas |
 | Pulsado | el pomo crece a 28 sin salir del track (2–30 / 22–50) |
@@ -196,9 +200,10 @@ pomo con desvío 0 en x e y; icono de 16 en todos.
    `on-primary-container`, que sobre `primary-container` da 6,10 / 6,05.
 5. **Etiqueta y apoyo.** `body-large` 16/24 y `body-small` de apoyo son
    decisión del paquete; el kit no modela texto.
-6. **Movimiento.** El set del kit no declara reacciones de prototipo. El
-   paquete conserva `spatial fast` (350 ms) para posición y tamaño y
-   `effects fast` (150 ms) para color y opacidad, como el resto de inputs.
+6. **Movimiento.** El kit declara `SMART_ANIMATE` de 200 ms al salir del hover
+   y al pulsar (`54446:25363`). El paquete conserva `spatial fast` (350 ms) para
+   posición y tamaño y `effects fast` (150 ms) para color y opacidad, como el
+   resto de inputs: una diferencia de sistema, no una ausencia de referencia.
 7. **Error.** El kit no tiene variantes de error para Switch y M3 tampoco las
    define; no se añade ningún estado nuevo.
 
@@ -212,7 +217,7 @@ el cambio se ve completo. Es una consecuencia de la paleta, no del estado.
 | Archivo | Cambio |
 |---|---|
 | `src/components/switch.css` | capa de estado con token privado; énfasis del pomo en hover, foco y pulsado; colores del deshabilitado; transición de color de capa e icono; comentarios |
-| `preview/switch.html` | simulación de estados corregida (color del pomo y pulsado real de 28); `aria-describedby` en las filas con apoyo; notas al día |
+| `preview/switch.html` | simulación de estados corregida (color del pomo y pulsado real de 28); `aria-labelledby` + `aria-describedby` en las filas con apoyo; notas al día |
 | `ds-reports/m3-kit-parity/switch.md` | este informe |
 | `tools/probes/switch-kit.js` (fuera del paquete) | matriz de 10 estados + barrido del preview, RTL y target |
 
@@ -226,3 +231,97 @@ el cambio se ve completo. Es una consecuencia de la paleta, no del estado.
 ```
 
 Debe salir `checks: 248, failures: 0`, `docOverflowX: 0` y `PROBLEMAS: 0`.
+
+## 9. Re-verificación adversaria
+
+Sobre `134f15a`, con el mismo worktree. El probe del informe (`switch-kit.js`)
+sustituye `:hover`, `:active` y `:focus-visible` por clases; aquí se repitió
+con pseudo-clases forzadas por CDP (`CSS.forcePseudoState`), con ratón real
+(`mouseMoved` / `mousePressed`) y con Tab/Espacio/Enter reales. Los colores se
+compusieron con canvas (el estado layer es translúcido y el deshabilitado usa
+`color-mix`) y el contraste se calculó sobre el compuesto, no sobre el token.
+El árbol AX se leyó con `Accessibility.getFullAXTree`.
+
+### 9.1 Hallazgos
+
+| # | Hallazgo | Severidad | Estado |
+|---|---|---|---|
+| 1 | Las seis filas con apoyo anunciaban el texto dos veces: el nombre del `label` ya incluía el apoyo y `aria-describedby` lo repetía como descripción («Notificaciones Avisos de estado del laboratorio.» + «Avisos de estado del laboratorio.»). El informe afirmaba lo contrario. | **P2** | Corregido: `aria-labelledby` al texto principal + `aria-describedby` al apoyo. El árbol AX queda en «Notificaciones» / «Avisos de estado del laboratorio.» |
+| 2 | El informe decía que «el set no declara reacciones de prototipo». Falso: el `Target` de las variantes (`54446:25363`) declara hover → reposo y press → pulsado con `SMART_ANIMATE` de 200 ms. La desviación de 350/150 ms existe, pero no por ausencia de referencia. | P3 | Informe corregido |
+| 3 | El tema claro se describía como «deshabilitado con track y pomo al 38 %». El preview solo trae el deshabilitado *apagado* (track 12 %, pomo 38 %) y el *encendido* no estaba medido. En un clon claro: track `#E4DCE9`, pomo `#FEF7FF` (1,27:1), check efectivo 2,13:1. | P3 | Informe corregido; el hueco es el del kit y 1.4.11 exime al deshabilitado |
+| 4 | La fila «icono del deshabilitado encendido» citaba `54446:25314`, que es `Icon=False`; el icono está en `54446:25348` (vector `#1D1B20`, nodo al 38 %). | P3 | Informe corregido |
+| 5 | En `forced-colors`, la capa de estado es `CanvasText` pero conserva `opacity: .08/.10`; sobre `Canvas` compone ≈ `#141414` (1,15:1) y el hover/pulsado no se ve. Es anterior a este commit y no lo toca. | P3 | Anotado, sin cambio (fuera del alcance) |
+| 6 | A 200 % de texto (raíz 32 px a 320) y a 160 px de viewport (200 % de zoom de 320) la página desborda 91 / 79 px por las columnas de demostración (`.stack`, `.settings`, el `label` de RTL), no por el switch: el track sigue en 52 × 32, el pomo dentro y el target en 80. | P3 | Anotado; es layout del preview, no del componente |
+
+El defecto P2 no era una regresión visual: era el patrón que el preview
+documenta. Antes del commit el apoyo también formaba parte del nombre, pero no
+se repetía; el commit añadió el `aria-describedby` y con él la duplicación.
+
+### 9.2 Estados y contraste, medidos
+
+| Caso (oscuro) | Track | Borde | Pomo | Capa | Icono | Contraste |
+|---|---|---|---|---|---|---|
+| Encendido reposo | `#E1CBFF` | `#E1CBFF` | `#543E76` (24) | 0 | `#E1CBFF` | icono/pomo **6,10**; track/página 13,06 |
+| Encendido hover/foco/pulsado | idem | idem | `#D5BBFC` | 8 / 10 / 10 % `primary` | `#4B356C` | icono/pomo 6,10; icono/track 7,01; **pomo/track 1,15** |
+| Apagado reposo | `#2B203D` | `#7D6F90` | `#7D6F90` (16) | 0 | – | pomo/track **3,30**; borde/página 4,19 |
+| Apagado hover/foco/pulsado | idem | idem | `#B4A5C8` | 8 / 10 / 10 % `on-surface` | – | pomo/track **6,65**; capa compuesta sobre track `#3B2F4D` / `#3F3350` |
+| Deshab. apagado | `#140D1E` | `#262031` | 38 % `#5B5268` | 0 | – | pomo/track 2,58; track/página 1,02; borde/página 1,23 |
+| Deshab. encendido | `#262031` | transparente | `surface` `#110B1A` | 0 | `on-surface` 38 % → `#655C71` | pomo/track 1,23; icono/pomo **3,06** |
+
+En claro: encendido `#6F4EA1` / `#FEF7FF`, check **6,09**; hover `#D2B3FF`
+(3,55 contra el track) con check `#4B2A7C` (6,05); apagado `#ECDCFF` con borde
+`#8573A0` (3,83 contra la página) y pomo 3,28.
+
+Las opacidades 8/10/10 y los colores de capa (`on-surface` apagado, `primary`
+encendido) se confirman con el pseudo-estado forzado. El pomo pasa de 16 a 24 y
+a 28 con el centro fijo (16 px apagado, 36 px encendido), la capa mide 40 × 40
+con desvío 0 y el check de 16 no se recorta en ningún estado.
+
+### 9.3 La pareja 1,15 de noche
+
+El pomo `primary-container` sobre el track `primary` queda a 1,15:1 en hover,
+foco y pulsado en oscuro. **No es una violación de 1.4.11**: el estado
+seleccionado se identifica por (a) el relleno del track, que pasa de
+`surface-container-highest` a `primary` (**10,31:1** entre ambos) y está
+delimitado por el borde a 4,19:1 contra la página; (b) la posición del pomo, y
+(c) el check, que pasa de claro a oscuro con 6,10:1 sobre el pomo y 7,01:1 sobre
+el track. El contorno del pomo no es la única información necesaria para
+identificar el estado, así que el check basta. Si el generador de paleta
+cambiara `primary-container` oscuro, conviene revisar el par; hoy es una
+consecuencia de la paleta y el kit hace lo mismo con sus tokens.
+
+### 9.4 AX y teclado
+
+- `role="switch"` + `checkbox` nativo; `checked` expuesto; sin `aria-checked`.
+- Nombre y descripción ya separados (9.1 #1), incluidos los dos deshabilitados.
+- Tab enfoca el `input` (1 × 1, `opacity: 0`), `:focus-visible` es verdadero y
+  el track pinta `outline: 3px solid` a 2 px (`#E1CBFF`).
+- Espacio alterna (10 → 9 encendidos); Enter no (sigue en 10).
+- Target de 48 de alto en todas las filas (58 con apoyo; 80 con texto al 200 %).
+- Deshabilitados: no reciben foco ni hover ni pulsado; el pomo no crece.
+
+### 9.5 RTL, 320 y 200 %
+
+Con un clon apagado de la fila RTL: encendido a 4 px del borde izquierdo y
+apagado a 8 px del derecho (espejo de 24/8); pulsado 2–30 / 22–50, siempre
+dentro del track. A 320 × 800, `docOverflowX` 0 y ninguna etiqueta desborda. A
+200 % de texto y a 160 px de viewport el track no cambia y el pomo sigue dentro;
+el desborde observado es de las columnas del preview (9.1 #6).
+
+### 9.6 Regresión
+
+`git diff d68c40a 134f15a --stat -- src` solo lista `switch.css`; `radio.css` y
+`checkbox.css` dan 0 líneas de diferencia. `css-audit` sigue en 0 problemas para
+el paquete (los 2 indefinidos y 25 sin usar son de otros componentes),
+`motion-audit` no tiene entrada para `switch.css`, `switch-kit.js` da 248/0 a
+1280 y a 320, y el preview a 320 no desborda. El patrón de `radio` y `checkbox`
+no cambia.
+
+### 9.7 Veredicto
+
+Paridad confirmada y medible: estados, morph, RTL, deshabilitado y contraste
+coinciden con el kit salvo las desviaciones ya documentadas. **Queda un P2
+corregido** (nombre y descripción duplicados) y **cinco P3** de informe o de
+comportamiento heredado (reacciones del set, tema claro del deshabilitado, nodo
+del icono, capa en alto contraste y reflujo del preview a 200 %). Sin P1.
+

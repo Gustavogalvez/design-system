@@ -185,13 +185,13 @@
         </h2>
         <div class="row">
           <label class="m3-switch">
-            <input class="m3-switch__input" type="checkbox" role="switch" checked aria-describedby="desc-notificaciones" />
+            <input class="m3-switch__input" type="checkbox" role="switch" checked aria-labelledby="lbl-notificaciones" aria-describedby="desc-notificaciones" />
             <span class="m3-switch__track" aria-hidden="true">
               <span class="m3-switch__state"></span>
               <span class="m3-switch__thumb"></span>
             </span>
             <span class="m3-switch__text">
-              <span class="m3-type-body-large">Notificaciones</span>
+              <span class="m3-type-body-large" id="lbl-notificaciones">Notificaciones</span>
               <span class="m3-type-body-small m3-switch__support" id="desc-notificaciones">
                 Avisos de estado del laboratorio.
               </span>
@@ -210,9 +210,10 @@
           </label>
         </div>
         <p class="m3-type-body-medium note">
-          El texto de apoyo se enlaza con <code>aria-describedby</code> y no forma
-          parte del nombre. La etiqueta se lee antes que el rol: «Notificaciones,
-          switch, activado».
+          El nombre se toma del texto principal con <code>aria-labelledby</code> y
+          el apoyo se enlaza con <code>aria-describedby</code>, así que no se
+          duplica en el nombre. La etiqueta se lee antes que el rol:
+          «Notificaciones, switch, activado».
         </p>
       </section>
 
@@ -341,13 +342,13 @@
         </h2>
         <div class="row">
           <label class="m3-switch">
-            <input class="m3-switch__input" type="checkbox" role="switch" disabled aria-describedby="desc-off" />
+            <input class="m3-switch__input" type="checkbox" role="switch" disabled aria-labelledby="lbl-off" aria-describedby="desc-off" />
             <span class="m3-switch__track" aria-hidden="true">
               <span class="m3-switch__state"></span>
               <span class="m3-switch__thumb"></span>
             </span>
             <span class="m3-switch__text">
-              <span class="m3-type-body-large">Apagado</span>
+              <span class="m3-type-body-large" id="lbl-off">Apagado</span>
               <span class="m3-type-body-small m3-switch__support" id="desc-off">
                 Track al 12 %; pomo al 38 %.
               </span>
@@ -355,13 +356,13 @@
           </label>
 
           <label class="m3-switch">
-            <input class="m3-switch__input" type="checkbox" role="switch" checked disabled aria-describedby="desc-on" />
+            <input class="m3-switch__input" type="checkbox" role="switch" checked disabled aria-labelledby="lbl-on" aria-describedby="desc-on" />
             <span class="m3-switch__track" aria-hidden="true">
               <span class="m3-switch__state"></span>
               <span class="m3-switch__thumb"></span>
             </span>
             <span class="m3-switch__text">
-              <span class="m3-type-body-large">Encendido</span>
+              <span class="m3-type-body-large" id="lbl-on">Encendido</span>
               <span class="m3-type-body-small m3-switch__support" id="desc-on">
                 Track al 12 %; pomo en surface, icono al 38 %.
               </span>
@@ -385,13 +386,13 @@
           <h3 class="m3-type-title-small m3-type--emphasized">Ajustes del panel</h3>
           <div class="settings">
             <label class="m3-switch">
-              <input class="m3-switch__input" type="checkbox" role="switch" checked aria-describedby="desc-refresh" />
+              <input class="m3-switch__input" type="checkbox" role="switch" checked aria-labelledby="lbl-refresh" aria-describedby="desc-refresh" />
               <span class="m3-switch__track" aria-hidden="true">
                 <span class="m3-switch__state"></span>
                 <span class="m3-switch__thumb"></span>
               </span>
               <span class="m3-switch__text">
-                <span class="m3-type-body-large">Actualizar cada minuto</span>
+                <span class="m3-type-body-large" id="lbl-refresh">Actualizar cada minuto</span>
                 <span class="m3-type-body-small m3-switch__support" id="desc-refresh">
                   Consulta el estado de los tres equipos.
                 </span>
@@ -410,13 +411,13 @@
             </label>
 
             <label class="m3-switch">
-              <input class="m3-switch__input" type="checkbox" role="switch" disabled aria-describedby="desc-theme" />
+              <input class="m3-switch__input" type="checkbox" role="switch" disabled aria-labelledby="lbl-theme" aria-describedby="desc-theme" />
               <span class="m3-switch__track" aria-hidden="true">
                 <span class="m3-switch__state"></span>
                 <span class="m3-switch__thumb"></span>
               </span>
               <span class="m3-switch__text">
-                <span class="m3-type-body-large">Tema del sistema</span>
+                <span class="m3-type-body-large" id="lbl-theme">Tema del sistema</span>
                 <span class="m3-type-body-small m3-switch__support" id="desc-theme">
                   Requiere permisos del navegador.
                 </span>
@@ -436,13 +437,13 @@
         </h2>
         <div class="panel">
           <label class="m3-switch">
-            <input class="m3-switch__input" type="checkbox" role="switch" checked aria-describedby="desc-teclado" />
+            <input class="m3-switch__input" type="checkbox" role="switch" checked aria-labelledby="lbl-teclado" aria-describedby="desc-teclado" />
             <span class="m3-switch__track" aria-hidden="true">
               <span class="m3-switch__state"></span>
               <span class="m3-switch__thumb"></span>
             </span>
             <span class="m3-switch__text">
-              <span class="m3-type-body-large">Probá con Tab y Espacio</span>
+              <span class="m3-type-body-large" id="lbl-teclado">Probá con Tab y Espacio</span>
               <span class="m3-type-body-small m3-switch__support" id="desc-teclado">
                 Enter no lo alterna en la web.
               </span>
@@ -523,19 +524,20 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
         <pre class="code"><code>&lt;label class="m3-switch"&gt;
   &lt;input class="m3-switch__input" type="checkbox" role="switch" checked
-         aria-describedby="desc-switch" /&gt;
+         aria-labelledby="lbl-switch" aria-describedby="desc-switch" /&gt;
   &lt;span class="m3-switch__track" aria-hidden="true"&gt;
     &lt;span class="m3-switch__state"&gt;&lt;/span&gt;
     &lt;span class="m3-switch__thumb"&gt;&lt;/span&gt;
   &lt;/span&gt;
   &lt;span class="m3-switch__text"&gt;
-    &lt;span class="m3-type-body-large"&gt;Notificaciones&lt;/span&gt;
+    &lt;span class="m3-type-body-large" id="lbl-switch"&gt;Notificaciones&lt;/span&gt;
     &lt;span class="m3-type-body-small m3-switch__support" id="desc-switch"&gt;Avisos de estado.&lt;/span&gt;
   &lt;/span&gt;
 &lt;/label&gt;</code></pre>
         <p class="m3-type-body-medium note">
           No se añade <code>aria-checked</code>: el atributo <code>checked</code>
-          nativo ya expone el estado. El nombre accesible es el texto de la fila.
+          nativo ya expone el estado. El nombre accesible es el texto principal y
+          el apoyo queda como descripción.
           El check del pomo lo dibuja <code>.m3-switch__thumb::after</code> por
           ligadura de Material Symbols, así que el markup no cambia.
         </p>
