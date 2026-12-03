@@ -1,8 +1,95 @@
-/* Surface — contenedores tonales y utilidades de forma/espaciado. */
+/* ==========================================================================
+   Surface — contenedores tonales y utilidades de elevación, forma y espaciado.
+
+   El kit no publica una página «Surface»: la primitiva se contrasta con las
+   superficies que la consumen y con la escala de elevación de la página
+   *Styles* del espejo (`figma/material3`).
+
+   Rellenos reales del kit:
+   - `surface`            tarjeta outlined (`52346:27574`), side sheet Standard
+                          (`53198:27873`), tabs.
+   - `surface-container-lowest`  no lo usa ninguna superficie del kit; es el
+                          extremo de la escala tonal.
+   - `surface-container-low`     bottom sheet (`51827:5860`), menú
+                          (`58966:4078`), side sheet Modal (`53198:27852`),
+                          navigation drawer (`51593:5827`), tarjeta elevada
+                          (`52350:27694`).
+   - `surface-container`  rich tooltip (`54061:33872`).
+   - `surface-container-high`    diálogo (`50723:10948`) y date/time picker.
+   - `surface-container-highest` tarjeta rellena (`52350:27738`).
+   - `inverse-surface`    snackbar (`53977:33611`), con `inverse-on-surface`.
+
+   La escala tonal que publica el kit en *Styles* (`50732:11504`–`11508`) y la
+   elevación que la acompaña (`50732:11509`–`11513`, estilos de efecto con los
+   mismos valores que los tokens `--md-sys-elevation-level-*`):
+
+     nivel 0 → surface
+     nivel 1 → surface-container-low     · sombra 0 1 2 / 0 1 3 1
+     nivel 2 → surface-container         · sombra 0 1 2 / 0 2 6 2
+     nivel 3 → surface-container-high    · sombra 0 1 3 / 0 4 8 3
+     nivel 4 → surface-container-high    · sombra 0 2 3 / 0 6 10 4
+     nivel 5 → surface-container-highest · sombra 0 4 4 / 0 8 12 6
+
+   Los componentes del kit no pasan de 3 (bottom sheet, menú y snackbar usan la
+   sombra de nivel 3); 4 y 5 solo aparecen en la escala y en los estados
+   arrastrados. Aquí se ofrecen los seis niveles porque la escala es pública.
+
+   Contrato: `--level-N` aplica tono y sombra; un rol de color explícito
+   (`--low`, `--high`…) gana al tono del nivel, así se reproduce la combinación
+   del kit (menú: `--low --level-3`). El nivel nunca es la única señal de
+   jerarquía: cambia el tono y, si hace falta más separación, `--outlined` añade
+   borde. En `forced-colors` el tono y la sombra desaparecen, así que el nivel
+   dibuja un borde de sistema. Todas las sombras salen de tokens: aquí no hay
+   ni un color ni una sombra con valores literales.
+
+   Nodos de referencia:
+   - Bottom sheet      `51827:5859` · Side sheet `53198:27851`
+   - Dialogs           `50723:10929` · Menu       `58966:3975`
+   - Snackbar          `53977:33575` · Navigation drawer `51593:5827`
+   - Cards             `52346:27573` · Escala de elevación `50732:11504`–`11513`
+   ========================================================================== */
 
 .m3-surface {
   color: var(--md-sys-color-on-surface);
 }
+
+/* --- Elevación + tono ------------------------------------------------------
+   Un nivel es la pareja tonal y de sombra que publica el kit. El tono va antes
+   que los roles para que `--low`/`--high` puedan sobrescribirlo sin pelearse
+   por la especificidad: misma clase, gana la última regla.
+   ------------------------------------------------------------------------- */
+
+.m3-surface--level-0 {
+  background: var(--md-sys-color-surface);
+  box-shadow: var(--md-sys-elevation-level-0);
+}
+
+.m3-surface--level-1 {
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-level-1);
+}
+
+.m3-surface--level-2 {
+  background: var(--md-sys-color-surface-container);
+  box-shadow: var(--md-sys-elevation-level-2);
+}
+
+.m3-surface--level-3 {
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: var(--md-sys-elevation-level-3);
+}
+
+.m3-surface--level-4 {
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: var(--md-sys-elevation-level-4);
+}
+
+.m3-surface--level-5 {
+  background: var(--md-sys-color-surface-container-highest);
+  box-shadow: var(--md-sys-elevation-level-5);
+}
+
+/* --- Roles de color ------------------------------------------------------- */
 
 .m3-surface--surface { background: var(--md-sys-color-surface); }
 .m3-surface--lowest { background: var(--md-sys-color-surface-container-lowest); }
@@ -10,6 +97,25 @@
 .m3-surface--container { background: var(--md-sys-color-surface-container); }
 .m3-surface--high { background: var(--md-sys-color-surface-container-high); }
 .m3-surface--highest { background: var(--md-sys-color-surface-container-highest); }
+
+/* El snackbar del kit invierte los dos roles a la vez; si solo se cambiara el
+ * fondo, el texto seguiría en `on-surface` y se perdería el contraste. */
+.m3-surface--inverse {
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+}
+
+/* --- Borde ----------------------------------------------------------------
+   La tarjeta outlined del kit usa 1 de `outline-variant` (`52346:27574`).
+   `border` y no `outline`: participa del box model y no lo pisa el anillo de
+   foco global de base.css.
+   ------------------------------------------------------------------------- */
+
+.m3-surface--outlined {
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+/* --- Forma ---------------------------------------------------------------- */
 
 .m3-surface--shape-none { border-radius: var(--md-sys-shape-corner-none); }
 .m3-surface--shape-extra-small { border-radius: var(--md-sys-shape-corner-extra-small); }
@@ -22,7 +128,20 @@
 .m3-surface--shape-extra-extra-large { border-radius: var(--md-sys-shape-corner-extra-extra-large); }
 .m3-surface--shape-full { border-radius: var(--md-sys-shape-corner-full); }
 
+/* --- Espaciado ------------------------------------------------------------ */
+
 .m3-surface--pad-none { padding: 0; }
 .m3-surface--pad-sm { padding: var(--space-3); }
 .m3-surface--pad-md { padding: var(--space-4); }
 .m3-surface--pad-lg { padding: var(--space-6); }
+
+/* --- Contraste forzado ----------------------------------------------------
+   En `forced-colors` el sistema elimina fondos y sombras: el nivel se queda sin
+   ninguna señal. Un borde de sistema la devuelve sin tocar el layout normal.
+   ------------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .m3-surface[class*="m3-surface--level-"]:not(.m3-surface--outlined) {
+    border: 1px solid CanvasText;
+  }
+}
