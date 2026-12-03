@@ -10,7 +10,8 @@
 
    Contrato básico:
      .m3-dialog[open] > .m3-dialog__icon? + .m3-dialog__headline
-                       + .m3-dialog__body + .m3-dialog__actions
+                       + .m3-dialog__body + .m3-dialog__divider?
+                       + .m3-dialog__actions
 
    Contrato a pantalla completa (.m3-dialog--full-screen):
      .m3-dialog[open] > .m3-dialog__app-bar (__icon-button + __headline +
@@ -28,8 +29,13 @@
   --m3-dialog-icon-size: 24px; /* IconSize 24.0.dp */
   --m3-dialog-gap-icon: 16px; /* Icono → titular 16.0.dp */
   --m3-dialog-gap-title: 16px; /* Titular → cuerpo 16.0.dp */
-  --m3-dialog-gap-actions: 24px; /* Cuerpo → acciones 24.0.dp */
+  --m3-dialog-gap-actions: 24px; /* Cuerpo → acciones 24.0.dp (aire visible) */
   --m3-dialog-gap-buttons: 8px; /* Botón → botón 8.0.dp */
+  /* Text button Small: 40 de alto visible con target de 48. El kit dibuja la
+     barra como 20 + 48 + 20 = 88; con la caja de 40 son 24 de aire visible
+     arriba y 24 abajo, que es lo que declara `--m3-dialog-gap-actions` y el
+     padding del contenedor. */
+  --m3-dialog-action-height: 40px;
   --m3-dialog-bar-size: 56px; /* Header / bottom action bar 56.0.dp */
   /* Duraciones sueltas para las propiedades discretas. Los tokens de motion
      son un par duración + curva y no valen como retardo: `var()` metería
@@ -216,6 +222,20 @@
   margin-block-start: 0;
 }
 
+/* --- Separador opcional ---------------------------------------------------
+   `Show divider` del kit: línea de 1 px `outline-variant` a sangre (compensa
+   el relleno de 24 del contenedor) con 16 de aire sobre el cuerpo. Debajo,
+   las acciones conservan sus 24 visibles. El caso canónico es el cuerpo con
+   scroll. En pantalla completa, donde el contenedor no rellena, la línea
+   ocupa el ancho completo sin tocar nada. */
+
+.m3-dialog__divider {
+  flex: none;
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  margin-block-start: var(--m3-dialog-gap-title);
+  margin-inline: calc(-1 * var(--m3-dialog-padding));
+}
+
 /* --- Acciones --------------------------------------------------------------
    Máximo dos, alineadas al borde de fin (en LTR, la derecha) y con la
    confirmación siempre pegada a ese borde: va la última en el DOM. */
@@ -231,16 +251,20 @@
 }
 
 /* Text button integrado: mismo aspecto que `.m3-button--text`, sin depender
-   de button.css. Target real de 48 × 48 (no `::after`). Las reglas de estado
-   y forma repiten las de Button y Icon button a propósito: el paquete no
-   obliga a cargar button.css junto a dialog.css, así que se replican aquí con
-   los mismos valores (capa 8/10/10 y morfo de forma al pulsar). */
+   de button.css. Caja visible de 40 × 40 (Button Small) y target de 48 con
+   `::after` en puntero grueso, igual que Button. Las reglas de estado y forma
+   repiten las de Button y Icon button a propósito: el paquete no obliga a
+   cargar button.css junto a dialog.css, así que se replican aquí con los
+   mismos valores (capa 8/10/8 y morfo de forma al pulsar). */
 .m3-dialog__action {
-  /* CornerFull en una caja de 48 son 24 de radio. Se calcula en vez de usar
+  /* CornerFull en una caja de 40 son 20 de radio. Se calcula en vez de usar
      `corner-full` (999 px) porque el spring espacial tiene overshoot 1.67:
      al interpolar 999 → 8 el radio pasa por debajo de 0 y el botón enseña
      esquinas rectas durante ~200 ms. Mismo criterio que button.css. */
-  --m3-dialog-action-radius: calc(48px / 2);
+  --m3-dialog-action-radius: calc(var(--m3-dialog-action-height) / 2);
+  /* El kit pinta hover y pulsado con la capa Opacity-08; `--state-pressed`
+     reserva el 10 % para el foco. Mismo valor que button.css. */
+  --m3-dialog-action-pressed: 0.08;
 
   position: relative;
   isolation: isolate;
@@ -248,9 +272,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  min-inline-size: 48px; /* target 48 × 48 */
-  min-block-size: 48px;
-  padding-inline: var(--space-3);
+  min-inline-size: 48px; /* target mínimo 48 × 48 */
+  min-block-size: var(--m3-dialog-action-height);
+  padding-inline: var(--space-4); /* Leading/TrailingSpace 16dp */
   border: 0;
   border-radius: var(--m3-dialog-action-radius);
   background: transparent;
@@ -296,31 +320,49 @@
 }
 
 .m3-dialog__action:active:not(:disabled)::before {
-  opacity: var(--state-pressed);
+  opacity: var(--m3-dialog-action-pressed);
 }
 
 /* M3 Expressive: al pulsar la forma se estrecha, no se encoge. El radio baja
-   de 24 (mitad de la caja de 48) a 8, el PressedContainerShape. */
+   de 20 (mitad de la caja de 40) a 8, el PressedContainerShape. */
 .m3-dialog__action:active:not(:disabled) {
   border-radius: var(--md-sys-shape-corner-small);
 }
 
+/* Target táctil de 48 con `::after` en puntero grueso, como button.css: la
+   caja visible se queda en 40 y el aire del target no participa del layout,
+   así que el ritmo de 24 del bloque de acciones no cambia. */
+@media (pointer: coarse) {
+  .m3-dialog__action::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+}
+
 /* Confirmar puede estar deshabilitado hasta que haya una elección; descartar
-   nunca. El estilo existe para que un `disabled` accidental no parezca vivo. */
+   nunca. El kit unifica el deshabilitado: etiqueta `on-surface` al 38 %, no el
+   rol de la variante (sobre `surface-container-high` el primario al 38 % se
+   leía como un texto teñido). */
 .m3-dialog__action:disabled {
-  color: color-mix(in oklab, var(--md-sys-color-primary) 38%, transparent);
+  color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 38%,
+    transparent
+  );
   cursor: not-allowed;
 }
 
-/* Por debajo de 360 px las acciones se apilan a ancho completo, con la
-   confirmación arriba y el descarte debajo (orden visual de M3). */
+/* Por debajo de 360 px las acciones del cuerpo se apilan a ancho completo,
+   con la confirmación arriba y el descarte debajo (orden visual de M3). Solo
+   las del bloque `__actions`: la app bar y el pie miden lo que su etiqueta. */
 @media (width < 360px) {
   .m3-dialog__actions {
     flex-direction: column-reverse;
     align-items: stretch;
   }
 
-  .m3-dialog__action {
+  .m3-dialog__actions > .m3-dialog__action {
     inline-size: 100%;
   }
 }
@@ -402,6 +444,15 @@
   line-height: var(--md-sys-typescale-title-large-line);
   letter-spacing: var(--md-sys-typescale-title-large-tracking);
   font-weight: var(--md-sys-typescale-title-large-weight);
+}
+
+/* En la app bar y el pie el text button vuelve a 12 de padding: con los 12 de
+   la barra la etiqueta queda a 24, el mismo eje que el glifo del cierre (el
+   icon button centra su icono de 24 en una caja de 48). En las acciones del
+   cuerpo manda el LeadingSpace de 16 del kit. */
+.m3-dialog__app-bar > .m3-dialog__action,
+.m3-dialog__footer > .m3-dialog__action {
+  padding-inline: var(--space-3);
 }
 
 /* Icon button de cierre: 48 de target y capa de estado de 40. Repite los
@@ -498,9 +549,12 @@
   max-block-size: calc(100dvh - var(--m3-dialog-chrome-block));
 }
 
+/* Pie a pantalla completa: mismos 56 que la app bar y, como las acciones del
+   cuerpo, envuelve en vez de recortar si dos etiquetas largas no caben. */
 .m3-dialog__footer {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--m3-dialog-gap-buttons);
@@ -551,6 +605,11 @@
   .m3-dialog__headline,
   .m3-dialog__body {
     color: CanvasText;
+  }
+
+  /* La línea del separador sobrevive al aplanado: el borde conserva el rol. */
+  .m3-dialog__divider {
+    border-color: CanvasText;
   }
 
   .m3-dialog__action,
