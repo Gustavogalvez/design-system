@@ -238,3 +238,123 @@ obligó a ello; el contrato se re-verifica entero en §4.
 - El relleno interno de la píldora expandida deja **164 px** útiles para la
   etiqueta (antes 196); a 1× ninguna etiqueta del preview envuelve. Al 200 % el
   comportamiento es el ya documentado (el ítem crece con el texto).
+
+## 8. Re-verificación adversaria
+
+Segunda pasada, **sin confiar en este informe**: se re-midió el commit `06f15f0`
+con probes propios (`tools/probes/nav-rail-adversary.js`, `…-adversary-2.js`,
+`…-menu-states.js`, `…-320-200.js`, `…-color-refresh.js`) sobre Chrome local,
+`deviceScaleFactor 1`, `document.fonts.ready`, 1280 × 900 y 320 × 800, y se
+contrastó cada número con los nodos del espejo (`kit-sets.mjs`, `figma-local.mjs`).
+
+**Veredicto: confirmado. 0 P1 y 0 P2 de implementación.** Las seis medidas del
+encargo se sostienen y ninguna combinación nueva (que el preview no trae) las
+rompe. Quedan 4 P3, todos de documentación o de nombre de token.
+
+### 8.1 Lo que se midió
+
+| Medida | Caso | Medido | Kit |
+|---|---|---|---|
+| `TopSpace` | 11 colapsados + 2 expandidos | `padding-block-start` **44**; cabecera a **44** | `paddingTop` 44 (`58016:36948`) |
+| Cabecera | menú + FAB | **116** = 56 + 4 + 56, `gap` 4, sin padding | `58016:36949` 56 × 116, `itemSpacing` 4 |
+| Cabecera | colapsado + menú + FAB | `toFirst` **40**, primer destino **200** | 44 + 116 + 40 = **200** |
+| Cabecera | colapsado, solo FAB | cabecera **56**, `toFirst` **40**, destino **140** | ídem, con `Show Menu` off |
+| Cabecera | cabecera vacía | cabecera **40** (`header-min`), `toFirst` **40**, destino **124** | — |
+| Cabecera | expandido, solo menú | **56**, `toFirst` **40**, destino **140** | 44 + 56 + 40 |
+| Cabecera | expandido, menú + FAB | **116**, `toFirst` **40**, destino **200** | `58016:36671`: 44 + 116 + 40 |
+| Sin cabecera | 8 rails | primer destino **44** | `TopSpace` |
+| Menú | 96 / expandido / 80 | 56 × 56, radio **16**, icono **24** a **36 / 32 / 28** | `I58016:36950;58665:37620`: 56, radio 16 |
+| Menú | pulsado | forma **12** (`:active:not(:disabled)` 0,3,0 gana a la base 0,2,0) | Medium + Square |
+| Menú | foco en 80 | anillo 3 px @2 `primary`, caja **7–73** dentro de 80 | — |
+| Expandido | ítem / gap / píldoras | ítem **64**, gap **0**, píldoras a **8** | `between-item-space` 0 |
+| Expandido | píldora | **228 × 56** (227 con divisor), `inset-inline` **16**, `inset-block` **4** | leading 16 |
+| Expandido | icono / etiqueta | icono **32** (16 dentro de la píldora), etiqueta **64**, caja útil **164** | 32 = 16 + 16 |
+| Expandido | etiqueta larga 1× | «Configuración avanzada del portafolio»: 2 líneas, ítem **64**, etiqueta a 32 del borde | — |
+| Expandido | etiqueta larga 200 % | ítem **132**, píldora **124** (= ítem − 8), 3 líneas, sin recorte ni scroll | — |
+| Foco | colapsado / expandido | 3 px @ **+2** / **−4**; el anillo queda **dentro** del ítem (1–259 de 260) y del rail en 80 (7–73): sin recorte | — |
+| Fondo | 11 acoplados / modal | `surface` `#fef7ff` / `#110b1a`; modal `surface-container` `#f5eaff` | «Type=Floating» relleno |
+| Contraste | activo / inactivo / anillo | **6,11 / 11,33**, **6,10 / 8,43**, **6,09 / 13,06** (claro/oscuro) | ≥ 4,5 / 3 |
+| Contraste | píldora vs rail | **1,08 / 1,27** (era 1,02 / 1,15 sobre `surface-container`) | — P2-1 de `color.md`, no empeora |
+| Badge | colapsado / 200 % | 16 × 16, borde derecho al del icono, 6 sobre él; a 2× 21,08 y dentro del rail | sin cambios |
+| FAB | morph | 56 ↔ **98,86**, radio 16, icono a **16** en los 41 fotogramas (salto **0**) | — |
+| Contrato | teclado y modal | flechas, `Home`/`End`, `Escape`, trampa de `Tab`, `inert`, retorno de foco y scrim: verdes | — |
+
+### 8.2 Combinaciones que el preview no trae
+
+- **`--narrow` + cabecera** (80): menú 56 a 12–68, icono a **28**, exactamente
+  el del destino. Con `--divided` ambos bajan a **11,5 / 27,5**, así que el
+  menú y los destinos siguen alineados entre sí (el 0,5 documentado en P3-2 de
+  `geometria-expanded.md` es contra el centro nominal de 80, no entre ellos).
+- **`--expanded` + FAB**: cabecera 116, 40 hasta el destino, primer destino 200,
+  FAB extended 98,86 × 56 con el icono a 16. El morph no toca la cabecera.
+- **`--expanded` + `--divided`**: ítem 259, píldora **227** (= 259 − 32) y
+  simétrica: 16 a cada lado. No se rompe.
+- **`--center` sin cabecera** (542): primer destino en **193** (= 44 + 149),
+  centrado exacto: 149 de aire arriba y 149 abajo.
+- **`--center` con cabecera**: 135 arriba / 135 abajo del área que empieza
+  tras el `HeaderSpaceMinimum`. Es el reparto que describe §5; el hueco
+  cabecera → destino sube a 175 (nunca baja de 40).
+- **`--center` en caja corta** (320): el 40 se conserva, los márgenes
+  automáticos se anulan y el rail crece a 400 como el resto.
+
+### 8.3 Correcciones a este informe
+
+1. **«40 hasta el primer destino con cualquier variante»** (§3.4) es cierto como
+   aritmética del hueco —4 de `gap` + 36 de margen en colapsado, 0 + 40 en
+   expandido—, pero con `--center` el margen automático del primer destino se
+   suma encima y el hueco medido es **175**. La garantía real es **≥ 40**.
+   `navigation-rail-kit.js` **excluye** los rails `--center` de `headerSpace40`
+   (filtro en la línea 437), así que el «50/50» no cubría ese caso: §2 y §3.4
+   deberían decir «con cualquier variante» = colapsado/expandido, no `--center`.
+2. **`Alignment=Middle` del kit.** El nodo `58016:36907` trae `paddingTop 0` e
+   `itemSpacing 0`, no «la cabecera flotando a 44» con los 40 debajo: ese
+   variante pierde el `TopSpace` y el hueco. La decisión de §5 (no imitarlo) es
+   correcta, pero el motivo es ese, no el solape.
+3. **`color.md` había quedado desfasado** por el cambio de fondo (sus cifras
+   «sobre rail» eran de `surface-container`). Se añadió una nota fechada al
+   principio con los valores re-medidos; el resto de la auditoría sigue válida
+   como caso `--modal`.
+4. **Texto del preview.** El párrafo de `#completo` describía la cabecera de
+   116 y los 40 en una cáscara que no la tiene; ahora es condicional y remite
+   al ejemplo con menú y FAB.
+
+### 8.4 P3 abiertos
+
+- **P3-1 · El token `HeaderSpaceMinimum` hace dos trabajos.**
+  `--m3-navigation-rail-header-min` (40) alimenta el `min-block-size` de la
+  cabecera y `--m3-navigation-rail-header-space` (40) el hueco real, con el
+  mismo valor. Quien cambie el primero para mover el hueco no verá nada: el
+  contenido de la cabecera (56/116) ya supera el mínimo. Sin impacto visual
+  (una cabecera real nunca mide 40); se deja como deuda de nombres, no se
+  tocó para no reabrir el P3-1 de `geometria-expanded.md` que pedía
+  exactamente este cableado.
+- **P3-2 · El icono del menú cae a 32 en expandido y el del kit a 36.** Es
+  consecuencia de la píldora full-width (16 de sangría en vez de 20), y queda
+  coherente con el icono del destino (32). §2 lo lista como diferencia; §5 no
+  lo justifica explícitamente.
+- **P3-3 · `--narrow --divided` descentra 0,5 px** (P3-2 de
+  `geometria-expanded.md`, sigue abierto y sin cambios): el borde de 1 px deja
+  el content box en 79. No empeora con la cabecera.
+- **P3-4 · `color.md`**: la nota nueva evita que sus tablas se lean como el
+  estado actual, pero el cuerpo del informe sigue midiendo
+  `surface-container`; solo el modal lo usa ya.
+
+### 8.5 Reproducción
+
+```powershell
+.\tools\ds-probe.ps1 -Page preview/navigation-rail.html -Repo design-system\.worktrees\navigation -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\nav-rail-adversary.js
+.\tools\ds-probe.ps1 -Page preview/navigation-rail.html -Repo design-system\.worktrees\navigation -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\nav-rail-adversary-2.js
+.\tools\ds-probe.ps1 -Page preview/navigation-rail.html -Repo design-system\.worktrees\navigation -Width 1280 -Height 900 -Mode json -Local -Eval tools\probes\nav-rail-menu-states.js
+.\tools\ds-probe.ps1 -Page preview/navigation-rail.html -Repo design-system\.worktrees\navigation -Width 320 -Height 800 -Mode json -Local -Eval tools\probes\nav-rail-320-200.js
+```
+
+- `320 × 800`: **0 px** de desborde y ningún desborde nuevo (el panel modal
+  cerrado aparcado en −260 es el `translate: -100%` de siempre). A 200 % (raíz
+  32): **125 px**, idéntico al P3-4 de `tipografia.md`; el rail RTL sigue 81,38
+  px fuera por la cáscara, ningún rail hace scroll y ninguna etiqueta sale del
+  rail (`labelPastRail ≤ 0`).
+- `css-audit.js`: 42 archivos, 591 / 570, **0 problemas**.
+  `motion-audit.js`: 37 archivos, **P1 0**, `navigation-rail.css` fuera de los
+  avisos P2/P3.
+- Los probes de esta pasada viven en `tools/probes/` del workspace (fuera del
+  repo, como los demás); no se añadió ninguno al paquete.

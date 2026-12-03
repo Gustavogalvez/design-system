@@ -6,6 +6,15 @@ Chrome headless 1280 × 1000, `tools\ds-probe.ps1 -Page preview/navigation-rail.
 Medición con `getComputedStyle` sobre el elemento y sobre `::before` / `::after`, composición
 alfa real y contraste WCAG 2.2 con los RGB calculados.
 
+> **Actualización 2026-12-03 (`06f15f0`, rama `parity/navigation`).** El rail acoplado
+> pasó de `surface-container` a **`surface`** (`#fef7ff` claro / `#110b1a` oscuro); el
+> modal conserva `surface-container` (`#f5eaff`). Los pares «sobre rail» de §2 y el
+> número de P2-1 se movieron con el fondo y están re-medidos en §8 de
+> `ds-reports/m3-kit-parity/navigation-rail.md`: etiqueta activa **6,11 / 11,33**,
+> inactivo **6,10 / 8,43**, anillo **6,09 / 13,06** y píldora **1,08 / 1,27**
+> (antes 1,02 / 1,15 sobre `surface-container`). Las cifras de esta auditoría para
+> `surface-container` siguen siendo válidas como el caso `--modal`.
+
 Reproducción:
 
 ```powershell
