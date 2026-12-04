@@ -9,15 +9,17 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 - Navigation rail: tokens de color por rol (`--m3-navigation-rail-indicator-color`,
   `--…-active-icon-color`, `--…-active-label-color`, `--…-inactive-color`).
-- Variante `--plain` para apagar el relleno del contenedor y `--hide-collapsed`
-  para ocultar el rail standard hasta que un disparador externo lo expande.
+- Variante `--plain` para apagar el relleno del rail acoplado (el modal
+  conserva `surface-container`) y `--hide-collapsed` para ocultar el rail
+  standard hasta que un disparador externo lo expande.
 - El rail expandido anima el indicador desde un círculo de 32 en el icono hasta
   la píldora completa; el colapsado ya lo hacía de 32 a 56.
 - El modal enfoca el primer interactivo (menú, FAB o destino), cierra al elegir
   un destino y aísla el fondo también si nace abierto.
 - El behavior inicializa todos los rails, no solo los que tienen menú, y acepta
   disparadores externos en rails standard con `aria-controls`.
-- Teclado: `Space` activa el destino; `Alt`/`Ctrl`/`Meta` no se interceptan.
+- Teclado: `Space` activa destinos y FAB enlazados; `Alt`/`Ctrl`/`Meta` no se
+  interceptan. `destroy()` restaura el ARIA y el estado que tocó.
 - `FOCUSABLE_SELECTOR` incluye `summary` y `[contenteditable]`.
 
 ### Cambiado

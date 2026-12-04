@@ -732,6 +732,50 @@
       </div>
     </section>
 
+    <section id="oculto">
+      <h2 class="m3-type-title-large m3-type--emphasized">Hide when collapsed</h2>
+      <p class="hint m3-type-body-medium">
+        Con <code>--hide-collapsed</code> el rail standard nace oculto y solo
+        aparece al pulsar un disparador externo. No lleva scrim: al abrirse
+        empuja el contenido, como un rail expandido normal.
+      </p>
+
+      <div class="shell shell--short">
+        <nav id="rail-oculto" class="m3-navigation-rail m3-navigation-rail--hide-collapsed"
+             aria-label="Navegación oculta">
+          <a class="m3-navigation-rail__item" href="#oculto" aria-current="page">
+            <span class="m3-navigation-rail__indicator">
+              <span class="m3-icon" aria-hidden="true">home</span>
+            </span>
+            <span class="m3-navigation-rail__label">Inicio</span>
+          </a>
+          <a class="m3-navigation-rail__item" href="#oculto">
+            <span class="m3-navigation-rail__indicator">
+              <span class="m3-icon" aria-hidden="true">explore</span>
+            </span>
+            <span class="m3-navigation-rail__label">Explorar</span>
+          </a>
+          <a class="m3-navigation-rail__item" href="#oculto">
+            <span class="m3-navigation-rail__indicator">
+              <span class="m3-icon" aria-hidden="true">bookmark</span>
+            </span>
+            <span class="m3-navigation-rail__label">Guardados</span>
+          </a>
+        </nav>
+        <div class="shell__body">
+          <button class="m3-icon-button" type="button" aria-expanded="false"
+                  aria-label="Abrir navegación" aria-controls="rail-oculto"
+                  data-navigation-rail-toggle>
+            <span class="m3-icon" aria-hidden="true">menu</span>
+          </button>
+          <p class="m3-type-body-medium" style="margin-block-start: 16px">
+            El disparador vive fuera del rail; el behavior añade
+            <code>--expanded</code> al abrirlo.
+          </p>
+        </div>
+      </div>
+    </section>
+
 <section id="modal">
       <h2 class="m3-type-title-large m3-type--emphasized">Modal</h2>
       <p class="hint m3-type-body-medium">

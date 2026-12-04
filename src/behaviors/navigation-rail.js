@@ -83,6 +83,8 @@ export function initNavigationRail(root, options = {}) {
   const containerAriaHidden = isModal
     ? container.getAttribute("aria-hidden")
     : null;
+  const containerHadLabel = isModal && container.hasAttribute("aria-label");
+  const containerLabel = isModal ? container.getAttribute("aria-label") : null;
   const rootHadInert = root.hasAttribute("inert");
   const rootHadAriaHidden = root.hasAttribute("aria-hidden");
   const rootAriaHiddenValue = root.getAttribute("aria-hidden");
@@ -544,6 +546,8 @@ export function initNavigationRail(root, options = {}) {
         } else {
           container.setAttribute("aria-hidden", containerAriaHidden);
         }
+        if (!containerHadLabel) container.removeAttribute("aria-label");
+        else container.setAttribute("aria-label", containerLabel);
       }
       if (rootHadInert) root.setAttribute("inert", "");
       else root.removeAttribute("inert");

@@ -317,6 +317,8 @@ behavior añade menú, flechas y modal.
   hasta que un disparador externo lo expande), `--divided` (divisor en el borde
   del contenido), `--elevated` (nivel 1 si el contenido pasa por debajo) y
   `--center` (destinos centrados; el menú y el FAB siguen arriba).
+- Para `--hide-collapsed`, el nav necesita `id` y el disparador externo
+  `data-navigation-rail-toggle` + `aria-controls="<id>"`.
 - Sin `--expanded`, el rail reserva `TopSpace` (44). Con header, esa franja es
   el header y crece con el menú y el FAB.
 
