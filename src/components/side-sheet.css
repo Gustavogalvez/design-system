@@ -12,8 +12,9 @@
    aire inferior (12 arriba, 8 de separación). El borde de anclaje queda recto
    siempre; el interior lo redondea solo la modal (16) y la standard se separa
    del cuerpo con una línea de 1 (`outline-variant`), sin radio.
-   Movimiento: la modal entra y sale con `translate` (spatial default, 500 ms)
-   desde su borde y el scrim funde con effects default (200 ms). La propiedad
+   Movimiento: la modal entra y sale con `translate` (500 ms emphasized
+   deliberado, no el spring spatial de 440 ms) desde su borde y el scrim funde
+   con effects default (230 ms). La propiedad
    `display` es discreta y espera al final del recorrido, así que el cierre no
    corta el panel. Mismos tokens y criterios que bottom sheet y dialog.
    ========================================================================== */
@@ -126,7 +127,7 @@
   /* Modal side sheet: Level 1. */
   --m3-side-sheet-elevation: var(--md-sys-elevation-level-1);
   /* Duración pura para la propiedad discreta: `long2` (500 ms), alineada con
-     el desplazamiento spatial. */
+     el desplazamiento emphasized de 500 ms. */
   --m3-side-sheet-duration-spatial: var(--md-sys-motion-duration-long2); /* --md-sys-motion-spatial-default */
 
   position: relative;
@@ -138,7 +139,7 @@
      el navegador la mantiene pintada hasta terminar la salida. */
   display: none;
   translate: var(--m3-side-sheet-shift) 0;
-  /* Curva enfatizada y no el spring: el rebote del espacial (1.21) deja
+  /* Curva enfatizada y no el spring: el rebote del spring espacial (~1.09) deja
      5,01 px de scrim a la vista en el borde de anclaje, que en un panel pegado
      al borde se lee como un corte. La entrada y la salida comparten curva. */
   transition:
@@ -378,7 +379,7 @@
 }
 
 /* PressedContainerShape 8: la caja de 48 pasa de círculo a cuadrado redondeado
-   con el spring espacial rápido (350 ms), la misma regla que icon-button. */
+   con el spring espacial rápido (360 ms), la misma regla que icon-button. */
 .m3-side-sheet__icon-button:active:not(:disabled) {
   border-radius: var(--m3-side-sheet-icon-pressed-radius);
 }

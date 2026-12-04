@@ -138,7 +138,7 @@
      permite envolver y el botón crece en alto. */
   white-space: normal;
   overflow-wrap: anywhere;
-  /* Al expandir, el ancho llega a su tope en ~200 ms (el spring espacial se
+  /* Al expandir, el ancho llega a su tope en ~360 ms (el spring espacial se
    * adelanta); la etiqueta reaparece después (M3: forma, icono y texto) y
    * conserva `nowrap` hasta que el contenedor ya tiene su ancho final. Sin esa
    * espera la etiqueta se parte en varias líneas a mitad de animación y el

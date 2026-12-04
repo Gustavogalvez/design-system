@@ -32,7 +32,7 @@
    layouts del kit. En ese caso el botón de volver vive en `__leading`, que ya es
    el target de 48, y el cierre en `__actions`.
 
-   Movimiento: la vista se funde y entra en spatial-fast (350 ms); el cierre
+   Movimiento: la vista se funde y entra en spatial-fast (360 ms); el cierre
    recorre la misma transición al revés, con `display`/`overlay` retrasadas por
    `allow-discrete` para que el contenido no se corte a media salida. La barra
    en sí no se anima al enfocar (el consumidor decide márgenes y morph); su
@@ -336,7 +336,7 @@
      alineadas con la opacidad: 200 ms en pantalla completa y 150 ms en la
      acoplada. */
   /* Retardo de las discretas: el de la opacidad, no el del desplazamiento. Con
-     350 ms la vista seguía pintada e inerte 149-200 ms después de ser invisible
+     360 ms la vista seguía pintada e inerte 149-200 ms después de ser invisible
      (200 ms en pantalla completa, 150 en la acoplada). */
   --m3-search-view-duration-effects: var(--md-sys-motion-duration-short4); /* --md-sys-motion-effects-default */
   --m3-search-view-duration-fast: var(--md-sys-motion-duration-short3); /* --md-sys-motion-effects-fast */
@@ -491,7 +491,7 @@ dialog.m3-search-view--docked {
   inset-block-end: auto;
   inset-inline: 0;
   margin-inline: auto;
-  /* Tarjeta: entra con escala corta (350 ms) en vez del desplazamiento de
+  /* Tarjeta: entra con escala corta (360 ms) en vez del desplazamiento de
      pantalla completa. */
   scale: 0.98;
   transition:

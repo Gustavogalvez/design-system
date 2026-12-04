@@ -386,7 +386,7 @@
  * deja texto claro encima de un amarillo ajeno a la paleta. Se cubre con el
  * tono del campo (el mismo que usa la etiqueta) y se fija el color del texto.
  * La capa entra de golpe: con `transition` se vería el amarillo durante el
- * fundido de 350 ms. */
+ * fundido de 360 ms. */
 .m3-field__control > .m3-field__input:is(:autofill, :-webkit-autofill) {
   --m3-field-autofill-cover: inset 0 0 0 100px
     var(--text-field-label-background, var(--md-sys-color-surface));

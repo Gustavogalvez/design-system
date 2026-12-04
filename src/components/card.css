@@ -66,7 +66,7 @@
   /* URLs, hashes y correos largos no deben romper la contención. */
   overflow-wrap: anywhere;
   /* La sombra no es geometría, así que va con el spring de efectos (sin
-   * rebote): con `spatial` el overshoot (1.21–1.67) pasaría del nivel y
+   * rebote): con `spatial` el spring rebasa 1.01–1.09 y pasaría del nivel y
    * volvería, y la tarjeta temblaría al elevarse. Sin `all`: el tamaño, el
    * padding y el radio no animan nunca. */
   transition:

@@ -71,7 +71,7 @@
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-ref-typeface-plain);
   /* Solo color y sombra: un `all` animaría también la altura y la tipografía
-     al cambiar de variante. Effects default (200 ms, sin rebote) es el token
+     al cambiar de variante. Effects default (230 ms spring; 200 ms de fallback, sin rebote) es el token
      que M3 reserva para color y opacidad. */
   transition:
     background-color var(--md-sys-motion-effects-default),
@@ -234,7 +234,7 @@
 }
 
 /* PressedContainerShape: la caja pierde el círculo mientras se pulsa. El
-   spring espacial de 350 ms da el rebote; la capa lo hereda. */
+   spring espacial de 360 ms da el rebote; la capa lo hereda. */
 .m3-app-bar__icon-button:active:not(:disabled) {
   border-radius: var(--m3-app-bar-pressed-shape);
 }
@@ -384,7 +384,7 @@
 /* --- Estado desplazado ---------------------------------------------------
    M3 cambia el contenedor de surface a surface-container al hacer scroll; el
    listener o módulo de comportamiento añade `--scrolled`, porque el CSS no
-   puede detectarlo. La transición es effects default (200 ms): color y sombra
+   puede detectarlo. La transición es effects default (230 ms spring; 200 ms de fallback): color y sombra
    sin rebote, y sin `all`, para no arrastrar la altura.
    El kit (variante On-scroll) cambia color y sombra; el nivel por defecto es 2
    (OnScrollContainerElevation), sobrescribible por token. */

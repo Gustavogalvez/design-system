@@ -15,8 +15,8 @@
   --m3-button-icon-size: 20px;
   /* CornerFull en una caja de 40 px son 20 de radio. `min()` consume el token
    * y conserva la mitad de la altura: usar 999 directamente haría que el spring
-   * espacial (overshoot 1.67) pasara por 0 al pulsar y el botón enseñaría
-   * esquinas rectas ~200 ms. Mismo criterio que icon-button y split-button. */
+   * espacial (overshoot 1.09) pasara por 0 al pulsar y el botón enseñaría
+   * esquinas rectas durante el morph. Mismo criterio que icon-button y split-button. */
   --m3-button-radius: min(var(--md-sys-shape-corner-full), calc(var(--m3-button-height) / 2));
   /* Type=Square del kit: 12 en XS/S, 16 en M y 28 en L/XL. */
   --m3-button-square-radius: var(--md-sys-shape-corner-medium); /* 12 */
