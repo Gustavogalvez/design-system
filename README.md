@@ -308,12 +308,15 @@ behavior añade menú, flechas y modal.
     </a>
   </div>
 
-  <a class="m3-navigation-rail__item" href="/hoy" aria-current="page">
+  <a class="m3-navigation-rail__item" href="/hoy" aria-current="page"
+     aria-label="Hoy, 3 nuevas">
     <span class="m3-navigation-rail__indicator">
       <span class="m3-icon" aria-hidden="true">home</span>
     </span>
     <span class="m3-navigation-rail__label">Hoy</span>
-    <span class="m3-navigation-rail__badge"><span class="m3-badge">3</span></span>
+    <span class="m3-navigation-rail__badge" aria-hidden="true">
+      <span class="m3-badge">3</span>
+    </span>
   </a>
 </nav>
 ```
@@ -324,9 +327,13 @@ behavior añade menú, flechas y modal.
   `<div class="m3-navigation-rail-container" data-navigation-rail-modal>` con
   un `.m3-navigation-rail__scrim` y añade `m3-navigation-rail--modal`. El
   disparador puede estar fuera con `aria-controls="<id del nav>"`.
-- **Modificadores**: `--narrow` (80), `--divided` (divisor en el borde del
-  contenido), `--elevated` (nivel 1 si el contenido pasa por debajo) y
+- **Modificadores**: `--narrow` (80), `--plain` (sin relleno en el rail
+  acoplado; el modal conserva `surface-container`), `--hide-collapsed` (oculto
+  hasta que un disparador externo lo expande), `--divided` (divisor en el borde
+  del contenido), `--elevated` (nivel 1 si el contenido pasa por debajo) y
   `--center` (destinos centrados; el menú y el FAB siguen arriba).
+- Para `--hide-collapsed`, el nav necesita `id` y el disparador externo
+  `data-navigation-rail-toggle` + `aria-controls="<id>"`.
 - Sin `--expanded`, el rail reserva `TopSpace` (44). Con header, esa franja es
   el header y crece con el menú y el FAB.
 
@@ -337,8 +344,9 @@ Límites y equivalencias:
 - El **expanded sustituye al navigation drawer**. Su píldora ocupa todo el
   ancho, que es la configuración que la guía permite («to resemble the baseline
   navigation drawer»); la que abraza solo la etiqueta necesitaría otro markup.
-- **«Hide when collapsed»** se resuelve con la variante modal y un disparador
-  externo, no con otro estado.
+- **«Hide when collapsed»** tiene dos formas: `--hide-collapsed` oculta el rail
+  standard hasta que un disparador externo lo expande; `--modal` cubre la
+  variante flotante con scrim.
 - El cambio **collapsed ↔ expanded es instantáneo**: M3 no publica tokens para
   esa transición y animar solo el ancho deja la etiqueta en un layout inválido.
 - El **icono del menú** cambia de glifo al expandir con

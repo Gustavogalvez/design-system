@@ -472,6 +472,41 @@
           </p>
         </div>
       </section>
+    <section id="plano">
+      <h2 class="m3-type-title-large m3-type--emphasized">Contenedor sin relleno</h2>
+      <p class="hint m3-type-body-medium">
+        <code>--plain</code> apaga el relleno del contenedor: el rail se apoya
+        directamente sobre la superficie. En ese caso los iconos y etiquetas
+        deben conservar 3:1; aquí se ve sobre <code>surface-variant</code>.
+      </p>
+
+      <div class="shell" style="background: var(--md-sys-color-surface-variant)">
+        <nav class="m3-navigation-rail m3-navigation-rail--plain" aria-label="Rail sin relleno">
+          <a class="m3-navigation-rail__item" href="#plano" aria-current="page">
+            <span class="m3-navigation-rail__indicator">
+              <span class="m3-icon" aria-hidden="true">home</span>
+            </span>
+            <span class="m3-navigation-rail__label">Inicio</span>
+          </a>
+          <a class="m3-navigation-rail__item" href="#plano">
+            <span class="m3-navigation-rail__indicator">
+              <span class="m3-icon" aria-hidden="true">explore</span>
+            </span>
+            <span class="m3-navigation-rail__label">Explorar</span>
+          </a>
+          <a class="m3-navigation-rail__item" href="#plano">
+            <span class="m3-navigation-rail__indicator">
+              <span class="m3-icon" aria-hidden="true">bookmark</span>
+            </span>
+            <span class="m3-navigation-rail__label">Guardados</span>
+          </a>
+        </nav>
+        <div class="shell__body">
+          <p class="m3-type-body-medium">Sin relleno sobre surface-variant</p>
+        </div>
+      </div>
+    </section>
+
 <section id="expandido">
       <h2 class="m3-type-title-large m3-type--emphasized">Expandido</h2>
       <p class="hint m3-type-body-medium">
@@ -482,8 +517,9 @@
         píldoras de 56); aquí quedan a 8 porque la píldora lleva 4 de inset
         dentro del target de 64. La etiqueta activa pasa a
         <code>on-secondary-container</code>, como corresponde al ítem
-        horizontal. El rail acoplado usa <code>surface</code>; la variante modal,
-        <code>surface-container</code>.
+        horizontal. El rail acoplado usa <code>surface-container</code>; con
+        <code>--plain</code> se apaga el relleno. El indicador activo entra
+        desde un círculo de 32 en el icono hasta la píldora completa.
       </p>
 
       <div class="shell">
@@ -502,11 +538,15 @@
             </span>
             <span class="m3-navigation-rail__label">Inicio</span>
           </a>
-          <a class="m3-navigation-rail__item" href="#menu">
+          <a class="m3-navigation-rail__item" href="#menu"
+             aria-label="Explorar, 3 nuevas">
             <span class="m3-navigation-rail__indicator">
               <span class="m3-icon" aria-hidden="true">explore</span>
             </span>
             <span class="m3-navigation-rail__label">Explorar</span>
+            <span class="m3-navigation-rail__badge" aria-hidden="true">
+              <span class="m3-badge">3</span>
+            </span>
           </a>
           <a class="m3-navigation-rail__item" href="#estrecho">
             <span class="m3-navigation-rail__indicator">
@@ -555,7 +595,8 @@
             </span>
             <span class="m3-navigation-rail__label">Inicio</span>
           </a>
-          <a class="m3-navigation-rail__item" href="#expandido">
+          <a class="m3-navigation-rail__item" href="#expandido"
+             aria-label="Explorar, 3 nuevas">
             <span class="m3-navigation-rail__indicator">
               <span class="m3-icon" aria-hidden="true">explore</span>
             </span>
@@ -610,6 +651,12 @@
                 </span>
                 <span class="m3-navigation-rail__label">Explorar</span>
               </a>
+              <a class="m3-navigation-rail__item" href="#estrecho">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">bookmark</span>
+                </span>
+                <span class="m3-navigation-rail__label">Guardados</span>
+              </a>
             </nav>
             <div class="shell__body">
               <p class="m3-type-body-medium">80 y divisor</p>
@@ -637,6 +684,12 @@
                   <span class="m3-icon" aria-hidden="true">explore</span>
                 </span>
                 <span class="m3-navigation-rail__label">Explorar</span>
+              </a>
+              <a class="m3-navigation-rail__item" href="#estrecho">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">bookmark</span>
+                </span>
+                <span class="m3-navigation-rail__label">Guardados</span>
               </a>
             </nav>
             <div class="shell__body">
@@ -675,6 +728,50 @@
               <p class="m3-type-body-medium">3 destinos + FAB</p>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="oculto">
+      <h2 class="m3-type-title-large m3-type--emphasized">Hide when collapsed</h2>
+      <p class="hint m3-type-body-medium">
+        Con <code>--hide-collapsed</code> el rail standard nace oculto y solo
+        aparece al pulsar un disparador externo. No lleva scrim: al abrirse
+        empuja el contenido, como un rail expandido normal.
+      </p>
+
+      <div class="shell shell--short">
+        <nav id="rail-oculto" class="m3-navigation-rail m3-navigation-rail--hide-collapsed"
+             aria-label="Navegación oculta">
+          <a class="m3-navigation-rail__item" href="#oculto" aria-current="page">
+            <span class="m3-navigation-rail__indicator">
+              <span class="m3-icon" aria-hidden="true">home</span>
+            </span>
+            <span class="m3-navigation-rail__label">Inicio</span>
+          </a>
+          <a class="m3-navigation-rail__item" href="#oculto">
+            <span class="m3-navigation-rail__indicator">
+              <span class="m3-icon" aria-hidden="true">explore</span>
+            </span>
+            <span class="m3-navigation-rail__label">Explorar</span>
+          </a>
+          <a class="m3-navigation-rail__item" href="#oculto">
+            <span class="m3-navigation-rail__indicator">
+              <span class="m3-icon" aria-hidden="true">bookmark</span>
+            </span>
+            <span class="m3-navigation-rail__label">Guardados</span>
+          </a>
+        </nav>
+        <div class="shell__body">
+          <button class="m3-icon-button" type="button" aria-expanded="false"
+                  aria-label="Abrir navegación" aria-controls="rail-oculto"
+                  data-navigation-rail-toggle>
+            <span class="m3-icon" aria-hidden="true">menu</span>
+          </button>
+          <p class="m3-type-body-medium" style="margin-block-start: 16px">
+            El disparador vive fuera del rail; el behavior añade
+            <code>--expanded</code> al abrirlo.
+          </p>
         </div>
       </div>
     </section>

@@ -5,10 +5,11 @@
  *
  * · **Menú** (`data-navigation-rail-toggle`): alterna collapsed/expanded en el
  *   rail estático, o abre/cierra el contenedor cuando el rail es modal.
- * · **Teclado**: flechas entre destinos, Home/End, Escape para contraer y
- *   Tab atrapado dentro del panel modal.
+ * · **Teclado**: flechas entre destinos, Home/End, Space/Enter, Escape para
+ *   contraer y Tab atrapado dentro del panel modal.
  * · **Modal** (`data-navigation-rail-modal`): scrim, scroll bloqueado, foco
- *   inicial en el primer destino y devolución del foco al abridor.
+ *   inicial en el primer interactivo (menú, FAB o destino) y devolución del
+ *   foco al abridor. Elegir un destino lo cierra.
  *
  * Contrato de markup (ver README):
  *
@@ -32,11 +33,10 @@
  *   </div>
  *
  * Sin `data-navigation-rail`, `initNavigationRails()` inicializa cualquier
- * `.m3-navigation-rail` que tenga un `[data-navigation-rail-toggle]` y el CSS
- * basta para el resto.
+ * `.m3-navigation-rail` del ámbito; el CSS basta para el resto.
  */
 
-import { lockScroll, trapTab, unlockScroll } from "./_shared.js";
+import { focusable, lockScroll, trapTab, unlockScroll } from "./_shared.js";
 
 const RAIL_SELECTOR = ".m3-navigation-rail";
 const TOGGLE_SELECTOR = "[data-navigation-rail-toggle]";
@@ -53,8 +53,9 @@ const instances = new WeakMap();
  * @typedef {object} NavigationRailOptions
  * @property {boolean} [collapseOnEscape=true] Escape contrae o cierra y
  *   devuelve el foco al abridor.
- * @property {boolean} [focusFirstItemOnExpand=false] Al expandir (o abrir el
- *   modal), lleva el foco al primer destino.
+ * @property {boolean} [focusFirstItemOnExpand=false] Al expandir un rail
+ *   standard, lleva el foco al primer destino. En modal el foco inicial va al
+ *   primer interactivo (menú, FAB o destino).
  */
 
 /**
@@ -77,6 +78,17 @@ export function initNavigationRail(root, options = {}) {
 
   const container = root.closest(MODAL_SELECTOR);
   const isModal = container instanceof HTMLElement;
+  const hadContainerRole = isModal && container.hasAttribute("role");
+  const hadAriaModal = isModal && container.hasAttribute("aria-modal");
+  const containerAriaHidden = isModal
+    ? container.getAttribute("aria-hidden")
+    : null;
+  const containerHadLabel = isModal && container.hasAttribute("aria-label");
+  const containerLabel = isModal ? container.getAttribute("aria-label") : null;
+  const rootHadInert = root.hasAttribute("inert");
+  const rootHadAriaHidden = root.hasAttribute("aria-hidden");
+  const rootAriaHiddenValue = root.getAttribute("aria-hidden");
+  const rootHadTabindex = root.hasAttribute("tabindex");
   /* Puede haber varios disparadores: el de dentro del panel y los externos con
    * `aria-controls` (el patrón del rail modal, que se abre desde la app bar). */
   const toggles = new Set(root.querySelectorAll(TOGGLE_SELECTOR));
@@ -84,12 +96,33 @@ export function initNavigationRail(root, options = {}) {
     for (const node of container.querySelectorAll(TOGGLE_SELECTOR)) {
       toggles.add(node);
     }
-    if (root.id) {
-      for (const node of document.querySelectorAll(
-        `[aria-controls="${root.id}"]`,
-      )) {
-        toggles.add(node);
-      }
+  }
+  /* Un rail standard también puede gobernarse desde un menú externo (app bar)
+   * con `aria-controls="<id del rail>"`. */
+  if (root.id) {
+    for (const node of document.querySelectorAll("[aria-controls]")) {
+      if (node.getAttribute("aria-controls") === root.id) toggles.add(node);
+    }
+  }
+  const toggleOriginals = new Map();
+  for (const toggle of toggles) {
+    toggleOriginals.set(toggle, {
+      expanded: toggle.getAttribute("aria-expanded"),
+      label: toggle.getAttribute("aria-label"),
+      controls: toggle.getAttribute("aria-controls"),
+      haspopup: toggle.getAttribute("aria-haspopup"),
+    });
+    if (root.id && !toggle.hasAttribute("aria-controls")) {
+      toggle.setAttribute("aria-controls", root.id);
+    }
+    /* El menú interno cierra el diálogo, no lo abre: `aria-haspopup` solo
+     * describe a los disparadores externos que lo abren. */
+    if (
+      isModal &&
+      !root.contains(toggle) &&
+      !toggle.hasAttribute("aria-haspopup")
+    ) {
+      toggle.setAttribute("aria-haspopup", "dialog");
     }
   }
   const scrim = isModal ? container.querySelector(SCRIM_SELECTOR) : null;
@@ -112,6 +145,7 @@ export function initNavigationRail(root, options = {}) {
     ? container.classList.contains(OPEN_CLASS)
     : root.classList.contains(EXPANDED_CLASS);
   let opener = null;
+  let lastToggle = null;
   let exitTimer = 0;
   let exitFrame = 0;
   let scrollLocked = false;
@@ -200,7 +234,7 @@ export function initNavigationRail(root, options = {}) {
     );
   }
 
-  function setOpen(next, { focusFirst = false, returnFocus = false } = {}) {
+  function setOpen(next, { focusFirst = false, returnFocus = true } = {}) {
     if (open === next) return;
     open = next;
     window.clearTimeout(exitTimer);
@@ -214,8 +248,9 @@ export function initNavigationRail(root, options = {}) {
         }
         applyState();
         isolateBackground();
-        /* El modal es un diálogo: el foco entra siempre en el panel. */
-        const first = items()[0];
+        /* M3: el foco inicial cae en el primer interactivo del panel, sea el
+         * menú, el FAB o el primer destino. `focusable` respeta el orden DOM. */
+        const first = focusable(root)[0];
         if (first) {
           first.focus({ preventScroll: true });
         } else if (!root.hasAttribute("tabindex")) {
@@ -234,8 +269,8 @@ export function initNavigationRail(root, options = {}) {
           opener.isConnected &&
           !root.contains(opener);
         const external = [...toggles].find((node) => !root.contains(node));
-        const target = usable ? opener : external ?? [...toggles][0];
-        target?.focus({ preventScroll: true });
+        const target = usable ? opener : external ?? null;
+        if (returnFocus) target?.focus({ preventScroll: true });
         /* Inerte de inmediato: quita el panel del orden de tabulación y del
          * árbol mientras se va; el puntero lo sigue bloqueando `--closing` y el
          * scrim, que cubre el contenedor. */
@@ -277,10 +312,19 @@ export function initNavigationRail(root, options = {}) {
           items()[0]?.focus({ preventScroll: true });
         }
       } else if (root.contains(document.activeElement)) {
-        /* Al contraer, el foco vuelve al menú (convención de M3 y promesa del
-         * preview): el destino contraído sigue visible, pero el control que
-         * cambió el modo es el menú. */
-        [...toggles][0]?.focus({ preventScroll: true });
+        /* Al contraer, el foco vuelve al control que cambió el modo. En un rail
+         * «hide when collapsed» el menú interno desaparece, así que se prefiere
+         * el disparador externo. */
+        const external = [...toggles].find((node) => !root.contains(node));
+        const hidden = root.classList.contains(
+          "m3-navigation-rail--hide-collapsed",
+        );
+        const target = hidden
+          ? external ?? [...toggles][0]
+          : lastToggle?.isConnected
+            ? lastToggle
+            : [...toggles][0];
+        target?.focus({ preventScroll: true });
       }
     }
 
@@ -294,6 +338,7 @@ export function initNavigationRail(root, options = {}) {
 
   function onToggleClick(event) {
     event.preventDefault();
+    lastToggle = event.currentTarget;
     setOpen(!open);
   }
 
@@ -303,24 +348,81 @@ export function initNavigationRail(root, options = {}) {
   }
 
   function onDocumentKeydown(event) {
-    if (!isModal || !open || !settings.collapseOnEscape) return;
+    if (!isModal || !open) return;
+    /* Ctrl/Alt/Meta+Tab cambia de pestaña; Alt/Meta+Escape es del sistema. */
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "Tab") {
+      trapTab(container, event);
+      return;
+    }
+    if (!settings.collapseOnEscape) return;
     if (event.key !== "Escape") return;
     event.preventDefault();
     setOpen(false, { returnFocus: true });
   }
 
-  function onKeydown(event) {
-    if (isModal && open && event.key === "Tab") {
-      trapTab(container, event);
+  /* En un modal, elegir un destino equivale a completar la navegación: se
+   * cierra el panel para no dejar el scrim y la trampa de foco sobre la página
+   * nueva. El drawer ya sigue este patrón. */
+  function onItemClick(event) {
+    if (!isModal || !open) return;
+    if (event.defaultPrevented) return;
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
       return;
     }
+    const item =
+      event.target instanceof Element
+        ? event.target.closest(ITEM_SELECTOR)
+        : null;
+    if (item && root.contains(item)) setOpen(false, { returnFocus: false });
+  }
 
-    /* En modal, Escape se escucha en el documento: el foco puede estar fuera
-     * del panel justo después de abrir o al volver del scrim. */
-    if (!isModal && event.key === "Escape" && open && settings.collapseOnEscape) {
+  function onKeydown(event) {
+    /* En modal, Escape y Tab se escuchan en el documento: el foco puede estar
+     * fuera del panel justo después de abrir o al volver del scrim. */
+    if (
+      !isModal &&
+      event.key === "Escape" &&
+      open &&
+      settings.collapseOnEscape &&
+      toggles.size > 0
+    ) {
       event.preventDefault();
       setOpen(false, { returnFocus: true });
       return;
+    }
+
+    /* M3: Space o Enter seleccionan el interactivo. En web, un <a> solo
+     * responde a Enter; Space se añade para destinos y FAB enlazados. Los
+     * <button> conservan su activación nativa. */
+    if (
+      event.key === " " &&
+      !event.repeat &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey
+    ) {
+      const control =
+        event.target instanceof Element
+          ? event.target.closest(
+              "a[href], .m3-navigation-rail__item, .m3-navigation-rail__fab",
+            )
+          : null;
+      if (
+        control &&
+        root.contains(control) &&
+        !(control instanceof HTMLButtonElement)
+      ) {
+        event.preventDefault();
+        control.click();
+        return;
+      }
     }
 
     const list = items();
@@ -335,6 +437,7 @@ export function initNavigationRail(root, options = {}) {
     ) {
       return;
     }
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     if (index === -1) {
       /* Desde el menú/FAB: ↓ y Home entran por el primero, ↑ y End por el último. */
@@ -363,11 +466,30 @@ export function initNavigationRail(root, options = {}) {
   scrim?.addEventListener("click", onScrimClick);
   document.addEventListener("keydown", onDocumentKeydown);
   root.addEventListener("keydown", onKeydown);
+  root.addEventListener("click", onItemClick);
 
   /* Estado inicial coherente también sin interacción. */
   if (isModal && !open) {
     root.toggleAttribute("inert", true);
     root.setAttribute("aria-hidden", "true");
+    container.setAttribute("aria-hidden", "true");
+  }
+  /* Un modal que nace abierto debe bloquear scroll y aislar el fondo igual
+   * que si se hubiera abierto con el disparador. */
+  if (isModal && open) {
+    applyState();
+    if (!scrollLocked) {
+      lockScroll(document);
+      scrollLocked = true;
+    }
+    isolateBackground();
+    opener = [...toggles].find((node) => !root.contains(node)) ?? null;
+    const first = focusable(root)[0];
+    if (first) first.focus({ preventScroll: true });
+    else if (!root.hasAttribute("tabindex")) {
+      root.setAttribute("tabindex", "-1");
+      root.focus({ preventScroll: true });
+    }
   }
   syncToggle();
 
@@ -397,11 +519,44 @@ export function initNavigationRail(root, options = {}) {
       scrim?.removeEventListener("click", onScrimClick);
       document.removeEventListener("keydown", onDocumentKeydown);
       root.removeEventListener("keydown", onKeydown);
+      root.removeEventListener("click", onItemClick);
       if (scrollLocked) {
         unlockScroll(document);
         scrollLocked = false;
       }
       releaseBackground();
+      for (const [toggle, original] of toggleOriginals) {
+        const attrs = {
+          "aria-expanded": original.expanded,
+          "aria-label": original.label,
+          "aria-controls": original.controls,
+          "aria-haspopup": original.haspopup,
+        };
+        for (const [name, value] of Object.entries(attrs)) {
+          if (value === null) toggle.removeAttribute(name);
+          else toggle.setAttribute(name, value);
+        }
+      }
+      if (isModal) {
+        container.classList.remove(OPEN_CLASS, CLOSING_CLASS);
+        if (!hadContainerRole) container.removeAttribute("role");
+        if (!hadAriaModal) container.removeAttribute("aria-modal");
+        if (containerAriaHidden === null) {
+          container.removeAttribute("aria-hidden");
+        } else {
+          container.setAttribute("aria-hidden", containerAriaHidden);
+        }
+        if (!containerHadLabel) container.removeAttribute("aria-label");
+        else container.setAttribute("aria-label", containerLabel);
+      }
+      if (rootHadInert) root.setAttribute("inert", "");
+      else root.removeAttribute("inert");
+      if (rootHadAriaHidden) {
+        root.setAttribute("aria-hidden", rootAriaHiddenValue ?? "true");
+      } else {
+        root.removeAttribute("aria-hidden");
+      }
+      if (!rootHadTabindex) root.removeAttribute("tabindex");
       instances.delete(root);
     },
   };
@@ -411,7 +566,7 @@ export function initNavigationRail(root, options = {}) {
 }
 
 /**
- * Inicializa todos los rails con menú (o modales) dentro de `root`.
+ * Inicializa todos los `.m3-navigation-rail` del ámbito.
  *
  * @param {ParentNode} [root=document]
  * @param {NavigationRailOptions} [options]
@@ -427,12 +582,7 @@ export function initNavigationRails(root = document, options = {}) {
   if (scope instanceof Element && scope.matches(RAIL_SELECTOR)) {
     rails.add(scope);
   }
-  return [...rails]
-    .filter(
-      (rail) =>
-        rail.querySelector(TOGGLE_SELECTOR) || rail.closest(MODAL_SELECTOR),
-    )
-    .map((rail) => initNavigationRail(rail, options));
+  return [...rails].map((rail) => initNavigationRail(rail, options));
 }
 
 if (typeof document !== "undefined" && !globalThis.__M3_MANUAL_INIT__) {
