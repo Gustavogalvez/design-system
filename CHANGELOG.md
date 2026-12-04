@@ -3,6 +3,35 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+### Añadido
+
+- Navigation rail: tokens de color por rol (`--m3-navigation-rail-indicator-color`,
+  `--…-active-icon-color`, `--…-active-label-color`, `--…-inactive-color`).
+- Variante `--plain` para apagar el relleno del contenedor y `--hide-collapsed`
+  para ocultar el rail standard hasta que un disparador externo lo expande.
+- El rail expandido anima el indicador desde un círculo de 32 en el icono hasta
+  la píldora completa; el colapsado ya lo hacía de 32 a 56.
+- El modal enfoca el primer interactivo (menú, FAB o destino), cierra al elegir
+  un destino y aísla el fondo también si nace abierto.
+- El behavior inicializa todos los rails, no solo los que tienen menú, y acepta
+  disparadores externos en rails standard con `aria-controls`.
+- Teclado: `Space` activa el destino; `Alt`/`Ctrl`/`Meta` no se interceptan.
+- `FOCUSABLE_SELECTOR` incluye `summary` y `[contenteditable]`.
+
+### Cambiado
+
+- El contenedor acoplado usa `surface-container` (rol de M3 Expressive) en vez
+  de `surface`; `--plain` recupera el modo sin relleno.
+- El scrim usa `--m3-navigation-rail-scrim-opacity` y sube a 0.5 en alto
+  contraste. El foco de alto contraste usa `CanvasText` en ambas variantes.
+- El modal entra/sale con duración long/medium y `easing-emphasized`, sin el
+  overshoot del spring que dejaba una costura de scrim.
+- El FAB resetea sin transición al colapsar; el badge expanded no se encoge.
+- La documentación del componente describe collapsed, expanded, modal, FAB,
+  badges, narrow y behavior reales.
+
 ## 0.4.1 — 2026-12-03
 
 ### Documentación

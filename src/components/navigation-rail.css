@@ -29,9 +29,11 @@
    · El cambio collapsed ↔ expanded es **instantáneo**. M3 no publica tokens
      para esa transición y animar solo el ancho deja el ítem en un layout
      inválido (una fila con etiqueta dentro de 96 px); se prefiere el cambio
-     limpio a una animación que se rompe a mitad.
-   · «Hide when collapsed» se cubre con la variante modal más un disparador
-     externo, no con otro estado.
+     limpio a una animación que se rompe a mitad. El FAB sí morpha al expandir;
+     al colapsar se resetea sin transición para no quedar como píldora vacía.
+   · «Hide when collapsed» tiene dos formas: `--hide-collapsed` oculta el rail
+     standard hasta que un disparador externo lo expande (sin scrim), y
+     `--modal` cubre la variante flotante con scrim.
    · La píldora del expandido ocupa todo el ancho (configuración que la guía
      permite, «to resemble the baseline navigation drawer»); la variante que
      abraza la etiqueta exigiría moverla dentro del indicador.
@@ -64,14 +66,44 @@
   --m3-navigation-rail-item-inset-expanded: calc(
     2 * var(--m3-navigation-rail-leading-space)
   );
+  /* Centro del icono en el ítem expandido: padding (2 × leading) + mitad del
+     icono. El indicador inactivo es un círculo de 32 alrededor de ese centro. */
+  --m3-navigation-rail-icon-center-expanded: calc(
+    2 * var(--m3-navigation-rail-leading-space) +
+      var(--m3-navigation-rail-icon-size) / 2
+  );
   --m3-navigation-rail-item-height: 64px; /* NavigationRailBaselineItem 64.0.dp */
   /* (64 − 32 − 4 − 16) / 2. La variante collapsed no publica altura de ítem;
      se parte de la baseline y se reparte el aire arriba/abajo. */
   --m3-navigation-rail-item-padding: 6px;
-  /* M3: el contenedor del rail es `surface` (el kit lo deja sin relleno, sobre
-     la superficie de la página). La variante modal cambia a
-     `surface-container` más abajo. Se puede anular con `transparent`. */
-  --m3-navigation-rail-background: var(--md-sys-color-surface);
+  /* --- Color: roles M3, sobreescribibles -------------------------------- */
+  --m3-navigation-rail-filled-container-color: var(
+    --md-sys-color-surface-container
+  );
+  --m3-navigation-rail-container-color: var(
+    --m3-navigation-rail-filled-container-color
+  );
+  --m3-navigation-rail-indicator-color: var(
+    --md-sys-color-secondary-container
+  );
+  --m3-navigation-rail-active-icon-color: var(
+    --md-sys-color-on-secondary-container
+  );
+  --m3-navigation-rail-active-label-color: var(--md-sys-color-secondary);
+  --m3-navigation-rail-active-label-color-expanded: var(
+    --md-sys-color-on-secondary-container
+  );
+  --m3-navigation-rail-inactive-color: var(--md-sys-color-on-surface-variant);
+  /* Iconos sin eje `FILL`: poné fill 0 y weight 600 (semibold), como pide M3. */
+  --m3-navigation-rail-active-fill: 1;
+  --m3-navigation-rail-active-weight: 400;
+
+  /* M3: el contenedor lleva relleno (`surface container`) y se puede apagar
+     para dejarlo directamente sobre la superficie. Con `--plain` hay que
+     garantizar 3:1 para iconos y etiquetas. */
+  --m3-navigation-rail-background: var(
+    --m3-navigation-rail-container-color
+  );
 
   position: relative;
   z-index: var(--z-rail);
@@ -90,7 +122,7 @@
   margin: 0;
   padding-block: var(--m3-navigation-rail-top-space) 0;
   background: var(--m3-navigation-rail-background);
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--m3-navigation-rail-inactive-color);
   overflow: visible;
 }
 
@@ -112,6 +144,20 @@
   --m3-navigation-rail-icon-label-space: var(
     --m3-navigation-rail-icon-label-space-expanded
   );
+}
+
+/* Contenedor sin relleno: el rail se apoya directamente sobre la superficie.
+   M3 permite apagar el fill; en ese caso hay que garantizar 3:1 para iconos y
+   etiquetas. */
+.m3-navigation-rail--plain {
+  --m3-navigation-rail-background: transparent;
+}
+
+/* «Hide when collapsed»: el rail expandido se oculta por completo hasta que un
+   disparador externo lo abre. A diferencia del modal, no lleva scrim ni flota:
+   cuando aparece, empuja el contenido. El menú debe vivir fuera del rail. */
+.m3-navigation-rail--hide-collapsed:not(.m3-navigation-rail--expanded) {
+  display: none;
 }
 
 /* Divisor en el borde que mira al contenido (M3: «on the edge of the rail
@@ -156,6 +202,11 @@
   margin-block-end: calc(
     var(--m3-navigation-rail-header-space) - var(--m3-navigation-rail-gap)
   );
+}
+
+/* Una cabecera sin hijos no debe reservar los 80 px del TopSpace + header. */
+.m3-navigation-rail__header:empty {
+  display: none;
 }
 
 /* El kit dibuja el menú del rail como un icon button Medium cuadrado
@@ -268,6 +319,13 @@
   font-weight: var(--md-sys-typescale-label-large-weight);
 }
 
+/* El morph es al expandir; al colapsar el rail vuelve a 96 de inmediato y un
+   FAB de 96 durante 500 ms quedaría como una píldora vacía. */
+.m3-navigation-rail:not(.m3-navigation-rail--expanded)
+  :is(.m3-navigation-rail__fab, .m3-navigation-rail__fab-label) {
+  transition: none;
+}
+
 /* --- Destino ------------------------------------------------------------- */
 
 /* El enlace es el target completo: 96 de ancho × la altura del ítem. */
@@ -288,7 +346,7 @@
   padding-inline: 0;
   border: 0;
   background: none;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--m3-navigation-rail-inactive-color);
   font: inherit;
   text-align: center;
   text-decoration: none;
@@ -316,7 +374,7 @@
 }
 
 .m3-navigation-rail__indicator::before {
-  background: var(--md-sys-color-secondary-container);
+  background: var(--m3-navigation-rail-indicator-color);
   opacity: 0;
   /* La píldora entra creciendo desde un círculo de 32 (su altura) hasta los 56.
    * Con `scaleX` el radio se aplanaba a una elipse (medido 9,5 frente a 15) y la
@@ -362,7 +420,9 @@
   font-size: var(--m3-navigation-rail-icon-size);
   line-height: 1;
   color: inherit;
-  transition: color var(--md-sys-motion-effects-fast);
+  transition:
+    color var(--md-sys-motion-effects-fast),
+    font-variation-settings var(--md-sys-motion-effects-fast);
 }
 
 /* --- Etiqueta ------------------------------------------------------------ */
@@ -435,7 +495,7 @@
 
 .m3-navigation-rail__item[aria-current="page"]
   .m3-navigation-rail__indicator {
-  color: var(--md-sys-color-on-secondary-container);
+  color: var(--m3-navigation-rail-active-icon-color);
 }
 
 .m3-navigation-rail__item[aria-current="page"]
@@ -447,12 +507,14 @@
 .m3-navigation-rail__item[aria-current="page"]
   .m3-navigation-rail__indicator
   .m3-icon {
-  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+  font-variation-settings:
+    "FILL" var(--m3-navigation-rail-active-fill),
+    "wght" var(--m3-navigation-rail-active-weight), "GRAD" 0, "opsz" 24;
 }
 
 .m3-navigation-rail__item[aria-current="page"]
   .m3-navigation-rail__label {
-  color: var(--md-sys-color-secondary);
+  color: var(--m3-navigation-rail-active-label-color);
   font-weight: var(--md-sys-typescale-emphasized-label-medium-weight);
   letter-spacing: var(--md-sys-typescale-emphasized-label-medium-tracking);
 }
@@ -492,9 +554,38 @@
 .m3-navigation-rail--expanded .m3-navigation-rail__item::after {
   content: "";
   position: absolute;
-  /* 56 en el caso normal (4 arriba y abajo de un ítem de 64). Si la etiqueta
-   * envuelve y el ítem crece, la píldora lo acompaña: M3 pide que el ítem
-   * crezca con el texto y una píldora fija dejaría el texto fuera. */
+  z-index: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  pointer-events: none;
+}
+
+/* Relleno activo. Inactivo: círculo de 32 alrededor del centro del icono.
+   Activo: píldora completa de 56 de alto (o del alto del ítem si la etiqueta
+   envuelve). Animar los insets mantiene el estadio exacto y produce la
+   expansión desde el icono que pide M3. */
+.m3-navigation-rail--expanded .m3-navigation-rail__item::before {
+  inset-block: calc(
+    50% - var(--m3-navigation-rail-indicator-height) / 2
+  );
+  inset-inline: calc(
+      var(--m3-navigation-rail-icon-center-expanded) -
+        var(--m3-navigation-rail-indicator-height) / 2
+    )
+    calc(
+      100% - var(--m3-navigation-rail-icon-center-expanded) -
+        var(--m3-navigation-rail-indicator-height) / 2
+    );
+  background: var(--m3-navigation-rail-indicator-color);
+  opacity: 0;
+  transition:
+    inset-block var(--md-sys-motion-spatial-default),
+    inset-inline var(--md-sys-motion-spatial-default),
+    opacity var(--md-sys-motion-effects-fast);
+}
+
+/* Capa de estado: siempre la píldora completa, para que hover/foco/pulsado
+   cubran el mismo target visual que el relleno activo. */
+.m3-navigation-rail--expanded .m3-navigation-rail__item::after {
   inset-block: calc(
     (
         var(--m3-navigation-rail-item-height) -
@@ -503,18 +594,6 @@
       2
   );
   inset-inline: var(--m3-navigation-rail-leading-space);
-  z-index: 0;
-  border-radius: var(--md-sys-shape-corner-full);
-  pointer-events: none;
-}
-
-.m3-navigation-rail--expanded .m3-navigation-rail__item::before {
-  background: var(--md-sys-color-secondary-container);
-  opacity: 0;
-  transition: opacity var(--md-sys-motion-effects-fast);
-}
-
-.m3-navigation-rail--expanded .m3-navigation-rail__item::after {
   background: currentColor;
   opacity: 0;
   transition: opacity var(--md-sys-motion-effects-fast);
@@ -540,11 +619,19 @@
   /* La capa de estado (`::after`) toma `currentColor`: en el ítem activo tiene
    * que ser la tinta de la píldora, no `on-surface-variant`. El icono y la
    * etiqueta ya declaran ese color por su cuenta. */
-  color: var(--md-sys-color-on-secondary-container);
+  color: var(--m3-navigation-rail-active-icon-color);
 }
 
 .m3-navigation-rail--expanded
   .m3-navigation-rail__item[aria-current="page"]::before {
+  inset-block: calc(
+    (
+        var(--m3-navigation-rail-item-height) -
+          var(--m3-navigation-rail-indicator-height-expanded)
+      ) /
+      2
+  );
+  inset-inline: var(--m3-navigation-rail-leading-space);
   opacity: 1;
 }
 
@@ -553,7 +640,7 @@
 .m3-navigation-rail--expanded
   .m3-navigation-rail__item[aria-current="page"]
   .m3-navigation-rail__label {
-  color: var(--md-sys-color-on-secondary-container);
+  color: var(--m3-navigation-rail-active-label-color-expanded);
   font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
   letter-spacing: var(--md-sys-typescale-emphasized-label-large-tracking);
 }
@@ -609,6 +696,7 @@
 
 .m3-navigation-rail--expanded .m3-navigation-rail__badge {
   position: static;
+  flex: none;
   margin-inline-start: 0;
   max-inline-size: none;
 }
@@ -620,6 +708,9 @@
    contenedor es quien tiene estado (`--open`); el panel se desplaza desde el
    borde de inicio. */
 .m3-navigation-rail-container {
+  --m3-navigation-rail-scrim-color: var(--md-sys-color-scrim);
+  --m3-navigation-rail-scrim-opacity: 0.32;
+
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
@@ -642,20 +733,29 @@
 .m3-navigation-rail__scrim {
   position: absolute;
   inset: 0;
-  background: var(--md-sys-color-scrim);
+  background: var(--m3-navigation-rail-scrim-color);
   opacity: 0;
   transition: opacity var(--md-sys-motion-effects-default);
 }
 
 .m3-navigation-rail-container--open .m3-navigation-rail__scrim {
-  opacity: 0.32;
+  opacity: var(--m3-navigation-rail-scrim-opacity);
 }
 
 .m3-navigation-rail--modal {
   --_m3-navigation-rail-shift: -100%;
   /* M3: el contenedor modal es `surface-container` (el kit «Type=Floating» lo
-     rellena) mientras el rail acoplado va sobre `surface`. */
-  --m3-navigation-rail-background: var(--md-sys-color-surface-container);
+     rellena); el rail acoplado también parte de surface-container y puede
+     apagarse con `--plain`. */
+  --m3-navigation-rail-background: var(
+    --m3-navigation-rail-filled-container-color
+  );
+  /* Entrada/salida sin el rebote del spring: el panel va pegado al borde y el
+     overshoot deja una costura de scrim. Mismo criterio que navigation-drawer. */
+  --m3-navigation-rail-motion-enter: var(--md-sys-motion-duration-long)
+    var(--md-sys-motion-easing-emphasized);
+  --m3-navigation-rail-motion-exit: var(--md-sys-motion-duration-medium)
+    var(--md-sys-motion-easing-emphasized);
 
   position: relative;
   z-index: 1;
@@ -670,7 +770,7 @@
   visibility: hidden;
   translate: var(--_m3-navigation-rail-shift) 0;
   transition:
-    translate var(--md-sys-motion-spatial-default),
+    translate var(--m3-navigation-rail-motion-exit),
     visibility 0s linear var(--md-sys-motion-duration-long);
 }
 
@@ -678,24 +778,12 @@
   visibility: visible;
   translate: 0 0;
   transition:
-    translate var(--md-sys-motion-spatial-default),
+    translate var(--m3-navigation-rail-motion-enter),
     visibility 0s linear 0s;
 }
 
 :dir(rtl) .m3-navigation-rail--modal {
   --_m3-navigation-rail-shift: 100%;
-}
-
-@media (forced-colors: active) {
-  /* El scrim se pinta con el color del sistema; sin esto el fondo se aplana a
-   * `Canvas` y el velo desaparece (medido: píxeles idénticos con y sin abrir). */
-  .m3-navigation-rail__scrim {
-    forced-color-adjust: none;
-  }
-
-  .m3-navigation-rail--modal {
-    border: 1px solid CanvasText;
-  }
 }
 
 /* --- Alto contraste ------------------------------------------------------ */
@@ -723,7 +811,6 @@
   .m3-navigation-rail__item[aria-current="page"]
     .m3-navigation-rail__indicator::before {
     opacity: 1;
-    transform: none;
     background: Highlight;
   }
 
@@ -734,7 +821,7 @@
   }
 
   .m3-navigation-rail__item:focus-visible .m3-navigation-rail__indicator {
-    outline-color: Highlight;
+    outline-color: CanvasText;
   }
 
   /* Expanded: la píldora vive en el ítem y la etiqueta se suma al contraste. */
@@ -765,6 +852,21 @@
     outline-color: CanvasText;
     outline-offset: -3px;
   }
+
+  /* El scrim se pinta con el color del sistema; sin esto el fondo se aplana a
+     `Canvas` y el velo desaparece. */
+  .m3-navigation-rail-container {
+    --m3-navigation-rail-scrim-opacity: 0.5;
+  }
+
+  .m3-navigation-rail__scrim {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .m3-navigation-rail--modal {
+    border: 1px solid CanvasText;
+  }
 }
 
 /* --- Movimiento reducido -------------------------------------------------
@@ -772,6 +874,11 @@
    de la píldora y de los colores para que no quede un salto de 1 ms. */
 
 @media (prefers-reduced-motion: reduce) {
+  .m3-navigation-rail--modal {
+    transition-duration: 1ms;
+    transition-delay: 0s;
+  }
+
   .m3-navigation-rail__indicator::before,
   .m3-navigation-rail__indicator::after,
   .m3-navigation-rail__indicator .m3-icon,
