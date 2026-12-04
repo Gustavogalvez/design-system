@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 19 pruebas; la validación visual se hará en la vertical de calidad.
+La suite pasa 20 pruebas; la validación visual se hará en la vertical de calidad.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -95,7 +95,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Search | **Parcial** | Docked y expanded en `src/components/search.css` | El ancho no morpha al enfocar y faltan variantes 1.5 (`AppBarWithSearch`, full-screen contained). | P2 |
 | Navegación | **Cumple** | Bar, rail y drawer, incluido rail modal en `src/components/navigation-*.css` | — | — |
 | Chips | **Parcial** | Variantes y estados en `src/components/chip.css` | La selección conserva el radio; Compose 1.5 publica shape-morphing al seleccionar. | P2 |
-| Cards, diálogos, sheets, snackbar, tabs | **Cumple** | Componentes y estados en `src/components/` | Decisiones de kit documentadas en `~/PROJECT/design-system-docs/components/` (fuera del repo). | — |
+| Cards, diálogos, sheets, snackbar, tabs | **Cumple** | Componentes y estados en `src/components/` | Decisiones de kit documentadas en la auditoría interna de componentes (no versionada). | — |
 | Text fields | **Parcial** | Outlined/filled en `src/components/field.css` | Faltan variantes expresivas 1.5: `roundedShape`, `tonalColors` y label Inside/Cutout. | P2 |
 | Menús | **Parcial** | `menu.css` y `behaviors/menu.js` | Sin submenús ni `menuitemradio`/`menuitemcheckbox`; Compose 1.5 los publica. | P2 |
 | Listas | **Parcial** | Lista expresiva en `src/components/list.css` | Falta la variante segmented de ListItem que publica Compose 1.5. | P2 |
@@ -197,8 +197,7 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: `tests/tokens.test.mjs`, `tests/p3.test.mjs` (19/19).
+- Pruebas: `tests/tokens.test.mjs`, `tests/p3.test.mjs` y `tests/docs.test.mjs` (20/20).
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview.html`.
-- Documentación externa de componentes: `~/PROJECT/design-system-docs/components/`
-  (fuera del repositorio, no forma parte del PR).
+- Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.
 - Código Compose: enlaces de la tabla de referencias.
