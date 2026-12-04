@@ -263,11 +263,18 @@
   --state-pressed: 0.1;
   --state-dragged: 0.16;
 
-  /* --- Espaciado (base 4) ------------------------------------------------ */
+  /* --- Espaciado (base 4) ------------------------------------------------
+     Los medios pasos existen porque la spec del kit usa 2/6/10/14/18 en
+     geometrías de componente; se publican como tokens para no repetirlos. */
+  --space-0-5: 2px;
   --space-1: 4px;
+  --space-1-5: 6px;
   --space-2: 8px;
+  --space-2-5: 10px;
   --space-3: 12px;
+  --space-3-5: 14px;
   --space-4: 16px;
+  --space-4-5: 18px;
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;

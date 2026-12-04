@@ -142,7 +142,7 @@
   grid-template-rows: auto auto; /* icono, etiqueta */
   justify-items: center;
   row-gap: var(--m3-tabs-icon-label-space);
-  padding-block: 10px 8px;
+  padding-block: var(--space-2-5) var(--space-2);
   min-block-size: var(--m3-tabs-height-icon);
 }
 

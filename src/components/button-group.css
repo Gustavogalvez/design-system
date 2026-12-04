@@ -51,7 +51,7 @@
 }
 
 .m3-button-group--sm {
-  --m3-button-group-gap: 18px; /* XSmall */
+  --m3-button-group-gap: var(--space-4-5); /* XSmall */
 }
 
 /* El hueco y los radios se leen de la talla de los botones, no de una clase del
@@ -60,7 +60,7 @@
 .m3-button-group:has(
     > :is(.m3-button--xs, .m3-button--sm, .m3-icon-button--xs)
   ) {
-  --m3-button-group-gap: 18px; /* XSmall: 9 de padding + 9 entre botones */
+  --m3-button-group-gap: var(--space-4-5); /* XSmall: 9 de padding + 9 entre botones */
   --m3-button-group-inner-radius: var(--md-sys-shape-corner-extra-small); /* 4 */
 }
 

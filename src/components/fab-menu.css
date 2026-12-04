@@ -190,10 +190,8 @@
 /* --- Ítem ----------------------------------------------------------------- */
 
 .m3-fab-menu__item {
-  /* Cada ítem usa ListItemContainerElevation (nivel 0) en este paquete: hover,
-     foco y pulsado solo cambian la capa de estado. El catálogo publica
-     elevaciones de estado para el ítem (hover 4, foco/pulsado 3); se pueden
-     activar sobrescribiendo `--m3-fab-menu-item-elevation` por estado. */
+  /* Reposo y deshabilitado: nivel 0. Hover: 4; foco y pulsado: 3, según el
+     catálogo de estados. La capa de estado se suma en `::before`. */
   --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-0);
   --m3-fab-menu-state-opacity: 0;
   /* Salida por defecto: de arriba abajo, el orden inverso a la entrada. */
@@ -407,9 +405,13 @@
 
   /* El disparador es el FAB transformado: al pasar el puntero sube a
      elevación 4 (FabPrimaryContainer HoveredContainerElevation). Los ítems
-     no cambian: FabMenuBaseline solo publica nivel 0 para ellos. */
+     siguen el catálogo de estados: hover 4. */
   .m3-fab-menu__trigger:hover:not(:disabled) {
     --m3-fab-menu-trigger-elevation: var(--md-sys-elevation-level-4);
+  }
+
+  .m3-fab-menu__item:hover:not(:disabled) {
+    --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-4);
   }
 }
 
@@ -424,6 +426,10 @@
   --m3-fab-menu-trigger-elevation: var(--md-sys-elevation-level-3);
 }
 
+.m3-fab-menu__item:focus-visible:not(:disabled) {
+  --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-3);
+}
+
 .m3-fab-menu__trigger:active:not(:disabled),
 .m3-fab-menu__item:active:not(:disabled) {
   --m3-fab-menu-state-opacity: var(--state-pressed);
@@ -431,6 +437,10 @@
 
 .m3-fab-menu__trigger:active:not(:disabled) {
   --m3-fab-menu-trigger-elevation: var(--md-sys-elevation-level-3);
+}
+
+.m3-fab-menu__item:active:not(:disabled) {
+  --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-3);
 }
 
 /* Anillo de foco en `on-surface`: sobre el contenedor del disparador, en

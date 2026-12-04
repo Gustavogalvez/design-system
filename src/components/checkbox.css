@@ -145,7 +145,7 @@
 /* Texto adyacente: seleccionable y con el mismo color en todos los estados. */
 .m3-checkbox__text {
   display: grid;
-  gap: 2px; /* decisión propia: 2dp entre etiqueta y texto de apoyo */
+  gap: var(--space-0-5); /* decisión propia: 2dp entre etiqueta y texto de apoyo */
   font-size: var(--md-sys-typescale-body-large-size);
   line-height: var(--md-sys-typescale-body-large-line);
   letter-spacing: var(--md-sys-typescale-body-large-tracking);
