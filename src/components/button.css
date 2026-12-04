@@ -13,12 +13,11 @@
   --m3-button-padding-inline: var(--space-4); /* Leading/TrailingSpace 16dp */
   --m3-button-gap: var(--space-2); /* IconLabelSpace 8dp */
   --m3-button-icon-size: 20px;
-  /* CornerFull en una caja de 40 px son 20 de radio: la mitad de la altura.
-   * `corner-full` vale 999 y border-radius se interpola como número, así que
-   * el spring espacial (overshoot 1.67) lo llevaría por debajo de 0 al pulsar
-   * y el botón enseñaría esquinas rectas ~200 ms. Mismo criterio que
-   * icon-button.css y split-button.css. */
-  --m3-button-radius: calc(var(--m3-button-height) / 2);
+  /* CornerFull en una caja de 40 px son 20 de radio. `min()` consume el token
+   * y conserva la mitad de la altura: usar 999 directamente haría que el spring
+   * espacial (overshoot 1.67) pasara por 0 al pulsar y el botón enseñaría
+   * esquinas rectas ~200 ms. Mismo criterio que icon-button y split-button. */
+  --m3-button-radius: min(var(--md-sys-shape-corner-full), calc(var(--m3-button-height) / 2));
   /* Type=Square del kit: 12 en XS/S, 16 en M y 28 en L/XL. */
   --m3-button-square-radius: var(--md-sys-shape-corner-medium); /* 12 */
   /* PressedContainerShape: 8 en XS/S, 12 en M y 16 en L/XL. */
@@ -27,8 +26,8 @@
    * Opacity-08; el token global --state-pressed reserva el 10 % para el foco,
    * así que la talla se fija aquí, no en tokens.css. */
   --m3-button-pressed-opacity: 0.08;
-  /* El kit sube la sombra del elevado con la talla: level1 en XS/S, level2 en
-   * M y level3 en L/XL, sin cambiarla entre estados. */
+  /* El botón elevado usa level1 en todas las tallas y sube a level2 al hover;
+   * las tallas no cambian el reposo. */
   --m3-button-elevation: var(--md-sys-elevation-level-1);
   --m3-button-label-size: var(--md-sys-typescale-label-large-size);
   --m3-button-label-line: var(--md-sys-typescale-label-large-line);
@@ -96,6 +95,12 @@
   .m3-button:hover:not(:disabled)::before {
     opacity: var(--state-hover);
   }
+
+  /* `.m3-button` y el modificador juntos: las tallas M/L/XL también fijan
+     `--m3-button-elevation` con dos clases y, si no, el hover perdía. */
+  .m3-button.m3-button--elevated:hover:not(:disabled) {
+    --m3-button-elevation: var(--md-sys-elevation-level-2);
+  }
 }
 
 .m3-button:focus-visible::before {
@@ -137,7 +142,7 @@
   --m3-button-icon-size: 24px;
   --m3-button-square-radius: var(--md-sys-shape-corner-large); /* 16 */
   --m3-button-pressed-radius: var(--md-sys-shape-corner-medium); /* 12 */
-  --m3-button-elevation: var(--md-sys-elevation-level-2);
+  --m3-button-elevation: var(--md-sys-elevation-level-1);
   --m3-button-label-size: var(--md-sys-typescale-title-medium-size);
   --m3-button-label-line: var(--md-sys-typescale-title-medium-line);
   --m3-button-label-tracking: var(--md-sys-typescale-title-medium-tracking);
@@ -152,7 +157,7 @@
   --m3-button-square-radius: var(--md-sys-shape-corner-extra-large); /* 28 */
   --m3-button-pressed-radius: var(--md-sys-shape-corner-large); /* 16 */
   --m3-button-border-width: 2px; /* OutlinedOutlineWidth 2dp */
-  --m3-button-elevation: var(--md-sys-elevation-level-3);
+  --m3-button-elevation: var(--md-sys-elevation-level-1);
   --m3-button-label-size: var(--md-sys-typescale-headline-small-size);
   --m3-button-label-line: var(--md-sys-typescale-headline-small-line);
   --m3-button-label-tracking: var(--md-sys-typescale-headline-small-tracking);
@@ -167,7 +172,7 @@
   --m3-button-square-radius: var(--md-sys-shape-corner-extra-large); /* 28 */
   --m3-button-pressed-radius: var(--md-sys-shape-corner-large); /* 16 */
   --m3-button-border-width: 2px; /* OutlinedOutlineWidth 2dp */
-  --m3-button-elevation: var(--md-sys-elevation-level-3);
+  --m3-button-elevation: var(--md-sys-elevation-level-1);
   --m3-button-label-size: var(--md-sys-typescale-headline-large-size);
   --m3-button-label-line: var(--md-sys-typescale-headline-large-line);
   --m3-button-label-tracking: var(--md-sys-typescale-headline-large-tracking);
@@ -242,7 +247,7 @@
 }
 
 .m3-button--square[aria-pressed="true"] {
-  --m3-button-radius: calc(var(--m3-button-height) / 2);
+  --m3-button-radius: min(var(--md-sys-shape-corner-full), calc(var(--m3-button-height) / 2));
 }
 
 .m3-button--filled[aria-pressed="false"] {

@@ -173,9 +173,9 @@
   /* Fallback sin `calc-size`: se libera el tope replegado. */
   max-block-size: var(--m3-bottom-sheet-max-block-size);
   transition:
-    /* Expandir entra aquí (el estado destino es el expandido, y el resorte se
-       ve durante todo el recorrido, incluido el sobrepaso). */
-    block-size var(--md-sys-motion-spatial-default),
+    /* Expandir entra aquí (el estado destino es el expandido, con la curva
+       emphasized y sin sobrepaso). */
+    block-size var(--md-sys-motion-duration-long) var(--md-sys-motion-easing-emphasized),
     translate var(--md-sys-motion-easing-decelerate)
       var(--md-sys-motion-duration-long),
     display 0s linear var(--md-sys-motion-duration-long);

@@ -118,11 +118,11 @@
      vayan. Ese retardo solo lo activa el behavior (`--persist`), porque en CSS
      puro haría que dos anclas vecinas solaparan sus burbujas. */
   --m3-tooltip-persist: 1500ms;
-  --m3-tooltip-close-delay: 150ms;
+  --m3-tooltip-close-delay: var(--md-sys-motion-duration-short3);
   /* Retardo de aparición, solo con puntero: al cruzar una fila de iconos evita
      el destello de cada burbuja. El foco de teclado no lo hereda (ver
      «Visibilidad»). Decisión propia: M3 no publica un retardo de apertura. */
-  --m3-tooltip-open-delay: 300ms;
+  --m3-tooltip-open-delay: var(--md-sys-motion-duration-medium2);
   /* Entrada: el fundido manda (`effects-fast`, 150 ms, sin rebote) y la escala
      usa la primavera espacial (`spatial-fast`, 350 ms). A 0,96 el rebote de la
      curva no llega al 1 % de tamaño, así que se lee como un crecimiento. */
@@ -135,7 +135,7 @@
   --m3-tooltip-exit:
     opacity var(--md-sys-motion-effects-fast) var(--m3-tooltip-close-delay),
     scale var(--md-sys-motion-effects-fast) var(--m3-tooltip-close-delay),
-    visibility 0s linear calc(var(--m3-tooltip-close-delay) + 150ms);
+    visibility 0s linear calc(var(--m3-tooltip-close-delay) + var(--md-sys-motion-duration-short3));
   transform-origin: var(--m3-tooltip-origin-inline) var(--m3-tooltip-origin-block);
   opacity: 0;
   visibility: hidden;

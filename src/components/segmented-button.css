@@ -19,7 +19,7 @@
    * Se recalcula por densidad: 20 · 18 · 16 · 14. A 200 % de texto (alto 44) el
    * extremo queda con 4 px de flanco recto: es el límite de no poder leer el
    * alto propio en CSS sin romper la interpolación. */
-  --m3-segmented-button-radius: calc(var(--m3-segmented-button-height) / 2);
+  --m3-segmented-button-radius: min(var(--md-sys-shape-corner-full), calc(var(--m3-segmented-button-height) / 2));
   /* Al pulsar, las esquinas de fuera bajan al radio interior del grupo. */
   --m3-segmented-button-pressed-radius: var(--md-sys-shape-corner-extra-small);
 

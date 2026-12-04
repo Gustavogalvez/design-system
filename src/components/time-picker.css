@@ -831,13 +831,10 @@
    Solo se estiliza la superficie, el scrim y la entrada. */
 
 .m3-time-picker-dialog {
-  /* `display` y `overlay` son discretas y no se interpolan: necesitan una
-     duración suelta (los tokens de motion son un par duración + curva y no
-     valen como retardo). Se retrasan lo que tarda la opacidad, no lo que tarda
-     el spring espacial de la escala; si no, el <dialog> seguía en el top layer
-     —sin recibir clics— 200 ms después de ser invisible. Misma corrección que
-     dialog.css. */
-  --m3-time-picker-duration-effects: 150ms;
+  /* `display` y `overlay` son discretas y no se interpolan: `short3` (150 ms),
+     alineada con la opacidad, para que el <dialog> no quede en el top layer
+     de más. */
+  --m3-time-picker-duration-effects: var(--md-sys-motion-duration-short3);
 
   position: fixed;
   inset: 0;

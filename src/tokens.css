@@ -5,9 +5,11 @@
  */
 
 :root {
-  --md-ref-typeface-brand: "Roboto Flex", "Roboto", system-ui, sans-serif;
-  --md-ref-typeface-plain: "Roboto Flex", "Roboto", system-ui, sans-serif;
+  --md-ref-typeface-brand: "Roboto Flex", "Roboto", "Noto Sans", sans-serif;
+  --md-ref-typeface-plain: "Roboto Flex", "Roboto", "Noto Sans", sans-serif;
   --md-ref-typeface-mono: "Roboto Mono", ui-monospace, "Cascadia Mono", monospace;
+  /* Color fuente del que se derivó la paleta por defecto (metadato). */
+  --md-ref-palette-source: #b48cf2;
 
   /* --- Escala tipográfica: baseline -------------------------------------- */
   --md-sys-typescale-display-large-size: 3.5625rem;
@@ -85,6 +87,23 @@
   --md-sys-typescale-label-small-tracking: 0.0455em;
   --md-sys-typescale-label-small-weight: 500;
 
+  /* --- Familia por rol (baseline; emphasized la hereda) ------------------ */
+  --md-sys-typescale-display-large-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-display-medium-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-display-small-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-headline-large-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-headline-medium-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-headline-small-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-title-large-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-title-medium-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-title-small-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-large-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-medium-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-small-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-large-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-medium-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-small-font: var(--md-ref-typeface-plain);
+
   /* --- Escala tipográfica: emphasized (mismo tamaño, solo peso y tracking) - */
   --md-sys-typescale-emphasized-display-large-weight: 500;
   --md-sys-typescale-emphasized-display-large-tracking: 0;
@@ -117,6 +136,53 @@
   --md-sys-typescale-emphasized-label-small-weight: 700;
   --md-sys-typescale-emphasized-label-small-tracking: 0.0455em;
 
+  /* Emphasized publica también familia, tamaño y línea (alias del baseline). */
+  --md-sys-typescale-emphasized-display-large-font: var(--md-sys-typescale-display-large-font);
+  --md-sys-typescale-emphasized-display-large-size: var(--md-sys-typescale-display-large-size);
+  --md-sys-typescale-emphasized-display-large-line: var(--md-sys-typescale-display-large-line);
+  --md-sys-typescale-emphasized-display-medium-font: var(--md-sys-typescale-display-medium-font);
+  --md-sys-typescale-emphasized-display-medium-size: var(--md-sys-typescale-display-medium-size);
+  --md-sys-typescale-emphasized-display-medium-line: var(--md-sys-typescale-display-medium-line);
+  --md-sys-typescale-emphasized-display-small-font: var(--md-sys-typescale-display-small-font);
+  --md-sys-typescale-emphasized-display-small-size: var(--md-sys-typescale-display-small-size);
+  --md-sys-typescale-emphasized-display-small-line: var(--md-sys-typescale-display-small-line);
+  --md-sys-typescale-emphasized-headline-large-font: var(--md-sys-typescale-headline-large-font);
+  --md-sys-typescale-emphasized-headline-large-size: var(--md-sys-typescale-headline-large-size);
+  --md-sys-typescale-emphasized-headline-large-line: var(--md-sys-typescale-headline-large-line);
+  --md-sys-typescale-emphasized-headline-medium-font: var(--md-sys-typescale-headline-medium-font);
+  --md-sys-typescale-emphasized-headline-medium-size: var(--md-sys-typescale-headline-medium-size);
+  --md-sys-typescale-emphasized-headline-medium-line: var(--md-sys-typescale-headline-medium-line);
+  --md-sys-typescale-emphasized-headline-small-font: var(--md-sys-typescale-headline-small-font);
+  --md-sys-typescale-emphasized-headline-small-size: var(--md-sys-typescale-headline-small-size);
+  --md-sys-typescale-emphasized-headline-small-line: var(--md-sys-typescale-headline-small-line);
+  --md-sys-typescale-emphasized-title-large-font: var(--md-sys-typescale-title-large-font);
+  --md-sys-typescale-emphasized-title-large-size: var(--md-sys-typescale-title-large-size);
+  --md-sys-typescale-emphasized-title-large-line: var(--md-sys-typescale-title-large-line);
+  --md-sys-typescale-emphasized-title-medium-font: var(--md-sys-typescale-title-medium-font);
+  --md-sys-typescale-emphasized-title-medium-size: var(--md-sys-typescale-title-medium-size);
+  --md-sys-typescale-emphasized-title-medium-line: var(--md-sys-typescale-title-medium-line);
+  --md-sys-typescale-emphasized-title-small-font: var(--md-sys-typescale-title-small-font);
+  --md-sys-typescale-emphasized-title-small-size: var(--md-sys-typescale-title-small-size);
+  --md-sys-typescale-emphasized-title-small-line: var(--md-sys-typescale-title-small-line);
+  --md-sys-typescale-emphasized-body-large-font: var(--md-sys-typescale-body-large-font);
+  --md-sys-typescale-emphasized-body-large-size: var(--md-sys-typescale-body-large-size);
+  --md-sys-typescale-emphasized-body-large-line: var(--md-sys-typescale-body-large-line);
+  --md-sys-typescale-emphasized-body-medium-font: var(--md-sys-typescale-body-medium-font);
+  --md-sys-typescale-emphasized-body-medium-size: var(--md-sys-typescale-body-medium-size);
+  --md-sys-typescale-emphasized-body-medium-line: var(--md-sys-typescale-body-medium-line);
+  --md-sys-typescale-emphasized-body-small-font: var(--md-sys-typescale-body-small-font);
+  --md-sys-typescale-emphasized-body-small-size: var(--md-sys-typescale-body-small-size);
+  --md-sys-typescale-emphasized-body-small-line: var(--md-sys-typescale-body-small-line);
+  --md-sys-typescale-emphasized-label-large-font: var(--md-sys-typescale-label-large-font);
+  --md-sys-typescale-emphasized-label-large-size: var(--md-sys-typescale-label-large-size);
+  --md-sys-typescale-emphasized-label-large-line: var(--md-sys-typescale-label-large-line);
+  --md-sys-typescale-emphasized-label-medium-font: var(--md-sys-typescale-label-medium-font);
+  --md-sys-typescale-emphasized-label-medium-size: var(--md-sys-typescale-label-medium-size);
+  --md-sys-typescale-emphasized-label-medium-line: var(--md-sys-typescale-label-medium-line);
+  --md-sys-typescale-emphasized-label-small-font: var(--md-sys-typescale-label-small-font);
+  --md-sys-typescale-emphasized-label-small-size: var(--md-sys-typescale-label-small-size);
+  --md-sys-typescale-emphasized-label-small-line: var(--md-sys-typescale-label-small-line);
+
   /* --- Forma: escala de 10 pasos ----------------------------------------- */
   --md-sys-shape-corner-none: 0;
   --md-sys-shape-corner-extra-small: 4px;
@@ -129,9 +195,10 @@
   --md-sys-shape-corner-extra-extra-large: 48px;
   --md-sys-shape-corner-full: 999px;
 
-  /* --- Movimiento: springs expresivos como curvas web -------------------- */
-  /* Fallback sancionado por M3 (tabla de tokens.md). Los springs reales, con
-     física, viven en el consumidor y se usan desde JS/WAAPI. */
+  /* --- Movimiento --------------------------------------------------------
+     Curvas web sancionadas por M3. Los springs con física viven en el
+     consumidor (JS/WAAPI); aquí se publican las dos escalas (expressive y
+     standard) y las 16 duraciones. */
   --md-sys-motion-spatial-fast: 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
   --md-sys-motion-spatial-default: 500ms cubic-bezier(0.38, 1.21, 0.22, 1);
   --md-sys-motion-spatial-slow: 650ms cubic-bezier(0.39, 1.29, 0.35, 0.98);
@@ -139,15 +206,48 @@
   --md-sys-motion-effects-default: 200ms cubic-bezier(0.34, 0.8, 0.34, 1);
   --md-sys-motion-effects-slow: 300ms cubic-bezier(0.34, 0.88, 0.34, 1);
 
-  /* Easing legado, para transiciones sin física. */
-  --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
-  --md-sys-motion-easing-decelerate: cubic-bezier(0, 0, 0, 1);
-  --md-sys-motion-easing-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  /* Esquema standard (misma tabla; el spatial conserva el overshoot mínimo
+     1.06 de la curva canónica). */
+  --md-sys-motion-standard-spatial-fast: 350ms cubic-bezier(0.27, 1.06, 0.18, 1);
+  --md-sys-motion-standard-spatial-default: 500ms cubic-bezier(0.27, 1.06, 0.18, 1);
+  --md-sys-motion-standard-spatial-slow: 750ms cubic-bezier(0.27, 1.06, 0.18, 1);
+  --md-sys-motion-standard-effects-fast: var(--md-sys-motion-effects-fast);
+  --md-sys-motion-standard-effects-default: var(--md-sys-motion-effects-default);
+  --md-sys-motion-standard-effects-slow: var(--md-sys-motion-effects-slow);
 
-  --md-sys-motion-duration-short: 150ms;
-  --md-sys-motion-duration-medium: 300ms;
-  --md-sys-motion-duration-long: 500ms;
+  /* Easing legado. */
+  --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+  --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --md-sys-motion-easing-decelerate: var(--md-sys-motion-easing-standard-decelerate);
+  --md-sys-motion-easing-accelerate: var(--md-sys-motion-easing-standard-accelerate);
+
+  /* Escala completa de duraciones (M3). */
+  --md-sys-motion-duration-short1: 50ms;
+  --md-sys-motion-duration-short2: 100ms;
+  --md-sys-motion-duration-short3: 150ms;
+  --md-sys-motion-duration-short4: 200ms;
+  --md-sys-motion-duration-medium1: 250ms;
+  --md-sys-motion-duration-medium2: 300ms;
+  --md-sys-motion-duration-medium3: 350ms;
+  --md-sys-motion-duration-medium4: 400ms;
+  --md-sys-motion-duration-long1: 450ms;
+  --md-sys-motion-duration-long2: 500ms;
+  --md-sys-motion-duration-long3: 550ms;
+  --md-sys-motion-duration-long4: 600ms;
+  --md-sys-motion-duration-extra-long1: 700ms;
+  --md-sys-motion-duration-extra-long2: 800ms;
+  --md-sys-motion-duration-extra-long3: 900ms;
+  --md-sys-motion-duration-extra-long4: 1000ms;
+  --md-sys-motion-duration-short: var(--md-sys-motion-duration-short3);
+  --md-sys-motion-duration-medium: var(--md-sys-motion-duration-medium2);
+  --md-sys-motion-duration-long: var(--md-sys-motion-duration-long2);
+  /* Alias semántico de la curva expressive slow (650 ms). No es un paso más
+     de la escala de 16: es la duración que acompaña a `spatial-slow`. */
+  --md-sys-motion-duration-slow: 650ms;
 
   /* --- Elevación --------------------------------------------------------- */
   --md-sys-elevation-level-0: none;
@@ -164,17 +264,24 @@
   --state-dragged: 0.16;
 
   /* --- Espaciado (base 4) ------------------------------------------------ */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
 
   /* --- Z ----------------------------------------------------------------- */
   --z-bar: 10;
   --z-rail: 20;
   --z-overlay: 100;
+}
+
+/* Cambio de esquema de movimiento por subárbol. */
+[data-motion-scheme="standard"] {
+  --md-sys-motion-spatial-fast: var(--md-sys-motion-standard-spatial-fast);
+  --md-sys-motion-spatial-default: var(--md-sys-motion-standard-spatial-default);
+  --md-sys-motion-spatial-slow: var(--md-sys-motion-standard-spatial-slow);
 }

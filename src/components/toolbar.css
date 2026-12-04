@@ -110,15 +110,11 @@
   padding-inline: var(--m3-toolbar-floating-inset);
   padding-block: 0;
   border-radius: var(--md-sys-shape-corner-full); /* FloatingToolbar ContainerShape CornerFull */
-  /* M3: la toolbar flotante eleva por defecto (bars.md); puede quitarse si el
-     contenido de debajo ya es visualmente distinto
-     (--m3-toolbar-elevation: level-0). La tabla de tokens de FloatingToolbar
-     no publica el nivel (gap de la fuente): se usa Level3 (6 dp), el nivel de
-     los contenedores que flotan de forma persistente sobre el contenido (FAB,
-     diálogo). Medido: sin sombra la píldora queda a 1,03:1 del fondo en claro
-     y 1,06:1 en oscuro, así que la elevación es el único separador. Decisión
-     propia y sobrescribible por el consumidor. */
-  --m3-toolbar-elevation: var(--md-sys-elevation-level-3);
+  /* M3: la toolbar flotante eleva por defecto (bars.md). La tabla de tokens
+     de FloatingToolbar fija Level2; sin sombra la píldora queda a 1,03:1 del
+     fondo en claro y 1,06:1 en oscuro, así que la elevación es el separador.
+     Sobrescribible por el consumidor (`--m3-toolbar-elevation: level-0`). */
+  --m3-toolbar-elevation: var(--md-sys-elevation-level-2);
 }
 
 /* --- Variante vibrant (color) --------------------------------------------

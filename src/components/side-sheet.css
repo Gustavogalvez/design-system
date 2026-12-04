@@ -46,7 +46,7 @@
   /* Esquinas del icon button: circular en reposo (mitad de la caja) y 8 al
      pulsar. Se usa la mitad del lado, no `corner-full` (999), porque un radio
      de 999 se interpola como número y el spring pasaría por 0 al morfar. */
-  --m3-side-sheet-icon-radius: calc(var(--m3-side-sheet-target-size) / 2);
+  --m3-side-sheet-icon-radius: min(var(--md-sys-shape-corner-full), calc(var(--m3-side-sheet-target-size) / 2));
   --m3-side-sheet-icon-pressed-radius: var(--md-sys-shape-corner-small);
   /* Desplazamiento de la hoja cerrada: fuera de pantalla por el borde final
      (derecha en LTR, izquierda en RTL). Es la x de `translate`. */
@@ -125,9 +125,9 @@
 .m3-side-sheet--modal {
   /* Modal side sheet: Level 1. */
   --m3-side-sheet-elevation: var(--md-sys-elevation-level-1);
-  /* Duración suelta para la propiedad discreta: los tokens de motion son un
-     par duración + curva y no valen como retardo de `transition`. */
-  --m3-side-sheet-duration-spatial: 500ms; /* --md-sys-motion-spatial-default */
+  /* Duración pura para la propiedad discreta: `long2` (500 ms), alineada con
+     el desplazamiento spatial. */
+  --m3-side-sheet-duration-spatial: var(--md-sys-motion-duration-long2); /* --md-sys-motion-spatial-default */
 
   position: relative;
   z-index: 1;

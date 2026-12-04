@@ -106,7 +106,7 @@
    * 20 en 40 y 16 en 32, no un 20 fijo: `border-radius` escala todos los
    * radios del cuadro cuando la suma de un lado pasa del tamaño, y con 20 en
    * una caja de 32 el interior de 8 se quedaba en 6,4. */
-  --_m3-bg-outer-radius: calc(var(--m3-button-height, 40px) / 2);
+  --_m3-bg-outer-radius: min(var(--md-sys-shape-corner-full), calc(var(--m3-button-height, 40px) / 2));
   /* Target mínimo de 48 aunque la etiqueta sea de un carácter (medía 42). */
   min-inline-size: 48px;
   /* Radios interiores: el kit los publica por talla (4 · 8 · 8 · 16 · 20) y el

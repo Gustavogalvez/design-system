@@ -2,7 +2,11 @@
  * o Google Fonts); este paquete solo define las clases. */
 
 .m3-icon {
-  font-family: "Material Symbols Outlined";
+  /* La familia se puede cambiar por contexto o por clase; el grade lo fija
+     el tema (0 en claro, −25 en oscuro) y se hereda hasta el icono. */
+  --m3-icon-family: "Material Symbols Outlined";
+  --m3-icon-weight: 400;
+  font-family: var(--m3-icon-family);
   font-weight: normal;
   font-style: normal;
   font-size: 24px;
@@ -20,14 +24,37 @@
      fijan `font-size` sin pasar por un modificador salían igual de afectados.
      `font-variation-settings` no fija `opsz`, así que `auto` manda en ese eje. */
   font-optical-sizing: auto;
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0;
+  font-variation-settings: "FILL" 0, "wght" var(--m3-icon-weight), "GRAD" var(--m3-icon-grade, 0);
+  /* Baja la baseline ≈11,5 % del tamaño, como pide M3. En flex no aplica. */
+  vertical-align: -0.115em;
 }
 
 .m3-icon--filled {
-  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0;
+  font-variation-settings: "FILL" 1, "wght" var(--m3-icon-weight), "GRAD" var(--m3-icon-grade, 0);
 }
+
+/* El grade va en el elemento del tema (no en un descendiente) para que un
+   `data-mode` puesto en `<body>` siga ganando sobre la preferencia del sistema. */
+[data-mode="dark"] {
+  --m3-icon-grade: -25;
+}
+
+[data-mode="light"] {
+  --m3-icon-grade: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]):not(:has(body[data-mode])) {
+    --m3-icon-grade: -25;
+  }
+}
+
+.m3-icon--rounded { --m3-icon-family: "Material Symbols Rounded"; }
+.m3-icon--sharp { --m3-icon-family: "Material Symbols Sharp"; }
 
 .m3-icon--18 { font-size: 18px; }
 .m3-icon--20 { font-size: 20px; }
 .m3-icon--24 { font-size: 24px; }
 .m3-icon--32 { font-size: 32px; }
+.m3-icon--40 { font-size: 40px; }
+.m3-icon--48 { font-size: 48px; }

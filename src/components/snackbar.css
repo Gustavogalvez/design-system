@@ -101,14 +101,14 @@
   text-align: start;
   opacity: 0;
   translate: 0 8px; /* entrada desde abajo; M3 no publica la distancia */
-  /* El desplazamiento va con el muelle espacial por defecto (500 ms), no con
-     `spatial-fast`: es un movimiento de contenedor, no de un control. La
+  /* El desplazamiento va con la curva emphasized sin overshoot (500 ms), no
+     con `spatial-fast`: es un movimiento de contenedor, no de un control. La
      opacidad se resuelve antes (`effects-fast`); el fundido es lo que se
      percibe y el resto del recorrido lo acompaña. `display` se apaga al
      terminar el fundido, no al principio. */
   transition:
     opacity var(--md-sys-motion-effects-fast),
-    translate var(--md-sys-motion-spatial-default),
+    translate var(--md-sys-motion-duration-long) var(--md-sys-motion-easing-emphasized),
     display var(--md-sys-motion-effects-fast);
   transition-behavior: allow-discrete;
 }
@@ -171,7 +171,7 @@
   translate: 0 0;
   transition:
     opacity var(--md-sys-motion-effects-fast),
-    translate var(--md-sys-motion-spatial-default),
+    translate var(--md-sys-motion-duration-long) var(--md-sys-motion-easing-emphasized),
     display var(--md-sys-motion-effects-fast);
   transition-behavior: allow-discrete;
 

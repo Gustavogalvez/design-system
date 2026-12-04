@@ -33,7 +33,7 @@
   /* El alto acompaña al reflow de la etiqueta cuando esta envuelve. 350 ms =
    * el cambio de white-space (300 ms) más un fotograma de margen. */
   block-size: auto;
-  --m3-extended-fab-height-delay: 350ms;
+  --m3-extended-fab-height-delay: var(--md-sys-motion-duration-medium3);
   padding-block: 0;
   padding-inline: var(--m3-extended-fab-leading) var(--m3-extended-fab-trailing);
   overflow: hidden;
@@ -128,7 +128,7 @@
   font-variation-settings:
     "FILL" 1,
     "wght" 400,
-    "GRAD" 0,
+    "GRAD" var(--m3-icon-grade, 0),
     "opsz" var(--m3-extended-fab-icon-optical-size);
 }
 
