@@ -23,7 +23,7 @@
   --m3-icon-button-outline-width: 1px;
   /* CornerFull en una caja no cuadrada: la mitad del alto. Un radio de 999 px
    * se interpola como valor y el spring lo haría pasar por 0 al pulsar. */
-  --m3-icon-button-round-radius: calc(var(--m3-icon-button-size) / 2);
+  --m3-icon-button-round-radius: min(var(--md-sys-shape-corner-full), calc(var(--m3-icon-button-size) / 2));
   --m3-icon-button-square-radius: 12px; /* ContainerShapeSquare 12 (S) */
   --m3-icon-button-pressed-shape: 8px; /* PressedContainerShape 8 (S) */
   --m3-icon-button-shape: var(--m3-icon-button-round-radius); /* Round */
@@ -226,7 +226,7 @@
  * no en cada contenedor (toolbar, app bar, menús) para que no haya dos fuentes
  * de verdad. */
 .m3-icon-button .m3-icon {
-  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0;
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" var(--m3-icon-grade, 0);
 }
 
 /* Outlined cuando no está seleccionado, filled cuando sí. Si el icono es un
@@ -237,11 +237,11 @@
  * trazo óptico de 24 y perdía la ventaja del eje variable que icons.css deja
  * en `auto`. */
 .m3-icon-button[aria-pressed] .m3-icon {
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" var(--m3-icon-grade, 0);
 }
 
 .m3-icon-button[aria-pressed="true"] .m3-icon {
-  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0;
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" var(--m3-icon-grade, 0);
 }
 
 /* --- Deshabilitado ------------------------------------------------------- */

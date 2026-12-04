@@ -105,7 +105,7 @@
   letter-spacing: normal;
   text-align: center;
   font-feature-settings: "liga";
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" var(--m3-icon-grade, 0), "opsz" 20;
   color: var(--m3-checkbox-icon-color);
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.6);

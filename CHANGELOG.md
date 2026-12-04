@@ -3,9 +3,68 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
-## Unreleased
+## 0.6.0 — 2026-12-04
 
-### Añadido
+Cierre de la auditoría Styles y del navigation rail.
+
+### Styles
+
+#### Añadido
+
+- Roles `primary/secondary/tertiary-fixed`, `-fixed-dim`, `on-*-fixed` y
+  `on-*-fixed-variant`.
+- `:root` con el esquema claro por defecto y `prefers-color-scheme` cuando no
+  hay `data-mode`; `data-mode` sigue forzando el tema.
+- `--md-ref-palette-source` como metadato de la paleta (alias compatible de
+  `--md-sys-color-source`).
+- Tokens `--md-sys-typescale-<rol>-font` para los 15 estilos y altura de línea
+  por categoría de idioma (`:lang`).
+- Iconos 40/48, variantes `--rounded`/`--sharp`, `GRAD` −25 en oscuro y
+  desplazamiento de baseline del 11,5 %.
+- 16 duraciones M3, curvas standard, `easing-emphasized-{decelerate,accelerate}`
+  y `data-motion-scheme="standard"`.
+- Script `npm test` con pruebas de roles fixed, contraste, tema, duraciones,
+  espaciado, tipografía e iconos.
+- Paleta por defecto con nombre (`[data-theme="violeta"]`), contrato de 58 roles
+  y comprobación en `npm test` de que claro, oscuro y `prefers-color-scheme`
+  publican los mismos roles y valores.
+- 45 alias `--md-sys-typescale-emphasized-<rol>-{font,size,line}` y
+  `--m3-icon-weight`; los 12 componentes que fijaban `GRAD` ahora consumen
+  `--m3-icon-grade` y el grade oscuro llega a todos los iconos.
+- `--md-sys-motion-duration-slow` como alias semántico de la curva spatial slow
+  (650 ms), separado de los 16 pasos de duración.
+
+#### Cambiado
+
+- Los contenedores `primary/secondary/tertiary-container` se retonan en oscuro
+  (tonos 30/90) y dejan de comportarse como `fixed`.
+- El fallback tipográfico usa `Roboto Flex → Roboto → Noto Sans` y elimina
+  `system-ui`.
+- El espaciado `--space-1…8` pasa a `px` para no escalar con el texto.
+- Elevación: menú 2, app bar scrolled 2, toolbar floating 2, split elevado 1,
+  ítems de FAB menu 0, diálogo full-screen 0; el botón elevado sube a 2 al hover.
+- Los contenedores redondos consumen `min(corner-full, 50 % del alto)` para
+  respetar el token sin romper el morph.
+- Snackbar, bottom sheet expandida, búsqueda y diálogo full-screen usan curvas
+  sin overshoot y duración slow donde corresponde; cada capa del date picker
+  alinea `display` con su opacidad (tarjeta 150 ms, capa modal 200 ms).
+- Documentación de tema, tipografía, iconos, movimiento y tests en el README.
+- `--md-sys-color-source` usa `var(--md-ref-palette-source, #b48cf2)`, así que
+  `colors.css` sigue siendo válido importado solo.
+- El bloque `prefers-color-scheme` se desactiva si `<body>` lleva `data-mode`,
+  para que el documento y el subárbol no queden con esquemas distintos.
+- Todas las duraciones literales de los componentes (diálogo, search, date
+  picker, side sheet, time picker, FAB menu, tooltip y extended FAB) pasan a
+  los tokens de 16 pasos; el ítem deshabilitado de FAB menu vuelve a nivel 0.
+- El botón elevado sube a nivel 2 al hover también en M/L/XL; app bar, date
+  picker y el resto de contenedores redondos consumen `corner-full` con `min()`.
+- La suite pasa a 12 pruebas con valores exactos de contenedores, fixed,
+  duraciones y espaciado, igualdad del bloque de sistema y barrido de `GRAD`
+  y duraciones en crudo por todos los componentes.
+
+### Navigation rail
+
+#### Añadido
 
 - Navigation rail: tokens de color por rol (`--m3-navigation-rail-indicator-color`,
   `--…-active-icon-color`, `--…-active-label-color`, `--…-inactive-color`).
@@ -22,7 +81,7 @@ y versionado [SemVer](https://semver.org/lang/es/).
   interceptan. `destroy()` restaura el ARIA y el estado que tocó.
 - `FOCUSABLE_SELECTOR` incluye `summary` y `[contenteditable]`.
 
-### Cambiado
+#### Cambiado
 
 - El contenedor acoplado usa `surface-container` (rol de M3 Expressive) en vez
   de `surface`; `--plain` recupera el modo sin relleno.

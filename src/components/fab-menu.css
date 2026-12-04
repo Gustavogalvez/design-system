@@ -56,13 +56,13 @@
   /* Duración de los springs de efectos, repetida aquí porque CSS no permite
      extraer la duración de un shorthand: `visibility` la necesita dentro de
      un calc(). Debe seguir a `--md-sys-motion-effects-fast`. */
-  --m3-fab-menu-effects-duration: 150ms;
+  --m3-fab-menu-effects-duration: var(--md-sys-motion-duration-short3);
   /* La lista se oculta cuando el último ítem termina de desvanecerse:
      5 pasos (el sexto ítem) más el fundido = 300 ms, más 50 de holgura para que
      el temporizador de `visibility` no llegue en el mismo milisegundo que el
      último fotograma del fundido. */
   --m3-fab-menu-exit-hold: calc(
-    5 * var(--m3-fab-menu-stagger) + var(--m3-fab-menu-effects-duration) + 50ms
+    5 * var(--m3-fab-menu-stagger) + var(--m3-fab-menu-effects-duration) + var(--md-sys-motion-duration-short1)
   );
 
   position: relative;
@@ -190,10 +190,11 @@
 /* --- Ítem ----------------------------------------------------------------- */
 
 .m3-fab-menu__item {
-  /* Cada ítem es su propia superficie flotante: nivel 3 en todos los estados
-     (FabMenuBaseline solo publica ListItemContainerElevation; el hover no
-     eleva, a diferencia del disparador, que sí es el FAB). */
-  --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-3);
+  /* Cada ítem usa ListItemContainerElevation (nivel 0) en este paquete: hover,
+     foco y pulsado solo cambian la capa de estado. El catálogo publica
+     elevaciones de estado para el ítem (hover 4, foco/pulsado 3); se pueden
+     activar sobrescribiendo `--m3-fab-menu-item-elevation` por estado. */
+  --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-0);
   --m3-fab-menu-state-opacity: 0;
   /* Salida por defecto: de arriba abajo, el orden inverso a la entrada. */
   --m3-fab-menu-delay: calc(
@@ -406,7 +407,7 @@
 
   /* El disparador es el FAB transformado: al pasar el puntero sube a
      elevación 4 (FabPrimaryContainer HoveredContainerElevation). Los ítems
-     no cambian: FabMenuBaseline solo publica nivel 3 para ellos. */
+     no cambian: FabMenuBaseline solo publica nivel 0 para ellos. */
   .m3-fab-menu__trigger:hover:not(:disabled) {
     --m3-fab-menu-trigger-elevation: var(--md-sys-elevation-level-4);
   }
@@ -451,7 +452,6 @@
 
 .m3-fab-menu__item:disabled {
   --m3-fab-menu-state-opacity: 0;
-  --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-1);
 
   /* El kit no publica segmento deshabilitado: se conserva el 38 % del
      contenido del propio segmento, no el `on-surface` genérico. */

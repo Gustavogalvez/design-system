@@ -120,11 +120,12 @@
  * encendido. Por eso el pomo apagado se queda en 16 y no dibuja la X.
  *
  * Rol de color: sobre el pomo on-primary del encendido el glifo va en primary
- * (pareja garantizada en claro y oscuro: en esta paleta el on-primary oscuro
- * es #543e76 y on-primary-container #4b356c, contraste 1,1, así que el token
- * del kit desaparecería). Cuando el pomo sube a primary-container (hover, foco
- * y pulsado) el glifo sí usa on-primary-container, el rol que le asigna el kit
- * y que sobre primary-container mantiene contraste en los dos modos. */
+ * (pareja garantizada en claro y oscuro). En esta paleta `primary` y
+ * `primary-container` ya no colisionan: el contenedor oscuro retona a #563587
+ * y su `on-*` es #ecdcff, con 6,29:1 entre primary y primary-container. Cuando
+ * el pomo sube a primary-container (hover, foco y pulsado) el glifo usa
+ * on-primary-container, el rol que le asigna el kit y que mantiene contraste
+ * en los dos modos. */
 .m3-switch__thumb::after {
   content: "check";
   position: absolute;
@@ -138,7 +139,7 @@
   line-height: 1;
   letter-spacing: normal;
   font-feature-settings: "liga";
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" var(--m3-icon-grade, 0);
   /* primary sobre on-primary: pareja de contraste garantizada en claro y
    * oscuro (el check se lee como el track visto a través del pomo). */
   color: var(--md-sys-color-primary);

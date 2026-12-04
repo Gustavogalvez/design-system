@@ -332,15 +332,14 @@
   --m3-search-view-min-inline-size: 360px; /* Docked container min 360dp */
   --m3-search-view-min-block-size: 240px; /* Docked container min 240dp */
   --m3-search-view-max-block-ratio: 66.666dvh; /* Docked max: 2/3 de la pantalla */
-  /* Duración suelta para las propiedades discretas (`display`, `overlay`).
-     Los tokens de motion son un par duración + curva y no valen como retardo:
-     `var()` metería también la curva en el hueco del delay e invalidaría el
-     shorthand. Se declaran duraciones sueltas, alineadas con la opacidad. */
+  /* Duraciones puras para las propiedades discretas (`display`, `overlay`),
+     alineadas con la opacidad: 200 ms en pantalla completa y 150 ms en la
+     acoplada. */
   /* Retardo de las discretas: el de la opacidad, no el del desplazamiento. Con
      350 ms la vista seguía pintada e inerte 149-200 ms después de ser invisible
      (200 ms en pantalla completa, 150 en la acoplada). */
-  --m3-search-view-duration-effects: 200ms; /* --md-sys-motion-effects-default */
-  --m3-search-view-duration-fast: 150ms; /* --md-sys-motion-effects-fast */
+  --m3-search-view-duration-effects: var(--md-sys-motion-duration-short4); /* --md-sys-motion-effects-default */
+  --m3-search-view-duration-fast: var(--md-sys-motion-duration-short3); /* --md-sys-motion-effects-fast */
 
   /* `absolute` llena el contenedor posicionado (previsualizaciones, paneles).
    * Un `<dialog>` se fija al viewport más abajo. */
@@ -413,7 +412,7 @@ dialog.m3-search-view:not(.m3-search-view--docked) {
   translate: 0 3%;
   transition:
     opacity var(--md-sys-motion-effects-default),
-    translate var(--md-sys-motion-spatial-fast),
+    translate var(--md-sys-motion-duration-slow) var(--md-sys-motion-easing-emphasized),
     display 0s linear var(--m3-search-view-duration-effects),
     overlay 0s linear var(--m3-search-view-duration-effects);
   transition-behavior: allow-discrete;

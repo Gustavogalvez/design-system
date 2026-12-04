@@ -71,7 +71,7 @@
    * cambian estas variables; las longhands de cada mitad las consumen. */
   /* Radio exterior real, no `corner-full` (999): con 999 y 4 en la misma caja
      el clamp de `border-radius` deja el interior en 0,16 px. */
-  --m3-split-button-outer-radius: calc(var(--m3-split-button-height) / 2);
+  --m3-split-button-outer-radius: min(var(--md-sys-shape-corner-full), calc(var(--m3-split-button-height) / 2));
   /* Un radio exterior por mitad: al pulsar solo morpha la mitad pulsada. */
   --m3-split-button-main-outer-radius: var(--m3-split-button-outer-radius);
   --m3-split-button-toggle-outer-radius: var(--m3-split-button-outer-radius);
@@ -81,7 +81,7 @@
   /* Capa del estado seleccionado: el kit la publica al 10 %, por encima del
    * hover (8 %). */
   --m3-split-button-selected-layer: 0.1;
-  /* Sombra del elevado: escala con la talla como en `.m3-button`. */
+  /* Sombra del elevado: nivel 1 de la tabla, igual que el botón elevado. */
   --m3-split-button-elevation: var(--md-sys-elevation-level-1);
 
   /* Filled es el valor por defecto; cada variante los redefine. */
@@ -126,7 +126,7 @@
   /* Explícito: si el contenedor conserva `--sm`, la regla de XSmall (0,1,0)
    * dejaría el hover en 8 en vez del 12 de Medium. */
   --m3-split-button-inner-radius-active: var(--md-sys-shape-corner-medium);
-  --m3-split-button-elevation: var(--md-sys-elevation-level-2);
+  --m3-split-button-elevation: var(--md-sys-elevation-level-1);
 }
 
 .m3-split-button:has(> .m3-button--lg) {
@@ -138,7 +138,7 @@
   --m3-split-button-icon-offset: -3px;
   --m3-split-button-inner-radius: var(--md-sys-shape-corner-small); /* 8 */
   --m3-split-button-inner-radius-active: var(--md-sys-shape-corner-large-increased); /* 20 */
-  --m3-split-button-elevation: var(--md-sys-elevation-level-3);
+  --m3-split-button-elevation: var(--md-sys-elevation-level-1);
 }
 
 .m3-split-button:has(> .m3-button--xl) {
@@ -150,7 +150,7 @@
   --m3-split-button-icon-offset: -6px;
   --m3-split-button-inner-radius: var(--md-sys-shape-corner-medium); /* 12 */
   --m3-split-button-inner-radius-active: var(--md-sys-shape-corner-large-increased); /* 20 */
-  --m3-split-button-elevation: var(--md-sys-elevation-level-3);
+  --m3-split-button-elevation: var(--md-sys-elevation-level-1);
 }
 
 /* --- Parte principal ------------------------------------------------------ */
@@ -305,10 +305,8 @@
 
 /* --- Elevación ------------------------------------------------------------ */
 
-/* El kit no publica sombra para el split elevado (sus variantes no llevan
- * `effects`), pero sí para el botón elevado en las cinco tallas: se conserva,
- * con el nivel de la talla, para que las dos piezas del mismo color se lean
- * igual. La sombra no cambia entre estados, como en `.m3-button`. */
+/* El split elevado usa el nivel 1 de la tabla y no lo cambia entre estados,
+ * como el botón elevado en reposo. */
 .m3-split-button--elevated
   :is(.m3-split-button__main, .m3-split-button__toggle) {
   box-shadow: var(--m3-split-button-elevation);

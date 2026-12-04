@@ -26,10 +26,9 @@
   --m3-app-bar-icon-space: 0px; /* IconButtonSpace 0.0.dp */
   --m3-app-bar-avatar-size: 32px; /* AvatarSize 32.0.dp */
   --m3-app-bar-elevation: var(--md-sys-elevation-level-0); /* ContainerElevation Level0 */
-  /* El kit no publica ninguna elevación en la variante On-scroll: el estado se
-     separa solo con surface-container. Es el nivel 0; quien venga de la tabla de
-     Compose (OnScrollContainerElevation = Level2) lo sube por token. */
-  --m3-app-bar-scrolled-elevation: var(--md-sys-elevation-level-0);
+  /* La tabla de tokens de la app bar fija ContainerElevation 0 y
+     OnScrollContainerElevation 2; el estado desplazado usa ese nivel. */
+  --m3-app-bar-scrolled-elevation: var(--md-sys-elevation-level-2);
   --m3-app-bar-padding-block: var(--space-2); /* 8 arriba y abajo (small) */
   /* El kit reparte medium/large en 8 arriba + 48 de fila + 8 de separación +
      texto + 12 abajo. Publica la altura total, no el reparto: estas son las
@@ -179,7 +178,10 @@
   border: 0;
   /* Mitad del lado, no CornerFull: .m3-icon-button ya documentó que el spring
      espacial sobre 999 px atraviesa el 0 al morfar. */
-  border-radius: calc(var(--m3-app-bar-icon-button-size) / 2);
+  border-radius: min(
+    var(--md-sys-shape-corner-full),
+    calc(var(--m3-app-bar-icon-button-size) / 2)
+  );
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
   font: inherit;
@@ -257,16 +259,16 @@
    sin esta regla, las 31 acciones volvían a contorno y se separaban de Toolbar.
    Solo los toggles alternan. */
 .m3-app-bar__icon-button .m3-icon {
-  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0;
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" var(--m3-icon-grade, 0);
 }
 
 .m3-app-bar__icon-button[aria-pressed] .m3-icon {
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" var(--m3-icon-grade, 0);
   transition: font-variation-settings var(--md-sys-motion-effects-fast);
 }
 
 .m3-app-bar__icon-button[aria-pressed="true"] .m3-icon {
-  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0;
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" var(--m3-icon-grade, 0);
 }
 
 /* DisabledOpacity 0.38. M3 recomienda retirar una acción no disponible en
@@ -384,9 +386,8 @@
    listener o módulo de comportamiento añade `--scrolled`, porque el CSS no
    puede detectarlo. La transición es effects default (200 ms): color y sombra
    sin rebote, y sin `all`, para no arrastrar la altura.
-   El kit (variante On-scroll) solo cambia el color, sin sombra; por eso el
-   token por defecto es nivel 0. Quien venga de la tabla de Compose
-   (OnScrollContainerElevation = Level2) sube `--m3-app-bar-scrolled-elevation`. */
+   El kit (variante On-scroll) cambia color y sombra; el nivel por defecto es 2
+   (OnScrollContainerElevation), sobrescribible por token. */
 
 .m3-app-bar--scrolled {
   background-color: var(--md-sys-color-surface-container);

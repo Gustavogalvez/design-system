@@ -79,7 +79,7 @@
   border-radius: var(--md-sys-shape-corner-large); /* ContainerShape CornerLarge, 16dp */
   background: var(--m3-menu-container-color);
   color: var(--md-sys-color-on-surface);
-  box-shadow: var(--md-sys-elevation-level-3); /* ContainerElevation Level3 */
+  box-shadow: var(--md-sys-elevation-level-2); /* ContainerElevation Level2 */
   font-family: var(--md-ref-typeface-plain);
   text-align: start;
   overflow-y: auto;

@@ -223,7 +223,7 @@
   font-variation-settings:
     "FILL" 1,
     "wght" 400,
-    "GRAD" 0,
+    "GRAD" var(--m3-icon-grade, 0),
     "opsz" var(--m3-fab-icon-optical-size);
 }
 

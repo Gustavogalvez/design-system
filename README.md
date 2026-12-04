@@ -28,8 +28,10 @@ import "@gustavogalveza/design-system/index.css";
 
 ## Tema
 
-El paquete trae una paleta por defecto (violeta) en `colors.css`. Para usar la
-tuya, define los roles `--md-sys-color-*` en un selector más específico:
+El paquete trae una paleta por defecto (violeta) en `colors.css`. `:root`
+publica el esquema claro y, si no hay `data-mode`, se sigue
+`prefers-color-scheme`. Para forzar o crear un tema, usa
+`data-mode="light|dark"` en `<html>` y un selector más específico:
 
 ```css
 [data-theme="menta"][data-mode="dark"] {
@@ -38,8 +40,21 @@ tuya, define los roles `--md-sys-color-*` en un selector más específico:
 }
 ```
 
-`data-mode="light|dark"` activa el esquema. El paquete **no incluye fuentes**: el
-consumidor debe servir Roboto Flex y Material Symbols desde su propio origen.
+La paleta incluida se llama `violeta` (`[data-theme="violeta"]`). Un tema
+propio debe declarar los 58 roles de `:root` (45 M3 —33 base + 12 `*-fixed`— y
+13 extra: 4 legacy, `success`, `warning` y `source`); los que omita heredan el
+violeta. `npm test` comprueba que los bloques claro, oscuro y la copia de
+`prefers-color-scheme` mantienen el mismo contrato. Si pones `data-mode` en
+`<body>` para un subárbol, el bloque del sistema se desactiva y el documento
+hereda el esquema claro.
+
+Incluye los 12 roles `*-fixed`, los 15 tokens de familia, los 45 alias
+`emphasized` y el metadato `--md-ref-palette-source`. Los tokens
+`--md-sys-typescale-<rol>-font` son el punto de override por rol;
+`--md-ref-typeface-brand`/`plain` se resuelven en `:root`, así que un cambio de
+familia en un subárbol debe usar el token del rol. El paquete **no incluye
+fuentes**: el consumidor debe servir Roboto Flex, Roboto, Noto Sans y Material
+Symbols desde su propio origen.
 Sin Material Symbols los iconos aparecen como texto (`arrow_back` en vez de una
 flecha).
 
@@ -366,7 +381,10 @@ del nivel: `--low --level-3` es la combinación del menú.
 ### Tipografía e iconos
 
 `m3-type-{display|headline|title|body|label}-{large|medium|small}` y
-`m3-type--emphasized`. Iconos: `m3-icon` + `--18|20|24|32` + `--filled`.
+`m3-type--emphasized`; la familia se publica por rol en
+`--md-sys-typescale-<rol>-font` y la altura de línea se adapta por `:lang`.
+Iconos: `m3-icon` + `--18|20|24|32|40|48`, `--filled`, `--rounded` y `--sharp`;
+el `GRAD` baja a −25 en modo oscuro y la baseline se compensa un 11,5 %.
 
 ## Vista previa
 
@@ -393,7 +411,7 @@ servirlas desde tu origen (ver «Tema»).
   JSDoc indica qué se pierde sin ellos.
 - **Sin framework**: no hay componentes de React, Solid, Svelte ni Vue; el
   contrato es HTML nativo + clases `m3-*`.
-- **Sin tema propio**: consume tokens `--md-sys-*`; la paleta se genera aparte.
+- **Tema propio**: incluye la paleta `violeta` (`[data-theme="violeta"]`); el consumidor puede sustituirla declarando todos los roles con sus propios `--md-sys-color-*`.
 - **Sin guías por componente**: este README es el contrato. El paquete incluye
   el código y las variables de cada componente documentadas en su CSS; las
   demos viven en el repositorio.
@@ -413,3 +431,15 @@ Cinco límites son **geométricos**, no defectos de implementación:
 Hay además P2 de guía aceptados (rol de Segmented button, modal del Date picker
 con `<div>` en vez de `<dialog>`). Su detalle está documentado en la guía interna
 del componente y no afecta al uso.
+
+## Tests
+
+```bash
+npm test
+```
+
+Comprueba los 12 roles fixed con sus valores, los pares `on-*`, la igualdad
+entre el bloque oscuro y la copia de `prefers-color-scheme`, los contenedores
+retonados, las 16 duraciones exactas, el espaciado en `px`, la tipografía por
+rol e idioma, las variantes de icono y que ningún componente vuelva a fijar
+`GRAD` o duraciones en crudo.

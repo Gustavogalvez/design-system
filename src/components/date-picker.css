@@ -66,12 +66,16 @@
      el spring espacial tiene overshoot 1.67: al morfar al pulsar el radio
      pasaría por debajo de 0 y el botón enseñaría esquinas rectas durante
      ~200 ms. Mismo criterio que button.css, icon-button.css y dialog.css. */
-  --m3-date-picker-round-radius: calc(var(--m3-date-picker-target) / 2);
+  --m3-date-picker-round-radius: min(
+    var(--md-sys-shape-corner-full),
+    calc(var(--m3-date-picker-target) / 2)
+  );
   /* Text button del pie: caja visible de 40 (Button Small) con radio 20 y
      target de 48 por `::after`, como Button y las acciones del diálogo. */
   --m3-date-picker-action-block: 40px;
-  --m3-date-picker-action-radius: calc(
-    var(--m3-date-picker-action-block) / 2
+  --m3-date-picker-action-radius: min(
+    var(--md-sys-shape-corner-full),
+    calc(var(--m3-date-picker-action-block) / 2)
   );
   /* El docked no lleva sombra: su límite es un anillo interior de 1 px. La
      variante modal cambia esta variable por la elevación de nivel 3. */
@@ -657,10 +661,10 @@
    ------------------------------------------------------------------------- */
 
 .m3-date-picker-modal {
-  /* Duración suelta para el retardo de `display`: los tokens de movimiento son
-     un par duración + curva y no valen en el hueco del delay (meterlos en el
-     shorthand invalidaría la transición). Mismo criterio que dialog.css. */
-  --m3-date-picker-duration-effects: 200ms;
+  /* Duración pura para el retardo de `display`: 200 ms, la misma que la
+     opacidad (`effects-default`), para que el modal se apague al terminar el
+     fundido. */
+  --m3-date-picker-duration-effects: var(--md-sys-motion-duration-short4);
 
   position: fixed;
   inset: 0;
@@ -724,7 +728,7 @@
   transition:
     opacity var(--md-sys-motion-effects-fast),
     scale var(--md-sys-motion-spatial-fast),
-    display var(--md-sys-motion-spatial-fast);
+    display var(--md-sys-motion-duration-short3);
   transition-behavior: allow-discrete;
 }
 

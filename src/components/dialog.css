@@ -37,14 +37,13 @@
      padding del contenedor. */
   --m3-dialog-action-height: 40px;
   --m3-dialog-bar-size: 56px; /* Header / bottom action bar 56.0.dp */
-  /* Duraciones sueltas para las propiedades discretas. Los tokens de motion
-     son un par duración + curva y no valen como retardo: `var()` metería
-     también la curva en el hueco del delay e invalidaría el shorthand. */
+  /* Duración pura para las propiedades discretas (`display`, `overlay`):
+     `short3` (150 ms), alineada con la opacidad. */
   /* Duración suelta de effects-fast: `--md-sys-motion-effects-fast` es un par
    * duración+curva y no sirve dentro de un shorthand (`display 0s linear ...`
    * invalidaba toda la transición). Es el único mando de duración propio: las
    * de espacio salen de los tokens en línea. */
-  --m3-dialog-duration-effects: 150ms;
+  --m3-dialog-duration-effects: var(--md-sys-motion-duration-short3);
 
   /* Decisiones propias; ver docs/dialog.md. */
   --m3-dialog-edge: 24px; /* aire mínimo entre el diálogo y la ventana */
@@ -272,7 +271,7 @@
      `corner-full` (999 px) porque el spring espacial tiene overshoot 1.67:
      al interpolar 999 → 8 el radio pasa por debajo de 0 y el botón enseña
      esquinas rectas durante ~200 ms. Mismo criterio que button.css. */
-  --m3-dialog-action-radius: calc(var(--m3-dialog-action-height) / 2);
+  --m3-dialog-action-radius: min(var(--md-sys-shape-corner-full), calc(var(--m3-dialog-action-height) / 2));
   /* El kit pinta hover y pulsado con la capa Opacity-08; `--state-pressed`
      reserva el 10 % para el foco. Mismo valor que button.css. */
   --m3-dialog-action-pressed: 0.08;
@@ -385,6 +384,7 @@
    ========================================================================== */
 
 .m3-dialog--full-screen {
+  box-shadow: var(--md-sys-elevation-level-0);
   --m3-dialog-min-inline-size: 0px;
   --m3-dialog-max-inline-size: 100%;
   --m3-dialog-max-block: 100dvh;
@@ -411,7 +411,7 @@
      esperar 500 solo lo dejaba pintado e inerte 366 ms de más. */
   transition:
     opacity var(--md-sys-motion-effects-fast),
-    translate var(--md-sys-motion-spatial-default),
+    translate var(--md-sys-motion-duration-slow) var(--md-sys-motion-easing-emphasized),
     display 0s linear var(--m3-dialog-duration-effects),
     overlay 0s linear var(--m3-dialog-duration-effects);
   transition-behavior: allow-discrete;
@@ -508,7 +508,7 @@
 .m3-dialog__icon-button {
   /* CornerFull en una caja de 48: el radio real es 24, no 999. Con el spring
      espacial el 999 interpolaría por debajo de 0 al pulsar. */
-  --m3-dialog-icon-button-radius: calc(48px / 2);
+  --m3-dialog-icon-button-radius: min(var(--md-sys-shape-corner-full), calc(48px / 2));
 
   position: relative;
   isolation: isolate;
