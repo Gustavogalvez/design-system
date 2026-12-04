@@ -145,17 +145,26 @@
       }
 
       /* Estados simulados: los valores son los del componente. */
+      .is-hover {
+        --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-4);
+      }
+
       .is-hover::before {
         opacity: var(--state-hover);
       }
 
       .is-focus {
+        --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-3);
         outline: 3px solid var(--m3-fab-menu-item-content);
         outline-offset: -3px;
       }
 
       .is-focus::before {
         opacity: var(--state-focus);
+      }
+
+      .is-pressed {
+        --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-3);
       }
 
       .is-pressed::before {
@@ -372,7 +381,8 @@
             <p class="stage__label m3-type-label-medium">Ítems</p>
             <p class="stage__note">
               Estados simulados con las clases del preview; en uso real los
-              dispara el puntero y el teclado.
+              dispara el puntero y el teclado. La elevación también cambia:
+              reposo 0, hover 4, foco y pulsado 3.
             </p>
 
             <div class="m3-fab-menu m3-fab-menu--open">

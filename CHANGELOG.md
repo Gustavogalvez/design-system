@@ -3,6 +3,31 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.6.1 — 2026-12-04
+
+Cierre de los P3 de cobertura visual, espaciado y catálogo.
+
+### Añadido
+
+- `preview/typography.html`: los 30 estilos baseline/emphasized y las cuatro
+  categorías de altura de línea por idioma, con el valor calculado en vivo.
+- `preview/schemes.html`: dos ámbitos de tema (`data-theme="violeta"` en claro y
+  oscuro) con el mismo markup de botones, chips y superficies.
+- Enlaces a ambas previews desde la portada y versión `0.6.1`.
+- Medios pasos de espaciado `--space-0-5…4-5` (2/6/10/14/18 px) y su consumo en
+  snackbar, button-group, tabs, checkbox y slider.
+- Estados de elevación del ítem de FAB menu: hover 4, foco y pulsado 3.
+
+### Documentación
+
+- Roles legacy (`background`, `on-background`, `surface-variant`,
+  `surface-tint`) marcados en `colors.css` y README.
+- `prefers-contrast: more` declarado como no soportado.
+- Excepción de 150 ms en switch/radio documentada (el resto de selección usa
+  200 ms).
+- `npm test` pasa a 19 pruebas con la cobertura de previews, medios pasos y
+  estados del FAB menu.
+
 ## 0.6.0 — 2026-12-04
 
 Cierre de la auditoría Styles y del navigation rail.

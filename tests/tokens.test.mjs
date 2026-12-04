@@ -269,7 +269,11 @@ test("el ítem deshabilitado del FAB menu conserva el nivel 0", () => {
     "utf8",
   );
   const disabled = block(css, ".m3-fab-menu__item:disabled");
-  assert.doesNotMatch(disabled, /elevation-level-1/);
+  assert.match(
+    block(css, ".m3-fab-menu__item"),
+    /--m3-fab-menu-item-elevation: var\(--md-sys-elevation-level-0\)/,
+  );
+  assert.doesNotMatch(disabled, /elevation-level-[1-5]/);
 });
 
 test("ningún componente vuelve a fijar el grade ni la duración en crudo", () => {

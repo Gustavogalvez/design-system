@@ -129,19 +129,19 @@
    queda a 4 del borde inferior y el del cierre a 0. */
 .m3-snackbar--stacked {
   justify-content: flex-end;
-  row-gap: 14px;
+  row-gap: var(--space-3-5);
   padding-block-end: 4px;
 }
 
 .m3-snackbar--stacked:has(.m3-snackbar__close) {
-  row-gap: 10px;
+  row-gap: var(--space-2-5);
   padding-block-end: 0;
 }
 
 /* El texto ocupa la primera fila completa y no se encoge para dejar sitio. */
 .m3-snackbar--stacked .m3-snackbar__text {
   flex: 1 0 100%;
-  padding-block: 14px 0;
+  padding-block: var(--space-3-5) 0;
 }
 
 /* En su fila la acción ya no compite con el texto: puede usar el ancho entero
@@ -205,7 +205,7 @@
   flex: 1 1 0;
   min-inline-size: 0;
   margin: 0;
-  padding-block: 14px;
+  padding-block: var(--space-3-5);
 }
 
 /* El recorte vive en un nodo interno: el padding del contenedor no se suma a

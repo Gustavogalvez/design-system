@@ -432,6 +432,18 @@ Hay además P2 de guía aceptados (rol de Segmented button, modal del Date picke
 con `<div>` en vez de `<dialog>`). Su detalle está documentado en la guía interna
 del componente y no afecta al uso.
 
+## Decisiones y límites
+
+- **Roles legacy**: `background`, `on-background`, `surface-variant` y
+  `surface-tint` se conservan por compatibilidad con M2. La UI nueva usa
+  `surface`, `on-surface` y los `surface-container-*`.
+- **Contraste**: `prefers-contrast: more` no está implementado. El paquete
+  entrega el nivel estándar y no sustituye automáticamente los roles suaves.
+- **Controles pequeños**: switch y radio animan el color con `effects-fast`
+  (150 ms) para no desincronizarse del pomo o del transform; el resto de
+  controles de selección usa `effects-default` (200 ms). Es una excepción
+  documentada, no un token nuevo.
+
 ## Tests
 
 ```bash

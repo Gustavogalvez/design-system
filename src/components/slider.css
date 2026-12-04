@@ -49,7 +49,7 @@
   --_state-size: 40px; /* StateLayerSize */
   --_stop-size: 4px; /* StopIndicatorSize */
   --_icon-size: 0px; /* IconSize: el kit no dibuja icono en XS/S */
-  --_gap: 6px; /* ActiveHandleLeadingSpace / TrailingSpace */
+  --_gap: var(--space-1-5); /* ActiveHandleLeadingSpace / TrailingSpace */
   /* 18 = StateLayerSize / 2 − StopIndicatorSize / 2: la capa de 40 dp cabe
      entera dentro del target de 48 sin tocar el stop de 4. */
   --_padding: calc(var(--_state-size) / 2 - var(--_stop-size) / 2);
