@@ -14,6 +14,9 @@ El código es original y se distribuye bajo **MIT**. Ver `LICENSE`.
 **Demo:** [design-system.ggalvez.cl](https://design-system.ggalvez.cl) — la
 landing y la galería con los 37 componentes, en vivo.
 
+**Conformidad:** [CONFORMANCE.md](./CONFORMANCE.md) — auditoría de brechas
+frente a M3 Expressive y plan priorizado.
+
 ## Uso
 
 ```ts
