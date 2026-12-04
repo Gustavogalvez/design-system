@@ -146,9 +146,10 @@
   );
 }
 
-/* Contenedor sin relleno: el rail se apoya directamente sobre la superficie.
-   M3 permite apagar el fill; en ese caso hay que garantizar 3:1 para iconos y
-   etiquetas. */
+/* Rail acoplado sin relleno: se apoya directamente sobre la superficie. M3
+   permite apagar el fill; en ese caso hay que garantizar 3:1 para iconos y
+   etiquetas. El modal conserva `surface-container` para flotar con contraste
+   sobre el scrim. */
 .m3-navigation-rail--plain {
   --m3-navigation-rail-background: transparent;
 }
