@@ -2,6 +2,8 @@ export interface ListController {
   destroy(): void;
 }
 
+export function initialIndex(checked: boolean[]): number;
+
 export function nextListIndex(
   current: number,
   key: string,

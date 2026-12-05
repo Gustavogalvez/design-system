@@ -27,6 +27,16 @@ function items(group) {
   );
 }
 
+/**
+ * Índice del tab-stop inicial: el primer ítem marcado o el 0.
+ * @param {boolean[]} checked
+ * @returns {number}
+ */
+export function initialIndex(checked) {
+  const index = checked.indexOf(true);
+  return index === -1 ? 0 : index;
+}
+
 function rove(group, active) {
   for (const item of items(group)) {
     item.tabIndex = item === active ? 0 : -1;
@@ -71,7 +81,14 @@ function initList(group, { rtl = null } = {}) {
   const initial = new Map(
     items(group).map((item) => [item, item.getAttribute("tabindex")]),
   );
-  const first = items(group)[0];
+  const list = items(group);
+  const first = list[initialIndex(
+    list.map(
+      (item) =>
+        item.getAttribute("aria-checked") === "true" ||
+        item.getAttribute("aria-selected") === "true",
+    ),
+  )];
   if (first) rove(group, first);
 
   const isRtl = () =>

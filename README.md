@@ -1,5 +1,7 @@
 # @gustavogalveza/design-system
 
+**Versión actual: 0.10.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
+
 > Implementación independiente y **no oficial**. No está afiliada, respaldada ni
 > patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
 > «M3 Expressive» y «Material Symbols» son marcas de Google LLC; el uso aquí es

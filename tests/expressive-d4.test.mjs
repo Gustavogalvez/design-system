@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { nextListIndex } from "../src/behaviors/list.js";
+import { initialIndex, nextListIndex } from "../src/behaviors/list.js";
 
 const component = (name) =>
   readFileSync(new URL(`../src/components/${name}.css`, import.meta.url), "utf8");
@@ -25,14 +25,20 @@ test("la lista segmented usa gap 2, radios 4/16 y selección tonal", () => {
     list,
     /\.m3-list--segmented > \.m3-list__item:last-child > \.m3-list__row\s*\{[^}]*border-end-start-radius:\s*var\(--m3-list-shape-active\)[^}]*border-end-end-radius:\s*var\(--m3-list-shape-active\)/s,
   );
-  assert.match(
-    list,
-    /\.m3-list\.m3-list--segmented > \.m3-list__item > \.m3-list__row:hover[\s\S]{0,900}border-radius:\s*var\(--m3-list-shape-active\)/,
-  );
-  assert.match(
-    list,
-    /\.m3-list\.m3-list--segmented > \.m3-list__item--selected[\s\S]{0,500}\[aria-checked="true"\][\s\S]{0,500}\{[^}]*secondary-container/,
-  );
+  const hoverBlock = list.match(
+    /\.m3-list\.m3-list--segmented > \.m3-list__item > \.m3-list__row:hover,[\s\S]*?\{([^}]*)\}/,
+  )?.[1];
+  assert.ok(hoverBlock, "falta el bloque hover segmented");
+  assert.match(hoverBlock, /border-radius:\s*var\(--m3-list-shape-active\)/);
+  const selectedBlock = [
+    ...list.matchAll(
+      /\.m3-list\.m3-list--segmented > \.m3-list__item--selected > \.m3-list__row,[\s\S]*?\{([^}]*)\}/g,
+    ),
+  ]
+    .map((match) => match[1])
+    .find((body) => body.includes("background:"));
+  assert.ok(selectedBlock, "falta el bloque selected segmented");
+  assert.match(selectedBlock, /background:\s*var\(--md-sys-color-secondary-container\)/);
   assert.match(
     list,
     /\.m3-list--segmented \.m3-list__leading \.m3-icon,[\s\S]*?font-size:\s*20px/s,
@@ -84,13 +90,25 @@ test("el caret del tooltip mide 16 × 8 y la variante rica conserva su color", (
     tooltip,
     /\.m3-tooltip--rich\s*\{[^}]*--m3-tooltip-arrow-color:\s*var\(--md-sys-color-surface-container\)/s,
   );
-  assert.match(
-    tooltip,
-    /\.m3-tooltip--arrow::before\s*\{[^}]*border-block-end-width:\s*0/s,
-  );
+  const arrowBase = tooltip.match(
+    /\.m3-tooltip--arrow::before\s*\{([^}]*)\}/,
+  )?.[1];
+  assert.ok(arrowBase, "falta el bloque base del caret");
+  assert.match(arrowBase, /border-block-end-width:\s*0/);
   assert.match(list, /--m3-list-shape-hover:\s*var\(--md-sys-shape-corner-medium\)/);
   assert.match(list, /--m3-list-shape-active:\s*var\(--md-sys-shape-corner-large\)/);
-  assert.match(timePicker, /surface-container-high/);
+  assert.match(
+    list,
+    /:is\(a, button\)\.m3-list__row:hover[^{]*\{[^}]*border-radius:\s*var\(--m3-list-shape-hover\)/s,
+  );
+  assert.match(
+    timePicker,
+    /\.m3-time-picker\s*\{[^}]*background:\s*var\(--md-sys-color-surface-container-high\)/s,
+  );
+  assert.match(
+    tooltip,
+    /\.m3-tooltip\s*\{[^}]*--m3-tooltip-arrow-color:\s*var\(--md-sys-color-inverse-surface\)/s,
+  );
   assert.match(tooltipPreview, /m3-tooltip--arrow/);
 });
 
@@ -105,4 +123,7 @@ test("el roving de la lista mueve con flechas, Home y End", () => {
   assert.equal(nextListIndex(0, "ArrowLeft", 3, true), 1);
   assert.equal(nextListIndex(0, "Tab", 3), null);
   assert.equal(nextListIndex(0, "ArrowDown", 0), null);
+  assert.equal(initialIndex([false, true, false]), 1);
+  assert.equal(initialIndex([false, false]), 0);
+  assert.equal(initialIndex([]), 0);
 });
