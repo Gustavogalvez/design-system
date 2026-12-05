@@ -12,9 +12,9 @@
    texto centrado; el divisor mide 304 (inset 28) y no añade aire vertical.
 
    Movimiento: el panel modal se desplaza desde su borde de anclaje con la
-   duración de `spatial-default` (500 ms) y el scrim funde con
-   `effects-default` (200 ms). La entrada no usa la curva del muelle espacial
-   porque su rebote (1.21) dejaba 5 px de scrim al descubierto en el borde de
+   duración emphasized de 500 ms (no el spring spatial de 440 ms) y el scrim
+   funde con `effects-default` (230 ms). La entrada no usa la curva del muelle espacial
+   porque su rebote (~1.09) dejaba 5 px de scrim al descubierto en el borde de
    anclaje; se usa la curva enfatizada, que aterriza a ras. El indicador activo
    entra creciendo en ancho desde el icono (56 → 336) con la duración de
    `spatial-default` y su opacidad con `effects-fast`, el mismo reparto que
@@ -45,9 +45,9 @@
   --m3-navigation-drawer-background: var(--md-sys-color-surface-container-low);
   --m3-navigation-drawer-elevation: var(--md-sys-elevation-level-0);
   --m3-navigation-drawer-shift: -100%; /* fuera de pantalla por el borde inicial (LTR) */
-  /* Entrada del panel modal: 500 ms (la duración del spring espacial) con la
+  /* Entrada del panel modal: 500 ms emphasized (no el spring spatial de 440 ms) con la
      curva enfatizada (0.2, 0, 0, 1), que no rebasa el destino. El spring
-     espacial (`tokens.md`: 0.38, 1.21, 0.22, 1) pasa de largo el 0 y deja
+     espacial (rebasa ~1.09) pasa de largo el 0 y deja
      5,01 px de scrim a la vista en el borde de anclaje; en un panel pegado al
      borde ese hueco se lee como un corte.
      Salida: la guía pide curva enfatizada también al salir («exit
@@ -137,7 +137,7 @@
   pointer-events: none;
   /* `visibility` es discreta: se queda en `hidden` durante toda la salida y
      cambia cuando el panel ya llegó a su posición cerrada. El retardo iguala
-     la duración del desplazamiento (500 ms = spatial-default); sin él el nodo
+     la duración del desplazamiento (500 ms emphasized); sin él el nodo
      desaparecería en el primer fotograma y cortaría el cierre. Se prefiere
      esto a `display: none` + `allow-discrete` porque un drawer presente en el
      HTML ya abierto (contrato permitido) se animaría solo al cargar la

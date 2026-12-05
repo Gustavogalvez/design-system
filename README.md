@@ -389,6 +389,16 @@ del nivel: `--low --level-3` es la combinación del menú.
 Iconos: `m3-icon` + `--18|20|24|32|40|48`, `--filled`, `--rounded` y `--sharp`;
 el `GRAD` baja a −25 en modo oscuro y la baseline se compensa un 11,5 %.
 
+### Movimiento
+
+`--md-sys-motion-spatial-{fast,default,slow}` y `effects-*` publican curvas
+spring generadas desde damping/stiffness de Compose Material3 1.5. En
+navegadores con `linear()` se usan las 12 curvas `--md-sys-motion-spring-*`; en
+el resto se conserva el fallback `cubic-bezier`. Las duraciones de esos tokens
+son tiempos de asentamiento con umbral 0,1 % (Compose usa 1 %), no pasos de la
+escala de 16 duraciones. El generador reproducible está en
+`scripts/generate-springs.mjs` (solo en el repositorio, no se publica en npm).
+
 ## Vista previa
 
 En línea: [design-system.ggalvez.cl](https://design-system.ggalvez.cl)
@@ -444,8 +454,8 @@ del componente y no afecta al uso.
   entrega el nivel estándar y no sustituye automáticamente los roles suaves.
 - **Controles pequeños**: switch y radio animan el color con `effects-fast`
   (150 ms) para no desincronizarse del pomo o del transform; el resto de
-  controles de selección usa `effects-default` (200 ms). Es una excepción
-  documentada, no un token nuevo.
+  controles de selección usa `effects-default` (230 ms con spring; 200 ms de
+  fallback). Es una excepción documentada, no un token nuevo.
 
 ## Tests
 
@@ -453,8 +463,9 @@ del componente y no afecta al uso.
 npm test
 ```
 
-Comprueba los 12 roles fixed con sus valores, los pares `on-*`, la igualdad
-entre el bloque oscuro y la copia de `prefers-color-scheme`, los contenedores
-retonados, las 16 duraciones exactas, el espaciado en `px`, la tipografía por
-rol e idioma, las variantes de icono y que ningún componente vuelva a fijar
+La suite tiene 25 pruebas: comprueba los 12 roles fixed con sus valores, los
+pares `on-*`, la igualdad entre el bloque oscuro y la copia de
+`prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
+las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
+por rol e idioma, las variantes de icono y que ningún componente vuelva a fijar
 `GRAD` o duraciones en crudo.

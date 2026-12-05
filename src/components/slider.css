@@ -29,7 +29,7 @@
  *     entre ambos asas y topes en los dos extremos.
  *
  * Movimiento: el ancho del handle es geometría y se declara con el spring
- * espacial fast (350 ms); su color, la opacidad de capa, anillo e indicador son
+ * espacial fast (360 ms); su color, la opacidad de capa, anillo e indicador son
  * efectos fast (150 ms, sin rebote), igual que Switch, Checkbox y Radio.
  * Ninguna transición usa `all`. La pista no transiciona: el relleno sigue al
  * valor nativo y un fundido lo separaría del pomo durante el arrastre.

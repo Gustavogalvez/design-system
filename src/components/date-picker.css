@@ -63,9 +63,9 @@
   --m3-date-picker-nav-target: 48px; /* target accesible 48 × 48 */
   /* CornerFull en una caja de 48 son 24 de radio. Se calcula en vez de usar
      `corner-full` (999 px) porque `border-radius` se interpola como número y
-     el spring espacial tiene overshoot 1.67: al morfar al pulsar el radio
+     el spring espacial tiene overshoot 1.09: al morfar al pulsar el radio
      pasaría por debajo de 0 y el botón enseñaría esquinas rectas durante
-     ~200 ms. Mismo criterio que button.css, icon-button.css y dialog.css. */
+     el morph. Mismo criterio que button.css, icon-button.css y dialog.css. */
   --m3-date-picker-round-radius: min(
     var(--md-sys-shape-corner-full),
     calc(var(--m3-date-picker-target) / 2)
@@ -680,7 +680,7 @@
   transition:
     opacity var(--md-sys-motion-effects-default),
     /* `display` es discreta: 0s + retardo la cambia al final del fundido, en
-       vez de a mitad del spring espacial (con 350 ms de duración el navegador
+       vez de a mitad del spring espacial (con 360 ms de duración el navegador
        la apagaba a los ~90 ms y cortaba el 25 % final del scrim). */
     display 0s linear var(--m3-date-picker-duration-effects);
   transition-behavior: allow-discrete;

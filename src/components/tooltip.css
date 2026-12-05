@@ -124,7 +124,7 @@
      «Visibilidad»). Decisión propia: M3 no publica un retardo de apertura. */
   --m3-tooltip-open-delay: var(--md-sys-motion-duration-medium2);
   /* Entrada: el fundido manda (`effects-fast`, 150 ms, sin rebote) y la escala
-     usa la primavera espacial (`spatial-fast`, 350 ms). A 0,96 el rebote de la
+     usa la primavera espacial (`spatial-fast`, 360 ms). A 0,96 el rebote de la
      curva no llega al 1 % de tamaño, así que se lee como un crecimiento. */
   --m3-tooltip-enter:
     opacity var(--md-sys-motion-effects-fast),

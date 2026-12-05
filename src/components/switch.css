@@ -13,7 +13,7 @@
  *            u on-surface 38 % (apagado); icono al 38 %.
  *
  * Movimiento: el desplazamiento y el tamaño del pomo son geometría, así que
- * van con el spring espacial fast (350 ms). Color, opacidad e icono son efectos
+ * van con el spring espacial fast (360 ms). Color, opacidad e icono son efectos
  * y van con effects fast (150 ms), el token que motion.md asigna justo a los
  * switches («small components — switches, buttons»). Ninguna transición usa
  * `all`: cada propiedad declara su familia de spring. */
@@ -57,8 +57,8 @@
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-surface-container-highest);
   /* El track cambia de color, no de forma: effects, y en la velocidad corta
-   * porque el switch es un componente pequeño. `effects-default` (200 ms)
-   * alargaba el cruce de color por delante del pomo, que llega en 350 ms. */
+   * porque el switch es un componente pequeño. `effects-default` (230 ms)
+   * alargaba el cruce de color por delante del pomo, que llega en 360 ms. */
   transition:
     background-color var(--md-sys-motion-effects-fast),
     border-color var(--md-sys-motion-effects-fast);
@@ -145,7 +145,7 @@
   color: var(--md-sys-color-primary);
   opacity: 0;
   /* Entra desde 0.6 (no desde 0) para que el glifo no nazca de la nada; la
-   * opacidad corta en 150 ms y el tamaño acompaña al pomo en 350 ms. El color
+   * opacidad corta en 150 ms y el tamaño acompaña al pomo en 360 ms. El color
    * cambia con el pomo primary-container en hover, foco y pulsado. */
   transform: scale(0.6);
   transform-origin: center;

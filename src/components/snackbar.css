@@ -10,7 +10,7 @@
    cuando no hay acción y no cerrar automáticamente las accionables.
 
    Movimiento: el desplazamiento de 8 px usa el muelle espacial por defecto
-   (`spatial-default`, 500 ms); la opacidad, `effects-fast` (150 ms). La salida
+   (`spatial-default`, 440 ms); la opacidad, `effects-fast` (150 ms). La salida
    reutiliza la misma curva y `display` se retira al terminar el fundido.
 
    Geometría del kit: contenedor de 48 con una línea y 68 con dos, radio 4,

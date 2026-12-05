@@ -1,6 +1,6 @@
 {
   "name": "@gustavogalveza/design-system",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Implementación independiente y no oficial de M3 Expressive: tokens, CSS y HTML nativo, sin framework ni runtime obligatorio",
   "license": "MIT",
   "author": "gustavogalveza",
@@ -34,7 +34,8 @@
     "src",
     "LICENSE",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "CONFORMANCE.md"
   ],
   "sideEffects": [
     "*.css",

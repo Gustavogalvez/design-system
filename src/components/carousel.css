@@ -604,7 +604,7 @@
 }
 
 /* Entrada: el tamaño es espacial y el elemento es pequeño, así que usa fast
-   (350 ms y 8.6 % de rebote, ~1.5 px sobre los 24). La fila no se mueve: la
+   (360 ms y 9.4 % de rebote, ~2.3 px sobre los 24). La fila no se mueve: la
    marca vive centrada en una caja fija de 48 × 48, así que no cambia la
    altura ni empuja a los puntos vecinos. */
 .m3-carousel__dot[aria-current="true"] .m3-carousel__dot-mark {

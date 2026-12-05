@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Movimiento — M3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <style>
+      html {
+        color-scheme: dark;
+        background: var(--md-sys-color-surface);
+      }
+      [data-mode="light"] {
+        color-scheme: light;
+      }
+      body {
+        margin: 0;
+        padding: clamp(1.5rem, 5vw, 3rem);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-plain);
+      }
+      .page {
+        max-inline-size: 960px;
+        margin-inline: auto;
+        display: grid;
+        gap: var(--space-6);
+      }
+      .page h1,
+      .page h2,
+      .page p {
+        margin: 0;
+      }
+      .top-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-4);
+      }
+      .demo {
+        display: grid;
+        gap: var(--space-4);
+        padding: var(--space-5);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background: var(--md-sys-color-surface-container-low);
+      }
+      .track {
+        position: relative;
+        min-block-size: 88px;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-highest);
+        overflow: hidden;
+      }
+      .box {
+        position: absolute;
+        inset-block-start: 24px;
+        inset-inline-start: 16px;
+        inline-size: 40px;
+        block-size: 40px;
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-primary);
+      }
+      .box--fast {
+        translate: 0 0;
+        transition: translate var(--md-sys-motion-spatial-fast);
+      }
+      .box--default {
+        inset-block-start: 24px;
+        inset-inline-start: 40%;
+        translate: 0 0;
+        transition: translate var(--md-sys-motion-spatial-default);
+      }
+      .box--slow {
+        inset-block-start: 24px;
+        inset-inline-start: auto;
+        inset-inline-end: 16px;
+        translate: 0 0;
+        transition: translate var(--md-sys-motion-spatial-slow);
+      }
+      .demo.is-running .box--fast {
+        translate: 160px 0;
+      }
+      .demo.is-running .box--default {
+        translate: 120px 0;
+      }
+      .demo.is-running .box--slow {
+        translate: -160px 0;
+      }
+      .meta {
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-label-small-size);
+        line-height: var(--md-sys-typescale-label-small-line);
+        overflow-wrap: anywhere;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large">Material 3 Expressive · Movimiento</p>
+        <h1 class="m3-type-display-small">Springs y fallback</h1>
+        <p class="m3-type-body-large">
+          Las curvas <code>linear()</code> se generan desde damping/stiffness de
+          Compose Material3 1.5. Si el navegador no soporta <code>linear()</code>,
+          el paquete conserva el fallback <code>cubic-bezier</code>.
+        </p>
+        <nav class="top-links" aria-label="Navegación">
+          <a class="m3-button m3-button--text" href="../preview.html">Volver</a>
+          <a class="m3-button m3-button--text" href="./typography.html">Tipografía</a>
+          <a class="m3-button m3-button--text" href="./schemes.html">Esquemas</a>
+        </nav>
+      </header>
+
+      <section class="demo" data-motion-demo aria-labelledby="springs">
+        <div class="row">
+          <h2 class="m3-type-headline-small" id="springs">Tres velocidades espaciales</h2>
+          <button class="m3-button m3-button--filled" type="button" data-motion-replay>
+            <span class="m3-icon" aria-hidden="true">play_arrow</span>
+            <span class="m3-button__label">Repetir</span>
+          </button>
+          <button class="m3-button m3-button--tonal" type="button" data-motion-standard>
+            <span class="m3-button__label">Standard</span>
+          </button>
+        </div>
+        <div class="track">
+          <span class="box box--fast"></span>
+          <span class="box box--default"></span>
+          <span class="box box--slow"></span>
+        </div>
+        <p class="meta" data-motion-readout></p>
+        <p class="m3-type-body-small meta">
+          El spring espacial rebasa 1 y vuelve; el de efectos no rebota. Las
+          duraciones son tiempos de asentamiento, no los pasos de la escala de
+          16 duraciones. Tokens: <code>--md-sys-motion-spring-spatial-fast</code>
+          y su fallback <code>--md-sys-motion-spatial-fast</code>.
+        </p>
+      </section>
+    </main>
+
+    <script>
+      const root = document.documentElement;
+      const demo = document.querySelector("[data-motion-demo]");
+      const readout = document.querySelector("[data-motion-readout]");
+      const replay = () => {
+        demo.classList.remove("is-running");
+        requestAnimationFrame(() => {
+          demo.classList.add("is-running");
+        });
+      };
+      document.querySelector("[data-motion-replay]").addEventListener("click", replay);
+      const renderReadout = () => {
+        const style = getComputedStyle(root);
+        const spatial = style.getPropertyValue("--md-sys-motion-spatial-fast").trim();
+        const effects = style.getPropertyValue("--md-sys-motion-effects-fast").trim();
+        readout.textContent = `spatial-fast: ${spatial} · effects-fast: ${effects}`;
+      };
+      document.querySelector("[data-motion-standard]").addEventListener("click", () => {
+        if (root.dataset.motionScheme === "standard") {
+          delete root.dataset.motionScheme;
+        } else {
+          root.dataset.motionScheme = "standard";
+        }
+        renderReadout();
+      });
+      renderReadout();
+    </script>
+  </body>
+</html>

@@ -131,7 +131,7 @@
 
 /* --- Entrada y salida -----------------------------------------------------
    El panel entra desde el borde del ancla: `opacity` con `effects-fast`
-   (150 ms, sin rebote) y `transform` con `spatial-fast` (350 ms, con la
+   (150 ms, sin rebote) y `transform` con `spatial-fast` (360 ms, con la
    primavera expresiva). La salida usa `effects-fast` en ambas: cerrar un menú
    es una acción de descarte y no debe hacer esperar medio segundo.
 

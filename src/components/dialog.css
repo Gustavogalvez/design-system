@@ -268,9 +268,9 @@
    mismos valores (capa 8/10/8 y morfo de forma al pulsar). */
 .m3-dialog__action {
   /* CornerFull en una caja de 40 son 20 de radio. Se calcula en vez de usar
-     `corner-full` (999 px) porque el spring espacial tiene overshoot 1.67:
+     `corner-full` (999 px) porque el spring espacial tiene overshoot 1.09:
      al interpolar 999 → 8 el radio pasa por debajo de 0 y el botón enseña
-     esquinas rectas durante ~200 ms. Mismo criterio que button.css. */
+     esquinas rectas durante el morph. Mismo criterio que button.css. */
   --m3-dialog-action-radius: min(var(--md-sys-shape-corner-full), calc(var(--m3-dialog-action-height) / 2));
   /* El kit pinta hover y pulsado con la capa Opacity-08; `--state-pressed`
      reserva el 10 % para el foco. Mismo valor que button.css. */

@@ -135,7 +135,7 @@
   pointer-events: none;
   /* El relleno del glifo también es estado (buttons.md §5: contorno sin
    * seleccionar, relleno al seleccionar), así que se interpola como el resto
-   * del contenido con el spring de effects: 150 ms, por debajo de los 350 ms
+   * del contenido con el spring de effects: 150 ms, por debajo de los 360 ms
    * de la forma. Sin esto el FILL saltaba de 0 a 1 de golpe mientras el
    * contenedor todavía se estaba cuadrando. */
   transition: font-variation-settings var(--md-sys-motion-effects-fast);

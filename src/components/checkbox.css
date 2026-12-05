@@ -61,7 +61,7 @@
   border: 2px solid var(--m3-checkbox-outline-color); /* UnselectedOutlineWidth 2dp */
   border-radius: 2px; /* ContainerShape 2dp */
   background: transparent;
-  /* Controles de selección: 200 ms (transitions.md), el mismo spring de
+  /* Controles de selección: 230 ms spring (200 ms de fallback), el mismo spring de
    * effects que Radio y Switch. */
   transition:
     background-color var(--md-sys-motion-effects-default),
@@ -186,7 +186,7 @@
   opacity: 0;
 }
 
-/* Entrada del check: 350 ms de forma (spring spatial) frente a los 150 ms de
+/* Entrada del check: 360 ms de forma (spring spatial) frente a los 150 ms de
  * salida. Con :where() la especificidad queda en la de la regla base, así el
  * bloque de movimiento reducido la sigue pudiendo anular. El guion transiciona
  * su relleno, no un color de texto. */

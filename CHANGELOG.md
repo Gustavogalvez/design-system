@@ -3,6 +3,34 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.7.0 — 2026-12-04
+
+Movimiento spring para CSS, generado desde Compose Material3 1.5.
+
+### Añadido
+
+- 12 curvas `--md-sys-motion-spring-*` (expressive y standard) generadas a
+  partir de damping/stiffness; duración = tiempo de asentamiento.
+- `scripts/springs.mjs` y `scripts/generate-springs.mjs` como generador
+  reproducible, con `tests/springs.test.mjs`.
+- `preview/motion.html` para comparar las tres velocidades espaciales, el
+  esquema standard y el fallback.
+
+### Cambiado
+
+- `--md-sys-motion-spatial-*` y `effects-*` usan las curvas spring bajo
+  `@supports (transition-timing-function: linear(0, 1))`; si no hay soporte,
+  conservan el `cubic-bezier` sancionado.
+- Las duraciones de los tokens spring son tiempos de asentamiento con umbral
+  0,1 % (Compose usa 1 %): 360/440/600 ms espaciales y 150/230/330 ms de
+  efectos, separadas de la escala de 16 duraciones.
+
+### Verificación
+
+- `npm test` → 25/25, incluida la reproducibilidad de las curvas y la preview.
+- `esbuild src/index.css` compila; el navegador calcula `linear()` y el remapeo
+  standard.
+
 ## 0.6.1 — 2026-12-04
 
 Cierre de los P3 de cobertura visual, espaciado y catálogo.

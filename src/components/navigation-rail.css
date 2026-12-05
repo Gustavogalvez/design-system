@@ -321,7 +321,7 @@
 }
 
 /* El morph es al expandir; al colapsar el rail vuelve a 96 de inmediato y un
-   FAB de 96 durante 500 ms quedaría como una píldora vacía. */
+   FAB de 96 durante 440 ms (spring) o 500 ms (fallback) quedaría como una píldora vacía. */
 .m3-navigation-rail:not(.m3-navigation-rail--expanded)
   :is(.m3-navigation-rail__fab, .m3-navigation-rail__fab-label) {
   transition: none;

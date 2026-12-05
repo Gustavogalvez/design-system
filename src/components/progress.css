@@ -135,7 +135,7 @@
  * al 100 % a los 180 ms de una transición de 500 ms). Con `width` la misma
  * prueba da ~42 % a 1.2 s de 3 s. El eje lógico lo resuelve el propio
  * <progress>: en RTL la barra nativa se llena de derecha a izquierda.
- * `spatial-default` porque el valor es geometría (500 ms, curva con rebote). */
+ * `spatial-default` porque el valor es geometría (440 ms, curva con rebote). */
 .m3-progress__bar::-webkit-progress-value {
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-primary);

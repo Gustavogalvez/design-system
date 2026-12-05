@@ -196,9 +196,9 @@
   --md-sys-shape-corner-full: 999px;
 
   /* --- Movimiento --------------------------------------------------------
-     Curvas web sancionadas por M3. Los springs con física viven en el
-     consumidor (JS/WAAPI); aquí se publican las dos escalas (expressive y
-     standard) y las 16 duraciones. */
+     Curvas web y springs aproximados con `linear()`. La física interrumpible
+     sigue en el consumidor (WAAPI opcional); aquí se publican las escalas
+     expressive/standard y las 16 duraciones. */
   --md-sys-motion-spatial-fast: 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
   --md-sys-motion-spatial-default: 500ms cubic-bezier(0.38, 1.21, 0.22, 1);
   --md-sys-motion-spatial-slow: 650ms cubic-bezier(0.39, 1.29, 0.35, 0.98);
@@ -245,8 +245,9 @@
   --md-sys-motion-duration-short: var(--md-sys-motion-duration-short3);
   --md-sys-motion-duration-medium: var(--md-sys-motion-duration-medium2);
   --md-sys-motion-duration-long: var(--md-sys-motion-duration-long2);
-  /* Alias semántico de la curva expressive slow (650 ms). No es un paso más
-     de la escala de 16: es la duración que acompaña a `spatial-slow`. */
+  /* Alias de la curva expressive slow (650 ms) para transiciones que no usan
+     el spring; el spring `spatial-slow` dura 600 ms. No es un paso más de la
+     escala de 16. */
   --md-sys-motion-duration-slow: 650ms;
 
   /* --- Elevación --------------------------------------------------------- */
@@ -284,6 +285,42 @@
   --z-bar: 10;
   --z-rail: 20;
   --z-overlay: 100;
+
+  /* Curvas spring (Compose Material3 1.5). La duración es el tiempo de
+     asentamiento; `linear()` solo se activa si el navegador lo soporta. El
+     fallback cubic-bezier queda arriba. Generado por scripts/generate-springs.mjs. */
+  --md-sys-motion-spring-spatial-fast: 360ms linear(0, 0.0444, 0.1544, 0.3001, 0.458, 0.611, 0.7479, 0.8624, 0.952, 1.0172, 1.0603, 1.0846, 1.0942, 1.0929, 1.0842, 1.0713, 1.0565, 1.0417, 1.0281, 1.0165, 1.0072, 1.0002, 0.9955, 0.9926, 0.9912, 0.9911, 0.9917, 0.9928, 0.9942, 0.9956, 0.9969, 0.9981, 1);
+  --md-sys-motion-spring-spatial-default: 440ms linear(0, 0.0311, 0.1076, 0.2093, 0.3214, 0.4339, 0.54, 0.6358, 0.7193, 0.79, 0.8483, 0.895, 0.9316, 0.9593, 0.9798, 0.9943, 1.004, 1.0102, 1.0136, 1.015, 1.0151, 1.0142, 1.0128, 1.0112, 1.0095, 1.0078, 1.0063, 1.0049, 1.0037, 1.0027, 1.002, 1.0013, 1);
+  --md-sys-motion-spring-spatial-slow: 600ms linear(0, 0.0305, 0.1057, 0.2058, 0.3166, 0.428, 0.5334, 0.629, 0.7127, 0.7838, 0.8426, 0.8901, 0.9274, 0.9559, 0.9771, 0.9923, 1.0027, 1.0093, 1.0131, 1.0148, 1.0151, 1.0145, 1.0132, 1.0116, 1.0099, 1.0083, 1.0067, 1.0053, 1.0041, 1.003, 1.0022, 1.0015, 1);
+  --md-sys-motion-spring-effects-fast: 150ms linear(0, 0.0345, 0.1147, 0.2154, 0.3214, 0.4235, 0.5172, 0.6001, 0.6718, 0.7327, 0.7837, 0.826, 0.8606, 0.8889, 0.9117, 0.9301, 0.9448, 0.9565, 0.9658, 0.9732, 0.979, 0.9836, 0.9872, 0.9901, 0.9923, 0.994, 0.9954, 0.9964, 0.9972, 0.9978, 0.9983, 0.9987, 1);
+  --md-sys-motion-spring-effects-default: 230ms linear(0, 0.0342, 0.1137, 0.2138, 0.3192, 0.421, 0.5145, 0.5974, 0.6691, 0.7302, 0.7814, 0.8238, 0.8587, 0.8872, 0.9102, 0.9288, 0.9437, 0.9556, 0.9651, 0.9726, 0.9785, 0.9832, 0.9869, 0.9898, 0.992, 0.9938, 0.9952, 0.9963, 0.9971, 0.9978, 0.9983, 0.9987, 1);
+  --md-sys-motion-spring-effects-slow: 330ms linear(0, 0.0351, 0.1165, 0.2184, 0.3253, 0.4282, 0.5221, 0.6052, 0.6768, 0.7374, 0.7881, 0.8299, 0.8641, 0.8919, 0.9144, 0.9324, 0.9467, 0.9582, 0.9672, 0.9744, 0.98, 0.9844, 0.9879, 0.9906, 0.9927, 0.9944, 0.9956, 0.9966, 0.9974, 0.998, 0.9985, 0.9988, 1);
+  --md-sys-motion-spring-standard-spatial-fast: 230ms linear(0, 0.0308, 0.105, 0.2017, 0.3068, 0.4111, 0.5089, 0.5972, 0.6746, 0.7408, 0.7964, 0.8422, 0.8795, 0.9093, 0.9328, 0.9512, 0.9653, 0.9759, 0.9839, 0.9897, 0.9939, 0.9968, 0.9988, 1, 1.0008, 1.0013, 1.0015, 1.0015, 1.0015, 1.0013, 1.0012, 1.001, 1);
+  --md-sys-motion-spring-standard-spatial-default: 320ms linear(0, 0.0299, 0.1021, 0.1967, 0.3, 0.4029, 0.4998, 0.5877, 0.6652, 0.7318, 0.788, 0.8347, 0.8728, 0.9036, 0.928, 0.9472, 0.962, 0.9733, 0.9818, 0.9881, 0.9927, 0.9959, 0.9981, 0.9996, 1.0006, 1.0011, 1.0014, 1.0015, 1.0015, 1.0014, 1.0013, 1.0011, 1);
+  --md-sys-motion-spring-standard-spatial-slow: 490ms linear(0, 0.03, 0.1026, 0.1975, 0.301, 0.4041, 0.5012, 0.5892, 0.6666, 0.7331, 0.7893, 0.8358, 0.8738, 0.9044, 0.9287, 0.9478, 0.9625, 0.9737, 0.9821, 0.9883, 0.9928, 0.996, 0.9982, 0.9997, 1.0006, 1.0012, 1.0014, 1.0015, 1.0015, 1.0014, 1.0012, 1.0011, 1);
+  --md-sys-motion-spring-standard-effects-fast: 150ms linear(0, 0.0345, 0.1147, 0.2154, 0.3214, 0.4235, 0.5172, 0.6001, 0.6718, 0.7327, 0.7837, 0.826, 0.8606, 0.8889, 0.9117, 0.9301, 0.9448, 0.9565, 0.9658, 0.9732, 0.979, 0.9836, 0.9872, 0.9901, 0.9923, 0.994, 0.9954, 0.9964, 0.9972, 0.9978, 0.9983, 0.9987, 1);
+  --md-sys-motion-spring-standard-effects-default: 230ms linear(0, 0.0342, 0.1137, 0.2138, 0.3192, 0.421, 0.5145, 0.5974, 0.6691, 0.7302, 0.7814, 0.8238, 0.8587, 0.8872, 0.9102, 0.9288, 0.9437, 0.9556, 0.9651, 0.9726, 0.9785, 0.9832, 0.9869, 0.9898, 0.992, 0.9938, 0.9952, 0.9963, 0.9971, 0.9978, 0.9983, 0.9987, 1);
+  --md-sys-motion-spring-standard-effects-slow: 330ms linear(0, 0.0351, 0.1165, 0.2184, 0.3253, 0.4282, 0.5221, 0.6052, 0.6768, 0.7374, 0.7881, 0.8299, 0.8641, 0.8919, 0.9144, 0.9324, 0.9467, 0.9582, 0.9672, 0.9744, 0.98, 0.9844, 0.9879, 0.9906, 0.9927, 0.9944, 0.9956, 0.9966, 0.9974, 0.998, 0.9985, 0.9988, 1);
+}
+
+
+/* Spring curves solo donde `linear()` está soportado; si no, se conserva el
+   fallback cubic-bezier de arriba. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --md-sys-motion-spatial-fast: var(--md-sys-motion-spring-spatial-fast);
+    --md-sys-motion-spatial-default: var(--md-sys-motion-spring-spatial-default);
+    --md-sys-motion-spatial-slow: var(--md-sys-motion-spring-spatial-slow);
+    --md-sys-motion-effects-fast: var(--md-sys-motion-spring-effects-fast);
+    --md-sys-motion-effects-default: var(--md-sys-motion-spring-effects-default);
+    --md-sys-motion-effects-slow: var(--md-sys-motion-spring-effects-slow);
+    --md-sys-motion-standard-spatial-fast: var(--md-sys-motion-spring-standard-spatial-fast);
+    --md-sys-motion-standard-spatial-default: var(--md-sys-motion-spring-standard-spatial-default);
+    --md-sys-motion-standard-spatial-slow: var(--md-sys-motion-spring-standard-spatial-slow);
+    --md-sys-motion-standard-effects-fast: var(--md-sys-motion-spring-standard-effects-fast);
+    --md-sys-motion-standard-effects-default: var(--md-sys-motion-spring-standard-effects-default);
+    --md-sys-motion-standard-effects-slow: var(--md-sys-motion-spring-standard-effects-slow);
+  }
 }
 
 /* Cambio de esquema de movimiento por subárbol. */

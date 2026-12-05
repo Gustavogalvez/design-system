@@ -170,7 +170,7 @@
 .m3-radio__input:checked ~ .m3-radio__label .m3-radio__dot {
   opacity: 1;
   transform: scale(1);
-  /* Entrada: spring corto de tamaño (spatial fast, 350 ms); la opacidad se
+  /* Entrada: spring corto de tamaño (spatial fast, 360 ms); la opacidad se
    * queda en effects para que el rebote no parpadee. */
   transition:
     opacity var(--md-sys-motion-effects-fast),
