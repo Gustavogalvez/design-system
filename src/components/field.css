@@ -17,6 +17,7 @@
    * valor. ContainerHeight 56.0.dp a tamaño por defecto. */
   --m3-field-height: 3.5rem;
   --m3-field-padding: var(--space-4); /* Left/right padding without icons 16dp */
+  --m3-field-radius: var(--md-sys-shape-corner-extra-small); /* CornerExtraSmall 4 */
   --m3-field-label-gap: var(--space-1); /* Label populated padding 4dp */
   /* Recorrido vertical de la etiqueta al flotar. Outlined: medio campo, el
    * centro de la etiqueta cae sobre el borde. Filled lo sobreescribe. */
@@ -58,7 +59,7 @@
   padding-block: 0;
   padding-inline: var(--m3-field-padding);
   border: 1px solid var(--md-sys-color-outline); /* OutlineWidth 1.0.dp */
-  border-radius: var(--md-sys-shape-corner-extra-small); /* CornerExtraSmall */
+  border-radius: var(--m3-field-radius); /* CornerExtraSmall 4; --rounded lo sube a 12 */
   background: transparent;
   color: var(--md-sys-color-on-surface);
   caret-color: var(--md-sys-color-primary);
@@ -267,7 +268,7 @@
 
 .m3-field--filled .m3-field__input {
   border: 0;
-  border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
+  border-radius: var(--m3-field-radius) var(--m3-field-radius) 0 0;
   /* Texto de entrada 24..48 (Input text container del kit): 56 − 24 − 8. En
    * rem conserva la proporción cuando el usuario agranda el texto. */
   padding-block: 1.5rem 0.5rem;
@@ -398,6 +399,74 @@
 /* En filled el tono del campo no es `surface` sino el del contenedor. */
 .m3-field--filled .m3-field__control > .m3-field__input:is(:autofill, :-webkit-autofill) {
   --m3-field-autofill-cover: inset 0 0 0 100px var(--md-sys-color-surface-container-highest);
+}
+
+/* --- Expresivo 1.5: rounded, tonal y label above -------------------------
+ * `roundedShape` y `tonalColors` son helpers de Compose 1.5. El shape
+ * redondeado es 12 dp (hardcode con TODO de token en Compose); el tonal de
+ * filled usa `surface-container` y el de outlined deja el contenedor
+ * transparente con borde `outline-variant`. En 1.5.0 outlined tonal aún
+ * llevaba contenedor relleno; se implementa el estado corregido de main.
+ * `--label-above` es la posición Above: etiqueta estática sobre el campo, sin
+ * flotar ni cortar el borde. */
+.m3-field--rounded {
+  --m3-field-radius: var(--md-sys-shape-corner-medium); /* 12 */
+}
+
+.m3-field--filled.m3-field--tonal {
+  --m3-field-indicator: inset 0 -1px 0 0 transparent;
+}
+
+.m3-field--filled.m3-field--tonal .m3-field__input {
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.m3-field--filled.m3-field--tonal.m3-field--error {
+  --m3-field-indicator: inset 0 -1px 0 0 var(--md-sys-color-error);
+}
+
+.m3-field--filled.m3-field--tonal:not(.m3-field--error) .m3-field__input:focus + .m3-field__label {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-field:not(.m3-field--filled).m3-field--tonal:not(.m3-field--error) .m3-field__input {
+  border-color: var(--md-sys-color-outline-variant);
+  --m3-field-ring-color: var(--md-sys-color-outline-variant);
+}
+
+.m3-field:not(.m3-field--filled).m3-field--tonal:not(.m3-field--error) .m3-field__input:focus {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+.m3-field:not(.m3-field--filled).m3-field--tonal:not(.m3-field--error) .m3-field__input:focus + .m3-field__label {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Above: la etiqueta sale del flujo flotante y se coloca encima del control.
+ * `order: -1` la sube en el flex; el input mantiene su alto y el texto se
+ * centra solo. */
+.m3-field--label-above .m3-field__control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.m3-field--label-above .m3-field__label,
+.m3-field--label-above .m3-field__input:focus + .m3-field__label,
+.m3-field--label-above .m3-field__input:not(:placeholder-shown) + .m3-field__label {
+  position: static;
+  inset: auto;
+  order: -1;
+  padding-inline: var(--m3-field-padding);
+  background: transparent;
+  translate: none;
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+}
+
+.m3-field--label-above .m3-field__input:not(textarea) {
+  padding-block: 0;
 }
 
 /* --- Alto contraste -------------------------------------------------------- */

@@ -365,6 +365,78 @@
             disponible sin imponer márgenes.
           </p>
         </div>
+
+        <div class="demo">
+          <p class="demo__title m3-type-label-medium">
+            Morph · márgenes 24 → 12
+          </p>
+          <form
+            class="m3-search m3-search--morph"
+            role="search"
+            aria-label="Búsqueda con morph"
+          >
+            <span class="m3-search__leading" aria-hidden="true">
+              <span class="m3-icon">search</span>
+            </span>
+            <input
+              class="m3-search__input m3-field__input"
+              type="search"
+              placeholder="Enfoca para expandir"
+              aria-label="Enfoca para expandir"
+            />
+          </form>
+          <p class="demo__state">
+            La spec pide márgenes 24 → 12 al enfocar. La barra crece hasta 720
+            y el margen se cierra; en pantallas estrechas manda el ancho
+            disponible. Es una adaptación web: Compose 1.5 no lo anima.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          App bar with search
+        </h2>
+        <p class="hint m3-type-body-medium">
+          Estructura de <code>AppBarWithSearch</code> (Experimental en Compose
+          1.5): navegación, barra centrada de 360–720 y acciones. La barra mide
+          56 y la superior 64, con 8 de aire alrededor de la búsqueda.
+        </p>
+        <div class="frame" style="block-size: auto; padding: 0">
+          <header class="m3-app-bar m3-app-bar--with-search">
+            <div class="m3-app-bar__leading">
+              <button
+                class="m3-app-bar__icon-button"
+                type="button"
+                aria-label="Abrir navegación"
+              >
+                <span class="m3-icon m3-icon--24" aria-hidden="true">menu</span>
+              </button>
+            </div>
+            <div class="m3-app-bar__search">
+              <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda de la app">
+                <span class="m3-search__leading" aria-hidden="true">
+                  <span class="m3-icon">search</span>
+                </span>
+                <input
+                  class="m3-search__input m3-field__input"
+                  type="search"
+                  placeholder="Buscar en la app"
+                  aria-label="Buscar en la app"
+                />
+              </form>
+            </div>
+            <div class="m3-app-bar__actions">
+              <button
+                class="m3-app-bar__icon-button"
+                type="button"
+                aria-label="Cuenta"
+              >
+                <span class="m3-icon m3-icon--24" aria-hidden="true">account_circle</span>
+              </button>
+            </div>
+          </header>
+        </div>
       </section>
 
       <section id="vista">
@@ -724,6 +796,54 @@
               con los botones fuera, que es la que documenta el behavior.
             </p>
           </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Contained</h2>
+        <p class="hint m3-type-body-medium">
+          Pantalla completa con el contenido centrado en una columna de 720 y
+          la cabecera con 8 de aire. Es la variante <code>contained</code> de
+          Compose; la <code>divided</code> deja el contenido a todo el ancho.
+        </p>
+        <div class="frame">
+          <section
+            class="m3-search-view m3-search-view--contained"
+            aria-label="Vista contained"
+          >
+            <header class="m3-search-view__header">
+              <button
+                class="m3-icon-button m3-icon-button--directional"
+                type="button"
+                aria-label="Volver"
+              >
+                <span class="m3-icon" aria-hidden="true">arrow_back</span>
+              </button>
+              <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda">
+                <span class="m3-search__leading" aria-hidden="true">
+                  <span class="m3-icon">search</span>
+                </span>
+                <input
+                  class="m3-search__input m3-field__input"
+                  type="search"
+                  value="contenido"
+                  aria-label="Buscar contenido"
+                />
+              </form>
+              <button class="m3-icon-button" type="button" aria-label="Cerrar búsqueda">
+                <span class="m3-icon" aria-hidden="true">close</span>
+              </button>
+            </header>
+            <div class="m3-search-view__content">
+              <div class="m3-search-view__section">
+                <h2 class="m3-search-view__heading">Contenido centrado</h2>
+                <p class="result-meta">
+                  La columna se limita a 720 y se centra; la superficie sigue
+                  siendo <code>surface-container-low</code>.
+                </p>
+              </div>
+            </div>
+          </section>
         </div>
       </section>
 

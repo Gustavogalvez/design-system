@@ -283,6 +283,18 @@ mantiene, cierra el menú en single (multiple permanece abierto) y emite
 `m3-menu-select` con `{item, value, checked}`. Un radio dentro de un menú
 multiple no alterna: usa checkbox para multiselección.
 
+### Search
+
+```html
+<form class="m3-search m3-search--morph" role="search">…</form>
+```
+
+`--morph` aplica la adaptación web de los márgenes 24 → 12 al enfocar: la
+barra crece hasta 720 y el margen se cierra (Compose 1.5 no lo anima). La
+vista admite `m3-search-view--contained` para centrar el contenido en 720, y
+`m3-app-bar--with-search` coloca la barra entre navegación y acciones con 8 de
+aire. `behaviors/search.js` sigue gestionando apertura, foco y `Escape`.
+
 ### Tarjeta
 
 ```html
@@ -341,6 +353,9 @@ Variantes y piezas: `m3-field--filled` (contenedor relleno e indicador
 inferior), `m3-field__leading` y `m3-field__trailing` (cajas de 48; el líder
 deja pasar el clic y el final admite un `m3-icon-button`) y
 `m3-field__counter` como segundo hijo de `m3-field__support` para el contador.
+Expresivo 1.5: `m3-field--rounded` sube el radio a 12, `m3-field--tonal` usa
+`surface-container` en filled y borde `outline-variant` en outlined, y
+`m3-field--label-above` coloca la etiqueta estática encima del campo.
 
 ```html
 <div class="m3-field m3-field--filled">

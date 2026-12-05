@@ -117,6 +117,35 @@
   --m3-app-bar-title-gap: var(--space-2); /* 8 entre titular y subtítulo */
 }
 
+/* --- App bar with search --------------------------------------------------
+ * Estructura de `AppBarWithSearch` (Experimental en Compose 1.5): navegación,
+ * barra centrada de 360–720 y acciones. La barra mide 56 y la barra superior
+ * 64, con 4 de padding vertical y 8 alrededor de la búsqueda. La barra usa el
+ * mismo `.m3-search`; aquí se le quita la elevación porque la superficie que
+ * eleva es la app bar. */
+.m3-app-bar--with-search {
+  --m3-app-bar-height: 64px;
+
+  grid-template-areas: "leading search actions";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding-block: var(--space-1);
+}
+
+.m3-app-bar--with-search .m3-app-bar__search {
+  grid-area: search;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0;
+  padding-inline: var(--space-2);
+}
+
+.m3-app-bar--with-search .m3-search {
+  min-inline-size: 0;
+  max-inline-size: var(--m3-search-max-inline-size);
+  box-shadow: none;
+}
+
 /* --- Medium y large: dos filas -------------------------------------------
    Fila superior de 48 con navegación y acciones (el kit la dibuja de 56 con
    el icono a 8), 8 de separación y el bloque de texto apoyado abajo, a 12 del
