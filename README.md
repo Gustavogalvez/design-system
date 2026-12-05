@@ -122,8 +122,8 @@ initAllMenus(document.querySelector("#mi-zona"));
 
 ### Tipos
 
-El paquete incluye las declaraciones de los dieciocho módulos
-(`src/behaviors/*.d.ts`), así que en TypeScript hay autocompletado y
+El paquete incluye las declaraciones de los dieciocho módulos públicos
+(más `_shared.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 
 ```ts
@@ -513,8 +513,9 @@ no comunican estado, márcalas `aria-hidden="true"`. No son los 35 trazados de
 segmentos, 4 en los bordes interiores y 16 en los extremos; hover, foco y
 seleccionado pasan a 16, el seleccionado usa `secondary-container` y los
 iconos bajan a 20. La selección se expresa con `role="radio"`/`aria-checked`
-(single) o `role="checkbox"` (multiple); `behaviors/list.js` aporta roving
-tabindex y flechas/Home/End al `radiogroup`/`listbox`.
+(single) o `role="checkbox"` (multiple); `behaviors/list.js` aporta roving,
+flechas/Home/End y actualiza `aria-checked`/`aria-selected` al activar,
+emitiendo `m3-list-select` con `{item, value, checked}`.
 
 ### Time picker
 
@@ -522,7 +523,10 @@ tabindex y flechas/Home/End al `radiogroup`/`listbox`.
 `surface-container` (en vez de `surface-container-high`), padding de 12,
 acciones arriba y esfera/campo seleccionado en `surface-container-lowest` con
 texto `primary`. La variante **scrollable** (pager de 52 dp) no se incluye:
-requiere sincronizar índice y bucle con JS; queda documentada como límite.
+requiere sincronizar índice y bucle con JS; queda documentada como límite. El
+orden visual de acciones arriba es CSS; el orden de tabulación sigue el DOM
+(acciones al final); si necesitas que coincida, colócalas primero en el
+markup.
 
 ### Tooltip
 

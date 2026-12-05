@@ -120,6 +120,7 @@ function initList(group, { rtl = null } = {}) {
     rtl ?? getComputedStyle(group).direction === "rtl";
 
   const onKeydown = (event) => {
+    if (!roving) return;
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
@@ -135,6 +136,7 @@ function initList(group, { rtl = null } = {}) {
   };
 
   const onFocusIn = (event) => {
+    if (!roving) return;
     if (items(group).includes(event.target)) {
       rove(group, event.target);
     }
@@ -146,6 +148,12 @@ function initList(group, { rtl = null } = {}) {
         ? event.target.closest(ITEM_SELECTOR)
         : null;
     if (!item || !group.contains(item)) return;
+    if (
+      item.hasAttribute("disabled") ||
+      item.getAttribute("aria-disabled") === "true"
+    ) {
+      return;
+    }
     const list = items(group);
     const changes = selectionChanges(
       list.map((node) => ({

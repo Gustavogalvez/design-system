@@ -162,13 +162,6 @@ function initToolbar(toolbar, { rtl = null } = {}) {
         const leading = doc.createElement("span");
         leading.className = "m3-menu__leading";
         const glyph = glyphOf(item);
-        if (glyph) {
-          const icon = doc.createElement("span");
-          icon.className = "m3-icon";
-          icon.setAttribute("aria-hidden", "true");
-          icon.textContent = glyph;
-          leading.append(icon);
-        }
         if (pressed !== null) {
           const check = doc.createElement("span");
           check.className = "m3-menu__check";
@@ -178,6 +171,12 @@ function initToolbar(toolbar, { rtl = null } = {}) {
           checkIcon.textContent = "check";
           check.append(checkIcon);
           leading.append(check);
+        } else if (glyph) {
+          const icon = doc.createElement("span");
+          icon.className = "m3-icon";
+          icon.setAttribute("aria-hidden", "true");
+          icon.textContent = glyph;
+          leading.append(icon);
         }
 
         const text = doc.createElement("span");

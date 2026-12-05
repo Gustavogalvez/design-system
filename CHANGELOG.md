@@ -34,7 +34,7 @@ bar, toolbar, listas, time picker y tooltip.
 
 - `npm test` → 73/73.
 - `esbuild src/index.css` compila; previews sin errores.
-- Navegador: chip 16, search 360/24 → 730/12, app bar 136/64, toolbar con
+- Navegador: chip 16, search 360/24 → 720/12, app bar 136/64, toolbar con
   overflow, segmented y vibrant; 320 px sin overflow.
 
 ### Límites

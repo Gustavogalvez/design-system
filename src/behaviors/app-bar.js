@@ -34,6 +34,31 @@ const COLLAPSED_HEIGHT = 64;
 const SETTLE_DELAY = 150;
 const SETTLE_DURATION = 200;
 const INSTANCES = new WeakMap();
+const ANCHORS = new WeakMap();
+
+function acquireAnchor(container) {
+  if (!container) return;
+  const state = ANCHORS.get(container);
+  if (state) {
+    state.count += 1;
+    return;
+  }
+  ANCHORS.set(container, {
+    count: 1,
+    previous: container.style.overflowAnchor,
+  });
+  container.style.overflowAnchor = "none";
+}
+
+function releaseAnchor(container) {
+  if (!container) return;
+  const state = ANCHORS.get(container);
+  if (!state) return;
+  state.count -= 1;
+  if (state.count > 0) return;
+  container.style.overflowAnchor = state.previous ?? "";
+  ANCHORS.delete(container);
+}
 
 function clamp01(value) {
   return Math.min(1, Math.max(0, value));
@@ -175,10 +200,7 @@ export function initAppBar(root, options = {}) {
   /* El cambio de altura mueve el scroll del contenedor (scroll anchoring) y
    * ese eco cancelaba el snap en bucle. Se desactiva el anclaje mientras el
    * behavior controla la barra y se restaura al destruir. */
-  const previousAnchor = scrollContainer
-    ? scrollContainer.style.overflowAnchor
-    : null;
-  if (scrollContainer) scrollContainer.style.overflowAnchor = "none";
+  acquireAnchor(scrollContainer);
   /* Se mide con la barra expandida y `block-size:auto`: el token no cubre
      subtítulos ni títulos que envuelven, y si la página carga ya desplazada el
      alto actual sería el colapsado. */
@@ -303,9 +325,7 @@ export function initAppBar(root, options = {}) {
       clearTimeout(settleTimer);
       if (frame) cancelAnimationFrame(frame);
       measureObserver?.disconnect();
-      if (scrollContainer) {
-        scrollContainer.style.overflowAnchor = previousAnchor ?? "";
-      }
+      releaseAnchor(scrollContainer);
       element.style.removeProperty("--m3-app-bar-collapse");
       element.style.removeProperty("--m3-app-bar-expanded-height");
       element.style.removeProperty("--m3-app-bar-title-alpha");

@@ -126,6 +126,8 @@ test("el behavior mide el scroll y mantiene aria-hidden", () => {
   assert.match(code, /titleAlphas\(/);
   assert.match(code, /isCollapsed\(/);
   assert.match(code, /data-m3-app-bar-scroll/);
+  assert.match(code, /acquireAnchor\(/);
+  assert.match(code, /releaseAnchor\(/);
   assert.match(code, /overflowAnchor\s*=\s*"none"/);
   assert.match(code, /cancelAnimationFrame\(frame\)/);
   assert.match(code, /apply\(settleTarget\(current\)\)/);
@@ -197,4 +199,5 @@ test("el behavior mide, crea el menú y restaura al destruir", () => {
   assert.match(code, /initial\.get\(item\)/);
   assert.match(code, /returnFocus:\s*menu\.contains\(doc\.activeElement\)/);
   assert.match(code, /if \(hadFocus\) items\(toolbar\)\[0\]\?\.focus\(\)/);
+  assert.match(code, /pressed !== null[\s\S]*?m3-menu__check/);
 });

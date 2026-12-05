@@ -158,4 +158,18 @@ test("la lista actualiza radio, option y checkbox", () => {
   assert.deepEqual(selectionChanges(checks, 0), [[0, true]]);
   assert.deepEqual(selectionChanges(checks, 1), [[1, false]]);
   assert.deepEqual(selectionChanges([{ role: null, checked: false }], 0), []);
+  assert.match(
+    readFileSync(
+      new URL("../src/behaviors/list.js", import.meta.url),
+      "utf8",
+    ),
+    /if \(!roving\) return;/,
+  );
+  assert.match(
+    readFileSync(
+      new URL("../src/behaviors/list.js", import.meta.url),
+      "utf8",
+    ),
+    /aria-disabled/,
+  );
 });
