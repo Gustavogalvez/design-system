@@ -1,6 +1,6 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-05** · Base: `@gustavogalveza/design-system@0.8.0` ·
+> Fecha: **2026-12-05** · Base: `@gustavogalveza/design-system@0.9.0` ·
 > Alcance: adaptación web token-first, no un port de Android.
 
 Este documento responde a una pregunta concreta: **qué tan fiel es el paquete a
@@ -11,22 +11,20 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 30 pruebas; la validación visual se hará en la vertical de calidad.
+La suite pasa 39 pruebas; la validación visual se hará en la vertical de calidad.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
 | Prioridad | Brecha | Por qué importa |
 |---|---|---|
-| **P2** | Wavy progress | Componente Expressive publicado y hoy declarado fuera de alcance. |
-| **P2** | Biblioteca de formas y morph | Solo el loading indicator usa 7 formas aproximadas; no hay API general para `MaterialShapes`. |
 | **P2** | Variantes Expressive 1.5 | App bar con colapso, toolbar con overflow, search con morph de ancho y variantes 1.5, chips con morph, text fields expresivos, menús selectable/checkable, listas segmented, time picker y tooltip expresivos. |
 | **P2** | Ejes variables de tipografía | La escala está, pero `GRAD`/`wdth`/`slnt` no se exponen ni se prueban. |
 | **P3** | Cobertura y exactitud | Vectores exactos del loading, bottom app bar, drag handle, `prefers-contrast`, previews de ejes. |
 
 **Decisión recomendada:** no perseguir paridad pixel a pixel con Compose. Los
-P1 de motion (0.7.0) y button group (0.8.0) están cerrados; siguen **wavy
-progress + shapes**, luego las **variantes 1.5** y el resto documentado como
-adaptación web.
+P1 de motion (0.7.0), button group (0.8.0) y wavy progress + shapes (0.9.0)
+están cerrados; siguen las **variantes Expressive 1.5** y el resto documentado
+como adaptación web.
 
 ## Referencia canónica
 
@@ -69,7 +67,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 |---|---|---|---|---|
 | Color roles | **Cumple** | 57 roles hex + `source` en `src/colors.css:11-133`; pares `on-*` medidos ≥4.5:1 en `tests/tokens.test.mjs` | Los contenedores suaves quedan en 1.0–1.3:1 contra `surface`, como el baseline M3. Dynamic color y niveles de contraste son de plataforma. | P3 |
 | Tipografía | **Parcial** | 15+15 estilos y 45 alias emphasized en `src/tokens.css:89-184`; alturas por idioma en `src/base.css:334-369` | Faltan tokens/preview de ejes `GRAD`, `wdth`, `slnt`; la fuente la sirve el consumidor. | P2 |
-| Forma | **Parcial** | Escala de 10 pasos en `src/tokens.css:186-196`; morph de botones/icon buttons/split/segmented | No hay API de las 35 `MaterialShapes`; el loading indicator usa 7 siluetas aproximadas (`src/components/loading-indicator.css:20-45`). | P2 |
+| Forma | **Parcial** | Escala de 10 pasos en `src/tokens.css:186-196`; morph de botones/icon buttons/split/segmented; seis formas con morph en `src/shapes.css` | No están las 35 `MaterialShapes`: hay un subconjunto curado de seis siluetas de 48 vértices, documentado como utilidad CSS y no como réplica de los trazados. El loading indicator conserva sus 7 aproximaciones. | P3 |
 | Movimiento | **Cumple (curvas)** | Curvas spring generadas en `src/tokens.css:291-324`; 16 duraciones y fallback en `src/tokens.css:198-250` | Las curvas `linear()` se generan desde damping/stiffness de Compose y se activan bajo `@supports`; sin soporte queda `cubic-bezier`. Umbral de asentamiento 0,1 % (Compose usa 1 %), documentado como divergencia web. La física interrumpible queda como WAAPI opcional P3. | — |
 | Elevación | **Cumple** | Niveles 0–5 en `src/tokens.css:252-258` | La sombra exacta es traducción web; no se promete dp. | — |
 | Capas de estado | **Cumple** | `--state-*` en `src/tokens.css:260-264` | — | — |
@@ -89,7 +87,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Icon buttons | **Cumple** | Tallas, formas y estados en `src/components/icon-button.css` | — | — |
 | Toolbars | **Parcial** | Docked, floating y vibrant en `src/components/toolbar.css` | No hay overflow menu; `behaviors/toolbar.js` solo hace roving tabindex. Compose 1.5 incluye overflow en FloatingToolbar. | P2 |
 | Loading indicator | **Parcial** | Morph de 7 formas con `clip-path` en `src/components/loading-indicator.css:20-45` | Los vectores son aproximaciones muestreadas, no los trazados originales; documentado como D1. | P3 |
-| Progress | **Parcial** | Linear/circular en `src/components/progress.css` | **Wavy no implementado**; el propio archivo lo declara (`src/components/progress.css:17-20`). | P2 |
+| Progress | **Cumple (wavy)** | Linear/circular planos y `--wavy` lineal/circular en `src/components/progress.css` | El wavy lineal no cambia el marcado; el circular exige `<path>` con el `d` ondulado y `pathLength="100"`, documentado y demostrado en la preview. | — |
 | Carousel | **Parcial** | Multi-browse, hero, center-aligned hero y uncontained en `src/components/carousel.css:303-363` | El scroll es nativo; no hay parallax ni física de gesto Android. | P3 |
 | Search | **Parcial** | Docked y expanded en `src/components/search.css` | El ancho no morpha al enfocar y faltan variantes 1.5 (`AppBarWithSearch`, full-screen contained). | P2 |
 | Navegación | **Cumple** | Bar, rail y drawer, incluido rail modal en `src/components/navigation-*.css` | — | — |
@@ -112,7 +110,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 |---|---|
 | Dynamic color / HCT en runtime | **No aplica**. El paquete es CSS; se puede generar la paleta en build con MCU y publicar roles. |
 | Haptics, predictive back, overscroll, system bars | **No aplica**. Son APIs de Android. |
-| 35 formas exactas | **No cumple**. No hay API de formas; solo 7 siluetas aproximadas en loading. Se implementará un subconjunto con `clip-path`. |
+| 35 formas exactas | **Parcial**. Subconjunto curado de 6 formas con morph en `src/shapes.css`; el loading indicator conserva 7 siluetas aproximadas. No se copian los 35 trazados originales. |
 | Física de springs exacta | **Parcial**. Se aproxima con `linear()` y un umbral de asentamiento de 0,1 % (Compose usa 1 %); el helper WAAPI interrumpible queda en P3. No se promete paridad con Compose. |
 | Fuentes | **Consumidor**. El paquete no sirve Roboto Flex ni Material Symbols. |
 | Terceros (`md3.io`, React/Angular) | **No canónicos**. Se pueden comparar, no copiar como especificación. |
@@ -125,10 +123,8 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 
 ### P2 — Componentes y tokens
 
-1. **Wavy progress** (linear y circular si M3 lo publica).
-2. **MaterialShapes**: subconjunto curado + utilidad de morph; no implementar las 35 a ciegas.
-3. **Ejes tipográficos**: tokens `GRAD`/`wdth`/`slnt` y preview con la fuente servida.
-4. **Variantes Expressive 1.5**: colapso de app bar, overflow de toolbar, morph de ancho y variantes `AppBarWithSearch`/full-screen contained de search, chips con morph, text fields expresivos, menús selectable/checkable, listas segmented, `VibrantTimePickerDialog`/time picker scrollable y tooltip con caret. Cada una con decisión “implementar o documentar”.
+1. **Ejes tipográficos**: tokens `GRAD`/`wdth`/`slnt` y preview con la fuente servida.
+2. **Variantes Expressive 1.5**: colapso de app bar, overflow de toolbar, morph de ancho y variantes `AppBarWithSearch`/full-screen contained de search, chips con morph, text fields expresivos, menús selectable/checkable, listas segmented, `VibrantTimePickerDialog`/time picker scrollable y tooltip con caret. Cada una con decisión “implementar o documentar”.
 
 ### P3 — Cobertura y exactitud
 
@@ -148,7 +144,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 |---|---|---|
 | **A. Motion** | **Hecho en 0.7.0**: tokens de springs, `linear()` generado, fallback y migración de morphs. Queda WAAPI opcional. | Tests de tokens, preview de movimiento, reduced motion, comparación visual. |
 | **B. Button group** | **Hecho en 0.8.0**: overflow, `animateWidth` y selección conectada con behavior opcional. | Tests de estados, 320 px, RTL y teclado; pendiente probar con lector de pantalla real. |
-| **C. Wavy + shapes** | Wavy progress, subset de `MaterialShapes`, utilidad de morph | Tests de UI, reduced motion, contraste, preview de formas. |
+| **C. Wavy + shapes** | **Hecho en 0.9.0**: wavy lineal/circular, seis formas con morph y preview interactiva. | Tests de geometría y contrato CSS, verificación manual en Chrome, reduced motion y preview de formas; pendiente lector de pantalla real y matriz de navegadores. |
 | **D. Variantes 1.5** | App bar, toolbar, search, chips, text fields, menús y listas | Tests de estados y previews por componente. |
 | **E. Calidad** | Regresión visual, ejes de fuente, docs, release | Suite completa, capturas base, `verificar-*`, changelog. |
 

@@ -12,7 +12,7 @@ funciona en Svelte, Angular, Vue o React.
 El código es original y se distribuye bajo **MIT**. Ver `LICENSE`.
 
 **Demo:** [design-system.ggalvez.cl](https://design-system.ggalvez.cl) — la
-landing y la galería con los 37 componentes, en vivo.
+landing y la galería con los 38 componentes, en vivo.
 
 **Conformidad:** [CONFORMANCE.md](./CONFORMANCE.md) — auditoría de brechas
 frente a M3 Expressive y plan priorizado.
@@ -99,6 +99,7 @@ se degrada en silencio, así que conviene saber qué se pierde.
 | `@starting-style` | 11 archivos | Sin animación de entrada |
 | `text-wrap: balance` | 13 archivos | Títulos sin balanceo |
 | `position-area` | 3 archivos | Menús y desplegables centrados por el navegador |
+| `mask-image` con SVG | Wavy progress | La onda desaparece y queda una barra plana de 10 px |
 | `:modal`, `container-type`, `interpolate-size` | 3 / 1 / 1 | Sin bloqueo de fondo, sin escalado por columna, sin animación de ancho |
 
 Probado en navegador real (Chrome/Edge 158). Las demás líneas son la versión
@@ -174,6 +175,7 @@ implica respaldo.
 | Radio | `.m3-radio-group` | nativo |
 | Search | `.m3-search` | `behaviors/search.js` |
 | Segmented button | `.m3-segmented-button` | — |
+| Shapes | `.m3-shape` | — |
 | Side sheet | `.m3-side-sheet` | `behaviors/side-sheet.js` |
 | Slider | `.m3-slider` | nativo |
 | Snackbar | `.m3-snackbar-region` | — |
@@ -392,6 +394,40 @@ Límites y equivalencias:
 - El **badge** no debe entrar en el nombre accesible: márcalo `aria-hidden` o
   describe el estado en el `aria-label` del destino.
 
+### Progress
+
+Lineal con `<progress>` nativo; circular con un `<progress>` oculto (rol,
+nombre y valor) más un anillo SVG decorativo. La variante `--wavy` es
+Expressive:
+
+- Lineal: no cambia el marcado. La pista se enmascara con una onda de 40 px
+  que se repite horizontalmente (20 px en indeterminado), 3 dp de amplitud y
+  4 dp de grosor sobre una banda de 10 dp; el relleno nativo y el segmento
+  indeterminado usan la misma máscara.
+- Circular: exige un `<path>` con la silueta ondulada en el `d` y
+  `pathLength="100"` (el `d` no se puede definir en CSS con soporte fiable).
+  La caja pasa a 48 dp, con 1,6 dp de amplitud y nueve ondas. El trazado está
+  en `preview/progress.html`.
+
+En wavy el stop se oculta, la banda queda fija en 10 px y el hueco de la pista
+se conserva. El contrato circular sigue siendo `--m3-progress-value`
+sincronizado con `value`. Sin `mask-image` el wavy lineal pierde la onda y
+queda una barra plana de 10 px.
+
+### Formas
+
+```html
+<span class="m3-shape m3-shape--burst" aria-hidden="true"></span>
+```
+
+`m3-shape` + `--circle|square|diamond|triangle|hexagon|burst`: seis siluetas
+muestreadas a 48 vértices. `--m3-shape-size` (48 por defecto) y
+`--m3-shape-color` (`primary`). Cambiar la clase de forma en el mismo elemento
+interpola el `clip-path` con `--md-sys-motion-spatial-default`; con
+`prefers-reduced-motion` el cambio es instantáneo. Son formas decorativas: si
+no comunican estado, márcalas `aria-hidden="true"`. No son los 35 trazados de
+`androidx.graphics.shapes`, sino una utilidad CSS.
+
 ### Superficie
 
 `m3-surface` + `--surface|lowest|low|container|high|highest`,
@@ -425,7 +461,7 @@ En línea: [design-system.ggalvez.cl](https://design-system.ggalvez.cl)
 En el repositorio, con cualquier servidor estático:
 
 - `preview.html`: índice con una entrada por componente.
-- `gallery.html`: layout **list-detail** con los 37 componentes agrupados por
+- `gallery.html`: layout **list-detail** con los 38 componentes agrupados por
   categoría, buscador, un único iframe reutilizado y deep links `#c-<id>`.
 - `preview/<componente>.html`: la demo completa de ese componente.
 
@@ -481,9 +517,10 @@ del componente y no afecta al uso.
 npm test
 ```
 
-La suite tiene 30 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 39 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
 por rol e idioma, las variantes de icono, la selección y el overflow del button
-group, y que ningún componente vuelva a fijar `GRAD` o duraciones en crudo.
+group, la geometría del wavy lineal y circular, las seis formas y su orden de
+vértices, y que ningún componente vuelva a fijar `GRAD` o duraciones en crudo.

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shapes — Material 3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <style>
+      /* Solo andamiaje de la vista previa; no forma parte del componente. */
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+      .preview {
+        display: grid;
+        gap: clamp(2rem, 5vw, 3rem);
+        max-width: 880px;
+        margin-inline: auto;
+      }
+      .preview > section {
+        display: grid;
+        gap: var(--space-4);
+        padding-top: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .preview > section:first-of-type {
+        padding-top: 0;
+        border-top: 0;
+      }
+      .shape-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-6);
+        align-items: end;
+      }
+      .shape-cell {
+        display: grid;
+        justify-items: center;
+        gap: var(--space-2);
+        min-inline-size: 96px;
+      }
+      .shape-cell code {
+        font-family: var(--md-ref-typeface-mono);
+        font-size: var(--md-sys-typescale-body-small-size);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .morph-stage {
+        display: grid;
+        justify-items: center;
+        gap: var(--space-5);
+        padding: var(--space-6);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container);
+      }
+      .morph-stage .m3-shape {
+        --m3-shape-size: 160px;
+        --m3-shape-color: var(--md-sys-color-primary);
+      }
+      .morph-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        justify-content: center;
+      }
+      .nota {
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--md-sys-shape-corner-small);
+        background: var(--md-sys-color-surface-container-high);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="preview">
+      <header>
+        <h1 class="m3-type-display-small">MaterialShapes</h1>
+        <p class="m3-type-body-large">
+          Subconjunto curado de seis formas con el mismo número de vértices.
+          Cambiar la clase de forma en el mismo elemento interpola el
+          <code>clip-path</code> con la curva espacial del sistema.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small">Formas</h2>
+        <p class="m3-type-body-medium">
+          Tamaño por defecto de 48 dp; el color sale de
+          <code>--m3-shape-color</code> (<code>primary</code> por defecto).
+        </p>
+        <div class="shape-grid">
+          <div class="shape-cell">
+            <span class="m3-shape m3-shape--circle" aria-hidden="true"></span>
+            <code>--circle</code>
+          </div>
+          <div class="shape-cell">
+            <span class="m3-shape m3-shape--square" aria-hidden="true"></span>
+            <code>--square</code>
+          </div>
+          <div class="shape-cell">
+            <span class="m3-shape m3-shape--diamond" aria-hidden="true"></span>
+            <code>--diamond</code>
+          </div>
+          <div class="shape-cell">
+            <span class="m3-shape m3-shape--triangle" aria-hidden="true"></span>
+            <code>--triangle</code>
+          </div>
+          <div class="shape-cell">
+            <span class="m3-shape m3-shape--hexagon" aria-hidden="true"></span>
+            <code>--hexagon</code>
+          </div>
+          <div class="shape-cell">
+            <span class="m3-shape m3-shape--burst" aria-hidden="true"></span>
+            <code>--burst</code>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small">Tamaño y color</h2>
+        <p class="m3-type-body-medium">
+          <code>--m3-shape-size</code> y <code>--m3-shape-color</code> se
+          sobreescriben en el elemento o en un ancestro.
+        </p>
+        <div class="shape-grid">
+          <span
+            class="m3-shape m3-shape--burst"
+            style="--m3-shape-size: 32px; --m3-shape-color: var(--md-sys-color-tertiary)"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="m3-shape m3-shape--hexagon"
+            style="--m3-shape-size: 64px; --m3-shape-color: var(--md-sys-color-secondary)"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="m3-shape m3-shape--diamond"
+            style="--m3-shape-size: 96px; --m3-shape-color: var(--md-sys-color-error)"
+            aria-hidden="true"
+          ></span>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small">Morph</h2>
+        <p class="m3-type-body-medium">
+          Cambia de forma con la misma clase base. Respeta
+          <code>prefers-reduced-motion</code>: sin transición, el cambio es
+          instantáneo.
+        </p>
+        <div class="morph-stage">
+          <span
+            class="m3-shape m3-shape--circle"
+            data-morph-target
+            aria-hidden="true"
+          ></span>
+          <div class="morph-controls" role="group" aria-label="Forma del morph">
+            <button class="m3-button m3-button--tonal" type="button" data-morph="circle">Círculo</button>
+            <button class="m3-button m3-button--tonal" type="button" data-morph="square">Cuadrado</button>
+            <button class="m3-button m3-button--tonal" type="button" data-morph="diamond">Rombo</button>
+            <button class="m3-button m3-button--tonal" type="button" data-morph="triangle">Triángulo</button>
+            <button class="m3-button m3-button--tonal" type="button" data-morph="hexagon">Hexágono</button>
+            <button class="m3-button m3-button--tonal" type="button" data-morph="burst">Estrella</button>
+          </div>
+        </div>
+        <p class="m3-type-body-small nota">
+          Las seis siluetas están muestreadas a 48 vértices; el navegador
+          interpola vértice a vértice. No son los 35 trazados de
+          <code>androidx.graphics.shapes</code>: el paquete publica una utilidad
+          CSS, no una réplica.
+        </p>
+      </section>
+    </main>
+
+    <script>
+      const target = document.querySelector("[data-morph-target]");
+      const names = ["circle", "square", "diamond", "triangle", "hexagon", "burst"];
+
+      for (const button of document.querySelectorAll("[data-morph]")) {
+        button.addEventListener("click", () => {
+          const shape = button.dataset.morph;
+          target.classList.remove(...names.map((name) => `m3-shape--${name}`));
+          target.classList.add(`m3-shape--${shape}`);
+        });
+      }
+    </script>
+  </body>
+</html>

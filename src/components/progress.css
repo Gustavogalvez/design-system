@@ -14,11 +14,15 @@
  *   CircularProgressIndicator TrackActiveSpace = 4dp (hueco a cada lado del arco)
  *   ProgressIndicator ActiveShape/StopShape/TrackShape = CornerFull
  *
+ * Wavy (Expressive): la variante lineal se dibuja sin cambiar el marcado con
+ *   una banda de 10dp enmascarada por una onda de 40dp que se repite
+ *   horizontalmente (20dp en indeterminado; amplitud 3dp y grosor 4dp). La
+ *   circular exige un `d` ondulado en el SVG —el `d` no se
+ *   puede poner en CSS con soporte fiable—, así que solo se activa con el
+ *   marcado de `<path>` que documenta la preview; usa 48dp de caja (Size del
+ *   kit wavy), 1.6dp de amplitud y 9 ondas (longitud ≈ 14,2dp).
+ *
  * No implementado (decisiones):
- *   - Wavy: M3 Expressive publica ActiveWaveAmplitude 3dp y
- *     ActiveWaveWavelength 40dp/20dp, pero dibujar la onda exige un SVG con
- *     path medido o un gradiente repetido; sin tocar el marcado no hay forma
- *     fiable. Se deja la forma plana, que es la variante por defecto.
  *   - Buffer: <progress> en web no expone un rol de buffer (solo valor
  *     determinado o indeterminado). La pista secundaria hace de resto.
  *   - Hueco de 4dp entre el indicador activo y el resto de la pista en el
@@ -225,6 +229,52 @@
     inset-inline-start: 100%;
     inline-size: 30%;
   }
+}
+
+
+/* --- Wavy lineal ---------------------------------------------------------
+ * Aproximación CSS de LinearWavyProgressIndicator sin cambiar el marcado. La
+ * pista se enmascara con una onda de 40dp (20dp en indeterminado), amplitud
+ * 3dp y grosor 4dp sobre una banda de 10dp; el relleno nativo y el segmento
+ * indeterminado se recortan con la misma máscara. Sin `mask-image` se pierde
+ * la onda y queda una barra plana de 10dp. */
+.m3-progress--linear.m3-progress--wavy {
+  /* La banda wavy mide 10dp fijos; el grosor de 4dp ya lo dibuja la máscara. */
+  --m3-progress-thickness: 10px;
+  --m3-progress-wave-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2010%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0.00%203.00%20L0.50%202.76%20L1.00%202.53%20L1.50%202.30%20L2.00%202.07%20L2.50%201.85%20L3.00%201.64%20L3.50%201.43%20L4.00%201.24%20L4.50%201.05%20L5.00%200.88%20L5.50%200.72%20L6.00%200.57%20L6.50%200.44%20L7.00%200.33%20L7.50%200.23%20L8.00%200.15%20L8.50%200.08%20L9.00%200.04%20L9.50%200.01%20L10.00%200.00%20L10.50%200.01%20L11.00%200.04%20L11.50%200.08%20L12.00%200.15%20L12.50%200.23%20L13.00%200.33%20L13.50%200.44%20L14.00%200.57%20L14.50%200.72%20L15.00%200.88%20L15.50%201.05%20L16.00%201.24%20L16.50%201.43%20L17.00%201.64%20L17.50%201.85%20L18.00%202.07%20L18.50%202.30%20L19.00%202.53%20L19.50%202.76%20L20.00%203.00%20L20.50%203.24%20L21.00%203.47%20L21.50%203.70%20L22.00%203.93%20L22.50%204.15%20L23.00%204.36%20L23.50%204.57%20L24.00%204.76%20L24.50%204.95%20L25.00%205.12%20L25.50%205.28%20L26.00%205.43%20L26.50%205.56%20L27.00%205.67%20L27.50%205.77%20L28.00%205.85%20L28.50%205.92%20L29.00%205.96%20L29.50%205.99%20L30.00%206.00%20L30.50%205.99%20L31.00%205.96%20L31.50%205.92%20L32.00%205.85%20L32.50%205.77%20L33.00%205.67%20L33.50%205.56%20L34.00%205.43%20L34.50%205.28%20L35.00%205.12%20L35.50%204.95%20L36.00%204.76%20L36.50%204.57%20L37.00%204.36%20L37.50%204.15%20L38.00%203.93%20L38.50%203.70%20L39.00%203.47%20L39.50%203.24%20L40.00%203.00%20L40.00%207.00%20L40.00%207.00%20L39.50%207.24%20L39.00%207.47%20L38.50%207.70%20L38.00%207.93%20L37.50%208.15%20L37.00%208.36%20L36.50%208.57%20L36.00%208.76%20L35.50%208.95%20L35.00%209.12%20L34.50%209.28%20L34.00%209.43%20L33.50%209.56%20L33.00%209.67%20L32.50%209.77%20L32.00%209.85%20L31.50%209.92%20L31.00%209.96%20L30.50%209.99%20L30.00%2010.00%20L29.50%209.99%20L29.00%209.96%20L28.50%209.92%20L28.00%209.85%20L27.50%209.77%20L27.00%209.67%20L26.50%209.56%20L26.00%209.43%20L25.50%209.28%20L25.00%209.12%20L24.50%208.95%20L24.00%208.76%20L23.50%208.57%20L23.00%208.36%20L22.50%208.15%20L22.00%207.93%20L21.50%207.70%20L21.00%207.47%20L20.50%207.24%20L20.00%207.00%20L19.50%206.76%20L19.00%206.53%20L18.50%206.30%20L18.00%206.07%20L17.50%205.85%20L17.00%205.64%20L16.50%205.43%20L16.00%205.24%20L15.50%205.05%20L15.00%204.88%20L14.50%204.72%20L14.00%204.57%20L13.50%204.44%20L13.00%204.33%20L12.50%204.23%20L12.00%204.15%20L11.50%204.08%20L11.00%204.04%20L10.50%204.01%20L10.00%204.00%20L9.50%204.01%20L9.00%204.04%20L8.50%204.08%20L8.00%204.15%20L7.50%204.23%20L7.00%204.33%20L6.50%204.44%20L6.00%204.57%20L5.50%204.72%20L5.00%204.88%20L4.50%205.05%20L4.00%205.24%20L3.50%205.43%20L3.00%205.64%20L2.50%205.85%20L2.00%206.07%20L1.50%206.30%20L1.00%206.53%20L0.50%206.76%20L0.00%207.00%20Z%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.m3-progress--wavy .m3-progress__track {
+  block-size: 10px;
+  border-radius: 0;
+  -webkit-mask-image: var(--m3-progress-wave-mask);
+  mask-image: var(--m3-progress-wave-mask);
+  -webkit-mask-size: 40px 10px;
+  mask-size: 40px 10px;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+}
+
+.m3-progress--wavy .m3-progress__track:has(> progress:indeterminate) {
+  -webkit-mask-size: 20px 10px;
+  mask-size: 20px 10px;
+}
+
+.m3-progress--wavy .m3-progress__bar {
+  block-size: 10px;
+  border-radius: 0;
+}
+
+.m3-progress--wavy .m3-progress__stop {
+  display: none;
+}
+
+/* --- Wavy circular --------------------------------------------------------
+ * El SVG de esta variante usa `<path>` con la silueta ondulada en el `d` y
+ * `pathLength="100"`: las reglas del anillo (dash, hueco, giro) se reutilizan
+ * sin cambios. El resto del contrato es idéntico al circular plano. */
+.m3-progress--circular.m3-progress--wavy {
+  --m3-progress-size: 48px;
 }
 
 /* --- Circular ------------------------------------------------------------- */
