@@ -146,6 +146,14 @@ test("label above superpone los iconos dentro de la fila del input", () => {
     field,
     /\.m3-field--label-above \.m3-field__trailing\s*\{[^}]*grid-column:\s*3/s,
   );
+  assert.match(
+    field,
+    /\.m3-field--label-above \.m3-field__control:has\(textarea\)[^{]*\{[^}]*align-self:\s*start[^}]*margin-block-start:\s*4px/s,
+  );
+  assert.match(
+    field,
+    /\.m3-field--filled\.m3-field--label-above \.m3-field__control:has\(textarea\)[^{]*\{[^}]*margin-block-start:\s*12px/s,
+  );
   assert.doesNotMatch(
     field,
     /\.m3-field--label-above \.m3-field__control:has\(\.m3-field__leading\) \.m3-field__input\s*\{[^}]*padding-inline-start/s,
