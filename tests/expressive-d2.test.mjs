@@ -118,29 +118,33 @@ test("el tonal cubre reposo, hover y autofill", () => {
   );
 });
 
-test("label above alinea los iconos dentro del input", () => {
+test("label above superpone los iconos dentro de la fila del input", () => {
   assert.match(
     field,
-    /\.m3-field--label-above\s*\{[^}]*--m3-field-label-above-offset:[^}]*body-small-line[^}]*--space-1/s,
-  );
-  assert.match(
-    field,
-    /\.m3-field--label-above \.m3-field__control\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/s,
+    /\.m3-field--label-above \.m3-field__control\s*\{[^}]*display:\s*grid[^}]*grid-template-areas:\s*"label label label"\s*"input input input"/s,
   );
   const labelBlock = field.match(
     /\.m3-field--label-above \.m3-field__label[\s\S]*?\{([^}]*)\}/,
   )?.[1];
   assert.ok(labelBlock, "falta el bloque de la etiqueta above");
   assert.match(labelBlock, /position:\s*static/);
-  assert.match(labelBlock, /order:\s*-1/);
+  assert.match(labelBlock, /grid-area:\s*label/);
   assert.match(labelBlock, /translate:\s*none/);
   assert.match(
     field,
-    /\.m3-field--label-above \.m3-field__leading,[\s\S]*?inset-block-start:\s*calc\(\s*var\(--m3-field-label-above-offset\) \+ \(var\(--m3-field-height\) - 48px\) \/ 2/s,
+    /\.m3-field--label-above \.m3-field__input\s*\{[^}]*grid-area:\s*input[^}]*grid-column:\s*1 \/ -1/s,
   );
   assert.match(
     field,
-    /\.m3-field--label-above \.m3-field__control:has\(textarea\)[^{]*\{[^}]*inset-block-start:\s*calc\(var\(--m3-field-label-above-offset\) \+ 4px\)/s,
+    /\.m3-field--label-above \.m3-field__leading,[\s\S]*?position:\s*relative[\s\S]*?z-index:\s*1[\s\S]*?inset:\s*auto[\s\S]*?grid-row:\s*2/s,
+  );
+  assert.match(
+    field,
+    /\.m3-field--label-above \.m3-field__leading\s*\{[^}]*grid-column:\s*1/s,
+  );
+  assert.match(
+    field,
+    /\.m3-field--label-above \.m3-field__trailing\s*\{[^}]*grid-column:\s*3/s,
   );
   assert.doesNotMatch(
     field,

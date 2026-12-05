@@ -162,9 +162,9 @@
           <code>tonalColors</code> cambia el contenedor filled a
           <code>surface-container</code> y deja el outlined con borde
           <code>outline-variant</code>; <code>--label-above</code> saca la
-          etiqueta del flotado y la coloca encima; los iconos siguen dentro del
-          input con un offset que los alinea con él, y el textarea alinea el
-          icono con la primera línea.
+          etiqueta del flotado y la coloca encima; los iconos se superponen en
+          la fila del input (dentro de su borde) y el textarea los alinea con la
+          primera línea, incluso con etiquetas de varias líneas.
         </p>
         <div class="fields">
           <div class="m3-field m3-field--rounded">
@@ -195,6 +195,18 @@
               </span>
               <input class="m3-field__input" id="exp-above-icon" placeholder=" " />
               <label class="m3-field__label" for="exp-above-icon">Above con icono</label>
+            </div>
+          </div>
+
+          <div class="m3-field m3-field--label-above" style="max-inline-size: 240px">
+            <div class="m3-field__control">
+              <span class="m3-field__leading">
+                <span class="m3-icon" aria-hidden="true">badge</span>
+              </span>
+              <input class="m3-field__input" id="exp-above-long" placeholder=" " />
+              <label class="m3-field__label" for="exp-above-long">
+                Correo electrónico de la cuenta principal del usuario
+              </label>
             </div>
           </div>
 
