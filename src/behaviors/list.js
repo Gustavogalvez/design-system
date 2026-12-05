@@ -15,8 +15,8 @@
  */
 
 const GROUP_SELECTOR =
-  '.m3-list--segmented[role="radiogroup"], .m3-list--segmented[role="listbox"]';
-const ITEM_SELECTOR = '[role="radio"], [role="option"]';
+  '.m3-list--segmented[role="radiogroup"], .m3-list--segmented[role="listbox"], .m3-list--segmented[role="group"]';
+const ITEM_SELECTOR = '[role="radio"], [role="option"], [role="checkbox"]';
 
 const views = new WeakMap();
 
@@ -35,6 +35,29 @@ function items(group) {
 export function initialIndex(checked) {
   const index = checked.indexOf(true);
   return index === -1 ? 0 : index;
+}
+
+/**
+ * Cambios de selección al activar `items[index]`. Radio/option seleccionan uno
+ * del mismo rol; checkbox alterna. Pura para probar sin DOM.
+ * @param {Array<{ role: string | null, checked: boolean }>} items
+ * @param {number} index
+ * @returns {Array<[number, boolean]>}
+ */
+export function selectionChanges(items, index) {
+  const target = items[index];
+  if (!target) return [];
+  if (target.role === "radio" || target.role === "option") {
+    return items
+      .map((item, position) =>
+        item.role === target.role ? [position, position === index] : null,
+      )
+      .filter(Boolean);
+  }
+  if (target.role === "checkbox") {
+    return [[index, !target.checked]];
+  }
+  return [];
 }
 
 function rove(group, active) {
@@ -81,14 +104,16 @@ function initList(group, { rtl = null } = {}) {
   const initial = new Map(
     items(group).map((item) => [item, item.getAttribute("tabindex")]),
   );
+  const roving =
+    group.getAttribute("role") !== "group";
   const list = items(group);
-  const first = list[initialIndex(
+  const first = roving ? list[initialIndex(
     list.map(
       (item) =>
         item.getAttribute("aria-checked") === "true" ||
         item.getAttribute("aria-selected") === "true",
     ),
-  )];
+  )] : null;
   if (first) rove(group, first);
 
   const isRtl = () =>
@@ -115,13 +140,57 @@ function initList(group, { rtl = null } = {}) {
     }
   };
 
+  const onClick = (event) => {
+    const item =
+      event.target instanceof Element
+        ? event.target.closest(ITEM_SELECTOR)
+        : null;
+    if (!item || !group.contains(item)) return;
+    const list = items(group);
+    const changes = selectionChanges(
+      list.map((node) => ({
+        role: node.getAttribute("role"),
+        checked:
+          node.getAttribute("aria-checked") === "true" ||
+          node.getAttribute("aria-selected") === "true",
+      })),
+      list.indexOf(item),
+    );
+    for (const [position, checked] of changes) {
+      const node = list[position];
+      const role = node.getAttribute("role");
+      const attribute = role === "option" ? "aria-selected" : "aria-checked";
+      node.setAttribute(attribute, String(checked));
+    }
+    const checkedAttr =
+      item.getAttribute("aria-checked") ?? item.getAttribute("aria-selected");
+    group.dispatchEvent(
+      new CustomEvent("m3-list-select", {
+        bubbles: true,
+        detail: {
+          item,
+          value: (
+            item.dataset.value ??
+            item.querySelector(".m3-list__label")?.textContent ??
+            item.getAttribute("aria-label") ??
+            item.textContent ??
+            ""
+          ).trim(),
+          checked: checkedAttr === "true",
+        },
+      }),
+    );
+  };
+
   group.addEventListener("keydown", onKeydown);
   group.addEventListener("focusin", onFocusIn);
+  group.addEventListener("click", onClick);
 
   const api = {
     destroy() {
       group.removeEventListener("keydown", onKeydown);
       group.removeEventListener("focusin", onFocusIn);
+      group.removeEventListener("click", onClick);
       for (const [item, value] of initial) {
         if (value === null) item.removeAttribute("tabindex");
         else item.setAttribute("tabindex", value);

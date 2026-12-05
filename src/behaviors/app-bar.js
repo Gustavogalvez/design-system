@@ -172,6 +172,13 @@ export function initAppBar(root, options = {}) {
     markedContainer ??
     nearestScrollable(element) ??
     null;
+  /* El cambio de altura mueve el scroll del contenedor (scroll anchoring) y
+   * ese eco cancelaba el snap en bucle. Se desactiva el anclaje mientras el
+   * behavior controla la barra y se restaura al destruir. */
+  const previousAnchor = scrollContainer
+    ? scrollContainer.style.overflowAnchor
+    : null;
+  if (scrollContainer) scrollContainer.style.overflowAnchor = "none";
   /* Se mide con la barra expandida y `block-size:auto`: el token no cubre
      subtítulos ni títulos que envuelven, y si la página carga ya desplazada el
      alto actual sería el colapsado. */
@@ -296,6 +303,9 @@ export function initAppBar(root, options = {}) {
       clearTimeout(settleTimer);
       if (frame) cancelAnimationFrame(frame);
       measureObserver?.disconnect();
+      if (scrollContainer) {
+        scrollContainer.style.overflowAnchor = previousAnchor ?? "";
+      }
       element.style.removeProperty("--m3-app-bar-collapse");
       element.style.removeProperty("--m3-app-bar-expanded-height");
       element.style.removeProperty("--m3-app-bar-title-alpha");

@@ -23,7 +23,7 @@ bar, toolbar, listas, time picker y tooltip.
 - Listas `m3-list--segmented` (gap 2, radios 4/16, `secondary-container`).
 - Time picker `--vibrant` (surface-container, 12, acciones arriba) y caret de
   tooltip 16×8.
-- Previews y tests de cada variante; 72 pruebas.
+- Previews y tests de cada variante; 73 pruebas.
 
 ### Cambiado
 
@@ -32,9 +32,9 @@ bar, toolbar, listas, time picker y tooltip.
 
 ### Verificación
 
-- `npm test` → 72/72.
+- `npm test` → 73/73.
 - `esbuild src/index.css` compila; previews sin errores.
-- Navegador: chip 16, search 360/24 → 720/12, app bar 136/64, toolbar con
+- Navegador: chip 16, search 360/24 → 730/12, app bar 136/64, toolbar con
   overflow, segmented y vibrant; 320 px sin overflow.
 
 ### Límites

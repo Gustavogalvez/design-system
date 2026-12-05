@@ -169,6 +169,16 @@ function initToolbar(toolbar, { rtl = null } = {}) {
           icon.textContent = glyph;
           leading.append(icon);
         }
+        if (pressed !== null) {
+          const check = doc.createElement("span");
+          check.className = "m3-menu__check";
+          const checkIcon = doc.createElement("span");
+          checkIcon.className = "m3-icon";
+          checkIcon.setAttribute("aria-hidden", "true");
+          checkIcon.textContent = "check";
+          check.append(checkIcon);
+          leading.append(check);
+        }
 
         const text = doc.createElement("span");
         text.className = "m3-menu__text";

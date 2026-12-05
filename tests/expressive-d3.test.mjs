@@ -126,6 +126,7 @@ test("el behavior mide el scroll y mantiene aria-hidden", () => {
   assert.match(code, /titleAlphas\(/);
   assert.match(code, /isCollapsed\(/);
   assert.match(code, /data-m3-app-bar-scroll/);
+  assert.match(code, /overflowAnchor\s*=\s*"none"/);
   assert.match(code, /cancelAnimationFrame\(frame\)/);
   assert.match(code, /apply\(settleTarget\(current\)\)/);
   assert.match(code, /--m3-app-bar-collapse/);
@@ -185,6 +186,7 @@ test("el behavior mide, crea el menú y restaura al destruir", () => {
   assert.match(code, /new ResizeObserver/);
   assert.match(code, /m3-toolbar__overflow/);
   assert.match(code, /m3-menu__item/);
+  assert.match(code, /m3-menu__check/);
   assert.match(code, /item\.hidden = hidden/);
   assert.match(code, /item\.click\(\)/);
   assert.match(code, /destroy\(\)/);

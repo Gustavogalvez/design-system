@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { initialIndex, nextListIndex } from "../src/behaviors/list.js";
+import {
+  initialIndex,
+  nextListIndex,
+  selectionChanges,
+} from "../src/behaviors/list.js";
 
 const component = (name) =>
   readFileSync(new URL(`../src/components/${name}.css`, import.meta.url), "utf8");
@@ -126,4 +130,32 @@ test("el roving de la lista mueve con flechas, Home y End", () => {
   assert.equal(initialIndex([false, true, false]), 1);
   assert.equal(initialIndex([false, false]), 0);
   assert.equal(initialIndex([]), 0);
+});
+
+test("la lista actualiza radio, option y checkbox", () => {
+  const radios = [
+    { role: "radio", checked: true },
+    { role: "radio", checked: false },
+    { role: "radio", checked: false },
+  ];
+  assert.deepEqual(selectionChanges(radios, 1), [
+    [0, false],
+    [1, true],
+    [2, false],
+  ]);
+  const options = [
+    { role: "option", checked: false },
+    { role: "option", checked: false },
+  ];
+  assert.deepEqual(selectionChanges(options, 1), [
+    [0, false],
+    [1, true],
+  ]);
+  const checks = [
+    { role: "checkbox", checked: false },
+    { role: "checkbox", checked: true },
+  ];
+  assert.deepEqual(selectionChanges(checks, 0), [[0, true]]);
+  assert.deepEqual(selectionChanges(checks, 1), [[1, false]]);
+  assert.deepEqual(selectionChanges([{ role: null, checked: false }], 0), []);
 });

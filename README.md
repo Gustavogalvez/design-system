@@ -619,7 +619,7 @@ del componente y no afecta al uso.
 npm test
 ```
 
-La suite tiene 72 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 73 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
