@@ -91,10 +91,10 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Carousel | **Parcial** | Multi-browse, hero, center-aligned hero y uncontained en `src/components/carousel.css:303-363` | El scroll es nativo; no hay parallax ni física de gesto Android. | P3 |
 | Search | **Parcial** | Docked y expanded en `src/components/search.css` | El ancho no morpha al enfocar y faltan variantes 1.5 (`AppBarWithSearch`, full-screen contained). | P2 |
 | Navegación | **Cumple** | Bar, rail y drawer, incluido rail modal en `src/components/navigation-*.css` | — | — |
-| Chips | **Parcial** | Variantes y estados en `src/components/chip.css` | La selección conserva el radio; Compose 1.5 publica shape-morphing al seleccionar. | P2 |
+| Chips | **Cumple (morph opt-in)** | Variantes y estados en `src/components/chip.css`; `--morph` con ChipShapes 12/8/16 | El chip base conserva el radio 8 del kit; `--morph` reproduce el shape-morphing opt-in de Compose 1.5. El chip de entrada queda fuera. | — |
 | Cards, diálogos, sheets, snackbar, tabs | **Cumple** | Componentes y estados en `src/components/` | Decisiones de kit documentadas en la auditoría interna de componentes (no versionada). | — |
 | Text fields | **Parcial** | Outlined/filled en `src/components/field.css` | Faltan variantes expresivas 1.5: `roundedShape`, `tonalColors` y label Inside/Cutout. | P2 |
-| Menús | **Parcial** | `menu.css` y `behaviors/menu.js` | Sin submenús ni `menuitemradio`/`menuitemcheckbox`; Compose 1.5 los publica. | P2 |
+| Menús | **Cumple (selección)** | `menu.css` y `behaviors/menu.js` con `data-m3-menu-select`, `menuitemradio`/`menuitemcheckbox`, `aria-checked` y `m3-menu-select` | Sin submenús; el menú vertical seleccionable sí está cubierto. | P3 |
 | Listas | **Parcial** | Lista expresiva en `src/components/list.css` | Falta la variante segmented de ListItem que publica Compose 1.5. | P2 |
 | Checkbox, radio, switch y slider | **Cumple** | Componentes en `src/components/` | Radio/switch usan 150 ms por excepción documentada. | P3 |
 | Date picker, badge, divider | **Cumple** | `src/components/` | Cobertura baseline; no se identificó una variante Expressive 1.5 que cambie el contrato. | — |

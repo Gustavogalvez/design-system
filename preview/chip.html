@@ -140,7 +140,9 @@
           avatar 24 y <code>label-large</code> 14/20. El padding es 16/16 sin
           icono, 8/16 con icono líder y 16/8 con icono final; la entrada usa 12
           y, con avatar, 4/12 y forma de píldora. La selección cambia el
-          contenedor a <code>secondary-container</code> sin cambiar la forma.
+          contenedor a <code>secondary-container</code>; con
+          <code>m3-chip--morph</code> además morpha a píldora (12 sin
+          seleccionar, 8 al pulsar).
         </p>
       </header>
 
@@ -183,6 +185,34 @@
           18 × 18 y ocupa 8 + 18 + 8 al inicio. El chip con desplegable conserva
           8 al final.
         </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Morph Expressive</h2>
+        <p class="m3-type-body-medium note">
+          Compose 1.5 publica <code>ChipShapes</code>: 12 sin seleccionar, 8 al
+          pulsar y píldora al seleccionar. Se activa con
+          <code>m3-chip--morph</code>; el chip base conserva el radio 8 del kit.
+          El chip de entrada queda fuera porque su avatar ya usa píldora.
+        </p>
+        <div class="m3-chip-group" id="morph" role="group" aria-label="Filtros con morph">
+          <button class="m3-chip m3-chip--morph" type="button" aria-pressed="false">
+            <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
+            <span class="m3-chip__label">Todos</span>
+          </button>
+          <button
+            class="m3-chip m3-chip--morph m3-chip--selected"
+            type="button"
+            aria-pressed="true"
+          >
+            <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
+            <span class="m3-chip__label">Activos</span>
+          </button>
+          <button class="m3-chip m3-chip--morph" type="button" aria-pressed="false">
+            <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
+            <span class="m3-chip__label">Con error</span>
+          </button>
+        </div>
       </section>
 
       <section>
@@ -503,6 +533,9 @@
   &lt;span class="m3-chip__label"&gt;Activos&lt;/span&gt;
 &lt;/button&gt;
 
+&lt;!-- Morph 1.5: mismo marcado, ChipShapes 12 → full (8 al pulsar) --&gt;
+&lt;button class="m3-chip m3-chip--morph" type="button" aria-pressed="false"&gt;…&lt;/button&gt;
+
 &lt;!-- Sugerencia: conserva su icono y no lleva check --&gt;
 &lt;button class="m3-chip m3-chip--suggestion" type="button"&gt;
   &lt;span class="m3-icon m3-icon--18" aria-hidden="true"&gt;lightbulb&lt;/span&gt;
@@ -532,14 +565,16 @@
         /* Filtros: el atributo es el estado y la clase el dibujo. El check vive
          * siempre en el DOM; el CSS lo esconde sin seleccionar y lo enseña con
          * la animación al marcar, sin que el consumidor toque el DOM. */
-        const filtros = document.getElementById("filtros");
-        filtros.addEventListener("click", (event) => {
-          const chip = event.target.closest(".m3-chip");
-          if (!chip || !chip.hasAttribute("aria-pressed")) return;
-          const on = chip.getAttribute("aria-pressed") === "true";
-          chip.setAttribute("aria-pressed", String(!on));
-          chip.classList.toggle("m3-chip--selected", !on);
-        });
+        for (const id of ["filtros", "morph"]) {
+          const group = document.getElementById(id);
+          group?.addEventListener("click", (event) => {
+            const chip = event.target.closest(".m3-chip");
+            if (!chip || !chip.hasAttribute("aria-pressed")) return;
+            const on = chip.getAttribute("aria-pressed") === "true";
+            chip.setAttribute("aria-pressed", String(!on));
+            chip.classList.toggle("m3-chip--selected", !on);
+          });
+        }
 
         /* Entrada: el chip entero quita la etiqueta; Suprimir y Retroceso
          * hacen lo mismo con el foco. El estado se anuncia en role="status". */

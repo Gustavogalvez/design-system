@@ -249,7 +249,39 @@ overflow no refleja el `aria-pressed` de un ítem oculto.
 Seleccionado: `m3-chip--selected` + `aria-pressed="true"`. Tipos: filtro (base),
 `--suggestion`, `--assistive` y `--input` (avatar, cierre y desplegable);
 `--elevated` para el contenedor tonal. Los grupos usan `.m3-chip-group`, con
-`--scroll` si no deben envolver.
+`--scroll` si no deben envolver. Forma: el chip base conserva el radio 8 del
+kit; `--morph` activa `ChipShapes` de Compose 1.5 (12 sin seleccionar, 8 al
+pulsar y píldora de 16 al seleccionar). El chip de entrada queda fuera del
+morph: el kit lo dibuja a 8 y su avatar ya es píldora.
+
+### Menú
+
+```html
+<div class="m3-menu-anchor">
+  <button class="m3-menu__trigger" type="button" aria-haspopup="menu"
+          aria-expanded="false" aria-controls="menu-1">Acciones</button>
+  <div class="m3-menu" id="menu-1" role="menu" popover="manual"
+       data-m3-menu-select="single">
+    <button class="m3-menu__item" type="button" role="menuitemradio"
+            aria-checked="true">
+      <span class="m3-menu__leading">
+        <span class="m3-menu__check">
+          <span class="m3-icon" aria-hidden="true">check</span>
+        </span>
+      </span>
+      <span class="m3-menu__text">
+        <span class="m3-menu__label">Compacta</span>
+      </span>
+    </button>
+  </div>
+</div>
+```
+
+`data-m3-menu-select="single"` con `menuitemradio`, o `"multiple"` con
+`menuitemcheckbox`; `aria-checked` marca el estado. `behaviors/menu.js` lo
+mantiene, cierra el menú en single (multiple permanece abierto) y emite
+`m3-menu-select` con `{item, value, checked}`. Un radio dentro de un menú
+multiple no alterna: usa checkbox para multiselección.
 
 ### Tarjeta
 
