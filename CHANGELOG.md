@@ -3,6 +3,33 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.9.0 — 2026-12-05
+
+Wavy progress y MaterialShapes (vertical C).
+
+### Añadido
+
+- `progress.css`: variante `--wavy` lineal (banda de 10 dp enmascarada con una
+  onda de 40 px repetida; 20 px en indeterminado) y circular (caja de 48 dp,
+  `path` ondulado con `pathLength="100"`, 1,6 dp de amplitud y nueve ondas).
+- `src/shapes.css`: seis formas curadas (`--circle`, `--square`, `--diamond`,
+  `--triangle`, `--hexagon`, `--burst`) con 48 vértices y morph por
+  `clip-path`; `--m3-shape-size` y `--m3-shape-color`.
+- `preview/shapes.html` con morph interactivo y entrada en la galería.
+- Preview de wavy lineal y circular en `preview/progress.html`.
+- `tests/progress-wavy.test.mjs` y `tests/shapes.test.mjs`.
+
+### Cambiado
+
+- El índice del README documenta Progress y Formas.
+- La versión del paquete pasa a 0.9.0.
+
+### Verificación
+
+- `npm test` → 39/39.
+- `esbuild src/index.css` compila; las previews cargan sin errores.
+
+
 ## 0.8.0 — 2026-12-05
 
 Button group Expressive: selección, ancho animado y overflow.

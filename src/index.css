@@ -2,6 +2,7 @@
 @import "./colors.css";
 @import "./base.css";
 @import "./icons.css";
+@import "./shapes.css";
 @import "./components/surface.css";
 @import "./components/app-bar.css";
 @import "./components/badge.css";
