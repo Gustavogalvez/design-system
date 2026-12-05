@@ -353,9 +353,11 @@ Variantes y piezas: `m3-field--filled` (contenedor relleno e indicador
 inferior), `m3-field__leading` y `m3-field__trailing` (cajas de 48; el líder
 deja pasar el clic y el final admite un `m3-icon-button`) y
 `m3-field__counter` como segundo hijo de `m3-field__support` para el contador.
-Expresivo 1.5: `m3-field--rounded` sube el radio a 12, `m3-field--tonal` usa
-`surface-container` en filled y borde `outline-variant` en outlined, y
-`m3-field--label-above` coloca la etiqueta estática encima del campo.
+Expresivo 1.5: `m3-field--rounded` sube el radio a 12 en las cuatro esquinas,
+`m3-field--tonal` usa `surface-container` en filled (también en hover y
+autofill) y borde `outline-variant` en outlined, y `m3-field--label-above`
+coloca la etiqueta estática encima; el control pasa a grid para que leading y
+trailing no se descoloquen y el textarea alinea el icono con la primera línea.
 
 ```html
 <div class="m3-field m3-field--filled">

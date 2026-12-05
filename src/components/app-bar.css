@@ -119,7 +119,8 @@
 
 /* --- App bar with search --------------------------------------------------
  * Estructura de `AppBarWithSearch` (Experimental en Compose 1.5): navegación,
- * barra centrada de 360–720 y acciones. La barra mide 56 y la barra superior
+ * barra centrada con 360–720 en escritorio (el mínimo se libera en anchos
+ * estrechos) y acciones. La barra mide 56 y la barra superior
  * 64, con 4 de padding vertical y 8 alrededor de la búsqueda. La barra usa el
  * mismo `.m3-search`; aquí se le quita la elevación porque la superficie que
  * eleva es la app bar. */
