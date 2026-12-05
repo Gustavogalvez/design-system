@@ -3,6 +3,31 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.8.0 — 2026-12-05
+
+Button group Expressive: selección, ancho animado y overflow.
+
+### Añadido
+
+- `behaviors/button-group.js`: selección `single`/`multiple` con
+  `aria-pressed`, `animateWidth` y overflow a un `m3-menu` generado.
+- CSS del connected: `aria-pressed="true"` pasa a `CornerFull`; `data-animate-width`
+  expande el botón pulsado un 15 % y comprime a sus vecinos; `data-overflow`
+  oculta los ítems que no caben.
+- Nueva sección de selección, ancho y overflow en `preview/button-group.html`.
+- `tests/button-group.test.mjs` para overflow, selección y contrato CSS.
+- `.d.ts` del behavior.
+
+### Cambiado
+
+- El índice del README anuncia `behaviors/button-group.js`.
+- La versión del paquete pasa a 0.8.0.
+
+### Verificación
+
+- `npm test` → 30/30.
+- `esbuild src/index.css` compila; la preview carga sin errores.
+
 ## 0.7.0 — 2026-12-04
 
 Movimiento spring para CSS, generado desde Compose Material3 1.5.

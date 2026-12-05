@@ -107,7 +107,7 @@ Firefox 128+**.
 
 ## Behaviors
 
-Los módulos de `src/behaviors/` son opcionales. **Doce de ellos se
+Los módulos de `src/behaviors/` son opcionales. **Trece de ellos se
 autoinicializan al importarse** (`tabs`, `menu` y `time-picker` no). Para
 inicializar a mano:
 
@@ -119,7 +119,7 @@ initAllMenus(document.querySelector("#mi-zona"));
 
 ### Tipos
 
-El paquete incluye las declaraciones de los quince módulos
+El paquete incluye las declaraciones de los dieciséis módulos
 (`src/behaviors/*.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 
@@ -152,7 +152,7 @@ implica respaldo.
 | Badge | `.m3-badge` | — |
 | Bottom sheet | `.m3-bottom-sheet` | `behaviors/bottom-sheet.js` |
 | Button | `.m3-button` | — |
-| Button group | `.m3-button-group` | — |
+| Button group | `.m3-button-group` | `behaviors/button-group.js` |
 | Card | `.m3-card` | — |
 | Carousel | `.m3-carousel` | `behaviors/carousel.js` |
 | Checkbox | `.m3-checkbox` | nativo |
@@ -216,6 +216,24 @@ Tallas: `--sm` (XSmall 32), base (Small 40), `--md` (56), `--lg` (96) y
 `--xl` (136); `--square` cambia la píldora por la forma de 12–28. Icono:
 `.m3-icon .m3-icon--20` con `aria-hidden="true"` si es decorativo.
 Alternancia: `aria-pressed="true"` pinta el seleccionado.
+
+### Button group
+
+```html
+<div class="m3-button-group m3-button-group--connected"
+     data-m3-button-group data-select="single" data-animate-width>
+  <button class="m3-button m3-button--tonal" aria-pressed="true">Día</button>
+  <button class="m3-button m3-button--tonal" aria-pressed="false">Semana</button>
+</div>
+```
+
+El CSS del grupo funciona sin JS. `behaviors/button-group.js` añade
+`data-select="single|multiple"` (mantiene `aria-pressed`), `data-animate-width`
+(el botón pulsado crece un 15 %) y `data-overflow="auto"` (mueve los ítems que
+no caben a un menú). **`data-animate-width` y `data-overflow` son excluyentes**:
+el primero reparte el ancho con `flex`, así que no queda espacio que desbordar.
+Límites: el ancho animado es una aproximación con `flex-grow` y el menú de
+overflow no refleja el `aria-pressed` de un ítem oculto.
 
 ### Chip
 
@@ -463,9 +481,9 @@ del componente y no afecta al uso.
 npm test
 ```
 
-La suite tiene 25 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 30 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
-por rol e idioma, las variantes de icono y que ningún componente vuelva a fijar
-`GRAD` o duraciones en crudo.
+por rol e idioma, las variantes de icono, la selección y el overflow del button
+group, y que ningún componente vuelva a fijar `GRAD` o duraciones en crudo.

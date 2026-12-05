@@ -1,6 +1,6 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-04** · Base: `@gustavogalveza/design-system@0.7.0` ·
+> Fecha: **2026-12-05** · Base: `@gustavogalveza/design-system@0.8.0` ·
 > Alcance: adaptación web token-first, no un port de Android.
 
 Este documento responde a una pregunta concreta: **qué tan fiel es el paquete a
@@ -11,23 +11,22 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 25 pruebas; la validación visual se hará en la vertical de calidad.
+La suite pasa 30 pruebas; la validación visual se hará en la vertical de calidad.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
 | Prioridad | Brecha | Por qué importa |
 |---|---|---|
-| **P1** | Button group Expressive completo | Faltan overflow menu, animación de ancho y selección conectada; es un componente central de M3E. |
 | **P2** | Wavy progress | Componente Expressive publicado y hoy declarado fuera de alcance. |
 | **P2** | Biblioteca de formas y morph | Solo el loading indicator usa 7 formas aproximadas; no hay API general para `MaterialShapes`. |
 | **P2** | Variantes Expressive 1.5 | App bar con colapso, toolbar con overflow, search con morph de ancho y variantes 1.5, chips con morph, text fields expresivos, menús selectable/checkable, listas segmented, time picker y tooltip expresivos. |
 | **P2** | Ejes variables de tipografía | La escala está, pero `GRAD`/`wdth`/`slnt` no se exponen ni se prueban. |
 | **P3** | Cobertura y exactitud | Vectores exactos del loading, bottom app bar, drag handle, `prefers-contrast`, previews de ejes. |
 
-**Decisión recomendada:** no perseguir paridad pixel a pixel con Compose. El
-motion spring CSS se cerró en **0.7.0**; sigue **button group**, después
-**wavy progress + shapes**, luego las **variantes 1.5** y el resto documentado
-como adaptación web.
+**Decisión recomendada:** no perseguir paridad pixel a pixel con Compose. Los
+P1 de motion (0.7.0) y button group (0.8.0) están cerrados; siguen **wavy
+progress + shapes**, luego las **variantes 1.5** y el resto documentado como
+adaptación web.
 
 ## Referencia canónica
 
@@ -84,7 +83,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | App bars | **Parcial** | `small`, `medium`, `medium-flexible`, `large`, `large-flexible` en `src/components/app-bar.css:87-128` | Las flexibles son estáticas: abrazan el contenido y no colapsan por scroll. El propio archivo dice que el colapso no es CSS (`app-bar.css:9`). | P2 |
 | Buttons | **Cumple** | Tallas XS–XL, formas, colores y `aria-pressed` en `src/components/button.css:238-279` | — | — |
 | Toggle button | **Cumple** | Variante de alternancia en `src/components/button.css:238-279` | Compose 1.5 tiene API propia; el CSS cubre el estado visual y accesible. | — |
-| Button groups | **Parcial** | `standard` y `connected` en `src/components/button-group.css:1-200` | Sin overflow menu, sin `animateWidth` y sin selección conectada. Es el mayor hueco de componente. | **P1** |
+| Button groups | **Cumple (behavior)** | CSS en `src/components/button-group.css`; selector, ancho y overflow en `src/behaviors/button-group.js` | `aria-pressed` single/multiple, `animateWidth` con flex-grow y overflow a menú. La animación de ancho es aproximación CSS, no el layout medido de Compose. | — |
 | Split button | **Parcial** | Menú con `behaviors/menu.js`, formas y estados en `src/components/split-button.css` | El menú se ancla a la flecha y no hay animación de ancho; documentado. | P3 |
 | FAB y FAB menu | **Cumple** | FAB menu con foco, teclado, cascada y estados de elevación en `src/components/fab-menu.css` | El ítem va 0 en reposo/disabled, 4 en hover y 3 en foco/pulsado; reposo/disabled los cubre `tests/tokens.test.mjs` y los estados `tests/p3.test.mjs`. | — |
 | Icon buttons | **Cumple** | Tallas, formas y estados en `src/components/icon-button.css` | — | — |
@@ -122,39 +121,33 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 
 ### P1 — Diferenciadores Expressive
 
-1. **Button group Expressive**
-   - Overflow menu cuando no caben los ítems.
-   - `animateWidth` al pulsar (expansión del ítem y compresión de vecinos).
-   - Selección conectada single/multi con forma y estado accesible.
-   - Criterio: mismo markup que hoy; el comportamiento se añade con un módulo opcional.
-
-Motion springs se cerró en **0.7.0** con curvas `linear()` generadas y fallback; el helper WAAPI para gestos interrumpibles sigue en P3.
+Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados. El helper WAAPI interrumpible sigue en P3.
 
 ### P2 — Componentes y tokens
 
-2. **Wavy progress** (linear y circular si M3 lo publica).
-3. **MaterialShapes**: subconjunto curado + utilidad de morph; no implementar las 35 a ciegas.
-4. **Ejes tipográficos**: tokens `GRAD`/`wdth`/`slnt` y preview con la fuente servida.
-5. **Variantes Expressive 1.5**: colapso de app bar, overflow de toolbar, morph de ancho y variantes `AppBarWithSearch`/full-screen contained de search, chips con morph, text fields expresivos, menús selectable/checkable, listas segmented, `VibrantTimePickerDialog`/time picker scrollable y tooltip con caret. Cada una con decisión “implementar o documentar”.
+1. **Wavy progress** (linear y circular si M3 lo publica).
+2. **MaterialShapes**: subconjunto curado + utilidad de morph; no implementar las 35 a ciegas.
+3. **Ejes tipográficos**: tokens `GRAD`/`wdth`/`slnt` y preview con la fuente servida.
+4. **Variantes Expressive 1.5**: colapso de app bar, overflow de toolbar, morph de ancho y variantes `AppBarWithSearch`/full-screen contained de search, chips con morph, text fields expresivos, menús selectable/checkable, listas segmented, `VibrantTimePickerDialog`/time picker scrollable y tooltip con caret. Cada una con decisión “implementar o documentar”.
 
 ### P3 — Cobertura y exactitud
 
-6. Split button (animación de ancho) y carousel (parallax), si el producto los necesita.
-7. Densidad por componente (hoy solo segmented) o exclusión explícita.
-8. Vectores exactos del loading indicator (si se consigue la fuente).
-9. `prefers-contrast: more` o declaración definitiva de no soporte.
-10. Bottom app bar y drag handle independiente, si el producto los necesita.
-11. Previews de ejes variables y estados que aún no se demuestran.
-12. Comparativa documentada con kits web de terceros, sin adoptarlos como canon.
-13. Regresión visual (transversal): Playwright con 320/600/1440, claro/oscuro, RTL, 200 % y reduced motion.
-14. Helper WAAPI opcional para springs interrumpibles en gestos.
+5. Split button (animación de ancho) y carousel (parallax), si el producto los necesita.
+6. Densidad por componente (hoy solo segmented) o exclusión explícita.
+7. Vectores exactos del loading indicator (si se consigue la fuente).
+8. `prefers-contrast: more` o declaración definitiva de no soporte.
+9. Bottom app bar y drag handle independiente, si el producto los necesita.
+10. Previews de ejes variables y estados que aún no se demuestran.
+11. Comparativa documentada con kits web de terceros, sin adoptarlos como canon.
+12. Regresión visual (transversal): Playwright con 320/600/1440, claro/oscuro, RTL, 200 % y reduced motion.
+13. Helper WAAPI opcional para springs interrumpibles en gestos.
 
 ## Plan de implementación por verticales
 
 | Vertical | Contenido | Verificación |
 |---|---|---|
 | **A. Motion** | **Hecho en 0.7.0**: tokens de springs, `linear()` generado, fallback y migración de morphs. Queda WAAPI opcional. | Tests de tokens, preview de movimiento, reduced motion, comparación visual. |
-| **B. Button group** | Overflow, `animateWidth`, selección conectada, teclado | Tests de estados, 320 px, RTL, foco, `aria-pressed`/`aria-selected`. |
+| **B. Button group** | **Hecho en 0.8.0**: overflow, `animateWidth` y selección conectada con behavior opcional. | Tests de estados, 320 px, RTL y teclado; pendiente probar con lector de pantalla real. |
 | **C. Wavy + shapes** | Wavy progress, subset de `MaterialShapes`, utilidad de morph | Tests de UI, reduced motion, contraste, preview de formas. |
 | **D. Variantes 1.5** | App bar, toolbar, search, chips, text fields, menús y listas | Tests de estados y previews por componente. |
 | **E. Calidad** | Regresión visual, ejes de fuente, docs, release | Suite completa, capturas base, `verificar-*`, changelog. |
@@ -193,7 +186,7 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: `tests/tokens.test.mjs`, `tests/p3.test.mjs`, `tests/docs.test.mjs` y `tests/springs.test.mjs` (25/25).
+- Pruebas: `tests/tokens.test.mjs`, `tests/p3.test.mjs`, `tests/docs.test.mjs`, `tests/springs.test.mjs` y `tests/button-group.test.mjs` (30/30).
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

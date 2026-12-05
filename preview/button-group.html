@@ -170,8 +170,8 @@
           separa los botones con el hueco del kit según su talla —18 px en
           XSmall, 12 en Small y 8 de Medium en adelante—; <strong>connected</strong>
           los une con 2 px, radios interiores por talla (4 / 8 / 8 / 16 / 20) y
-          extremos a media altura. No reimplementa el botón ni gestiona
-          selección.
+          extremos a media altura. El CSS no reimplementa el botón; el behavior
+          opcional <code>button-group.js</code> añade selección, ancho animado y overflow.
         </p>
       </header>
 
@@ -292,9 +292,10 @@
           botón reciben el radio exterior automáticamente; en una línea no hacen
           falta clases de posición. Al pulsar solo morpha el extremo exterior
           (20 → 12 en Small) y el interior no se mueve, así que no se abre muesca
-          contra el vecino. El grupo no marca selección: para un control
-          segmentado, <code>aria-pressed</code> sigue siendo responsabilidad del
-          consumidor, como en el ejemplo de arriba. Desviación conocida: el grupo
+          contra el vecino. El CSS no marca selección por sí solo: el behavior
+          opcional con <code>data-select</code> mantiene
+          <code>aria-pressed</code>; sin él, el estado sigue siendo
+          responsabilidad del consumidor. Desviación conocida: el grupo
           mide lo que mide su contenido y no ocupa la superficie disponible (M3 lo
           describe a ancho completo); para eso, <code>inline-size: 100%</code> en
           el grupo y <code>flex: 1</code> en los segmentos.
@@ -611,6 +612,116 @@
         </p>
       </section>
 
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Selección conectada
+        </h2>
+        <div
+          class="m3-button-group m3-button-group--connected"
+          role="group"
+          aria-label="Periodo"
+          data-m3-button-group
+          data-select="single"
+        >
+          <button class="m3-button m3-button--tonal" type="button" aria-pressed="true">
+            <span class="m3-button__label">Día</span>
+          </button>
+          <button class="m3-button m3-button--tonal" type="button" aria-pressed="false">
+            <span class="m3-button__label">Semana</span>
+          </button>
+          <button class="m3-button m3-button--tonal" type="button" aria-pressed="false">
+            <span class="m3-button__label">Mes</span>
+          </button>
+        </div>
+        <div
+          class="m3-button-group m3-button-group--connected"
+          role="group"
+          aria-label="Filtros"
+          data-m3-button-group
+          data-select="multiple"
+        >
+          <button class="m3-button m3-button--tonal" type="button" aria-pressed="true">
+            <span class="m3-button__label">Fotos</span>
+          </button>
+          <button class="m3-button m3-button--tonal" type="button" aria-pressed="false">
+            <span class="m3-button__label">Vídeos</span>
+          </button>
+          <button class="m3-button m3-button--tonal" type="button" aria-pressed="true">
+            <span class="m3-button__label">Audio</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Single mantiene una selección y multiple permite varias. El behavior
+          escribe <code>aria-pressed</code>; el CSS dibuja el color y el
+          <em>checked shape</em> a <code>CornerFull</code>. El estado no se
+          inventa: si no usas el behavior, los atributos siguen siendo tuyos.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Ancho animado
+        </h2>
+        <div
+          class="m3-button-group m3-button-group--connected"
+          role="group"
+          aria-label="Alineación"
+          data-m3-button-group
+          data-select="single"
+          data-animate-width
+        >
+          <button class="m3-button m3-button--tonal" type="button" aria-pressed="true">
+            <span class="m3-button__label">Izquierda</span>
+          </button>
+          <button class="m3-button m3-button--tonal" type="button" aria-pressed="false">
+            <span class="m3-button__label">Centro</span>
+          </button>
+          <button class="m3-button m3-button--tonal" type="button" aria-pressed="false">
+            <span class="m3-button__label">Derecha</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Al pulsar, el segmento crece un 15 % y sus vecinos comprimen la mitad
+          cada uno. Es una aproximación CSS de <code>animateWidth</code>: el
+          behavior solo marca <code>data-pressed</code> y el grupo ocupa el
+          ancho disponible.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Overflow</h2>
+        <div class="wrap-frame">
+          <div
+            class="m3-button-group m3-button-group--connected"
+            role="group"
+            aria-label="Acciones de la tarjeta"
+            data-m3-button-group
+            data-overflow="auto"
+          >
+            <button class="m3-button m3-button--tonal" type="button">
+              <span class="m3-button__label">Compartir</span>
+            </button>
+            <button class="m3-button m3-button--tonal" type="button">
+              <span class="m3-button__label">Editar</span>
+            </button>
+            <button class="m3-button m3-button--tonal" type="button">
+              <span class="m3-button__label">Mover</span>
+            </button>
+            <button class="m3-button m3-button--tonal" type="button">
+              <span class="m3-button__label">Copiar</span>
+            </button>
+            <button class="m3-button m3-button--tonal" type="button">
+              <span class="m3-button__label">Archivar</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          El behavior mide el ancho disponible, oculta los últimos ítems y los
+          replica en un menú. Sin JS, el grupo conserva el wrap normal del CSS y
+          no pierde ninguna acción.
+        </p>
+      </section>
+
       <section id="contrato">
         <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
         <pre class="code"><code>&lt;div class="m3-button-group" role="group" aria-label="Acciones"&gt;
@@ -640,5 +751,6 @@
         </p>
       </section>
     </main>
+    <script type="module" src="../src/behaviors/button-group.js"></script>
   </body>
 </html>
