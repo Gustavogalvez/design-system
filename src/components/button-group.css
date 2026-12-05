@@ -1,7 +1,8 @@
 /* Button group — M3 Expressive.
- * Agrupa .m3-button existentes: no reimplementa el botón ni gestiona selección.
- * Solo aporta separación, radios de extremo y, en --connected, la separación de
- * 2 dp entre segmentos con radios interiores por talla.
+ * Agrupa .m3-button existentes: no reimplementa el botón. El CSS aporta
+ * separación, radios de extremo, el estado seleccionado de --connected y las
+ * transiciones de ancho; el behavior opcional `button-group.js` gestiona
+ * `aria-pressed`, el botón pulsado y el menú de overflow.
  *
  * El kit separa los botones del grupo estándar con un hueco que escala con la
  * talla (XSmall 18, Small 12, Medium/Large/XLarge 8) y une los del conectado
@@ -144,9 +145,75 @@
   --_m3-bg-radius-pressed-start: var(--m3-button-group-pressed-radius);
 }
 
-.m3-button-group--connected > .m3-button-group__item--line-end {
+.m3-button-group--connected > .m3-button-group__item--line-end,
+.m3-button-group--connected > .m3-button-group__item--overflow-end {
   --_m3-bg-radius-end: var(--_m3-bg-outer-radius);
   --_m3-bg-radius-pressed-end: var(--m3-button-group-pressed-radius);
+}
+
+/* Checked shape de Compose: el segmento seleccionado pasa a CornerFull en sus
+ * cuatro esquinas, incluso en medio del grupo. Va después de line-start/end
+ * para ganar el radio exterior/interior. */
+.m3-button-group--connected > .m3-button[aria-pressed="true"] {
+  --_m3-bg-radius-start: var(--_m3-bg-outer-radius);
+  --_m3-bg-radius-end: var(--_m3-bg-outer-radius);
+  --_m3-bg-radius-pressed-start: var(--_m3-bg-outer-radius);
+  --_m3-bg-radius-pressed-end: var(--_m3-bg-outer-radius);
+  z-index: 1;
+}
+
+/* --- Ancho animado -------------------------------------------------------
+ * Aproximación CSS de `ButtonGroupScope.animateWidth`: el botón pulsado crece
+ * un 15 % y sus vecinos inmediatos comprimen la mitad cada uno. El grupo debe
+ * ocupar el ancho disponible; el behavior solo marca `data-pressed` y la clase
+ * `is-pressing`. */
+.m3-button-group[data-animate-width] {
+  flex-wrap: nowrap;
+  inline-size: 100%;
+}
+
+.m3-button-group[data-animate-width] > .m3-button,
+.m3-button-group[data-animate-width] > .m3-icon-button {
+  flex: 1 1 0;
+  transition: flex-grow var(--md-sys-motion-spatial-fast);
+}
+
+.m3-button-group[data-animate-width].is-pressing
+  > [data-pressed="true"] {
+  flex-grow: 1.15;
+}
+
+.m3-button-group[data-animate-width].is-pressing
+  > [data-pressed="true"] + .m3-button,
+.m3-button-group[data-animate-width].is-pressing
+  > [data-pressed="true"] + .m3-icon-button,
+.m3-button-group[data-animate-width].is-pressing
+  > .m3-button:has(+ [data-pressed="true"]),
+.m3-button-group[data-animate-width].is-pressing
+  > .m3-icon-button:has(+ [data-pressed="true"]) {
+  flex-grow: 0.925;
+}
+
+/* --- Overflow ------------------------------------------------------------
+ * El behavior oculta los ítems que no caben y los replica en un menú. El
+ * contenedor opt-in no envuelve: la medición y el menú son su contrato. */
+.m3-button-group--overflow-active {
+  flex-wrap: nowrap;
+  inline-size: 100%;
+}
+
+.m3-button-group__item--overflowed {
+  display: none !important;
+}
+
+.m3-button-group__overflow {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.m3-button-group__overflow[hidden] {
+  display: none;
 }
 
 /* En filled/tonal no se tiñe ningún borde: la separación la da el hueco de
