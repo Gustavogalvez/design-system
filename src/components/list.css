@@ -481,28 +481,36 @@ button.m3-list__row {
   border-radius: var(--m3-list-shape-active);
 }
 
-.m3-list--segmented > .m3-list__item > .m3-list__row:hover,
-.m3-list--segmented > .m3-list__item > .m3-list__row:focus-visible,
-.m3-list--segmented > .m3-list__item > .m3-list__row:active,
-.m3-list--segmented > .m3-list__item--selected > .m3-list__row,
-.m3-list--segmented > .m3-list__item > .m3-list__row[aria-checked="true"],
-.m3-list--segmented > .m3-list__item > .m3-list__row[aria-selected="true"] {
+/* `.m3-list.m3-list--segmented` sube la especificidad por encima del hover
+ * base (`:is(a,button).m3-list__row:hover:not(...):not(...)`, 0,4,1); sin la
+ * clase duplicada el hover se quedaba en 12. */
+.m3-list.m3-list--segmented > .m3-list__item > .m3-list__row:hover,
+.m3-list.m3-list--segmented > .m3-list__item > .m3-list__row:focus-visible,
+.m3-list.m3-list--segmented > .m3-list__item > .m3-list__row:active,
+.m3-list.m3-list--segmented > .m3-list__item--selected > .m3-list__row,
+.m3-list.m3-list--segmented > .m3-list__item > .m3-list__row[aria-checked="true"],
+.m3-list.m3-list--segmented > .m3-list__item > .m3-list__row[aria-selected="true"],
+.m3-list.m3-list--segmented > .m3-list__item > .m3-list__row[aria-pressed="true"],
+.m3-list.m3-list--segmented > .m3-list__item > .m3-list__row[aria-current]:not([aria-current="false"]) {
   border-radius: var(--m3-list-shape-active);
 }
 
-.m3-list--segmented > .m3-list__item > .m3-list__row[aria-checked="true"],
-.m3-list--segmented > .m3-list__item > .m3-list__row[aria-selected="true"] {
+.m3-list.m3-list--segmented > .m3-list__item--selected > .m3-list__row,
+.m3-list.m3-list--segmented > .m3-list__item > .m3-list__row[aria-checked="true"],
+.m3-list.m3-list--segmented > .m3-list__item > .m3-list__row[aria-selected="true"],
+.m3-list.m3-list--segmented > .m3-list__item > .m3-list__row[aria-pressed="true"],
+.m3-list.m3-list--segmented > .m3-list__item > .m3-list__row[aria-current]:not([aria-current="false"]) {
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
 }
 
 .m3-list--segmented
-  > .m3-list__item
-  > .m3-list__row[aria-checked="true"]
+  > .m3-list__item--selected
+  > .m3-list__row
   :is(.m3-list__leading, .m3-list__trailing, .m3-list__label, .m3-list__supporting, .m3-list__overline),
 .m3-list--segmented
   > .m3-list__item
-  > .m3-list__row[aria-selected="true"]
+  > .m3-list__row:is([aria-checked="true"], [aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"]))
   :is(.m3-list__leading, .m3-list__trailing, .m3-list__label, .m3-list__supporting, .m3-list__overline) {
   color: inherit;
 }

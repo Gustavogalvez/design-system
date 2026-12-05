@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { nextListIndex } from "../src/behaviors/list.js";
 
 const component = (name) =>
   readFileSync(new URL(`../src/components/${name}.css`, import.meta.url), "utf8");
@@ -26,7 +27,11 @@ test("la lista segmented usa gap 2, radios 4/16 y selección tonal", () => {
   );
   assert.match(
     list,
-    /\.m3-list--segmented > \.m3-list__item > \.m3-list__row\[aria-checked="true"\][\s\S]{0,160}\{[^}]*secondary-container/,
+    /\.m3-list\.m3-list--segmented > \.m3-list__item > \.m3-list__row:hover[\s\S]{0,900}border-radius:\s*var\(--m3-list-shape-active\)/,
+  );
+  assert.match(
+    list,
+    /\.m3-list\.m3-list--segmented > \.m3-list__item--selected[\s\S]{0,500}\[aria-checked="true"\][\s\S]{0,500}\{[^}]*secondary-container/,
   );
   assert.match(
     list,
@@ -43,6 +48,8 @@ test("la preview segmented expone radio, aria-checked e iconos", () => {
   assert.match(section, /aria-checked="true"/);
   assert.match(section, /aria-checked="false"/);
   assert.match(section, /class="m3-list__item"/);
+  assert.match(section, /role="checkbox"/);
+  assert.match(section, /role="group"/);
 });
 
 test("el time picker vibrant usa surface-container, 12 y acciones arriba", () => {
@@ -53,8 +60,9 @@ test("el time picker vibrant usa surface-container, 12 y acciones arriba", () =>
   );
   assert.match(
     timePicker,
-    /\.m3-time-picker--vibrant \.m3-time-picker__actions\s*\{[^}]*order:\s*-1/s,
+    /\.m3-time-picker--vibrant \.m3-time-picker__actions\s*\{[^}]*order:\s*-1[^}]*padding-block:\s*0/s,
   );
+  assert.match(timePicker, /--m3-time-picker-action-inset:\s*12px/);
   assert.match(
     timePicker,
     /\.m3-time-picker--vibrant \.m3-time-picker__dial\s*\{[^}]*surface-container-lowest/s,
@@ -76,5 +84,25 @@ test("el caret del tooltip mide 16 × 8 y la variante rica conserva su color", (
     tooltip,
     /\.m3-tooltip--rich\s*\{[^}]*--m3-tooltip-arrow-color:\s*var\(--md-sys-color-surface-container\)/s,
   );
+  assert.match(
+    tooltip,
+    /\.m3-tooltip--arrow::before\s*\{[^}]*border-block-end-width:\s*0/s,
+  );
+  assert.match(list, /--m3-list-shape-hover:\s*var\(--md-sys-shape-corner-medium\)/);
+  assert.match(list, /--m3-list-shape-active:\s*var\(--md-sys-shape-corner-large\)/);
+  assert.match(timePicker, /surface-container-high/);
   assert.match(tooltipPreview, /m3-tooltip--arrow/);
+});
+
+test("el roving de la lista mueve con flechas, Home y End", () => {
+  assert.equal(nextListIndex(0, "ArrowDown", 3), 1);
+  assert.equal(nextListIndex(2, "ArrowDown", 3), 0);
+  assert.equal(nextListIndex(0, "ArrowUp", 3), 2);
+  assert.equal(nextListIndex(1, "Home", 3), 0);
+  assert.equal(nextListIndex(1, "End", 3), 2);
+  assert.equal(nextListIndex(0, "ArrowRight", 3), 1);
+  assert.equal(nextListIndex(0, "ArrowRight", 3, true), 2);
+  assert.equal(nextListIndex(0, "ArrowLeft", 3, true), 1);
+  assert.equal(nextListIndex(0, "Tab", 3), null);
+  assert.equal(nextListIndex(0, "ArrowDown", 0), null);
 });

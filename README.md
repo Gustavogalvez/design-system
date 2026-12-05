@@ -108,7 +108,7 @@ Firefox 128+**.
 
 ## Behaviors
 
-Los módulos de `src/behaviors/` son opcionales. **Catorce de ellos se
+Los módulos de `src/behaviors/` son opcionales. **Quince de ellos se
 autoinicializan al importarse** (`tabs`, `menu` y `time-picker` no). Para
 inicializar a mano:
 
@@ -120,7 +120,7 @@ initAllMenus(document.querySelector("#mi-zona"));
 
 ### Tipos
 
-El paquete incluye las declaraciones de los diecisiete módulos
+El paquete incluye las declaraciones de los dieciocho módulos
 (`src/behaviors/*.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 
@@ -165,7 +165,7 @@ implica respaldo.
 | FAB | `.m3-fab` | — |
 | FAB menu | `.m3-fab-menu` | `behaviors/fab-menu.js` |
 | Icon button | `.m3-icon-button` | — |
-| List | `.m3-list` | — |
+| List | `.m3-list` | `behaviors/list.js` (teclado segmentado) |
 | Loading indicator | `.m3-loading-indicator` | — |
 | Menu | `.m3-menu-anchor` | `behaviors/menu.js` |
 | Navigation bar | `.m3-navigation-bar` | — |
@@ -511,7 +511,8 @@ no comunican estado, márcalas `aria-hidden="true"`. No son los 35 trazados de
 segmentos, 4 en los bordes interiores y 16 en los extremos; hover, foco y
 seleccionado pasan a 16, el seleccionado usa `secondary-container` y los
 iconos bajan a 20. La selección se expresa con `role="radio"`/`aria-checked`
-(single) o `role="checkbox"` (multiple).
+(single) o `role="checkbox"` (multiple); `behaviors/list.js` aporta roving
+tabindex y flechas/Home/End al `radiogroup`/`listbox`.
 
 ### Time picker
 
@@ -616,7 +617,7 @@ del componente y no afecta al uso.
 npm test
 ```
 
-La suite tiene 39 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 72 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía

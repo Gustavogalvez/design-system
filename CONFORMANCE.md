@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 71 pruebas; la validación visual se hará en la vertical de calidad.
+La suite pasa 72 pruebas; la validación visual se hará en la vertical de calidad.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -94,7 +94,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Cards, diálogos, sheets, snackbar, tabs | **Cumple** | Componentes y estados en `src/components/` | Decisiones de kit documentadas en la auditoría interna de componentes (no versionada). | — |
 | Text fields | **Cumple (1.5)** | Outlined/filled + `--rounded` (12 en las cuatro esquinas), `--tonal` (reposo, hover y autofill) y `--label-above` (iconos dentro del input, una o varias líneas de etiqueta, y textarea) en `src/components/field.css` | Inside/Cutout siguen siendo los defaults; Above se añade con `--label-above`. `roundedShape` es hardcode 12 en Compose, no token. | — |
 | Menús | **Cumple (selección)** | `menu.css` y `behaviors/menu.js` con `data-m3-menu-select`, `menuitemradio`/`menuitemcheckbox`, `aria-checked` y `m3-menu-select` | Sin submenús; el menú vertical seleccionable sí está cubierto. | P3 |
-| Listas | **Cumple (segmented)** | Lista expresiva y `m3-list--segmented` en `src/components/list.css` | Gap 2, radios 4/16, seleccionado `secondary-container` y roles radio/checkbox; los iconos bajan a 20. | — |
+| Listas | **Cumple (segmented)** | Lista expresiva y `m3-list--segmented` en `src/components/list.css`; `behaviors/list.js` con roving | Gap 2, radios 4/16, seleccionado `secondary-container` y roles radio/checkbox; los iconos bajan a 20 y el radiogroup tiene flechas/Home/End. | — |
 | Checkbox, radio, switch y slider | **Cumple** | Componentes en `src/components/` | Radio/switch usan 150 ms por excepción documentada. | P3 |
 | Date picker, badge, divider | **Cumple** | `src/components/` | Cobertura baseline; no se identificó una variante Expressive 1.5 que cambie el contrato. | — |
 | Time picker y tooltip | **Parcial (scrollable)** | `--vibrant` en `src/components/time-picker.css`; caret 16×8 en `src/components/tooltip.css` | Vibrant y caret implementados; el time picker **scrollable** (pager de 52 dp) queda documentado como límite porque exige sincronizar índice y bucle con JS. | P3 |
@@ -181,7 +181,7 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: `tests/tokens.test.mjs`, `tests/p3.test.mjs`, `tests/docs.test.mjs`, `tests/springs.test.mjs` y `tests/button-group.test.mjs` (30/30).
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **72/72**.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

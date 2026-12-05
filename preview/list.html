@@ -574,6 +574,40 @@
               </button>
             </li>
           </ul>
+          <p class="hint m3-type-body-medium">
+            Multiple: los ítems usan <code>role="checkbox"</code> y
+            <code>aria-checked</code>; el grupo no impone un único marcado.
+          </p>
+          <ul
+            class="m3-list m3-list--segmented"
+            role="group"
+            aria-label="Etiquetas de la bandeja"
+          >
+            <li class="m3-list__item" role="none">
+              <button
+                class="m3-list__row"
+                type="button"
+                role="checkbox"
+                aria-checked="true"
+              >
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Archivados</span>
+                </span>
+              </button>
+            </li>
+            <li class="m3-list__item" role="none">
+              <button
+                class="m3-list__row"
+                type="button"
+                role="checkbox"
+                aria-checked="false"
+              >
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Fijados</span>
+                </span>
+              </button>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -870,6 +904,7 @@
     </main>
     <script type="module">
       import "../src/behaviors/truncation.js";
+      import "../src/behaviors/list.js";
     </script>
   </body>
 </html>

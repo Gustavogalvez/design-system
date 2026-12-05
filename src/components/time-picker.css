@@ -1068,7 +1068,7 @@
   --m3-time-picker-gap: 12px;
   --m3-time-picker-gap-dial: 12px;
   --m3-time-picker-actions-padding-bottom: 0;
-  --m3-time-picker-action-inset: 0;
+  --m3-time-picker-action-inset: 12px;
 
   padding: 12px;
   gap: 12px;
@@ -1077,7 +1077,7 @@
 
 .m3-time-picker--vibrant .m3-time-picker__actions {
   order: -1;
-  padding-block: 0 12px;
+  padding-block: 0;
 }
 
 .m3-time-picker--vibrant .m3-time-picker__dial {
