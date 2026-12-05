@@ -108,7 +108,7 @@ Firefox 128+**.
 
 ## Behaviors
 
-Los módulos de `src/behaviors/` son opcionales. **Trece de ellos se
+Los módulos de `src/behaviors/` son opcionales. **Catorce de ellos se
 autoinicializan al importarse** (`tabs`, `menu` y `time-picker` no). Para
 inicializar a mano:
 
@@ -120,7 +120,7 @@ initAllMenus(document.querySelector("#mi-zona"));
 
 ### Tipos
 
-El paquete incluye las declaraciones de los dieciséis módulos
+El paquete incluye las declaraciones de los diecisiete módulos
 (`src/behaviors/*.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 
@@ -504,6 +504,28 @@ interpola el `clip-path` con `--md-sys-motion-spatial-default`; con
 `prefers-reduced-motion` el cambio es instantáneo. Son formas decorativas: si
 no comunican estado, márcalas `aria-hidden="true"`. No son los 35 trazados de
 `androidx.graphics.shapes`, sino una utilidad CSS.
+
+### List
+
+`m3-list` + `m3-list--segmented` para la lista Expressive 1.5: 2 dp entre
+segmentos, 4 en los bordes interiores y 16 en los extremos; hover, foco y
+seleccionado pasan a 16, el seleccionado usa `secondary-container` y los
+iconos bajan a 20. La selección se expresa con `role="radio"`/`aria-checked`
+(single) o `role="checkbox"` (multiple).
+
+### Time picker
+
+`m3-time-picker` con dial y entrada de texto. `--vibrant` usa
+`surface-container` (en vez de `surface-container-high`), padding de 12,
+acciones arriba y esfera/campo seleccionado en `surface-container-lowest` con
+texto `primary`. La variante **scrollable** (pager de 52 dp) no se incluye:
+requiere sincronizar índice y bucle con JS; queda documentada como límite.
+
+### Tooltip
+
+`m3-tooltip` simple o `--rich`; `--arrow` añade el caret de 16 × 8 (base ×
+alto) con el color del contenedor. La variante rica conserva
+`surface-container`; el simple, `inverse-surface`.
 
 ### Superficie
 

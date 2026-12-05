@@ -262,6 +262,7 @@ function initToolbar(toolbar, { rtl = null } = {}) {
         return;
       }
 
+      const activeBefore = doc.activeElement;
       const widths = list.map((item) => {
         const itemStyle = getComputedStyle(item);
         return itemCost(
@@ -284,6 +285,16 @@ function initToolbar(toolbar, { rtl = null } = {}) {
         if (hidden) item.tabIndex = -1;
       });
       buildMenu(list.slice(result.visibleCount));
+
+      /* Si el foco estaba en una acción que acaba de pasar al menú, se mueve
+       * al primer control visible para no dejarlo en el body. */
+      if (
+        activeBefore &&
+        list.includes(activeBefore) &&
+        activeBefore.hidden
+      ) {
+        items(toolbar)[0]?.focus();
+      }
 
       /* Si el tabbable actual quedó oculto, el primero visible pasa a serlo. */
       const visible = items(toolbar);
@@ -328,6 +339,9 @@ function initToolbar(toolbar, { rtl = null } = {}) {
   toolbar.addEventListener("focusin", onFocusIn);
 
   const overflow = toolbar.hasAttribute(OVERFLOW_ATTR) ? initOverflow() : null;
+  const initialTab = new Map(
+    items(toolbar).map((item) => [item, item.getAttribute("tabindex")]),
+  );
   const initial = items(toolbar)[0];
   if (initial) rove(toolbar, initial);
 
@@ -336,7 +350,10 @@ function initToolbar(toolbar, { rtl = null } = {}) {
       overflow?.destroy();
       toolbar.removeEventListener("keydown", onKeydown);
       toolbar.removeEventListener("focusin", onFocusIn);
-      for (const item of items(toolbar)) item.removeAttribute("tabindex");
+      for (const [item, value] of initialTab) {
+        if (value === null) item.removeAttribute("tabindex");
+        else item.setAttribute("tabindex", value);
+      }
       views.delete(toolbar);
     },
   };

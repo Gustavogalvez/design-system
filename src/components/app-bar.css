@@ -215,6 +215,12 @@
 
 /* El subtítulo crece la barra a 136/152; el behavior mide el alto real y lo
  * escribe inline, que gana a esta variable. */
+/* Durante la medición el alto es el natural del contenido; el behavior quita
+ * el atributo antes de fijar la variable. */
+.m3-app-bar--collapse[data-m3-app-bar-measuring] {
+  block-size: auto !important;
+}
+
 .m3-app-bar--collapse:has(.m3-app-bar__subtitle) {
   --m3-app-bar-expanded-height: var(
     --m3-app-bar-height-subtitle,

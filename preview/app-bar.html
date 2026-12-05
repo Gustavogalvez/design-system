@@ -657,13 +657,13 @@
               </div>
               <div class="m3-app-bar__title-group m3-app-bar__title-group--expanded">
                 <h2 class="m3-app-bar__title">Tareas</h2>
-                              </div>
+                <p class="m3-app-bar__subtitle">Hoy · 12 pendientes</p>
+              </div>
               <div
                 class="m3-app-bar__title-group m3-app-bar__title-group--collapsed"
                 aria-hidden="true"
               >
                 <h2 class="m3-app-bar__title">Tareas</h2>
-                <p class="m3-app-bar__subtitle">Hoy · 12 pendientes</p>
               </div>
               <div class="m3-app-bar__actions">
                 <button type="button" class="m3-app-bar__icon-button" aria-label="Buscar">
@@ -673,7 +673,7 @@
             </header>
             <div class="screen__body">
               <p class="m3-type-body-medium">
-                Al desplazar, la barra pasa de 112 a 64 y el título grande se
+                Al desplazar, la barra pasa de 136 a 64 y el título grande se
                 recorta. La copia de 22 aparece en el centro de la barra.
               </p>
               <p class="m3-type-body-medium">
@@ -908,9 +908,10 @@
         <h2 class="m3-type-title-large m3-type--emphasized">Límites</h2>
         <div class="notes m3-type-body-medium">
           <p>
-            Esta entrega es <strong>CSS + HTML nativo, sin JavaScript</strong>: no
-            detecta scroll, no colapsa medium/large flexible en small, no abre
-            menús y no marca destinos activos.
+            El colapso y el overflow son <strong>progresivos</strong>: el CSS
+            funciona sin JavaScript y la app bar queda expandida; el behavior
+            añade el colapso. Las previews de esta página importan
+            <code>app-bar.js</code> y <code>truncation.js</code>.
           </p>
           <p>
             No incluye search app bar ni la configuración <em>Small-image</em>

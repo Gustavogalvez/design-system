@@ -151,6 +151,12 @@
   flex: none;
 }
 
+/* El atributo `hidden` no basta: `.m3-icon-button` fija `display`. */
+.m3-toolbar__action[hidden],
+.m3-toolbar__overflow-trigger[hidden] {
+  display: none !important;
+}
+
 /* --- Slots ---------------------------------------------------------------
    La barra es una fila: grupo inicial, título, slot central opcional y grupo
    de acciones. Todos los márgenes son lógicos, así que en RTL los extremos se

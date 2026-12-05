@@ -450,3 +450,64 @@ button.m3-list__row {
 /* Sin movimiento propio: base.css ya deja `transition-duration: 1ms` en todo
  * con `prefers-reduced-motion: reduce`, así que el morph de forma y la capa
  * cambian de estado sin animar. Medido: 0.001s en la fila y en `::before`. */
+
+/* --- Segmented list (Expressive 1.5) ------------------------------------
+ * `SegmentedListItem` publica 2 dp entre segmentos, 4 dp en los bordes
+ * interiores y 16 en los extremos; hover/pulsado/foco/seleccionado pasan a
+ * 16. El contenedor es `surface` y el seleccionado `secondary-container`.
+ * Los iconos bajan a 20. La selección puede ser radio (single) o checkbox
+ * (multiple); el CSS responde a `aria-checked`/`aria-selected` y a
+ * `--selected`. */
+.m3-list--segmented {
+  display: grid;
+  gap: 2px;
+}
+
+.m3-list--segmented .m3-list__row {
+  background: var(--md-sys-color-surface);
+}
+
+.m3-list--segmented > .m3-list__item:first-child > .m3-list__row {
+  border-start-start-radius: var(--m3-list-shape-active);
+  border-start-end-radius: var(--m3-list-shape-active);
+}
+
+.m3-list--segmented > .m3-list__item:last-child > .m3-list__row {
+  border-end-start-radius: var(--m3-list-shape-active);
+  border-end-end-radius: var(--m3-list-shape-active);
+}
+
+.m3-list--segmented > .m3-list__item:only-child > .m3-list__row {
+  border-radius: var(--m3-list-shape-active);
+}
+
+.m3-list--segmented > .m3-list__item > .m3-list__row:hover,
+.m3-list--segmented > .m3-list__item > .m3-list__row:focus-visible,
+.m3-list--segmented > .m3-list__item > .m3-list__row:active,
+.m3-list--segmented > .m3-list__item--selected > .m3-list__row,
+.m3-list--segmented > .m3-list__item > .m3-list__row[aria-checked="true"],
+.m3-list--segmented > .m3-list__item > .m3-list__row[aria-selected="true"] {
+  border-radius: var(--m3-list-shape-active);
+}
+
+.m3-list--segmented > .m3-list__item > .m3-list__row[aria-checked="true"],
+.m3-list--segmented > .m3-list__item > .m3-list__row[aria-selected="true"] {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-list--segmented
+  > .m3-list__item
+  > .m3-list__row[aria-checked="true"]
+  :is(.m3-list__leading, .m3-list__trailing, .m3-list__label, .m3-list__supporting, .m3-list__overline),
+.m3-list--segmented
+  > .m3-list__item
+  > .m3-list__row[aria-selected="true"]
+  :is(.m3-list__leading, .m3-list__trailing, .m3-list__label, .m3-list__supporting, .m3-list__overline) {
+  color: inherit;
+}
+
+.m3-list--segmented .m3-list__leading .m3-icon,
+.m3-list--segmented .m3-list__trailing .m3-icon {
+  font-size: 20px;
+}

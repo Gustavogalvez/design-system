@@ -160,32 +160,33 @@ export function initAppBar(root, options = {}) {
   }
   if (INSTANCES.has(element)) return INSTANCES.get(element);
 
+  const targetSelector = element.getAttribute("data-m3-app-bar-scroll");
+  const targetedContainer = targetSelector
+    ? element.ownerDocument.querySelector(targetSelector)
+    : null;
   const markedContainer =
-    element.closest("[data-m3-app-bar-scroll]") ??
-    element.ownerDocument.querySelector("[data-m3-app-bar-scroll]");
+    element.parentElement?.closest("[data-m3-app-bar-scroll]") ?? null;
   const scrollContainer =
     options.scrollContainer ??
+    targetedContainer ??
     markedContainer ??
     nearestScrollable(element) ??
     null;
-  /* Se mide con la barra expandida: el token no cubre subtítulos ni títulos
-     que envuelven, y si la página carga ya desplazada el alto actual sería el
-     colapsado. */
-  element.style.setProperty("--m3-app-bar-collapse", "0");
+  /* Se mide con la barra expandida y `block-size:auto`: el token no cubre
+     subtítulos ni títulos que envuelven, y si la página carga ya desplazada el
+     alto actual sería el colapsado. */
+  function measureExpanded() {
+    element.setAttribute("data-m3-app-bar-measuring", "");
+    element.style.setProperty("--m3-app-bar-collapse", "0");
+    const height = element.getBoundingClientRect().height;
+    element.removeAttribute("data-m3-app-bar-measuring");
+    return height;
+  }
+
   const tokenHeight = Number.parseFloat(
     getComputedStyle(element).getPropertyValue("--m3-app-bar-height"),
   );
-  const measuredHeight = element.getBoundingClientRect().height;
-  const expandedToken = Number.parseFloat(
-    getComputedStyle(element).getPropertyValue(
-      "--m3-app-bar-expanded-height",
-    ),
-  );
-  const limitSource = Math.max(
-    measuredHeight,
-    Number.isFinite(expandedToken) ? expandedToken : 0,
-    Number.isFinite(tokenHeight) ? tokenHeight : 0,
-  );
+  let limitSource = Math.max(measureExpanded(), tokenHeight || 0);
   element.style.setProperty(
     "--m3-app-bar-expanded-height",
     `${limitSource}px`,
@@ -202,6 +203,8 @@ export function initAppBar(root, options = {}) {
   let frame = 0;
   let settleTimer = 0;
   let snapping = false;
+  let ignoreScrollUntil = 0;
+  let measureObserver = null;
 
   function apply(fraction) {
     current = clamp01(fraction);
@@ -218,6 +221,7 @@ export function initAppBar(root, options = {}) {
   }
 
   function update() {
+    if (performance.now() < ignoreScrollUntil) return;
     /* Un scroll durante el snap manda: se cancela la animación y se vuelve a
        leer la posición real. */
     if (snapping) {
@@ -233,6 +237,9 @@ export function initAppBar(root, options = {}) {
   function settle() {
     if (snapping || current <= 0.01 || current >= 0.99) return;
     if (prefersReducedMotion()) {
+      /* El cambio de altura puede mover el scroll; se ignora ese eco para no
+         reexpandir la barra inmediatamente. */
+      ignoreScrollUntil = performance.now() + 300;
       apply(settleTarget(current));
       return;
     }
@@ -256,6 +263,27 @@ export function initAppBar(root, options = {}) {
     frame = requestAnimationFrame(step);
   }
 
+  /* El título puede envolver al cambiar el ancho: se vuelve a medir. */
+  if (typeof ResizeObserver === "function" && expandedGroup) {
+    let measureFrame = 0;
+    measureObserver = new ResizeObserver(() => {
+      if (measureFrame) return;
+      measureFrame = requestAnimationFrame(() => {
+        measureFrame = 0;
+        const height = measureExpanded();
+        if (height > 0 && height !== limitSource) {
+          limitSource = height;
+          element.style.setProperty(
+            "--m3-app-bar-expanded-height",
+            `${height}px`,
+          );
+          update();
+        }
+      });
+    });
+    measureObserver.observe(expandedGroup);
+  }
+
   const listener = () => update();
   const source = scrollContainer ?? window;
   source.addEventListener("scroll", listener, { passive: true });
@@ -267,7 +295,9 @@ export function initAppBar(root, options = {}) {
       source.removeEventListener("scroll", listener);
       clearTimeout(settleTimer);
       if (frame) cancelAnimationFrame(frame);
+      measureObserver?.disconnect();
       element.style.removeProperty("--m3-app-bar-collapse");
+      element.style.removeProperty("--m3-app-bar-expanded-height");
       element.style.removeProperty("--m3-app-bar-title-alpha");
       element.removeAttribute("data-m3-app-bar-collapsed");
       expandedGroup?.removeAttribute("aria-hidden");
