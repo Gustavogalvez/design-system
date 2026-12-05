@@ -162,9 +162,9 @@
           <code>tonalColors</code> cambia el contenedor filled a
           <code>surface-container</code> y deja el outlined con borde
           <code>outline-variant</code>; <code>--label-above</code> saca la
-          etiqueta del flotado y la coloca encima; el control es un grid con
-          los iconos en su propia columna y el textarea alinea el icono con la
-          primera línea.
+          etiqueta del flotado y la coloca encima; los iconos siguen dentro del
+          input con un offset que los alinea con él, y el textarea alinea el
+          icono con la primera línea.
         </p>
         <div class="fields">
           <div class="m3-field m3-field--rounded">
@@ -200,6 +200,9 @@
 
           <div class="m3-field m3-field--label-above">
             <div class="m3-field__control">
+              <span class="m3-field__leading">
+                <span class="m3-icon" aria-hidden="true">notes</span>
+              </span>
               <textarea class="m3-field__input" id="exp-above-area" placeholder=" " rows="3"></textarea>
               <label class="m3-field__label" for="exp-above-area">Above con textarea</label>
             </div>

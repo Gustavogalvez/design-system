@@ -118,29 +118,33 @@ test("el tonal cubre reposo, hover y autofill", () => {
   );
 });
 
-test("label above usa grid y los iconos tienen su propia celda", () => {
+test("label above alinea los iconos dentro del input", () => {
   assert.match(
     field,
-    /\.m3-field--label-above \.m3-field__control\s*\{[^}]*display:\s*grid[^}]*grid-template-areas:\s*"label label label"\s*"leading input trailing"/s,
+    /\.m3-field--label-above\s*\{[^}]*--m3-field-label-above-offset:[^}]*body-small-line[^}]*--space-1/s,
+  );
+  assert.match(
+    field,
+    /\.m3-field--label-above \.m3-field__control\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/s,
   );
   const labelBlock = field.match(
     /\.m3-field--label-above \.m3-field__label[\s\S]*?\{([^}]*)\}/,
   )?.[1];
   assert.ok(labelBlock, "falta el bloque de la etiqueta above");
-  assert.match(labelBlock, /grid-area:\s*label/);
   assert.match(labelBlock, /position:\s*static/);
+  assert.match(labelBlock, /order:\s*-1/);
   assert.match(labelBlock, /translate:\s*none/);
   assert.match(
     field,
-    /\.m3-field--label-above \.m3-field__leading\s*\{[^}]*grid-area:\s*leading/s,
+    /\.m3-field--label-above \.m3-field__leading,[\s\S]*?inset-block-start:\s*calc\(\s*var\(--m3-field-label-above-offset\) \+ \(var\(--m3-field-height\) - 48px\) \/ 2/s,
   );
   assert.match(
     field,
-    /\.m3-field--label-above \.m3-field__trailing\s*\{[^}]*grid-area:\s*trailing/s,
+    /\.m3-field--label-above \.m3-field__control:has\(textarea\)[^{]*\{[^}]*inset-block-start:\s*calc\(var\(--m3-field-label-above-offset\) \+ 4px\)/s,
   );
-  assert.match(
+  assert.doesNotMatch(
     field,
-    /\.m3-field--label-above \.m3-field__control:has\(\.m3-field__leading\) \.m3-field__input\s*\{[^}]*padding-inline-start:\s*var\(--m3-field-padding\)/s,
+    /\.m3-field--label-above \.m3-field__control:has\(\.m3-field__leading\) \.m3-field__input\s*\{[^}]*padding-inline-start/s,
   );
 });
 
@@ -157,6 +161,6 @@ test("las previews demuestran las variantes de D2", () => {
   );
   assert.match(
     fieldPreview,
-    /m3-field--label-above[\s\S]{0,400}textarea/,
+    /m3-field--label-above[\s\S]{0,700}m3-field__leading[\s\S]{0,200}textarea/,
   );
 });

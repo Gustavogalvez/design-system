@@ -356,8 +356,8 @@ deja pasar el clic y el final admite un `m3-icon-button`) y
 Expresivo 1.5: `m3-field--rounded` sube el radio a 12 en las cuatro esquinas,
 `m3-field--tonal` usa `surface-container` en filled (también en hover y
 autofill) y borde `outline-variant` en outlined, y `m3-field--label-above`
-coloca la etiqueta estática encima; el control pasa a grid para que leading y
-trailing no se descoloquen y el textarea alinea el icono con la primera línea.
+coloca la etiqueta estática encima; los iconos siguen dentro del input con un
+offset que los centra y el textarea los alinea con la primera línea.
 
 ```html
 <div class="m3-field m3-field--filled">
