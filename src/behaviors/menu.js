@@ -32,7 +32,11 @@
  * Sin dependencias, ESM. El CSS no importa este archivo.
  */
 
-import { checkedChanges, closesOnSelect } from "./_menu-selection.js";
+import {
+  applyCheckedChanges,
+  checkedChanges,
+  closesOnSelect,
+} from "./_menu-selection.js";
 
 const REGISTRY = new WeakMap();
 const ITEM_SELECTOR =
@@ -373,9 +377,7 @@ export function initMenu(root) {
       mode,
     );
 
-    for (const [index, checked] of changes) {
-      items[index].setAttribute("aria-checked", String(checked));
-    }
+    applyCheckedChanges(items, changes);
 
     const checkedAttr = item.getAttribute("aria-checked");
     menu.dispatchEvent(

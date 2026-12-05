@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+  applyCheckedChanges,
   checkedChanges,
   closesOnSelect,
 } from "../src/behaviors/_menu-selection.js";
@@ -46,6 +47,14 @@ test("el chip morph usa 12 / 8 / 16 px para que el radio interpole", () => {
     chip,
     /border-radius[^;]*var\(--md-sys-motion-spatial-fast\)/,
   );
+});
+
+test("ninguna regla del morph desactiva la transición", () => {
+  const rules = [...chip.matchAll(/([^{}]*\.m3-chip--morph[^{}]*)\{([^}]*)\}/g)];
+  assert.ok(rules.length >= 3);
+  for (const [, selector, body] of rules) {
+    assert.doesNotMatch(body, /transition:\s*none/, selector);
+  }
 });
 
 test("el morph excluye input y respeta clase y atributos aria", () => {
@@ -128,12 +137,29 @@ test("single cierra el menú y multiple permanece abierto", () => {
   assert.equal(closesOnSelect(undefined), true);
 });
 
+test("los cambios de checked se aplican a los ítems", () => {
+  const items = Array.from({ length: 3 }, () => ({
+    value: null,
+    setAttribute(name, value) {
+      if (name === "aria-checked") this.value = value;
+    },
+  }));
+  applyCheckedChanges(items, [[0, "false"], [2, "true"]]);
+  assert.deepEqual(items.map((item) => item.value), ["false", null, "true"]);
+  applyCheckedChanges([], [[0, true]]);
+});
+
 test("menu.js cablea la política, emite el evento y pinta el check", () => {
   const code = menuJs
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/\/\/.*$/gm, "");
   assert.match(code, /checkedChanges\(/);
+  assert.match(code, /applyCheckedChanges\(items, changes\)/);
   assert.match(code, /closesOnSelect\(/);
+  assert.match(
+    code,
+    /if \(!closesOnSelect\(mode\)\) \{[\s\S]*?item\.focus\(\);[\s\S]*?return;[\s\S]*?\}/,
+  );
   assert.match(code, /new CustomEvent\("m3-menu-select"/);
   assert.match(
     menu,

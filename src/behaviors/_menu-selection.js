@@ -53,3 +53,19 @@ export function checkedChanges(items, index, mode) {
 export function closesOnSelect(mode) {
   return mode !== "multiple";
 }
+
+/**
+ * Aplica los cambios calculados a una colección con `setAttribute`.
+ * Separado de `menu.js` para poder probar la aplicación sin DOM real.
+ *
+ * @template {{ setAttribute: (name: string, value: string) => void }} T
+ * @param {T[]} items
+ * @param {Array<[number, boolean]>} changes
+ * @returns {T[]}
+ */
+export function applyCheckedChanges(items, changes) {
+  for (const [index, checked] of changes) {
+    items[index]?.setAttribute("aria-checked", String(checked));
+  }
+  return items;
+}
