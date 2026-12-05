@@ -1,5 +1,9 @@
 import { initMenu } from "./menu.js";
-import { computeOverflow } from "./_overflow.js";
+import {
+  availableWidth,
+  computeOverflow,
+  itemCost,
+} from "./_overflow.js";
 
 /**
  * Toolbar: navegación por flechas con un solo tab-stop.
@@ -101,6 +105,12 @@ function initToolbar(toolbar, { rtl = null } = {}) {
   };
 
   function initOverflow() {
+    const initial = new Map(
+      actions(toolbar).map((item) => [
+        item,
+        { hidden: item.hidden, tabIndex: item.getAttribute("tabindex") },
+      ]),
+    );
     let anchor = null;
     let trigger = null;
     let menu = null;
@@ -128,7 +138,11 @@ function initToolbar(toolbar, { rtl = null } = {}) {
       if (nextSignature === signature) return;
       signature = nextSignature;
 
-      if (menuController?.isOpen) menuController.close({ returnFocus: false });
+      if (menuController?.isOpen) {
+        menuController.close({
+          returnFocus: menu.contains(doc.activeElement),
+        });
+      }
       menu.replaceChildren();
 
       for (const item of overflowed) {
@@ -141,6 +155,9 @@ function initToolbar(toolbar, { rtl = null } = {}) {
           pressed === null ? "menuitem" : "menuitemcheckbox",
         );
         if (pressed !== null) menuItem.setAttribute("aria-checked", pressed);
+        if (item.disabled) menuItem.disabled = true;
+        const ariaDisabled = item.getAttribute("aria-disabled");
+        if (ariaDisabled !== null) menuItem.setAttribute("aria-disabled", ariaDisabled);
 
         const leading = doc.createElement("span");
         leading.className = "m3-menu__leading";
@@ -202,6 +219,7 @@ function initToolbar(toolbar, { rtl = null } = {}) {
     }
 
     function removeAnchor() {
+      const hadFocus = Boolean(anchor && anchor.contains(doc.activeElement));
       menuController?.destroy();
       menuController = null;
       anchor?.remove();
@@ -209,23 +227,31 @@ function initToolbar(toolbar, { rtl = null } = {}) {
       trigger = null;
       menu = null;
       signature = "";
+      if (hadFocus) items(toolbar)[0]?.focus();
     }
 
     function measure() {
       const style = getComputedStyle(toolbar);
-      const maxInline = Number.parseFloat(style.maxInlineSize);
-      const parentWidth =
-        toolbar.parentElement?.clientWidth ?? toolbar.clientWidth;
-      const available =
-        Math.min(
-          Number.isFinite(maxInline) ? maxInline : parentWidth,
-          parentWidth,
-        ) -
-        parseFloat(style.paddingLeft) -
-        parseFloat(style.paddingRight);
+      const parent = toolbar.parentElement;
+      const parentStyle = parent ? getComputedStyle(parent) : null;
+      const parentContent = parent
+        ? parent.clientWidth -
+          parseFloat(parentStyle.paddingLeft) -
+          parseFloat(parentStyle.paddingRight)
+        : toolbar.clientWidth;
+      const available = availableWidth(
+        parentContent,
+        Number.parseFloat(style.maxInlineSize),
+        Number.parseFloat(style.paddingLeft),
+        Number.parseFloat(style.paddingRight),
+      );
       const gap = Number.parseFloat(style.columnGap) || 0;
 
-      const list = actions(toolbar);
+      /* Los ítems que el consumidor ocultó no participan; los que ocultó este
+       * módulo se restauran para medirlos otra vez. */
+      const list = actions(toolbar).filter(
+        (item) => !initial.get(item)?.hidden,
+      );
       for (const item of list) {
         item.hidden = false;
         item.classList.remove(OVERFLOWED);
@@ -236,9 +262,14 @@ function initToolbar(toolbar, { rtl = null } = {}) {
         return;
       }
 
-      const widths = list.map(
-        (item) => item.getBoundingClientRect().width || item.offsetWidth || 0,
-      );
+      const widths = list.map((item) => {
+        const itemStyle = getComputedStyle(item);
+        return itemCost(
+          item.getBoundingClientRect().width || item.offsetWidth || 0,
+          Number.parseFloat(itemStyle.marginLeft) || 0,
+          Number.parseFloat(itemStyle.marginRight) || 0,
+        );
+      });
       const result = computeOverflow(widths, gap, available, 40);
       if (!result.overflow) {
         removeAnchor();
@@ -272,7 +303,7 @@ function initToolbar(toolbar, { rtl = null } = {}) {
     const onResize = () => schedule();
     if (typeof ResizeObserver === "function") {
       observer = new ResizeObserver(schedule);
-      observer.observe(toolbar);
+      observer.observe(toolbar.parentElement ?? toolbar);
     }
     window.addEventListener("resize", onResize);
     measure();
@@ -283,9 +314,11 @@ function initToolbar(toolbar, { rtl = null } = {}) {
         window.removeEventListener("resize", onResize);
         if (frame) cancelAnimationFrame(frame);
         removeAnchor();
-        for (const item of actions(toolbar)) {
-          item.hidden = false;
+        for (const [item, state] of initial) {
+          item.hidden = state.hidden;
           item.classList.remove(OVERFLOWED);
+          if (state.tabIndex === null) item.removeAttribute("tabindex");
+          else item.setAttribute("tabindex", state.tabIndex);
         }
       },
     };

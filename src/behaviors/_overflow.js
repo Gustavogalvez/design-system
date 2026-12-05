@@ -33,3 +33,37 @@ export function computeOverflow(widths, gap, available, overflowWidth) {
   }
   return { visibleCount, overflow: true };
 }
+
+/**
+ * Ancho disponible real: el máximo declarado (si es un número) o el contenido
+ * del padre, menos el padding de la barra. `max-inline-size` puede ser un
+ * `min(...)` no parseable; en ese caso manda el padre.
+ * @param {number} parentContent
+ * @param {number} maxInline
+ * @param {number} paddingStart
+ * @param {number} paddingEnd
+ * @returns {number}
+ */
+export function availableWidth(
+  parentContent,
+  maxInline,
+  paddingStart,
+  paddingEnd,
+) {
+  const limit = Number.isFinite(maxInline)
+    ? Math.min(maxInline, parentContent)
+    : parentContent;
+  return limit - paddingStart - paddingEnd;
+}
+
+/**
+ * Coste real de un ítem en la fila: caja + márgenes (el flex gap se suma
+ * aparte). Sin los márgenes el reparto dejaba acciones fuera de la barra.
+ * @param {number} width
+ * @param {number} marginStart
+ * @param {number} marginEnd
+ * @returns {number}
+ */
+export function itemCost(width, marginStart, marginEnd) {
+  return width + marginStart + marginEnd;
+}

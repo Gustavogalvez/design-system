@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { computeOverflow } from "../src/behaviors/_overflow.js";
+import {
+  availableWidth,
+  computeOverflow,
+  itemCost,
+} from "../src/behaviors/_overflow.js";
 import {
   collapseFraction,
   cubicBezier,
+  isCollapsed,
   settleTarget,
   titleAlphas,
 } from "../src/behaviors/app-bar.js";
@@ -40,6 +45,13 @@ test("el crossfade del título usa la curva de Compose", () => {
   assert.ok(cubicBezier(0.8, 0, 0.8, 0.15, 0.25) < cubicBezier(0.8, 0, 0.8, 0.15, 0.75));
 });
 
+test("la copia colapsada manda cuando su alfa cruza 0.5", () => {
+  assert.equal(isCollapsed(0.5), false);
+  assert.equal(isCollapsed(0.7), false);
+  assert.equal(isCollapsed(0.9), true);
+  assert.equal(isCollapsed(1), true);
+});
+
 test("el snap elige 0 o 1 según la mitad", () => {
   assert.equal(settleTarget(0.2), 0);
   assert.equal(settleTarget(0.49), 0);
@@ -71,6 +83,21 @@ test("el CSS interpola altura, fila, padding y color con la fracción", () => {
   assert.match(appBar, /color-mix\([\s\S]*?surface-container/);
   assert.match(
     appBar,
+    /block-size:[\s\S]*?--m3-app-bar-expanded-height,\s*var\(--m3-app-bar-height\)/,
+  );
+  assert.match(appBar, /--m3-app-bar-height-subtitle:\s*136px/);
+  assert.match(appBar, /--m3-app-bar-height-subtitle:\s*152px/);
+  assert.match(
+    appBar,
+    /:has\(\.m3-app-bar__subtitle\)\s*\{[^}]*--m3-app-bar-expanded-height/s,
+  );
+  assert.match(
+    appBar,
+    /\.m3-app-bar--collapse \.m3-app-bar__title-group--collapsed\s*\{[^}]*grid-area:\s*auto/s,
+  );
+  assert.match(appBar, /align-items:\s*center/);
+  assert.match(
+    appBar,
     /\.m3-app-bar--collapse \.m3-app-bar__title-group--collapsed\s*\{[^}]*position:\s*absolute[^}]*opacity:\s*var\(--m3-app-bar-title-alpha\)/s,
   );
   assert.match(
@@ -97,6 +124,10 @@ test("el behavior mide el scroll y mantiene aria-hidden", () => {
     .replace(/\/\/.*$/gm, "");
   assert.match(code, /collapseFraction\(/);
   assert.match(code, /titleAlphas\(/);
+  assert.match(code, /isCollapsed\(/);
+  assert.match(code, /data-m3-app-bar-scroll/);
+  assert.match(code, /cancelAnimationFrame\(frame\)/);
+  assert.match(code, /apply\(settleTarget\(current\)\)/);
   assert.match(code, /--m3-app-bar-collapse/);
   assert.match(code, /--m3-app-bar-title-alpha/);
   assert.match(code, /aria-hidden/);
@@ -109,6 +140,10 @@ const toolbarPreview = preview("toolbar.html");
 const toolbarJs = behavior("toolbar");
 
 test("la medición compartida reserva el indicador y el gap", () => {
+  assert.equal(availableWidth(220, Number.NaN, 8, 8), 204);
+  assert.equal(availableWidth(300, 220, 8, 8), 204);
+  assert.equal(availableWidth(220, 300, 8, 8), 204);
+  assert.equal(itemCost(40, 4, 4), 48);
   assert.deepEqual(computeOverflow([100, 100, 100], 8, 320, 48), {
     visibleCount: 3,
     overflow: false,
@@ -153,4 +188,11 @@ test("el behavior mide, crea el menú y restaura al destruir", () => {
   assert.match(code, /item\.hidden = hidden/);
   assert.match(code, /item\.click\(\)/);
   assert.match(code, /destroy\(\)/);
+  assert.match(code, /availableWidth\(/);
+  assert.match(code, /itemCost\(/);
+  assert.match(code, /observe\(toolbar\.parentElement/);
+  assert.match(code, /item\.disabled/);
+  assert.match(code, /initial\.get\(item\)/);
+  assert.match(code, /returnFocus:\s*menu\.contains\(doc\.activeElement\)/);
+  assert.match(code, /if \(hadFocus\) items\(toolbar\)\[0\]\?\.focus\(\)/);
 });

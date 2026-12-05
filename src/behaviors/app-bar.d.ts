@@ -28,6 +28,8 @@ export function titleAlphas(fraction: number): {
 
 export function settleTarget(fraction: number): 0 | 1;
 
+export function isCollapsed(fraction: number): boolean;
+
 export function initAppBar(
   root: Element,
   options?: AppBarOptions,

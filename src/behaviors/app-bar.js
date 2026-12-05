@@ -100,6 +100,16 @@ export function titleAlphas(fraction) {
 }
 
 /**
+ * La copia colapsada manda para accesibilidad cuando su opacidad cruza 0.5,
+ * no cuando la fracción llega a 0.5: la curva de Compose es lenta al principio.
+ * @param {number} fraction
+ * @returns {boolean}
+ */
+export function isCollapsed(fraction) {
+  return titleAlphas(fraction).collapsed >= 0.5;
+}
+
+/**
  * Destino del snap al soltar: 0 o 1, salvo que ya esté en un extremo.
  * @param {number} fraction
  * @returns {number}
@@ -150,8 +160,14 @@ export function initAppBar(root, options = {}) {
   }
   if (INSTANCES.has(element)) return INSTANCES.get(element);
 
+  const markedContainer =
+    element.closest("[data-m3-app-bar-scroll]") ??
+    element.ownerDocument.querySelector("[data-m3-app-bar-scroll]");
   const scrollContainer =
-    options.scrollContainer ?? nearestScrollable(element) ?? null;
+    options.scrollContainer ??
+    markedContainer ??
+    nearestScrollable(element) ??
+    null;
   /* Se mide con la barra expandida: el token no cubre subtítulos ni títulos
      que envuelven, y si la página carga ya desplazada el alto actual sería el
      colapsado. */
@@ -160,9 +176,19 @@ export function initAppBar(root, options = {}) {
     getComputedStyle(element).getPropertyValue("--m3-app-bar-height"),
   );
   const measuredHeight = element.getBoundingClientRect().height;
+  const expandedToken = Number.parseFloat(
+    getComputedStyle(element).getPropertyValue(
+      "--m3-app-bar-expanded-height",
+    ),
+  );
   const limitSource = Math.max(
     measuredHeight,
+    Number.isFinite(expandedToken) ? expandedToken : 0,
     Number.isFinite(tokenHeight) ? tokenHeight : 0,
+  );
+  element.style.setProperty(
+    "--m3-app-bar-expanded-height",
+    `${limitSource}px`,
   );
 
   const expandedGroup = element.querySelector(
@@ -185,26 +211,29 @@ export function initAppBar(root, options = {}) {
       "--m3-app-bar-title-alpha",
       String(alphas.collapsed),
     );
-    const collapsed = current >= 0.5;
+    const collapsed = isCollapsed(current);
     element.toggleAttribute("data-m3-app-bar-collapsed", collapsed);
     expandedGroup?.setAttribute("aria-hidden", String(collapsed));
     collapsedGroup?.setAttribute("aria-hidden", String(!collapsed));
   }
 
   function update() {
-    if (snapping) return;
+    /* Un scroll durante el snap manda: se cancela la animación y se vuelve a
+       leer la posición real. */
+    if (snapping) {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      snapping = false;
+    }
     apply(collapseFraction(readScroll(scrollContainer), limitSource));
     clearTimeout(settleTimer);
     settleTimer = window.setTimeout(settle, SETTLE_DELAY);
   }
 
   function settle() {
-    if (
-      snapping ||
-      prefersReducedMotion() ||
-      current <= 0.01 ||
-      current >= 0.99
-    ) {
+    if (snapping || current <= 0.01 || current >= 0.99) return;
+    if (prefersReducedMotion()) {
+      apply(settleTarget(current));
       return;
     }
     const from = current;
@@ -242,6 +271,7 @@ export function initAppBar(root, options = {}) {
       element.style.removeProperty("--m3-app-bar-title-alpha");
       element.removeAttribute("data-m3-app-bar-collapsed");
       expandedGroup?.removeAttribute("aria-hidden");
+      collapsedGroup?.setAttribute("aria-hidden", "true");
       INSTANCES.delete(element);
     },
   };

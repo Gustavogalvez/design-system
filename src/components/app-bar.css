@@ -91,6 +91,7 @@
 .m3-app-bar--medium,
 .m3-app-bar--medium-flexible {
   --m3-app-bar-height: 112px; /* AppBarMedium ContainerHeight 112.0.dp */
+  --m3-app-bar-height-subtitle: 136px; /* with-subtitle 136.0.dp */
   --m3-app-bar-title-size: var(--md-sys-typescale-headline-medium-size);
   --m3-app-bar-title-line: var(--md-sys-typescale-headline-medium-line);
   --m3-app-bar-title-tracking: var(--md-sys-typescale-headline-medium-tracking);
@@ -105,6 +106,7 @@
 .m3-app-bar--large,
 .m3-app-bar--large-flexible {
   --m3-app-bar-height: 120px; /* AppBarLarge ContainerHeight 120.0.dp */
+  --m3-app-bar-height-subtitle: 152px; /* with-subtitle 152.0.dp */
   --m3-app-bar-title-size: var(--md-sys-typescale-display-small-size);
   --m3-app-bar-title-line: var(--md-sys-typescale-display-small-line);
   --m3-app-bar-title-tracking: var(--md-sys-typescale-display-small-tracking);
@@ -186,9 +188,11 @@
   position: relative;
   block-size: calc(
     var(--m3-app-bar-collapsed-height) +
-      (var(--m3-app-bar-height) - var(--m3-app-bar-collapsed-height)) *
+      (var(--m3-app-bar-expanded-height, var(--m3-app-bar-height)) -
+        var(--m3-app-bar-collapsed-height)) *
       (1 - var(--m3-app-bar-collapse))
   );
+  align-items: center;
   min-block-size: 0;
   overflow: clip;
   padding-block:
@@ -209,12 +213,22 @@
   transition: none;
 }
 
+/* El subtítulo crece la barra a 136/152; el behavior mide el alto real y lo
+ * escribe inline, que gana a esta variable. */
+.m3-app-bar--collapse:has(.m3-app-bar__subtitle) {
+  --m3-app-bar-expanded-height: var(
+    --m3-app-bar-height-subtitle,
+    var(--m3-app-bar-height)
+  );
+}
+
 .m3-app-bar--collapse .m3-app-bar__title-group--expanded {
   opacity: calc(1 - var(--m3-app-bar-title-alpha));
 }
 
 .m3-app-bar--collapse .m3-app-bar__title-group--collapsed {
   position: absolute;
+  grid-area: auto;
   inset-block-start: 0;
   inset-inline: calc(
     var(--m3-app-bar-icon-button-size) + var(--m3-app-bar-title-inset)
