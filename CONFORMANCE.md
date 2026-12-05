@@ -78,14 +78,14 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 
 | Componente | Estado | Evidencia local | Brecha / decisión web | Prioridad |
 |---|---|---|---|---|
-| App bars | **Parcial** | `small`, `medium`, `medium-flexible`, `large`, `large-flexible` en `src/components/app-bar.css:87-128` | Las flexibles son estáticas: abrazan el contenido y no colapsan por scroll. El propio archivo dice que el colapso no es CSS (`app-bar.css:9`). | P2 |
+| App bars | **Cumple (colapso)** | `small`, `medium`, `medium-flexible`, `large`, `large-flexible` y `--collapse` en `src/components/app-bar.css`; behavior `app-bar.js` | El colapso continuo por scroll, el crossfade de títulos y el snap están implementados con behavior opcional. Sin JS queda expandida. | — |
 | Buttons | **Cumple** | Tallas XS–XL, formas, colores y `aria-pressed` en `src/components/button.css:238-279` | — | — |
 | Toggle button | **Cumple** | Variante de alternancia en `src/components/button.css:238-279` | Compose 1.5 tiene API propia; el CSS cubre el estado visual y accesible. | — |
 | Button groups | **Cumple (behavior)** | CSS en `src/components/button-group.css`; selector, ancho y overflow en `src/behaviors/button-group.js` | `aria-pressed` single/multiple, `animateWidth` con flex-grow y overflow a menú. La animación de ancho es aproximación CSS, no el layout medido de Compose. | — |
 | Split button | **Parcial** | Menú con `behaviors/menu.js`, formas y estados en `src/components/split-button.css` | El menú se ancla a la flecha y no hay animación de ancho; documentado. | P3 |
 | FAB y FAB menu | **Cumple** | FAB menu con foco, teclado, cascada y estados de elevación en `src/components/fab-menu.css` | El ítem va 0 en reposo/disabled, 4 en hover y 3 en foco/pulsado; reposo/disabled los cubre `tests/tokens.test.mjs` y los estados `tests/p3.test.mjs`. | — |
 | Icon buttons | **Cumple** | Tallas, formas y estados en `src/components/icon-button.css` | — | — |
-| Toolbars | **Parcial** | Docked, floating y vibrant en `src/components/toolbar.css` | No hay overflow menu; `behaviors/toolbar.js` solo hace roving tabindex. Compose 1.5 incluye overflow en FloatingToolbar. | P2 |
+| Toolbars | **Cumple (overflow)** | Docked, floating y vibrant en `src/components/toolbar.css`; `behaviors/toolbar.js` con `data-m3-toolbar-overflow` | Mide, oculta y clona las acciones sobrantes en un `m3-menu`; el roving ignora las ocultas. Sin JS la toolbar conserva todas las acciones. | — |
 | Loading indicator | **Parcial** | Morph de 7 formas con `clip-path` en `src/components/loading-indicator.css:20-45` | Los vectores son aproximaciones muestreadas, no los trazados originales; documentado como D1. | P3 |
 | Progress | **Cumple (wavy)** | Linear/circular planos y `--wavy` lineal/circular en `src/components/progress.css` | El wavy lineal no cambia el marcado; el circular exige `<path>` con el `d` ondulado y `pathLength="100"`, documentado y demostrado en la preview. | — |
 | Carousel | **Parcial** | Multi-browse, hero, center-aligned hero y uncontained en `src/components/carousel.css:303-363` | El scroll es nativo; no hay parallax ni física de gesto Android. | P3 |

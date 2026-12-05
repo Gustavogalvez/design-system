@@ -167,6 +167,75 @@
   padding-block-end: var(--m3-app-bar-padding-block-end);
 }
 
+/* --- Colapso flexible ----------------------------------------------------
+ * La altura, el padding, el gap y la fila superior se interpolan con
+ * `--m3-app-bar-collapse` (0…1) que escribe `behaviors/app-bar.js`. La copia
+ * expandida del título se recorta con la barra; la copia colapsada vive en una
+ * capa absoluta de 64 y aparece con `--m3-app-bar-title-alpha`, que aplica la
+ * curva (0.8, 0, 0.8, 0.15) de Compose. Sin JS el valor por defecto es 0 y la
+ * barra queda expandida. El color pasa de `surface` a `surface-container`.
+ */
+.m3-app-bar--collapse.m3-app-bar--medium,
+.m3-app-bar--collapse.m3-app-bar--medium-flexible,
+.m3-app-bar--collapse.m3-app-bar--large,
+.m3-app-bar--collapse.m3-app-bar--large-flexible {
+  --m3-app-bar-collapsed-height: 64px;
+  --m3-app-bar-collapse: 0;
+  --m3-app-bar-title-alpha: 0;
+
+  position: relative;
+  block-size: calc(
+    var(--m3-app-bar-collapsed-height) +
+      (var(--m3-app-bar-height) - var(--m3-app-bar-collapsed-height)) *
+      (1 - var(--m3-app-bar-collapse))
+  );
+  min-block-size: 0;
+  overflow: clip;
+  padding-block:
+    calc(var(--space-2) * (1 - var(--m3-app-bar-collapse)))
+    calc(var(--space-3) * (1 - var(--m3-app-bar-collapse)));
+  row-gap: calc(var(--m3-app-bar-row-gap) * (1 - var(--m3-app-bar-collapse)));
+  grid-template-rows:
+    calc(
+      var(--m3-app-bar-icon-button-size) + 16px * var(--m3-app-bar-collapse)
+    )
+    minmax(0, 1fr);
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-surface-container)
+      calc(var(--m3-app-bar-collapse) * 100%),
+    var(--md-sys-color-surface)
+  );
+  transition: none;
+}
+
+.m3-app-bar--collapse .m3-app-bar__title-group--expanded {
+  opacity: calc(1 - var(--m3-app-bar-title-alpha));
+}
+
+.m3-app-bar--collapse .m3-app-bar__title-group--collapsed {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: calc(
+    var(--m3-app-bar-icon-button-size) + var(--m3-app-bar-title-inset)
+  );
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  block-size: var(--m3-app-bar-collapsed-height);
+  opacity: var(--m3-app-bar-title-alpha);
+  pointer-events: none;
+}
+
+.m3-app-bar--collapse
+  .m3-app-bar__title-group--collapsed
+  .m3-app-bar__title {
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+}
+
 /* --- Navegación y acciones ----------------------------------------------- */
 
 .m3-app-bar__leading {

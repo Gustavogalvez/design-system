@@ -149,7 +149,7 @@ implica respaldo.
 
 | Componente | Clase raíz | Comportamiento |
 |---|---|---|
-| App bar | `.m3-app-bar` | — |
+| App bar | `.m3-app-bar` | `behaviors/app-bar.js` (colapso) |
 | Badge | `.m3-badge` | — |
 | Bottom sheet | `.m3-bottom-sheet` | `behaviors/bottom-sheet.js` |
 | Button | `.m3-button` | — |
@@ -294,6 +294,33 @@ barra crece hasta 720 y el margen se cierra (Compose 1.5 no lo anima). La
 vista admite `m3-search-view--contained` para centrar el contenido en 720, y
 `m3-app-bar--with-search` coloca la barra entre navegación y acciones con 8 de
 aire. `behaviors/search.js` sigue gestionando apertura, foco y `Escape`.
+
+### App bar
+
+```html
+<header class="m3-app-bar m3-app-bar--medium-flexible m3-app-bar--collapse"
+        data-m3-app-bar>
+  …
+  <div class="m3-app-bar__title-group m3-app-bar__title-group--expanded">…</div>
+  <div class="m3-app-bar__title-group m3-app-bar__title-group--collapsed"
+       aria-hidden="true">…</div>
+</header>
+```
+
+`--collapse` baja medium/large flexible de 112/120 a 64 al desplazar. El
+behavior mide el scroll, escribe `--m3-app-bar-collapse` y
+`--m3-app-bar-title-alpha`, alterna `aria-hidden` entre las dos copias del
+título y hace snap a 0/1 al soltar. Sin JS la barra queda expandida. El
+contenedor de scroll se toma de `[data-m3-app-bar-scroll]` o del ancestro con
+overflow.
+
+### Toolbar
+
+`m3-toolbar` docked, floating y `--vibrant`. Con
+`data-m3-toolbar-overflow` el behavior mide las acciones directas y mueve las
+que no caben a un `m3-menu` anclado al indicador `more_horiz`; el roving
+tabindex ignora las ocultas y el menú conserva foco, flechas y cierre. En una
+toolbar flotante el indicador reserva su caja de 40.
 
 ### Tarjeta
 

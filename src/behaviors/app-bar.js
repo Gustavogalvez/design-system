@@ -1,0 +1,273 @@
+/**
+ * App bar — colapso flexible por scroll (ESM, sin dependencias).
+ *
+ * El CSS describe las alturas y el crossfade; este módulo mide el scroll y
+ * escribe dos variables en la raíz:
+ *
+ *   --m3-app-bar-collapse       0 (expandida) … 1 (colapsada)
+ *   --m3-app-bar-title-alpha    opacidad de la copia colapsada del título
+ *
+ * La altura, el padding, el gap y las opacidades se derivan de esas variables
+ * en `app-bar.css`. Sin este módulo la barra queda expandida (el CSS solo
+ * aplica el colapso a `.m3-app-bar--collapse` y el valor por defecto es 0).
+ *
+ * Contrato:
+ *
+ *   <header class="m3-app-bar m3-app-bar--medium-flexible
+ *                  m3-app-bar--collapse" data-m3-app-bar>
+ *     …
+ *     <div class="m3-app-bar__title-group m3-app-bar__title-group--expanded">…</div>
+ *     <div class="m3-app-bar__title-group m3-app-bar__title-group--collapsed"
+ *          aria-hidden="true"><h2 class="m3-app-bar__title">…</h2></div>
+ *   </header>
+ *
+ * El contenedor de scroll se toma de `options.scrollContainer`, de
+ * `[data-m3-app-bar-scroll]` o del ancestro con overflow; si no hay, `window`.
+ *
+ * API:
+ *   initAppBar(root, options) → controlador
+ *   initAllAppBars(scope)     → controladores de [data-m3-app-bar]
+ */
+
+const ROOT_SELECTOR = "[data-m3-app-bar], .m3-app-bar--collapse";
+const COLLAPSED_HEIGHT = 64;
+const SETTLE_DELAY = 150;
+const SETTLE_DURATION = 200;
+const INSTANCES = new WeakMap();
+
+function clamp01(value) {
+  return Math.min(1, Math.max(0, value));
+}
+
+/**
+ * Fracción de colapso a partir del scroll. 0 = expandida, 1 = colapsada.
+ * @param {number} scrollTop
+ * @param {number} expandedHeight
+ * @param {number} [collapsedHeight]
+ * @returns {number}
+ */
+export function collapseFraction(
+  scrollTop,
+  expandedHeight,
+  collapsedHeight = COLLAPSED_HEIGHT,
+) {
+  const limit = Math.max(0, expandedHeight - collapsedHeight);
+  if (limit === 0) return 0;
+  return clamp01(scrollTop / limit);
+}
+
+function bezierCoordinate(t, p1, p2) {
+  const u = 1 - t;
+  return 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t;
+}
+
+/**
+ * Resuelve una curva cúbica de Bézier con los puntos de control dados.
+ * Se usa para la copia colapsada del título, que Compose anima con
+ * `CubicBezier(0.8, 0, 0.8, 0.15)`.
+ * @param {number} x1
+ * @param {number} y1
+ * @param {number} x2
+ * @param {number} y2
+ * @param {number} progress 0…1
+ * @returns {number}
+ */
+export function cubicBezier(x1, y1, x2, y2, progress) {
+  const x = clamp01(progress);
+  let t = x;
+  for (let index = 0; index < 8; index += 1) {
+    const current = bezierCoordinate(t, x1, x2) - x;
+    if (Math.abs(current) < 1e-6) break;
+    const u = 1 - t;
+    const derivative = 3 * u * u * x1 + 6 * u * t * (x2 - x1) + 3 * t * t * (1 - x2);
+    if (Math.abs(derivative) < 1e-6) break;
+    t = clamp01(t - current / derivative);
+  }
+  return bezierCoordinate(t, y1, y2);
+}
+
+/**
+ * Opacidades de las dos copias del título.
+ * @param {number} fraction
+ * @returns {{expanded: number, collapsed: number}}
+ */
+export function titleAlphas(fraction) {
+  const value = clamp01(fraction);
+  return {
+    expanded: 1 - value,
+    collapsed: cubicBezier(0.8, 0, 0.8, 0.15, value),
+  };
+}
+
+/**
+ * Destino del snap al soltar: 0 o 1, salvo que ya esté en un extremo.
+ * @param {number} fraction
+ * @returns {number}
+ */
+export function settleTarget(fraction) {
+  if (fraction <= 0.01) return 0;
+  if (fraction >= 0.99) return 1;
+  return fraction < 0.5 ? 0 : 1;
+}
+
+function nearestScrollable(element) {
+  let node = element.parentElement;
+  while (node && node !== document.documentElement) {
+    const overflow = getComputedStyle(node).overflowY;
+    if (
+      (overflow === "auto" || overflow === "scroll" || overflow === "overlay") &&
+      node.scrollHeight > node.clientHeight
+    ) {
+      return node;
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
+
+function readScroll(container) {
+  return container ? container.scrollTop : window.scrollY;
+}
+
+function prefersReducedMotion() {
+  return (
+    typeof matchMedia === "function" &&
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+/**
+ * Conecta una app bar. Idempotente por raíz.
+ * @param {Element} root
+ * @param {{ scrollContainer?: Element | null }} [options]
+ */
+export function initAppBar(root, options = {}) {
+  const element = root?.matches?.(ROOT_SELECTOR)
+    ? root
+    : root?.querySelector?.(ROOT_SELECTOR);
+  if (!element) {
+    throw new TypeError("initAppBar: no se encontró la app bar");
+  }
+  if (INSTANCES.has(element)) return INSTANCES.get(element);
+
+  const scrollContainer =
+    options.scrollContainer ?? nearestScrollable(element) ?? null;
+  /* Se mide con la barra expandida: el token no cubre subtítulos ni títulos
+     que envuelven, y si la página carga ya desplazada el alto actual sería el
+     colapsado. */
+  element.style.setProperty("--m3-app-bar-collapse", "0");
+  const tokenHeight = Number.parseFloat(
+    getComputedStyle(element).getPropertyValue("--m3-app-bar-height"),
+  );
+  const measuredHeight = element.getBoundingClientRect().height;
+  const limitSource = Math.max(
+    measuredHeight,
+    Number.isFinite(tokenHeight) ? tokenHeight : 0,
+  );
+
+  const expandedGroup = element.querySelector(
+    ".m3-app-bar__title-group--expanded",
+  );
+  const collapsedGroup = element.querySelector(
+    ".m3-app-bar__title-group--collapsed",
+  );
+
+  let current = 0;
+  let frame = 0;
+  let settleTimer = 0;
+  let snapping = false;
+
+  function apply(fraction) {
+    current = clamp01(fraction);
+    const alphas = titleAlphas(current);
+    element.style.setProperty("--m3-app-bar-collapse", String(current));
+    element.style.setProperty(
+      "--m3-app-bar-title-alpha",
+      String(alphas.collapsed),
+    );
+    const collapsed = current >= 0.5;
+    element.toggleAttribute("data-m3-app-bar-collapsed", collapsed);
+    expandedGroup?.setAttribute("aria-hidden", String(collapsed));
+    collapsedGroup?.setAttribute("aria-hidden", String(!collapsed));
+  }
+
+  function update() {
+    if (snapping) return;
+    apply(collapseFraction(readScroll(scrollContainer), limitSource));
+    clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(settle, SETTLE_DELAY);
+  }
+
+  function settle() {
+    if (
+      snapping ||
+      prefersReducedMotion() ||
+      current <= 0.01 ||
+      current >= 0.99
+    ) {
+      return;
+    }
+    const from = current;
+    const target = settleTarget(current);
+    const start = performance.now();
+    snapping = true;
+
+    const step = (now) => {
+      const progress = Math.min(1, (now - start) / SETTLE_DURATION);
+      const eased = 1 - (1 - progress) ** 3;
+      apply(from + (target - from) * eased);
+      if (progress < 1) {
+        frame = requestAnimationFrame(step);
+      } else {
+        snapping = false;
+        frame = 0;
+      }
+    };
+
+    frame = requestAnimationFrame(step);
+  }
+
+  const listener = () => update();
+  const source = scrollContainer ?? window;
+  source.addEventListener("scroll", listener, { passive: true });
+  update();
+
+  const controller = {
+    element,
+    destroy() {
+      source.removeEventListener("scroll", listener);
+      clearTimeout(settleTimer);
+      if (frame) cancelAnimationFrame(frame);
+      element.style.removeProperty("--m3-app-bar-collapse");
+      element.style.removeProperty("--m3-app-bar-title-alpha");
+      element.removeAttribute("data-m3-app-bar-collapsed");
+      expandedGroup?.removeAttribute("aria-hidden");
+      INSTANCES.delete(element);
+    },
+  };
+
+  INSTANCES.set(element, controller);
+  return controller;
+}
+
+/**
+ * Inicializa todas las app bars colapsables del ámbito.
+ * @param {Document | Element} [scope]
+ */
+export function initAllAppBars(scope = document) {
+  const roots = [];
+  if (scope instanceof Element && scope.matches(ROOT_SELECTOR)) roots.push(scope);
+  roots.push(...scope.querySelectorAll(ROOT_SELECTOR));
+  return roots.map((element) => initAppBar(element));
+}
+
+if (typeof document !== "undefined" && !globalThis.__M3_MANUAL_INIT__) {
+  const boot = () => {
+    if (document.querySelector(ROOT_SELECTOR)) initAllAppBars();
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
+  } else {
+    boot();
+  }
+}
