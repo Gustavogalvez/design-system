@@ -96,8 +96,10 @@ test("la documentación declara los P3 aceptados", () => {
   assert.match(colors, /surface-tint/);
   const contrast = readme
     .split("\n")
-    .find((line) => line.includes("prefers-contrast"));
-  assert.match(contrast ?? "", /no está implementado/i);
+    .find((line) => line.includes("prefers-contrast: more"));
+  assert.match(contrast ?? "", /prefers-contrast: more/);
+  assert.match(readme, /src\/contrast\.css/);
+  assert.match(readme, /≥7:1/);
   assert.match(readme, /switch.*radio|radio.*switch/is);
   assert.match(readme, /effects-fast|150 ms/);
 });

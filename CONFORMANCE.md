@@ -1,6 +1,6 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-06** · Base: `@gustavogalveza/design-system@0.14.0` ·
+> Fecha: **2026-12-06** · Base: `@gustavogalveza/design-system@0.15.0` ·
 > Alcance: adaptación web token-first, no un port de Android.
 
 Este documento responde a una pregunta concreta: **qué tan fiel es el paquete a
@@ -11,13 +11,13 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 91 pruebas y Playwright 81 en la matriz (8 capturas + 61 Chromium + 6 Firefox + 6 WebKit); `test:ci` 73.
+La suite pasa 95 pruebas y Playwright 92 en la matriz (9 capturas + 71 Chromium + 6 Firefox + 6 WebKit); `test:ci` 83.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
 | Prioridad | Brecha | Por qué importa |
 |---|---|---|
-| **P3** | Cobertura y exactitud | Vectores exactos del loading, bottom app bar, drag handle y `prefers-contrast`. |
+| **P3** | Cobertura y exactitud | Bottom app bar (sin producto) y lector de pantalla real. |
 
 **Decisión recomendada:** no perseguir paridad pixel a pixel con Compose. Los
 P1 de motion (0.7.0), button group (0.8.0), wavy progress + shapes (0.9.0) y
@@ -70,7 +70,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Movimiento | **Cumple (curvas)** | Curvas spring generadas en `src/tokens.css:299-331`; 16 duraciones y fallback en `src/tokens.css:205-257` | Las curvas `linear()` se generan desde damping/stiffness de Compose y se activan bajo `@supports`; sin soporte queda `cubic-bezier`. Umbral de asentamiento 0,1 % (Compose usa 1 %), documentado como divergencia web. La física interrumpible queda como WAAPI opcional P3. | — |
 | Elevación | **Cumple** | Niveles 0–5 en `src/tokens.css:261-266` | La sombra exacta es traducción web; no se promete dp. | — |
 | Capas de estado | **Cumple** | `--state-*` en `src/tokens.css:269-272` | — | — |
-| Contraste del usuario | **No cumple** | README declara `prefers-contrast` no soportado | Implementar un bloque de alto contraste o mantenerlo como límite explícito. | P3 |
+| Contraste del usuario | **Cumple** | `src/contrast.css`: `prefers-contrast: more` (≥7:1, foco 4 px, bordes) y `forced-colors`; pruebas computadas | El contenido deshabilitado se vuelve plenamente legible (se distingue por semántica/cursor). | — |
 | Densidad | **Parcial** | `--density-1/2/3` solo en segmented (`src/components/segmented-button.css:271-280`) | No hay densidad global; se decide por componente. | P3 |
 
 ## Matriz de componentes Expressive
@@ -130,7 +130,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 5. Split button (animación de ancho) y carousel (parallax), si el producto los necesita.
 6. Densidad por componente (hoy solo segmented) o exclusión explícita.
 7. ~~Vectores exactos del loading indicator~~: hecho en 0.14.0 (muestreo de los cubics exactos).
-8. `prefers-contrast: more` o declaración definitiva de no soporte.
+8. ~~`prefers-contrast: more`~~: hecho en 0.15.0 (`src/contrast.css`), con `forced-colors`.
 9. Bottom app bar, si el producto la necesita; drag handle independiente hecho en 0.14.0.
 10. Previews de estados que aún no se demuestran (los ejes variables ya están).
 11. Comparativa documentada con kits web de terceros, sin adoptarlos como canon.
@@ -147,9 +147,10 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **D. Variantes 1.5** | **Hecho en 0.10.0**: app bar, toolbar, search, chips, text fields, menús, listas, time picker vibrant y caret. | Tests de estados/geometría y previews; el scroll llegó en 0.12.0; pendiente lector de pantalla real; matriz en 0.12.1. |
 | **E. Calidad** | **Hecho en 0.11.0**: ejes `GRAD`/`wdth`/`slnt`, preview, fixture visual y capturas Playwright (7), docs y release. | Suite 77/77 + 7 capturas en 0.11.0; matriz en 0.12.1; pendiente lector de pantalla real. |
 | **F. Time scroll** | **Hecho en 0.12.0**: columnas 100×120 con slot 52, snap, teclado, periodo y `time-scroll.js`; sin bucle infinito. | Tests puros y Playwright (6) en Chromium, Firefox y WebKit; axe WCAG 2.1 A/AA; pendiente lector de pantalla real. |
-| **G. Matriz y CI** | **Hecho en 0.12.1–0.12.2**: Playwright en Chromium/Firefox/WebKit, axe, workflow de GitHub Actions (unitarios + `test:ci`), caché y artefactos. | 81/81 en local; CI verde en push y PR; sin capturas pixel en CI (puerta local). |
-| **H. Accesibilidad** | **Hecho en 0.13.0**: axe en 45 páginas, 7 overlays con foco/Tab/Escape/retorno y regiones con scroll alcanzables. | `test:visual` 69; `test:ci` 73; pendiente lector de pantalla real. |
-| **I. Vectores exactos** | **Hecho en 0.14.0**: 35 formas exactas opt-in, siluetas del loading muestreadas de los cubics y drag handle independiente. | 91/91; `test:matrix` 81; bottom app bar no (sin producto). |
+| **G. Matriz y CI** | **Hecho en 0.12.1–0.12.2**: Playwright en Chromium/Firefox/WebKit, axe, workflow de GitHub Actions (unitarios + `test:ci`), caché y artefactos. | 92/92 en local; CI verde en push y PR; sin capturas pixel en CI (puerta local). |
+| **H. Accesibilidad** | **Hecho en 0.13.0**: axe en 45 páginas, 7 overlays con foco/Tab/Escape/retorno y regiones con scroll alcanzables. | `test:visual` 80; `test:ci` 83; pendiente lector de pantalla real. |
+| **I. Vectores exactos** | **Hecho en 0.14.0**: 35 formas exactas opt-in, siluetas del loading muestreadas de los cubics y drag handle independiente. | 95/95; `test:matrix` 92; bottom app bar no (sin producto). |
+| **J. Alto contraste** | **Hecho en 0.15.0**: `prefers-contrast: more` (textos ≥7:1, foco 4 px, bordes) y `forced-colors` en `src/contrast.css`. | 95/95; `test:matrix` 92; 9 capturas. |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
 button group ni shapes con tipografía.
@@ -185,8 +186,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **91/91**; Playwright → **81** en Chromium/Firefox/WebKit; `test:ci` 73.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (73: comportamiento, axe y overlays en Chromium + scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 8 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **95/95**; Playwright → **92** en Chromium/Firefox/WebKit; `test:ci` 83.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (83: comportamiento, axe y overlays en Chromium + scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 9 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

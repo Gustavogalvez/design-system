@@ -51,12 +51,17 @@ export default defineConfig({
         "**/a11y-overlays.spec.mjs",
         "**/preview-a11y.spec.mjs",
         "**/drag-handle.spec.mjs",
+        "**/contrast.spec.mjs",
       ],
     },
     {
       name: "chromium-visual",
       use: { browserName: "chromium" },
-      testMatch: ["**/visual.spec.mjs", "**/shapes.spec.mjs"],
+      testMatch: [
+        "**/visual.spec.mjs",
+        "**/shapes.spec.mjs",
+        "**/contrast-visual.spec.mjs",
+      ],
     },
     {
       name: "firefox",

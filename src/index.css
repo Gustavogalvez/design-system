@@ -41,3 +41,5 @@
 @import "./components/time-picker.css";
 @import "./components/toolbar.css";
 @import "./components/tooltip.css";
+
+@import "./contrast.css";

@@ -1,0 +1,111 @@
+/* ==========================================================================
+   Alto contraste — `prefers-contrast: more` y `forced-colors`
+   Sube el contraste de los textos secundarios y de los estados deshabilitados,
+   refuerza el anillo de foco y separa con borde las superficies que en modo
+   normal se distinguen solo por tono. Se importa al final para ganar la
+   cascada sobre los componentes; si cargas CSS de componentes por separado,
+   enlaza este archivo después de ellos.
+   ========================================================================== */
+
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme],
+  [data-mode],
+  [data-theme][data-mode] {
+    /* Texto secundario al nivel del primario; bordes al nivel del outline.
+       `!important` gana al bloque automático de colors.css (0,3,1) y a un
+       componente cargado después de index.css. */
+    --md-sys-color-on-surface-variant: var(--md-sys-color-on-surface) !important;
+    --md-sys-color-outline-variant: var(--md-sys-color-outline) !important;
+  }
+
+  :focus-visible {
+    outline: 4px solid var(--md-sys-color-on-surface) !important;
+    outline-offset: 2px;
+  }
+
+  /* Superficies que en modo normal se separan por elevación o tono. */
+  :is(
+    .m3-card,
+    .m3-dialog,
+    .m3-menu,
+    .m3-fab-menu,
+    .m3-snackbar,
+    .m3-tooltip,
+    .m3-bottom-sheet--modal,
+    .m3-side-sheet--modal,
+    .m3-navigation-drawer--modal
+  ) {
+    border: 1px solid var(--md-sys-color-outline) !important;
+  }
+
+  /* Contenido deshabilitado: sin la atenuación del 38 %. */
+  .m3-list__item--disabled > .m3-list__row,
+  .m3-list__item[aria-disabled="true"] > .m3-list__row,
+  .m3-list__row:disabled,
+  .m3-list__row[aria-disabled="true"] {
+    opacity: 1 !important;
+  }
+
+  :is(
+    .m3-progress--disabled,
+    .m3-progress[aria-disabled="true"],
+    .m3-progress:has(.m3-progress__bar[aria-disabled="true"])
+  ) {
+    opacity: 1 !important;
+  }
+
+  .m3-slider {
+    --_disabled-38: var(--md-sys-color-on-surface) !important;
+  }
+
+  .m3-slider:has(.m3-slider__input:disabled) {
+    --_on-text: var(--md-sys-color-on-surface) !important;
+    --_muted: var(--md-sys-color-on-surface) !important;
+  }
+
+  /* Checkbox y radio pintan la etiqueta y el indicador desde variables
+     locales, no desde el color del input. */
+  .m3-checkbox:has(.m3-checkbox__input:disabled) {
+    --_m3-checkbox-disabled: var(--md-sys-color-on-surface) !important;
+    --m3-checkbox-label-color: var(--md-sys-color-on-surface) !important;
+  }
+
+  .m3-radio:has(.m3-radio__input:disabled) {
+    --_m3-radio-disabled: var(--md-sys-color-on-surface) !important;
+  }
+
+  :disabled {
+    color: var(--md-sys-color-on-surface) !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  /* Los bordes y las formas dejan de depender de tokens de color. */
+  :is(
+    .m3-card,
+    .m3-dialog,
+    .m3-menu,
+    .m3-fab-menu,
+    .m3-snackbar,
+    .m3-tooltip,
+    .m3-bottom-sheet--modal,
+    .m3-side-sheet--modal,
+    .m3-navigation-drawer--modal
+  ) {
+    border: 1px solid CanvasText !important;
+  }
+
+  :is(.m3-shape, .m3-shape-exact) {
+    background-color: CanvasText;
+  }
+
+  .m3-loading-indicator__arc {
+    fill: CanvasText;
+  }
+}

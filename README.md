@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml)
 
-**Versión actual: 0.14.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
+**Versión actual: 0.15.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
 
 > Implementación independiente y **no oficial**. No está afiliada, respaldada ni
 > patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
@@ -105,6 +105,15 @@ se degrada en silencio, así que conviene saber qué se pierde.
 | `position-area` | 3 archivos | Menús y desplegables centrados por el navegador |
 | `mask-image` con SVG | Wavy progress | La onda desaparece y queda una barra plana de 10 px |
 | `:modal`, `container-type`, `interpolate-size` | 3 / 1 / 1 | Sin bloqueo de fondo, sin escalado por columna, sin animación de ancho |
+
+### Alto contraste
+
+`src/contrast.css` se importa al final del paquete y responde a
+`prefers-contrast: more`: sube los textos secundarios y deshabilitados a
+≥7:1, refuerza el foco a 4 px y añade borde a las superficies que solo se
+separaban por tono. Con `forced-colors: active` usa `Highlight`, `CanvasText`
+y bordes del sistema (incluidas las formas y el loading). Si cargas CSS de
+componentes por separado, enlaza `contrast.css` después de ellos.
 
 Probado en navegador real (Chrome/Edge 158) y, de forma automatizada, en
 Chromium, Firefox y WebKit (Playwright 1.65.2). Las demás líneas son la versión
@@ -657,8 +666,9 @@ del componente y no afecta al uso.
 - **Roles legacy**: `background`, `on-background`, `surface-variant` y
   `surface-tint` se conservan por compatibilidad con M2. La UI nueva usa
   `surface`, `on-surface` y los `surface-container-*`.
-- **Contraste**: `prefers-contrast: more` no está implementado. El paquete
-  entrega el nivel estándar y no sustituye automáticamente los roles suaves.
+- **Contraste**: `prefers-contrast: more` y `forced-colors: active` se cubren
+  en `src/contrast.css` (textos ≥7:1, foco y bordes); el nivel estándar no se
+  altera sin la preferencia.
 - **Controles pequeños**: switch y radio animan el color con `effects-fast`
   (150 ms) para no desincronizarse del pomo o del transform; el resto de
   controles de selección usa `effects-default` (230 ms con spring; 200 ms de
@@ -670,7 +680,7 @@ del componente y no afecta al uso.
 npm test
 ```
 
-La suite tiene 91 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 95 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
@@ -690,7 +700,7 @@ npm run test:visual:update        # regenera las capturas de Chromium
 ```
 
 Cubre 320/600/1440, claro/oscuro, RTL, texto al 200 % y reduced motion con
-`preview/visual.html` y la galería de formas exactas (8 capturas, solo
+`preview/visual.html` y la galería de formas exactas (9 capturas, solo
 Chromium como referencia pixel a pixel) y 6 pruebas del time picker scroll que se ejecutan en **los tres
 motores**: comportamiento, 320 px, destroy, contenedor oculto, teclado
 repetido y reduced motion. En Firefox/WebKit se comprueba geometría y estado
@@ -706,12 +716,12 @@ La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (73 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (83 pruebas)
 ejecuta el comportamiento, axe y los overlays en el proyecto `chromium` y el
 scroll en Firefox/WebKit;
-las 8 capturas viven en `chromium-visual` y son una puerta local en Chromium
+las 9 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas dependen de las fuentes de Google de
 las previews: si el CDN sirve otra revisión, el fallo es visible y se corrige
 regenerando la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **81** pruebas (8 capturas,
-61 Chromium, 6 Firefox y 6 WebKit); `test:visual` ejecuta 69 y `test:ci` 73.
+regenerar las capturas de Chromium. La matriz suma **92** pruebas (9 capturas,
+71 Chromium, 6 Firefox y 6 WebKit); `test:visual` ejecuta 80 y `test:ci` 83.
