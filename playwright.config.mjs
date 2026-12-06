@@ -1,5 +1,11 @@
 import { defineConfig } from "@playwright/test";
 
+// El rasterizado de fuentes cambia entre la Debian local y el runner de
+// GitHub (mismo Chromium, distinto fontconfig). En CI se tolera ese ruido de
+// color por píxel; el número de píxeles distintos sigue acotado y en local el
+// umbral permanece estricto.
+const isCI = Boolean(process.env.CI);
+
 export default defineConfig({
   testDir: "./tests/visual",
   testMatch: "**/*.spec.mjs",
@@ -19,7 +25,7 @@ export default defineConfig({
     toHaveScreenshot: {
       maxDiffPixelRatio: 0.001,
       maxDiffPixels: 20,
-      threshold: 0.03,
+      threshold: isCI ? 0.35 : 0.03,
       animations: "disabled",
       caret: "hide",
       scale: "css",

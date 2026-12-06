@@ -14,6 +14,9 @@ Integración continua.
   - **Matriz** en Node 22: caché de navegadores, `playwright install --with-deps`
     para Chromium/Firefox/WebKit y `npm run test:matrix` (28 + axe).
 - Artefacto `test-results/` cuando la matriz falla y badge de CI en el README.
+- En CI el umbral por píxel de las capturas sube a 0.35 (frente a 0.03 en
+  local) para absorber el rasterizado del runner; el máximo de píxeles
+  distintos sigue en 20, así que un cambio de layout o color real falla.
 
 ### Verificación
 
