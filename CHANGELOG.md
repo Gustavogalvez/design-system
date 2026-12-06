@@ -3,6 +3,29 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.12.2 — 2026-12-06
+
+Integración continua.
+
+### Añadido
+
+- `.github/workflows/ci.yml`: dos trabajos en cada push a `main` y en cada PR.
+  - **Unitarios** en Node 22: `npm ci` + `npm test` (81).
+  - **Matriz** en Node 22: caché de navegadores, `playwright install --with-deps`
+    para Chromium/Firefox/WebKit y `npm run test:ci` (21: comportamiento y axe
+    en los tres motores).
+- Artefacto `test-results/` (nombre por intento) cuando la matriz falla,
+  con traza y captura solo en fallo, y timeout de 10/20 min por trabajo.
+- Proyectos separados: `chromium-visual` (7 capturas) y `chromium`
+  (comportamiento + axe). `test:ci` ejecuta `chromium` + Firefox + WebKit (21)
+  y no compara píxeles; las capturas siguen siendo una puerta local estricta
+  en Chromium (umbral 0.03). Así no hay un umbral laxo que deje pasar cambios
+  de color en el runner.
+
+### Verificación
+
+- YAML validado; los mismos comandos pasan en local: 81/81 y 28/28.
+
 ## 0.12.1 — 2026-12-06
 
 Matriz de navegadores y accesibilidad automatizada.
@@ -26,7 +49,7 @@ Matriz de navegadores y accesibilidad automatizada.
 ### Verificación
 
 - `npm test` → 81/81.
-- `npm run test:matrix` → 28 (13 Chromium + 3 axe + 6 Firefox + 6 WebKit).
+- `npm run test:matrix` → 28 (7 capturas + 9 Chromium + 6 Firefox + 6 WebKit); `test:ci` → 21.
 - `npm run test:visual` → 16 (7 capturas + 6 scroll + 3 axe).
 
 

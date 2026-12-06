@@ -1,6 +1,8 @@
 # @gustavogalveza/design-system
 
-**Versión actual: 0.12.1.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
+[![CI](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml)
+
+**Versión actual: 0.12.2.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
 
 > Implementación independiente y **no oficial**. No está afiliada, respaldada ni
 > patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
@@ -664,7 +666,8 @@ La regresión visual es una suite aparte con Playwright y un fixture determinist
 ```bash
 npx playwright install chromium firefox webkit   # una vez por máquina
 npm run test:visual               # capturas + comportamiento en Chromium
-npm run test:matrix               # Chromium + Firefox + WebKit
+npm run test:matrix               # todo: capturas + comportamiento + axe
+npm run test:ci                   # comportamiento + axe, sin capturas (CI)
 npm run test:visual:update        # regenera las capturas de Chromium
 ```
 
@@ -680,5 +683,13 @@ picker devuelve `color-contrast` como *incomplete* por elementos solapados:
 ese contraste concreto no queda afirmado. Las capturas viven en
 `tests/visual/__screenshots__/<motor>/`.
 La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
-sigue funcionando en Node 18. Una actualización de fuente o motor puede requerir
+sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
+en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
+CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (21 pruebas)
+ejecuta el comportamiento y axe en los tres motores con el proyecto `chromium`;
+las 7 capturas viven en `chromium-visual` y son una puerta local en Chromium
+(`test:visual`, umbral 0.03). Las capturas dependen de las fuentes de Google de
+las previews: si el CDN sirve otra revisión, el fallo es visible y se corrige
+regenerando la base. Una actualización de fuente o motor puede requerir
 regenerar las capturas de Chromium.

@@ -1,5 +1,10 @@
 import { defineConfig } from "@playwright/test";
 
+// Las capturas pixel a pixel son una puerta local en Chromium: el rasterizado
+// del runner de GitHub (fontconfig distinto) no reproduce la base de Debian.
+// CI ejecuta comportamiento y axe en los tres motores; el proyecto
+// chromium-visual (capturas) queda fuera de test:ci. Ver README.
+
 export default defineConfig({
   testDir: "./tests/visual",
   testMatch: "**/*.spec.mjs",
@@ -14,6 +19,8 @@ export default defineConfig({
     viewport: { width: 600, height: 900 },
     deviceScaleFactor: 1,
     colorScheme: "dark",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
   },
   expect: {
     toHaveScreenshot: {
@@ -28,14 +35,23 @@ export default defineConfig({
   webServer: {
     command: "python3 -m http.server 8091",
     url: "http://127.0.0.1:8091/preview/visual.html",
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.CI,
     timeout: 15_000,
   },
   // Las capturas pixel a pixel siguen siendo el contrato de Chromium: fuentes
   // y antialiasing cambian por motor. El comportamiento y la geometría se
   // verifican en los tres.
   projects: [
-    { name: "chromium", use: { browserName: "chromium" } },
+    {
+      name: "chromium",
+      use: { browserName: "chromium" },
+      testMatch: ["**/time-scroll.spec.mjs", "**/a11y.spec.mjs"],
+    },
+    {
+      name: "chromium-visual",
+      use: { browserName: "chromium" },
+      testMatch: "**/visual.spec.mjs",
+    },
     {
       name: "firefox",
       use: { browserName: "firefox" },
