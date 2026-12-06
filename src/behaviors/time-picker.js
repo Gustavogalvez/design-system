@@ -57,6 +57,8 @@
  * Sin dependencias, ESM. El CSS no importa este archivo.
  */
 
+import { initTimeScroll } from "./time-scroll.js";
+
 const REGISTRY = new WeakMap();
 const MINUTE_STEP = 5;
 
@@ -154,6 +156,8 @@ export function initTimePicker(root, options = {}) {
   const toggleIcon = root.querySelector("[data-m3-time-picker-toggle-icon]");
   const status = root.querySelector("[data-m3-time-picker-status]");
   const output = root.querySelector("input[data-m3-time-picker-output]");
+  const scrollRoot = root.querySelector("[data-m3-time-scroll]");
+  const hasScroll = Boolean(scrollRoot);
 
   const initialValue =
     options.value ??
@@ -167,8 +171,9 @@ export function initTimePicker(root, options = {}) {
     (options.field ?? root.getAttribute("data-field")) === "minute"
       ? "minute"
       : "hour";
-  let view =
-    (options.view ?? root.getAttribute("data-view")) === "input"
+  let view = hasScroll
+    ? "scroll"
+    : (options.view ?? root.getAttribute("data-view")) === "input"
       ? "input"
       : "dial";
   const autoAdvance = options.autoAdvance !== false;
@@ -185,6 +190,7 @@ export function initTimePicker(root, options = {}) {
      interpolación de CSS tome siempre el camino corto. Solo afecta a la
      animación: el valor de la hora no se toca. */
   let dialAngle = null;
+  let scrollController = null;
 
   function shortAngle(target) {
     if (dialAngle === null) return target; // primer render: sin giro de entrada
@@ -272,6 +278,7 @@ export function initTimePicker(root, options = {}) {
     const value24 = `${pad2(state.hours)}:${pad2(state.minutes)}`;
     if (output) output.value = value24;
     root.setAttribute("data-value", value24);
+    scrollController?.setTime(state.hours, state.minutes);
 
     if (!emit) return;
 
@@ -345,7 +352,11 @@ export function initTimePicker(root, options = {}) {
   }
 
   function setView(next, { focus = true } = {}) {
-    const value = next === "input" ? "input" : "dial";
+    const value = hasScroll
+      ? "scroll"
+      : next === "input"
+        ? "input"
+        : "dial";
     view = value;
 
     for (const element of views) {
@@ -368,7 +379,16 @@ export function initTimePicker(root, options = {}) {
       toggleIcon.textContent = value === "dial" ? "keyboard" : "schedule";
     }
 
+    if (hasScroll) scrollController?.refresh();
+
     if (!focus) return;
+
+    if (hasScroll) {
+      scrollRoot
+      .querySelector("[data-m3-time-scroll-list]")
+      ?.focus({ preventScroll: true });
+      return;
+    }
 
     if (value === "input") {
       (field === "minute" ? minuteInput : hourInput)?.focus();
@@ -573,10 +593,36 @@ export function initTimePicker(root, options = {}) {
       root.removeEventListener("focusin", onFocusIn);
       root.removeEventListener("input", onInput);
       root.removeEventListener("change", onChange);
+      visibilityObserver?.disconnect();
+      visibilityObserver = null;
+
+      scrollController?.destroy();
+      scrollController = null;
       REGISTRY.delete(root);
       return true;
     },
   };
+
+  let visibilityObserver = null;
+  if (hasScroll) {
+    scrollController = initTimeScroll(scrollRoot, {
+      hours: state.hours,
+      minutes: state.minutes,
+      onChange: ({ hour, minute }) => {
+        state.hours = (hour % 12) + (state.hours >= 12 ? 12 : 0);
+        state.minutes = minute;
+        render({ source: "scroll" });
+      },
+    });
+    if (typeof ResizeObserver === "function") {
+      visibilityObserver = new ResizeObserver(() => {
+        if (root.getBoundingClientRect().width > 0) {
+          scrollController?.refresh();
+        }
+      });
+      visibilityObserver.observe(root);
+    }
+  }
 
   // Estado inicial sin evento: el consumidor aún no ha podido suscribirse.
   render({ emit: false, source: "init" });

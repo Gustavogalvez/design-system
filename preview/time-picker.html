@@ -274,6 +274,109 @@
       </section>
 
       <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Acoplado · scroll</h2>
+        <p class="note m3-type-body-medium">
+          <code>TimeScroll</code>: columnas de 100 × 120 con ítems de 52 y snap
+          al centro; el seleccionado crece a <code>display-large</code>. Las
+          opciones se generan de 01–12 y 00–59; sin bucle infinito (límite).
+        </p>
+        <div class="showcase">
+          <div class="frame">
+            <div
+              class="m3-time-picker m3-time-picker--docked m3-time-picker--scroll"
+              id="tp-scroll"
+              role="group"
+              aria-labelledby="tp-scroll-label"
+              data-m3-time-picker
+              data-value="10:10"
+              data-view="scroll"
+            >
+              <div class="m3-time-picker__header">
+                <p class="m3-time-picker__label" id="tp-scroll-label">
+                  Hora de la alarma
+                </p>
+                <p class="visually-hidden" role="status" data-m3-time-picker-status>
+                  10:10 AM
+                </p>
+              </div>
+
+              <div
+                class="m3-time-picker__view m3-time-picker__view--scroll"
+                data-m3-time-picker-view="scroll"
+              >
+                <div class="m3-time-picker__scroll" data-m3-time-scroll>
+                  <div
+                    class="m3-time-picker__scroll-field"
+                    data-m3-time-scroll-field="hour"
+                    data-min="1"
+                    data-max="12"
+                    data-label="Hora"
+                  >
+                    <div
+                      class="m3-time-picker__scroll-list"
+                      data-m3-time-scroll-list
+                      role="listbox"
+                      aria-label="Hora"
+                      tabindex="0"
+                    ></div>
+                  </div>
+                  <span class="m3-time-picker__scroll-separator" aria-hidden="true">:</span>
+                  <div
+                    class="m3-time-picker__scroll-field"
+                    data-m3-time-scroll-field="minute"
+                    data-min="0"
+                    data-max="59"
+                    data-label="Minuto"
+                  >
+                    <div
+                      class="m3-time-picker__scroll-list"
+                      data-m3-time-scroll-list
+                      role="listbox"
+                      aria-label="Minuto"
+                      tabindex="0"
+                    ></div>
+                  </div>
+                  <div class="m3-time-picker__period" role="group" aria-label="Periodo de la hora">
+                    <button
+                      class="m3-time-picker__period-button"
+                      type="button"
+                      data-m3-time-picker-period-button="AM"
+                      aria-pressed="true"
+                    >
+                      AM
+                    </button>
+                    <button
+                      class="m3-time-picker__period-button"
+                      type="button"
+                      data-m3-time-picker-period-button="PM"
+                      aria-pressed="false"
+                    >
+                      PM
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="m3-time-picker__actions">
+                <div class="m3-time-picker__actions-group">
+                  <button class="m3-time-picker__action" type="button">Cancelar</button>
+                  <button class="m3-time-picker__action" type="button">OK</button>
+                </div>
+              </div>
+              <input type="hidden" name="tp-scroll" data-m3-time-picker-output />
+            </div>
+          </div>
+          <div class="side">
+            <p class="demo-state" data-status="tp-scroll">10:10 AM</p>
+            <p class="m3-type-body-small">
+              Desplaza o usa las flechas sobre una columna; el valor y el
+              <code>time-picker:change</code> se actualizan al asentar.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Acoplado · entrada de texto</h2>
         <div class="showcase">
           <div class="frame">

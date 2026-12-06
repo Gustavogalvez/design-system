@@ -1,6 +1,6 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-05** · Base: `@gustavogalveza/design-system@0.11.0` ·
+> Fecha: **2026-12-05** · Base: `@gustavogalveza/design-system@0.12.0` ·
 > Alcance: adaptación web token-first, no un port de Android.
 
 Este documento responde a una pregunta concreta: **qué tan fiel es el paquete a
@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 77 pruebas y la regresión visual 7 capturas.
+La suite pasa 81 pruebas y Playwright 13 (7 capturas + 6 de comportamiento).
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -21,9 +21,9 @@ La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
 **Decisión recomendada:** no perseguir paridad pixel a pixel con Compose. Los
 P1 de motion (0.7.0), button group (0.8.0), wavy progress + shapes (0.9.0) y
-las variantes Expressive 1.5 (0.10.0) y la calidad/tipografía variable (0.11.0)
-están cerrados; queda el time picker scrollable documentado y el resto como
-adaptación web.
+las variantes Expressive 1.5 (0.10.0), la calidad/tipografía variable (0.11.0)
+y el time picker scroll (0.12.0) están cerrados; el resto queda como adaptación
+web.
 
 ## Referencia canónica
 
@@ -97,7 +97,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Listas | **Cumple (segmented)** | Lista expresiva y `m3-list--segmented` en `src/components/list.css`; `behaviors/list.js` con roving | Gap 2, radios 4/16, seleccionado `secondary-container` y roles radio/checkbox; los iconos bajan a 20 y el radiogroup tiene flechas/Home/End y activación con `m3-list-select`. | — |
 | Checkbox, radio, switch y slider | **Cumple** | Componentes en `src/components/` | Radio/switch usan 150 ms por excepción documentada. | P3 |
 | Date picker, badge, divider | **Cumple** | `src/components/` | Cobertura baseline; no se identificó una variante Expressive 1.5 que cambie el contrato. | — |
-| Time picker y tooltip | **Parcial (scrollable)** | `--vibrant` en `src/components/time-picker.css`; caret 16×8 en `src/components/tooltip.css` | Vibrant y caret implementados; el time picker **scrollable** (pager de 52 dp) queda documentado como límite porque exige sincronizar índice y bucle con JS. | P3 |
+| Time picker y tooltip | **Cumple (vibrant, scroll y caret)** | `--vibrant` y `--scroll` en `src/components/time-picker.css`; `behaviors/time-scroll.js`; caret 16×8 en `src/components/tooltip.css` | Scroll de columnas 100×120 con slot 52, snap, teclado, periodo y evento; sin bucle infinito (límite). | — |
 | Bottom app bar | **No cumple** | No existe `src/components/bottom-app-bar.css` | M3 la publica, pero no es un diferenciador Expressive. Implementar solo si el producto la necesita. | P3 |
 | Drag handle | **Parcial** | Handle del bottom sheet en `src/components/bottom-sheet.css:288-310` | No hay componente independiente; la versión exacta de Compose que lo introdujo no se verificó. | P3 |
 | Expanded list | **No verificado** | Solo hay `ExpandedListTokens` en Compose; no se confirmó página M3 ni API estable | No se prioriza sin fuente canónica. | — |
@@ -123,7 +123,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 ### P2 — Componentes y tokens
 
 1. **Ejes tipográficos**: **hecho en 0.11.0** con tokens, utilidades y preview con Roboto Flex.
-2. **Variantes Expressive 1.5**: **hecho en 0.10.0** (app bar, toolbar, search, chips, text fields, menús, listas, time picker vibrant y caret). El time picker scrollable queda documentado como límite.
+2. **Variantes Expressive 1.5**: **hecho en 0.10.0** (app bar, toolbar, search, chips, text fields, menús, listas, time picker vibrant, scroll y caret).
 
 ### P3 — Cobertura y exactitud
 
@@ -144,8 +144,9 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **A. Motion** | **Hecho en 0.7.0**: tokens de springs, `linear()` generado, fallback y migración de morphs. Queda WAAPI opcional. | Tests de tokens, preview de movimiento, reduced motion, comparación visual. |
 | **B. Button group** | **Hecho en 0.8.0**: overflow, `animateWidth` y selección conectada con behavior opcional. | Tests de estados, 320 px, RTL y teclado; pendiente probar con lector de pantalla real. |
 | **C. Wavy + shapes** | **Hecho en 0.9.0**: wavy lineal/circular, seis formas con morph y preview interactiva. | Tests de geometría y contrato CSS, verificación manual en Chrome, reduced motion y preview de formas; pendiente lector de pantalla real y matriz de navegadores. |
-| **D. Variantes 1.5** | **Hecho en 0.10.0**: app bar, toolbar, search, chips, text fields, menús, listas, time picker vibrant y caret. | Tests de estados/geometría y previews; scrollable documentado; pendiente lector de pantalla real y matriz de navegadores. |
-| **E. Calidad** | **Hecho en 0.11.0**: ejes `GRAD`/`wdth`/`slnt`, preview, fixture visual y capturas Playwright (7), docs y release. | Suite 77/77 + 7 capturas; pendiente lector de pantalla y matriz de navegadores. |
+| **D. Variantes 1.5** | **Hecho en 0.10.0**: app bar, toolbar, search, chips, text fields, menús, listas, time picker vibrant y caret. | Tests de estados/geometría y previews; el scroll llegó en 0.12.0; pendiente lector de pantalla real y matriz de navegadores. |
+| **E. Calidad** | **Hecho en 0.11.0**: ejes `GRAD`/`wdth`/`slnt`, preview, fixture visual y capturas Playwright (7), docs y release. | Suite 77/77 + 7 capturas en 0.11.0; pendiente lector de pantalla y matriz de navegadores. |
+| **F. Time scroll** | **Hecho en 0.12.0**: columnas 100×120 con slot 52, snap, teclado, periodo y `time-scroll.js`; sin bucle infinito. | Tests puros, Playwright (6) y 320 px; pendiente lector de pantalla real. |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
 button group ni shapes con tipografía.
@@ -181,7 +182,7 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **77/77**.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **81/81**; Playwright → **13**.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

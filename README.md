@@ -1,6 +1,6 @@
 # @gustavogalveza/design-system
 
-**Versión actual: 0.11.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
+**Versión actual: 0.12.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
 
 > Implementación independiente y **no oficial**. No está afiliada, respaldada ni
 > patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
@@ -111,7 +111,7 @@ Firefox 128+**.
 ## Behaviors
 
 Los módulos de `src/behaviors/` son opcionales. **Quince de ellos se
-autoinicializan al importarse** (`tabs`, `menu` y `time-picker` no). Para
+autoinicializan al importarse** (`tabs`, `menu`, `time-picker` y `time-scroll` no). Para
 inicializar a mano:
 
 ```js
@@ -122,7 +122,7 @@ initAllMenus(document.querySelector("#mi-zona"));
 
 ### Tipos
 
-El paquete incluye las declaraciones de los dieciocho módulos públicos
+El paquete incluye las declaraciones de los diecinueve módulos públicos
 (más `_shared.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 
@@ -185,7 +185,7 @@ implica respaldo.
 | Switch | `.m3-switch` | nativo |
 | Tabs | `.m3-tabs` | `behaviors/tabs.js` |
 | Text field | `.m3-field` | nativo |
-| Time picker | `.m3-time-picker` | `behaviors/time-picker.js` |
+| Time picker | `.m3-time-picker` | `behaviors/time-picker.js` + `time-scroll.js` |
 | Toolbar | `.m3-toolbar` | `behaviors/toolbar.js` |
 | Tooltip | `.m3-tooltip-anchor` | `behaviors/tooltip.js` |
 
@@ -519,14 +519,37 @@ emitiendo `m3-list-select` con `{item, value, checked}`.
 
 ### Time picker
 
-`m3-time-picker` con dial y entrada de texto. `--vibrant` usa
+`m3-time-picker` con dial, entrada de texto y **scroll**. `--vibrant` usa
 `surface-container` (en vez de `surface-container-high`), padding de 12,
 acciones arriba y esfera/campo seleccionado en `surface-container-lowest` con
-texto `primary`. La variante **scrollable** (pager de 52 dp) no se incluye:
-requiere sincronizar índice y bucle con JS; queda documentada como límite. El
-orden visual de acciones arriba es CSS; el orden de tabulación sigue el DOM
-(acciones al final); si necesitas que coincida, colócalas primero en el
-markup.
+texto `primary`. La variante `--scroll` monta columnas de 100 × 120 con ítems
+de 52, snap al centro, teclado y `time-scroll.js`; las opciones van de 01–12 y
+00–59, sin bucle infinito. Por debajo de 360 px las columnas se estrechan
+(hasta ~73 px) para no desbordar; el slot sigue en 52. Behavior:
+
+```js
+import { initTimeScroll } from "@gustavogalveza/design-system/src/behaviors/time-scroll.js";
+
+const scroll = initTimeScroll(root, {
+  hours: 10,
+  minutes: 10,
+  onChange: ({ hour, minute }) => console.log(hour, minute),
+});
+root.addEventListener("time-scroll-change", (event) => {
+  console.log(event.detail.hour, event.detail.minute);
+});
+scroll.setTime(18, 30, { smooth: true }); // vuelve a centrar
+scroll.refresh(); // si la raíz arrancó oculta y se muestra después
+scroll.destroy();
+```
+
+`initTimeScroll` genera las opciones desde `data-min`/`data-max`, mantiene
+`role="listbox"`/`aria-activedescendant` y emite `time-scroll-change` (burbujea)
+al asentar el scroll. Normalmente no lo llames a mano: `initTimePicker` lo
+monta cuando el markup lleva `data-m3-time-scroll` o `data-view="scroll"`, y
+llama a `refresh()` al mostrarse si el contenedor estaba oculto. El orden visual de acciones arriba en vibrant es
+CSS; el orden de tabulación sigue el DOM (acciones al final); si necesitas que
+coincida, colócalas primero en el markup.
 
 ### Tooltip
 
@@ -626,14 +649,14 @@ del componente y no afecta al uso.
 npm test
 ```
 
-La suite tiene 77 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 81 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
 por rol e idioma, las variantes de icono, la selección y el overflow del button
 group, la geometría del wavy lineal y circular, las seis formas y su orden de
-vértices, los ejes variables de tipografía, y que ningún componente vuelva a
-fijar `GRAD` o duraciones en crudo.
+vértices, los ejes variables de tipografía, el scroll de hora/minuto y que
+ningún componente vuelva a fijar `GRAD` o duraciones en crudo.
 
 La regresión visual es una suite aparte con Playwright y un fixture determinista:
 
@@ -644,7 +667,9 @@ npm run test:visual:update        # regenera las capturas tras un cambio intenci
 ```
 
 Cubre 320/600/1440, claro/oscuro, RTL, texto al 200 % y reduced motion con
-`preview/visual.html`. Las capturas viven en `tests/visual/__screenshots__/`.
+`preview/visual.html` (7 capturas) y añade 6 pruebas del time picker scroll
+(comportamiento, 320 px, destroy, contenedor oculto, teclado repetido y
+reduced motion). Las capturas viven en `tests/visual/__screenshots__/`.
 La suite visual requiere Node 20+ (Playwright); el paquete CSS sigue
 funcionando en Node 18. Las capturas usan Chromium y las fuentes de Google:
 una actualización de fuente o motor puede requerir regenerarlas.

@@ -4,7 +4,7 @@
  * Emite `time-picker:change` en la raíz (burbujea).
  *
  * Atributos leídos del DOM:
- *   `data-value` (`"HH:MM"`), `data-view` (`"dial" | "input"`) y
+ *   `data-value` (`"HH:MM"`), `data-view` (`"dial" | "input" | "scroll"`) y
  *   `data-field` (`"hour" | "minute"`) en el root.
  */
 
@@ -18,7 +18,7 @@ export interface TimePickerOptions {
   /** Hora inicial `"HH:MM"` o `{ hours, minutes }`; gana a `data-value`. */
   value?: string | TimeParts;
   /** Vista inicial; gana a `data-view`. */
-  view?: "dial" | "input";
+  view?: "dial" | "input" | "scroll";
   /** Campo activo inicial; gana a `data-field`. */
   field?: "hour" | "minute";
   /** Al elegir la hora salta a los minutos. Por defecto `true`. */
@@ -49,7 +49,7 @@ export interface TimePickerController {
   readonly hours: number;
   readonly minutes: number;
   readonly period: "AM" | "PM";
-  readonly view: "dial" | "input";
+  readonly view: "dial" | "input" | "scroll";
   readonly field: "hour" | "minute";
   /** Devuelve `false` si la hora no se entiende. */
   setValue(
@@ -57,7 +57,7 @@ export interface TimePickerController {
     options?: { source?: string; emit?: boolean },
   ): boolean;
   /** Cambia de vista; `focus` mueve el foco al campo o número activo. */
-  setView(view: "dial" | "input", options?: { focus?: boolean }): void;
+  setView(view: "dial" | "input" | "scroll", options?: { focus?: boolean }): void;
   destroy(): boolean;
 }
 
