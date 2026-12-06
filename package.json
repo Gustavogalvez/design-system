@@ -1,6 +1,6 @@
 {
   "name": "@gustavogalveza/design-system",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Implementación independiente y no oficial de M3 Expressive: tokens, CSS y HTML nativo, sin framework ni runtime obligatorio",
   "license": "MIT",
   "author": "gustavogalveza",
@@ -33,6 +33,8 @@
   "files": [
     "src",
     "LICENSE",
+    "NOTICE",
+    "LICENSE-APACHE",
     "README.md",
     "CHANGELOG.md",
     "CONFORMANCE.md"
@@ -58,6 +60,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2"
+    "@playwright/test": "^1.65.2",
+    "material-shapes-ts": "^0.3.0"
   }
 }

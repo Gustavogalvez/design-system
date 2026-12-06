@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml)
 
-**Versión actual: 0.13.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
+**Versión actual: 0.14.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
 
 > Implementación independiente y **no oficial**. No está afiliada, respaldada ni
 > patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
@@ -166,6 +166,7 @@ implica respaldo.
 | Date picker | `.m3-date-picker` | `behaviors/date-picker.js` |
 | Dialog | `.m3-dialog` | `<dialog>` nativo |
 | Divider | `.m3-divider` | — |
+| Drag handle | `.m3-drag-handle` | — |
 | Extended FAB | `.m3-extended-fab` | — |
 | FAB | `.m3-fab` | — |
 | FAB menu | `.m3-fab-menu` | `behaviors/fab-menu.js` |
@@ -504,13 +505,28 @@ queda una barra plana de 10 px.
 <span class="m3-shape m3-shape--burst" aria-hidden="true"></span>
 ```
 
-`m3-shape` + `--circle|square|diamond|triangle|hexagon|burst`: seis siluetas
-muestreadas a 48 vértices. `--m3-shape-size` (48 por defecto) y
-`--m3-shape-color` (`primary`). Cambiar la clase de forma en el mismo elemento
-interpola el `clip-path` con `--md-sys-motion-spatial-default`; con
-`prefers-reduced-motion` el cambio es instantáneo. Son formas decorativas: si
-no comunican estado, márcalas `aria-hidden="true"`. No son los 35 trazados de
-`androidx.graphics.shapes`, sino una utilidad CSS.
+**Exactas (35)**: `m3-shape-exact` + `--<nombre>` (por ejemplo
+`--cookie-9-sided`, `--soft-burst`, `--heart`). Se cargan aparte con
+`src/shapes-exact.css` (61 kB) para no engordar el paquete base; son máscaras
+SVG normalizadas que escalan sin perder las curvas y provienen de los 35
+trazados de `androidx.graphics.shapes`. `--m3-shape-exact-size` y
+`--m3-shape-exact-color`.
+
+**Para morph (6)**: `m3-shape` + `--circle|square|diamond|triangle|hexagon|burst`,
+seis siluetas de 48 vértices. Cambiar la clase en el mismo elemento interpola
+el `clip-path` con `--md-sys-motion-spatial-default`; con
+`prefers-reduced-motion` es instantáneo. Son decorativas: márcalas
+`aria-hidden="true"` si no comunican estado.
+
+### Drag handle
+
+`m3-drag-handle` dibuja el asa de 32 × 4 con radio 2, color
+`on-surface-variant` y 22 dp arriba/abajo (`SheetDefaults.DragHandle` de
+Compose). Es decorativa: `aria-hidden="true"`; si la conviertes en botón para
+arrastrar, dale nombre y foco visible y resuelve el target de 48 × 48 en el
+contenedor. Variables: `--m3-drag-handle-width|height|color|margin`. En
+`forced-colors` pasa a `CanvasText`. El bottom sheet comparte la geometría y el
+color; su área táctil sigue siendo 36 dp para no pisar la cabecera.
 
 ### List
 
@@ -654,7 +670,7 @@ del componente y no afecta al uso.
 npm test
 ```
 
-La suite tiene 81 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 91 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
@@ -674,12 +690,12 @@ npm run test:visual:update        # regenera las capturas de Chromium
 ```
 
 Cubre 320/600/1440, claro/oscuro, RTL, texto al 200 % y reduced motion con
-`preview/visual.html` (7 capturas, solo Chromium como referencia pixel a
-pixel) y 6 pruebas del time picker scroll que se ejecutan en **los tres
+`preview/visual.html` y la galería de formas exactas (8 capturas, solo
+Chromium como referencia pixel a pixel) y 6 pruebas del time picker scroll que se ejecutan en **los tres
 motores**: comportamiento, 320 px, destroy, contenedor oculto, teclado
 repetido y reduced motion. En Firefox/WebKit se comprueba geometría y estado
 real (campos, slot de 52, `scrollTop` con tolerancia de snap), no píxeles.
-Axe comprueba WCAG 2.1 A/AA en Chromium sobre las 44 páginas (42 previews,
+Axe comprueba WCAG 2.1 A/AA en Chromium sobre las 45 páginas (43 previews,
 portada y galería) y falla solo con violaciones `serious`/`critical`; además
 hay 7 pruebas de overlays en Chromium (foco inicial, ciclo de Tab en las
 hojas, Escape y retorno) y 2 del scroll por teclado de las previews. La esfera del time
@@ -690,12 +706,12 @@ La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (71 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (73 pruebas)
 ejecuta el comportamiento, axe y los overlays en el proyecto `chromium` y el
 scroll en Firefox/WebKit;
-las 7 capturas viven en `chromium-visual` y son una puerta local en Chromium
+las 8 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas dependen de las fuentes de Google de
 las previews: si el CDN sirve otra revisión, el fallo es visible y se corrige
 regenerando la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **78** pruebas (7 capturas,
-59 Chromium, 6 Firefox y 6 WebKit); `test:visual` ejecuta 66 y `test:ci` 71.
+regenerar las capturas de Chromium. La matriz suma **81** pruebas (8 capturas,
+61 Chromium, 6 Firefox y 6 WebKit); `test:visual` ejecuta 69 y `test:ci` 73.

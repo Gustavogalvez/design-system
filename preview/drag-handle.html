@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Drag handle — Material 3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="../src/components/drag-handle.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      main {
+        display: grid;
+        gap: var(--space-8);
+        max-inline-size: 900px;
+      }
+
+      header p {
+        max-inline-size: 68ch;
+      }
+
+      section {
+        display: grid;
+        gap: var(--space-4);
+      }
+
+      .stage {
+        display: grid;
+        gap: var(--space-3);
+        justify-items: center;
+        padding: var(--space-5);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .sheet {
+        inline-size: min(100%, 420px);
+        overflow: clip;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-extra-large-top);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .sheet__header {
+        display: grid;
+        gap: var(--space-1);
+        padding: 0 var(--space-4) var(--space-4);
+        text-align: center;
+      }
+
+      .sheet__body {
+        padding: var(--space-4);
+        border-block-start: 1px solid var(--md-sys-color-outline-variant);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+        align-items: center;
+      }
+
+      [data-mode="light"] {
+        color: var(--md-sys-color-on-surface);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="m3-type-label-medium">Componentes · Material 3 Expressive</p>
+        <h1 class="m3-type-display-small">Drag handle</h1>
+        <p class="m3-type-body-large">
+          Asa de 32 × 4 con radio 2, color <code>on-surface-variant</code> y
+          22 dp arriba y abajo. Es la geometría de
+          <code>SheetDefaults.DragHandle</code> de Compose. Decorativa: el
+          consumidor la marca <code>aria-hidden</code>; si la convierte en
+          botón, necesita nombre y foco visible.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-headline-small">Suelta</h2>
+        <p class="m3-type-body-medium">
+          El margen de 22 dp forma parte del componente para respetar el área
+          táctil; el ancho y el color se pueden ajustar con sus variables.
+        </p>
+        <div class="stage">
+          <span class="m3-drag-handle" aria-hidden="true"></span>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small">En una hoja</h2>
+        <div class="row">
+          <div class="sheet" data-mode="dark">
+            <span class="m3-drag-handle" aria-hidden="true"></span>
+            <div class="sheet__header">
+              <h3 class="m3-type-title-medium">Reproduciendo ahora</h3>
+              <p class="m3-type-body-small">The Midnight · Endless Summer</p>
+            </div>
+            <div class="sheet__body m3-type-body-small">
+              La cabecera empieza justo después del área del asa.
+            </div>
+          </div>
+          <div class="sheet" data-mode="light">
+            <span class="m3-drag-handle" aria-hidden="true"></span>
+            <div class="sheet__header">
+              <h3 class="m3-type-title-medium">Tema claro</h3>
+              <p class="m3-type-body-small">El color sale de los tokens</p>
+            </div>
+            <div class="sheet__body m3-type-body-small">
+              Sin valores en crudo: el rol cambia con el tema.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small">Tamaño y color</h2>
+        <p class="m3-type-body-medium">
+          <code>--m3-drag-handle-width</code>, <code>--height</code>,
+          <code>--color</code> y <code>--margin</code> se sobrescriben en el
+          elemento o en un ancestro. En <code>forced-colors</code> usa
+          <code>CanvasText</code>.
+        </p>
+        <div class="stage">
+          <div class="row">
+            <span
+              class="m3-drag-handle"
+              style="--m3-drag-handle-width: 64px; --m3-drag-handle-height: 8px"
+              aria-hidden="true"
+            ></span>
+            <span
+              class="m3-drag-handle"
+              style="--m3-drag-handle-color: var(--md-sys-color-primary)"
+              aria-hidden="true"
+            ></span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script defer src="preview-a11y.js"></script>
+  </body>
+</html>

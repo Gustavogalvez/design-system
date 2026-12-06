@@ -42,7 +42,10 @@
      clip; 32 deja 2 de aire arriba y abajo. */
   --m3-bottom-sheet-handle-state-layer: 32px;
   --m3-bottom-sheet-close-size: 48px; /* target de icon button 48 */
-  --m3-bottom-sheet-handle-color: var(--md-sys-color-outline); /* Drag handle 51827:5862 */
+  /* Compose (SheetBottomTokens.DockedDragHandleColor) usa on-surface-variant;
+     el kit 51827:5862 publica outline. Se sigue Compose para que el asa
+     independiente y la hoja compartan color exacto. */
+  --m3-bottom-sheet-handle-color: var(--md-sys-color-on-surface-variant);
   --m3-bottom-sheet-icon-size: 24px; /* IconSize 24.0.dp */
   --m3-bottom-sheet-state-layer: 40px; /* StateLayerSize 40.0.dp */
   --m3-bottom-sheet-background: var(--md-sys-color-surface-container-low);

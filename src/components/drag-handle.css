@@ -1,0 +1,36 @@
+/* ==========================================================================
+   Drag handle — M3 Expressive
+   Asa visual de 32 × 4 con radio 2 (cápsula), color `on-surface-variant` y
+   22 dp arriba/abajo, como `SheetDefaults.DragHandle` de Compose
+   (`DockedDragHandleWidth/Height` y `DragHandleVerticalPadding`).
+   Es decorativa: márcala `aria-hidden="true"`. Si el consumidor la convierte
+   en botón para arrastrar, el botón necesita un nombre accesible y foco
+   visible; el tamaño táctil mínimo de 48 × 48 se resuelve en el contenedor.
+   ========================================================================== */
+
+.m3-drag-handle {
+  --m3-drag-handle-width: 32px;
+  --m3-drag-handle-height: 4px;
+  --m3-drag-handle-color: var(--md-sys-color-on-surface-variant);
+  --m3-drag-handle-margin: 22px;
+  display: block;
+  flex: none;
+  inline-size: var(--m3-drag-handle-width);
+  block-size: var(--m3-drag-handle-height);
+  margin-block: var(--m3-drag-handle-margin);
+  margin-inline: auto;
+  border-radius: calc(var(--m3-drag-handle-height) / 2);
+  background: var(--m3-drag-handle-color);
+}
+
+@media (forced-colors: active) {
+  .m3-drag-handle {
+    background: CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-drag-handle {
+    transition: none;
+  }
+}
