@@ -1,10 +1,9 @@
 import { defineConfig } from "@playwright/test";
 
-// El rasterizado de fuentes cambia entre la Debian local y el runner de
-// GitHub (mismo Chromium, distinto fontconfig). En CI se tolera ese ruido de
-// color por píxel; el número de píxeles distintos sigue acotado y en local el
-// umbral permanece estricto.
-const isCI = Boolean(process.env.CI);
+// Las capturas pixel a pixel son una puerta local en Chromium: el rasterizado
+// del runner de GitHub (fontconfig distinto) no reproduce la base de Debian.
+// CI ejecuta comportamiento y axe en los tres motores; el proyecto
+// chromium-visual (capturas) queda fuera de test:ci. Ver README.
 
 export default defineConfig({
   testDir: "./tests/visual",
@@ -27,7 +26,7 @@ export default defineConfig({
     toHaveScreenshot: {
       maxDiffPixelRatio: 0.001,
       maxDiffPixels: 20,
-      threshold: isCI ? 0.35 : 0.03,
+      threshold: 0.03,
       animations: "disabled",
       caret: "hide",
       scale: "css",
@@ -43,7 +42,16 @@ export default defineConfig({
   // y antialiasing cambian por motor. El comportamiento y la geometría se
   // verifican en los tres.
   projects: [
-    { name: "chromium", use: { browserName: "chromium" } },
+    {
+      name: "chromium",
+      use: { browserName: "chromium" },
+      testMatch: ["**/time-scroll.spec.mjs", "**/a11y.spec.mjs"],
+    },
+    {
+      name: "chromium-visual",
+      use: { browserName: "chromium" },
+      testMatch: "**/visual.spec.mjs",
+    },
     {
       name: "firefox",
       use: { browserName: "firefox" },

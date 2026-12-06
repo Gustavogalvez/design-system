@@ -47,7 +47,7 @@ jobs:
       - name: Instalar navegadores
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Ejecutar la matriz
-        run: npm run test:matrix
+        run: npm run test:ci
       - name: Guardar el resultado si falla
         if: failure()
         uses: actions/upload-artifact@v4

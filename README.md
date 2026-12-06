@@ -666,7 +666,8 @@ La regresión visual es una suite aparte con Playwright y un fixture determinist
 ```bash
 npx playwright install chromium firefox webkit   # una vez por máquina
 npm run test:visual               # capturas + comportamiento en Chromium
-npm run test:matrix               # Chromium + Firefox + WebKit
+npm run test:matrix               # todo: capturas + comportamiento + axe
+npm run test:ci                   # comportamiento + axe, sin capturas (CI)
 npm run test:visual:update        # regenera las capturas de Chromium
 ```
 
@@ -684,11 +685,11 @@ ese contraste concreto no queda afirmado. Las capturas viven en
 La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y
 `test:matrix` en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
-En CI el umbral por píxel sube a 0.35 para absorber el rasterizado del runner;
-el límite de píxeles distintos sigue en 20 y en local el umbral es 0.03. Las
-capturas dependen de las fuentes de Google que cargan las previews: si el CDN
-sirve otra revisión o el runner cambia de imagen, el fallo es visible (nunca
-silencioso) y se corrige regenerando la base en Chromium. `ubuntu-latest`
-puede cambiar de versión: el umbral cubre el antialiasing, no una fuente de
-respaldo distinta. Una actualización de fuente o motor puede requerir
+CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (21 pruebas)
+ejecuta el comportamiento y axe en los tres motores con el proyecto `chromium`;
+las 7 capturas viven en `chromium-visual` y son una puerta local en Chromium
+(`test:visual`, umbral 0.03). Las capturas dependen de las fuentes de Google de
+las previews: si el CDN sirve otra revisión, el fallo es visible y se corrige
+regenerando la base. Una actualización de fuente o motor puede requerir
 regenerar las capturas de Chromium.

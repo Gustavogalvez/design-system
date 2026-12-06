@@ -15,9 +15,11 @@ Integración continua.
     para Chromium/Firefox/WebKit y `npm run test:matrix` (28 + axe).
 - Artefacto `test-results/` (nombre por intento) cuando la matriz falla,
   con traza y captura solo en fallo, y timeout de 10/20 min por trabajo.
-- En CI el umbral por píxel de las capturas sube a 0.35 (frente a 0.03 en
-  local) para absorber el rasterizado del runner; el máximo de píxeles
-  distintos sigue en 20, así que un cambio de layout o color real falla.
+- Proyectos separados: `chromium-visual` (7 capturas) y `chromium`
+  (comportamiento + axe). `test:ci` ejecuta `chromium` + Firefox + WebKit (21)
+  y no compara píxeles; las capturas siguen siendo una puerta local estricta
+  en Chromium (umbral 0.03). Así no hay un umbral laxo que deje pasar cambios
+  de color en el runner.
 
 ### Verificación
 
@@ -46,7 +48,7 @@ Matriz de navegadores y accesibilidad automatizada.
 ### Verificación
 
 - `npm test` → 81/81.
-- `npm run test:matrix` → 28 (13 Chromium + 3 axe + 6 Firefox + 6 WebKit).
+- `npm run test:matrix` → 28 (7 capturas + 9 Chromium + 6 Firefox + 6 WebKit); `test:ci` → 21.
 - `npm run test:visual` → 16 (7 capturas + 6 scroll + 3 axe).
 
 

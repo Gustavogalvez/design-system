@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 81 pruebas y Playwright 28 en la matriz (13 Chromium + 3 axe + 6 Firefox + 6 WebKit).
+La suite pasa 81 pruebas y Playwright 28 en la matriz (7 capturas + 9 Chromium + 6 Firefox + 6 WebKit); `test:ci` 21.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -183,7 +183,7 @@ se prueba que el fallback sigue siendo usable.
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
 - Pruebas: toda la suite (`tests/*.test.mjs`) → **81/81**; Playwright → **28** en Chromium/Firefox/WebKit.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y matriz (con axe) en cada push y PR; en fallo sube `test-results/` con traza y capturas. Las capturas dependen de las fuentes de Google de las previews y del rasterizado del runner (umbral 0.35 en CI).
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (21: comportamiento y axe en los tres motores) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 7 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.
