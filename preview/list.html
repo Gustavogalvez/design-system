@@ -519,6 +519,98 @@
         </div>
       </section>
 
+      <section id="segmented">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Segmented (Expressive 1.5)
+        </h2>
+        <p class="hint m3-type-body-medium">
+          2 dp entre segmentos, 4 en los bordes interiores y 16 en los
+          extremos; hover, foco y seleccionado pasan a 16. La selección usa
+          <code>role="radio"</code> y <code>aria-checked</code>; para multiple,
+          <code>role="checkbox"</code>. Los iconos bajan a 20.
+        </p>
+        <div
+          style="max-inline-size: 320px; padding: 8px; border-radius: 16px; background: var(--md-sys-color-surface-container)"
+        >
+          <ul
+            class="m3-list m3-list--segmented"
+            role="radiogroup"
+            aria-label="Vista de la bandeja"
+          >
+            <li class="m3-list__item" role="none">
+              <button
+                class="m3-list__row"
+                type="button"
+                role="radio"
+                aria-checked="true"
+              >
+                <span class="m3-list__leading">
+                  <span class="m3-icon m3-icon--filled" aria-hidden="true">inbox</span>
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Bandeja</span>
+                </span>
+                <span class="m3-list__trailing">12</span>
+              </button>
+            </li>
+            <li class="m3-list__item" role="none">
+              <button class="m3-list__row" type="button" role="radio" aria-checked="false">
+                <span class="m3-list__leading">
+                  <span class="m3-icon" aria-hidden="true">send</span>
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Enviados</span>
+                </span>
+              </button>
+            </li>
+            <li class="m3-list__item" role="none">
+              <button class="m3-list__row" type="button" role="radio" aria-checked="false">
+                <span class="m3-list__leading">
+                  <span class="m3-icon" aria-hidden="true">schedule</span>
+                </span>
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Programados</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+          <p class="hint m3-type-body-medium">
+            Multiple: los ítems usan <code>role="checkbox"</code> y
+            <code>aria-checked</code>; el grupo no impone un único marcado.
+          </p>
+          <ul
+            class="m3-list m3-list--segmented"
+            role="group"
+            aria-label="Etiquetas de la bandeja"
+          >
+            <li class="m3-list__item" role="none">
+              <button
+                class="m3-list__row"
+                type="button"
+                role="checkbox"
+                aria-checked="true"
+              >
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Archivados</span>
+                </span>
+              </button>
+            </li>
+            <li class="m3-list__item" role="none">
+              <button
+                class="m3-list__row"
+                type="button"
+                role="checkbox"
+                aria-checked="false"
+              >
+                <span class="m3-list__text">
+                  <span class="m3-list__label">Fijados</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </section>
+
       <section id="deshabilitada">
         <h2 class="m3-type-title-large m3-type--emphasized">Deshabilitada</h2>
         <p class="hint m3-type-body-medium">
@@ -812,6 +904,7 @@
     </main>
     <script type="module">
       import "../src/behaviors/truncation.js";
+      import "../src/behaviors/list.js";
     </script>
   </body>
 </html>

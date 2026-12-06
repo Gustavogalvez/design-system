@@ -1,5 +1,7 @@
 # @gustavogalveza/design-system
 
+**Versión actual: 0.10.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
+
 > Implementación independiente y **no oficial**. No está afiliada, respaldada ni
 > patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
 > «M3 Expressive» y «Material Symbols» son marcas de Google LLC; el uso aquí es
@@ -108,7 +110,7 @@ Firefox 128+**.
 
 ## Behaviors
 
-Los módulos de `src/behaviors/` son opcionales. **Trece de ellos se
+Los módulos de `src/behaviors/` son opcionales. **Quince de ellos se
 autoinicializan al importarse** (`tabs`, `menu` y `time-picker` no). Para
 inicializar a mano:
 
@@ -120,8 +122,8 @@ initAllMenus(document.querySelector("#mi-zona"));
 
 ### Tipos
 
-El paquete incluye las declaraciones de los dieciséis módulos
-(`src/behaviors/*.d.ts`), así que en TypeScript hay autocompletado y
+El paquete incluye las declaraciones de los dieciocho módulos públicos
+(más `_shared.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 
 ```ts
@@ -149,7 +151,7 @@ implica respaldo.
 
 | Componente | Clase raíz | Comportamiento |
 |---|---|---|
-| App bar | `.m3-app-bar` | — |
+| App bar | `.m3-app-bar` | `behaviors/app-bar.js` (colapso) |
 | Badge | `.m3-badge` | — |
 | Bottom sheet | `.m3-bottom-sheet` | `behaviors/bottom-sheet.js` |
 | Button | `.m3-button` | — |
@@ -165,7 +167,7 @@ implica respaldo.
 | FAB | `.m3-fab` | — |
 | FAB menu | `.m3-fab-menu` | `behaviors/fab-menu.js` |
 | Icon button | `.m3-icon-button` | — |
-| List | `.m3-list` | — |
+| List | `.m3-list` | `behaviors/list.js` (teclado segmentado) |
 | Loading indicator | `.m3-loading-indicator` | — |
 | Menu | `.m3-menu-anchor` | `behaviors/menu.js` |
 | Navigation bar | `.m3-navigation-bar` | — |
@@ -249,7 +251,78 @@ overflow no refleja el `aria-pressed` de un ítem oculto.
 Seleccionado: `m3-chip--selected` + `aria-pressed="true"`. Tipos: filtro (base),
 `--suggestion`, `--assistive` y `--input` (avatar, cierre y desplegable);
 `--elevated` para el contenedor tonal. Los grupos usan `.m3-chip-group`, con
-`--scroll` si no deben envolver.
+`--scroll` si no deben envolver. Forma: el chip base conserva el radio 8 del
+kit; `--morph` activa `ChipShapes` de Compose 1.5 (12 sin seleccionar, 8 al
+pulsar y píldora de 16 al seleccionar). El chip de entrada queda fuera del
+morph: el kit lo dibuja a 8 y su avatar ya es píldora.
+
+### Menú
+
+```html
+<div class="m3-menu-anchor">
+  <button class="m3-menu__trigger" type="button" aria-haspopup="menu"
+          aria-expanded="false" aria-controls="menu-1">Acciones</button>
+  <div class="m3-menu" id="menu-1" role="menu" popover="manual"
+       data-m3-menu-select="single">
+    <button class="m3-menu__item" type="button" role="menuitemradio"
+            aria-checked="true">
+      <span class="m3-menu__leading">
+        <span class="m3-menu__check">
+          <span class="m3-icon" aria-hidden="true">check</span>
+        </span>
+      </span>
+      <span class="m3-menu__text">
+        <span class="m3-menu__label">Compacta</span>
+      </span>
+    </button>
+  </div>
+</div>
+```
+
+`data-m3-menu-select="single"` con `menuitemradio`, o `"multiple"` con
+`menuitemcheckbox`; `aria-checked` marca el estado. `behaviors/menu.js` lo
+mantiene, cierra el menú en single (multiple permanece abierto) y emite
+`m3-menu-select` con `{item, value, checked}`. Un radio dentro de un menú
+multiple no alterna: usa checkbox para multiselección.
+
+### Search
+
+```html
+<form class="m3-search m3-search--morph" role="search">…</form>
+```
+
+`--morph` aplica la adaptación web de los márgenes 24 → 12 al enfocar: la
+barra crece hasta 720 y el margen se cierra (Compose 1.5 no lo anima). La
+vista admite `m3-search-view--contained` para centrar el contenido en 720, y
+`m3-app-bar--with-search` coloca la barra entre navegación y acciones con 8 de
+aire. `behaviors/search.js` sigue gestionando apertura, foco y `Escape`.
+
+### App bar
+
+```html
+<header class="m3-app-bar m3-app-bar--medium-flexible m3-app-bar--collapse"
+        data-m3-app-bar>
+  …
+  <div class="m3-app-bar__title-group m3-app-bar__title-group--expanded">…</div>
+  <div class="m3-app-bar__title-group m3-app-bar__title-group--collapsed"
+       aria-hidden="true">…</div>
+</header>
+```
+
+`--collapse` baja medium/large flexible de 112/120 a 64 al desplazar. El
+behavior mide el scroll, escribe `--m3-app-bar-collapse` y
+`--m3-app-bar-title-alpha`, alterna `aria-hidden` entre las dos copias del
+título y hace snap a 0/1 al soltar. Sin JS la barra queda expandida. El
+contenedor de scroll se toma de `[data-m3-app-bar-scroll]` o del ancestro con
+overflow.
+
+### Toolbar
+
+`m3-toolbar` docked, floating y `--vibrant`. Con
+`data-m3-toolbar-overflow` el behavior mide las acciones directas y mueve las
+que no caben a un `m3-menu` anclado al indicador `more_horiz`; el roving
+tabindex ignora las ocultas y el menú conserva foco, flechas y cierre. En una
+toolbar flotante el indicador reserva su caja de 40.
 
 ### Tarjeta
 
@@ -309,6 +382,12 @@ Variantes y piezas: `m3-field--filled` (contenedor relleno e indicador
 inferior), `m3-field__leading` y `m3-field__trailing` (cajas de 48; el líder
 deja pasar el clic y el final admite un `m3-icon-button`) y
 `m3-field__counter` como segundo hijo de `m3-field__support` para el contador.
+Expresivo 1.5: `m3-field--rounded` sube el radio a 12 en las cuatro esquinas,
+`m3-field--tonal` usa `surface-container` en filled (también en hover y
+autofill) y borde `outline-variant` en outlined, y `m3-field--label-above`
+coloca la etiqueta estática encima; los iconos se superponen en la fila del
+input (dentro de su borde) y el textarea los alinea con la primera línea, con
+etiquetas de una o varias líneas.
 
 ```html
 <div class="m3-field m3-field--filled">
@@ -428,6 +507,33 @@ interpola el `clip-path` con `--md-sys-motion-spatial-default`; con
 no comunican estado, márcalas `aria-hidden="true"`. No son los 35 trazados de
 `androidx.graphics.shapes`, sino una utilidad CSS.
 
+### List
+
+`m3-list` + `m3-list--segmented` para la lista Expressive 1.5: 2 dp entre
+segmentos, 4 en los bordes interiores y 16 en los extremos; hover, foco y
+seleccionado pasan a 16, el seleccionado usa `secondary-container` y los
+iconos bajan a 20. La selección se expresa con `role="radio"`/`aria-checked`
+(single) o `role="checkbox"` (multiple); `behaviors/list.js` aporta roving,
+flechas/Home/End y actualiza `aria-checked`/`aria-selected` al activar,
+emitiendo `m3-list-select` con `{item, value, checked}`.
+
+### Time picker
+
+`m3-time-picker` con dial y entrada de texto. `--vibrant` usa
+`surface-container` (en vez de `surface-container-high`), padding de 12,
+acciones arriba y esfera/campo seleccionado en `surface-container-lowest` con
+texto `primary`. La variante **scrollable** (pager de 52 dp) no se incluye:
+requiere sincronizar índice y bucle con JS; queda documentada como límite. El
+orden visual de acciones arriba es CSS; el orden de tabulación sigue el DOM
+(acciones al final); si necesitas que coincida, colócalas primero en el
+markup.
+
+### Tooltip
+
+`m3-tooltip` simple o `--rich`; `--arrow` añade el caret de 16 × 8 (base ×
+alto) con el color del contenedor. La variante rica conserva
+`surface-container`; el simple, `inverse-surface`.
+
 ### Superficie
 
 `m3-surface` + `--surface|lowest|low|container|high|highest`,
@@ -517,7 +623,7 @@ del componente y no afecta al uso.
 npm test
 ```
 
-La suite tiene 39 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 73 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía

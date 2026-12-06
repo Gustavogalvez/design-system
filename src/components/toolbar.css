@@ -139,6 +139,24 @@
   outline-color: var(--md-sys-color-on-primary-container);
 }
 
+/* --- Overflow -------------------------------------------------------------
+ * El behavior mide la barra y mueve las acciones que no caben a un menú
+ * anclado al indicador. La clase oculta el ítem aunque `.m3-icon-button` fije
+ * `display`; `hidden` se mantiene por semántica y para el roving tabindex. */
+.m3-toolbar__action--overflowed {
+  display: none !important;
+}
+
+.m3-toolbar__overflow {
+  flex: none;
+}
+
+/* El atributo `hidden` no basta: `.m3-icon-button` fija `display`. */
+.m3-toolbar__action[hidden],
+.m3-toolbar__overflow-trigger[hidden] {
+  display: none !important;
+}
+
 /* --- Slots ---------------------------------------------------------------
    La barra es una fila: grupo inicial, título, slot central opcional y grupo
    de acciones. Todos los márgenes son lógicos, así que en RTL los extremos se

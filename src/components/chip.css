@@ -16,8 +16,10 @@
  * 16/16 sin icono, 8/16 con icono líder y 16/8 con icono final. El chip de
  * entrada usa 12 y, con avatar, 4/12 y forma de píldora.
  * Seleccionado: secondary-container + on-secondary-container y borde
- * transparente, con el mismo radio 8 (el kit no cambia la forma al seleccionar
- * ni al pulsar). Elevado: surface-container-low + level1.
+ * transparente. El chip base conserva el radio 8 en todos los estados, como el
+ * kit; el modificador --morph activa ChipShapes de Compose 1.5 (12 sin
+ * seleccionar, 8 al pulsar y píldora al seleccionar). Elevado:
+ * surface-container-low + level1.
  * El check del filtro va en posición absoluta con el hueco de 34 reservado por
  * padding: la etiqueta se desplaza con el spring espacial al mostrarlo. Puede
  * quedarse siempre en el DOM: sin seleccionar se oculta y no reserva hueco. */
@@ -294,6 +296,43 @@
   from {
     transform: scale(0.6);
   }
+}
+
+/* --- Morph Expressive 1.5 -------------------------------------------------
+ * Compose 1.5 publica `ChipShapes` (unselected CornerMedium 12, pressed
+ * CornerSmall 8, selected CornerFull) y lo aplica con un overload opt-in. El
+ * chip base conserva la forma del kit; este modificador activa el morph sin
+ * cambiar el marcado.
+ *
+ * CornerFull (999 px) no se usa como valor de `border-radius`: el spring
+ * espacial tiene overshoot 1.0942 y 999 + (12 - 999) * 1.0942 es negativo, así
+ * que el navegador pinta esquinas rectas durante ~100 ms al deseleccionar o
+ * pulsar un chip ya seleccionado. La píldora geométrica es la mitad del alto
+ * (16 px): mismo dibujo, interpolación monótona. Es la misma decisión que ya
+ * documentan button.css y segmented-button.css.
+ *
+ * El overload `shapes` de InputChip también existe en Compose 1.5, pero este
+ * modificador deja fuera el chip de entrada: el kit base lo dibuja a 8 y su
+ * avatar ya lo lleva a píldora. Activarlo exigiría una variante propia con
+ * marcado de entrada; se documenta como límite, no como consecuencia de los
+ * tokens. */
+.m3-chip--morph:not(.m3-chip--input) {
+  --m3-chip-radius: var(--md-sys-shape-corner-medium);
+  --m3-chip-pressed-radius: var(--md-sys-shape-corner-small);
+  --m3-chip-selected-radius: calc(var(--m3-chip-height) / 2);
+}
+
+.m3-chip--morph:not(.m3-chip--input):is(
+    .m3-chip--selected,
+    [aria-pressed="true"],
+    [aria-selected="true"]
+  ) {
+  border-radius: var(--m3-chip-selected-radius);
+}
+
+/* Pulsado gana al seleccionado, como en ChipShapes (pressedShape > selected). */
+.m3-chip--morph:not(.m3-chip--input):active:not(:disabled) {
+  border-radius: var(--m3-chip-pressed-radius);
 }
 
 /* --- Deshabilitado -------------------------------------------------------- */

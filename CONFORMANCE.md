@@ -1,6 +1,6 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-05** · Base: `@gustavogalveza/design-system@0.9.0` ·
+> Fecha: **2026-12-05** · Base: `@gustavogalveza/design-system@0.10.0` ·
 > Alcance: adaptación web token-first, no un port de Android.
 
 Este documento responde a una pregunta concreta: **qué tan fiel es el paquete a
@@ -11,20 +11,19 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 39 pruebas; la validación visual se hará en la vertical de calidad.
+La suite pasa 73 pruebas; la validación visual se hará en la vertical de calidad.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
 | Prioridad | Brecha | Por qué importa |
 |---|---|---|
-| **P2** | Variantes Expressive 1.5 | App bar con colapso, toolbar con overflow, search con morph de ancho y variantes 1.5, chips con morph, text fields expresivos, menús selectable/checkable, listas segmented, time picker y tooltip expresivos. |
 | **P2** | Ejes variables de tipografía | La escala está, pero `GRAD`/`wdth`/`slnt` no se exponen ni se prueban. |
 | **P3** | Cobertura y exactitud | Vectores exactos del loading, bottom app bar, drag handle, `prefers-contrast`, previews de ejes. |
 
 **Decisión recomendada:** no perseguir paridad pixel a pixel con Compose. Los
-P1 de motion (0.7.0), button group (0.8.0) y wavy progress + shapes (0.9.0)
-están cerrados; siguen las **variantes Expressive 1.5** y el resto documentado
-como adaptación web.
+P1 de motion (0.7.0), button group (0.8.0), wavy progress + shapes (0.9.0) y
+las variantes Expressive 1.5 (0.10.0) están cerrados; queda el time picker
+scrollable documentado y el resto como adaptación web.
 
 ## Referencia canónica
 
@@ -78,27 +77,27 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 
 | Componente | Estado | Evidencia local | Brecha / decisión web | Prioridad |
 |---|---|---|---|---|
-| App bars | **Parcial** | `small`, `medium`, `medium-flexible`, `large`, `large-flexible` en `src/components/app-bar.css:87-128` | Las flexibles son estáticas: abrazan el contenido y no colapsan por scroll. El propio archivo dice que el colapso no es CSS (`app-bar.css:9`). | P2 |
+| App bars | **Cumple (colapso)** | `small`, `medium`, `medium-flexible`, `large`, `large-flexible` y `--collapse` en `src/components/app-bar.css`; behavior `app-bar.js` | El colapso continuo por scroll, el crossfade de títulos y el snap están implementados con behavior opcional. Sin JS queda expandida. | — |
 | Buttons | **Cumple** | Tallas XS–XL, formas, colores y `aria-pressed` en `src/components/button.css:238-279` | — | — |
 | Toggle button | **Cumple** | Variante de alternancia en `src/components/button.css:238-279` | Compose 1.5 tiene API propia; el CSS cubre el estado visual y accesible. | — |
 | Button groups | **Cumple (behavior)** | CSS en `src/components/button-group.css`; selector, ancho y overflow en `src/behaviors/button-group.js` | `aria-pressed` single/multiple, `animateWidth` con flex-grow y overflow a menú. La animación de ancho es aproximación CSS, no el layout medido de Compose. | — |
 | Split button | **Parcial** | Menú con `behaviors/menu.js`, formas y estados en `src/components/split-button.css` | El menú se ancla a la flecha y no hay animación de ancho; documentado. | P3 |
 | FAB y FAB menu | **Cumple** | FAB menu con foco, teclado, cascada y estados de elevación en `src/components/fab-menu.css` | El ítem va 0 en reposo/disabled, 4 en hover y 3 en foco/pulsado; reposo/disabled los cubre `tests/tokens.test.mjs` y los estados `tests/p3.test.mjs`. | — |
 | Icon buttons | **Cumple** | Tallas, formas y estados en `src/components/icon-button.css` | — | — |
-| Toolbars | **Parcial** | Docked, floating y vibrant en `src/components/toolbar.css` | No hay overflow menu; `behaviors/toolbar.js` solo hace roving tabindex. Compose 1.5 incluye overflow en FloatingToolbar. | P2 |
+| Toolbars | **Cumple (overflow)** | Docked, floating y vibrant en `src/components/toolbar.css`; `behaviors/toolbar.js` con `data-m3-toolbar-overflow` | Mide, oculta y clona las acciones sobrantes en un `m3-menu`; el roving ignora las ocultas. Sin JS la toolbar conserva todas las acciones. | — |
 | Loading indicator | **Parcial** | Morph de 7 formas con `clip-path` en `src/components/loading-indicator.css:20-45` | Los vectores son aproximaciones muestreadas, no los trazados originales; documentado como D1. | P3 |
 | Progress | **Cumple (wavy)** | Linear/circular planos y `--wavy` lineal/circular en `src/components/progress.css` | El wavy lineal no cambia el marcado; el circular exige `<path>` con el `d` ondulado y `pathLength="100"`, documentado y demostrado en la preview. | — |
 | Carousel | **Parcial** | Multi-browse, hero, center-aligned hero y uncontained en `src/components/carousel.css:303-363` | El scroll es nativo; no hay parallax ni física de gesto Android. | P3 |
-| Search | **Parcial** | Docked y expanded en `src/components/search.css` | El ancho no morpha al enfocar y faltan variantes 1.5 (`AppBarWithSearch`, full-screen contained). | P2 |
+| Search | **Cumple (1.5 web)** | Docked, expanded, `--morph` de márgenes, `--contained` y `AppBarWithSearch` en `src/components/search.css` y `app-bar.css` | Compose 1.5 no anima el ancho docked; el morph 24 → 12 es una adaptación web declarada, y `AppBarWithSearch` es Experimental en Compose. | — |
 | Navegación | **Cumple** | Bar, rail y drawer, incluido rail modal en `src/components/navigation-*.css` | — | — |
-| Chips | **Parcial** | Variantes y estados en `src/components/chip.css` | La selección conserva el radio; Compose 1.5 publica shape-morphing al seleccionar. | P2 |
+| Chips | **Cumple (morph opt-in)** | Variantes y estados en `src/components/chip.css`; `--morph` con ChipShapes 12/8/16 | El chip base conserva el radio 8 del kit; `--morph` reproduce el shape-morphing opt-in de Compose 1.5. El chip de entrada queda fuera. | — |
 | Cards, diálogos, sheets, snackbar, tabs | **Cumple** | Componentes y estados en `src/components/` | Decisiones de kit documentadas en la auditoría interna de componentes (no versionada). | — |
-| Text fields | **Parcial** | Outlined/filled en `src/components/field.css` | Faltan variantes expresivas 1.5: `roundedShape`, `tonalColors` y label Inside/Cutout. | P2 |
-| Menús | **Parcial** | `menu.css` y `behaviors/menu.js` | Sin submenús ni `menuitemradio`/`menuitemcheckbox`; Compose 1.5 los publica. | P2 |
-| Listas | **Parcial** | Lista expresiva en `src/components/list.css` | Falta la variante segmented de ListItem que publica Compose 1.5. | P2 |
+| Text fields | **Cumple (1.5)** | Outlined/filled + `--rounded` (12 en las cuatro esquinas), `--tonal` (reposo, hover y autofill) y `--label-above` (iconos dentro del input, una o varias líneas de etiqueta, y textarea) en `src/components/field.css` | Inside/Cutout siguen siendo los defaults; Above se añade con `--label-above`. `roundedShape` es hardcode 12 en Compose, no token. | — |
+| Menús | **Cumple (selección)** | `menu.css` y `behaviors/menu.js` con `data-m3-menu-select`, `menuitemradio`/`menuitemcheckbox`, `aria-checked` y `m3-menu-select` | Sin submenús; el menú vertical seleccionable sí está cubierto. | P3 |
+| Listas | **Cumple (segmented)** | Lista expresiva y `m3-list--segmented` en `src/components/list.css`; `behaviors/list.js` con roving | Gap 2, radios 4/16, seleccionado `secondary-container` y roles radio/checkbox; los iconos bajan a 20 y el radiogroup tiene flechas/Home/End y activación con `m3-list-select`. | — |
 | Checkbox, radio, switch y slider | **Cumple** | Componentes en `src/components/` | Radio/switch usan 150 ms por excepción documentada. | P3 |
 | Date picker, badge, divider | **Cumple** | `src/components/` | Cobertura baseline; no se identificó una variante Expressive 1.5 que cambie el contrato. | — |
-| Time picker y tooltip | **Parcial** | `src/components/time-picker.css`, `src/components/tooltip.css` | Compose 1.5 añade `VibrantTimePickerDialog`, time picker scrollable y tooltip con caret/posicionamiento configurable; no implementados. | P2 |
+| Time picker y tooltip | **Parcial (scrollable)** | `--vibrant` en `src/components/time-picker.css`; caret 16×8 en `src/components/tooltip.css` | Vibrant y caret implementados; el time picker **scrollable** (pager de 52 dp) queda documentado como límite porque exige sincronizar índice y bucle con JS. | P3 |
 | Bottom app bar | **No cumple** | No existe `src/components/bottom-app-bar.css` | M3 la publica, pero no es un diferenciador Expressive. Implementar solo si el producto la necesita. | P3 |
 | Drag handle | **Parcial** | Handle del bottom sheet en `src/components/bottom-sheet.css:288-310` | No hay componente independiente; la versión exacta de Compose que lo introdujo no se verificó. | P3 |
 | Expanded list | **No verificado** | Solo hay `ExpandedListTokens` en Compose; no se confirmó página M3 ni API estable | No se prioriza sin fuente canónica. | — |
@@ -124,7 +123,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 ### P2 — Componentes y tokens
 
 1. **Ejes tipográficos**: tokens `GRAD`/`wdth`/`slnt` y preview con la fuente servida.
-2. **Variantes Expressive 1.5**: colapso de app bar, overflow de toolbar, morph de ancho y variantes `AppBarWithSearch`/full-screen contained de search, chips con morph, text fields expresivos, menús selectable/checkable, listas segmented, `VibrantTimePickerDialog`/time picker scrollable y tooltip con caret. Cada una con decisión “implementar o documentar”.
+2. **Variantes Expressive 1.5**: **hecho en 0.10.0** (app bar, toolbar, search, chips, text fields, menús, listas, time picker vibrant y caret). El time picker scrollable queda documentado como límite.
 
 ### P3 — Cobertura y exactitud
 
@@ -145,7 +144,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **A. Motion** | **Hecho en 0.7.0**: tokens de springs, `linear()` generado, fallback y migración de morphs. Queda WAAPI opcional. | Tests de tokens, preview de movimiento, reduced motion, comparación visual. |
 | **B. Button group** | **Hecho en 0.8.0**: overflow, `animateWidth` y selección conectada con behavior opcional. | Tests de estados, 320 px, RTL y teclado; pendiente probar con lector de pantalla real. |
 | **C. Wavy + shapes** | **Hecho en 0.9.0**: wavy lineal/circular, seis formas con morph y preview interactiva. | Tests de geometría y contrato CSS, verificación manual en Chrome, reduced motion y preview de formas; pendiente lector de pantalla real y matriz de navegadores. |
-| **D. Variantes 1.5** | App bar, toolbar, search, chips, text fields, menús y listas | Tests de estados y previews por componente. |
+| **D. Variantes 1.5** | **Hecho en 0.10.0**: app bar, toolbar, search, chips, text fields, menús, listas, time picker vibrant y caret. | Tests de estados/geometría y previews; scrollable documentado; pendiente lector de pantalla real y matriz de navegadores. |
 | **E. Calidad** | Regresión visual, ejes de fuente, docs, release | Suite completa, capturas base, `verificar-*`, changelog. |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
@@ -182,7 +181,7 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: `tests/tokens.test.mjs`, `tests/p3.test.mjs`, `tests/docs.test.mjs`, `tests/springs.test.mjs` y `tests/button-group.test.mjs` (30/30).
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **73/73**.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

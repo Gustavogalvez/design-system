@@ -91,6 +91,7 @@
 .m3-app-bar--medium,
 .m3-app-bar--medium-flexible {
   --m3-app-bar-height: 112px; /* AppBarMedium ContainerHeight 112.0.dp */
+  --m3-app-bar-height-subtitle: 136px; /* with-subtitle 136.0.dp */
   --m3-app-bar-title-size: var(--md-sys-typescale-headline-medium-size);
   --m3-app-bar-title-line: var(--md-sys-typescale-headline-medium-line);
   --m3-app-bar-title-tracking: var(--md-sys-typescale-headline-medium-tracking);
@@ -105,6 +106,7 @@
 .m3-app-bar--large,
 .m3-app-bar--large-flexible {
   --m3-app-bar-height: 120px; /* AppBarLarge ContainerHeight 120.0.dp */
+  --m3-app-bar-height-subtitle: 152px; /* with-subtitle 152.0.dp */
   --m3-app-bar-title-size: var(--md-sys-typescale-display-small-size);
   --m3-app-bar-title-line: var(--md-sys-typescale-display-small-line);
   --m3-app-bar-title-tracking: var(--md-sys-typescale-display-small-tracking);
@@ -115,6 +117,36 @@
   --m3-app-bar-subtitle-tracking: var(--md-sys-typescale-title-medium-tracking);
   --m3-app-bar-subtitle-weight: var(--md-sys-typescale-title-medium-weight);
   --m3-app-bar-title-gap: var(--space-2); /* 8 entre titular y subtítulo */
+}
+
+/* --- App bar with search --------------------------------------------------
+ * Estructura de `AppBarWithSearch` (Experimental en Compose 1.5): navegación,
+ * barra centrada con 360–720 en escritorio (el mínimo se libera en anchos
+ * estrechos) y acciones. La barra mide 56 y la barra superior
+ * 64, con 4 de padding vertical y 8 alrededor de la búsqueda. La barra usa el
+ * mismo `.m3-search`; aquí se le quita la elevación porque la superficie que
+ * eleva es la app bar. */
+.m3-app-bar--with-search {
+  --m3-app-bar-height: 64px;
+
+  grid-template-areas: "leading search actions";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding-block: var(--space-1);
+}
+
+.m3-app-bar--with-search .m3-app-bar__search {
+  grid-area: search;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0;
+  padding-inline: var(--space-2);
+}
+
+.m3-app-bar--with-search .m3-search {
+  min-inline-size: 0;
+  max-inline-size: var(--m3-search-max-inline-size);
+  box-shadow: none;
 }
 
 /* --- Medium y large: dos filas -------------------------------------------
@@ -135,6 +167,93 @@
   row-gap: var(--m3-app-bar-row-gap);
   align-items: start;
   padding-block-end: var(--m3-app-bar-padding-block-end);
+}
+
+/* --- Colapso flexible ----------------------------------------------------
+ * La altura, el padding, el gap y la fila superior se interpolan con
+ * `--m3-app-bar-collapse` (0…1) que escribe `behaviors/app-bar.js`. La copia
+ * expandida del título se recorta con la barra; la copia colapsada vive en una
+ * capa absoluta de 64 y aparece con `--m3-app-bar-title-alpha`, que aplica la
+ * curva (0.8, 0, 0.8, 0.15) de Compose. Sin JS el valor por defecto es 0 y la
+ * barra queda expandida. El color pasa de `surface` a `surface-container`.
+ */
+.m3-app-bar--collapse.m3-app-bar--medium,
+.m3-app-bar--collapse.m3-app-bar--medium-flexible,
+.m3-app-bar--collapse.m3-app-bar--large,
+.m3-app-bar--collapse.m3-app-bar--large-flexible {
+  --m3-app-bar-collapsed-height: 64px;
+  --m3-app-bar-collapse: 0;
+  --m3-app-bar-title-alpha: 0;
+
+  position: relative;
+  block-size: calc(
+    var(--m3-app-bar-collapsed-height) +
+      (var(--m3-app-bar-expanded-height, var(--m3-app-bar-height)) -
+        var(--m3-app-bar-collapsed-height)) *
+      (1 - var(--m3-app-bar-collapse))
+  );
+  align-items: center;
+  min-block-size: 0;
+  overflow: clip;
+  padding-block:
+    calc(var(--space-2) * (1 - var(--m3-app-bar-collapse)))
+    calc(var(--space-3) * (1 - var(--m3-app-bar-collapse)));
+  row-gap: calc(var(--m3-app-bar-row-gap) * (1 - var(--m3-app-bar-collapse)));
+  grid-template-rows:
+    calc(
+      var(--m3-app-bar-icon-button-size) + 16px * var(--m3-app-bar-collapse)
+    )
+    minmax(0, 1fr);
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-surface-container)
+      calc(var(--m3-app-bar-collapse) * 100%),
+    var(--md-sys-color-surface)
+  );
+  transition: none;
+}
+
+/* El subtítulo crece la barra a 136/152; el behavior mide el alto real y lo
+ * escribe inline, que gana a esta variable. */
+/* Durante la medición el alto es el natural del contenido; el behavior quita
+ * el atributo antes de fijar la variable. */
+.m3-app-bar--collapse[data-m3-app-bar-measuring] {
+  block-size: auto !important;
+}
+
+.m3-app-bar--collapse:has(.m3-app-bar__subtitle) {
+  --m3-app-bar-expanded-height: var(
+    --m3-app-bar-height-subtitle,
+    var(--m3-app-bar-height)
+  );
+}
+
+.m3-app-bar--collapse .m3-app-bar__title-group--expanded {
+  opacity: calc(1 - var(--m3-app-bar-title-alpha));
+}
+
+.m3-app-bar--collapse .m3-app-bar__title-group--collapsed {
+  position: absolute;
+  grid-area: auto;
+  inset-block-start: 0;
+  inset-inline: calc(
+    var(--m3-app-bar-icon-button-size) + var(--m3-app-bar-title-inset)
+  );
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  block-size: var(--m3-app-bar-collapsed-height);
+  opacity: var(--m3-app-bar-title-alpha);
+  pointer-events: none;
+}
+
+.m3-app-bar--collapse
+  .m3-app-bar__title-group--collapsed
+  .m3-app-bar__title {
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  font-weight: var(--md-sys-typescale-title-large-weight);
 }
 
 /* --- Navegación y acciones ----------------------------------------------- */

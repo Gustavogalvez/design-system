@@ -416,6 +416,87 @@
 
         <section class="demo">
           <div class="demo__head">
+            <h2 class="m3-type-title-medium">Selección múltiple</h2>
+            <p class="m3-type-body-medium">
+              Con <code>data-m3-menu-select="multiple"</code> y
+              <code>menuitemcheckbox</code> cada ítem alterna su estado y el
+              menú permanece abierto.
+            </p>
+          </div>
+          <div class="demo__stage">
+            <div class="m3-menu-anchor">
+              <button
+                class="m3-menu__trigger m3-button m3-button--tonal"
+                type="button"
+                data-m3-menu-trigger
+                data-demo-open
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-columnas"
+              >
+                <span class="m3-button__label">Columnas</span>
+              </button>
+
+              <div
+                class="m3-menu m3-menu--selectable"
+                id="menu-columnas"
+                role="menu"
+                popover="manual"
+                data-m3-menu-select="multiple"
+                aria-label="Columnas visibles"
+              >
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked="true"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-menu__check">
+                      <span class="m3-icon" aria-hidden="true">check</span>
+                    </span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Estado</span>
+                  </span>
+                </button>
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked="false"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-menu__check">
+                      <span class="m3-icon" aria-hidden="true">check</span>
+                    </span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Prioridad</span>
+                  </span>
+                </button>
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked="true"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-menu__check">
+                      <span class="m3-icon" aria-hidden="true">check</span>
+                    </span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Fecha</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="demo">
+          <div class="demo__head">
             <h2 class="m3-type-title-medium">Exposed dropdown</h2>
             <p class="m3-type-body-medium">
               El campo es el disparador; la superficie es el mismo menú.

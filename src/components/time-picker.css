@@ -1054,3 +1054,37 @@
 .m3-time-picker[hidden] {
   display: none;
 }
+
+/* --- Vibrant (Expressive 1.5) -------------------------------------------
+ * `VibrantTimePickerDialog`: contenedor `surface-container` (en vez de
+ * `surface-container-high`), padding de 12 y acciones arriba. La esfera usa
+ * `surface-container-lowest` y el campo seleccionado el mismo fondo con texto
+ * `primary`. La variante scrollable (pager de 52 dp) no se implementa en este
+ * paquete: requiere sincronizar el índice y el bucle con JS; queda documentada
+ * como límite. */
+.m3-time-picker--vibrant {
+  --m3-time-picker-padding-inline: 12px;
+  --m3-time-picker-padding-block: 12px;
+  --m3-time-picker-gap: 12px;
+  --m3-time-picker-gap-dial: 12px;
+  --m3-time-picker-actions-padding-bottom: 0;
+  --m3-time-picker-action-inset: 12px;
+
+  padding: 12px;
+  gap: 12px;
+  background: var(--md-sys-color-surface-container);
+}
+
+.m3-time-picker--vibrant .m3-time-picker__actions {
+  order: -1;
+  padding-block: 0;
+}
+
+.m3-time-picker--vibrant .m3-time-picker__dial {
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+.m3-time-picker--vibrant .m3-time-picker__time[aria-pressed="true"] {
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-primary);
+}

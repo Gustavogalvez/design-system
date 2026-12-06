@@ -188,7 +188,7 @@
           Contenedor de acciones de la página, no de navegación. La
           <strong>docked</strong> ocupa todo el ancho y vive al fondo de la
           ventana; la <strong>floating</strong> es una píldora de 64 de alto que
-          se coloca sobre el contenido. Sin JavaScript.
+          se coloca sobre el contenido. JavaScript opcional para el overflow.
         </p>
         <div class="nota m3-type-body-medium">
           <p>
@@ -276,8 +276,9 @@
           220 con cuatro, como el kit) y no pasa del contenedor ni de la ventana
           menos 16 por lado. Los targets de 48 no encogen: con 220 de pista el
           relleno de 8 se conserva en los dos extremos; por debajo de 220 la
-          píldora es más estrecha que sus cuatro acciones y la última asoma,
-          porque el paquete no trae menú de desbordamiento.
+          píldora es más estrecha que sus cuatro acciones. Con
+          <code>data-m3-toolbar-overflow</code> las que no caben pasan al
+          menú; sin el behavior la última puede asomar.
         </p>
         <div class="stage stage--stack">
           <figure class="demo-figure">
@@ -541,6 +542,42 @@
       </section>
 
       <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Overflow</h2>
+        <p class="m3-type-body-medium muted">
+          La píldora mide 220: caben tres acciones y las otras dos pasan al
+          menú. El indicador reserva su caja de 40 (target de 48); el menú se ancla a él y
+          hereda el foco y el cierre de <code>behaviors/menu.js</code>.
+        </p>
+        <div class="stage stage--tight">
+          <div
+            class="m3-toolbar m3-toolbar--floating"
+            role="toolbar"
+            aria-label="Acciones con overflow"
+            data-m3-toolbar-overflow
+            data-overflow-demo
+            style="max-inline-size: 220px; justify-self: center"
+          >
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Deshacer">
+              <span class="m3-icon" aria-hidden="true">undo</span>
+            </button>
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Rehacer">
+              <span class="m3-icon" aria-hidden="true">redo</span>
+            </button>
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Compartir">
+              <span class="m3-icon" aria-hidden="true">share</span>
+            </button>
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Eliminar">
+              <span class="m3-icon" aria-hidden="true">delete</span>
+            </button>
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Negrita" aria-pressed="false">
+              <span class="m3-icon" aria-hidden="true">format_bold</span>
+            </button>
+          </div>
+          <p class="caption" data-overflow-status>Última acción: —</p>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Claro</h2>
         <p class="m3-type-body-medium muted">
           Los mismos roles con <code>data-mode="light"</code>: el contenedor
@@ -686,6 +723,25 @@
       import "../src/behaviors/truncation.js";
       /* El módulo ya se autoinicializa; se llama por claridad del ejemplo. */
       initToolbars();
+
+      const overflowDemo = document.querySelector("[data-overflow-demo]");
+      const overflowStatus = document.querySelector("[data-overflow-status]");
+      overflowDemo?.addEventListener("click", (event) => {
+        const button = event.target.closest("button[aria-label]");
+        if (
+          !button ||
+          button.classList.contains("m3-toolbar__overflow-trigger")
+        ) {
+          return;
+        }
+        const pressed = button.getAttribute("aria-pressed");
+        if (pressed !== null) {
+          button.setAttribute("aria-pressed", String(pressed !== "true"));
+        }
+        overflowStatus.textContent = `Última acción: ${button.getAttribute("aria-label")}${
+          pressed !== null ? ` (${button.getAttribute("aria-pressed")})` : ""
+        }`;
+      });
     </script>
   </body>
 </html>

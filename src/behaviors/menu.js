@@ -32,6 +32,12 @@
  * Sin dependencias, ESM. El CSS no importa este archivo.
  */
 
+import {
+  applyCheckedChanges,
+  checkedChanges,
+  closesOnSelect,
+} from "./_menu-selection.js";
+
 const REGISTRY = new WeakMap();
 const ITEM_SELECTOR =
   '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]';
@@ -360,22 +366,18 @@ export function initMenu(root) {
   }
 
   function activate(item) {
-    const role = item.getAttribute("role");
     const mode = menu.dataset.m3MenuSelect;
+    const items = menuItems(menu);
+    const changes = checkedChanges(
+      items.map((node) => ({
+        role: node.getAttribute("role"),
+        checked: node.getAttribute("aria-checked") === "true",
+      })),
+      items.indexOf(item),
+      mode,
+    );
 
-    if (
-      mode === "single" &&
-      (role === "menuitemradio" || role === "menuitemcheckbox")
-    ) {
-      for (const other of menuItems(menu)) {
-        if (other.getAttribute("role") === role) {
-          other.setAttribute("aria-checked", other === item ? "true" : "false");
-        }
-      }
-    } else if (mode === "multiple" && role === "menuitemcheckbox") {
-      const checked = item.getAttribute("aria-checked") === "true";
-      item.setAttribute("aria-checked", checked ? "false" : "true");
-    }
+    applyCheckedChanges(items, changes);
 
     const checkedAttr = item.getAttribute("aria-checked");
     menu.dispatchEvent(
@@ -390,7 +392,7 @@ export function initMenu(root) {
     );
 
     // Multiselección: el menú sigue abierto y el foco no se mueve.
-    if (mode === "multiple") {
+    if (!closesOnSelect(mode)) {
       item.focus();
       return;
     }

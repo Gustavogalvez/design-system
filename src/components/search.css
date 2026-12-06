@@ -94,6 +94,39 @@
   max-inline-size: none;
 }
 
+/* --- Morph de márgenes ----------------------------------------------------
+ * La spec de Search pide que los márgenes pasen de 24 a 12 al enfocar. Compose
+ * 1.5 no lo implementa (no hay token de 12 dp y el contenedor docked conserva
+ * su ancho), así que es una adaptación web declarada. La barra crece hasta
+ * 720 y el margen se cierra; en pantallas estrechas manda el ancho disponible
+ * menos los dos márgenes para no desbordar. */
+.m3-search--morph {
+  --m3-search-morph-inline: 360px;
+  inline-size: min(
+    var(--m3-search-morph-inline),
+    calc(100% - 2 * var(--m3-search-morph-margin, 24px))
+  );
+  min-inline-size: 0;
+  margin-inline: var(--m3-search-morph-margin, 24px);
+  transition:
+    inline-size var(--md-sys-motion-spatial-default),
+    margin-inline var(--md-sys-motion-spatial-default);
+}
+
+.m3-search--morph:focus-within {
+  inline-size: min(
+    var(--m3-search-max-inline-size),
+    calc(100% - 24px)
+  );
+  margin-inline: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-search--morph {
+    transition: none;
+  }
+}
+
 /* Capa de estado bajo el contenido, como en el resto del paquete. El color de
  * la capa es el del contenido (`on-surface`). */
 .m3-search::before {
@@ -562,6 +595,19 @@ dialog.m3-search-view--docked[open] {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+}
+
+/* Contained: la superficie sigue siendo pantalla completa, pero el contenido
+ * se centra en una columna de 720 y la cabecera usa el aire de 8 de la spec.
+ * La variante dividida no centra: el consumidor decide. */
+.m3-search-view--contained .m3-search-view__header {
+  padding-inline: var(--space-2);
+}
+
+.m3-search-view--contained .m3-search-view__content {
+  inline-size: 100%;
+  max-inline-size: var(--m3-search-view-max-inline-size);
+  margin-inline: auto;
 }
 
 /* En pantalla completa el contenido respeta el notch inferior. */

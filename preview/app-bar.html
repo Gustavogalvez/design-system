@@ -62,6 +62,7 @@
         display: grid;
         gap: var(--space-2);
         max-inline-size: 100%;
+        min-inline-size: 0;
       }
 
       .specimen__label {
@@ -70,6 +71,7 @@
 
       .screen {
         inline-size: min(100%, 440px);
+        max-inline-size: 100%;
         overflow: clip;
         border: 1px solid var(--md-sys-color-outline-variant);
         border-radius: var(--md-sys-shape-corner-extra-large);
@@ -141,7 +143,7 @@
         <p class="m3-type-body-large">
           Barra superior sobre <code>&lt;header&gt;</code>: título, subtítulo
           opcional, botón de navegación y hasta dos acciones. Small, medium,
-          large y las flexibles, con estado desplazado y sticky. Sin JavaScript.
+          large y las flexibles, con estado desplazado y sticky. JavaScript opcional para el colapso.
         </p>
       </header>
 
@@ -606,10 +608,11 @@
 
           <div class="notes m3-type-body-medium">
             <p>
-              <strong>Colapso:</strong> medium flexible y large flexible deben
-              comprimirse a small al desplazar. El CSS no conoce la posición de
-              scroll: hace falta un listener o un módulo de comportamiento que
-              cambie la clase de variante. Esta entrega no incluye JavaScript.
+              <strong>Colapso:</strong> medium flexible y large flexible se
+              comprimen a 64 al desplazar. El behavior
+              <code>behaviors/app-bar.js</code> mide el scroll y escribe
+              <code>--m3-app-bar-collapse</code>; sin JS la barra queda
+              expandida. Hay una demo en la sección siguiente.
             </p>
             <p>
               Si usas una barra fija, reserva su altura con
@@ -617,6 +620,78 @@
             </p>
           </div>
         </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Colapso flexible
+        </h2>
+        <p class="note m3-type-body-medium">
+          Medium flexible con subtítulo: 136 expandida y 64 colapsada. La copia
+          expandida del título se recorta con la barra y la copia colapsada
+          entra con la curva de Compose. Desplaza el marco.
+        </p>
+        <figure class="specimen">
+          <figcaption class="specimen__label m3-type-label-large">
+            <code>--medium-flexible --collapse</code> ·
+            <code>data-m3-app-bar</code>
+          </figcaption>
+          <div
+            class="screen screen--scroll"
+            data-m3-app-bar-scroll
+            tabindex="0"
+            aria-label="App bar con colapso por scroll"
+          >
+            <header
+              class="m3-app-bar m3-app-bar--medium-flexible m3-app-bar--collapse m3-app-bar--sticky"
+              data-m3-app-bar
+            >
+              <div class="m3-app-bar__leading">
+                <button
+                  type="button"
+                  class="m3-app-bar__icon-button"
+                  aria-label="Abrir navegación"
+                >
+                  <span class="m3-icon m3-icon--24" aria-hidden="true">menu</span>
+                </button>
+              </div>
+              <div class="m3-app-bar__title-group m3-app-bar__title-group--expanded">
+                <h2 class="m3-app-bar__title">Tareas</h2>
+                <p class="m3-app-bar__subtitle">Hoy · 12 pendientes</p>
+              </div>
+              <div
+                class="m3-app-bar__title-group m3-app-bar__title-group--collapsed"
+                aria-hidden="true"
+              >
+                <h2 class="m3-app-bar__title">Tareas</h2>
+              </div>
+              <div class="m3-app-bar__actions">
+                <button type="button" class="m3-app-bar__icon-button" aria-label="Buscar">
+                  <span class="m3-icon m3-icon--24" aria-hidden="true">search</span>
+                </button>
+              </div>
+            </header>
+            <div class="screen__body">
+              <p class="m3-type-body-medium">
+                Al desplazar, la barra pasa de 136 a 64 y el título grande se
+                recorta. La copia de 22 aparece en el centro de la barra.
+              </p>
+              <p class="m3-type-body-medium">
+                El color pasa de <code>surface</code> a
+                <code>surface-container</code> con la misma fracción de scroll.
+              </p>
+              <p class="m3-type-body-medium">
+                Al soltar, el behavior hace snap a 0 o 1 según la fracción.
+              </p>
+              <p class="m3-type-body-medium">
+                La copia inactiva del título queda <code>aria-hidden</code>.
+              </p>
+              <p class="m3-type-body-medium">
+                Fin del contenido de ejemplo. Vuelve arriba para expandir.
+              </p>
+            </div>
+          </div>
+        </figure>
       </section>
 
       <section>
@@ -833,13 +908,15 @@
         <h2 class="m3-type-title-large m3-type--emphasized">Límites</h2>
         <div class="notes m3-type-body-medium">
           <p>
-            Esta entrega es <strong>CSS + HTML nativo, sin JavaScript</strong>: no
-            detecta scroll, no colapsa medium/large flexible en small, no abre
-            menús y no marca destinos activos.
+            El colapso es <strong>progresivo</strong>: el CSS funciona sin
+            JavaScript y la app bar queda expandida; el behavior añade el
+            colapso. Esta página importa <code>app-bar.js</code>; el overflow de
+            toolbar se demuestra en <code>toolbar.html</code>.
           </p>
           <p>
-            No incluye search app bar ni la configuración <em>Small-image</em>
-            del kit (imagen en lugar del titular). El título centrado se activa
+            No incluye la configuración <em>Small-image</em> del kit (imagen en
+            lugar del titular); la app bar with search está en
+            <code>search.html</code>. El título centrado se activa
             con <code>--centered</code>: centra en el hueco entre navegación y
             acciones, así que coincide con el centro de la barra cuando los dos
             lados miden lo mismo (el caso del kit); con dos acciones en un lado,
@@ -855,5 +932,8 @@
         </div>
       </section>
     </main>
+    <script type="module">
+      import "../src/behaviors/app-bar.js";
+    </script>
   </body>
 </html>

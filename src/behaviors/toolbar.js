@@ -1,3 +1,10 @@
+import { initMenu } from "./menu.js";
+import {
+  availableWidth,
+  computeOverflow,
+  itemCost,
+} from "./_overflow.js";
+
 /**
  * Toolbar: navegación por flechas con un solo tab-stop.
  *
@@ -14,12 +21,27 @@
 const SELECTOR = '[role="toolbar"]';
 const FOCUSABLE =
   'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const OVERFLOW_ATTR = "data-m3-toolbar-overflow";
+const ACTION_SELECTOR =
+  ":scope > .m3-toolbar__action, :scope > .m3-icon-button, :scope > .m3-button";
+const OVERFLOWED = "m3-toolbar__action--overflowed";
+const OVERFLOW = "m3-toolbar__overflow";
 
 const views = new WeakMap();
 
 function items(toolbar) {
   return [...toolbar.querySelectorAll(FOCUSABLE)].filter(
-    (el) => el.getAttribute("aria-disabled") !== "true",
+    (el) =>
+      !el.hidden &&
+      !el.closest("[hidden]") &&
+      !el.closest(".m3-menu") &&
+      el.getAttribute("aria-disabled") !== "true",
+  );
+}
+
+function actions(toolbar) {
+  return [...toolbar.querySelectorAll(ACTION_SELECTOR)].filter(
+    (el) => !el.closest(`.${OVERFLOW}`),
   );
 }
 
@@ -36,19 +58,20 @@ function initToolbar(toolbar, { rtl = null } = {}) {
   }
   if (views.has(toolbar)) return views.get(toolbar);
 
-  const initial = items(toolbar)[0];
-  if (initial) rove(toolbar, initial);
-
+  const doc = toolbar.ownerDocument;
   const isRtl = () =>
     rtl ?? getComputedStyle(toolbar).direction === "rtl";
 
   const onKeydown = (event) => {
     if (event.defaultPrevented) return;
+    /* El menú de overflow vive dentro de la toolbar: sus flechas, Home y End
+     * son suyos y no deben mover el foco de la barra. */
+    if (event.target instanceof Element && event.target.closest(".m3-menu")) return;
 
     const list = items(toolbar);
     if (list.length === 0) return;
 
-    const index = list.indexOf(document.activeElement);
+    const index = list.indexOf(doc.activeElement);
     const step = isRtl() ? -1 : 1;
     let next = null;
 
@@ -81,14 +104,265 @@ function initToolbar(toolbar, { rtl = null } = {}) {
     }
   };
 
+  function initOverflow() {
+    const initial = new Map(
+      actions(toolbar).map((item) => [
+        item,
+        { hidden: item.hidden, tabIndex: item.getAttribute("tabindex") },
+      ]),
+    );
+    let anchor = null;
+    let trigger = null;
+    let menu = null;
+    let menuController = null;
+    let signature = "";
+    let frame = 0;
+    let observer = null;
+
+    function labelOf(item) {
+      const label = item.getAttribute("aria-label");
+      if (label) return label.trim();
+      const clone = item.cloneNode(true);
+      clone.querySelectorAll(".m3-icon").forEach((node) => node.remove());
+      return clone.textContent.replace(/\s+/g, " ").trim() || "Acción";
+    }
+
+    function glyphOf(item) {
+      return item.querySelector(".m3-icon")?.textContent.trim() ?? "";
+    }
+
+    function buildMenu(overflowed) {
+      const nextSignature = overflowed
+        .map((item) => `${labelOf(item)}:${item.getAttribute("aria-pressed") ?? ""}`)
+        .join("|");
+      if (nextSignature === signature) return;
+      signature = nextSignature;
+
+      if (menuController?.isOpen) {
+        menuController.close({
+          returnFocus: menu.contains(doc.activeElement),
+        });
+      }
+      menu.replaceChildren();
+
+      for (const item of overflowed) {
+        const pressed = item.getAttribute("aria-pressed");
+        const menuItem = doc.createElement("button");
+        menuItem.type = "button";
+        menuItem.className = "m3-menu__item";
+        menuItem.setAttribute(
+          "role",
+          pressed === null ? "menuitem" : "menuitemcheckbox",
+        );
+        if (pressed !== null) menuItem.setAttribute("aria-checked", pressed);
+        if (item.disabled) menuItem.disabled = true;
+        const ariaDisabled = item.getAttribute("aria-disabled");
+        if (ariaDisabled !== null) menuItem.setAttribute("aria-disabled", ariaDisabled);
+
+        const leading = doc.createElement("span");
+        leading.className = "m3-menu__leading";
+        const glyph = glyphOf(item);
+        if (pressed !== null) {
+          const check = doc.createElement("span");
+          check.className = "m3-menu__check";
+          const checkIcon = doc.createElement("span");
+          checkIcon.className = "m3-icon";
+          checkIcon.setAttribute("aria-hidden", "true");
+          checkIcon.textContent = "check";
+          check.append(checkIcon);
+          leading.append(check);
+        } else if (glyph) {
+          const icon = doc.createElement("span");
+          icon.className = "m3-icon";
+          icon.setAttribute("aria-hidden", "true");
+          icon.textContent = glyph;
+          leading.append(icon);
+        }
+
+        const text = doc.createElement("span");
+        text.className = "m3-menu__text";
+        const label = doc.createElement("span");
+        label.className = "m3-menu__label";
+        label.textContent = labelOf(item);
+        text.append(label);
+
+        menuItem.append(leading, text);
+        menuItem.addEventListener("click", () => {
+          item.click();
+          if (pressed !== null) {
+            menuItem.setAttribute(
+              "aria-checked",
+              item.getAttribute("aria-pressed") ?? "false",
+            );
+          }
+        });
+        menu.append(menuItem);
+      }
+    }
+
+    function ensureAnchor() {
+      if (anchor) return;
+      anchor = doc.createElement("div");
+      anchor.className = `m3-menu-anchor ${OVERFLOW}`;
+
+      trigger = doc.createElement("button");
+      trigger.type = "button";
+      trigger.className = "m3-icon-button m3-toolbar__overflow-trigger";
+      trigger.setAttribute("data-m3-menu-trigger", "");
+      trigger.setAttribute("aria-label", "Más acciones");
+      const icon = doc.createElement("span");
+      icon.className = "m3-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "more_horiz";
+      trigger.append(icon);
+
+      menu = doc.createElement("div");
+      menu.className = "m3-menu";
+      menu.setAttribute("role", "menu");
+      menu.setAttribute("popover", "manual");
+      menu.setAttribute("aria-label", "Más acciones");
+
+      anchor.append(trigger, menu);
+      toolbar.append(anchor);
+      menuController = initMenu(trigger);
+    }
+
+    function removeAnchor() {
+      const hadFocus = Boolean(anchor && anchor.contains(doc.activeElement));
+      menuController?.destroy();
+      menuController = null;
+      anchor?.remove();
+      anchor = null;
+      trigger = null;
+      menu = null;
+      signature = "";
+      if (hadFocus) items(toolbar)[0]?.focus();
+    }
+
+    function measure() {
+      const style = getComputedStyle(toolbar);
+      const parent = toolbar.parentElement;
+      const parentStyle = parent ? getComputedStyle(parent) : null;
+      const parentContent = parent
+        ? parent.clientWidth -
+          parseFloat(parentStyle.paddingLeft) -
+          parseFloat(parentStyle.paddingRight)
+        : toolbar.clientWidth;
+      const available = availableWidth(
+        parentContent,
+        Number.parseFloat(style.maxInlineSize),
+        Number.parseFloat(style.paddingLeft),
+        Number.parseFloat(style.paddingRight),
+      );
+      const gap = Number.parseFloat(style.columnGap) || 0;
+
+      /* Los ítems que el consumidor ocultó no participan; los que ocultó este
+       * módulo se restauran para medirlos otra vez. */
+      const list = actions(toolbar).filter(
+        (item) => !initial.get(item)?.hidden,
+      );
+      for (const item of list) {
+        item.hidden = false;
+        item.classList.remove(OVERFLOWED);
+      }
+
+      if (available <= 0 || list.length === 0) {
+        removeAnchor();
+        return;
+      }
+
+      const activeBefore = doc.activeElement;
+      const widths = list.map((item) => {
+        const itemStyle = getComputedStyle(item);
+        return itemCost(
+          item.getBoundingClientRect().width || item.offsetWidth || 0,
+          Number.parseFloat(itemStyle.marginLeft) || 0,
+          Number.parseFloat(itemStyle.marginRight) || 0,
+        );
+      });
+      const result = computeOverflow(widths, gap, available, 40);
+      if (!result.overflow) {
+        removeAnchor();
+        return;
+      }
+
+      ensureAnchor();
+      list.forEach((item, index) => {
+        const hidden = index >= result.visibleCount;
+        item.hidden = hidden;
+        item.classList.toggle(OVERFLOWED, hidden);
+        if (hidden) item.tabIndex = -1;
+      });
+      buildMenu(list.slice(result.visibleCount));
+
+      /* Si el foco estaba en una acción que acaba de pasar al menú, se mueve
+       * al primer control visible para no dejarlo en el body. */
+      if (
+        activeBefore &&
+        list.includes(activeBefore) &&
+        activeBefore.hidden
+      ) {
+        items(toolbar)[0]?.focus();
+      }
+
+      /* Si el tabbable actual quedó oculto, el primero visible pasa a serlo. */
+      const visible = items(toolbar);
+      if (!visible.some((item) => item.tabIndex === 0)) {
+        if (visible[0]) rove(toolbar, visible[0]);
+      }
+    }
+
+    function schedule() {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        measure();
+      });
+    }
+
+    const onResize = () => schedule();
+    if (typeof ResizeObserver === "function") {
+      observer = new ResizeObserver(schedule);
+      observer.observe(toolbar.parentElement ?? toolbar);
+    }
+    window.addEventListener("resize", onResize);
+    measure();
+
+    return {
+      destroy() {
+        observer?.disconnect();
+        window.removeEventListener("resize", onResize);
+        if (frame) cancelAnimationFrame(frame);
+        removeAnchor();
+        for (const [item, state] of initial) {
+          item.hidden = state.hidden;
+          item.classList.remove(OVERFLOWED);
+          if (state.tabIndex === null) item.removeAttribute("tabindex");
+          else item.setAttribute("tabindex", state.tabIndex);
+        }
+      },
+    };
+  }
+
   toolbar.addEventListener("keydown", onKeydown);
   toolbar.addEventListener("focusin", onFocusIn);
 
+  const overflow = toolbar.hasAttribute(OVERFLOW_ATTR) ? initOverflow() : null;
+  const initialTab = new Map(
+    items(toolbar).map((item) => [item, item.getAttribute("tabindex")]),
+  );
+  const initial = items(toolbar)[0];
+  if (initial) rove(toolbar, initial);
+
   const api = {
     destroy() {
+      overflow?.destroy();
       toolbar.removeEventListener("keydown", onKeydown);
       toolbar.removeEventListener("focusin", onFocusIn);
-      for (const item of items(toolbar)) item.removeAttribute("tabindex");
+      for (const [item, value] of initialTab) {
+        if (value === null) item.removeAttribute("tabindex");
+        else item.setAttribute("tabindex", value);
+      }
       views.delete(toolbar);
     },
   };

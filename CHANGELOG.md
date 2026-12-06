@@ -3,6 +3,49 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.10.0 — 2026-12-05
+
+Variantes Expressive 1.5 (vertical D): chips, menús, search, text fields, app
+bar, toolbar, listas, time picker y tooltip.
+
+### Añadido
+
+- Chips `--morph` con `ChipShapes` 12/8/16 y selector de menú extraído a
+  `_menu-selection.js` con pruebas single/multiple.
+- Search `--morph` (márgenes 24 → 12), `m3-search-view--contained` y
+  `m3-app-bar--with-search`.
+- Text fields `--rounded`, `--tonal` (hover/autofill) y `--label-above`
+  (grid con iconos dentro del input y textarea).
+- App bar `--collapse` con `app-bar.js`: crossfade de títulos, snap, alturas
+  136/152 y reduced motion.
+- Toolbar `data-m3-toolbar-overflow` con `toolbar.js`, menú de acciones,
+  toggles y roving; `_overflow.js` compartido con button group.
+- Listas `m3-list--segmented` (gap 2, radios 4/16, `secondary-container`).
+- Time picker `--vibrant` (surface-container, 12, acciones arriba) y caret de
+  tooltip 16×8.
+- Previews y tests de cada variante; 73 pruebas.
+
+### Cambiado
+
+- La versión del paquete pasa a 0.10.0.
+- README y CONFORMANCE reflejan la vertical D.
+
+### Verificación
+
+- `npm test` → 73/73.
+- `esbuild src/index.css` compila; previews sin errores.
+- Navegador: chip 16, search 360/24 → 720/12, app bar 136/64, toolbar con
+  overflow, segmented y vibrant; 320 px sin overflow.
+
+### Límites
+
+- Time picker **scrollable** documentado (pager de 52 dp con JS).
+- App bar sin `enterAlways`; el colapso es `exitUntilCollapsed`.
+- Overflow de toolbar para acciones directas; leading/título no se mueven.
+- `--morph` de chip es opt-in; el chip base conserva 8.
+- Pendiente lector de pantalla real y matriz Firefox/Safari.
+
+
 ## 0.9.0 — 2026-12-05
 
 Wavy progress y MaterialShapes (vertical C).

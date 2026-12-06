@@ -23,6 +23,7 @@
  */
 
 import { initMenu } from "./menu.js";
+import { computeOverflow } from "./_overflow.js";
 
 const ROOT_SELECTOR = "[data-m3-button-group]";
 const ITEM_SELECTOR = ":scope > .m3-button, :scope > .m3-icon-button";
@@ -34,36 +35,7 @@ const INSTANCES = new WeakMap();
 
 let uid = 0;
 
-/**
- * Calcula cuántos ítems caben dejando espacio para el botón de overflow.
- * @param {number[]} widths Anchos medidos de los ítems.
- * @param {number} gap Separación entre ítems.
- * @param {number} available Ancho disponible del grupo.
- * @param {number} overflowWidth Ancho del botón de overflow.
- * @returns {{visibleCount: number, overflow: boolean}}
- */
-export function computeOverflow(widths, gap, available, overflowWidth) {
-  if (widths.length === 0) return { visibleCount: 0, overflow: false };
-
-  const total = widths.reduce(
-    (sum, width, index) => sum + width + (index === 0 ? 0 : gap),
-    0,
-  );
-  if (total <= available) {
-    return { visibleCount: widths.length, overflow: false };
-  }
-
-  const budget = available - overflowWidth - gap;
-  let used = 0;
-  let visibleCount = 0;
-  for (const width of widths) {
-    const next = used + (visibleCount === 0 ? 0 : gap) + width;
-    if (next > budget) break;
-    used = next;
-    visibleCount += 1;
-  }
-  return { visibleCount, overflow: true };
-}
+export { computeOverflow };
 
 /**
  * Devuelve el conjunto de índices presionados tras activar uno.

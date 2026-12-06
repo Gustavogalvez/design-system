@@ -44,7 +44,7 @@
      propias documentadas en docs/tooltip.md. */
   --m3-tooltip-gap: 4px; /* distancia con límite visual (8 dp sin él) */
   --m3-tooltip-max-inline-size: 200px; /* ancho máximo del tooltip simple */
-  --m3-tooltip-arrow-size: 8px; /* flecha opcional; M3 no la especifica */
+  --m3-tooltip-arrow-size: 16px; /* caret 16 × 8; M3 no la tokeniza */
 
   position: relative;
   display: inline-flex;
