@@ -3,6 +3,51 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.12.0 — 2026-12-05
+
+Time picker scrollable (TimeScroll).
+
+### Añadido
+
+- Variante `m3-time-picker--scroll`: columnas de hora/minuto de 100 × 120 con
+  ítems de 52, snap al centro, selección tipográfica display-medium →
+  display-large y periodo AM/PM de 56 × 120.
+- `behaviors/time-scroll.js` con scroll-snap, listbox/activedescendant,
+  flechas/Home/End/PageUp/PageDown, clic, evento `time-scroll-change` y
+  sincronización con `time-picker.js`.
+- Preview con picker scroll, 6 pruebas Playwright (comportamiento, 320,
+  destroy sin duplicar eventos, contenedor oculto, teclado repetido y reduced
+  motion) y tests puros de
+  índice/valor.
+
+### Cambiado
+
+- La versión del paquete pasa a 0.12.0.
+- README/CONFORMANCE documentan el scroll; el límite de “sin bucle infinito”
+  queda explícito.
+
+### Verificación
+
+- `npm test` → 81/81.
+- `npm run test:visual` → 13 (7 capturas + 6 de comportamiento).
+- `esbuild src/index.css` compila; 320 px sin overflow.
+
+### Corregido
+
+- `destroy()` retira los listeners de scroll, scrollend, clic y teclado; el
+  doble init ya no duplica eventos.
+- Los saltos largos de teclado (Home/End/PageUp/PageDown) ya no emiten un
+  estado intermedio con el valor anterior.
+- Un picker inicializado oculto se centra al mostrarse (`refresh()` con
+  `ResizeObserver`).
+
+### Límites
+
+- Las columnas no hacen bucle infinito: en 00/59 el scroll se detiene.
+- La selección de hora es de 12 h con periodo; no hay columna de 24 h.
+- Pendiente lector de pantalla real y matriz Firefox/Safari.
+
+
 ## 0.11.0 — 2026-12-05
 
 Calidad: ejes variables de tipografía y regresión visual.

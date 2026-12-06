@@ -1055,6 +1055,104 @@
   display: none;
 }
 
+/* --- Vista scroll (TimeScroll) -------------------------------------------
+ * Pager vertical de 52 dp en un campo de 120 dp (100 de ancho), con snap al
+ * centro. El número seleccionado pasa de display-medium a display-large.
+ * Las opciones las genera `time-scroll.js`; el CSS también funciona con
+ * opciones estáticas. El periodo reutiliza el grupo de dos mitades a 120. */
+.m3-time-picker__scroll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-inline-size: 0;
+}
+
+.m3-time-picker__scroll-field {
+  flex: 1 1 0;
+  inline-size: 100px;
+  max-inline-size: 100px;
+  min-inline-size: 0;
+  block-size: 120px;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-lowest);
+  overflow: hidden;
+}
+
+.m3-time-picker__scroll-list {
+  block-size: 100%;
+  padding-block: 34px; /* (120 − 52) / 2: el primer ítem queda centrado */
+  overflow-y: auto;
+  overflow-anchor: none; /* el cambio de tamaño de la opción no debe anclar */
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  outline: none;
+}
+
+.m3-time-picker__scroll-list::-webkit-scrollbar {
+  display: none;
+}
+
+.m3-time-picker__scroll-list:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: -2px;
+  border-radius: inherit;
+}
+
+.m3-time-picker__scroll-option {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 52px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-outline);
+  font-family: var(--md-ref-typeface-brand);
+  font-size: var(--md-sys-typescale-display-medium-size);
+  line-height: 52px;
+  font-weight: var(--md-sys-typescale-display-medium-weight);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  transition:
+    color var(--md-sys-motion-effects-fast),
+    font-size var(--md-sys-motion-spatial-fast);
+}
+
+.m3-time-picker__scroll-option:hover {
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-time-picker__scroll-option[aria-selected="true"] {
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-display-large-size);
+  font-weight: var(--md-sys-typescale-emphasized-display-large-weight);
+}
+
+.m3-time-picker__scroll-separator {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 16px;
+  block-size: 120px;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-brand);
+  font-size: var(--md-sys-typescale-display-small-size);
+  line-height: var(--md-sys-typescale-display-small-line);
+}
+
+.m3-time-picker--scroll .m3-time-picker__period {
+  --m3-time-picker-period-width: 56px;
+  --m3-time-picker-period-height: 120px;
+  --m3-time-picker-period-bleed: 0px;
+
+  margin-inline-start: 4px;
+}
+
 /* --- Vibrant (Expressive 1.5) -------------------------------------------
  * `VibrantTimePickerDialog`: contenedor `surface-container` (en vez de
  * `surface-container-high`), padding de 12 y acciones arriba. La esfera usa
