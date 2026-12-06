@@ -18,13 +18,16 @@ test("publica los ejes GRAD, wdth y slnt como tokens", () => {
   assert.match(tokens, /--md-sys-typescale-axis-slant:\s*0;/);
 });
 
-test("las clases de tipografía aplican los tres ejes", () => {
-  assert.match(
-    base,
-    /font-variation-settings:\s*"GRAD"\s*var\(--md-sys-typescale-axis-grade\)/,
-  );
-  assert.match(base, /"wdth"\s*var\(--md-sys-typescale-axis-width\)/);
-  assert.match(base, /"slnt"\s*var\(--md-sys-typescale-axis-slant\)/);
+test("cada familia de tipografía aplica los tres ejes", () => {
+  const settings = [
+    ...base.matchAll(/font-variation-settings:\s*([\s\S]*?);/g),
+  ].map((match) => match[1]);
+  assert.ok(settings.length >= 3, "faltan familias con ejes");
+  for (const value of settings) {
+    assert.match(value, /"GRAD"\s*var\(--md-sys-typescale-axis-grade\)/);
+    assert.match(value, /"wdth"\s*var\(--md-sys-typescale-axis-width\)/);
+    assert.match(value, /"slnt"\s*var\(--md-sys-typescale-axis-slant\)/);
+  }
 });
 
 test("expone utilidades para grade, width y slant", () => {

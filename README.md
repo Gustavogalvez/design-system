@@ -546,8 +546,8 @@ del nivel: `--low --level-3` es la combinación del menú.
 `m3-type-{display|headline|title|body|label}-{large|medium|small}` y
 `m3-type--emphasized`; la familia se publica por rol en
 `--md-sys-typescale-<rol>-font` y la altura de línea se adapta por `:lang`.
-Ejes variables: `--md-sys-typescale-axis-{grade,width,slant}` (GRAD, wdth,
-slnt) y utilidades `m3-type-axis--grade-low|high`, `--width-narrow|wide` y
+Ejes variables: `--md-sys-typescale-axis-{grade,width,slant}` (GRAD
+−200..150, wdth 25..151, slnt −10..0) y utilidades `m3-type-axis--grade-low|high`, `--width-narrow|wide` y
 `--slanted`; el consumidor debe servir Roboto Flex con esos ejes.
 Iconos: `m3-icon` + `--18|20|24|32|40|48`, `--filled`, `--rounded` y `--sharp`;
 el `GRAD` baja a −25 en modo oscuro y la baseline se compensa un 11,5 %.
@@ -645,3 +645,6 @@ npm run test:visual:update        # regenera las capturas tras un cambio intenci
 
 Cubre 320/600/1440, claro/oscuro, RTL, texto al 200 % y reduced motion con
 `preview/visual.html`. Las capturas viven en `tests/visual/__screenshots__/`.
+La suite visual requiere Node 20+ (Playwright); el paquete CSS sigue
+funcionando en Node 18. Las capturas usan Chromium y las fuentes de Google:
+una actualización de fuente o motor puede requerir regenerarlas.

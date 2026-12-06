@@ -17,7 +17,7 @@ La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
 | Prioridad | Brecha | Por qué importa |
 |---|---|---|
-| **P3** | Cobertura y exactitud | Vectores exactos del loading, bottom app bar, drag handle, `prefers-contrast`, previews de ejes. |
+| **P3** | Cobertura y exactitud | Vectores exactos del loading, bottom app bar, drag handle y `prefers-contrast`. |
 
 **Decisión recomendada:** no perseguir paridad pixel a pixel con Compose. Los
 P1 de motion (0.7.0), button group (0.8.0), wavy progress + shapes (0.9.0) y
@@ -66,10 +66,10 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 |---|---|---|---|---|
 | Color roles | **Cumple** | 57 roles hex + `source` en `src/colors.css:11-133`; pares `on-*` medidos ≥4.5:1 en `tests/tokens.test.mjs` | Los contenedores suaves quedan en 1.0–1.3:1 contra `surface`, como el baseline M3. Dynamic color y niveles de contraste son de plataforma. | P3 |
 | Tipografía | **Cumple (ejes)** | 15+15 estilos, alias emphasized y ejes `GRAD`/`wdth`/`slnt` en `src/tokens.css`; utilidades en `src/base.css`; preview en `preview/typography.html` | La fuente la sirve el consumidor; la preview carga Roboto Flex con los tres ejes. | — |
-| Forma | **Parcial** | Escala de 10 pasos en `src/tokens.css:186-196`; morph de botones/icon buttons/split/segmented; seis formas con morph en `src/shapes.css` | No están las 35 `MaterialShapes`: hay un subconjunto curado de seis siluetas de 48 vértices, documentado como utilidad CSS y no como réplica de los trazados. El loading indicator conserva sus 7 aproximaciones. | P3 |
-| Movimiento | **Cumple (curvas)** | Curvas spring generadas en `src/tokens.css:291-324`; 16 duraciones y fallback en `src/tokens.css:198-250` | Las curvas `linear()` se generan desde damping/stiffness de Compose y se activan bajo `@supports`; sin soporte queda `cubic-bezier`. Umbral de asentamiento 0,1 % (Compose usa 1 %), documentado como divergencia web. La física interrumpible queda como WAAPI opcional P3. | — |
-| Elevación | **Cumple** | Niveles 0–5 en `src/tokens.css:252-258` | La sombra exacta es traducción web; no se promete dp. | — |
-| Capas de estado | **Cumple** | `--state-*` en `src/tokens.css:260-264` | — | — |
+| Forma | **Parcial** | Escala de 10 pasos en `src/tokens.css:193-203`; morph de botones/icon buttons/split/segmented; seis formas con morph en `src/shapes.css` | No están las 35 `MaterialShapes`: hay un subconjunto curado de seis siluetas de 48 vértices, documentado como utilidad CSS y no como réplica de los trazados. El loading indicator conserva sus 7 aproximaciones. | P3 |
+| Movimiento | **Cumple (curvas)** | Curvas spring generadas en `src/tokens.css:299-331`; 16 duraciones y fallback en `src/tokens.css:205-257` | Las curvas `linear()` se generan desde damping/stiffness de Compose y se activan bajo `@supports`; sin soporte queda `cubic-bezier`. Umbral de asentamiento 0,1 % (Compose usa 1 %), documentado como divergencia web. La física interrumpible queda como WAAPI opcional P3. | — |
+| Elevación | **Cumple** | Niveles 0–5 en `src/tokens.css:261-266` | La sombra exacta es traducción web; no se promete dp. | — |
+| Capas de estado | **Cumple** | `--state-*` en `src/tokens.css:269-272` | — | — |
 | Contraste del usuario | **No cumple** | README declara `prefers-contrast` no soportado | Implementar un bloque de alto contraste o mantenerlo como límite explícito. | P3 |
 | Densidad | **Parcial** | `--density-1/2/3` solo en segmented (`src/components/segmented-button.css:271-280`) | No hay densidad global; se decide por componente. | P3 |
 
@@ -122,7 +122,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 
 ### P2 — Componentes y tokens
 
-1. **Ejes tipográficos**: tokens `GRAD`/`wdth`/`slnt` y preview con la fuente servida.
+1. **Ejes tipográficos**: **hecho en 0.11.0** con tokens, utilidades y preview con Roboto Flex.
 2. **Variantes Expressive 1.5**: **hecho en 0.10.0** (app bar, toolbar, search, chips, text fields, menús, listas, time picker vibrant y caret). El time picker scrollable queda documentado como límite.
 
 ### P3 — Cobertura y exactitud
@@ -181,7 +181,7 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **73/73**.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **77/77**.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.
