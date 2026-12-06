@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght,GRAD,slnt@8..144,25..151,100..1000,-200..150,-10..0&family=Roboto+Mono:wght@400&display=swap"
       rel="stylesheet"
     />
     <link
@@ -50,6 +50,11 @@
       }
       .top-links {
         margin-block-start: var(--space-4);
+      }
+      .axes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: var(--space-4);
       }
       .spec {
         display: grid;
@@ -240,6 +245,67 @@
           <div class="spec__meta"><span class="spec__role">label-small</span><span>emphasized · 700</span></div>
           <p class="m3-type-label-small m3-type--emphasized">Etiqueta de apoyo</p>
         </article>
+      </section>
+
+      <section aria-labelledby="ejes">
+        <h2 id="ejes" class="m3-type-headline-large m3-type--emphasized">
+          Ejes variables
+        </h2>
+        <p class="m3-type-body-medium">
+          Roboto Flex se carga con <code>GRAD</code>, <code>wdth</code> y
+          <code>slnt</code>. Los tokens
+          <code>--md-sys-typescale-axis-*</code> se heredan; las utilidades
+          <code>m3-type-axis--*</code> los cambian por elemento. El consumidor
+          debe servir la fuente con esos ejes.
+        </p>
+        <div class="axes">
+          <div class="spec">
+            <div class="spec__meta">
+              <span class="m3-type-label-large">Control · GRAD 0</span>
+            </div>
+            <p class="m3-type-display-small">Diseño expresivo</p>
+          </div>
+          <div class="spec">
+            <div class="spec__meta">
+              <span class="m3-type-label-large">GRAD -100</span>
+            </div>
+            <p class="m3-type-display-small m3-type-axis--grade-low">
+              Diseño expresivo
+            </p>
+          </div>
+          <div class="spec">
+            <div class="spec__meta">
+              <span class="m3-type-label-large">GRAD 150</span>
+            </div>
+            <p class="m3-type-display-small m3-type-axis--grade-high">
+              Diseño expresivo
+            </p>
+          </div>
+          <div class="spec">
+            <div class="spec__meta">
+              <span class="m3-type-label-large">wdth 75</span>
+            </div>
+            <p class="m3-type-display-small m3-type-axis--width-narrow">
+              Diseño expresivo
+            </p>
+          </div>
+          <div class="spec">
+            <div class="spec__meta">
+              <span class="m3-type-label-large">wdth 125</span>
+            </div>
+            <p class="m3-type-display-small m3-type-axis--width-wide">
+              Diseño expresivo
+            </p>
+          </div>
+          <div class="spec">
+            <div class="spec__meta">
+              <span class="m3-type-label-large">slnt -10</span>
+            </div>
+            <p class="m3-type-display-small m3-type-axis--slanted">
+              Diseño expresivo
+            </p>
+          </div>
+        </div>
       </section>
 
       <section aria-labelledby="idiomas">

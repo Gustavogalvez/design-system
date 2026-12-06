@@ -104,6 +104,13 @@
   --md-sys-typescale-label-medium-font: var(--md-ref-typeface-plain);
   --md-sys-typescale-label-small-font: var(--md-ref-typeface-plain);
 
+  /* --- Ejes variables de Roboto Flex -------------------------------------
+     GRAD -200..150 · wdth 25..151 · slnt -10..0. Los tokens se heredan; las
+     utilidades `m3-type-axis--*` los sobreescriben por elemento. */
+  --md-sys-typescale-axis-grade: 0;
+  --md-sys-typescale-axis-width: 100;
+  --md-sys-typescale-axis-slant: 0;
+
   /* --- Escala tipográfica: emphasized (mismo tamaño, solo peso y tracking) - */
   --md-sys-typescale-emphasized-display-large-weight: 500;
   --md-sys-typescale-emphasized-display-large-tracking: 0;

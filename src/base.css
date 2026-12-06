@@ -131,6 +131,10 @@ a:hover {
 .m3-type-headline-small,
 .m3-type-title-large {
   font-family: var(--md-ref-typeface-brand);
+  font-variation-settings:
+    "GRAD" var(--md-sys-typescale-axis-grade),
+    "wdth" var(--md-sys-typescale-axis-width),
+    "slnt" var(--md-sys-typescale-axis-slant);
   text-wrap: balance;
   margin: 0;
 }
@@ -139,6 +143,10 @@ a:hover {
 .m3-type-body-medium,
 .m3-type-body-small {
   font-family: var(--md-ref-typeface-plain);
+  font-variation-settings:
+    "GRAD" var(--md-sys-typescale-axis-grade),
+    "wdth" var(--md-sys-typescale-axis-width),
+    "slnt" var(--md-sys-typescale-axis-slant);
   text-wrap: pretty;
 }
 
@@ -148,6 +156,31 @@ a:hover {
 .m3-type-title-medium,
 .m3-type-title-small {
   font-family: var(--md-ref-typeface-plain);
+  font-variation-settings:
+    "GRAD" var(--md-sys-typescale-axis-grade),
+    "wdth" var(--md-sys-typescale-axis-width),
+    "slnt" var(--md-sys-typescale-axis-slant);
+}
+
+/* Ejes por elemento: se combinación con cualquier rol. */
+.m3-type-axis--grade-low {
+  --md-sys-typescale-axis-grade: -100;
+}
+
+.m3-type-axis--grade-high {
+  --md-sys-typescale-axis-grade: 150;
+}
+
+.m3-type-axis--width-narrow {
+  --md-sys-typescale-axis-width: 75;
+}
+
+.m3-type-axis--width-wide {
+  --md-sys-typescale-axis-width: 125;
+}
+
+.m3-type-axis--slanted {
+  --md-sys-typescale-axis-slant: -10;
 }
 
 .m3-type-display-large {

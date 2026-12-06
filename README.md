@@ -1,6 +1,6 @@
 # @gustavogalveza/design-system
 
-**Versión actual: 0.10.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
+**Versión actual: 0.11.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
 
 > Implementación independiente y **no oficial**. No está afiliada, respaldada ni
 > patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
@@ -546,6 +546,9 @@ del nivel: `--low --level-3` es la combinación del menú.
 `m3-type-{display|headline|title|body|label}-{large|medium|small}` y
 `m3-type--emphasized`; la familia se publica por rol en
 `--md-sys-typescale-<rol>-font` y la altura de línea se adapta por `:lang`.
+Ejes variables: `--md-sys-typescale-axis-{grade,width,slant}` (GRAD
+−200..150, wdth 25..151, slnt −10..0) y utilidades `m3-type-axis--grade-low|high`, `--width-narrow|wide` y
+`--slanted`; el consumidor debe servir Roboto Flex con esos ejes.
 Iconos: `m3-icon` + `--18|20|24|32|40|48`, `--filled`, `--rounded` y `--sharp`;
 el `GRAD` baja a −25 en modo oscuro y la baseline se compensa un 11,5 %.
 
@@ -623,10 +626,25 @@ del componente y no afecta al uso.
 npm test
 ```
 
-La suite tiene 73 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 77 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
 por rol e idioma, las variantes de icono, la selección y el overflow del button
 group, la geometría del wavy lineal y circular, las seis formas y su orden de
-vértices, y que ningún componente vuelva a fijar `GRAD` o duraciones en crudo.
+vértices, los ejes variables de tipografía, y que ningún componente vuelva a
+fijar `GRAD` o duraciones en crudo.
+
+La regresión visual es una suite aparte con Playwright y un fixture determinista:
+
+```bash
+npx playwright install chromium   # una vez por máquina
+npm run test:visual               # compara contra las capturas base
+npm run test:visual:update        # regenera las capturas tras un cambio intencional
+```
+
+Cubre 320/600/1440, claro/oscuro, RTL, texto al 200 % y reduced motion con
+`preview/visual.html`. Las capturas viven en `tests/visual/__screenshots__/`.
+La suite visual requiere Node 20+ (Playwright); el paquete CSS sigue
+funcionando en Node 18. Las capturas usan Chromium y las fuentes de Google:
+una actualización de fuente o motor puede requerir regenerarlas.

@@ -3,6 +3,40 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.11.0 — 2026-12-05
+
+Calidad: ejes variables de tipografía y regresión visual.
+
+### Añadido
+
+- Tokens `--md-sys-typescale-axis-{grade,width,slant}` para `GRAD`, `wdth` y
+  `slnt`, aplicados por las clases de tipografía.
+- Utilidades `m3-type-axis--grade-low|high`, `--width-narrow|wide` y
+  `--slanted`; preview con Roboto Flex cargada con los tres ejes.
+- Fixture determinista `preview/visual.html` y suite Playwright
+  (`playwright.config.mjs`, `tests/visual/`) con capturas base a 320/600/1440,
+  claro/oscuro, RTL, 200 % y reduced motion (7 capturas).
+- Scripts `test:visual` y `test:visual:update`.
+
+### Cambiado
+
+- La versión del paquete pasa a 0.11.0.
+- README, CONFORMANCE y el índice de la landing reflejan la vertical E.
+
+### Verificación
+
+- `npm test` → 77/77.
+- `npm run test:visual` → 7/7 capturas.
+- `esbuild src/index.css` compila; previews sin errores.
+
+### Límites
+
+- Las capturas visuales usan Chromium de Playwright y las fuentes de Google;
+  una actualización de fuente o del motor puede requerir regenerar las bases.
+- El time picker scrollable sigue documentado como límite.
+- Pendiente lector de pantalla real y matriz Firefox/Safari.
+
+
 ## 0.10.0 — 2026-12-05
 
 Variantes Expressive 1.5 (vertical D): chips, menús, search, text fields, app

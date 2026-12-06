@@ -1,0 +1,34 @@
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "./tests/visual",
+  testMatch: "**/*.spec.mjs",
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  reporter: "list",
+  snapshotPathTemplate:
+    "{testDir}/__screenshots__/{testFileName}/{arg}{ext}",
+  use: {
+    baseURL: "http://127.0.0.1:8091",
+    viewport: { width: 600, height: 900 },
+    deviceScaleFactor: 1,
+    colorScheme: "dark",
+  },
+  expect: {
+    toHaveScreenshot: {
+      maxDiffPixelRatio: 0.001,
+      maxDiffPixels: 20,
+      threshold: 0.03,
+      animations: "disabled",
+      caret: "hide",
+      scale: "css",
+    },
+  },
+  webServer: {
+    command: "python3 -m http.server 8091",
+    url: "http://127.0.0.1:8091/preview/visual.html",
+    reuseExistingServer: true,
+    timeout: 15_000,
+  },
+});
