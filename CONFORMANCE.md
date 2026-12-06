@@ -1,6 +1,6 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-06** · Base: `@gustavogalveza/design-system@0.12.2` ·
+> Fecha: **2026-12-06** · Base: `@gustavogalveza/design-system@0.13.0` ·
 > Alcance: adaptación web token-first, no un port de Android.
 
 Este documento responde a una pregunta concreta: **qué tan fiel es el paquete a
@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 81 pruebas y Playwright 28 en la matriz (7 capturas + 9 Chromium + 6 Firefox + 6 WebKit); `test:ci` 21.
+La suite pasa 81 pruebas y Playwright 78 en la matriz (7 capturas + 59 Chromium + 6 Firefox + 6 WebKit); `test:ci` 71.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -147,6 +147,8 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **D. Variantes 1.5** | **Hecho en 0.10.0**: app bar, toolbar, search, chips, text fields, menús, listas, time picker vibrant y caret. | Tests de estados/geometría y previews; el scroll llegó en 0.12.0; pendiente lector de pantalla real; matriz en 0.12.1. |
 | **E. Calidad** | **Hecho en 0.11.0**: ejes `GRAD`/`wdth`/`slnt`, preview, fixture visual y capturas Playwright (7), docs y release. | Suite 77/77 + 7 capturas en 0.11.0; matriz en 0.12.1; pendiente lector de pantalla real. |
 | **F. Time scroll** | **Hecho en 0.12.0**: columnas 100×120 con slot 52, snap, teclado, periodo y `time-scroll.js`; sin bucle infinito. | Tests puros y Playwright (6) en Chromium, Firefox y WebKit; axe WCAG 2.1 A/AA; pendiente lector de pantalla real. |
+| **G. Matriz y CI** | **Hecho en 0.12.1–0.12.2**: Playwright en Chromium/Firefox/WebKit, axe, workflow de GitHub Actions (unitarios + `test:ci`), caché y artefactos. | 78/78 en local; CI verde en push y PR; sin capturas pixel en CI (puerta local). |
+| **H. Accesibilidad** | **Hecho en 0.13.0**: axe en 44 páginas, 7 overlays con foco/Tab/Escape/retorno y regiones con scroll alcanzables. | `test:visual` 66; `test:ci` 71; pendiente lector de pantalla real. |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
 button group ni shapes con tipografía.

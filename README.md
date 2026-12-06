@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml)
 
-**Versión actual: 0.12.2.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
+**Versión actual: 0.13.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
 
 > Implementación independiente y **no oficial**. No está afiliada, respaldada ni
 > patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
@@ -252,7 +252,9 @@ overflow no refleja el `aria-pressed` de un ítem oculto.
 ```
 
 Seleccionado: `m3-chip--selected` + `aria-pressed="true"`. Tipos: filtro (base),
-`--suggestion`, `--assistive` y `--input` (avatar, cierre y desplegable);
+`--suggestion`, `--assistive` y `--input` (avatar, cierre y desplegable). El
+avatar decorativo usa `data-initial` (la inicial se dibuja con CSS) para no
+duplicar el texto visible en el nombre accesible;
 `--elevated` para el contenedor tonal. Los grupos usan `.m3-chip-group`, con
 `--scroll` si no deben envolver. Forma: el chip base conserva el radio 8 del
 kit; `--morph` activa `ChipShapes` de Compose 1.5 (12 sin seleccionar, 8 al
@@ -677,8 +679,10 @@ pixel) y 6 pruebas del time picker scroll que se ejecutan en **los tres
 motores**: comportamiento, 320 px, destroy, contenedor oculto, teclado
 repetido y reduced motion. En Firefox/WebKit se comprueba geometría y estado
 real (campos, slot de 52, `scrollTop` con tolerancia de snap), no píxeles.
-Axe comprueba WCAG 2.1 A/AA en Chromium sobre el time picker, la portada y el
-fixture; falla solo con violaciones `serious`/`critical`. La esfera del time
+Axe comprueba WCAG 2.1 A/AA en Chromium sobre las 44 páginas (42 previews,
+portada y galería) y falla solo con violaciones `serious`/`critical`; además
+hay 7 pruebas de overlays en Chromium (foco inicial, ciclo de Tab en las
+hojas, Escape y retorno) y 2 del scroll por teclado de las previews. La esfera del time
 picker devuelve `color-contrast` como *incomplete* por elementos solapados:
 ese contraste concreto no queda afirmado. Las capturas viven en
 `tests/visual/__screenshots__/<motor>/`.
@@ -686,10 +690,12 @@ La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (21 pruebas)
-ejecuta el comportamiento y axe en los tres motores con el proyecto `chromium`;
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (71 pruebas)
+ejecuta el comportamiento, axe y los overlays en el proyecto `chromium` y el
+scroll en Firefox/WebKit;
 las 7 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas dependen de las fuentes de Google de
 las previews: si el CDN sirve otra revisión, el fallo es visible y se corrige
 regenerando la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium.
+regenerar las capturas de Chromium. La matriz suma **78** pruebas (7 capturas,
+59 Chromium, 6 Firefox y 6 WebKit); `test:visual` ejecuta 66 y `test:ci` 71.

@@ -284,8 +284,9 @@
         <p class="m3-type-body-medium hint">
           Badge grande superpuesto al icono, badge de punto y badge en línea tras la
           etiqueta con los 4 publicados. Máximo cuatro caracteres. El badge es decorativo
-          (<code>aria-hidden</code>): la cifra va en el <code>aria-label</code> de la
-          pestaña, después de la etiqueta («Bandeja, 12 sin leer», no «12 Bandeja»).
+          (<code>aria-hidden</code>): el <code>aria-label</code> de la pestaña incluye
+          la cifra en el orden en que aparece («12 Bandeja, sin leer»), porque el
+          badge está sobre el icono, antes de la etiqueta.
         </p>
         <div class="frame">
           <div class="m3-tabs">
@@ -295,7 +296,7 @@
                   class="m3-tabs__tab"
                   role="tab"
                   aria-selected="true"
-                  aria-label="Bandeja, 12 sin leer"
+                  aria-label="12 Bandeja, sin leer"
                 >
                   <span class="m3-tabs__icon m3-badge-anchor">
                     <span class="m3-icon m3-icon--24 m3-icon--filled" aria-hidden="true"
@@ -738,5 +739,6 @@
         state.textContent = `Seleccionada: ${label ? label.textContent.trim() : tab.id}`;
       });
     </script>
+      <script defer src="preview-a11y.js"></script>
   </body>
 </html>
