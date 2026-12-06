@@ -685,5 +685,10 @@ La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y
 `test:matrix` en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 En CI el umbral por píxel sube a 0.35 para absorber el rasterizado del runner;
-el límite de píxeles distintos sigue en 20 y en local el umbral es 0.03. Una actualización de fuente o motor puede requerir
+el límite de píxeles distintos sigue en 20 y en local el umbral es 0.03. Las
+capturas dependen de las fuentes de Google que cargan las previews: si el CDN
+sirve otra revisión o el runner cambia de imagen, el fallo es visible (nunca
+silencioso) y se corrige regenerando la base en Chromium. `ubuntu-latest`
+puede cambiar de versión: el umbral cubre el antialiasing, no una fuente de
+respaldo distinta. Una actualización de fuente o motor puede requerir
 regenerar las capturas de Chromium.

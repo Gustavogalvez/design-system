@@ -13,7 +13,8 @@ Integración continua.
   - **Unitarios** en Node 22: `npm ci` + `npm test` (81).
   - **Matriz** en Node 22: caché de navegadores, `playwright install --with-deps`
     para Chromium/Firefox/WebKit y `npm run test:matrix` (28 + axe).
-- Artefacto `test-results/` cuando la matriz falla y badge de CI en el README.
+- Artefacto `test-results/` (nombre por intento) cuando la matriz falla,
+  con traza y captura solo en fallo, y timeout de 10/20 min por trabajo.
 - En CI el umbral por píxel de las capturas sube a 0.35 (frente a 0.03 en
   local) para absorber el rasterizado del runner; el máximo de píxeles
   distintos sigue en 20, así que un cambio de layout o color real falla.
@@ -21,7 +22,6 @@ Integración continua.
 ### Verificación
 
 - YAML validado; los mismos comandos pasan en local: 81/81 y 28/28.
-
 
 ## 0.12.1 — 2026-12-06
 

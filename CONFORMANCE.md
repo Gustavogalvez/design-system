@@ -183,7 +183,7 @@ se prueba que el fallback sigue siendo usable.
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
 - Pruebas: toda la suite (`tests/*.test.mjs`) → **81/81**; Playwright → **28** en Chromium/Firefox/WebKit.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y matriz (con axe) en cada push y PR.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y matriz (con axe) en cada push y PR; en fallo sube `test-results/` con traza y capturas. Las capturas dependen de las fuentes de Google de las previews y del rasterizado del runner (umbral 0.35 en CI).
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.
