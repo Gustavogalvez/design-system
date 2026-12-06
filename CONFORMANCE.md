@@ -1,6 +1,6 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-06** · Base: `@gustavogalveza/design-system@0.12.1` ·
+> Fecha: **2026-12-06** · Base: `@gustavogalveza/design-system@0.12.2` ·
 > Alcance: adaptación web token-first, no un port de Android.
 
 Este documento responde a una pregunta concreta: **qué tan fiel es el paquete a
@@ -183,6 +183,7 @@ se prueba que el fallback sigue siendo usable.
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
 - Pruebas: toda la suite (`tests/*.test.mjs`) → **81/81**; Playwright → **28** en Chromium/Firefox/WebKit.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y matriz (con axe) en cada push y PR.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

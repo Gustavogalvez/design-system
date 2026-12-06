@@ -1,6 +1,8 @@
 # @gustavogalveza/design-system
 
-**Versión actual: 0.12.1.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
+[![CI](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml)
+
+**Versión actual: 0.12.2.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
 
 > Implementación independiente y **no oficial**. No está afiliada, respaldada ni
 > patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
@@ -680,5 +682,6 @@ picker devuelve `color-contrast` como *incomplete* por elementos solapados:
 ese contraste concreto no queda afirmado. Las capturas viven en
 `tests/visual/__screenshots__/<motor>/`.
 La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
-sigue funcionando en Node 18. Una actualización de fuente o motor puede requerir
+sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y
+`test:matrix` en cada push a `main` y en cada PR (`.github/workflows/ci.yml`). Una actualización de fuente o motor puede requerir
 regenerar las capturas de Chromium.

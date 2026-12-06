@@ -3,6 +3,23 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.12.2 — 2026-12-06
+
+Integración continua.
+
+### Añadido
+
+- `.github/workflows/ci.yml`: dos trabajos en cada push a `main` y en cada PR.
+  - **Unitarios** en Node 22: `npm ci` + `npm test` (81).
+  - **Matriz** en Node 22: caché de navegadores, `playwright install --with-deps`
+    para Chromium/Firefox/WebKit y `npm run test:matrix` (28 + axe).
+- Artefacto `test-results/` cuando la matriz falla y badge de CI en el README.
+
+### Verificación
+
+- YAML validado; los mismos comandos pasan en local: 81/81 y 28/28.
+
+
 ## 0.12.1 — 2026-12-06
 
 Matriz de navegadores y accesibilidad automatizada.
