@@ -1,29 +1,26 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { test } from "@playwright/test";
+import fs from "node:fs";
+import { expectNoSeriousViolations } from "./_axe.mjs";
 
-// La matriz de motores cubre el comportamiento; axe se ejecuta en Chromium,
-// que es el motor de referencia de la suite visual.
-const PAGES = [
-  { url: "/preview/time-picker.html#estatico", name: "time picker" },
-  { url: "/preview.html", name: "portada" },
-  { url: "/preview/visual.html", name: "fixture visual" },
+// Toda preview es documentación publicada: si una página no pasa WCAG 2.1 A/AA
+// en lo automatizable, el PR se bloquea. axe corre en Chromium (motor de
+// referencia); el comportamiento va en los tres motores en time-scroll.spec.
+const pages = [
+  { file: "portada", url: "/preview.html" },
+  { file: "galería", url: "/gallery.html" },
+  ...fs
+    .readdirSync("preview")
+    .filter((file) => file.endsWith(".html"))
+    .sort()
+    .map((file) => ({
+      file,
+      url: `/preview/${file}${file === "time-picker.html" ? "#estatico" : ""}`,
+    })),
 ];
 
-for (const { url, name } of PAGES) {
-  test(`sin violaciones graves · ${name}`, async ({ page }) => {
+for (const { file, url } of pages) {
+  test(`sin violaciones graves · ${file}`, async ({ page }) => {
     await page.goto(url, { waitUntil: "networkidle" });
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    const blocking = results.violations.filter((violation) =>
-      ["serious", "critical"].includes(violation.impact),
-    );
-    expect(
-      blocking.map((violation) => ({
-        id: violation.id,
-        impact: violation.impact,
-        nodes: violation.nodes.map((node) => node.target.join(" ")).slice(0, 5),
-      })),
-    ).toEqual([]);
+    await expectNoSeriousViolations(page);
   });
 }

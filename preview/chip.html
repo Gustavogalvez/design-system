@@ -288,7 +288,7 @@
             aria-keyshortcuts="Delete Backspace"
             data-name="Ana"
           >
-            <span class="m3-chip__avatar" aria-hidden="true">A</span>
+            <span class="m3-chip__avatar" data-initial="A" aria-hidden="true"></span>
             <span class="m3-chip__label">Ana</span>
             <span class="m3-icon m3-icon--18 m3-chip__close" aria-hidden="true">close</span>
           </button>
@@ -486,7 +486,7 @@
           <button
             class="m3-chip m3-chip--input"
             type="button"
-            aria-label="إزالة التصنيف"
+            aria-label="إزالة وسم"
             aria-keyshortcuts="Delete Backspace"
           >
             <span class="m3-chip__label">وسم</span>
@@ -548,7 +548,7 @@
 &lt;!-- Entrada: el chip entero borra; Delete/Backspace también --&gt;
 &lt;button class="m3-chip m3-chip--input" type="button"
         aria-label="Quitar Ana" aria-keyshortcuts="Delete Backspace"&gt;
-  &lt;span class="m3-chip__avatar" aria-hidden="true"&gt;A&lt;/span&gt;
+  &lt;span class="m3-chip__avatar" data-initial="A" aria-hidden="true"&gt;&lt;/span&gt;
   &lt;span class="m3-chip__label"&gt;Ana&lt;/span&gt;
   &lt;span class="m3-icon m3-icon--18 m3-chip__close" aria-hidden="true"&gt;close&lt;/span&gt;
 &lt;/button&gt;
@@ -612,5 +612,6 @@
     <script type="module">
       import "../src/behaviors/truncation.js";
     </script>
+      <script defer src="preview-a11y.js"></script>
   </body>
 </html>

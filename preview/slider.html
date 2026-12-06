@@ -491,7 +491,7 @@
           </div>
 
           <div class="pv-rule">
-            <div class="m3-slider" style="--m3-slider-value: 60">
+            <div class="m3-slider" role="group" aria-label="Volumen deshabilitado" style="--m3-slider-value: 60" aria-disabled="true">
               <div class="m3-slider__head">
                 <label class="m3-slider__label" for="pv-deshabilitado">Deshabilitado</label>
                 <output class="m3-slider__value" for="pv-deshabilitado" aria-hidden="true">60</output>
@@ -650,7 +650,10 @@
           <div class="pv-rule">
             <div
               class="m3-slider m3-slider--range"
+              role="group"
+              aria-label="Rango deshabilitado"
               style="--m3-slider-start: 20; --m3-slider-end: 60"
+              aria-disabled="true"
             >
               <div class="m3-slider__head">
                 <span class="m3-slider__label">Rango deshabilitado</span>
@@ -947,5 +950,6 @@
         range.addEventListener("pointercancel", stop);
       }
     </script>
+      <script defer src="preview-a11y.js"></script>
   </body>
 </html>

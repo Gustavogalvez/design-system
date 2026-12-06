@@ -186,6 +186,25 @@
   object-fit: cover;
 }
 
+/* El glifo es decorativo y el nombre ya está en la etiqueta del chip: se
+ * dibuja desde data-initial para que no cuente como texto visible (axe
+ * label-content-name-mismatch) y siga midiendo 11 px. */
+.m3-chip__avatar[data-initial] {
+  position: relative;
+  font-size: 0;
+  line-height: 0;
+}
+
+.m3-chip__avatar[data-initial]::before {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  content: attr(data-initial);
+  font-size: 11px;
+  line-height: 1;
+}
+
 .m3-chip--input:has(> .m3-chip__avatar) {
   padding-inline-start: var(--space-1);
   border-radius: var(--md-sys-shape-corner-full);

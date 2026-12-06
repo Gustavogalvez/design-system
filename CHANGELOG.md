@@ -3,6 +3,43 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.13.0 — 2026-12-06
+
+Accesibilidad: todas las previews y los overlays.
+
+### Añadido
+
+- axe WCAG 2.1 A/AA sobre **44 páginas** (42 previews, portada y galería;
+  antes 3), con gate que falla solo con `serious`/`critical`.
+- 7 pruebas de overlays en Chromium: diálogo, menú, bottom sheet, side sheet,
+  date picker modal, búsqueda y time picker modal. Abren el componente,
+  comprueban foco inicial, ciclo de Tab en las hojas, axe, Escape y retorno
+  del foco.
+- `preview/preview-a11y.js`: las regiones con scroll son alcanzables por
+  teclado y con foco visible (WCAG 2.1.1 y 2.4.7). Retira el tab stop cuando
+  la región deja de desbordar, ignora `aria-hidden`/`inert`, no cuenta
+  controles deshabilitados como contenido enfocable y promociona
+  `tabindex="-1"`.
+
+### Corregido
+
+- `label-content-name-mismatch`: nombres de badge, tabs, carrusel y chips
+  ahora incluyen el texto visible en el orden en que aparece.
+- Contraste del tema claro en la demo de navigation bar (`color` del phone).
+- `aria-disabled` en las demos deshabilitadas de list, progress y slider
+  (en slider, sobre un `role="group"`): el texto deshabilitado queda exento
+  de contraste (WCAG 1.4.3) y el lector lo anuncia inactivo.
+- Avatar de chip con `data-initial` (inicial decorativa generada por CSS,
+  11 px y 24×24 también si convive con el texto antiguo).
+
+### Verificación
+
+- `npm test` → 81/81.
+- `npm run test:visual` → 66 (7 capturas + 59 Chromium).
+- `npm run test:ci` → 71 (59 Chromium + 6 Firefox + 6 WebKit).
+- `npm run test:matrix` → 78.
+
+
 ## 0.12.2 — 2026-12-06
 
 Integración continua.

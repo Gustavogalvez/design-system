@@ -45,7 +45,12 @@ export default defineConfig({
     {
       name: "chromium",
       use: { browserName: "chromium" },
-      testMatch: ["**/time-scroll.spec.mjs", "**/a11y.spec.mjs"],
+      testMatch: [
+        "**/time-scroll.spec.mjs",
+        "**/a11y.spec.mjs",
+        "**/a11y-overlays.spec.mjs",
+        "**/preview-a11y.spec.mjs",
+      ],
     },
     {
       name: "chromium-visual",
