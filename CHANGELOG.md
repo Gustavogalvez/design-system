@@ -3,6 +3,33 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.12.1 — 2026-12-06
+
+Matriz de navegadores y accesibilidad automatizada.
+
+### Añadido
+
+- Proyectos **Firefox** y **WebKit** en Playwright: las 6 pruebas del time
+  picker scroll se ejecutan en los tres motores con tolerancias de snap; las
+  7 capturas pixel a pixel siguen en Chromium como referencia.
+- `@axe-core/playwright` y comprobación WCAG 2.1 A/AA (sin violaciones
+  `serious`/`critical`) sobre el time picker, la portada y el fixture visual.
+- Scripts `test:matrix` (los tres motores) y `test:visual` (solo Chromium).
+
+### Cambiado
+
+- `tests/visual/__screenshots__/chromium/` separa las capturas por motor.
+- El test de `End` exige el valor esperado (`12:31`) y el status, no solo la
+  coherencia entre estado y eventos.
+- README/CONFORMANCE documentan la matriz y sus límites.
+
+### Verificación
+
+- `npm test` → 81/81.
+- `npm run test:matrix` → 28 (13 Chromium + 3 axe + 6 Firefox + 6 WebKit).
+- `npm run test:visual` → 16 (7 capturas + 6 scroll + 3 axe).
+
+
 ## 0.12.0 — 2026-12-05
 
 Time picker scrollable (TimeScroll).

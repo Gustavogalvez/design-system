@@ -8,7 +8,7 @@ export default defineConfig({
   retries: 0,
   reporter: "list",
   snapshotPathTemplate:
-    "{testDir}/__screenshots__/{testFileName}/{arg}{ext}",
+    "{testDir}/__screenshots__/{projectName}/{testFileName}/{arg}{ext}",
   use: {
     baseURL: "http://127.0.0.1:8091",
     viewport: { width: 600, height: 900 },
@@ -31,4 +31,20 @@ export default defineConfig({
     reuseExistingServer: true,
     timeout: 15_000,
   },
+  // Las capturas pixel a pixel siguen siendo el contrato de Chromium: fuentes
+  // y antialiasing cambian por motor. El comportamiento y la geometría se
+  // verifican en los tres.
+  projects: [
+    { name: "chromium", use: { browserName: "chromium" } },
+    {
+      name: "firefox",
+      use: { browserName: "firefox" },
+      testMatch: "**/time-scroll.spec.mjs",
+    },
+    {
+      name: "webkit",
+      use: { browserName: "webkit" },
+      testMatch: "**/time-scroll.spec.mjs",
+    },
+  ],
 });
