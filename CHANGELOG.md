@@ -3,6 +3,45 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.14.0 — 2026-12-06
+
+Vectores exactos y drag handle.
+
+### Añadido
+
+- `src/shapes-exact.css`: las **35 MaterialShapes** de `androidx.graphics.shapes`
+  como máscaras SVG normalizadas (opt-in, 61 kB). Clases
+  `.m3-shape-exact--<nombre>`; escalan sin perder las curvas.
+- `scripts/generate-shapes.mjs` (se ejecuta con `node`): genera los
+  trazados desde `material-shapes-ts` (Apache-2.0), la galería de la preview y
+  las siluetas del loading; `--check` detecta desfases.
+- Galería de las 35 formas y captura `shapes-exact.png`; atribución
+  Apache-2.0 de AndroidX/material-shapes-ts en `NOTICE` y en la cabecera.
+- `m3-drag-handle`: 32 × 4, radio 2, `on-surface-variant` y 22 dp
+  (`SheetDefaults.DragHandle` de Compose), con preview y prueba de geometría.
+- Las 7 siluetas del loading se muestrean de los cubics exactos con 128
+  vértices; la cuerda se separa < 0,5 % de la caja.
+
+### Cambiado
+
+- El asa del bottom sheet pasa de `outline` a `on-surface-variant`, como
+  Compose, para compartir color con el componente independiente.
+- Versión 0.14.0; README, CONFORMANCE y recuentos.
+
+### Verificación
+
+- `npm test` → 91/91.
+- `npm run test:visual` → 69 (8 capturas + 61 Chromium).
+- `npm run test:ci` → 73 (61 Chromium + 6 Firefox + 6 WebKit).
+- `npm run test:matrix` → 81.
+
+### Límites
+
+- Bottom app bar no se implementa: no hay producto que la use (YAGNI).
+- Los morphs siguen con `polygon()`: `clip-path: path()` no interpola.
+- `prefers-contrast: more` queda pendiente; el asa cubre `forced-colors`.
+
+
 ## 0.13.0 — 2026-12-06
 
 Accesibilidad: todas las previews y los overlays.

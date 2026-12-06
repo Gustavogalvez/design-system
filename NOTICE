@@ -1,0 +1,13 @@
+MaterialShapes paths
+
+The paths in src/shapes-exact.css and the loading-indicator silhouettes are
+generated from androidx.graphics.shapes (MaterialShapes) via the
+material-shapes-ts port (scripts/generate-shapes.mjs).
+
+Copyright 2024 The Android Open Source Project
+Copyright 2026 Ruan Spies (material-shapes-ts)
+
+Licensed under the Apache License, Version 2.0.
+https://www.apache.org/licenses/LICENSE-2.0 (texto completo en LICENSE-APACHE)
+
+The rest of @gustavogalveza/design-system is MIT-licensed; see LICENSE.

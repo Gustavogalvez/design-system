@@ -1,6 +1,6 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-06** · Base: `@gustavogalveza/design-system@0.13.0` ·
+> Fecha: **2026-12-06** · Base: `@gustavogalveza/design-system@0.14.0` ·
 > Alcance: adaptación web token-first, no un port de Android.
 
 Este documento responde a una pregunta concreta: **qué tan fiel es el paquete a
@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 81 pruebas y Playwright 78 en la matriz (7 capturas + 59 Chromium + 6 Firefox + 6 WebKit); `test:ci` 71.
+La suite pasa 91 pruebas y Playwright 81 en la matriz (8 capturas + 61 Chromium + 6 Firefox + 6 WebKit); `test:ci` 73.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -66,7 +66,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 |---|---|---|---|---|
 | Color roles | **Cumple** | 57 roles hex + `source` en `src/colors.css:11-133`; pares `on-*` medidos ≥4.5:1 en `tests/tokens.test.mjs` | Los contenedores suaves quedan en 1.0–1.3:1 contra `surface`, como el baseline M3. Dynamic color y niveles de contraste son de plataforma. | P3 |
 | Tipografía | **Cumple (ejes)** | 15+15 estilos, alias emphasized y ejes `GRAD`/`wdth`/`slnt` en `src/tokens.css`; utilidades en `src/base.css`; preview en `preview/typography.html` | La fuente la sirve el consumidor; la preview carga Roboto Flex con los tres ejes. | — |
-| Forma | **Parcial** | Escala de 10 pasos en `src/tokens.css:193-203`; morph de botones/icon buttons/split/segmented; seis formas con morph en `src/shapes.css` | No están las 35 `MaterialShapes`: hay un subconjunto curado de seis siluetas de 48 vértices, documentado como utilidad CSS y no como réplica de los trazados. El loading indicator conserva sus 7 aproximaciones. | P3 |
+| Forma | **Cumple** | Escala de 10 pasos en `src/tokens.css:193-203`; 35 `MaterialShapes` exactas en `src/shapes-exact.css` (opt-in); seis polígonos para morph en `src/shapes.css` | Las 35 exactas se generan desde los cubics de `material-shapes-ts`/AndroidX; el loading muestrea esas mismas geometrías. Los seis polígonos siguen siendo la vía interpolable en CSS. | — |
 | Movimiento | **Cumple (curvas)** | Curvas spring generadas en `src/tokens.css:299-331`; 16 duraciones y fallback en `src/tokens.css:205-257` | Las curvas `linear()` se generan desde damping/stiffness de Compose y se activan bajo `@supports`; sin soporte queda `cubic-bezier`. Umbral de asentamiento 0,1 % (Compose usa 1 %), documentado como divergencia web. La física interrumpible queda como WAAPI opcional P3. | — |
 | Elevación | **Cumple** | Niveles 0–5 en `src/tokens.css:261-266` | La sombra exacta es traducción web; no se promete dp. | — |
 | Capas de estado | **Cumple** | `--state-*` en `src/tokens.css:269-272` | — | — |
@@ -85,7 +85,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | FAB y FAB menu | **Cumple** | FAB menu con foco, teclado, cascada y estados de elevación en `src/components/fab-menu.css` | El ítem va 0 en reposo/disabled, 4 en hover y 3 en foco/pulsado; reposo/disabled los cubre `tests/tokens.test.mjs` y los estados `tests/p3.test.mjs`. | — |
 | Icon buttons | **Cumple** | Tallas, formas y estados en `src/components/icon-button.css` | — | — |
 | Toolbars | **Cumple (overflow)** | Docked, floating y vibrant en `src/components/toolbar.css`; `behaviors/toolbar.js` con `data-m3-toolbar-overflow` | Mide, oculta y clona las acciones sobrantes en un `m3-menu`; el roving ignora las ocultas. Sin JS la toolbar conserva todas las acciones. | — |
-| Loading indicator | **Parcial** | Morph de 7 formas con `clip-path` en `src/components/loading-indicator.css:20-45` | Los vectores son aproximaciones muestreadas, no los trazados originales; documentado como D1. | P3 |
+| Loading indicator | **Cumple** | Morph de 7 formas con `clip-path` generado desde los cubics exactos (`scripts/generate-shapes.mjs`) en `src/components/loading-indicator.css` | 128 vértices por silueta; la cuerda se separa < 0,5 % de la caja (≈0,17 dp a 34 dp). El morph usa `polygon()` porque `path()` no interpola. | — |
 | Progress | **Cumple (wavy)** | Linear/circular planos y `--wavy` lineal/circular en `src/components/progress.css` | El wavy lineal no cambia el marcado; el circular exige `<path>` con el `d` ondulado y `pathLength="100"`, documentado y demostrado en la preview. | — |
 | Carousel | **Parcial** | Multi-browse, hero, center-aligned hero y uncontained en `src/components/carousel.css:303-363` | El scroll es nativo; no hay parallax ni física de gesto Android. | P3 |
 | Search | **Cumple (1.5 web)** | Docked, expanded, `--morph` de márgenes, `--contained` y `AppBarWithSearch` en `src/components/search.css` y `app-bar.css` | Compose 1.5 no anima el ancho docked; el morph 24 → 12 es una adaptación web declarada, y `AppBarWithSearch` es Experimental en Compose. | — |
@@ -98,8 +98,8 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Checkbox, radio, switch y slider | **Cumple** | Componentes en `src/components/` | Radio/switch usan 150 ms por excepción documentada. | P3 |
 | Date picker, badge, divider | **Cumple** | `src/components/` | Cobertura baseline; no se identificó una variante Expressive 1.5 que cambie el contrato. | — |
 | Time picker y tooltip | **Cumple (vibrant, scroll y caret)** | `--vibrant` y `--scroll` en `src/components/time-picker.css`; `behaviors/time-scroll.js`; caret 16×8 en `src/components/tooltip.css` | Scroll de columnas 100×120 con slot 52, snap, teclado, periodo y evento; sin bucle infinito (límite). | — |
-| Bottom app bar | **No cumple** | No existe `src/components/bottom-app-bar.css` | M3 la publica, pero no es un diferenciador Expressive. Implementar solo si el producto la necesita. | P3 |
-| Drag handle | **Parcial** | Handle del bottom sheet en `src/components/bottom-sheet.css:288-310` | No hay componente independiente; la versión exacta de Compose que lo introdujo no se verificó. | P3 |
+| Bottom app bar | **No cumple (decisión)** | No existe `src/components/bottom-app-bar.css` | M3 la publica, pero no hay producto que la use; YAGNI. Se implementará si aparece un consumidor. | P3 |
+| Drag handle | **Cumple** | `src/components/drag-handle.css` (32 × 4, radio 2, `on-surface-variant`, 22 dp) y preview | Compose `SheetDefaults.DragHandle` verificado. La hoja comparte geometría/color; su área táctil sigue en 36 dp para no pisar la cabecera. | — |
 | Expanded list | **No verificado** | Solo hay `ExpandedListTokens` en Compose; no se confirmó página M3 ni API estable | No se prioriza sin fuente canónica. | — |
 | Adaptive layouts | **No aplica al paquete** | No hay scaffolds; el paquete ofrece CSS responsive | Navigation suite, list-detail y supporting pane son shells de producto; se documentan como recetas, no como port de Compose. | — |
 
@@ -109,7 +109,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 |---|---|
 | Dynamic color / HCT en runtime | **No aplica**. El paquete es CSS; se puede generar la paleta en build con MCU y publicar roles. |
 | Haptics, predictive back, overscroll, system bars | **No aplica**. Son APIs de Android. |
-| 35 formas exactas | **Parcial**. Subconjunto curado de 6 formas con morph en `src/shapes.css`; el loading indicator conserva 7 siluetas aproximadas. No se copian los 35 trazados originales. |
+| 35 formas exactas | **Cumple (opt-in)**. Los 35 trazados de `androidx.graphics.shapes` están en `src/shapes-exact.css` (máscara SVG, 61 kB aparte); el loading muestrea sus cubics y los 6 polígonos de `src/shapes.css` quedan para morphs. |
 | Física de springs exacta | **Parcial**. Se aproxima con `linear()` y un umbral de asentamiento de 0,1 % (Compose usa 1 %); el helper WAAPI interrumpible queda en P3. No se promete paridad con Compose. |
 | Fuentes | **Consumidor**. El paquete no sirve Roboto Flex ni Material Symbols. |
 | Terceros (`md3.io`, React/Angular) | **No canónicos**. Se pueden comparar, no copiar como especificación. |
@@ -129,9 +129,9 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 
 5. Split button (animación de ancho) y carousel (parallax), si el producto los necesita.
 6. Densidad por componente (hoy solo segmented) o exclusión explícita.
-7. Vectores exactos del loading indicator (si se consigue la fuente).
+7. ~~Vectores exactos del loading indicator~~: hecho en 0.14.0 (muestreo de los cubics exactos).
 8. `prefers-contrast: more` o declaración definitiva de no soporte.
-9. Bottom app bar y drag handle independiente, si el producto los necesita.
+9. Bottom app bar, si el producto la necesita; drag handle independiente hecho en 0.14.0.
 10. Previews de estados que aún no se demuestran (los ejes variables ya están).
 11. Comparativa documentada con kits web de terceros, sin adoptarlos como canon.
 12. **Regresión visual (hecho en 0.11.0)**: Playwright con 320/600/1440, claro/oscuro, RTL, 200 % y reduced motion.
@@ -147,8 +147,9 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **D. Variantes 1.5** | **Hecho en 0.10.0**: app bar, toolbar, search, chips, text fields, menús, listas, time picker vibrant y caret. | Tests de estados/geometría y previews; el scroll llegó en 0.12.0; pendiente lector de pantalla real; matriz en 0.12.1. |
 | **E. Calidad** | **Hecho en 0.11.0**: ejes `GRAD`/`wdth`/`slnt`, preview, fixture visual y capturas Playwright (7), docs y release. | Suite 77/77 + 7 capturas en 0.11.0; matriz en 0.12.1; pendiente lector de pantalla real. |
 | **F. Time scroll** | **Hecho en 0.12.0**: columnas 100×120 con slot 52, snap, teclado, periodo y `time-scroll.js`; sin bucle infinito. | Tests puros y Playwright (6) en Chromium, Firefox y WebKit; axe WCAG 2.1 A/AA; pendiente lector de pantalla real. |
-| **G. Matriz y CI** | **Hecho en 0.12.1–0.12.2**: Playwright en Chromium/Firefox/WebKit, axe, workflow de GitHub Actions (unitarios + `test:ci`), caché y artefactos. | 78/78 en local; CI verde en push y PR; sin capturas pixel en CI (puerta local). |
-| **H. Accesibilidad** | **Hecho en 0.13.0**: axe en 44 páginas, 7 overlays con foco/Tab/Escape/retorno y regiones con scroll alcanzables. | `test:visual` 66; `test:ci` 71; pendiente lector de pantalla real. |
+| **G. Matriz y CI** | **Hecho en 0.12.1–0.12.2**: Playwright en Chromium/Firefox/WebKit, axe, workflow de GitHub Actions (unitarios + `test:ci`), caché y artefactos. | 81/81 en local; CI verde en push y PR; sin capturas pixel en CI (puerta local). |
+| **H. Accesibilidad** | **Hecho en 0.13.0**: axe en 45 páginas, 7 overlays con foco/Tab/Escape/retorno y regiones con scroll alcanzables. | `test:visual` 69; `test:ci` 73; pendiente lector de pantalla real. |
+| **I. Vectores exactos** | **Hecho en 0.14.0**: 35 formas exactas opt-in, siluetas del loading muestreadas de los cubics y drag handle independiente. | 91/91; `test:matrix` 81; bottom app bar no (sin producto). |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
 button group ni shapes con tipografía.
@@ -184,8 +185,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **81/81**; Playwright → **28** en Chromium/Firefox/WebKit.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (21: comportamiento y axe en los tres motores) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 7 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **91/91**; Playwright → **81** en Chromium/Firefox/WebKit; `test:ci` 73.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (73: comportamiento, axe y overlays en Chromium + scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 8 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.
