@@ -1,6 +1,6 @@
 # @gustavogalveza/design-system
 
-**Versión actual: 0.12.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
+**Versión actual: 0.12.1.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
 
 > Implementación independiente y **no oficial**. No está afiliada, respaldada ni
 > patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
@@ -104,7 +104,8 @@ se degrada en silencio, así que conviene saber qué se pierde.
 | `mask-image` con SVG | Wavy progress | La onda desaparece y queda una barra plana de 10 px |
 | `:modal`, `container-type`, `interpolate-size` | 3 / 1 / 1 | Sin bloqueo de fondo, sin escalado por columna, sin animación de ancho |
 
-Probado en navegador real (Chrome/Edge 158). Las demás líneas son la versión
+Probado en navegador real (Chrome/Edge 158) y, de forma automatizada, en
+Chromium, Firefox y WebKit (Playwright 1.65.2). Las demás líneas son la versión
 mínima que soporta todas las características de la tabla: **Safari 18+,
 Firefox 128+**.
 
@@ -661,15 +662,23 @@ ningún componente vuelva a fijar `GRAD` o duraciones en crudo.
 La regresión visual es una suite aparte con Playwright y un fixture determinista:
 
 ```bash
-npx playwright install chromium   # una vez por máquina
-npm run test:visual               # compara contra las capturas base
-npm run test:visual:update        # regenera las capturas tras un cambio intencional
+npx playwright install chromium firefox webkit   # una vez por máquina
+npm run test:visual               # capturas + comportamiento en Chromium
+npm run test:matrix               # Chromium + Firefox + WebKit
+npm run test:visual:update        # regenera las capturas de Chromium
 ```
 
 Cubre 320/600/1440, claro/oscuro, RTL, texto al 200 % y reduced motion con
-`preview/visual.html` (7 capturas) y añade 6 pruebas del time picker scroll
-(comportamiento, 320 px, destroy, contenedor oculto, teclado repetido y
-reduced motion). Las capturas viven en `tests/visual/__screenshots__/`.
-La suite visual requiere Node 20+ (Playwright); el paquete CSS sigue
-funcionando en Node 18. Las capturas usan Chromium y las fuentes de Google:
-una actualización de fuente o motor puede requerir regenerarlas.
+`preview/visual.html` (7 capturas, solo Chromium como referencia pixel a
+pixel) y 6 pruebas del time picker scroll que se ejecutan en **los tres
+motores**: comportamiento, 320 px, destroy, contenedor oculto, teclado
+repetido y reduced motion. En Firefox/WebKit se comprueba geometría y estado
+real (campos, slot de 52, `scrollTop` con tolerancia de snap), no píxeles.
+Axe comprueba WCAG 2.1 A/AA en Chromium sobre el time picker, la portada y el
+fixture; falla solo con violaciones `serious`/`critical`. La esfera del time
+picker devuelve `color-contrast` como *incomplete* por elementos solapados:
+ese contraste concreto no queda afirmado. Las capturas viven en
+`tests/visual/__screenshots__/<motor>/`.
+La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
+sigue funcionando en Node 18. Una actualización de fuente o motor puede requerir
+regenerar las capturas de Chromium.

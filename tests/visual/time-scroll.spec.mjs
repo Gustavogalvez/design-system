@@ -1,5 +1,15 @@
 import { expect, test } from "@playwright/test";
 
+/** El scroll-snap redondea distinto en cada motor: se acepta un margen. */
+async function expectScrollTop(locator, min, max) {
+  await expect
+    .poll(() => locator.evaluate((list) => Math.round(list.scrollTop)))
+    .toBeGreaterThanOrEqual(min);
+  await expect
+    .poll(() => locator.evaluate((list) => Math.round(list.scrollTop)))
+    .toBeLessThanOrEqual(max);
+}
+
 test("time scroll actualiza valor, selección y periodo", async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 900 });
   await page.goto("/preview/time-picker.html#estatico", {
@@ -25,11 +35,7 @@ test("time scroll actualiza valor, selección y periodo", async ({ page }) => {
   await expect(
     hourList.locator('[role="option"][aria-selected="true"]'),
   ).toHaveText("10");
-  const initialTop = await hourList.evaluate((list) =>
-    Math.round(list.scrollTop),
-  );
-  expect(initialTop).toBeGreaterThanOrEqual(466);
-  expect(initialTop).toBeLessThanOrEqual(468);
+  await expectScrollTop(hourList, 466, 468);
   expect(
     await hourList.evaluate(
       (list) => getComputedStyle(list.querySelector('[role="option"]')).height,
@@ -79,13 +85,15 @@ test("time scroll actualiza valor, selección y periodo", async ({ page }) => {
   });
   await hourList.focus();
   await page.keyboard.press("End");
-  const finalValue = await root.getAttribute("data-value");
-  await page.waitForTimeout(500);
-  expect(await page.evaluate(() => window.__timeChanges)).toEqual([finalValue]);
-  // El estado y lo que se ve deben coincidir: 12 queda centrado en 572.
-  await expect
-    .poll(() => hourList.evaluate((list) => Math.round(list.scrollTop)))
-    .toBe(572);
+  // End sobre la hora en PM lleva a las 12: el valor, el status y la
+  // columna visible deben coincidir (12 queda centrado en 572).
+  await expect(root).toHaveAttribute("data-value", "12:31");
+  await expect(root.locator("[data-m3-time-picker-status]")).toHaveText(
+    "12:31 PM",
+  );
+  await expectScrollTop(hourList, 570, 574);
+  await page.waitForTimeout(150);
+  expect(await page.evaluate(() => window.__timeChanges)).toEqual(["12:31"]);
   await expect(
     hourList.locator('[role="option"][aria-selected="true"]'),
   ).toHaveText("12");
@@ -172,17 +180,13 @@ test("time scroll oculto se centra al mostrarse", async ({ page }) => {
   await page.evaluate(() => {
     window.__hiddenWrap.style.display = "block";
   });
-  await expect
-    .poll(() =>
-      page.evaluate(() =>
-        Math.round(
-          document.querySelector(
-            '#tp-scroll-hidden [data-m3-time-scroll-field="hour"] [data-m3-time-scroll-list]',
-          ).scrollTop,
-        ),
-      ),
-    )
-    .toBe(468);
+  await expectScrollTop(
+    page.locator(
+      '#tp-scroll-hidden [data-m3-time-scroll-field="hour"] [data-m3-time-scroll-list]',
+    ),
+    466,
+    468,
+  );
   await page.evaluate(() => {
     window.__hiddenPicker.destroy();
     window.__hiddenWrap.remove();
@@ -232,9 +236,7 @@ test("time scroll mantiene pasos con teclado repetido", async ({ page }) => {
   });
   await expect(root).toHaveAttribute("data-value", "10:10");
   // Espera a que el scroll de la API asiente antes de simular la rueda.
-  await expect
-    .poll(() => hourList.evaluate((list) => Math.round(list.scrollTop)))
-    .toBe(468);
+  await expectScrollTop(hourList, 466, 468);
   await page.evaluate(() => {
     const list = document.querySelector(
       '#tp-scroll [data-m3-time-scroll-field="hour"] [data-m3-time-scroll-list]',
@@ -269,7 +271,5 @@ test("time scroll con reduced motion centra exacto", async ({ page }) => {
   }
   await expect(root).toHaveAttribute("data-value", "06:10");
   // Sin overflow-anchor el anclaje del navegador dejaba el ítem 7 px alto.
-  await expect
-    .poll(() => hourList.evaluate((list) => Math.round(list.scrollTop)))
-    .toBe(260);
+  await expectScrollTop(hourList, 258, 262);
 });

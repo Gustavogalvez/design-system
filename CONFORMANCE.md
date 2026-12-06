@@ -1,6 +1,6 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-05** · Base: `@gustavogalveza/design-system@0.12.0` ·
+> Fecha: **2026-12-06** · Base: `@gustavogalveza/design-system@0.12.1` ·
 > Alcance: adaptación web token-first, no un port de Android.
 
 Este documento responde a una pregunta concreta: **qué tan fiel es el paquete a
@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 81 pruebas y Playwright 13 (7 capturas + 6 de comportamiento).
+La suite pasa 81 pruebas y Playwright 28 en la matriz (13 Chromium + 3 axe + 6 Firefox + 6 WebKit).
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -143,10 +143,10 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 |---|---|---|
 | **A. Motion** | **Hecho en 0.7.0**: tokens de springs, `linear()` generado, fallback y migración de morphs. Queda WAAPI opcional. | Tests de tokens, preview de movimiento, reduced motion, comparación visual. |
 | **B. Button group** | **Hecho en 0.8.0**: overflow, `animateWidth` y selección conectada con behavior opcional. | Tests de estados, 320 px, RTL y teclado; pendiente probar con lector de pantalla real. |
-| **C. Wavy + shapes** | **Hecho en 0.9.0**: wavy lineal/circular, seis formas con morph y preview interactiva. | Tests de geometría y contrato CSS, verificación manual en Chrome, reduced motion y preview de formas; pendiente lector de pantalla real y matriz de navegadores. |
-| **D. Variantes 1.5** | **Hecho en 0.10.0**: app bar, toolbar, search, chips, text fields, menús, listas, time picker vibrant y caret. | Tests de estados/geometría y previews; el scroll llegó en 0.12.0; pendiente lector de pantalla real y matriz de navegadores. |
-| **E. Calidad** | **Hecho en 0.11.0**: ejes `GRAD`/`wdth`/`slnt`, preview, fixture visual y capturas Playwright (7), docs y release. | Suite 77/77 + 7 capturas en 0.11.0; pendiente lector de pantalla y matriz de navegadores. |
-| **F. Time scroll** | **Hecho en 0.12.0**: columnas 100×120 con slot 52, snap, teclado, periodo y `time-scroll.js`; sin bucle infinito. | Tests puros, Playwright (6) y 320 px; pendiente lector de pantalla real. |
+| **C. Wavy + shapes** | **Hecho en 0.9.0**: wavy lineal/circular, seis formas con morph y preview interactiva. | Tests de geometría y contrato CSS, verificación manual en Chrome, reduced motion y preview de formas; matriz en 0.12.1; pendiente lector de pantalla real. |
+| **D. Variantes 1.5** | **Hecho en 0.10.0**: app bar, toolbar, search, chips, text fields, menús, listas, time picker vibrant y caret. | Tests de estados/geometría y previews; el scroll llegó en 0.12.0; pendiente lector de pantalla real; matriz en 0.12.1. |
+| **E. Calidad** | **Hecho en 0.11.0**: ejes `GRAD`/`wdth`/`slnt`, preview, fixture visual y capturas Playwright (7), docs y release. | Suite 77/77 + 7 capturas en 0.11.0; matriz en 0.12.1; pendiente lector de pantalla real. |
+| **F. Time scroll** | **Hecho en 0.12.0**: columnas 100×120 con slot 52, snap, teclado, periodo y `time-scroll.js`; sin bucle infinito. | Tests puros y Playwright (6) en Chromium, Firefox y WebKit; axe WCAG 2.1 A/AA; pendiente lector de pantalla real. |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
 button group ni shapes con tipografía.
@@ -182,7 +182,7 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **81/81**; Playwright → **13**.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **81/81**; Playwright → **28** en Chromium/Firefox/WebKit.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

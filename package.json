@@ -1,6 +1,6 @@
 {
   "name": "@gustavogalveza/design-system",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "Implementación independiente y no oficial de M3 Expressive: tokens, CSS y HTML nativo, sin framework ni runtime obligatorio",
   "license": "MIT",
   "author": "gustavogalveza",
@@ -51,10 +51,12 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "test:visual": "playwright test",
-    "test:visual:update": "playwright test --update-snapshots"
+    "test:visual": "playwright test --project=chromium",
+    "test:visual:update": "playwright test --project=chromium --update-snapshots",
+    "test:matrix": "playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2"
   }
 }
