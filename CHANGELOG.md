@@ -12,7 +12,8 @@ Integración continua.
 - `.github/workflows/ci.yml`: dos trabajos en cada push a `main` y en cada PR.
   - **Unitarios** en Node 22: `npm ci` + `npm test` (81).
   - **Matriz** en Node 22: caché de navegadores, `playwright install --with-deps`
-    para Chromium/Firefox/WebKit y `npm run test:matrix` (28 + axe).
+    para Chromium/Firefox/WebKit y `npm run test:ci` (21: comportamiento y axe
+    en los tres motores).
 - Artefacto `test-results/` (nombre por intento) cuando la matriz falla,
   con traza y captura solo en fallo, y timeout de 10/20 min por trabajo.
 - Proyectos separados: `chromium-visual` (7 capturas) y `chromium`

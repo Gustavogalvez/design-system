@@ -683,8 +683,8 @@ picker devuelve `color-contrast` como *incomplete* por elementos solapados:
 ese contraste concreto no queda afirmado. Las capturas viven en
 `tests/visual/__screenshots__/<motor>/`.
 La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
-sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y
-`test:matrix` en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
+sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
+en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
 Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (21 pruebas)
 ejecuta el comportamiento y axe en los tres motores con el proyecto `chromium`;
