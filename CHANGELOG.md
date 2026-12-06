@@ -3,6 +3,40 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.15.0 — 2026-12-06
+
+Alto contraste.
+
+### Añadido
+
+- `src/contrast.css` (al final del paquete): `prefers-contrast: more` sube los
+  textos secundarios y deshabilitados a ≥7:1, refuerza el foco a 4 px y añade
+  borde a las superficies tonales. `forced-colors: active` usa `Highlight`,
+  `CanvasText` y bordes del sistema, incluidas formas y loading.
+- 4 pruebas puras de contrato, 10 de contraste computado en Chromium y una
+  captura `visual-600-contrast.png`.
+
+### Cambiado
+
+- Las previews enlazan `contrast.css` al final para reflejar el orden del
+  paquete cuando cargan CSS de componentes por separado.
+- Versión 0.15.0, README, CONFORMANCE y recuentos.
+
+### Verificación
+
+- `npm test` → 95/95.
+- `npm run test:visual` → 80 (9 capturas + 71 Chromium).
+- `npm run test:ci` → 83 (71 Chromium + 6 Firefox + 6 WebKit).
+- `npm run test:matrix` → 92.
+
+### Límites
+
+- El contenido deshabilitado se vuelve plenamente legible en alto contraste
+  (se distingue por semántica y cursor, no por atenuación).
+- axe no emula `prefers-contrast`; la comprobación es de color computado.
+- `forced-colors` se cubre con reglas de sistema, sin captura por motor.
+
+
 ## 0.14.0 — 2026-12-06
 
 Vectores exactos y drag handle.
