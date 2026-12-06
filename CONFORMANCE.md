@@ -1,6 +1,6 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-05** · Base: `@gustavogalveza/design-system@0.10.0` ·
+> Fecha: **2026-12-05** · Base: `@gustavogalveza/design-system@0.11.0` ·
 > Alcance: adaptación web token-first, no un port de Android.
 
 Este documento responde a una pregunta concreta: **qué tan fiel es el paquete a
@@ -11,19 +11,19 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 73 pruebas; la validación visual se hará en la vertical de calidad.
+La suite pasa 77 pruebas y la regresión visual 7 capturas.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
 | Prioridad | Brecha | Por qué importa |
 |---|---|---|
-| **P2** | Ejes variables de tipografía | La escala está, pero `GRAD`/`wdth`/`slnt` no se exponen ni se prueban. |
 | **P3** | Cobertura y exactitud | Vectores exactos del loading, bottom app bar, drag handle, `prefers-contrast`, previews de ejes. |
 
 **Decisión recomendada:** no perseguir paridad pixel a pixel con Compose. Los
 P1 de motion (0.7.0), button group (0.8.0), wavy progress + shapes (0.9.0) y
-las variantes Expressive 1.5 (0.10.0) están cerrados; queda el time picker
-scrollable documentado y el resto como adaptación web.
+las variantes Expressive 1.5 (0.10.0) y la calidad/tipografía variable (0.11.0)
+están cerrados; queda el time picker scrollable documentado y el resto como
+adaptación web.
 
 ## Referencia canónica
 
@@ -65,7 +65,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Área | Estado | Evidencia local | Brecha / decisión web | Prioridad |
 |---|---|---|---|---|
 | Color roles | **Cumple** | 57 roles hex + `source` en `src/colors.css:11-133`; pares `on-*` medidos ≥4.5:1 en `tests/tokens.test.mjs` | Los contenedores suaves quedan en 1.0–1.3:1 contra `surface`, como el baseline M3. Dynamic color y niveles de contraste son de plataforma. | P3 |
-| Tipografía | **Parcial** | 15+15 estilos y 45 alias emphasized en `src/tokens.css:89-184`; alturas por idioma en `src/base.css:334-369` | Faltan tokens/preview de ejes `GRAD`, `wdth`, `slnt`; la fuente la sirve el consumidor. | P2 |
+| Tipografía | **Cumple (ejes)** | 15+15 estilos, alias emphasized y ejes `GRAD`/`wdth`/`slnt` en `src/tokens.css`; utilidades en `src/base.css`; preview en `preview/typography.html` | La fuente la sirve el consumidor; la preview carga Roboto Flex con los tres ejes. | — |
 | Forma | **Parcial** | Escala de 10 pasos en `src/tokens.css:186-196`; morph de botones/icon buttons/split/segmented; seis formas con morph en `src/shapes.css` | No están las 35 `MaterialShapes`: hay un subconjunto curado de seis siluetas de 48 vértices, documentado como utilidad CSS y no como réplica de los trazados. El loading indicator conserva sus 7 aproximaciones. | P3 |
 | Movimiento | **Cumple (curvas)** | Curvas spring generadas en `src/tokens.css:291-324`; 16 duraciones y fallback en `src/tokens.css:198-250` | Las curvas `linear()` se generan desde damping/stiffness de Compose y se activan bajo `@supports`; sin soporte queda `cubic-bezier`. Umbral de asentamiento 0,1 % (Compose usa 1 %), documentado como divergencia web. La física interrumpible queda como WAAPI opcional P3. | — |
 | Elevación | **Cumple** | Niveles 0–5 en `src/tokens.css:252-258` | La sombra exacta es traducción web; no se promete dp. | — |
@@ -132,9 +132,9 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 7. Vectores exactos del loading indicator (si se consigue la fuente).
 8. `prefers-contrast: more` o declaración definitiva de no soporte.
 9. Bottom app bar y drag handle independiente, si el producto los necesita.
-10. Previews de ejes variables y estados que aún no se demuestran.
+10. Previews de estados que aún no se demuestran (los ejes variables ya están).
 11. Comparativa documentada con kits web de terceros, sin adoptarlos como canon.
-12. Regresión visual (transversal): Playwright con 320/600/1440, claro/oscuro, RTL, 200 % y reduced motion.
+12. **Regresión visual (hecho en 0.11.0)**: Playwright con 320/600/1440, claro/oscuro, RTL, 200 % y reduced motion.
 13. Helper WAAPI opcional para springs interrumpibles en gestos.
 
 ## Plan de implementación por verticales
@@ -145,7 +145,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **B. Button group** | **Hecho en 0.8.0**: overflow, `animateWidth` y selección conectada con behavior opcional. | Tests de estados, 320 px, RTL y teclado; pendiente probar con lector de pantalla real. |
 | **C. Wavy + shapes** | **Hecho en 0.9.0**: wavy lineal/circular, seis formas con morph y preview interactiva. | Tests de geometría y contrato CSS, verificación manual en Chrome, reduced motion y preview de formas; pendiente lector de pantalla real y matriz de navegadores. |
 | **D. Variantes 1.5** | **Hecho en 0.10.0**: app bar, toolbar, search, chips, text fields, menús, listas, time picker vibrant y caret. | Tests de estados/geometría y previews; scrollable documentado; pendiente lector de pantalla real y matriz de navegadores. |
-| **E. Calidad** | Regresión visual, ejes de fuente, docs, release | Suite completa, capturas base, `verificar-*`, changelog. |
+| **E. Calidad** | **Hecho en 0.11.0**: ejes `GRAD`/`wdth`/`slnt`, preview, fixture visual y capturas Playwright (7), docs y release. | Suite 77/77 + 7 capturas; pendiente lector de pantalla y matriz de navegadores. |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
 button group ni shapes con tipografía.

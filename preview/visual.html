@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visual QA — Material 3 Expressive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght,GRAD,slnt@8..144,25..151,100..1000,-200..150,-10..0&family=Roboto+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/index.css" />
+    <style>
+      /* Fixture de regresión visual: sin JS, estados fijos y contenido
+       * estable. Los tests de Playwright capturan 320/600/1440, claro/oscuro,
+       * RTL, 200 % y reduced motion. */
+      html {
+        color-scheme: dark;
+        background: var(--md-sys-color-surface);
+      }
+      [data-mode="light"] {
+        color-scheme: light;
+      }
+      body {
+        margin: 0;
+        padding: clamp(1rem, 4vw, 3rem);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--md-ref-typeface-plain);
+      }
+      .qa {
+        display: grid;
+        gap: clamp(2rem, 5vw, 3rem);
+        max-inline-size: 1180px;
+        margin-inline: auto;
+        min-inline-size: 0;
+      }
+      .qa > header {
+        display: grid;
+        gap: var(--space-3);
+      }
+      .qa > section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-5);
+        border-block-start: 1px solid var(--md-sys-color-outline-variant);
+        min-inline-size: 0;
+      }
+      .qa h1,
+      .qa h2,
+      .qa p {
+        margin: 0;
+      }
+      .qa-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+      }
+      .qa-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        gap: var(--space-4);
+      }
+      .qa-card {
+        display: grid;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface-container);
+        min-inline-size: 0;
+      }
+      .qa-field {
+        max-inline-size: 340px;
+      }
+      .qa-tooltip {
+        display: grid;
+        justify-items: start;
+        gap: var(--space-2);
+      }
+      .qa-tooltip .m3-tooltip {
+        position: static;
+        inset: auto;
+        translate: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="qa" data-visual-root>
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Calidad · fixture visual
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">
+          Material 3 Expressive
+        </h1>
+        <p class="m3-type-body-large">
+          Página determinista para capturas base: sin JavaScript, estados fijos
+          y los mismos componentes en claro, oscuro, RTL, 200 % y reduced
+          motion.
+        </p>
+      </header>
+
+      <section aria-labelledby="qa-acciones">
+        <h2 id="qa-acciones" class="m3-type-headline-small">Acciones</h2>
+        <div class="qa-row">
+          <button class="m3-button m3-button--filled" type="button">
+            <span class="m3-button__label">Guardar</span>
+          </button>
+          <button class="m3-button m3-button--tonal" type="button">Cancelar</button>
+          <button class="m3-button m3-button--outlined" type="button">Editar</button>
+          <button class="m3-button m3-button--text" type="button">Más</button>
+          <button class="m3-button m3-button--filled m3-button--square" type="button" aria-label="Añadir">
+            <span class="m3-icon" aria-hidden="true">add</span>
+          </button>
+        </div>
+        <div class="qa-row">
+          <div class="m3-chip-group" role="group" aria-label="Filtros">
+            <button class="m3-chip" type="button" aria-pressed="false">Todos</button>
+            <button class="m3-chip m3-chip--selected" type="button" aria-pressed="true">
+              Activos
+            </button>
+            <button class="m3-chip" type="button" aria-pressed="false">Pausados</button>
+          </div>
+          <div class="m3-segmented-button" role="group" aria-label="Vista">
+            <button class="m3-segmented-button__segment" type="button" aria-pressed="true">
+              Día
+            </button>
+            <button class="m3-segmented-button__segment" type="button" aria-pressed="false">
+              Semana
+            </button>
+          </div>
+        </div>
+        <div class="m3-button-group m3-button-group--connected" role="group" aria-label="Alineación">
+          <button class="m3-button m3-button--tonal" type="button" aria-pressed="true">Izquierda</button>
+          <button class="m3-button m3-button--tonal" type="button" aria-pressed="false">Centro</button>
+          <button class="m3-button m3-button--tonal" type="button" aria-pressed="false">Derecha</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="qa-entrada">
+        <h2 id="qa-entrada" class="m3-type-headline-small">Entrada</h2>
+        <div class="qa-grid">
+          <div class="qa-card">
+            <form class="m3-search" role="search" aria-label="Buscar">
+              <span class="m3-search__leading" aria-hidden="true">
+                <span class="m3-icon">search</span>
+              </span>
+              <input
+                class="m3-search__input m3-field__input"
+                type="search"
+                placeholder="Buscar en el sistema"
+                aria-label="Buscar en el sistema"
+              />
+            </form>
+            <div class="m3-field m3-field--rounded qa-field">
+              <div class="m3-field__control">
+                <input class="m3-field__input" id="qa-field" placeholder=" " />
+                <label class="m3-field__label" for="qa-field">Nombre</label>
+              </div>
+            </div>
+          </div>
+          <div class="qa-card">
+            <div class="m3-field m3-field--filled m3-field--tonal" style="max-inline-size: 340px">
+              <div class="m3-field__control">
+                <input class="m3-field__input" id="qa-tonal" placeholder=" " />
+                <label class="m3-field__label" for="qa-tonal">Correo</label>
+              </div>
+            </div>
+            <div class="m3-field m3-field--label-above" style="max-inline-size: 240px">
+              <div class="m3-field__control">
+                <span class="m3-field__leading">
+                  <span class="m3-icon" aria-hidden="true">badge</span>
+                </span>
+                <input class="m3-field__input" id="qa-above" placeholder=" " />
+                <label class="m3-field__label" for="qa-above">
+                  Correo electrónico de la cuenta principal
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="qa-estado">
+        <h2 id="qa-estado" class="m3-type-headline-small">Estado</h2>
+        <div class="qa-grid">
+          <div class="qa-card">
+            <div class="m3-progress m3-progress--linear">
+              <div class="m3-progress__meta">
+                <label class="m3-progress__label" for="qa-progress">Sincronizando</label>
+                <span class="m3-progress__value" aria-hidden="true">60 %</span>
+              </div>
+              <div class="m3-progress__track">
+                <progress class="m3-progress__bar" id="qa-progress" max="100" value="60">
+                  60 %
+                </progress>
+                <span class="m3-progress__stop" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="m3-progress m3-progress--linear m3-progress--wavy">
+              <div class="m3-progress__meta">
+                <label class="m3-progress__label" for="qa-wavy">Wavy</label>
+                <span class="m3-progress__value" aria-hidden="true">40 %</span>
+              </div>
+              <div class="m3-progress__track">
+                <progress class="m3-progress__bar" id="qa-wavy" max="100" value="40">
+                  40 %
+                </progress>
+                <span class="m3-progress__stop" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="qa-row">
+              <span class="m3-shape m3-shape--burst" aria-hidden="true"></span>
+              <span class="m3-shape m3-shape--hexagon" aria-hidden="true" style="--m3-shape-size: 64px"></span>
+              <span class="m3-shape m3-shape--diamond" aria-hidden="true" style="--m3-shape-size: 32px"></span>
+            </div>
+          </div>
+          <div class="qa-card">
+            <ul class="m3-list m3-list--segmented" role="radiogroup" aria-label="Bandeja">
+              <li class="m3-list__item" role="none">
+                <button class="m3-list__row" type="button" role="radio" aria-checked="true">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon m3-icon--filled" aria-hidden="true">inbox</span>
+                  </span>
+                  <span class="m3-list__text"><span class="m3-list__label">Bandeja</span></span>
+                  <span class="m3-list__trailing">12</span>
+                </button>
+              </li>
+              <li class="m3-list__item" role="none">
+                <button class="m3-list__row" type="button" role="radio" aria-checked="false">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">send</span>
+                  </span>
+                  <span class="m3-list__text"><span class="m3-list__label">Enviados</span></span>
+                </button>
+              </li>
+              <li class="m3-list__item" role="none">
+                <button class="m3-list__row" type="button" role="radio" aria-checked="false">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">schedule</span>
+                  </span>
+                  <span class="m3-list__text"><span class="m3-list__label">Programados</span></span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="qa-superficies">
+        <h2 id="qa-superficies" class="m3-type-headline-small">Superficies</h2>
+        <header class="m3-app-bar m3-app-bar--small">
+          <div class="m3-app-bar__leading">
+            <button class="m3-app-bar__icon-button" type="button" aria-label="Abrir navegación">
+              <span class="m3-icon m3-icon--24" aria-hidden="true">menu</span>
+            </button>
+          </div>
+          <div class="m3-app-bar__title-group">
+            <h2 class="m3-app-bar__title">Tareas</h2>
+            <p class="m3-app-bar__subtitle">12 pendientes</p>
+          </div>
+          <div class="m3-app-bar__actions">
+            <button class="m3-app-bar__icon-button" type="button" aria-label="Buscar">
+              <span class="m3-icon m3-icon--24" aria-hidden="true">search</span>
+            </button>
+          </div>
+        </header>
+        <div class="qa-row">
+          <div class="m3-toolbar m3-toolbar--floating" role="toolbar" aria-label="Acciones">
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Deshacer">
+              <span class="m3-icon" aria-hidden="true">undo</span>
+            </button>
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Rehacer">
+              <span class="m3-icon" aria-hidden="true">redo</span>
+            </button>
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Más opciones">
+              <span class="m3-icon" aria-hidden="true">more_horiz</span>
+            </button>
+          </div>
+          <div class="m3-fab" aria-hidden="true">
+            <span class="m3-icon" aria-hidden="true">add</span>
+          </div>
+        </div>
+        <div class="qa-tooltip">
+          <button class="m3-button m3-button--tonal" type="button" aria-describedby="qa-tip">
+            Con tooltip
+          </button>
+          <span class="m3-tooltip m3-tooltip--top m3-tooltip--arrow m3-tooltip--open" role="tooltip" id="qa-tip">
+            Texto de ayuda
+          </span>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
