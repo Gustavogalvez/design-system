@@ -1,6 +1,6 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-06** · Base: `@gustavogalveza/design-system@0.15.0` ·
+> Fecha: **2026-12-06** · Base: `@gustavogalveza/design-system@0.15.1` ·
 > Alcance: adaptación web token-first, no un port de Android.
 
 Este documento responde a una pregunta concreta: **qué tan fiel es el paquete a
@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 95 pruebas y Playwright 92 en la matriz (9 capturas + 71 Chromium + 6 Firefox + 6 WebKit); `test:ci` 83.
+La suite pasa 95 pruebas y Playwright 98 en la matriz (15 capturas + 71 Chromium + 6 Firefox + 6 WebKit); `test:ci` 83.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -151,6 +151,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **H. Accesibilidad** | **Hecho en 0.13.0**: axe en 45 páginas, 7 overlays con foco/Tab/Escape/retorno y regiones con scroll alcanzables. | `test:visual` 80; `test:ci` 83; pendiente lector de pantalla real. |
 | **I. Vectores exactos** | **Hecho en 0.14.0**: 35 formas exactas opt-in, siluetas del loading muestreadas de los cubics y drag handle independiente. | 95/95; `test:matrix` 92; bottom app bar no (sin producto). |
 | **J. Alto contraste** | **Hecho en 0.15.0**: `prefers-contrast: more` (textos ≥7:1, foco 4 px, bordes) y `forced-colors` en `src/contrast.css`. | 95/95; `test:matrix` 92; 9 capturas. |
+| **K. Capturas del time picker** | **Hecho en 0.15.1**: 6 referencias (esfera vibrant/clara, entrada, scroll y 320) en Chromium. | 95/95; `test:visual` 86; `test:matrix` 98. |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
 button group ni shapes con tipografía.
@@ -186,8 +187,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **95/95**; Playwright → **92** en Chromium/Firefox/WebKit; `test:ci` 83.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (83: comportamiento, axe y overlays en Chromium + scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 9 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **95/95**; Playwright → **98** en Chromium/Firefox/WebKit; `test:ci` 83.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (83: comportamiento, axe y overlays en Chromium + scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

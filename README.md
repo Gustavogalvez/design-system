@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml)
 
-**Versión actual: 0.15.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
+**Versión actual: 0.15.1.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
 
 > Implementación independiente y **no oficial**. No está afiliada, respaldada ni
 > patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
@@ -700,12 +700,13 @@ npm run test:visual:update        # regenera las capturas de Chromium
 ```
 
 Cubre 320/600/1440, claro/oscuro, RTL, texto al 200 % y reduced motion con
-`preview/visual.html` y la galería de formas exactas (9 capturas, solo
-Chromium como referencia pixel a pixel) y 6 pruebas del time picker scroll que se ejecutan en **los tres
+`preview/visual.html`, la galería de formas exactas y el time picker
+(15 capturas, solo Chromium como referencia pixel a pixel) y 6 pruebas del time picker scroll que se ejecutan en **los tres
 motores**: comportamiento, 320 px, destroy, contenedor oculto, teclado
 repetido y reduced motion. En Firefox/WebKit se comprueba geometría y estado
 real (campos, slot de 52, `scrollTop` con tolerancia de snap), no píxeles.
-Axe comprueba WCAG 2.1 A/AA en Chromium sobre las 45 páginas (43 previews,
+El time picker suma 6 referencias propias (esfera vibrant, esfera clara,
+entrada, scroll y ambos a 320). Axe comprueba WCAG 2.1 A/AA en Chromium sobre las 45 páginas (43 previews,
 portada y galería) y falla solo con violaciones `serious`/`critical`; además
 hay 7 pruebas de overlays en Chromium (foco inicial, ciclo de Tab en las
 hojas, Escape y retorno) y 2 del scroll por teclado de las previews. La esfera del time
@@ -719,9 +720,9 @@ CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
 Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (83 pruebas)
 ejecuta el comportamiento, axe y los overlays en el proyecto `chromium` y el
 scroll en Firefox/WebKit;
-las 9 capturas viven en `chromium-visual` y son una puerta local en Chromium
+las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas dependen de las fuentes de Google de
 las previews: si el CDN sirve otra revisión, el fallo es visible y se corrige
 regenerando la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **92** pruebas (9 capturas,
-71 Chromium, 6 Firefox y 6 WebKit); `test:visual` ejecuta 80 y `test:ci` 83.
+regenerar las capturas de Chromium. La matriz suma **98** pruebas (15 capturas,
+71 Chromium, 6 Firefox y 6 WebKit); `test:visual` ejecuta 86 y `test:ci` 83.
