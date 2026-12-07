@@ -689,7 +689,7 @@ del componente y no afecta al uso.
 npm test
 ```
 
-La suite tiene 105 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 106 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
@@ -731,15 +731,15 @@ La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (157 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (159 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
 el scroll en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **172** pruebas (15 capturas,
-92 Chromium, 10 Firefox y 55 WebKit); `test:visual` ejecuta 107 y `test:ci` 157.
+regenerar las capturas de Chromium. La matriz suma **174** pruebas (15 capturas,
+94 Chromium, 10 Firefox y 55 WebKit); `test:visual` ejecuta 109 y `test:ci` 159.
 
 ## Publicación
 

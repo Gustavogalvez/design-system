@@ -6,3 +6,7 @@ https://www.apache.org/licenses/LICENSE-2.0
 
 Este directorio es parte de la demo (preview/), no del paquete npm.
 Ver también ../../LICENSE-APACHE.
+
+Los .woff2 de este directorio son subconjuntos generados desde las fuentes
+originales (glifos latin e iconos usados por las previews). Las modificaciones
+(subsetting) las hace este proyecto y se distribuyen bajo la misma licencia.

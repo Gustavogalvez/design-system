@@ -59,7 +59,7 @@ test("expone utilidades para grade, width y slant", () => {
 
 test("la preview carga Roboto Flex local con GRAD/wdth/slnt y los demuestra", () => {
   // F-03/F-04: ya no se carga de Google; la variable local conserva los ejes.
-  assert.match(preview, /\/preview\/fonts\/fonts\.css/);
+  assert.match(preview, /href="fonts\/fonts\.css"/);
   assert.match(fonts, /font-family: 'Roboto Flex'/);
   assert.match(fonts, /font-stretch: 25% 151%/);
   assert.match(fonts, /font-style: oblique 0deg 10deg/);

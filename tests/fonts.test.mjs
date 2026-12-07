@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 
 const root = new URL("../", import.meta.url);
-const html = [
+const pages = [
   "preview.html",
   "gallery.html",
   ...readdirSync(new URL("preview/", root))
@@ -11,18 +11,39 @@ const html = [
     .map((file) => `preview/${file}`),
 ];
 
-test("las previews no cargan fuentes de terceros", () => {
-  for (const file of html) {
+test("las previews usan el CSS local de fuentes, con ruta relativa", () => {
+  for (const file of pages) {
     const text = readFileSync(new URL(file, root), "utf8");
+    const expected = file.startsWith("preview/")
+      ? "fonts/fonts.css"
+      : "preview/fonts/fonts.css";
+    assert.match(
+      text,
+      new RegExp(`href="${expected.replace(/[/.]/g, "\\$&")}"`),
+      `${file}: falta href="${expected}"`,
+    );
     assert.doesNotMatch(
       text,
       /fonts\.(googleapis|gstatic)\.com/,
       `${file}: fuente de Google`,
     );
-    assert.match(
+    assert.ok(
+      existsSync(new URL(expected, new URL(file, root))),
+      `${file}: ${expected} no existe`,
+    );
+  }
+});
+
+test("ni el CSS ni el JS de la demo apuntan a Google Fonts", () => {
+  const assets = readdirSync(new URL("preview/", root))
+    .filter((file) => file.endsWith(".js") || file.endsWith(".css"))
+    .map((file) => `preview/${file}`);
+  for (const file of [...assets, "preview/fonts/fonts.css"]) {
+    const text = readFileSync(new URL(file, root), "utf8");
+    assert.doesNotMatch(
       text,
-      /\/preview\/fonts\/fonts\.css/,
-      `${file}: falta el CSS de fuentes locales`,
+      /fonts\.(googleapis|gstatic)\.com/,
+      `${file}: fuente de Google`,
     );
   }
 });
