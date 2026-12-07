@@ -53,6 +53,7 @@ export default defineConfig({
         "**/drag-handle.spec.mjs",
         "**/contrast.spec.mjs",
         "**/dialog-scroll.spec.mjs",
+        "**/behaviors.spec.mjs",
       ],
     },
     {

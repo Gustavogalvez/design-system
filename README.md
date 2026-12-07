@@ -720,12 +720,12 @@ La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (95 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (106 pruebas)
 ejecuta el comportamiento, axe y los overlays en el proyecto `chromium` y el
 scroll en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas dependen de las fuentes de Google de
 las previews: si el CDN sirve otra revisión, el fallo es visible y se corrige
 regenerando la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **110** pruebas (15 capturas,
-75 Chromium, 10 Firefox y 10 WebKit); `test:visual` ejecuta 90 y `test:ci` 95.
+regenerar las capturas de Chromium. La matriz suma **121** pruebas (15 capturas,
+86 Chromium, 10 Firefox y 10 WebKit); `test:visual` ejecuta 101 y `test:ci` 106.

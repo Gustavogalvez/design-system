@@ -48,6 +48,11 @@ test("menú: abre con foco, Escape cierra y devuelve el foco", async ({ page }) 
     };
   });
   expect(opened.isOpen).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      window.__menuAbierto.trigger.getAttribute("aria-expanded"),
+    ),
+  ).toBe("true");
   await expect
     .poll(() =>
       page.evaluate(() =>
@@ -60,6 +65,11 @@ test("menú: abre con foco, Escape cierra y devuelve el foco", async ({ page }) 
   await expect
     .poll(() => page.evaluate(() => window.__menuAbierto.isOpen))
     .toBe(false);
+  expect(
+    await page.evaluate(() =>
+      window.__menuAbierto.trigger.getAttribute("aria-expanded"),
+    ),
+  ).toBe("false");
   await expect
     .poll(() =>
       page.evaluate(
