@@ -1,0 +1,30 @@
+name: Propuesta
+description: Un componente, variante o mejora que el README no cubre.
+title: "[propuesta] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema resuelve
+      description: El caso de uso, no la solución.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+      description: Qué API o markup imaginas y cómo encaja con M3 Expressive.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas
+      description: Qué has probado o descartado.
+    validations:
+      required: false
+  - type: markdown
+    attributes:
+      value: |
+        Si la propuesta añade comportamiento, indica qué pasa sin JavaScript.

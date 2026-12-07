@@ -9,6 +9,10 @@
 > «M3 Expressive» y «Material Symbols» son marcas de Google LLC; el uso aquí es
 > descriptivo y no implica respaldo.
 
+Seguridad: consulta [`SECURITY.md`](./SECURITY.md). Conducta:
+[`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md). Contribuciones:
+[`CONTRIBUTING.md`](./CONTRIBUTING.md).
+
 Sistema de diseño M3 Expressive en CSS, sin runtime y sin framework. Los
 componentes se usan con HTML nativo: si funciona en las previews del repositorio,
 funciona en Svelte, Angular, Vue o React.
@@ -652,6 +656,11 @@ incluye; en producción sirve las tuyas desde tu origen (ver «Tema»).
 - **Sin framework**: no hay componentes de React, Solid, Svelte ni Vue; el
   contrato es HTML nativo + clases `m3-*`.
 - **Tema propio**: incluye la paleta `violeta` (`[data-theme="violeta"]`); el consumidor puede sustituirla declarando todos los roles con sus propios `--md-sys-color-*`.
+- **Bottom app bar**: no se implementa (F-19); no hay producto que lo use y no se
+  añade “por si acaso”. Si aparece un caso real, entra como componente nuevo.
+- **Guías internas y evidencia bruta de auditoría**: no se publican en el
+  repositorio; `CONFORMANCE.md` resume las conclusiones públicas y el contrato
+  es este README y el `CHANGELOG.md`.
 - **Sin guías por componente**: este README es el contrato. El paquete incluye
   el código y las variables de cada componente documentadas en su CSS; las
   demos viven en el repositorio.
