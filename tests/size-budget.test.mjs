@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -47,11 +48,26 @@ test("gzipSize comprime la concatenación de varios ficheros", (t) => {
   const dir = fixture(t);
   const a = path.join(dir, "a.css");
   const b = path.join(dir, "b.css");
-  writeFileSync(a, ".a{}\n".repeat(200));
-  writeFileSync(b, ".b{}\n".repeat(200));
-  const compressed = gzipSize([a, b]);
-  assert.ok(compressed > 0);
-  assert.ok(compressed < 400 * 8);
+  const bytes = randomBytes(4096);
+  writeFileSync(a, bytes);
+  writeFileSync(b, bytes);
+  const one = gzipSize([a]);
+  const both = gzipSize([a, b]);
+  assert.ok(one > bytes.length * 0.8);
+  assert.ok(both > one);
+});
+
+test("cssFiles ignora imports externos", (t) => {
+  const dir = fixture(t);
+  const file = path.join(dir, "ext.css");
+  writeFileSync(
+    file,
+    '@import url("https://example.com/x.css");\n@import url(//cdn.example.com/y.css);\n.e{}',
+  );
+  assert.deepEqual(
+    cssFiles(file).map((item) => path.basename(item)),
+    ["ext.css"],
+  );
 });
 
 test("behaviorFiles lista solo los .js", (t) => {

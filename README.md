@@ -695,7 +695,7 @@ npm run validate:html
 npm run size
 ```
 
-La suite tiene 113 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 114 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía

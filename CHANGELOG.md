@@ -52,7 +52,7 @@ Auditoría 0.15.1, fase B (calidad).
 
 ### Verificación
 
-- `npm test` → 113/113.
+- `npm test` → 114/114.
 - `npm run test:visual` → 114 (15 capturas + 99 Chromium).
 - `npm run test:ci` → 164.
 - `npm run test:matrix` → 179.

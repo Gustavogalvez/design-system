@@ -16,7 +16,7 @@ export const BUDGETS = {
 };
 
 const IMPORT =
-  /@import\s+(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^"')\s;]+))\s*\)?/g;
+  /@import\s+(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^"')\s;]+))\s*\)?/gi;
 
 /** Sigue los `@import` de un CSS (comillas simples o dobles, `url()`, sin
  * comentarios) y devuelve todos los ficheros una vez. */
@@ -74,11 +74,12 @@ export function evaluateBudget({
   pack,
   budgets = BUDGETS,
 }) {
+  const limits = { ...BUDGETS, ...budgets };
   const fallos = [];
-  if (cssGzip > budgets.cssGzip) fallos.push("CSS");
-  if (jsGzip > budgets.jsGzip) fallos.push("JS");
-  if (pack.size > budgets.packSize) fallos.push("tarball");
-  if (pack.unpackedSize > budgets.unpackedSize) fallos.push("desempaquetado");
+  if (cssGzip > limits.cssGzip) fallos.push("CSS");
+  if (jsGzip > limits.jsGzip) fallos.push("JS");
+  if (pack.size > limits.packSize) fallos.push("tarball");
+  if (pack.unpackedSize > limits.unpackedSize) fallos.push("desempaquetado");
   return fallos;
 }
 
@@ -87,16 +88,18 @@ export function checkSize({
   budgets = BUDGETS,
   pack = null,
 } = {}) {
+  const limits = { ...BUDGETS, ...budgets };
   const css = cssFiles(path.join(root, "src/index.css"));
   const js = behaviorFiles(path.join(root, "src/behaviors"));
   const cssGzip = gzipSize(css);
   const jsGzip = gzipSize(js);
   const stats = pack ?? packStats(root);
-  const fallos = evaluateBudget({ cssGzip, jsGzip, pack: stats, budgets });
+  const fallos = evaluateBudget({ cssGzip, jsGzip, pack: stats, budgets: limits });
   return {
-    css: { size: cssGzip, budget: budgets.cssGzip, files: css.length },
-    js: { size: jsGzip, budget: budgets.jsGzip, files: js.length },
+    css: { size: cssGzip, budget: limits.cssGzip, files: css.length },
+    js: { size: jsGzip, budget: limits.jsGzip, files: js.length },
     pack: stats,
+    budgets: limits,
     fallos,
   };
 }
@@ -104,13 +107,13 @@ export function checkSize({
 const kib = (bytes) => `${(bytes / 1024).toFixed(1)} KiB`;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { css, js, pack, fallos } = checkSize();
+  const { css, js, pack, budgets, fallos } = checkSize();
   console.log(`CSS ${kib(css.size)} / ${kib(css.budget)} (${css.files} ficheros)`);
   console.log(`JS  ${kib(js.size)} / ${kib(js.budget)} (${js.files} ficheros)`);
   console.log(
-    `npm ${kib(pack.size)} / ${kib(BUDGETS.packSize)} · ${kib(
+    `npm ${kib(pack.size)} / ${kib(budgets.packSize)} · ${kib(
       pack.unpackedSize,
-    )} / ${kib(BUDGETS.unpackedSize)} (${pack.fileCount} ficheros)`,
+    )} / ${kib(budgets.unpackedSize)} (${pack.fileCount} ficheros)`,
   );
   if (fallos.length > 0) {
     console.error(`Presupuesto excedido: ${fallos.join(", ")}`);
