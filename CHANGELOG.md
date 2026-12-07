@@ -45,6 +45,11 @@ Auditoría 0.15.1, fase B (calidad).
   `npm run size` con presupuesto (CSS 182,9/200 KiB, JS 67,5/75 KiB, tarball
   ≈324/400 KiB) en CI y `release:check`, y decisión de no publicar `dist` ni
   tipos (CSS-only).
+- Código (F-14): fuera 2 variables sin usar y 5 asignaciones inútiles; 20
+  selectores duplicados fusionados. ESLint y Stylelint mínimos en CI
+  (`lint:js`/`lint:css`).
+- Exactitud (F-11/F-12/F-20): documentados el 38 % de deshabilitados (3,06:1,
+  exención WCAG 1.4.3), el tracking ±0,05 px y `corner-full` 999; 45 páginas.
 - Rutas de fuentes relativas (funciona en subrutas, no solo en la raíz).
 - Tests: ninguna preview carga fuentes de terceros, presupuesto de 500 KiB,
   navegador sin peticiones externas, CLS < 0,1 y medición de **todos** los

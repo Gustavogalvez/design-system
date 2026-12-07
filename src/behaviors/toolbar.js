@@ -73,7 +73,7 @@ function initToolbar(toolbar, { rtl = null } = {}) {
 
     const index = list.indexOf(doc.activeElement);
     const step = isRtl() ? -1 : 1;
-    let next = null;
+    let next;
 
     switch (event.key) {
       case "ArrowRight":

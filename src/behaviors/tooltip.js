@@ -174,7 +174,7 @@ function layoutRect(tooltip) {
 function place(instance) {
   if (instance.destroyed || !instance.anchor.isConnected) return;
 
-  const { anchor, trigger, tooltip } = instance;
+  const { trigger, tooltip } = instance;
   if (!trigger || !tooltip.isConnected) return;
 
   const root = tooltip.ownerDocument.documentElement;
@@ -218,8 +218,8 @@ function place(instance) {
   const { width, height } = rect;
   const anchorRect = trigger.getBoundingClientRect();
 
-  let shiftX = 0;
-  let shiftY = 0;
+  let shiftX;
+  let shiftY;
 
   if (vertical) {
     /* Eje principal vertical: se respeta el hueco que ya pone el CSS y solo

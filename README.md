@@ -655,6 +655,13 @@ incluye; en producción sirve las tuyas desde tu origen (ver «Tema»).
 - **Sin guías por componente**: este README es el contrato. El paquete incluye
   el código y las variables de cada componente documentadas en su CSS; las
   demos viven en el repositorio.
+- **Deshabilitados**: el 38 % de M3 deja 3,06:1 en oscuro y 2,13:1 en claro.
+  WCAG 1.4.3 excluye los componentes inactivos; `prefers-contrast: more` los
+  sube a `on-surface` pleno (≥7:1).
+- **Tracking**: tres roles difieren ±0,05 px de la tabla del kit porque la
+  tabla canónica no está publicada; no se cambian a ciegas.
+- **`corner-full` 999 px**: el concepto M3 es “full”; 999 evita el recorte de
+  Safari en cápsulas y hojas.
 
 ## Límites conocidos
 
@@ -693,6 +700,8 @@ del componente y no afecta al uso.
 npm test
 npm run validate:html
 npm run size
+npm run lint:js
+npm run lint:css
 ```
 
 La suite tiene 114 pruebas: comprueba los 12 roles fixed con sus valores, los
@@ -706,6 +715,8 @@ ningún componente vuelva a fijar `GRAD` o duraciones en crudo.
 
 `npm run size` comprueba el presupuesto del paquete: CSS ≤ 200 KiB gzip,
 behaviors ≤ 75 KiB, tarball ≤ 400 KiB y desempaquetado ≤ 1,5 MiB.
+`lint:js` (ESLint) vigila variables sin usar y asignaciones inútiles; `lint:css`
+(Stylelint) impide selectores duplicados.
 
 `validate:html` pasa `html-validate` sobre las 45 páginas con
 `.htmlvalidate.json`: quedan activas las reglas de estructura, referencias y

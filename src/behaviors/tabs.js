@@ -237,7 +237,7 @@ export function initTabs(root, { activation = "manual" } = {}) {
     },
     select(target, options = {}) {
       const tabs = enabledTabs(tablist);
-      let tab = null;
+      let tab;
       if (typeof target === "number") tab = tabs[target] ?? null;
       else if (typeof target === "string") {
         tab = tabs.find((item) => item.id === target) ?? null;
