@@ -41,7 +41,7 @@ Correcciones de la auditoría 0.15.1 (fase A completa).
 
 ### Verificación
 
-- `npm test` → 102/102.
+- `npm test` → 103/103.
 - `npm run test:visual` → 103 (15 capturas + 88 Chromium).
 - `npm run test:ci` → 153 (88 Chromium + 10 Firefox + 55 WebKit).
 - `npm run test:matrix` → 168.

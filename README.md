@@ -687,7 +687,7 @@ del componente y no afecta al uso.
 npm test
 ```
 
-La suite tiene 102 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 103 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
@@ -745,5 +745,6 @@ regenerar las capturas de Chromium. La matriz suma **168** pruebas (15 capturas,
 `publint --strict` y `npm pack --dry-run`. El workflow
 `.github/workflows/release.yml` corre lo mismo en cada tag `v*`, publica con
 procedencia (`npm publish --provenance`) usando el secreto `NPM_TOKEN` y crea
-la GitHub Release con la sección del CHANGELOG. Sin el secreto, el tag y la
-release se crean pero la publicación se omite (queda en el resumen del job).
+la GitHub Release con la sección del CHANGELOG. El tag se empuja aparte (el
+workflow se dispara con él); sin el secreto, la publicación se omite y la
+release se crea con una nota que lo indica (también en el resumen del job).
