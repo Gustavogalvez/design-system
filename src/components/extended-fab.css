@@ -254,9 +254,10 @@
 
 /* --- Colapsado a FAB ------------------------------------------------------ */
 
-/* Estado estático: solo icono. El nombre accesible debe seguir en aria-label
- * (el consumidor la pone siempre; ver docs). La etiqueta se oculta a la vista,
- * no del árbol de accesibilidad, por si el consumidor no usa aria-label. */
+/* Estado estático: solo icono. El nombre accesible debe ir en `aria-label`
+ * (el consumidor la pone siempre; ver docs). La etiqueta se oculta también del
+ * árbol (`visibility: hidden`): dejarla con opacidad 0 pero "visible" hacía
+ * que axe la midiera como texto de bajo contraste en WebKit. */
 .m3-extended-fab--collapsed {
   /* El alto vuelve sin transición: al pasar la etiqueta a `nowrap` su altura
    * envuelta desaparece y el FAB recupera su cuadrado. Animar `block-size`
@@ -293,10 +294,12 @@
   overflow: hidden;
   white-space: nowrap;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transition:
     inline-size var(--md-sys-motion-spatial-default),
-    opacity var(--md-sys-motion-effects-fast);
+    opacity var(--md-sys-motion-effects-fast),
+    visibility 0s;
 }
 
 /* --- Deshabilitado -------------------------------------------------------- */

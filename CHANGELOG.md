@@ -20,6 +20,9 @@ Auditoría 0.15.1, fase B (calidad).
 - `preview/fonts/fonts.css` incluye la clase `.material-symbols-outlined` que
   antes servía Google (la usaba el slider), para que los iconos se pinten como
   glifo y no como texto.
+- `src/components/extended-fab.css`: la etiqueta colapsada usa
+  `visibility: hidden`; axe en WebKit la medía como texto de bajo contraste
+  aunque estuviera con opacidad 0.
 - Tests: guarda de que ninguna preview carga fuentes de terceros y de que las
   fuentes no pasan de 500 KiB, más una prueba de navegador con fuentes locales
   y cero peticiones externas.
