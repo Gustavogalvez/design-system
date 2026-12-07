@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 106 pruebas y Playwright 174 en la matriz (15 capturas + 94 Chromium + 10 Firefox + 55 WebKit); `test:ci` 159.
+La suite pasa 106 pruebas y Playwright 176 en la matriz (15 capturas + 96 Chromium + 10 Firefox + 55 WebKit); `test:ci` 161.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -153,7 +153,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **J. Alto contraste** | **Hecho en 0.15.0, corregido en 0.16.0 (A4)**: `prefers-contrast: more` (textos, rellenos de rol y contenedores ≥7:1, foco 4 px, bordes) y `forced-colors` en `src/contrast.css`. | 106/106; `contrast.spec.mjs` mide filled/tonal, los cuatro roles y sus contenedores; captura de alto contraste regenerada. |
 | **K. Capturas del time picker** | **Hecho en 0.15.1**: 6 referencias (esfera vibrant/clara, entrada, scroll y 320) en Chromium. | 95/95; `test:visual` 86; `test:matrix` 98. |
 | **M. Auditoría B2** | **Hecho (B2a)**: `html-validate` en CI con reglas de estructura/accesibilidad, 41 botones y 32 inputs con `type`, 22 formularios con submit, `figcaption` ordenado, `inert` en el rail oculto y licencia MIT/Apache aclarada. Reflow (B2b) pendiente. | 106/106; `validate:html` 0 errores (9 avisos de ARIA obsoleta). |
-| **L. Auditoría 0.15.1** | **Hecho en 0.16.0 (A5/5) y B1**: diálogo con scroll, 20 behaviors, axe WCAG 2.2 en Chromium/WebKit, `prefers-contrast` ≥7:1, release con Trusted Publishing y demo sin Google Fonts. B2/C pendientes. | 106/106; `test:matrix` 174; release `v0.16.0`; Lighthouse 702 KiB, 0 externos y CLS 0. |
+| **L. Auditoría 0.15.1** | **Hecho en 0.16.0 (A5/5) y B1**: diálogo con scroll, 20 behaviors, axe WCAG 2.2 en Chromium/WebKit, `prefers-contrast` ≥7:1, release con Trusted Publishing y demo sin Google Fonts. B2/C pendientes. | 106/106; `test:matrix` 176; release `v0.16.0`; Lighthouse 702 KiB, 0 externos y CLS 0. |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
 button group ni shapes con tipografía.
@@ -189,8 +189,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **106/106**; Playwright → **174** en Chromium/Firefox/WebKit; `test:ci` 159.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (159: comportamiento, axe y overlays en Chromium, axe en WebKit y scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **106/106**; Playwright → **176** en Chromium/Firefox/WebKit; `test:ci` 161.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (161: comportamiento, axe y overlays en Chromium, axe en WebKit y scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

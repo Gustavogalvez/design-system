@@ -705,9 +705,10 @@ ningún componente vuelva a fijar `GRAD` o duraciones en crudo.
 
 `validate:html` pasa `html-validate` sobre las 45 páginas con
 `.htmlvalidate.json`: quedan activas las reglas de estructura, referencias y
-accesibilidad, y se desactivan las de estilo (comillas, `void-style`,
-`no-inline-style`) y las de preferencia (`prefer-native-element`), porque las
-previews son demos con estilos inline y controles personalizados. Los 9 usos de
+accesibilidad. Se desactivan las de estilo (`void-style`, `doctype-style`,
+`no-inline-style`, `no-trailing-whitespace`), `prefer-native-element` (controles
+personalizados) y `no-redundant-role` (`ul[role="list"]` intencional en Safari);
+`form-dup-name` permite el nombre compartido de los checkbox. Los 9 usos de
 ARIA que la 1.2 marca como obsoletos (`aria-disabled` en contenedores,
 `aria-invalid` en radios) quedan como **aviso**, no como error.
 
@@ -740,19 +741,19 @@ las hojas, Escape y retorno) y 2 del scroll por teclado de las previews. Los
 fondos con degradado, scrim o capa de estado quedan documentados y el único
 fallo real (el subtítulo de la tarjeta arrastrada) está corregido. Las
 capturas viven en `tests/visual/__screenshots__/<motor>/.
-La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
+La suite visual y `validate:html` requieren Node 22.22+ (Playwright 1.65, axe y html-validate); el paquete CSS
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (159 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (161 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
 el scroll en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **174** pruebas (15 capturas,
-94 Chromium, 10 Firefox y 55 WebKit); `test:visual` ejecuta 109 y `test:ci` 159.
+regenerar las capturas de Chromium. La matriz suma **176** pruebas (15 capturas,
+96 Chromium, 10 Firefox y 55 WebKit); `test:visual` ejecuta 111 y `test:ci` 161.
 
 ## Publicación
 

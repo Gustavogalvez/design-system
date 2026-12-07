@@ -29,7 +29,9 @@ Auditoría 0.15.1, fase B (calidad).
   botones y 32 inputs, submit oculto y `onsubmit` a 22 formularios de demo,
   `inert` al rail modal oculto, se ordenan los `figcaption` y se permite el
   nombre compartido de los checkbox. Los 9 usos de ARIA que la 1.2 marca como
-  obsoletos quedan como aviso, no como error.
+  obsoletos quedan como aviso, no como error. Tests nuevos: el rail modal abre
+  con foco (el `inert` va en el `<nav>`) y Enter no recarga los formularios.
+  `validate:html` requiere Node 22.22+; el paquete CSS sigue en Node 18.
 - Licencia (F-18): README aclara MIT salvo `src/shapes-exact.css` y las
   siluetas del loading (Apache-2.0, ver `NOTICE`); las fuentes de la demo son
   Apache-2.0 y no se publican.
@@ -41,9 +43,9 @@ Auditoría 0.15.1, fase B (calidad).
 ### Verificación
 
 - `npm test` → 106/106.
-- `npm run test:visual` → 109 (15 capturas + 94 Chromium).
-- `npm run test:ci` → 159.
-- `npm run test:matrix` → 174.
+- `npm run test:visual` → 111 (15 capturas + 96 Chromium).
+- `npm run test:ci` → 161.
+- `npm run test:matrix` → 176.
 - Lighthouse (demo publicada): 702 KiB, CLS 0, 0 peticiones externas, perf 0,97.
 
 ## 0.16.0 — 2026-12-06

@@ -55,6 +55,7 @@ export default defineConfig({
         "**/dialog-scroll.spec.mjs",
         "**/behaviors.spec.mjs",
         "**/local-fonts.spec.mjs",
+        "**/forms.spec.mjs",
       ],
     },
     {
