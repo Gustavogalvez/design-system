@@ -73,9 +73,11 @@ flecha).
 }
 ```
 
-Evita cargar `fonts.googleapis.com` en producción: transmite la IP del visitante
-a Google y en la UE se ha considerado un incumplimiento del RGPD (LG München I,
-20.01.2022, 3 O 17493/20). La API de Google Fonts queda solo para demos locales.
+El paquete no carga fuentes de terceros. La demo self-hostea Roboto Flex,
+Roboto Mono y los iconos usados en `preview/fonts/` (subconjunto latin), así que
+no hay peticiones a `fonts.googleapis.com`/`gstatic` ni transferencia de IP a
+Google. El paquete no incluye fuentes: el consumidor sirve las suyas (ver
+«Tema»).
 
 ## Personalización por componente
 
@@ -634,9 +636,9 @@ En el repositorio, con cualquier servidor estático:
 
 No carga el portafolio ni Solid: es el contrato visual de la librería.
 
-Los previews cargan Material Symbols y Roboto desde Google Fonts **solo para la
-demo**, por comodidad. El paquete no las incluye y en producción conviene
-servirlas desde tu origen (ver «Tema»).
+Los previews self-hostean Material Symbols, Roboto Flex y Roboto Mono en
+`preview/fonts/` (subconjunto latin y solo los iconos usados). El paquete no las
+incluye; en producción sirve las tuyas desde tu origen (ver «Tema»).
 
 ## Qué no incluye
 
@@ -687,7 +689,7 @@ del componente y no afecta al uso.
 npm test
 ```
 
-La suite tiene 103 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 106 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
@@ -729,15 +731,15 @@ La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (153 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (159 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
 el scroll en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
-(`test:visual`, umbral 0.03). Las capturas dependen de las fuentes de Google de
-las previews: si el CDN sirve otra revisión, el fallo es visible y se corrige
-regenerando la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **168** pruebas (15 capturas,
-88 Chromium, 10 Firefox y 55 WebKit); `test:visual` ejecuta 103 y `test:ci` 153.
+(`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
+demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
+del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
+regenerar las capturas de Chromium. La matriz suma **174** pruebas (15 capturas,
+94 Chromium, 10 Firefox y 55 WebKit); `test:visual` ejecuta 109 y `test:ci` 159.
 
 ## Publicación
 

@@ -3,6 +3,40 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+Auditoría 0.15.1, fase B (calidad).
+
+### Cambiado
+
+- Demo (F-03/F-04): las previews self-hostean Roboto Flex (variable, subconjunto
+  latin), Roboto Mono (400, latin) y Material Symbols recortado a los 173 iconos
+  usados (`preview/fonts/`, 466 KB / 455 KiB). Se eliminan `fonts.googleapis.com` y
+  `gstatic`, se precargan las fuentes y el CLS baja a **0** (Lighthouse sobre
+  la demo: 702 KiB, 0 peticiones externas, perf 0,97). El paquete npm sigue
+  sin fuentes.
+- `src/icons.css`: caja fija de `1em` en `.m3-icon` para que la ligadura no
+  desplace el layout antes de cargar la fuente.
+- `preview/fonts/fonts.css` incluye la clase `.material-symbols-outlined` que
+  antes servía Google (la usaba el slider), para que los iconos se pinten como
+  glifo y no como texto.
+- `src/components/extended-fab.css`: la etiqueta colapsada usa
+  `visibility: hidden` (axe en WebKit la medía como texto de bajo contraste
+  aunque estuviera con opacidad 0). El nombre accesible del FAB colapsado debe
+  ir en `aria-label`: la etiqueta ya no queda en el árbol.
+- Rutas de fuentes relativas (funciona en subrutas, no solo en la raíz).
+- Tests: ninguna preview carga fuentes de terceros, presupuesto de 500 KiB,
+  navegador sin peticiones externas, CLS < 0,1 y medición de **todos** los
+  iconos de las 45 páginas con canvas (un nombre fuera del subset falla).
+
+### Verificación
+
+- `npm test` → 106/106.
+- `npm run test:visual` → 109 (15 capturas + 94 Chromium).
+- `npm run test:ci` → 159.
+- `npm run test:matrix` → 174.
+- Lighthouse (demo publicada): 702 KiB, CLS 0, 0 peticiones externas, perf 0,97.
+
 ## 0.16.0 — 2026-12-06
 
 Correcciones de la auditoría 0.15.1 (fase A completa).

@@ -7,6 +7,10 @@ const tokens = readFileSync(
   "utf8",
 );
 const base = readFileSync(new URL("../src/base.css", import.meta.url), "utf8");
+const fonts = readFileSync(
+  new URL("../preview/fonts/fonts.css", import.meta.url),
+  "utf8",
+);
 const preview = readFileSync(
   new URL("../preview/typography.html", import.meta.url),
   "utf8",
@@ -53,10 +57,13 @@ test("expone utilidades para grade, width y slant", () => {
   );
 });
 
-test("la preview carga Roboto Flex con GRAD/wdth/slnt y los demuestra", () => {
-  assert.match(preview, /Roboto\+Flex:[^"]*GRAD/);
-  assert.match(preview, /Roboto\+Flex:[^"]*wdth/);
-  assert.match(preview, /Roboto\+Flex:[^"]*slnt/);
+test("la preview carga Roboto Flex local con GRAD/wdth/slnt y los demuestra", () => {
+  // F-03/F-04: ya no se carga de Google; la variable local conserva los ejes.
+  assert.match(preview, /href="fonts\/fonts\.css"/);
+  assert.match(fonts, /font-family: 'Roboto Flex'/);
+  assert.match(fonts, /font-stretch: 25% 151%/);
+  assert.match(fonts, /font-style: oblique 0deg 10deg/);
+  assert.match(fonts, /font-weight: 100 1000/);
   assert.match(preview, /id="ejes"/);
   assert.match(preview, /m3-type-axis--grade-low/);
   assert.match(preview, /m3-type-axis--width-wide/);

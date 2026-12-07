@@ -14,6 +14,11 @@
   letter-spacing: normal;
   text-transform: none;
   display: inline-block;
+  /* Caja fija: antes de cargar la fuente se pinta la palabra de la ligadura
+     y el ancho cambiaba al glifo (CLS). La caja de 1em no se mueve. */
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
   white-space: nowrap;
   word-wrap: normal;
   direction: ltr;
