@@ -109,9 +109,11 @@ se degrada en silencio, así que conviene saber qué se pierde.
 ### Alto contraste
 
 `src/contrast.css` se importa al final del paquete y responde a
-`prefers-contrast: more`: sube los textos secundarios y deshabilitados a
-≥7:1, refuerza el foco a 4 px y añade borde a las superficies que solo se
-separaban por tono. Con `forced-colors: active` usa `Highlight`, `CanvasText`
+`prefers-contrast: more`: sube a **≥7:1** los textos secundarios y
+deshabilitados, los rellenos `primary`/`secondary`/`tertiary`/`error` y el
+texto de sus contenedores (medido 7,18–7,87:1 en claro y oscuro con la
+paleta por defecto; un `[data-theme]` propio conserva sus roles), refuerza el
+foco a 4 px y añade borde a las superficies que solo se separaban por tono. Con `forced-colors: active` usa `Highlight`, `CanvasText`
 y bordes del sistema (incluidas las formas y el loading). Si cargas CSS de
 componentes por separado, enlaza `contrast.css` después de ellos.
 
@@ -670,8 +672,10 @@ del componente y no afecta al uso.
   `surface-tint` se conservan por compatibilidad con M2. La UI nueva usa
   `surface`, `on-surface` y los `surface-container-*`.
 - **Contraste**: `prefers-contrast: more` y `forced-colors: active` se cubren
-  en `src/contrast.css` (textos ≥7:1, foco y bordes); el nivel estándar no se
-  altera sin la preferencia.
+  en `src/contrast.css` (textos, rellenos de rol y contenedores ≥7:1, foco y
+  bordes); el nivel estándar no se altera sin la preferencia. Los overrides
+  de color se limitan a la paleta por defecto y `data-theme`/`data-mode` deben
+  ir en el mismo elemento: el modo redeclara la paleta del paquete.
 - **Controles pequeños**: switch y radio animan el color con `effects-fast`
   (150 ms) para no desincronizarse del pomo o del transform; el resto de
   controles de selección usa `effects-default` (230 ms con spring; 200 ms de

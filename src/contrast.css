@@ -19,6 +19,70 @@
     --md-sys-color-outline-variant: var(--md-sys-color-outline) !important;
   }
 
+  /* Paleta por defecto (violeta): en modo normal los rellenos de rol se
+     quedan en 6,0–6,1:1. Con la preferencia se suben a ≥7:1 sin tocar el
+     reposo estándar. Se limita a la paleta del paquete: un `[data-theme]`
+     propio conserva sus roles y puede aportar sus propios valores.
+     El modo explícito manda; sin `data-mode` decide el SO, igual que
+     `colors.css`. */
+  [data-mode="light"]:not([data-theme]),
+  [data-theme="violeta"][data-mode="light"],
+  /* Un `[data-theme="violeta"]` descendiente sin modo es claro siempre:
+     el bloque automático de `colors.css` solo toca `:root`. */
+  [data-theme="violeta"]:not([data-mode]):not(:root) {
+    /* Rellenos de rol: 6,0–6,1:1 → ≥7:1. */
+    --md-sys-color-primary: #5f4189;
+    --md-sys-color-secondary: #425638;
+    --md-sys-color-tertiary: #355a15;
+    --md-sys-color-error: #92293d;
+    --md-sys-color-error-container: #ffb3c0;
+    /* Texto sobre contenedores suaves: 6,05–6,11:1 → ≥7:1. */
+    --md-sys-color-on-primary-container: #3d2264;
+    --md-sys-color-on-secondary-container: #415437;
+    --md-sys-color-on-tertiary-container: #2e530e;
+  }
+
+  [data-mode="dark"]:not([data-theme]),
+  [data-theme="violeta"][data-mode="dark"] {
+    /* Rellenos oscuros ya legibles; el `on-*` baja hasta ≥7:1. */
+    --md-sys-color-on-primary: #453160;
+    --md-sys-color-on-secondary: #2a3424;
+    --md-sys-color-on-tertiary: #325612;
+    --md-sys-color-on-error: #240009;
+    --md-sys-color-on-error-container: #ffdde1;
+  }
+
+  /* Sin `data-mode` decide el SO. Mismo guardia que `colors.css` para no
+     pisar un modo puesto en `<body>`. */
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme]):not([data-mode]):not(:has(body[data-mode])),
+    :root[data-theme="violeta"]:not([data-mode]):not(
+        :has(body[data-mode])
+      ) {
+      --md-sys-color-primary: #5f4189;
+      --md-sys-color-secondary: #425638;
+      --md-sys-color-tertiary: #355a15;
+      --md-sys-color-error: #92293d;
+      --md-sys-color-error-container: #ffb3c0;
+      --md-sys-color-on-primary-container: #3d2264;
+      --md-sys-color-on-secondary-container: #415437;
+      --md-sys-color-on-tertiary-container: #2e530e;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]):not([data-mode]):not(:has(body[data-mode])),
+    :root[data-theme="violeta"]:not([data-mode]):not(
+        :has(body[data-mode])
+      ) {
+      --md-sys-color-on-primary: #453160;
+      --md-sys-color-on-secondary: #2a3424;
+      --md-sys-color-on-tertiary: #325612;
+      --md-sys-color-on-error: #240009;
+      --md-sys-color-on-error-container: #ffdde1;
+    }
+  }
+
   :focus-visible {
     outline: 4px solid var(--md-sys-color-on-surface) !important;
     outline-offset: 2px;

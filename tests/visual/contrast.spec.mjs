@@ -65,6 +65,66 @@ test.describe("prefers-contrast: more", () => {
     expect(ratio(value.color, value.background)).toBeGreaterThanOrEqual(7);
   });
 
+  test("filled, tonal, secondary y error llegan a 7:1 en claro y oscuro", async ({
+    page,
+  }) => {
+    // F-07: el modo normal deja primary/secondary/error en 6,0–6,1:1; la
+    // preferencia debe subirlos a ≥7:1 en los dos modos, también en el
+    // contenedor de error (4,55:1 de base).
+    await page.goto("/preview/button.html", { waitUntil: "networkidle" });
+    // El cambio de modo anima background/color; se mide el estado final.
+    await page.addStyleTag({
+      content: "*,*::before,*::after{transition:none !important}",
+    });
+    for (const mode of ["light", "dark"]) {
+      await page.emulateMedia({ contrast: "more", colorScheme: mode });
+      await page.evaluate((mode) => {
+        document.documentElement.dataset.mode = mode;
+      }, mode);
+
+      const pairs = await page.evaluate(() => {
+        const token = (name) => {
+          const probe = document.createElement("span");
+          probe.style.color = `var(${name})`;
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        };
+        const style = (selector) => {
+          const computed = getComputedStyle(document.querySelector(selector));
+          return {
+            color: computed.color,
+            background: computed.backgroundColor,
+          };
+        };
+        const pair = (role) => ({
+          color: token(`--md-sys-color-on-${role}`),
+          background: token(`--md-sys-color-${role}`),
+        });
+        return {
+          filled: style(".m3-button--filled"),
+          tonal: style(".m3-button--tonal"),
+          primary: pair("primary"),
+          secondary: pair("secondary"),
+          tertiary: pair("tertiary"),
+          error: pair("error"),
+          "primary-container": pair("primary-container"),
+          "secondary-container": pair("secondary-container"),
+          "tertiary-container": pair("tertiary-container"),
+          "error-container": pair("error-container"),
+        };
+      });
+
+      for (const [name, pair] of Object.entries(pairs)) {
+        expect(
+          ratio(pair.color, pair.background),
+          `${name} en ${mode}`,
+        ).toBeGreaterThanOrEqual(7);
+      }
+    }
+  });
+
   test("el listado deshabilitado deja de atenuarse", async ({ page }) => {
     await page.goto("/preview/list.html", { waitUntil: "networkidle" });
     const rowOpacity = await page
@@ -163,30 +223,91 @@ test.describe("prefers-contrast: more", () => {
     expect(radio).toBe(onSurface);
   });
 
-  test("el modo automático también recibe los tokens", async ({ page }) => {
-    await page.emulateMedia({ contrast: "more", colorScheme: "dark" });
+  test("modo automático y prioridad del modo explícito", async ({ page }) => {
     await page.goto("/preview/list.html", { waitUntil: "networkidle" });
+    const read = (scopeSelector = null) =>
+      page.evaluate((scopeSelector) => {
+        const host = scopeSelector
+          ? document.querySelector(scopeSelector)
+          : document.body;
+        const probe = (variable) => {
+          const element = document.createElement("span");
+          element.style.color = `var(${variable})`;
+          host.append(element);
+          const color = getComputedStyle(element).color;
+          element.remove();
+          return color;
+        };
+        return {
+          outlineVariant: probe("--md-sys-color-outline-variant"),
+          outline: probe("--md-sys-color-outline"),
+          secondary: probe("--md-sys-color-on-surface-variant"),
+          surface: probe("--md-sys-color-on-surface"),
+          onPrimary: probe("--md-sys-color-on-primary"),
+          primary: probe("--md-sys-color-primary"),
+          onPrimaryContainer: probe("--md-sys-color-on-primary-container"),
+          primaryContainer: probe("--md-sys-color-primary-container"),
+        };
+      }, scopeSelector);
+
+    // Sin `data-mode` decide el SO, con y sin `data-theme` en la raíz.
+    for (const scheme of ["light", "dark"]) {
+      await page.emulateMedia({ contrast: "more", colorScheme: scheme });
+      await page.evaluate(() => {
+        document.documentElement.removeAttribute("data-mode");
+        document.documentElement.removeAttribute("data-theme");
+      });
+      const auto = await read();
+      expect(auto.outlineVariant).toBe(auto.outline);
+      expect(auto.secondary).toBe(auto.surface);
+      expect(ratio(auto.onPrimary, auto.primary)).toBeGreaterThanOrEqual(7);
+      expect(
+        ratio(auto.onPrimaryContainer, auto.primaryContainer),
+      ).toBeGreaterThanOrEqual(7);
+
+      await page.evaluate(() => {
+        document.documentElement.dataset.theme = "violeta";
+      });
+      const themed = await read();
+      expect(ratio(themed.onPrimary, themed.primary)).toBeGreaterThanOrEqual(7);
+      expect(
+        ratio(themed.onPrimaryContainer, themed.primaryContainer),
+      ).toBeGreaterThanOrEqual(7);
+    }
+
+    // F-07: `data-mode` manda sobre el SO; el selector automático no lo pisa.
+    await page.emulateMedia({ contrast: "more", colorScheme: "dark" });
+    await page.evaluate(() => {
+      delete document.documentElement.dataset.theme;
+      document.documentElement.dataset.mode = "light";
+    });
+    const forcedLight = await read();
+    expect(forcedLight.primary).toBe("rgb(95, 65, 137)");
+    expect(ratio(forcedLight.onPrimary, forcedLight.primary)).toBeGreaterThanOrEqual(7);
+
+    await page.emulateMedia({ contrast: "more", colorScheme: "light" });
+    await page.evaluate(() => {
+      document.documentElement.dataset.mode = "dark";
+    });
+    const forcedDark = await read();
+    expect(forcedDark.primary).toBe("rgb(225, 203, 255)");
+    expect(ratio(forcedDark.onPrimary, forcedDark.primary)).toBeGreaterThanOrEqual(7);
+
+    // Un `[data-theme="violeta"]` descendiente es claro siempre (colors.css).
+    await page.emulateMedia({ contrast: "more", colorScheme: "dark" });
     await page.evaluate(() => {
       document.documentElement.removeAttribute("data-mode");
+      const scope = document.createElement("div");
+      scope.id = "scope-violeta";
+      scope.dataset.theme = "violeta";
+      document.body.append(scope);
     });
-    const colors = await page.evaluate(() => {
-      const probe = (variable) => {
-        const element = document.createElement("span");
-        element.style.color = `var(${variable})`;
-        document.body.append(element);
-        const color = getComputedStyle(element).color;
-        element.remove();
-        return color;
-      };
-      return {
-        outlineVariant: probe("--md-sys-color-outline-variant"),
-        outline: probe("--md-sys-color-outline"),
-        secondary: probe("--md-sys-color-on-surface-variant"),
-        surface: probe("--md-sys-color-on-surface"),
-      };
-    });
-    expect(colors.outlineVariant).toBe(colors.outline);
-    expect(colors.secondary).toBe(colors.surface);
+    const scoped = await read("#scope-violeta");
+    expect(scoped.primary).toBe("rgb(95, 65, 137)");
+    expect(ratio(scoped.onPrimary, scoped.primary)).toBeGreaterThanOrEqual(7);
+    expect(
+      ratio(scoped.onPrimaryContainer, scoped.primaryContainer),
+    ).toBeGreaterThanOrEqual(7);
   });
 
   test("la capa gana aunque un componente se cargue después", async ({ page }) => {
