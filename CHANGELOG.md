@@ -36,10 +36,10 @@ Correcciones de la auditoría 0.15.1 (fase A completa).
   regenera con los nuevos colores.
 - Publicación (F-05): `prepublishOnly` ejecuta `release:check` (unitarios,
   matriz, `publint --strict` y `npm pack --dry-run`); `.github/workflows/release.yml`
-  comprueba y publica con procedencia en cada tag `v*`, y crea la GitHub
-  Release con la sección del CHANGELOG; si falta el token o npm lo rechaza, la
-  release se crea con la nota correspondiente (rojo solo si la publicación
-  falló), y una versión ya publicada no se reintenta.
+  comprueba y publica con **Trusted Publishing** (OIDC, sin token) y
+  procedencia en cada tag `v*`, y crea la GitHub Release con la sección del
+  CHANGELOG; si npm rechaza la publicación, la release lleva la nota y el run
+  queda en rojo, y una versión ya publicada no se reintenta.
 
 ### Verificación
 

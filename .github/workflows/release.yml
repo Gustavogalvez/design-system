@@ -17,8 +17,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
+          # Trusted Publishing (OIDC) exige npm >= 11.5.1; Node 24 lo trae.
+          node-version: 24
           registry-url: https://registry.npmjs.org
       - run: npm ci
       - name: Cachear navegadores de Playwright
@@ -49,36 +49,17 @@ jobs:
           else
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Comprobar el token de npm
-        id: token
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -n "${NODE_AUTH_TOKEN//[[:space:]]/}" ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::NPM_TOKEN no está configurado; se omite npm publish."
-          fi
-      - name: Publicar con procedencia
+      - name: Publicar con procedencia (Trusted Publishing)
         id: publish
-        if: steps.token.outputs.present == 'true' && steps.version.outputs.published == 'false'
-        # Si npm rechaza el token, la release se crea igualmente con la nota y
-        # el job termina en rojo en el último paso.
+        if: steps.version.outputs.published != 'true'
+        # Si npm rechaza la publicación, la release se crea igualmente con la
+        # nota y el job termina en rojo en el último paso.
         continue-on-error: true
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --provenance --access public
-      - name: Avisar si falta NPM_TOKEN
-        if: steps.token.outputs.present == 'false' && steps.version.outputs.published == 'false'
-        run: |
-          echo "### npm publish omitido" >> "$GITHUB_STEP_SUMMARY"
-          echo "Falta el secreto \`NPM_TOKEN\`; la release se crea sin publicar." >> "$GITHUB_STEP_SUMMARY"
       - name: Crear o actualizar la release con el CHANGELOG
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
-          TOKEN_PRESENT: ${{ steps.token.outputs.present }}
           VERSION_PUBLISHED: ${{ steps.version.outputs.published }}
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -91,16 +72,13 @@ jobs:
             echo "No hay sección para $version en CHANGELOG.md" >&2
             exit 1
           fi
-          # La nota depende del estado real: una versión ya publicada no lleva
-          # nota, y un fallo de npm se distingue de una simple omisión.
+          # Una versión ya publicada no lleva nota; un fallo de npm se
+          # distingue de una omisión.
           if [ "$VERSION_PUBLISHED" = "true" ]; then
             :
-          elif [ "$TOKEN_PRESENT" != "true" ]; then
-            echo "" >> release-notes.md
-            echo "> **npm publish pendiente**: falta el secreto \`NPM_TOKEN\`." >> release-notes.md
           elif [ "$PUBLISH_OUTCOME" = "failure" ]; then
             echo "" >> release-notes.md
-            echo "> **npm publish falló**: revisa el run (token sin permiso, OTP o red)." >> release-notes.md
+            echo "> **npm publish falló**: revisa el run (trusted publisher, OTP o red)." >> release-notes.md
           elif [ "$PUBLISH_OUTCOME" != "success" ]; then
             echo "" >> release-notes.md
             echo "> **npm publish no completado** (estado: $PUBLISH_OUTCOME)." >> release-notes.md
