@@ -47,7 +47,8 @@ Auditoría 0.15.1, fase B (calidad).
   tipos (CSS-only).
 - Código (F-14): fuera 2 variables sin usar y 5 asignaciones inútiles; 20
   selectores duplicados fusionados. ESLint y Stylelint mínimos en CI
-  (`lint:js`/`lint:css`).
+  (`lint:js`/`lint:css`), y test de que el icon-button mantiene FILL 1 por
+  defecto y alterna con aria-pressed.
 - Exactitud (F-11/F-12/F-20): documentados el 38 % de deshabilitados (3,06:1,
   exención WCAG 1.4.3), el tracking ±0,05 px y `corner-full` 999; 45 páginas.
 - Rutas de fuentes relativas (funciona en subrutas, no solo en la raíz).
@@ -58,9 +59,9 @@ Auditoría 0.15.1, fase B (calidad).
 ### Verificación
 
 - `npm test` → 114/114.
-- `npm run test:visual` → 114 (15 capturas + 99 Chromium).
-- `npm run test:ci` → 164.
-- `npm run test:matrix` → 179.
+- `npm run test:visual` → 115 (15 capturas + 100 Chromium).
+- `npm run test:ci` → 165.
+- `npm run test:matrix` → 180.
 - Lighthouse (demo publicada): 702 KiB, CLS 0, 0 peticiones externas, perf 0,97.
 
 ## 0.16.0 — 2026-12-06

@@ -1,5 +1,3 @@
-import globals from "globals";
-
 // Lint mínimo: las dos reglas que la auditoría encontró rotas. No impone
 // estilo (el proyecto no usa un formateador aparte).
 export default [
@@ -8,7 +6,6 @@ export default [
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
-      globals: { ...globals.browser, ...globals.node },
     },
     rules: {
       "no-unused-vars": [

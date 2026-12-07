@@ -327,3 +327,29 @@ test("navigation rail modal: abre con foco y cierra con Escape", async ({
     .toBe(true);
   expect((await estado()).navInert).toBe(true);
 });
+
+test("icon-button: FILL 1 por defecto y alterna con aria-pressed", async ({
+  page,
+}) => {
+  await page.goto("/preview/icon-button.html", { waitUntil: "networkidle" });
+  const fills = await page.evaluate(() => {
+    const fill = (pressed) => {
+      const button = document.createElement("button");
+      button.className = "m3-icon-button";
+      button.type = "button";
+      if (pressed !== null) button.setAttribute("aria-pressed", String(pressed));
+      const icon = document.createElement("span");
+      icon.className = "m3-icon";
+      icon.textContent = "add";
+      button.append(icon);
+      document.body.append(button);
+      const value = getComputedStyle(icon).fontVariationSettings.match(
+        /"FILL"\s+([^,]+)/,
+      )?.[1];
+      button.remove();
+      return value;
+    };
+    return { base: fill(null), off: fill(false), on: fill(true) };
+  });
+  expect(fills).toEqual({ base: "1", off: "0", on: "1" });
+});
