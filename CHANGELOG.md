@@ -43,8 +43,8 @@ Auditoría 0.15.1, fase B (calidad).
   otro test comprueba que el drawer no colapsa el contenido.
 - Empaquetado (F-09/F-21): alias `./components/*` y `./behaviors/*`,
   `npm run size` con presupuesto (CSS 182,9/200 KiB, JS 67,5/75 KiB, tarball
-  323,7/400 KiB) en CI, y decisión de no publicar `dist` ni tipos (`attw`
-  CSS-only).
+  ≈324/400 KiB) en CI y `release:check`, y decisión de no publicar `dist` ni
+  tipos (CSS-only).
 - Rutas de fuentes relativas (funciona en subrutas, no solo en la raíz).
 - Tests: ninguna preview carga fuentes de terceros, presupuesto de 500 KiB,
   navegador sin peticiones externas, CLS < 0,1 y medición de **todos** los
@@ -52,7 +52,7 @@ Auditoría 0.15.1, fase B (calidad).
 
 ### Verificación
 
-- `npm test` → 111/111.
+- `npm test` → 113/113.
 - `npm run test:visual` → 114 (15 capturas + 99 Chromium).
 - `npm run test:ci` → 164.
 - `npm run test:matrix` → 179.

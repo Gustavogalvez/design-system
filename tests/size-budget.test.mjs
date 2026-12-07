@@ -1,12 +1,21 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import {
   BUDGETS,
   behaviorFiles,
+  checkSize,
   cssFiles,
+  evaluateBudget,
   gzipSize,
 } from "../scripts/size-budget.mjs";
 
@@ -16,24 +25,33 @@ const fixture = (t) => {
   return dir;
 };
 
-test("cssFiles sigue los @import sin repetir ficheros", (t) => {
+test("cssFiles sigue @import con comillas dobles, simples y url(), sin duplicar", (t) => {
   const dir = fixture(t);
-  writeFileSync(path.join(dir, "a.css"), '@import "b.css";\n.a{}');
-  writeFileSync(path.join(dir, "b.css"), '@import "c.css";\n.b{}');
-  writeFileSync(path.join(dir, "c.css"), "@import \"b.css\";\n.c{}");
+  writeFileSync(path.join(dir, "a.css"), "@import 'b.css';\n.a{}");
+  writeFileSync(
+    path.join(dir, "b.css"),
+    '@import url("./c.css");\n@import "a.css";\n.b{}',
+  );
+  writeFileSync(path.join(dir, "c.css"), "@import url(d.css);\n.c{}");
+  writeFileSync(
+    path.join(dir, "d.css"),
+    '/* @import "no-existe.css"; */\n.d{}',
+  );
   const names = cssFiles(path.join(dir, "a.css")).map((file) =>
     path.basename(file),
   );
-  assert.deepEqual(names, ["a.css", "b.css", "c.css"]);
+  assert.deepEqual(names, ["a.css", "b.css", "c.css", "d.css"]);
 });
 
-test("gzipSize comprime la concatenación", (t) => {
+test("gzipSize comprime la concatenación de varios ficheros", (t) => {
   const dir = fixture(t);
-  const file = path.join(dir, "a.css");
-  writeFileSync(file, ".a{}\n".repeat(200));
-  const compressed = gzipSize([file]);
+  const a = path.join(dir, "a.css");
+  const b = path.join(dir, "b.css");
+  writeFileSync(a, ".a{}\n".repeat(200));
+  writeFileSync(b, ".b{}\n".repeat(200));
+  const compressed = gzipSize([a, b]);
   assert.ok(compressed > 0);
-  assert.ok(compressed < 200 * 8);
+  assert.ok(compressed < 400 * 8);
 });
 
 test("behaviorFiles lista solo los .js", (t) => {
@@ -57,6 +75,53 @@ test("los alias de exports apuntan a los componentes y behaviors", () => {
     existsSync(new URL("../src/components/button.css", import.meta.url)),
   );
   assert.ok(existsSync(new URL("../src/behaviors/dialog.js", import.meta.url)));
+});
+
+test("evaluateBudget marca cada límite superado", () => {
+  const pack = { size: 1, unpackedSize: 1 };
+  assert.deepEqual(
+    evaluateBudget({ cssGzip: 1, jsGzip: 1, pack }),
+    [],
+  );
+  assert.deepEqual(
+    evaluateBudget({ cssGzip: BUDGETS.cssGzip + 1, jsGzip: 1, pack }),
+    ["CSS"],
+  );
+  assert.deepEqual(
+    evaluateBudget({ cssGzip: 1, jsGzip: BUDGETS.jsGzip + 1, pack }),
+    ["JS"],
+  );
+  assert.deepEqual(
+    evaluateBudget({
+      cssGzip: 1,
+      jsGzip: 1,
+      pack: { size: BUDGETS.packSize + 1, unpackedSize: 1 },
+    }),
+    ["tarball"],
+  );
+  assert.deepEqual(
+    evaluateBudget({
+      cssGzip: 1,
+      jsGzip: 1,
+      pack: { size: 1, unpackedSize: BUDGETS.unpackedSize + 1 },
+    }),
+    ["desempaquetado"],
+  );
+});
+
+test("checkSize aplica los límites a un fixture", (t) => {
+  const dir = fixture(t);
+  mkdirSync(path.join(dir, "src/components"), { recursive: true });
+  mkdirSync(path.join(dir, "src/behaviors"), { recursive: true });
+  writeFileSync(path.join(dir, "src/index.css"), '@import "./components/a.css";');
+  writeFileSync(path.join(dir, "src/components/a.css"), ".a{}");
+  writeFileSync(path.join(dir, "src/behaviors/a.js"), "export {};");
+  const result = checkSize({
+    root: dir,
+    budgets: { cssGzip: 1, jsGzip: 1, packSize: 1, unpackedSize: 1 },
+    pack: { size: 2, unpackedSize: 2, fileCount: 1 },
+  });
+  assert.deepEqual(result.fallos, ["CSS", "JS", "tarball", "desempaquetado"]);
 });
 
 test("el presupuesto es positivo y el CSS es el mayor", () => {

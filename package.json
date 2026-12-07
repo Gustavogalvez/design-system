@@ -60,7 +60,7 @@
     "test:matrix": "playwright test",
     "test:ci": "playwright test --project=chromium --project=firefox --project=webkit",
     "validate:html": "html-validate --max-warnings=9 \"preview/*.html\" \"preview.html\" \"gallery.html\"",
-    "release:check": "npm test && npm run test:ci && publint --strict && npm pack --dry-run",
+    "release:check": "npm test && npm run size && npm run test:ci && publint --strict && npm pack --dry-run",
     "prepublishOnly": "npm run release:check",
     "size": "node scripts/size-budget.mjs"
   },

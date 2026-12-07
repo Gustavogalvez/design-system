@@ -15,7 +15,11 @@ export const BUDGETS = {
   unpackedSize: 1.5 * 1024 * 1024,
 };
 
-/** Sigue los `@import` de un CSS y devuelve todos los ficheros una vez. */
+const IMPORT =
+  /@import\s+(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^"')\s;]+))\s*\)?/g;
+
+/** Sigue los `@import` de un CSS (comillas simples o dobles, `url()`, sin
+ * comentarios) y devuelve todos los ficheros una vez. */
 export function cssFiles(entry) {
   const seen = new Set();
   const files = [];
@@ -24,9 +28,11 @@ export function cssFiles(entry) {
     if (seen.has(resolved)) return;
     seen.add(resolved);
     files.push(resolved);
-    const text = readFileSync(resolved, "utf8");
-    for (const match of text.matchAll(/@import\s+"([^"]+)"/g)) {
-      walk(path.resolve(path.dirname(resolved), match[1]));
+    const text = readFileSync(resolved, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const match of text.matchAll(IMPORT)) {
+      const spec = match[1] ?? match[2] ?? match[3];
+      if (/^[a-z]+:|^\/\//i.test(spec)) continue;
+      walk(path.resolve(path.dirname(resolved), spec));
     }
   };
   walk(entry);
@@ -47,8 +53,9 @@ export function behaviorFiles(directory) {
 }
 
 /** Datos del tarball que publicaría npm (`npm pack --dry-run --json`). */
-export function packStats() {
+export function packStats(root = process.cwd()) {
   const output = execFileSync("npm", ["pack", "--dry-run", "--json"], {
+    cwd: root,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "ignore"],
   });
@@ -60,21 +67,36 @@ export function packStats() {
   };
 }
 
-export function checkSize(root = fileURLToPath(new URL("../", import.meta.url))) {
+/** Compara las medidas con los límites y devuelve los que se superan. */
+export function evaluateBudget({
+  cssGzip,
+  jsGzip,
+  pack,
+  budgets = BUDGETS,
+}) {
+  const fallos = [];
+  if (cssGzip > budgets.cssGzip) fallos.push("CSS");
+  if (jsGzip > budgets.jsGzip) fallos.push("JS");
+  if (pack.size > budgets.packSize) fallos.push("tarball");
+  if (pack.unpackedSize > budgets.unpackedSize) fallos.push("desempaquetado");
+  return fallos;
+}
+
+export function checkSize({
+  root = fileURLToPath(new URL("../", import.meta.url)),
+  budgets = BUDGETS,
+  pack = null,
+} = {}) {
   const css = cssFiles(path.join(root, "src/index.css"));
   const js = behaviorFiles(path.join(root, "src/behaviors"));
   const cssGzip = gzipSize(css);
   const jsGzip = gzipSize(js);
-  const pack = packStats();
-  const fallos = [];
-  if (cssGzip > BUDGETS.cssGzip) fallos.push("CSS");
-  if (jsGzip > BUDGETS.jsGzip) fallos.push("JS");
-  if (pack.size > BUDGETS.packSize) fallos.push("tarball");
-  if (pack.unpackedSize > BUDGETS.unpackedSize) fallos.push("desempaquetado");
+  const stats = pack ?? packStats(root);
+  const fallos = evaluateBudget({ cssGzip, jsGzip, pack: stats, budgets });
   return {
-    css: { size: cssGzip, budget: BUDGETS.cssGzip, files: css.length },
-    js: { size: jsGzip, budget: BUDGETS.jsGzip, files: js.length },
-    pack,
+    css: { size: cssGzip, budget: budgets.cssGzip, files: css.length },
+    js: { size: jsGzip, budget: budgets.jsGzip, files: js.length },
+    pack: stats,
     fallos,
   };
 }

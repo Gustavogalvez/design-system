@@ -695,7 +695,7 @@ npm run validate:html
 npm run size
 ```
 
-La suite tiene 111 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 113 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
@@ -774,8 +774,8 @@ regenerar las capturas de Chromium. La matriz suma **179** pruebas (15 capturas,
 - `npm run size` mide el CSS (siguiendo los `@import`), los 23 behaviors y el
   tarball real de `npm pack`; CI lo ejecuta en cada push y PR.
 - Sin `dist` ni minificado: el paquete es CSS/JS legible y el consumidor
-  minifica. Sin tipos: es CSS-only, así que `attw` solo valida el
-  `package.json`; `publint --strict` está en verde.
+  minifica. Sin tipos: es CSS-only; `publint --strict` valida el empaquetado
+  (`attw` no aplica porque no hay tipos que comprobar).
 
 ## Publicación
 
