@@ -1,0 +1,73 @@
+/*
+ * Reflow de la demo (WCAG 1.4.10 y 1.4.4). Se enlaza al final del <head> de
+ * las 45 páginas, después de los estilos propios de cada preview.
+ *
+ * - Los elementos pueden encogerse por debajo de su ancho de contenido y las
+ *   palabras largas se parten.
+ * - La barra superior de la portada envuelve sus enlaces sin cambiar la
+ *   alineación de escritorio.
+ * - A anchos estrechos, la tabla conserva su scroll propio y el shell del
+ *   navigation drawer apila el panel sobre el contenido en vez de recortarlo.
+ *
+ * Es CSS de la demo: no forma parte del paquete npm.
+ */
+main * {
+  min-inline-size: 0;
+}
+
+main {
+  overflow-wrap: break-word;
+}
+
+.top-nav {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+
+@media (max-width: 40rem) {
+  table {
+    display: block;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 30rem) {
+  .demo-destination {
+    min-inline-size: 0;
+  }
+
+  /* Solo las cáscaras que contienen un drawer o un rail se apilan; el marco
+     fijo del side-sheet conserva su alto y su scroll propio. */
+  .shell:has(.m3-navigation-drawer, .m3-navigation-rail) {
+    flex-wrap: wrap;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .shell:has(.m3-navigation-drawer, .m3-navigation-rail)
+    :is(.m3-navigation-drawer, .m3-navigation-rail) {
+    max-inline-size: 100%;
+  }
+
+  .shell:has(.m3-navigation-drawer, .m3-navigation-rail) > .shell__content,
+  .shell:has(.m3-navigation-drawer, .m3-navigation-rail) > .shell__body {
+    flex-basis: 100%;
+  }
+
+  /* El rail expandido ya apila en columna desde la preview: con wrap, el
+     cuerpo saltaba a una columna nueva y desbordaba la página. */
+  .shell:has(.m3-navigation-drawer, .m3-navigation-rail):has(
+      .m3-navigation-rail--expanded
+    ) {
+    flex-wrap: nowrap;
+  }
+
+  .shell:has(.m3-navigation-drawer, .m3-navigation-rail):has(
+      .m3-navigation-rail--expanded
+    )
+    > .shell__body {
+    flex-basis: auto;
+  }
+}

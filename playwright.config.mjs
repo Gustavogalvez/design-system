@@ -56,6 +56,7 @@ export default defineConfig({
         "**/behaviors.spec.mjs",
         "**/local-fonts.spec.mjs",
         "**/forms.spec.mjs",
+        "**/reflow.spec.mjs",
       ],
     },
     {

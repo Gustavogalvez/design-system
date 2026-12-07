@@ -35,6 +35,12 @@ Auditoría 0.15.1, fase B (calidad).
 - Licencia (F-18): README aclara MIT salvo `src/shapes-exact.css` y las
   siluetas del loading (Apache-2.0, ver `NOTICE`); las fuentes de la demo son
   Apache-2.0 y no se publican.
+- Reflow (F-16): `preview/reflow.css` (elementos que ceden, palabras que se
+  parten, tabla con scroll solo por debajo de 40rem y shell del drawer/rail
+  apilado; el side-sheet conserva su marco fijo) y test que recorre las 45
+  páginas a 320 px con texto al 200 %: 0 desbordes (antes 26). La alineación de
+  la barra, la tabla y el marco del side-sheet a tamaño normal se conservan;
+  otro test comprueba que el drawer no colapsa el contenido.
 - Rutas de fuentes relativas (funciona en subrutas, no solo en la raíz).
 - Tests: ninguna preview carga fuentes de terceros, presupuesto de 500 KiB,
   navegador sin peticiones externas, CLS < 0,1 y medición de **todos** los
@@ -43,9 +49,9 @@ Auditoría 0.15.1, fase B (calidad).
 ### Verificación
 
 - `npm test` → 106/106.
-- `npm run test:visual` → 111 (15 capturas + 96 Chromium).
-- `npm run test:ci` → 161.
-- `npm run test:matrix` → 176.
+- `npm run test:visual` → 114 (15 capturas + 99 Chromium).
+- `npm run test:ci` → 164.
+- `npm run test:matrix` → 179.
 - Lighthouse (demo publicada): 702 KiB, CLS 0, 0 peticiones externas, perf 0,97.
 
 ## 0.16.0 — 2026-12-06
