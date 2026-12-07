@@ -37,7 +37,8 @@ Correcciones de la auditoría 0.15.1 (fase A completa).
 - Publicación (F-05): `prepublishOnly` ejecuta `release:check` (unitarios,
   matriz, `publint --strict` y `npm pack --dry-run`); `.github/workflows/release.yml`
   comprueba y publica con procedencia en cada tag `v*`, y crea la GitHub
-  Release con la sección del CHANGELOG.
+  Release con la sección del CHANGELOG; si npm rechaza el token, la release
+  se crea igualmente con la nota y el run queda en rojo.
 
 ### Verificación
 

@@ -36,17 +36,31 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Comprobar el paquete
         run: npm run release:check
+      - name: Comprobar el token de npm
+        id: token
+        run: |
+          if [ -n "$NODE_AUTH_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::NPM_TOKEN no está configurado; se omite npm publish."
+          fi
       - name: Publicar con procedencia
-        if: env.NODE_AUTH_TOKEN != ''
+        id: publish
+        if: steps.token.outputs.present == 'true'
+        # Si npm rechaza el token, la release se crea igualmente con la nota y
+        # el job termina en rojo en el último paso.
+        continue-on-error: true
         run: npm publish --provenance --access public
       - name: Avisar si falta NPM_TOKEN
-        if: env.NODE_AUTH_TOKEN == ''
+        if: steps.token.outputs.present == 'false'
         run: |
           echo "### npm publish omitido" >> "$GITHUB_STEP_SUMMARY"
-          echo "Falta el secreto \`NPM_TOKEN\`; el tag y la release existen, pero el paquete no se publicó." >> "$GITHUB_STEP_SUMMARY"
-      - name: Crear la release con el CHANGELOG
+          echo "Falta el secreto \`NPM_TOKEN\`; la release se crea sin publicar." >> "$GITHUB_STEP_SUMMARY"
+      - name: Crear o actualizar la release con el CHANGELOG
         env:
           GH_TOKEN: ${{ github.token }}
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
         run: |
           version="${GITHUB_REF_NAME#v}"
           awk -v v="$version" '
@@ -58,10 +72,25 @@ jobs:
             echo "No hay sección para $version en CHANGELOG.md" >&2
             exit 1
           fi
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
+          if [ "$PUBLISH_OUTCOME" != "success" ]; then
             echo "" >> release-notes.md
-            echo "> **npm publish pendiente**: falta el secreto \`NPM_TOKEN\`." >> release-notes.md
+            if [ "$PUBLISH_OUTCOME" = "skipped" ]; then
+              echo "> **npm publish pendiente**: falta el secreto \`NPM_TOKEN\`." >> release-notes.md
+            else
+              echo "> **npm publish falló**: revisa el run (token sin permiso, OTP o red)." >> release-notes.md
+            fi
           fi
-          gh release create "$GITHUB_REF_NAME" \
-            --title "v$version" \
-            --notes-file release-notes.md
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" \
+              --title "v$version" \
+              --notes-file release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              --title "v$version" \
+              --notes-file release-notes.md
+          fi
+      - name: Fallar si la publicación falló
+        if: steps.publish.outcome == 'failure'
+        run: |
+          echo "npm publish falló; la release existe con la nota." >&2
+          exit 1
