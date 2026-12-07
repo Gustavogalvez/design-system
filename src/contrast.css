@@ -26,7 +26,10 @@
      El modo explícito manda; sin `data-mode` decide el SO, igual que
      `colors.css`. */
   [data-mode="light"]:not([data-theme]),
-  [data-theme="violeta"][data-mode="light"] {
+  [data-theme="violeta"][data-mode="light"],
+  /* Un `[data-theme="violeta"]` descendiente sin modo es claro siempre:
+     el bloque automático de `colors.css` solo toca `:root`. */
+  [data-theme="violeta"]:not([data-mode]):not(:root) {
     /* Rellenos de rol: 6,0–6,1:1 → ≥7:1. */
     --md-sys-color-primary: #5f4189;
     --md-sys-color-secondary: #425638;
@@ -49,9 +52,13 @@
     --md-sys-color-on-error-container: #ffdde1;
   }
 
+  /* Sin `data-mode` decide el SO. Mismo guardia que `colors.css` para no
+     pisar un modo puesto en `<body>`. */
   @media (prefers-color-scheme: light) {
-    :root:not([data-theme]):not([data-mode]),
-    [data-theme="violeta"]:not([data-mode]) {
+    :root:not([data-theme]):not([data-mode]):not(:has(body[data-mode])),
+    :root[data-theme="violeta"]:not([data-mode]):not(
+        :has(body[data-mode])
+      ) {
       --md-sys-color-primary: #5f4189;
       --md-sys-color-secondary: #425638;
       --md-sys-color-tertiary: #355a15;

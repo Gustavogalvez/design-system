@@ -28,8 +28,9 @@ Correcciones de la auditoría 0.15.1 (en curso: A4 de 5).
 
 - Alto contraste (F-07): con `prefers-contrast: more`, los pares
   `primary`/`secondary`/`tertiary`/`error` pasan de 6,0–6,1:1 a **7,22–7,87:1**
-  y sus contenedores de 4,55–6,11:1 a **7,18–7,75:1** en claro y oscuro
-  (paleta violeta); un `[data-theme]` propio conserva sus roles.
+  y sus contenedores claros de 4,55–6,11:1 a **7,22–7,75:1** (los oscuros ya
+  iban 7,18–7,21:1) con la paleta violeta; un `[data-theme]` propio conserva
+  sus roles si tema y modo van en el mismo elemento.
   `contrast.spec.mjs` mide filled/tonal, los cuatro roles y sus contenedores
   en ambos modos y el modo automático; la captura de alto contraste se
   regenera con los nuevos colores.

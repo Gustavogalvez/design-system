@@ -673,7 +673,9 @@ del componente y no afecta al uso.
   `surface`, `on-surface` y los `surface-container-*`.
 - **Contraste**: `prefers-contrast: more` y `forced-colors: active` se cubren
   en `src/contrast.css` (textos, rellenos de rol y contenedores ≥7:1, foco y
-  bordes); el nivel estándar no se altera sin la preferencia.
+  bordes); el nivel estándar no se altera sin la preferencia. Los overrides
+  de color se limitan a la paleta por defecto y `data-theme`/`data-mode` deben
+  ir en el mismo elemento: el modo redeclara la paleta del paquete.
 - **Controles pequeños**: switch y radio animan el color con `effects-fast`
   (150 ms) para no desincronizarse del pomo o del transform; el resto de
   controles de selección usa `effects-default` (230 ms con spring; 200 ms de
