@@ -5,7 +5,7 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## 0.16.0 — 2026-12-06
 
-Correcciones de la auditoría 0.15.1 (en curso: A4 de 5).
+Correcciones de la auditoría 0.15.1 (fase A completa).
 
 ### Añadido
 
@@ -34,10 +34,14 @@ Correcciones de la auditoría 0.15.1 (en curso: A4 de 5).
   `contrast.spec.mjs` mide filled/tonal, los cuatro roles y sus contenedores
   en ambos modos y el modo automático; la captura de alto contraste se
   regenera con los nuevos colores.
+- Publicación (F-05): `prepublishOnly` ejecuta `release:check` (unitarios,
+  matriz, `publint --strict` y `npm pack --dry-run`); `.github/workflows/release.yml`
+  comprueba y publica con procedencia en cada tag `v*`, y crea la GitHub
+  Release con la sección del CHANGELOG.
 
 ### Verificación
 
-- `npm test` → 102/102.
+- `npm test` → 103/103.
 - `npm run test:visual` → 103 (15 capturas + 88 Chromium).
 - `npm run test:ci` → 153 (88 Chromium + 10 Firefox + 55 WebKit).
 - `npm run test:matrix` → 168.

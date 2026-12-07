@@ -1,10 +1,23 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const ignored = new Set([".git", "node_modules"]);
+const ignored = new Set([
+  ".git",
+  "node_modules",
+  "test-results",
+  "ds-reports",
+  "dist",
+  ".worktrees",
+]);
 const patterns = [
   ["home", /(^|[^\w])\/home\//m],
   ["tilde", /(^|[^\w])~\//m],
@@ -30,5 +43,19 @@ test("los .md del repo no exponen rutas absolutas de una máquina", () => {
     for (const [name, pattern] of patterns) {
       assert.doesNotMatch(text, pattern, `${file}: ruta absoluta (${name})`);
     }
+  }
+});
+
+test("ignora los artefactos generados al buscar .md", () => {
+  // Un test de Playwright fallido deja `error-context.md` con rutas absolutas
+  // en `test-results/`; el escaneo no debe leerlo.
+  const directory = `${root}test-results/__doc-scan__`;
+  const file = `${directory}/error-context.md`;
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(file, "/home/alguien/proyecto");
+  try {
+    assert.ok(!markdownFiles(root).includes(file));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
   }
 });

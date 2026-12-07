@@ -5,3 +5,5 @@ dist/
 
 ds-reports/
 test-results/
+
+*.tgz
