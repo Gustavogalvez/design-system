@@ -2,7 +2,7 @@
 
 ## Versiones soportadas
 
-La última versión publicada (`0.16.x`) recibe correcciones de seguridad. Las
+La última versión publicada (`0.17.x`) recibe correcciones de seguridad. Las
 anteriores no se mantienen.
 
 ## Cómo reportar
