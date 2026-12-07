@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 102 pruebas y Playwright 167 en la matriz (15 capturas + 87 Chromium + 10 Firefox + 55 WebKit); `test:ci` 152.
+La suite pasa 102 pruebas y Playwright 168 en la matriz (15 capturas + 88 Chromium + 10 Firefox + 55 WebKit); `test:ci` 153.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -70,7 +70,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Movimiento | **Cumple (curvas)** | Curvas spring generadas en `src/tokens.css:299-331`; 16 duraciones y fallback en `src/tokens.css:205-257` | Las curvas `linear()` se generan desde damping/stiffness de Compose y se activan bajo `@supports`; sin soporte queda `cubic-bezier`. Umbral de asentamiento 0,1 % (Compose usa 1 %), documentado como divergencia web. La física interrumpible queda como WAAPI opcional P3. | — |
 | Elevación | **Cumple** | Niveles 0–5 en `src/tokens.css:261-266` | La sombra exacta es traducción web; no se promete dp. | — |
 | Capas de estado | **Cumple** | `--state-*` en `src/tokens.css:269-272` | — | — |
-| Contraste del usuario | **Cumple** | `src/contrast.css`: `prefers-contrast: more` (≥7:1, foco 4 px, bordes) y `forced-colors`; pruebas computadas | El contenido deshabilitado se vuelve plenamente legible (se distingue por semántica/cursor). | — |
+| Contraste del usuario | **Cumple** | `src/contrast.css`: `prefers-contrast: more` (textos, rellenos de rol y contenedores ≥7:1 medidos, foco 4 px, bordes) y `forced-colors`; `contrast.spec.mjs` mide filled/tonal, los cuatro roles y sus contenedores en claro y oscuro | El contenido deshabilitado se vuelve plenamente legible (se distingue por semántica/cursor). Un `[data-theme]` propio conserva sus roles. | — |
 | Densidad | **Parcial** | `--density-1/2/3` solo en segmented (`src/components/segmented-button.css:271-280`) | No hay densidad global; se decide por componente. | P3 |
 
 ## Matriz de componentes Expressive
@@ -150,9 +150,9 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **G. Matriz y CI** | **Hecho en 0.12.1–0.12.2**: Playwright en Chromium/Firefox/WebKit, axe, workflow de GitHub Actions (unitarios + `test:ci`), caché y artefactos. | 92/92 en local; CI verde en push y PR; sin capturas pixel en CI (puerta local). |
 | **H. Accesibilidad** | **Hecho en 0.13.0**: axe en 45 páginas, 7 overlays con foco/Tab/Escape/retorno y regiones con scroll alcanzables. | `test:visual` 80; `test:ci` 83; pendiente lector de pantalla real. |
 | **I. Vectores exactos** | **Hecho en 0.14.0**: 35 formas exactas opt-in, siluetas del loading muestreadas de los cubics y drag handle independiente. | 95/95; `test:matrix` 92; bottom app bar no (sin producto). |
-| **J. Alto contraste** | **Hecho en 0.15.0**: `prefers-contrast: more` (textos ≥7:1, foco 4 px, bordes) y `forced-colors` en `src/contrast.css`. | 95/95; `test:matrix` 92; 9 capturas. |
+| **J. Alto contraste** | **Hecho en 0.15.0, corregido en 0.16.0 (A4)**: `prefers-contrast: more` (textos, rellenos de rol y contenedores ≥7:1, foco 4 px, bordes) y `forced-colors` en `src/contrast.css`. | 102/102; `contrast.spec.mjs` mide filled/tonal, los cuatro roles y sus contenedores; captura de alto contraste regenerada. |
 | **K. Capturas del time picker** | **Hecho en 0.15.1**: 6 referencias (esfera vibrant/clara, entrada, scroll y 320) en Chromium. | 95/95; `test:visual` 86; `test:matrix` 98. |
-| **L. Auditoría 0.15.1** | **En curso (A3/5)**: diálogo con scroll, tests de los 20 behaviors y axe WCAG 2.2 en Chromium/WebKit; A4–A5 y B/C pendientes. | 102/102; `test:matrix` 167. |
+| **L. Auditoría 0.15.1** | **En curso (A4/5)**: diálogo con scroll, tests de los 20 behaviors, axe WCAG 2.2 en Chromium/WebKit y `prefers-contrast` ≥7:1 medido; A5 y B/C pendientes. | 102/102; `test:matrix` 168. |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
 button group ni shapes con tipografía.
@@ -188,8 +188,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **102/102**; Playwright → **167** en Chromium/Firefox/WebKit; `test:ci` 152.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (152: comportamiento, axe y overlays en Chromium, axe en WebKit y scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **102/102**; Playwright → **168** en Chromium/Firefox/WebKit; `test:ci` 153.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (153: comportamiento, axe y overlays en Chromium, axe en WebKit y scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

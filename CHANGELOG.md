@@ -5,7 +5,7 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## 0.16.0 — 2026-12-06
 
-Correcciones de la auditoría 0.15.1 (en curso: A3 de 5).
+Correcciones de la auditoría 0.15.1 (en curso: A4 de 5).
 
 ### Añadido
 
@@ -26,12 +26,20 @@ Correcciones de la auditoría 0.15.1 (en curso: A3 de 5).
   con `on-surface` durante el arrastre, y se documenta el checklist manual
   de 2.4.11, 3.3.7 y 1.4.12 en `CONFORMANCE.md`.
 
+- Alto contraste (F-07): con `prefers-contrast: more`, los pares
+  `primary`/`secondary`/`tertiary`/`error` pasan de 6,0–6,1:1 a **7,22–7,87:1**
+  y sus contenedores de 4,55–6,11:1 a **7,18–7,75:1** en claro y oscuro
+  (paleta violeta); un `[data-theme]` propio conserva sus roles.
+  `contrast.spec.mjs` mide filled/tonal, los cuatro roles y sus contenedores
+  en ambos modos y el modo automático; la captura de alto contraste se
+  regenera con los nuevos colores.
+
 ### Verificación
 
 - `npm test` → 102/102.
-- `npm run test:visual` → 102 (15 capturas + 87 Chromium).
-- `npm run test:ci` → 152 (87 Chromium + 10 Firefox + 55 WebKit).
-- `npm run test:matrix` → 167.
+- `npm run test:visual` → 103 (15 capturas + 88 Chromium).
+- `npm run test:ci` → 153 (88 Chromium + 10 Firefox + 55 WebKit).
+- `npm run test:matrix` → 168.
 - Test WebKit: `Shift+Tab` llega a `#largo-texto` y `PageDown` mueve
   `scrollTop` sin `preview-a11y.js`; contenido dinámico, `destroy`,
   `refresh` y rol/nombre del consumidor cubiertos en los tres motores.
