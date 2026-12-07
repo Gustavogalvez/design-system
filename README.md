@@ -752,15 +752,15 @@ La suite visual y `validate:html` requieren Node 22.22+ (Playwright 1.65, axe y 
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (162 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (163 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
 el scroll en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **177** pruebas (15 capturas,
-97 Chromium, 10 Firefox y 55 WebKit); `test:visual` ejecuta 112 y `test:ci` 162.
+regenerar las capturas de Chromium. La matriz suma **178** pruebas (15 capturas,
+98 Chromium, 10 Firefox y 55 WebKit); `test:visual` ejecuta 113 y `test:ci` 163.
 
 ## Publicación
 

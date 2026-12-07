@@ -2,20 +2,15 @@
  * Reflow de la demo (WCAG 1.4.10 y 1.4.4). Se enlaza al final del <head> de
  * las 45 páginas, después de los estilos propios de cada preview.
  *
- * - Los contenedores de rejilla no imponen el ancho de su contenido
- *   (`minmax(0, 1fr)` + `min-inline-size: 0`).
- * - Las palabras largas y el código pueden partirse; los bloques `pre` y las
- *   tablas conservan su scroll propio en vez de desbordar la página.
- * - La barra superior de la portada envuelve sus enlaces.
+ * - Los elementos pueden encogerse por debajo de su ancho de contenido y las
+ *   palabras largas se parten.
+ * - La barra superior de la portada envuelve sus enlaces sin cambiar la
+ *   alineación de escritorio.
+ * - A anchos estrechos, la tabla conserva su scroll propio y el shell del
+ *   navigation drawer apila el panel sobre el contenido en vez de recortarlo.
  *
  * Es CSS de la demo: no forma parte del paquete npm.
  */
-main,
-main header,
-main section {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 main * {
   min-inline-size: 0;
 }
@@ -24,29 +19,48 @@ main {
   overflow-wrap: break-word;
 }
 
-pre {
-  overflow-x: auto;
-  max-inline-size: 100%;
-}
-
-table {
-  display: block;
-  max-inline-size: 100%;
-  overflow-x: auto;
-}
-
-.top-bar {
-  flex-wrap: wrap;
-}
-
 .top-nav {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   flex-wrap: wrap;
   min-inline-size: 0;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 40rem) {
+  table {
+    display: block;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
   .demo-destination {
     min-inline-size: 0;
+  }
+}
+
+@media (max-width: 30rem) {
+  .shell {
+    flex-wrap: wrap;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .shell .m3-navigation-drawer,
+  .shell .m3-navigation-rail {
+    max-inline-size: 100%;
+  }
+
+  .shell__content,
+  .shell > .shell__body {
+    flex-basis: 100%;
+  }
+
+  /* El rail expandido ya apila en columna desde la preview: con wrap, el
+     cuerpo saltaba a una columna nueva y desbordaba la página. */
+  .shell:has(.m3-navigation-rail--expanded) {
+    flex-wrap: nowrap;
+  }
+
+  .shell:has(.m3-navigation-rail--expanded) > .shell__body {
+    flex-basis: auto;
   }
 }
