@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentación y previews
+    url: https://design-system.ggalvez.cl/
+    about: El contrato público, la galería y las demos en vivo.
+  - name: Seguridad
+    url: https://github.com/Gustavogalvez/design-system/security/advisories/new
+    about: Reporta una vulnerabilidad en privado.
+  - name: Contribuir
+    url: https://github.com/Gustavogalvez/design-system/blob/main/CONTRIBUTING.md
+    about: DCO, ramas, verificación y estilo de los commits.

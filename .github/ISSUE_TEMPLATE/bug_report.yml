@@ -1,0 +1,51 @@
+name: Bug
+description: Algo no funciona como documenta el README o una preview.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de abrir: comprueba que la preview del repositorio reproduce el
+        fallo y que no hay un issue abierto con el mismo caso.
+  - type: textarea
+    id: que-pasa
+    attributes:
+      label: Qué pasa
+      description: El comportamiento observado y el esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: reproducir
+    attributes:
+      label: Cómo reproducirlo
+      description: Pasos, HTML mínimo o enlace a la preview. Si es visual, indica el viewport.
+      placeholder: |
+        1. Abrir preview/...
+
+        ```html
+        <button class="m3-button">...</button>
+        ```
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión del paquete
+      description: Salida de `npm view @gustavogalveza/design-system version` o el tag.
+    validations:
+      required: true
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador y motor
+      placeholder: Chrome 158, Safari 18, Firefox 140…
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Contexto adicional
+      description: Capturas, consola o cualquier dato que ayude a medirlo.
+    validations:
+      required: false
