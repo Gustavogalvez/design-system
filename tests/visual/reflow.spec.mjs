@@ -48,3 +48,32 @@ test("el shell del drawer no colapsa el contenido a 320 px + 200 %", async ({
   const text = await content.locator(".shell__eyebrow").first().boundingBox();
   expect(text?.width).toBeGreaterThan(80);
 });
+
+test("a tamaño normal la barra, la tabla y el marco del side-sheet no cambian", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  const nav = await page.locator(".top-nav").evaluate((element) => ({
+    grow: getComputedStyle(element).flexGrow,
+    x: Math.round(element.getBoundingClientRect().x),
+  }));
+  expect(nav.grow).toBe("0");
+  expect(nav.x).toBeGreaterThan(250);
+
+  await page.goto("/preview/radio.html", { waitUntil: "networkidle" });
+  const table = await page.locator("table").first().evaluate((element) => ({
+    display: getComputedStyle(element).display,
+    width: Math.round(element.getBoundingClientRect().width),
+    thead: Math.round(element.querySelector("thead").getBoundingClientRect().width),
+  }));
+  expect(table.display).toBe("table");
+  expect(table.thead).toBeGreaterThan(table.width - 2);
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/preview/side-sheet.html", { waitUntil: "networkidle" });
+  const shell = await page.locator(".shell").first().evaluate((element) =>
+    Math.round(element.getBoundingClientRect().height),
+  );
+  expect(shell).toBeLessThan(700);
+});
