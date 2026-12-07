@@ -299,7 +299,9 @@
   transition:
     inline-size var(--md-sys-motion-spatial-default),
     opacity var(--md-sys-motion-effects-fast),
-    visibility 0s;
+    /* El retardo conserva el fundido de salida; la expansión no transiciona
+       visibility y vuelve a ser visible al instante. */
+    visibility 0s linear var(--md-sys-motion-effects-fast);
 }
 
 /* --- Deshabilitado -------------------------------------------------------- */

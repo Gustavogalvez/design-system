@@ -21,8 +21,9 @@ Auditoría 0.15.1, fase B (calidad).
   antes servía Google (la usaba el slider), para que los iconos se pinten como
   glifo y no como texto.
 - `src/components/extended-fab.css`: la etiqueta colapsada usa
-  `visibility: hidden`; axe en WebKit la medía como texto de bajo contraste
-  aunque estuviera con opacidad 0.
+  `visibility: hidden` (axe en WebKit la medía como texto de bajo contraste
+  aunque estuviera con opacidad 0). El nombre accesible del FAB colapsado debe
+  ir en `aria-label`: la etiqueta ya no queda en el árbol.
 - Rutas de fuentes relativas (funciona en subrutas, no solo en la raíz).
 - Tests: ninguna preview carga fuentes de terceros, presupuesto de 500 KiB,
   navegador sin peticiones externas, CLS < 0,1 y medición de **todos** los

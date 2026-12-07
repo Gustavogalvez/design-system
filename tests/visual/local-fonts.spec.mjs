@@ -51,6 +51,7 @@ for (const url of pages) {
       };
     });
     expect(loaded.flex).toBe(true);
+    expect(loaded.mono).toBe(true);
     expect(loaded.iconos).toBe(true);
   });
 }
