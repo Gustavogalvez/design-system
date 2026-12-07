@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml)
 
-**Versión actual: 0.15.1.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
+**Versión actual: 0.16.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
 
 > Implementación independiente y **no oficial**. No está afiliada, respaldada ni
 > patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
@@ -122,7 +122,7 @@ Firefox 128+**.
 
 ## Behaviors
 
-Los módulos de `src/behaviors/` son opcionales. **Quince de ellos se
+Los módulos de `src/behaviors/` son opcionales. **Dieciséis de ellos se
 autoinicializan al importarse** (`tabs`, `menu`, `time-picker` y `time-scroll` no). Para
 inicializar a mano:
 
@@ -132,9 +132,12 @@ const { initAllMenus } = await import("@gustavogalveza/design-system/src/behavio
 initAllMenus(document.querySelector("#mi-zona"));
 ```
 
+El diálogo con scroll necesita `behaviors/dialog.js` (se autoinicializa) para
+que el cuerpo sea alcanzable con teclado en WebKit; el CSS solo no lo resuelve.
+
 ### Tipos
 
-El paquete incluye las declaraciones de los diecinueve módulos públicos
+El paquete incluye las declaraciones de los veinte módulos públicos
 (más `_shared.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 
@@ -173,7 +176,7 @@ implica respaldo.
 | Checkbox | `.m3-checkbox` | nativo |
 | Chip | `.m3-chip` | — |
 | Date picker | `.m3-date-picker` | `behaviors/date-picker.js` |
-| Dialog | `.m3-dialog` | `<dialog>` nativo |
+| Dialog | `.m3-dialog` | `behaviors/dialog.js` (scroll) |
 | Divider | `.m3-divider` | — |
 | Drag handle | `.m3-drag-handle` | — |
 | Extended FAB | `.m3-extended-fab` | — |
@@ -680,7 +683,7 @@ del componente y no afecta al uso.
 npm test
 ```
 
-La suite tiene 95 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 98 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
@@ -717,12 +720,12 @@ La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (83 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (95 pruebas)
 ejecuta el comportamiento, axe y los overlays en el proyecto `chromium` y el
 scroll en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas dependen de las fuentes de Google de
 las previews: si el CDN sirve otra revisión, el fallo es visible y se corrige
 regenerando la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **98** pruebas (15 capturas,
-71 Chromium, 6 Firefox y 6 WebKit); `test:visual` ejecuta 86 y `test:ci` 83.
+regenerar las capturas de Chromium. La matriz suma **110** pruebas (15 capturas,
+75 Chromium, 10 Firefox y 10 WebKit); `test:visual` ejecuta 90 y `test:ci` 95.

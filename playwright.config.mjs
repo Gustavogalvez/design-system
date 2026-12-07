@@ -52,6 +52,7 @@ export default defineConfig({
         "**/preview-a11y.spec.mjs",
         "**/drag-handle.spec.mjs",
         "**/contrast.spec.mjs",
+        "**/dialog-scroll.spec.mjs",
       ],
     },
     {
@@ -67,12 +68,12 @@ export default defineConfig({
     {
       name: "firefox",
       use: { browserName: "firefox" },
-      testMatch: "**/time-scroll.spec.mjs",
+      testMatch: ["**/time-scroll.spec.mjs", "**/dialog-scroll.spec.mjs"],
     },
     {
       name: "webkit",
       use: { browserName: "webkit" },
-      testMatch: "**/time-scroll.spec.mjs",
+      testMatch: ["**/time-scroll.spec.mjs", "**/dialog-scroll.spec.mjs"],
     },
   ],
 });

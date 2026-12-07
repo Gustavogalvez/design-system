@@ -3,6 +3,28 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.16.0 — 2026-12-06
+
+Correcciones de la auditoría 0.15.1 (en curso: A1 de 5).
+
+### Añadido
+
+- `behaviors/dialog.js` + `.d.ts`: región con scroll accesible en
+  `.m3-dialog__body` (tabindex, `role="region"` y nombre copiado del diálogo)
+  cuando desborda; observadores de tamaño/contenido, `refresh`, `destroy` y
+  autoinit. Cierra F-01 en WebKit.
+
+### Verificación
+
+- `npm test` → 98/98.
+- `npm run test:visual` → 90 (15 capturas + 75 Chromium).
+- `npm run test:ci` → 95 (75 Chromium + 10 Firefox + 10 WebKit).
+- `npm run test:matrix` → 110.
+- Test WebKit: `Shift+Tab` llega a `#largo-texto` y `PageDown` mueve
+  `scrollTop` sin `preview-a11y.js`; contenido dinámico, `destroy`,
+  `refresh` y rol/nombre del consumidor cubiertos en los tres motores.
+
+
 ## 0.15.1 — 2026-12-06
 
 Cobertura visual del time picker.
