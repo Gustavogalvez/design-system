@@ -357,9 +357,10 @@
               esconder la acción justo cuando la persona terminó de leer.
             </p>
             <p class="m3-type-body-medium">
-              La etiqueta oculta sigue en el DOM con ancho cero, así que un
-              lector de pantalla conserva el nombre aunque el consumidor olvide
-              el <code>aria-label</code>; aun así, el contrato lo exige.
+              La etiqueta colapsada se oculta también del árbol
+              (<code>visibility: hidden</code>): el nombre accesible debe venir
+              del <code>aria-label</code>, que el contrato exige. Así el botón
+              conserva nombre y axe no mide el texto invisible.
             </p>
             <p class="m3-type-body-medium">
               El icono no se mueve de sitio: el contenedor se estrecha y el
