@@ -26,6 +26,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run validate:html
+      - run: npm run size
 
   matrix:
     name: Matriz (Chromium, Firefox, WebKit) + axe

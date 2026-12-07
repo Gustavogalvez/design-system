@@ -692,9 +692,10 @@ del componente y no afecta al uso.
 ```bash
 npm test
 npm run validate:html
+npm run size
 ```
 
-La suite tiene 106 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 111 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
@@ -702,6 +703,9 @@ por rol e idioma, las variantes de icono, la selección y el overflow del button
 group, la geometría del wavy lineal y circular, las seis formas y su orden de
 vértices, los ejes variables de tipografía, el scroll de hora/minuto y que
 ningún componente vuelva a fijar `GRAD` o duraciones en crudo.
+
+`npm run size` comprueba el presupuesto del paquete: CSS ≤ 200 KiB gzip,
+behaviors ≤ 75 KiB, tarball ≤ 400 KiB y desempaquetado ≤ 1,5 MiB.
 
 `validate:html` pasa `html-validate` sobre las 45 páginas con
 `.htmlvalidate.json`: quedan activas las reglas de estructura, referencias y
@@ -761,6 +765,17 @@ demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
 regenerar las capturas de Chromium. La matriz suma **179** pruebas (15 capturas,
 99 Chromium, 10 Firefox y 55 WebKit); `test:visual` ejecuta 114 y `test:ci` 164.
+
+## Empaquetado
+
+- `@gustavogalveza/design-system/components/<archivo>` y
+  `@gustavogalveza/design-system/behaviors/<archivo>` exponen los CSS y los
+  behaviors sin pasar por el índice completo.
+- `npm run size` mide el CSS (siguiendo los `@import`), los 23 behaviors y el
+  tarball real de `npm pack`; CI lo ejecuta en cada push y PR.
+- Sin `dist` ni minificado: el paquete es CSS/JS legible y el consumidor
+  minifica. Sin tipos: es CSS-only, así que `attw` solo valida el
+  `package.json`; `publint --strict` está en verde.
 
 ## Publicación
 
