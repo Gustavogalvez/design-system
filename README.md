@@ -746,5 +746,8 @@ regenerar las capturas de Chromium. La matriz suma **168** pruebas (15 capturas,
 `.github/workflows/release.yml` corre lo mismo en cada tag `v*`, publica con
 procedencia (`npm publish --provenance`) usando el secreto `NPM_TOKEN` y crea
 la GitHub Release con la sección del CHANGELOG. El tag se empuja aparte (el
-workflow se dispara con él); sin el secreto, la publicación se omite y la
-release se crea con una nota que lo indica (también en el resumen del job).
+workflow se dispara con él. Si falta el secreto o npm rechaza el token, la
+release se crea con una nota que lo indica; en el segundo caso el run termina
+en rojo. Si la versión ya está publicada no se reintenta el `npm publish` y la
+release no lleva nota. Un re-run tras corregir el token publica y actualiza la
+release.
