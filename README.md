@@ -743,11 +743,28 @@ regenerar las capturas de Chromium. La matriz suma **168** pruebas (15 capturas,
 
 `npm publish` ejecuta `prepublishOnly` → `release:check`: unitarios, matriz,
 `publint --strict` y `npm pack --dry-run`. El workflow
-`.github/workflows/release.yml` corre lo mismo en cada tag `v*`, publica con
-procedencia (`npm publish --provenance`) usando el secreto `NPM_TOKEN` y crea
-la GitHub Release con la sección del CHANGELOG. El tag se empuja aparte (el
-workflow se dispara con él. Si falta el secreto o npm rechaza el token, la
-release se crea con una nota que lo indica; en el segundo caso el run termina
-en rojo. Si la versión ya está publicada no se reintenta el `npm publish` y la
-release no lleva nota. Un re-run tras corregir el token publica y actualiza la
-release.
+`.github/workflows/release.yml` corre lo mismo en cada tag `v*` y publica con
+**Trusted Publishing** (OIDC): pide `id-token: write`, usa Node 24 (npm ≥
+11.5.1) y no guarda ningún token de larga duración. En npmjs.com, el paquete
+debe tener configurado el publicador de GitHub Actions
+(`Gustavogalvez/design-system`, workflow `release.yml`). Marca **`npm publish`**
+además de *stage*: desde 2026-09-03 las configuraciones nuevas nacen solo con
+`npm stage publish`. La configuración **caduca si no publica en 2 días** y no
+se puede editar: si algo está mal, se borra y se crea otra. El paquete ya
+existe, así que no hace falta un primer publish manual.
+
+El tag se empuja aparte (el workflow se dispara con él); si el tag ya existía
+antes de este workflow, hay que moverlo a `main`, porque un re-run reutiliza el
+YAML del commit viejo:
+
+```bash
+git switch main && git pull --ff-only
+git push --delete origin vX.Y.Z
+git tag -d vX.Y.Z
+git tag -a vX.Y.Z -m "X.Y.Z — …"
+git push origin vX.Y.Z
+```
+ Después se crea la GitHub Release con la sección del CHANGELOG. Si npm
+rechaza la publicación, la release se crea con una nota y el run termina en
+rojo; si la versión ya está publicada no se reintenta y la release no lleva
+nota.
