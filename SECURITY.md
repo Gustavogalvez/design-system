@@ -11,8 +11,9 @@ Usa la pestaña **Security → Report a vulnerability** del repositorio
 (GitHub Security Advisories). El informe es privado y permite coordinar la
 corrección antes de publicarla.
 
-Si esa opción no está habilitada, abre un issue **sin detalles explotables**
-indicando que necesitas un canal privado; el mantenedor lo habilitará.
+Los casos de **conducta** (acoso, datos privados, represalias) también se
+reciben por ese canal: escribe «conducta» en el título para que se trate como
+tal.
 
 No publiques exploits, pruebas de concepto ni datos de terceros en issues
 públicos.
