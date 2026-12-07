@@ -152,7 +152,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **I. Vectores exactos** | **Hecho en 0.14.0**: 35 formas exactas opt-in, siluetas del loading muestreadas de los cubics y drag handle independiente. | 95/95; `test:matrix` 92; bottom app bar no (sin producto). |
 | **J. Alto contraste** | **Hecho en 0.15.0, corregido en 0.16.0 (A4)**: `prefers-contrast: more` (textos, rellenos de rol y contenedores ≥7:1, foco 4 px, bordes) y `forced-colors` en `src/contrast.css`. | 102/102; `contrast.spec.mjs` mide filled/tonal, los cuatro roles y sus contenedores; captura de alto contraste regenerada. |
 | **K. Capturas del time picker** | **Hecho en 0.15.1**: 6 referencias (esfera vibrant/clara, entrada, scroll y 320) en Chromium. | 95/95; `test:visual` 86; `test:matrix` 98. |
-| **L. Auditoría 0.15.1** | **En curso (A4/5)**: diálogo con scroll, tests de los 20 behaviors, axe WCAG 2.2 en Chromium/WebKit y `prefers-contrast` ≥7:1 medido; A5 y B/C pendientes. | 102/102; `test:matrix` 168. |
+| **L. Auditoría 0.15.1** | **Hecho en 0.16.0 (A5/5)**: diálogo con scroll, tests de los 20 behaviors, axe WCAG 2.2 en Chromium/WebKit, `prefers-contrast` ≥7:1 medido y release con `prepublishOnly`/procedencia. B/C pendientes. | 102/102; `test:matrix` 168; tag `v0.16.0`. |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
 button group ni shapes con tipografía.

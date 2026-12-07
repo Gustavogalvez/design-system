@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    name: Comprobar, publicar y crear la release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Sin el secreto, el paso de publicación se omite y la release se crea
+      # igualmente; el workflow deja el aviso en el resumen.
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - name: Cachear navegadores de Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
+      - name: Instalar navegadores
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Comprobar el paquete
+        run: npm run release:check
+      - name: Publicar con procedencia
+        if: env.NODE_AUTH_TOKEN != ''
+        run: npm publish --provenance --access public
+      - name: Avisar si falta NPM_TOKEN
+        if: env.NODE_AUTH_TOKEN == ''
+        run: |
+          echo "### npm publish omitido" >> "$GITHUB_STEP_SUMMARY"
+          echo "Falta el secreto \`NPM_TOKEN\`; el tag y la release existen, pero el paquete no se publicó." >> "$GITHUB_STEP_SUMMARY"
+      - name: Crear la release con el CHANGELOG
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            $0 ~ "^## " v "[ ]" { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "No hay sección para $version en CHANGELOG.md" >&2
+            exit 1
+          fi
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "" >> release-notes.md
+            echo "> **npm publish pendiente**: falta el secreto \`NPM_TOKEN\`." >> release-notes.md
+          fi
+          gh release create "$GITHUB_REF_NAME" \
+            --title "v$version" \
+            --notes-file release-notes.md
