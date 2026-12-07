@@ -54,6 +54,7 @@ export default defineConfig({
         "**/contrast.spec.mjs",
         "**/dialog-scroll.spec.mjs",
         "**/behaviors.spec.mjs",
+        "**/local-fonts.spec.mjs",
       ],
     },
     {

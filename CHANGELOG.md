@@ -3,6 +3,35 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+Auditoría 0.15.1, fase B (calidad).
+
+### Cambiado
+
+- Demo (F-03/F-04): las previews self-hostean Roboto Flex (variable, subconjunto
+  latin), Roboto Mono (400, latin) y Material Symbols recortado a los 166 iconos
+  usados (`preview/fonts/`, 458 KiB). Se eliminan `fonts.googleapis.com` y
+  `gstatic`, se precargan las fuentes y el CLS baja a **0** (Lighthouse sobre
+  la demo: 728 KiB, 0 peticiones a terceros, perf 0,96). El paquete npm sigue
+  sin fuentes.
+- `src/icons.css`: caja fija de `1em` en `.m3-icon` para que la ligadura no
+  desplace el layout antes de cargar la fuente.
+- `preview/fonts/fonts.css` incluye la clase `.material-symbols-outlined` que
+  antes servía Google (la usaba el slider), para que los iconos se pinten como
+  glifo y no como texto.
+- Tests: guarda de que ninguna preview carga fuentes de terceros y de que las
+  fuentes no pasan de 500 KiB, más una prueba de navegador con fuentes locales
+  y cero peticiones externas.
+
+### Verificación
+
+- `npm test` → 105/105.
+- `npm run test:visual` → 107 (15 capturas + 92 Chromium).
+- `npm run test:ci` → 157.
+- `npm run test:matrix` → 172.
+- Lighthouse (demo publicada): 728 KiB, CLS 0, 0 peticiones a Google, perf 0,96.
+
 ## 0.16.0 — 2026-12-06
 
 Correcciones de la auditoría 0.15.1 (fase A completa).
