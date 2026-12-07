@@ -186,7 +186,7 @@
         <div class="cols">
           <div class="demo">
             <p class="demo__title m3-type-label-medium">Reposo</p>
-            <form class="m3-search" role="search" aria-label="Búsqueda en reposo">
+            <form class="m3-search" role="search" aria-label="Búsqueda en reposo" onsubmit="return false">
               <span class="m3-search__leading" aria-hidden="true">
                 <span class="m3-icon">search</span>
               </span>
@@ -196,7 +196,8 @@
                 placeholder="Buscar en el sistema"
                 aria-label="Buscar en el sistema"
               />
-            </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
             <p class="demo__state">
               Altura 56, radio 28, lupa de 24 en un target de 48 y texto a 56;
               las acciones (48 de target) quedan a 4 del borde.
@@ -205,7 +206,7 @@
 
           <div class="demo">
             <p class="demo__title m3-type-label-medium">Con texto y limpiar</p>
-            <form class="m3-search" role="search" aria-label="Búsqueda con texto y limpiar">
+            <form class="m3-search" role="search" aria-label="Búsqueda con texto y limpiar" onsubmit="return false">
               <span class="m3-search__leading" aria-hidden="true">
                 <span class="m3-icon">search</span>
               </span>
@@ -233,7 +234,8 @@
                   <span class="m3-icon" aria-hidden="true">mic</span>
                 </button>
               </div>
-            </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
             <p class="demo__state">
               Con texto se oculta el placeholder y aparece la acción de limpiar.
             </p>
@@ -243,7 +245,7 @@
             <p class="demo__title m3-type-label-medium">
               Micrófono y avatar
             </p>
-            <form class="m3-search" role="search" aria-label="Búsqueda con micrófono y avatar">
+            <form class="m3-search" role="search" aria-label="Búsqueda con micrófono y avatar" onsubmit="return false">
               <span class="m3-search__leading" aria-hidden="true">
                 <span class="m3-icon">search</span>
               </span>
@@ -271,7 +273,8 @@
                   >
                 </button>
               </div>
-            </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
             <p class="demo__state">
               Como máximo dos acciones trailing; el avatar combina con una.
             </p>
@@ -279,7 +282,7 @@
 
           <div class="demo">
             <p class="demo__title m3-type-label-medium">Deshabilitada</p>
-            <form class="m3-search" role="search" aria-label="Búsqueda deshabilitada">
+            <form class="m3-search" role="search" aria-label="Búsqueda deshabilitada" onsubmit="return false">
               <span class="m3-search__leading" aria-hidden="true">
                 <span class="m3-icon">search</span>
               </span>
@@ -300,7 +303,8 @@
                   <span class="m3-icon" aria-hidden="true">mic</span>
                 </button>
               </div>
-            </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
             <p class="demo__state">
               Contenedor y contenido al 38 %; los icon buttons van además
               deshabilitados en el markup.
@@ -309,7 +313,7 @@
 
           <div class="demo">
             <p class="demo__title m3-type-label-medium">Sin placeholder</p>
-            <form class="m3-search" role="search" aria-label="Búsqueda sin placeholder">
+            <form class="m3-search" role="search" aria-label="Búsqueda sin placeholder" onsubmit="return false">
               <span class="m3-search__leading" aria-hidden="true">
                 <span class="m3-icon">search</span>
               </span>
@@ -329,7 +333,8 @@
                   <span class="m3-icon" aria-hidden="true">cancel</span>
                 </button>
               </div>
-            </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
             <p class="demo__state">
               Con el behavior cargado, el limpiar también se retira al vaciar
               este campo: el formulario recibe <code>data-m3-search-filled</code>
@@ -346,7 +351,7 @@
             <button class="m3-icon-button" type="button" aria-label="Abrir menú">
               <span class="m3-icon" aria-hidden="true">menu</span>
             </button>
-            <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda incrustada">
+            <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda incrustada" onsubmit="return false">
               <span class="m3-search__leading" aria-hidden="true">
                 <span class="m3-icon">search</span>
               </span>
@@ -356,7 +361,8 @@
                 placeholder="Buscar en la bandeja"
                 aria-label="Buscar en la bandeja"
               />
-            </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
           </div>
           <p class="demo__state">
             <code>--docked</code> quita el mínimo de 360 y ocupa el ancho
@@ -372,7 +378,7 @@
             class="m3-search m3-search--morph"
             role="search"
             aria-label="Búsqueda con morph"
-          >
+           onsubmit="return false">
             <span class="m3-search__leading" aria-hidden="true">
               <span class="m3-icon">search</span>
             </span>
@@ -382,7 +388,8 @@
               placeholder="Enfoca para expandir"
               aria-label="Enfoca para expandir"
             />
-          </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
           <p class="demo__state">
             La spec pide márgenes 24 → 12 al enfocar. La barra crece hasta 720
             y el margen se cierra; en pantallas estrechas manda el ancho
@@ -412,7 +419,7 @@
               </button>
             </div>
             <div class="m3-app-bar__search">
-              <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda de la app">
+              <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda de la app" onsubmit="return false">
                 <span class="m3-search__leading" aria-hidden="true">
                   <span class="m3-icon">search</span>
                 </span>
@@ -422,6 +429,7 @@
                   placeholder="Buscar en la app"
                   aria-label="Buscar en la app"
                 />
+                <button type="submit" hidden>Enviar</button>
               </form>
             </div>
             <div class="m3-app-bar__actions">
@@ -466,7 +474,7 @@
                   >
                     <span class="m3-icon" aria-hidden="true">arrow_back</span>
                   </button>
-                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda en pantalla completa">
+                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda en pantalla completa" onsubmit="return false">
                     <span class="m3-search__leading" aria-hidden="true">
                       <span class="m3-icon">search</span>
                     </span>
@@ -487,7 +495,8 @@
                         <span class="m3-icon" aria-hidden="true">cancel</span>
                       </button>
                     </div>
-                  </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
                   <button
                     class="m3-icon-button"
                     type="button"
@@ -634,7 +643,7 @@
                   >
                     <span class="m3-icon" aria-hidden="true">arrow_back</span>
                   </button>
-                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda en tarjeta">
+                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda en tarjeta" onsubmit="return false">
                     <span class="m3-search__leading" aria-hidden="true">
                       <span class="m3-icon">search</span>
                     </span>
@@ -644,7 +653,8 @@
                       placeholder="Buscar"
                       aria-label="Buscar"
                     />
-                  </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
                   <button
                     class="m3-icon-button"
                     type="button"
@@ -712,7 +722,7 @@
                     class="m3-search m3-search--docked"
                     role="search"
                     aria-label="Búsqueda en la vista del kit"
-                  >
+                   onsubmit="return false">
                     <span class="m3-search__leading">
                       <button
                         class="m3-icon-button m3-icon-button--directional"
@@ -742,7 +752,8 @@
                         <span class="m3-icon" aria-hidden="true">close</span>
                       </button>
                     </div>
-                  </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
                 </header>
                 <div class="m3-search-view__content">
                   <div class="m3-search-view__section">
@@ -817,7 +828,7 @@
               >
                 <span class="m3-icon" aria-hidden="true">arrow_back</span>
               </button>
-              <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda en la anatomía del kit">
+              <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda en la anatomía del kit" onsubmit="return false">
                 <span class="m3-search__leading" aria-hidden="true">
                   <span class="m3-icon">search</span>
                 </span>
@@ -827,6 +838,7 @@
                   value="contenido"
                   aria-label="Buscar contenido"
                 />
+                <button type="submit" hidden>Enviar</button>
               </form>
               <button class="m3-icon-button" type="button" aria-label="Cerrar búsqueda">
                 <span class="m3-icon" aria-hidden="true">close</span>
@@ -861,7 +873,7 @@
                   >
                     <span class="m3-icon" aria-hidden="true">arrow_back</span>
                   </button>
-                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda sin resultados">
+                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda sin resultados" onsubmit="return false">
                     <span class="m3-search__leading" aria-hidden="true">
                       <span class="m3-icon">search</span>
                     </span>
@@ -882,7 +894,8 @@
                         <span class="m3-icon" aria-hidden="true">cancel</span>
                       </button>
                     </div>
-                  </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
                   <button
                     class="m3-icon-button"
                     type="button"
@@ -917,7 +930,7 @@
           <div class="demo">
             <p class="demo__title m3-type-label-medium">Tema claro · barra</p>
             <div class="frame frame--light" data-mode="light" style="block-size: auto; padding: var(--space-4)">
-              <form class="m3-search" role="search" aria-label="Búsqueda en tema claro">
+              <form class="m3-search" role="search" aria-label="Búsqueda en tema claro" onsubmit="return false">
                 <span class="m3-search__leading" aria-hidden="true">
                   <span class="m3-icon">search</span>
                 </span>
@@ -945,6 +958,7 @@
                     <span class="m3-icon" aria-hidden="true">mic</span>
                   </button>
                 </div>
+                <button type="submit" hidden>Enviar</button>
               </form>
               <p class="demo__state" style="margin-block-start: var(--space-3)">
                 Los roles cambian con <code>data-mode="light"</code>; no hay
@@ -965,7 +979,7 @@
           <div class="demo">
             <p class="demo__title m3-type-label-medium">Barra en RTL</p>
             <div class="frame frame--light" data-mode="light" dir="rtl" style="block-size: auto; padding: var(--space-4)">
-              <form class="m3-search" role="search" aria-label="Búsqueda en RTL">
+              <form class="m3-search" role="search" aria-label="Búsqueda en RTL" onsubmit="return false">
                 <span class="m3-search__leading" aria-hidden="true">
                   <span class="m3-icon">search</span>
                 </span>
@@ -993,6 +1007,7 @@
                     >
                   </button>
                 </div>
+                <button type="submit" hidden>Enviar</button>
               </form>
             </div>
           </div>
@@ -1010,7 +1025,7 @@
                   >
                     <span class="m3-icon" aria-hidden="true">arrow_back</span>
                   </button>
-                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda en vista RTL">
+                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda en vista RTL" onsubmit="return false">
                     <span class="m3-search__leading" aria-hidden="true">
                       <span class="m3-icon">search</span>
                     </span>
@@ -1021,7 +1036,8 @@
                       placeholder="ابحث في النظام"
                       aria-label="Buscar en el sistema"
                     />
-                  </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
                   <button
                     class="m3-icon-button"
                     type="button"
@@ -1071,7 +1087,7 @@
           <div class="demo">
             <p class="demo__title m3-type-label-medium">Barra</p>
             <div class="frame frame--phone" style="block-size: auto; padding: var(--space-3)">
-              <form class="m3-search" role="search" aria-label="Búsqueda en barra">
+              <form class="m3-search" role="search" aria-label="Búsqueda en barra" onsubmit="return false">
                 <span class="m3-search__leading" aria-hidden="true">
                   <span class="m3-icon">search</span>
                 </span>
@@ -1090,6 +1106,7 @@
                     <span class="m3-icon" aria-hidden="true">mic</span>
                   </button>
                 </div>
+                <button type="submit" hidden>Enviar</button>
               </form>
             </div>
           </div>
@@ -1110,7 +1127,7 @@
                   >
                     <span class="m3-icon" aria-hidden="true">arrow_back</span>
                   </button>
-                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda en vista docked">
+                  <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda en vista docked" onsubmit="return false">
                     <span class="m3-search__leading" aria-hidden="true">
                       <span class="m3-icon">search</span>
                     </span>
@@ -1121,7 +1138,8 @@
                       placeholder="Buscar"
                       aria-label="Buscar"
                     />
-                  </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
                   <button
                     class="m3-icon-button"
                     type="button"
@@ -1199,7 +1217,7 @@
             >
               <span class="m3-icon" aria-hidden="true">arrow_back</span>
             </button>
-            <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda en modal docked">
+            <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda en modal docked" onsubmit="return false">
               <span class="m3-search__leading" aria-hidden="true">
                 <span class="m3-icon">search</span>
               </span>
@@ -1226,7 +1244,8 @@
                   <span class="m3-icon" aria-hidden="true">mic</span>
                 </button>
               </div>
-            </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
             <button
               class="m3-icon-button"
               type="button"

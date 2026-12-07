@@ -351,7 +351,7 @@
         </p>
         <div class="demo-row">
           <figure class="demo-figure">
-            <form class="demo-form" id="form-docked" novalidate>
+            <form class="demo-form" id="form-docked" novalidate onsubmit="return false">
               <label class="demo-field__label" for="campo-docked">Fecha de la reserva</label>
               <div class="demo-field">
                 <input
@@ -366,7 +366,8 @@
               <p class="demo-output" id="salida-docked" role="status">
                 Elige un día en el calendario o usa las flechas.
               </p>
-            </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
       <div class="m3-date-picker" id="dp-docked" data-date-picker data-year="2026" data-month="12" data-date="2026-12-17" role="group" aria-labelledby="dp-docked-label" aria-describedby="dp-docked-selected">
         <div class="m3-date-picker__header">
           <p class="m3-date-picker__label" id="dp-docked-label" data-date-picker-label>Fecha de la reserva</p>
@@ -1001,7 +1002,7 @@
           disparador). El campo se actualiza con <code>date-picker:change</code>.
         </p>
         <div class="demo-row">
-          <form class="demo-form" id="form-live" novalidate>
+          <form class="demo-form" id="form-live" novalidate onsubmit="return false">
             <label class="demo-field__label" for="campo-live">Fecha de la cita</label>
             <div class="demo-field">
               <input
@@ -1029,7 +1030,8 @@
                 <span class="m3-button__label">Elegir fecha</span>
               </button>
             </div>
-          </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
 
           <div style="display: grid; gap: var(--space-3); min-inline-size: 0">
             <p class="m3-type-title-small">Teclado de la rejilla</p>

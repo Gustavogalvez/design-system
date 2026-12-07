@@ -24,6 +24,15 @@ Auditoría 0.15.1, fase B (calidad).
   `visibility: hidden` (axe en WebKit la medía como texto de bajo contraste
   aunque estuviera con opacidad 0). El nombre accesible del FAB colapsado debe
   ir en `aria-label`: la etiqueta ya no queda en el árbol.
+- HTML/ARIA (F-13): `html-validate` en CI con reglas de estructura,
+  referencias y accesibilidad (sin las de estilo). Se añaden `type` a 41
+  botones y 32 inputs, submit oculto y `onsubmit` a 22 formularios de demo,
+  `inert` al rail modal oculto, se ordenan los `figcaption` y se permite el
+  nombre compartido de los checkbox. Los 9 usos de ARIA que la 1.2 marca como
+  obsoletos quedan como aviso, no como error.
+- Licencia (F-18): README aclara MIT salvo `src/shapes-exact.css` y las
+  siluetas del loading (Apache-2.0, ver `NOTICE`); las fuentes de la demo son
+  Apache-2.0 y no se publican.
 - Rutas de fuentes relativas (funciona en subrutas, no solo en la raíz).
 - Tests: ninguna preview carga fuentes de terceros, presupuesto de 500 KiB,
   navegador sin peticiones externas, CLS < 0,1 y medición de **todos** los

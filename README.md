@@ -13,7 +13,11 @@ Sistema de diseño M3 Expressive en CSS, sin runtime y sin framework. Los
 componentes se usan con HTML nativo: si funciona en las previews del repositorio,
 funciona en Svelte, Angular, Vue o React.
 
-El código es original y se distribuye bajo **MIT**. Ver `LICENSE`.
+El código es original y se distribuye bajo **MIT**, salvo
+`src/shapes-exact.css` y las siluetas del loading, que son **Apache-2.0** (ver
+`NOTICE` y `LICENSE-APACHE`). Las fuentes de la demo (Roboto Flex, Roboto Mono
+y Material Symbols) son Apache-2.0 y viven en `preview/fonts/`; no forman parte
+del paquete npm.
 
 **Demo:** [design-system.ggalvez.cl](https://design-system.ggalvez.cl) — la
 landing y la galería con los 38 componentes, en vivo.
@@ -687,6 +691,7 @@ del componente y no afecta al uso.
 
 ```bash
 npm test
+npm run validate:html
 ```
 
 La suite tiene 106 pruebas: comprueba los 12 roles fixed con sus valores, los
@@ -697,6 +702,14 @@ por rol e idioma, las variantes de icono, la selección y el overflow del button
 group, la geometría del wavy lineal y circular, las seis formas y su orden de
 vértices, los ejes variables de tipografía, el scroll de hora/minuto y que
 ningún componente vuelva a fijar `GRAD` o duraciones en crudo.
+
+`validate:html` pasa `html-validate` sobre las 45 páginas con
+`.htmlvalidate.json`: quedan activas las reglas de estructura, referencias y
+accesibilidad, y se desactivan las de estilo (comillas, `void-style`,
+`no-inline-style`) y las de preferencia (`prefer-native-element`), porque las
+previews son demos con estilos inline y controles personalizados. Los 9 usos de
+ARIA que la 1.2 marca como obsoletos (`aria-disabled` en contenedores,
+`aria-invalid` en radios) quedan como **aviso**, no como error.
 
 La regresión visual es una suite aparte con Playwright y un fixture determinista:
 
