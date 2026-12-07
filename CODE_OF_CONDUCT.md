@@ -29,6 +29,11 @@ impliquen datos privados.
 
 ## Reportar
 
-Abre un issue indicando que necesitas un canal privado, sin incluir datos
-personales ni capturas que identifiquen a terceros. También puedes usar la
-pestaña **Security** del repositorio si el caso es sensible.
+- **Caso sensible** (acoso, datos privados, represalias): usa **Security →
+  Report a vulnerability**. Es el canal privado del repositorio; escribe
+  «conducta» en el título para que se trate como tal. No incluyas datos de
+  terceros que no hagan falta para entender el caso.
+- **Cualquier otro caso**: abre un issue.
+
+No se exige identificarse públicamente para reportar. El mantenedor responderá
+por el mismo canal privado.

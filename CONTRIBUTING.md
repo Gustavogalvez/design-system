@@ -24,6 +24,9 @@ Signed-off-by: Tu Nombre <tu@email>
 La firma certifica que tienes derecho a enviar ese código con la licencia del
 proyecto. Los PR sin firma no se aceptan.
 
+Los PR automáticos de **Dependabot** están exentos: los firma el bot y su
+verificación es el CI, que corre igual que en cualquier cambio.
+
 ## Proceso
 
 1. Una rama por componente o corrección: `feat/<componente>`, `fix/<tema>`.
