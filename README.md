@@ -655,6 +655,15 @@ incluye; en producción sirve las tuyas desde tu origen (ver «Tema»).
 - **Sin guías por componente**: este README es el contrato. El paquete incluye
   el código y las variables de cada componente documentadas en su CSS; las
   demos viven en el repositorio.
+- **Deshabilitados**: el 38 % de M3 deja 3,06:1 en oscuro y 2,13:1 en claro en
+  el anillo/punto del radio sobre `surface`; el botón deshabilitado mide
+  3,03:1/2,06:1 sobre su contenedor al 10 %. WCAG 1.4.3 excluye los
+  componentes inactivos; `prefers-contrast: more` los sube a `on-surface`
+  pleno (≥7:1).
+- **Tracking**: tres roles difieren ±0,05 px de la tabla del kit por el paso de
+  px a `em`; el redondeo es intencional y no se cambia a ciegas.
+- **`corner-full` 999 px**: el concepto M3 es “full”; 999 evita el recorte de
+  Safari en cápsulas y hojas.
 
 ## Límites conocidos
 
@@ -693,6 +702,8 @@ del componente y no afecta al uso.
 npm test
 npm run validate:html
 npm run size
+npm run lint:js
+npm run lint:css
 ```
 
 La suite tiene 114 pruebas: comprueba los 12 roles fixed con sus valores, los
@@ -706,6 +717,8 @@ ningún componente vuelva a fijar `GRAD` o duraciones en crudo.
 
 `npm run size` comprueba el presupuesto del paquete: CSS ≤ 200 KiB gzip,
 behaviors ≤ 75 KiB, tarball ≤ 400 KiB y desempaquetado ≤ 1,5 MiB.
+`lint:js` (ESLint) vigila variables sin usar y asignaciones inútiles; `lint:css`
+(Stylelint) impide selectores duplicados.
 
 `validate:html` pasa `html-validate` sobre las 45 páginas con
 `.htmlvalidate.json`: quedan activas las reglas de estructura, referencias y
@@ -752,19 +765,19 @@ las hojas, Escape y retorno) y 2 del scroll por teclado de las previews. Los
 fondos con degradado, scrim o capa de estado quedan documentados y el único
 fallo real (el subtítulo de la tarjeta arrastrada) está corregido. Las
 capturas viven en `tests/visual/__screenshots__/<motor>/.
-La suite visual y `validate:html` requieren Node 22.22+ (Playwright 1.65, axe y html-validate); el paquete CSS
+La suite visual, `validate:html` y `lint:css` requieren Node 22.22+ (Playwright 1.65, axe, html-validate y Stylelint); el paquete CSS
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (164 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (165 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
 el scroll en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **179** pruebas (15 capturas,
-99 Chromium, 10 Firefox y 55 WebKit); `test:visual` ejecuta 114 y `test:ci` 164.
+regenerar las capturas de Chromium. La matriz suma **180** pruebas (15 capturas,
+100 Chromium, 10 Firefox y 55 WebKit); `test:visual` ejecuta 115 y `test:ci` 165.
 
 ## Empaquetado
 

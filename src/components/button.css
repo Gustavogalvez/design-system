@@ -117,10 +117,6 @@
   border-radius: var(--m3-button-pressed-radius);
 }
 
-.m3-button:disabled {
-  cursor: not-allowed;
-}
-
 /* --- Tamaños ------------------------------------------------------------- */
 
 /* Small (40) es el valor por defecto del kit. XSmall conserva sus nombres
@@ -289,6 +285,7 @@
  * on-surface al 10 % y etiqueta on-surface al 38 %. El outlined conserva su
  * borde a contraste pleno y el elevado pierde la sombra. */
 .m3-button:disabled {
+  cursor: not-allowed;
   background: color-mix(in oklab, var(--md-sys-color-on-surface) 10%, transparent);
   /* on-surface al 38 %, no el rol de la variante: sobre el fondo claro se perdía. */
   color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);

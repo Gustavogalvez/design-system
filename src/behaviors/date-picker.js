@@ -142,12 +142,6 @@ function addMonths(date, amount) {
   return atNoon(target);
 }
 
-function sameMonth(a, b) {
-  return (
-    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()
-  );
-}
-
 function isRTL(element) {
   return getComputedStyle(element).direction === "rtl";
 }
@@ -885,7 +879,7 @@ export class DatePicker {
     if (!date) return;
 
     const rtl = isRTL(this.grid);
-    let next = null;
+    let next;
 
     switch (event.key) {
       case "ArrowLeft":

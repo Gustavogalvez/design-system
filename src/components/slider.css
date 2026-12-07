@@ -649,14 +649,6 @@
   background-size: calc((100% - 48px) / 10) 4px;
   background-position: 22px 50%;
   background-repeat: repeat-x;
-}
-
-/* Deja el punto del asa fuera de las dos capas de marcas: la inactiva y la
- * activa. Sin esto, la activa repinta el punto en el hueco de 6 dp junto al
- * asa (se ve como un punto suelto en 0 y en 100). La máscara tiene dos bandas
- * para que el rango oculte los dos asas. */
-.m3-slider__ticks::before,
-.m3-slider__ticks::after {
   -webkit-mask-image: linear-gradient(
     to right,
     #000 0 var(--_hole-a-start),
@@ -674,6 +666,7 @@
     #000 var(--_hole-b-end)
   );
 }
+
 
 .m3-slider__ticks:dir(rtl)::before,
 .m3-slider__ticks:dir(rtl)::after {

@@ -139,6 +139,9 @@
    * de la forma. Sin esto el FILL saltaba de 0 a 1 de golpe mientras el
    * contenedor todavía se estaba cuadrando. */
   transition: font-variation-settings var(--md-sys-motion-effects-fast);
+  /* buttons.md §2: las acciones por defecto van con el icono relleno; solo
+     los toggles alternan contorno → relleno. */
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" var(--m3-icon-grade, 0);
 }
 
 /* --- Variantes ----------------------------------------------------------- */
@@ -219,14 +222,6 @@
    * transparente, para que el estado y el target midan lo mismo. */
   --m3-icon-button-border-width: 0px;
   color: var(--md-sys-color-inverse-on-surface);
-}
-
-/* buttons.md §2: las acciones por defecto van con el icono **relleno**; solo
- * los toggles alternan contorno → relleno. Se declara en el componente base y
- * no en cada contenedor (toolbar, app bar, menús) para que no haya dos fuentes
- * de verdad. */
-.m3-icon-button .m3-icon {
-  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" var(--m3-icon-grade, 0);
 }
 
 /* Outlined cuando no está seleccionado, filled cuando sí. Si el icono es un

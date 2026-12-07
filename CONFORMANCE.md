@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 114 pruebas y Playwright 179 en la matriz (15 capturas + 99 Chromium + 10 Firefox + 55 WebKit); `test:ci` 164.
+La suite pasa 114 pruebas y Playwright 180 en la matriz (15 capturas + 100 Chromium + 10 Firefox + 55 WebKit); `test:ci` 165.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -152,6 +152,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **I. Vectores exactos** | **Hecho en 0.14.0**: 35 formas exactas opt-in, siluetas del loading muestreadas de los cubics y drag handle independiente. | 95/95; `test:matrix` 92; bottom app bar no (sin producto). |
 | **J. Alto contraste** | **Hecho en 0.15.0, corregido en 0.16.0 (A4)**: `prefers-contrast: more` (textos, rellenos de rol y contenedores ≥7:1, foco 4 px, bordes) y `forced-colors` en `src/contrast.css`. | 106/106; `contrast.spec.mjs` mide filled/tonal, los cuatro roles y sus contenedores; captura de alto contraste regenerada. |
 | **K. Capturas del time picker** | **Hecho en 0.15.1**: 6 referencias (esfera vibrant/clara, entrada, scroll y 320) en Chromium. | 95/95; `test:visual` 86; `test:matrix` 98. |
+| **O. Auditoría C2** | **Hecho**: sin variables sin usar ni asignaciones inútiles (ESLint), 20 selectores duplicados eliminados (Stylelint) y ambos lints en CI; deshabilitados (3,06:1, exención 1.4.3), tracking ±0,05 px y `corner-full` 999 documentados. | 114/114; `lint:js` y `lint:css` verdes; `test:matrix` 180. |
 | **N. Auditoría C1** | **Hecho**: alias `./components/*` y `./behaviors/*`, presupuesto `npm run size` (CSS 182,9/200 KiB, JS 67,5/75 KiB, tarball ≈324/400 KiB) en CI y en `release:check`, y decisión de no publicar `dist`/tipos (CSS-only, sin `attw`). | 114/114; `publint --strict` verde; `size` en CI. |
 | **M. Auditoría B2** | **Hecho (B2a y B2b)**: `html-validate` en CI, 41 botones y 32 inputs con `type`, 22 formularios con submit, `inert` en el rail, licencia MIT/Apache aclarada y reflow a 320 px + 200 % en las 45 páginas (0 desbordes, antes 26). | 106/106; `validate:html` 0 errores (9 avisos); `test:matrix` 179. |
 | **L. Auditoría 0.15.1** | **Hecho en 0.16.0 (A5/5) y B1**: diálogo con scroll, 20 behaviors, axe WCAG 2.2 en Chromium/WebKit, `prefers-contrast` ≥7:1, release con Trusted Publishing y demo sin Google Fonts. C2/C3 pendientes. | 106/106; `test:matrix` 179; release `v0.16.0`; Lighthouse 702 KiB, 0 externos y CLS 0. |
@@ -190,8 +191,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **114/114**; Playwright → **179** en Chromium/Firefox/WebKit; `test:ci` 164.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (164: comportamiento, axe y overlays en Chromium, axe en WebKit y scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **114/114**; Playwright → **180** en Chromium/Firefox/WebKit; `test:ci` 165.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (165: comportamiento, axe y overlays en Chromium, axe en WebKit y scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.
