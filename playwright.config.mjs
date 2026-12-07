@@ -61,6 +61,7 @@ export default defineConfig({
         "**/visual.spec.mjs",
         "**/shapes.spec.mjs",
         "**/contrast-visual.spec.mjs",
+        "**/time-picker-visual.spec.mjs",
       ],
     },
     {

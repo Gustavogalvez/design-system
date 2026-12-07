@@ -3,6 +3,24 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.15.1 — 2026-12-06
+
+Cobertura visual del time picker.
+
+### Añadido
+
+- 6 capturas de referencia en Chromium: esfera vibrant 10:10, esfera clara,
+  entrada de texto, scroll 10:10 y esfera/scroll a 320 px. Sin cambios de
+  runtime: protegen la geometría y los tokens del componente.
+
+### Verificación
+
+- `npm test` → 95/95.
+- `npm run test:visual` → 86 (15 capturas + 71 Chromium).
+- `npm run test:ci` → 83 (71 Chromium + 6 Firefox + 6 WebKit).
+- `npm run test:matrix` → 98.
+
+
 ## 0.15.0 — 2026-12-06
 
 Alto contraste.
