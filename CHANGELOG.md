@@ -5,7 +5,7 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## 0.16.0 — 2026-12-06
 
-Correcciones de la auditoría 0.15.1 (en curso: A1 de 5).
+Correcciones de la auditoría 0.15.1 (en curso: A2 de 5).
 
 ### Añadido
 
@@ -17,12 +17,16 @@ Correcciones de la auditoría 0.15.1 (en curso: A1 de 5).
 ### Verificación
 
 - `npm test` → 98/98.
-- `npm run test:visual` → 90 (15 capturas + 75 Chromium).
-- `npm run test:ci` → 95 (75 Chromium + 10 Firefox + 10 WebKit).
-- `npm run test:matrix` → 110.
+- `npm run test:visual` → 101 (15 capturas + 86 Chromium).
+- `npm run test:ci` → 106 (86 Chromium + 10 Firefox + 10 WebKit).
+- `npm run test:matrix` → 121.
 - Test WebKit: `Shift+Tab` llega a `#largo-texto` y `PageDown` mueve
   `scrollTop` sin `preview-a11y.js`; contenido dinámico, `destroy`,
   `refresh` y rol/nombre del consumidor cubiertos en los tres motores.
+- A2: 11 pruebas de teclado/ARIA (tabs, carousel, fab menu, drawer, rail,
+  toolbar, tooltip, truncation, disabled, app-bar y button-group) y
+  regresión de `aria-expanded` en el menú; 20/20 behaviors con al menos
+  un caso que falla si se rompe.
 
 
 ## 0.15.1 — 2026-12-06
