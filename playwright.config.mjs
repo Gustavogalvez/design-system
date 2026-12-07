@@ -74,7 +74,11 @@ export default defineConfig({
     {
       name: "webkit",
       use: { browserName: "webkit" },
-      testMatch: ["**/time-scroll.spec.mjs", "**/dialog-scroll.spec.mjs"],
+      testMatch: [
+        "**/time-scroll.spec.mjs",
+        "**/dialog-scroll.spec.mjs",
+        "**/a11y.spec.mjs",
+      ],
     },
   ],
 });

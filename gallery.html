@@ -355,7 +355,7 @@
     </style>
   </head>
   <body>
-    <div class="gallery" data-gallery data-view="list">
+    <main class="gallery" data-gallery data-view="list">
       <aside class="list-pane" data-gallery-list aria-labelledby="gallery-heading">
         <a class="skip-link" href="#gallery-heading">Saltar a la lista</a>
         <header class="list-head">
@@ -661,7 +661,7 @@
         </nav>
       </aside>
 
-      <main class="detail-pane" data-gallery-detail aria-labelledby="detail-title">
+      <div class="detail-pane" data-gallery-detail>
         <header class="detail-bar">
           <button
             class="m3-icon-button"
@@ -702,8 +702,8 @@
           </div>
           <iframe class="detail-frame" data-gallery-frame title="Demo del componente" hidden></iframe>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
 
     <script type="module">
       const gallery = document.querySelector("[data-gallery]");

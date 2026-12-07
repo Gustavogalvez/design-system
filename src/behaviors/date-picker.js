@@ -724,11 +724,13 @@ export class DatePicker {
       cell.className = "m3-date-picker__weekday";
       cell.setAttribute("role", "columnheader");
 
+      const long = this.longWeekdayFormatter.format(date);
+      /* `abbr` no admite `aria-label` (ARIA lo prohíbe en ese rol); el
+         nombre largo va en la celda, que ya es `columnheader`. */
+      cell.setAttribute("aria-label", long);
       const abbr = document.createElement("abbr");
       abbr.textContent = this.shortWeekdayFormatter.format(date);
-      const long = this.longWeekdayFormatter.format(date);
       abbr.title = long;
-      abbr.setAttribute("aria-label", long);
       cell.append(abbr);
       cells.push(cell);
     }

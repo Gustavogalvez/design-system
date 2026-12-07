@@ -338,6 +338,14 @@
   cursor: grabbing;
 }
 
+/* La capa de arrastre (16 %) aclara el contenedor lo suficiente para que
+   `on-surface-variant` baje de 4.5:1 en el subtítulo. Mientras dura el
+   arrastre, el texto de apoyo pasa a `on-surface`. */
+.m3-card--dragging .m3-card__subtitle,
+.m3-card--dragging .m3-card__body {
+  color: var(--md-sys-color-on-surface);
+}
+
 /* --- Deshabilitada -------------------------------------------------------- */
 
 /* M3 publica 0.38 para el contenedor y las tres variantes mantienen su

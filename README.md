@@ -709,23 +709,28 @@ motores**: comportamiento, 320 px, destroy, contenedor oculto, teclado
 repetido y reduced motion. En Firefox/WebKit se comprueba geometría y estado
 real (campos, slot de 52, `scrollTop` con tolerancia de snap), no píxeles.
 El time picker suma 6 referencias propias (esfera vibrant, esfera clara,
-entrada, scroll y ambos a 320). Axe comprueba WCAG 2.1 A/AA en Chromium sobre las 45 páginas (43 previews,
-portada y galería) y falla solo con violaciones `serious`/`critical`; además
-hay 7 pruebas de overlays en Chromium (foco inicial, ciclo de Tab en las
-hojas, Escape y retorno) y 2 del scroll por teclado de las previews. La esfera del time
-picker devuelve `color-contrast` como *incomplete* por elementos solapados:
-ese contraste concreto no queda afirmado. Las capturas viven en
-`tests/visual/__screenshots__/<motor>/`.
+entrada, scroll y ambos a 320). Axe comprueba WCAG 2.1 y 2.2 A/AA sobre las 45
+páginas (43 previews, portada y galería) en **Chromium y WebKit**, con
+`target-size` activo, y falla con **cualquier** violación (WCAG y
+best-practice). Las violaciones y los `incomplete` quedan en
+`ds-reports/axe-annex/<motor>/<página>.json` para revisarlos (ver
+`CONFORMANCE.md`, «Accesibilidad automatizada y revisión de `incomplete`»).
+Además hay 7 pruebas de overlays en Chromium (foco inicial, ciclo de Tab en
+las hojas, Escape y retorno) y 2 del scroll por teclado de las previews. Los
+`color-contrast` incompletos de las previews se midieron píxel a píxel: los
+fondos con degradado, scrim o capa de estado quedan documentados y el único
+fallo real (el subtítulo de la tarjeta arrastrada) está corregido. Las
+capturas viven en `tests/visual/__screenshots__/<motor>/.
 La suite visual requiere Node 22.12+ (Playwright 1.65 y axe); el paquete CSS
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (106 pruebas)
-ejecuta el comportamiento, axe y los overlays en el proyecto `chromium` y el
-scroll en Firefox/WebKit;
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (152 pruebas)
+ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
+el scroll en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas dependen de las fuentes de Google de
 las previews: si el CDN sirve otra revisión, el fallo es visible y se corrige
 regenerando la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **121** pruebas (15 capturas,
-86 Chromium, 10 Firefox y 10 WebKit); `test:visual` ejecuta 101 y `test:ci` 106.
+regenerar las capturas de Chromium. La matriz suma **167** pruebas (15 capturas,
+87 Chromium, 10 Firefox y 55 WebKit); `test:visual` ejecuta 102 y `test:ci` 152.

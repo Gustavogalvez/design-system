@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 98 pruebas y Playwright 121 en la matriz (15 capturas + 86 Chromium + 10 Firefox + 10 WebKit); `test:ci` 106.
+La suite pasa 102 pruebas y Playwright 167 en la matriz (15 capturas + 87 Chromium + 10 Firefox + 55 WebKit); `test:ci` 152.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -152,7 +152,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **I. Vectores exactos** | **Hecho en 0.14.0**: 35 formas exactas opt-in, siluetas del loading muestreadas de los cubics y drag handle independiente. | 95/95; `test:matrix` 92; bottom app bar no (sin producto). |
 | **J. Alto contraste** | **Hecho en 0.15.0**: `prefers-contrast: more` (textos ≥7:1, foco 4 px, bordes) y `forced-colors` en `src/contrast.css`. | 95/95; `test:matrix` 92; 9 capturas. |
 | **K. Capturas del time picker** | **Hecho en 0.15.1**: 6 referencias (esfera vibrant/clara, entrada, scroll y 320) en Chromium. | 95/95; `test:visual` 86; `test:matrix` 98. |
-| **L. Auditoría 0.15.1** | **En curso (A2/5)**: diálogo con scroll y tests de los 20 behaviors; A3–A5 y B/C pendientes. | 98/98; `test:matrix` 121. |
+| **L. Auditoría 0.15.1** | **En curso (A3/5)**: diálogo con scroll, tests de los 20 behaviors y axe WCAG 2.2 en Chromium/WebKit; A4–A5 y B/C pendientes. | 102/102; `test:matrix` 167. |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
 button group ni shapes con tipografía.
@@ -188,9 +188,66 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **98/98**; Playwright → **121** en Chromium/Firefox/WebKit; `test:ci` 106.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (106: comportamiento, axe y overlays en Chromium + scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **102/102**; Playwright → **167** en Chromium/Firefox/WebKit; `test:ci` 152.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (152: comportamiento, axe y overlays en Chromium, axe en WebKit y scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`.
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.
 - Código Compose: enlaces de la tabla de referencias.
+
+## Accesibilidad automatizada y revisión de `incomplete` (F-06)
+
+`tests/visual/_axe.mjs` ejecuta axe con los tags `wcag2a`, `wcag2aa`,
+`wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa` y `best-practice`, y activa
+`target-size` (la única regla 2.2 de axe 4.14, deshabilitada por defecto).
+Bloquea **cualquier** violación, también las best-practice de rol y landmark,
+y deja todas las violaciones y los `incomplete` en
+`ds-reports/axe-annex/<motor>/<página>.json` (gitignored) para revisarlos.
+`a11y.spec.mjs` corre en **Chromium y WebKit**; Firefox sigue cubriendo
+comportamiento y scroll.
+
+Tras A3: **0 violaciones** (WCAG y best-practice) en las 45 páginas en ambos
+motores y **`target-size` en 0**. Las regresiones de F-13 que se corrigieron:
+
+| Página | Antes | Ahora |
+|---|---|---|
+| `side-sheet` | 5 × `aria-allowed-role` (`<aside role="dialog">`) | `<div role="dialog">` |
+| `toolbar` | 7 × `aria-allowed-role` (`<footer role="toolbar">`) | `<div role="toolbar">` |
+| `search` | `landmark-unique` (formularios «Búsqueda» repetidos) | un nombre por demo |
+| `gallery` | `landmark-one-main` (`<main>` oculto en la vista de lista) | un `<main>` que envuelve los dos paneles |
+| `date-picker` | 35 × `aria-prohibited-attr` (`aria-label` en `abbr`; en axe 4.14 era `incomplete`, no violación) | el nombre largo va en la celda `columnheader`; el `abbr` conserva `title` |
+| `app-bar` | 2 × `aria-prohibited-attr` (div con `aria-label`; `incomplete`) | `role="region"` en los contenedores con scroll |
+
+### `incomplete` revisados
+
+Con el viewport de la suite (600×900, oscuro) quedan **257 `color-contrast`** y
+**2 `label-content-name-mismatch`** en Chromium (256 y 2 en WebKit). Ninguno es
+una violación: axe no puede determinar el fondo. Se revisaron midiendo píxel a
+píxel (captura con el texto visible y sin él, peor píxel visible del glifo):
+
+| Causa que reporta axe | Nodos | Lectura |
+|---|---:|---|
+| fondo con degradado | 90 | carrusel (velo + imagen) y hojas: contraste medido ≥ 4.5:1 |
+| pseudo-elemento (capa de estado M3) | 45 | hover/foco/pulsado de botones: ≥ 4.5:1 salvo el caso corregido |
+| parcialmente tapado por otro elemento | 36 | texto detrás de hojas, menús y barras; una parte queda tapada |
+| tapado por otro elemento | 39 | igual: el texto visible conserva ≥ 4.5:1 |
+| solape parcial | 2 | texto tras el rail expandido |
+| contenido corto (dígitos del dial) | 36 | 6.09:1 |
+| solo caracteres no textuales (`kbd`, `code`) | 8 | ≥ 4.5:1 |
+| sin valor (campo vacío) | 1 | no hay texto que medir |
+
+Resultado: **247 nodos ≥ 4.5:1** (≥ 3:1 en texto grande), **9 ocultos** por un
+overlay opaco (no aplica) y **1 sin texto**. La revisión encontró un fallo real:
+el subtítulo de la tarjeta `--filled --dragging` quedaba en **4.25:1** sobre la
+capa de arrastre del 16 %; ahora usa `on-surface` mientras dura el arrastre
+(**7.78:1**). Los 2 `label-content-name-mismatch` son el avatar de búsqueda: el
+nombre accesible es «Cuenta de Ana» y la inicial «A» es decorativa
+(`aria-hidden`), así que no hay defecto.
+
+### Checklist manual WCAG 2.2
+
+| Criterio | Cómo se comprobó | Resultado |
+|---|---|---|
+| **2.4.11** Foco no oculto (mínimo) | foco programático en cada control de los dos demos de app bar con scroll; el centro del control no puede ser otro elemento (`elementFromPoint`) | 0 controles tapados |
+| **3.3.7** Entrada redundante | el paquete no incluye flujos multi-paso; los formularios de las previews no vuelven a pedir un dato ya aportado | no aplica |
+| **1.4.12** Espaciado de texto | overrides de 1.5 de línea, 0.12 de letra, 0.16 de palabra y 2 de párrafo en las 45 páginas, comparando recortes antes/después | sin recortes nuevos salvo el clamp de 2 líneas del carrusel (texto completo en `title`), el dial del time picker (overflow visible) y la elipsis documentada de la acción de snackbar |
