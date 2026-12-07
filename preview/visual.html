@@ -145,7 +145,7 @@
         <h2 id="qa-entrada" class="m3-type-headline-small">Entrada</h2>
         <div class="qa-grid">
           <div class="qa-card">
-            <form class="m3-search" role="search" aria-label="Buscar">
+            <form class="m3-search" role="search" aria-label="Buscar" onsubmit="return false">
               <span class="m3-search__leading" aria-hidden="true">
                 <span class="m3-icon">search</span>
               </span>
@@ -155,10 +155,11 @@
                 placeholder="Buscar en el sistema"
                 aria-label="Buscar en el sistema"
               />
-            </form>
+                <button type="submit" hidden>Enviar</button>
+              </form>
             <div class="m3-field m3-field--rounded qa-field">
               <div class="m3-field__control">
-                <input class="m3-field__input" id="qa-field" placeholder=" " />
+                <input type="text" class="m3-field__input" id="qa-field" placeholder=" " />
                 <label class="m3-field__label" for="qa-field">Nombre</label>
               </div>
             </div>
@@ -166,7 +167,7 @@
           <div class="qa-card">
             <div class="m3-field m3-field--filled m3-field--tonal" style="max-inline-size: 340px">
               <div class="m3-field__control">
-                <input class="m3-field__input" id="qa-tonal" placeholder=" " />
+                <input type="text" class="m3-field__input" id="qa-tonal" placeholder=" " />
                 <label class="m3-field__label" for="qa-tonal">Correo</label>
               </div>
             </div>
@@ -175,7 +176,7 @@
                 <span class="m3-field__leading">
                   <span class="m3-icon" aria-hidden="true">badge</span>
                 </span>
-                <input class="m3-field__input" id="qa-above" placeholder=" " />
+                <input type="text" class="m3-field__input" id="qa-above" placeholder=" " />
                 <label class="m3-field__label" for="qa-above">
                   Correo electrónico de la cuenta principal
                 </label>

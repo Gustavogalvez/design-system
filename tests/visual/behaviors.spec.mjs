@@ -288,3 +288,42 @@ test("button-group: Space/Enter actualizan aria-pressed", async ({ page }) => {
   await expect(buttons.nth(2)).toHaveAttribute("aria-pressed", "true");
   await expect(buttons.nth(1)).toHaveAttribute("aria-pressed", "false");
 });
+
+test("navigation rail modal: abre con foco y cierra con Escape", async ({
+  page,
+}) => {
+  await page.goto("/preview/navigation-rail.html", { waitUntil: "networkidle" });
+  const trigger = page
+    .locator('[data-navigation-rail-toggle][aria-controls="rail-modal"]')
+    .first();
+  await trigger.click();
+  const estado = () =>
+    page.evaluate(() => ({
+      abierto: document
+        .querySelector("[data-navigation-rail-modal]")
+        ?.getAttribute("aria-hidden"),
+      navInert: document.querySelector("#rail-modal")?.hasAttribute("inert"),
+      focoDentro:
+        document.activeElement?.closest("#rail-modal") !== null,
+      focoEnDisparador:
+        document.activeElement ===
+        document.querySelector(
+          '[data-navigation-rail-toggle][aria-controls="rail-modal"]',
+        ),
+    }));
+
+  await expect.poll(async () => (await estado()).focoDentro).toBe(true);
+  expect(await estado()).toMatchObject({
+    abierto: "false",
+    navInert: false,
+  });
+
+  await page.keyboard.press("Escape");
+  await expect
+    .poll(async () => (await estado()).abierto)
+    .toBe("true");
+  await expect
+    .poll(async () => (await estado()).focoEnDisparador)
+    .toBe(true);
+  expect((await estado()).navInert).toBe(true);
+});
