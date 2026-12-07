@@ -711,8 +711,8 @@ real (campos, slot de 52, `scrollTop` con tolerancia de snap), no píxeles.
 El time picker suma 6 referencias propias (esfera vibrant, esfera clara,
 entrada, scroll y ambos a 320). Axe comprueba WCAG 2.1 y 2.2 A/AA sobre las 45
 páginas (43 previews, portada y galería) en **Chromium y WebKit**, con
-`target-size` activo, y falla solo con violaciones `serious`/`critical`; los
-`incomplete` y las violaciones `minor`/`moderate` quedan en
+`target-size` activo, y falla con **cualquier** violación (WCAG y
+best-practice). Las violaciones y los `incomplete` quedan en
 `ds-reports/axe-annex/<motor>/<página>.json` para revisarlos (ver
 `CONFORMANCE.md`, «Accesibilidad automatizada y revisión de `incomplete`»).
 Además hay 7 pruebas de overlays en Chromium (foco inicial, ciclo de Tab en

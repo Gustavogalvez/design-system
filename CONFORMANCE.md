@@ -198,15 +198,16 @@ se prueba que el fallback sigue siendo usable.
 ## Accesibilidad automatizada y revisión de `incomplete` (F-06)
 
 `tests/visual/_axe.mjs` ejecuta axe con los tags `wcag2a`, `wcag2aa`,
-`wcag21a`, `wcag21aa`, `wcag22a` y `wcag22aa`, y activa `target-size` (la
-única regla 2.2 de axe 4.14, deshabilitada por defecto). Bloquea las
-violaciones `serious`/`critical` y deja los `incomplete` y las violaciones
-`minor`/`moderate` en `ds-reports/axe-annex/<motor>/<página>.json`
-(gitignored) para revisarlos. `a11y.spec.mjs` corre en **Chromium y WebKit**;
-Firefox sigue cubriendo comportamiento y scroll.
+`wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa` y `best-practice`, y activa
+`target-size` (la única regla 2.2 de axe 4.14, deshabilitada por defecto).
+Bloquea **cualquier** violación, también las best-practice de rol y landmark,
+y deja todas las violaciones y los `incomplete` en
+`ds-reports/axe-annex/<motor>/<página>.json` (gitignored) para revisarlos.
+`a11y.spec.mjs` corre en **Chromium y WebKit**; Firefox sigue cubriendo
+comportamiento y scroll.
 
-Tras A3: **0 violaciones** en las 45 páginas en ambos motores y
-**`target-size` en 0**. Las violaciones best-practice de F-13 quedaron así:
+Tras A3: **0 violaciones** (WCAG y best-practice) en las 45 páginas en ambos
+motores y **`target-size` en 0**. Las regresiones de F-13 que se corrigieron:
 
 | Página | Antes | Ahora |
 |---|---|---|
@@ -214,8 +215,8 @@ Tras A3: **0 violaciones** en las 45 páginas en ambos motores y
 | `toolbar` | 7 × `aria-allowed-role` (`<footer role="toolbar">`) | `<div role="toolbar">` |
 | `search` | `landmark-unique` (formularios «Búsqueda» repetidos) | un nombre por demo |
 | `gallery` | `landmark-one-main` (`<main>` oculto en la vista de lista) | un `<main>` que envuelve los dos paneles |
-| `date-picker` | 35 × `aria-prohibited-attr` (`aria-label` en `abbr`) | el nombre largo va en la celda `columnheader`; el `abbr` conserva `title` |
-| `app-bar` | 2 × `aria-prohibited-attr` (div con `aria-label`) | `role="region"` en los contenedores con scroll |
+| `date-picker` | 35 × `aria-prohibited-attr` (`aria-label` en `abbr`; en axe 4.14 era `incomplete`, no violación) | el nombre largo va en la celda `columnheader`; el `abbr` conserva `title` |
+| `app-bar` | 2 × `aria-prohibited-attr` (div con `aria-label`; `incomplete`) | `role="region"` en los contenedores con scroll |
 
 ### `incomplete` revisados
 
@@ -237,7 +238,7 @@ píxel (captura con el texto visible y sin él, peor píxel visible del glifo):
 
 Resultado: **247 nodos ≥ 4.5:1** (≥ 3:1 en texto grande), **9 ocultos** por un
 overlay opaco (no aplica) y **1 sin texto**. La revisión encontró un fallo real:
-el subtítulo de la tarjeta `--filled --dragging` quedaba en **4.29:1** sobre la
+el subtítulo de la tarjeta `--filled --dragging` quedaba en **4.25:1** sobre la
 capa de arrastre del 16 %; ahora usa `on-surface` mientras dura el arrastre
 (**7.78:1**). Los 2 `label-content-name-mismatch` son el avatar de búsqueda: el
 nombre accesible es «Cuenta de Ana» y la inicial «A» es decorativa

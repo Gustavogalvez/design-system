@@ -2,9 +2,10 @@ import { expect, test } from "@playwright/test";
 import fs from "node:fs";
 import { expectNoSeriousViolations } from "./_axe.mjs";
 
-// Toda preview es documentación publicada: si una página no pasa WCAG 2.1 A/AA
-// en lo automatizable, el PR se bloquea. axe corre en Chromium (motor de
-// referencia); el comportamiento va en los tres motores en time-scroll.spec.
+// Toda preview es documentación publicada: si una página no pasa WCAG 2.1/2.2
+// A/AA (ni las reglas best-practice) en lo automatizable, el PR se bloquea.
+// axe corre en Chromium y WebKit; el comportamiento va en los tres motores en
+// time-scroll.spec.
 const pages = [
   { file: "portada", url: "/preview.html" },
   { file: "galería", url: "/gallery.html" },
@@ -21,21 +22,27 @@ const pages = [
 for (const { file, url } of pages) {
   test(`sin violaciones graves · ${file}`, async ({ page }, testInfo) => {
     await page.goto(url, { waitUntil: "networkidle" });
-    if (file === "portada") {
-      // F-06: el anexo de `incomplete`/`minor` se escribe de verdad. Se borra
-      // antes para que un fichero viejo no oculte la regresión.
-      fs.rmSync(
-        `ds-reports/axe-annex/${testInfo.project.name}/sin-violaciones-graves-portada.json`,
-        { force: true },
-      );
-    }
+    /* El anexo se comprueba en una página que siempre trae `incomplete`
+       (carrusel): existencia y contenido. Se borra antes para que un fichero
+       viejo no oculte la regresión. */
+    const annex =
+      file === "carousel.html"
+        ? `ds-reports/axe-annex/${testInfo.project.name}/sin-violaciones-graves-carousel-html.json`
+        : null;
+    if (annex) fs.rmSync(annex, { force: true });
     await expectNoSeriousViolations(page, testInfo);
-    if (file === "portada") {
-      expect(
-        fs.existsSync(
-          `ds-reports/axe-annex/${testInfo.project.name}/sin-violaciones-graves-portada.json`,
-        ),
-      ).toBe(true);
+    if (annex) {
+      const entry = JSON.parse(fs.readFileSync(annex, "utf8"));
+      expect(entry.project).toBe(testInfo.project.name);
+      expect(entry.violations).toEqual([]);
+      const contrast = entry.incomplete.find(
+        (rule) => rule.id === "color-contrast",
+      );
+      expect(contrast.nodes.length).toBeGreaterThan(0);
+      for (const node of contrast.nodes) {
+        expect(node.target).toBeTruthy();
+        expect(node.html).toBeTruthy();
+      }
     }
   });
 }

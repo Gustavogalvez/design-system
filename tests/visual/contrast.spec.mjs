@@ -241,7 +241,7 @@ test.describe("contraste de estados", () => {
   }) => {
     // F-06: axe devuelve este nodo como `incomplete` por la capa `::before`;
     // la capa de arrastre (16 %) se compone aquí a mano. Con `on-surface-variant`
-    // se quedaba en 4,29:1 y el override de `--dragging` lo sube a 7,78:1.
+    // se quedaba en 4,25:1 y el override de `--dragging` lo sube a 7,78:1.
     await page.goto("/preview/card.html", { waitUntil: "networkidle" });
     const values = await page.evaluate(() => {
       const subtitle = document.querySelector(

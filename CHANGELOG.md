@@ -17,12 +17,12 @@ Correcciones de la auditoría 0.15.1 (en curso: A3 de 5).
 ### Corregido
 
 - Accesibilidad (F-06): axe con WCAG 2.2 y `target-size` en Chromium y WebKit;
-  anexo de `incomplete`/`minor` en `ds-reports/axe-annex/`; 0 violaciones y 0
+  anexo de violaciones e `incomplete` en `ds-reports/axe-annex/`; 0 violaciones y 0
   best-practice. `date-picker` deja de poner `aria-label` en `abbr` (el nombre
   va en el `columnheader`), `app-bar` da rol a sus regiones con scroll,
   `side-sheet`/`toolbar` cambian el elemento host y `search`/`gallery`
   corrigen sus landmarks. Revisión píxel a píxel de los 257 `color-contrast`
-  incompletos: el subtítulo de la tarjeta arrastrada pasa de 4.29:1 a 7.78:1
+  incompletos: el subtítulo de la tarjeta arrastrada pasa de 4.25:1 a 7.78:1
   con `on-surface` durante el arrastre, y se documenta el checklist manual
   de 2.4.11, 3.3.7 y 1.4.12 en `CONFORMANCE.md`.
 

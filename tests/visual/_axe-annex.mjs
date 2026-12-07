@@ -1,11 +1,13 @@
 /**
- * Piezas puras del bloqueo de axe: etiquetas WCAG, separación de violaciones
- * y el anexo que se escribe para revisar los `incomplete`. Se mantienen sin
+ * Piezas puras del bloqueo de axe: etiquetas, separación por impacto y el
+ * anexo que se escribe para revisar los `incomplete`. Se mantienen sin
  * navegador para poder probarlas con `node --test`.
  */
 
-/* WCAG 2.1 y 2.2. En axe 4.14 el tag 2.2 solo aporta `target-size`, que viene
-   deshabilitada por defecto; hay que activarla a mano. */
+/* WCAG 2.1, 2.2 y best-practice. En axe 4.14 el tag 2.2 solo aporta
+   `target-size`, que viene deshabilitada por defecto; hay que activarla a
+   mano. Las reglas best-practice (roles y landmarks) también se ejecutan y
+   bloquean: las previews son documentación publicada. */
 export const AXE_TAGS = [
   "wcag2a",
   "wcag2aa",
@@ -13,25 +15,10 @@ export const AXE_TAGS = [
   "wcag21aa",
   "wcag22a",
   "wcag22aa",
+  "best-practice",
 ];
 
 export const AXE_RULES = { "target-size": { enabled: true } };
-
-const BLOCKING_IMPACTS = new Set(["serious", "critical"]);
-
-/** @param {Array<{impact?: string}>} violations */
-export function blockingViolations(violations = []) {
-  return violations.filter((violation) =>
-    BLOCKING_IMPACTS.has(violation.impact),
-  );
-}
-
-/** @param {Array<{impact?: string}>} violations */
-export function nonBlockingViolations(violations = []) {
-  return violations.filter(
-    (violation) => !BLOCKING_IMPACTS.has(violation.impact),
-  );
-}
 
 /** Nombre de fichero estable para el anexo. @param {string} text */
 export function annexSlug(text = "pagina") {
@@ -60,8 +47,11 @@ function ruleEntry(rule) {
 }
 
 /**
- * Anexo de una página: todos los `incomplete` y las violaciones que no
- * bloquean (minor/moderate). Las blocking ya las cubre la aserción.
+ * Anexo de una página: todas las violaciones (se bloquea con cualquiera) y
+ * todos los `incomplete`.
+ *
+ * @param {{violations?: Array<object>, incomplete?: Array<object>}} results
+ * @param {{project?: string, page?: string, url?: string}} [meta]
  */
 export function annexEntry(
   results = {},
@@ -71,7 +61,7 @@ export function annexEntry(
     project,
     page,
     url,
+    violations: (results.violations ?? []).map(ruleEntry),
     incomplete: (results.incomplete ?? []).map(ruleEntry),
-    nonBlocking: nonBlockingViolations(results.violations).map(ruleEntry),
   };
 }

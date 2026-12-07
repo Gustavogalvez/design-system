@@ -5,8 +5,6 @@ import {
   AXE_TAGS,
   annexEntry,
   annexSlug,
-  blockingViolations,
-  nonBlockingViolations,
 } from "./visual/_axe-annex.mjs";
 
 const violation = (id, impact) => ({
@@ -16,30 +14,14 @@ const violation = (id, impact) => ({
   nodes: [{ target: [`#${id}`], html: `<div id="${id}">`, failureSummary: "x" }],
 });
 
-test("las etiquetas incluyen WCAG 2.2 y target-size queda habilitada", () => {
+test("las etiquetas cubren WCAG 2.2 y best-practice, con target-size activa", () => {
   assert.ok(AXE_TAGS.includes("wcag22a"));
   assert.ok(AXE_TAGS.includes("wcag22aa"));
+  assert.ok(AXE_TAGS.includes("best-practice"));
   assert.equal(AXE_RULES["target-size"].enabled, true);
 });
 
-test("blockingViolations deja solo serious y critical", () => {
-  const violations = [
-    violation("serious", "serious"),
-    violation("critical", "critical"),
-    violation("moderate", "moderate"),
-    violation("minor", "minor"),
-  ];
-  assert.deepEqual(
-    blockingViolations(violations).map((item) => item.id),
-    ["serious", "critical"],
-  );
-  assert.deepEqual(
-    nonBlockingViolations(violations).map((item) => item.id),
-    ["moderate", "minor"],
-  );
-});
-
-test("annexEntry recoge incomplete y violaciones no bloqueantes", () => {
+test("annexEntry recoge todas las violaciones y todos los incomplete", () => {
   const results = {
     incomplete: [
       {
@@ -71,6 +53,10 @@ test("annexEntry recoge incomplete y violaciones no bloqueantes", () => {
   assert.equal(entry.project, "webkit");
   assert.equal(entry.page, "galeria");
   assert.equal(entry.url, "http://localhost/gallery.html");
+  assert.deepEqual(
+    entry.violations.map((item) => item.id),
+    ["landmark-one-main", "aria-allowed-role", "serious"],
+  );
   assert.deepEqual(entry.incomplete, [
     {
       id: "color-contrast",
@@ -85,10 +71,11 @@ test("annexEntry recoge incomplete y violaciones no bloqueantes", () => {
       ],
     },
   ]);
-  assert.deepEqual(
-    entry.nonBlocking.map((item) => item.id),
-    ["landmark-one-main", "aria-allowed-role"],
-  );
+});
+
+test("annexEntry no inventa reglas cuando no hay resultados", () => {
+  assert.deepEqual(annexEntry().violations, []);
+  assert.deepEqual(annexEntry().incomplete, []);
 });
 
 test("annexSlug normaliza títulos con acentos y signos", () => {
@@ -97,5 +84,8 @@ test("annexSlug normaliza títulos con acentos y signos", () => {
     "sin-violaciones-graves-galeria",
   );
   assert.equal(annexSlug("  "), "pagina");
-  assert.equal(annexSlug("menú: abre con foco, Escape cierra"), "menu-abre-con-foco-escape-cierra");
+  assert.equal(
+    annexSlug("menú: abre con foco, Escape cierra"),
+    "menu-abre-con-foco-escape-cierra",
+  );
 });
