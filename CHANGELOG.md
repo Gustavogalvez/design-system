@@ -3,9 +3,9 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
-## Unreleased
+## 0.17.0 — 2026-12-07
 
-Auditoría 0.15.1, fase B (calidad).
+Correcciones de la auditoría 0.15.1 (fases B y C).
 
 ### Cambiado
 
