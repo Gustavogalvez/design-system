@@ -50,15 +50,20 @@ jobs:
           if [ "$code" -eq 0 ]; then
             echo "published=true" >> "$GITHUB_OUTPUT"
             echo "::notice::La versión ya está publicada; se omite npm publish."
-          elif printf '%s' "$output" | grep -qE "E404|404 Not Found"; then
-            echo "published=false" >> "$GITHUB_OUTPUT"
-          else
-            # Un timeout o un 5xx no significa «no publicada»: no se arriesga
-            # un publish que acabaría en «previously published».
-            echo "No se pudo consultar el registro:" >&2
-            printf '%s\n' "$output" >&2
-            exit 1
+            exit 0
           fi
+          case "$output" in
+            *E404* | *"404 Not Found"*)
+              echo "published=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              # Un timeout o un 5xx no significa «no publicada»: no se
+              # arriesga un publish que acabaría en «previously published».
+              echo "No se pudo consultar el registro:" >&2
+              printf '%s\n' "$output" >&2
+              exit 1
+              ;;
+          esac
       - name: Publicar con procedencia (Trusted Publishing)
         id: publish
         if: steps.version.outputs.published != 'true'
