@@ -747,9 +747,16 @@ regenerar las capturas de Chromium. La matriz suma **168** pruebas (15 capturas,
 **Trusted Publishing** (OIDC): pide `id-token: write`, usa Node 24 (npm ≥
 11.5.1) y no guarda ningún token de larga duración. En npmjs.com, el paquete
 debe tener configurado el publicador de GitHub Actions
-(`Gustavogalvez/design-system`, workflow `release.yml`, acción `npm publish`);
-el paquete ya existe, así que no hace falta un primer publish manual. Después
-crea la GitHub Release con la sección del CHANGELOG. El tag se empuja aparte
-(el workflow se dispara con él). Si npm rechaza la publicación, la release se
-crea con una nota y el run termina en rojo; si la versión ya está publicada no
-se reintenta y la release no lleva nota.
+(`Gustavogalvez/design-system`, workflow `release.yml`). Marca **`npm publish`**
+además de *stage*: desde 2026-09-03 las configuraciones nuevas nacen solo con
+`npm stage publish`. La configuración **caduca si no publica en 2 días** y no
+se puede editar: si algo está mal, se borra y se crea otra. El paquete ya
+existe, así que no hace falta un primer publish manual.
+
+El tag se empuja aparte (el workflow se dispara con él); si el tag ya existía
+antes de este workflow, hay que moverlo a `main` (`git push --delete origin
+vX.Y.Z`, recrearlo y empujarlo), porque un re-run reutiliza el YAML del commit
+viejo. Después se crea la GitHub Release con la sección del CHANGELOG. Si npm
+rechaza la publicación, la release se crea con una nota y el run termina en
+rojo; si la versión ya está publicada no se reintenta y la release no lleva
+nota.

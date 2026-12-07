@@ -43,11 +43,21 @@ jobs:
       - name: Comprobar si la versión ya está publicada
         id: version
         run: |
-          if npm view "@gustavogalveza/design-system@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
+          set +e
+          output="$(npm view "@gustavogalveza/design-system@${GITHUB_REF_NAME#v}" version 2>&1)"
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
             echo "published=true" >> "$GITHUB_OUTPUT"
             echo "::notice::La versión ya está publicada; se omite npm publish."
-          else
+          elif printf '%s' "$output" | grep -qE "E404|404 Not Found"; then
             echo "published=false" >> "$GITHUB_OUTPUT"
+          else
+            # Un timeout o un 5xx no significa «no publicada»: no se arriesga
+            # un publish que acabaría en «previously published».
+            echo "No se pudo consultar el registro:" >&2
+            printf '%s\n' "$output" >&2
+            exit 1
           fi
       - name: Publicar con procedencia (Trusted Publishing)
         id: publish
@@ -78,7 +88,7 @@ jobs:
             :
           elif [ "$PUBLISH_OUTCOME" = "failure" ]; then
             echo "" >> release-notes.md
-            echo "> **npm publish falló**: revisa el run (trusted publisher, OTP o red)." >> release-notes.md
+            echo "> **npm publish falló**: revisa el paso «Publicar» (gate `release:check`, trusted publisher sin `npm publish` o red)." >> release-notes.md
           elif [ "$PUBLISH_OUTCOME" != "success" ]; then
             echo "" >> release-notes.md
             echo "> **npm publish no completado** (estado: $PUBLISH_OUTCOME)." >> release-notes.md
