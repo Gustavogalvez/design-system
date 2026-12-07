@@ -707,10 +707,12 @@ ningún componente vuelva a fijar `GRAD` o duraciones en crudo.
 `.htmlvalidate.json`: quedan activas las reglas de estructura, referencias y
 accesibilidad. Se desactivan las de estilo (`void-style`, `doctype-style`,
 `no-inline-style`, `no-trailing-whitespace`), `prefer-native-element` (controles
-personalizados) y `no-redundant-role` (`ul[role="list"]` intencional en Safari);
+personalizados) y `no-redundant-role` (`ul[role="list"]` intencional en Safari y
+`<dialog role="dialog">` redundante);
 `form-dup-name` permite el nombre compartido de los checkbox. Los 9 usos de
 ARIA que la 1.2 marca como obsoletos (`aria-disabled` en contenedores,
-`aria-invalid` en radios) quedan como **aviso**, no como error.
+`aria-invalid` en radios) quedan como **aviso** (tope 9: un aviso más rompe
+`validate:html`), no como error.
 
 La regresión visual es una suite aparte con Playwright y un fixture determinista:
 

@@ -18,4 +18,16 @@ test("los formularios de demo no recargan con Enter", async ({ page }) => {
       url,
     ).toBe(42);
   }
+
+  // El date picker no tiene behavior que neutralice el submit: se prueba el
+  // formulario directamente con requestSubmit.
+  await page.goto("/preview/date-picker.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    window.__marcador = 42;
+  });
+  await page.evaluate(() => {
+    document.querySelector("#form-docked").requestSubmit();
+  });
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => window.__marcador)).toBe(42);
 });
