@@ -13,11 +13,15 @@ function luminance([r, g, b]) {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
-function ratio(foreground, background) {
-  const l1 = luminance(parseColor(foreground));
-  const l2 = luminance(parseColor(background));
+function rgbRatio(foreground, background) {
+  const l1 = luminance(foreground);
+  const l2 = luminance(background);
   const [light, dark] = l1 > l2 ? [l1, l2] : [l2, l1];
   return (light + 0.05) / (dark + 0.05);
+}
+
+function ratio(foreground, background) {
+  return rgbRatio(parseColor(foreground), parseColor(background));
 }
 
 async function measure(page, selector) {
@@ -228,5 +232,40 @@ test.describe("prefers-contrast: more", () => {
       return { track, onSurface };
     });
     expect(values.track).toBe(values.onSurface);
+  });
+});
+
+test.describe("contraste de estados", () => {
+  test("la tarjeta arrastrada conserva el subtítulo sobre su capa", async ({
+    page,
+  }) => {
+    // F-06: axe devuelve este nodo como `incomplete` por la capa `::before`;
+    // la capa de arrastre (16 %) se compone aquí a mano. Con `on-surface-variant`
+    // se quedaba en 4,29:1 y el override de `--dragging` lo sube a 7,78:1.
+    await page.goto("/preview/card.html", { waitUntil: "networkidle" });
+    const values = await page.evaluate(() => {
+      const subtitle = document.querySelector(
+        ".m3-card--filled.m3-card--dragging .m3-card__subtitle",
+      );
+      const card = subtitle.closest(".m3-card");
+      const layer = getComputedStyle(card, "::before");
+      return {
+        color: getComputedStyle(subtitle).color,
+        background: getComputedStyle(card).backgroundColor,
+        layer: layer.backgroundColor,
+        opacity: Number(layer.opacity),
+      };
+    });
+    const layer = parseColor(values.layer);
+    const card = parseColor(values.background);
+    const background = layer
+      .slice(0, 3)
+      .map((channel, index) =>
+        Math.round(channel * values.opacity + card[index] * (1 - values.opacity)),
+      );
+    expect(values.opacity).toBeGreaterThan(0);
+    expect(rgbRatio(parseColor(values.color), background)).toBeGreaterThanOrEqual(
+      4.5,
+    );
   });
 });

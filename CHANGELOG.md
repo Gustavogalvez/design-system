@@ -5,7 +5,7 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## 0.16.0 — 2026-12-06
 
-Correcciones de la auditoría 0.15.1 (en curso: A2 de 5).
+Correcciones de la auditoría 0.15.1 (en curso: A3 de 5).
 
 ### Añadido
 
@@ -14,12 +14,24 @@ Correcciones de la auditoría 0.15.1 (en curso: A2 de 5).
   cuando desborda; observadores de tamaño/contenido, `refresh`, `destroy` y
   autoinit. Cierra F-01 en WebKit.
 
+### Corregido
+
+- Accesibilidad (F-06): axe con WCAG 2.2 y `target-size` en Chromium y WebKit;
+  anexo de `incomplete`/`minor` en `ds-reports/axe-annex/`; 0 violaciones y 0
+  best-practice. `date-picker` deja de poner `aria-label` en `abbr` (el nombre
+  va en el `columnheader`), `app-bar` da rol a sus regiones con scroll,
+  `side-sheet`/`toolbar` cambian el elemento host y `search`/`gallery`
+  corrigen sus landmarks. Revisión píxel a píxel de los 257 `color-contrast`
+  incompletos: el subtítulo de la tarjeta arrastrada pasa de 4.29:1 a 7.78:1
+  con `on-surface` durante el arrastre, y se documenta el checklist manual
+  de 2.4.11, 3.3.7 y 1.4.12 en `CONFORMANCE.md`.
+
 ### Verificación
 
-- `npm test` → 98/98.
-- `npm run test:visual` → 101 (15 capturas + 86 Chromium).
-- `npm run test:ci` → 106 (86 Chromium + 10 Firefox + 10 WebKit).
-- `npm run test:matrix` → 121.
+- `npm test` → 102/102.
+- `npm run test:visual` → 102 (15 capturas + 87 Chromium).
+- `npm run test:ci` → 152 (87 Chromium + 10 Firefox + 55 WebKit).
+- `npm run test:matrix` → 167.
 - Test WebKit: `Shift+Tab` llega a `#largo-texto` y `PageDown` mueve
   `scrollTop` sin `preview-a11y.js`; contenido dinámico, `destroy`,
   `refresh` y rol/nombre del consumidor cubiertos en los tres motores.

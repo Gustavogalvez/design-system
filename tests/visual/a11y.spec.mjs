@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import fs from "node:fs";
 import { expectNoSeriousViolations } from "./_axe.mjs";
 
@@ -19,8 +19,23 @@ const pages = [
 ];
 
 for (const { file, url } of pages) {
-  test(`sin violaciones graves · ${file}`, async ({ page }) => {
+  test(`sin violaciones graves · ${file}`, async ({ page }, testInfo) => {
     await page.goto(url, { waitUntil: "networkidle" });
-    await expectNoSeriousViolations(page);
+    if (file === "portada") {
+      // F-06: el anexo de `incomplete`/`minor` se escribe de verdad. Se borra
+      // antes para que un fichero viejo no oculte la regresión.
+      fs.rmSync(
+        `ds-reports/axe-annex/${testInfo.project.name}/sin-violaciones-graves-portada.json`,
+        { force: true },
+      );
+    }
+    await expectNoSeriousViolations(page, testInfo);
+    if (file === "portada") {
+      expect(
+        fs.existsSync(
+          `ds-reports/axe-annex/${testInfo.project.name}/sin-violaciones-graves-portada.json`,
+        ),
+      ).toBe(true);
+    }
   });
 }

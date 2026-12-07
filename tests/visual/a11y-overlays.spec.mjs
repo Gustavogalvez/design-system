@@ -5,7 +5,7 @@ import { expectNoSeriousViolations } from "./_axe.mjs";
 // atrapado + axe + Escape + retorno de foco. Es el contrato de teclado que
 // los unitarios no cubren y que la auditoría estática no puede ver.
 
-test("diálogo nativo: foco atrapado y Escape", async ({ page }) => {
+test("diálogo nativo: foco atrapado y Escape", async ({ page }, testInfo) => {
   await page.goto("/preview/dialog.html", { waitUntil: "networkidle" });
   const opener = page.getByRole("button", { name: "Abrir como modal" }).first();
   await opener.click();
@@ -14,7 +14,7 @@ test("diálogo nativo: foco atrapado y Escape", async ({ page }) => {
   await expect
     .poll(() => page.evaluate(() => Boolean(document.activeElement?.closest("dialog"))))
     .toBe(true);
-  await expectNoSeriousViolations(page);
+  await expectNoSeriousViolations(page, testInfo);
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect
@@ -26,7 +26,7 @@ test("diálogo nativo: foco atrapado y Escape", async ({ page }) => {
     .toBe(true);
 });
 
-test("menú: abre con foco, Escape cierra y devuelve el foco", async ({ page }) => {
+test("menú: abre con foco, Escape cierra y devuelve el foco", async ({ page }, testInfo) => {
   await page.goto("/preview/menu.html", { waitUntil: "networkidle" });
   const opened = await page.evaluate(async () => {
     const { initAllMenus } = await import("/src/behaviors/menu.js");
@@ -60,7 +60,7 @@ test("menú: abre con foco, Escape cierra y devuelve el foco", async ({ page }) 
       ),
     )
     .toBe(true);
-  await expectNoSeriousViolations(page);
+  await expectNoSeriousViolations(page, testInfo);
   await page.keyboard.press("Escape");
   await expect
     .poll(() => page.evaluate(() => window.__menuAbierto.isOpen))
@@ -87,7 +87,7 @@ async function expectFocusCycle(page, getDialog, presses = 15) {
   }
 }
 
-test("bottom sheet: foco atrapado, Escape y retorno", async ({ page }) => {
+test("bottom sheet: foco atrapado, Escape y retorno", async ({ page }, testInfo) => {
   await page.goto("/preview/bottom-sheet.html", { waitUntil: "networkidle" });
   const opened = await page.evaluate(async () => {
     const { initBottomSheets } = await import(
@@ -109,7 +109,7 @@ test("bottom sheet: foco atrapado, Escape y retorno", async ({ page }) => {
     };
   });
   expect(opened).toEqual({ isOpen: true, focusInSheet: true });
-  await expectNoSeriousViolations(page);
+  await expectNoSeriousViolations(page, testInfo);
   await expectFocusCycle(page, () =>
     window.__hojaAbierta.dialog.contains(document.activeElement),
   );
@@ -126,7 +126,7 @@ test("bottom sheet: foco atrapado, Escape y retorno", async ({ page }) => {
     .toBe(true);
 });
 
-test("side sheet: foco atrapado, Escape y retorno", async ({ page }) => {
+test("side sheet: foco atrapado, Escape y retorno", async ({ page }, testInfo) => {
   await page.goto("/preview/side-sheet.html", { waitUntil: "networkidle" });
   const opened = await page.evaluate(async () => {
     const { initSideSheets } = await import("/src/behaviors/side-sheet.js");
@@ -144,7 +144,7 @@ test("side sheet: foco atrapado, Escape y retorno", async ({ page }) => {
     };
   });
   expect(opened).toEqual({ isOpen: true, focusInSheet: true });
-  await expectNoSeriousViolations(page);
+  await expectNoSeriousViolations(page, testInfo);
   await expectFocusCycle(page, () =>
     window.__hojaLateral.dialog.contains(document.activeElement),
   );
@@ -161,7 +161,7 @@ test("side sheet: foco atrapado, Escape y retorno", async ({ page }) => {
     .toBe(true);
 });
 
-test("date picker modal: foco, axe, Escape y retorno", async ({ page }) => {
+test("date picker modal: foco, axe, Escape y retorno", async ({ page }, testInfo) => {
   await page.goto("/preview/date-picker.html", { waitUntil: "networkidle" });
   const opened = await page.evaluate(async () => {
     const { initDatePickers } = await import("/src/behaviors/date-picker.js");
@@ -178,7 +178,28 @@ test("date picker modal: foco, axe, Escape y retorno", async ({ page }) => {
     };
   });
   expect(opened).toEqual({ isOpen: true, focusInPicker: true });
-  await expectNoSeriousViolations(page);
+  // F-06: el nombre largo de cada día va en la celda `columnheader`; `abbr`
+  // no admite `aria-label` y axe lo marca como atributo prohibido.
+  const weekdays = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll(
+        '#dp-live [data-date-picker-weekdays] [role="columnheader"]',
+      ),
+    ]
+      .slice(0, 7)
+      .map((cell) => ({
+        name: cell.getAttribute("aria-label"),
+        abbr: cell.querySelector("abbr")?.getAttribute("aria-label") ?? null,
+        title: cell.querySelector("abbr")?.getAttribute("title") ?? null,
+      })),
+  );
+  expect(weekdays).toHaveLength(7);
+  for (const weekday of weekdays) {
+    expect(weekday.name).toBeTruthy();
+    expect(weekday.abbr).toBeNull();
+    expect(weekday.title).toBe(weekday.name);
+  }
+  await expectNoSeriousViolations(page, testInfo);
   await page.keyboard.press("Escape");
   await expect
     .poll(() => page.evaluate(() => window.__calendario.isOpen))
@@ -192,7 +213,7 @@ test("date picker modal: foco, axe, Escape y retorno", async ({ page }) => {
     .toBe(true);
 });
 
-test("búsqueda: foco en el campo, axe, Escape y retorno", async ({ page }) => {
+test("búsqueda: foco en el campo, axe, Escape y retorno", async ({ page }, testInfo) => {
   await page.goto("/preview/search.html", { waitUntil: "networkidle" });
   const opened = await page.evaluate(async () => {
     const { initAllSearches } = await import("/src/behaviors/search.js");
@@ -216,7 +237,7 @@ test("búsqueda: foco en el campo, axe, Escape y retorno", async ({ page }) => {
       ),
     )
     .toBe(true);
-  await expectNoSeriousViolations(page);
+  await expectNoSeriousViolations(page, testInfo);
   await page.keyboard.press("Escape");
   await expect
     .poll(() => page.evaluate(() => window.__busqueda.isOpen))
@@ -230,7 +251,7 @@ test("búsqueda: foco en el campo, axe, Escape y retorno", async ({ page }) => {
     .toBe(true);
 });
 
-test("time picker modal: foco, axe, Escape y retorno", async ({ page }) => {
+test("time picker modal: foco, axe, Escape y retorno", async ({ page }, testInfo) => {
   await page.goto("/preview/time-picker.html#estatico", {
     waitUntil: "networkidle",
   });
@@ -246,7 +267,7 @@ test("time picker modal: foco, axe, Escape y retorno", async ({ page }) => {
       ),
     )
     .toBe(true);
-  await expectNoSeriousViolations(page);
+  await expectNoSeriousViolations(page, testInfo);
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect
