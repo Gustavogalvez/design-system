@@ -1,0 +1,52 @@
+/*
+ * Reflow de la demo (WCAG 1.4.10 y 1.4.4). Se enlaza al final del <head> de
+ * las 45 páginas, después de los estilos propios de cada preview.
+ *
+ * - Los contenedores de rejilla no imponen el ancho de su contenido
+ *   (`minmax(0, 1fr)` + `min-inline-size: 0`).
+ * - Las palabras largas y el código pueden partirse; los bloques `pre` y las
+ *   tablas conservan su scroll propio en vez de desbordar la página.
+ * - La barra superior de la portada envuelve sus enlaces.
+ *
+ * Es CSS de la demo: no forma parte del paquete npm.
+ */
+main,
+main header,
+main section {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+main * {
+  min-inline-size: 0;
+}
+
+main {
+  overflow-wrap: break-word;
+}
+
+pre {
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+table {
+  display: block;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.top-bar {
+  flex-wrap: wrap;
+}
+
+.top-nav {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+
+@media (max-width: 480px) {
+  .demo-destination {
+    min-inline-size: 0;
+  }
+}
