@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 116 pruebas y Playwright 248 en la matriz (15 capturas + 132 Chromium + 14 Firefox + 87 WebKit); `test:ci` 233.
+La suite pasa 116 pruebas y Playwright 250 en la matriz (15 capturas + 133 Chromium + 14 Firefox + 88 WebKit); `test:ci` 234.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -127,7 +127,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 
 ### P3 — Cobertura y exactitud
 
-5. ~~Carousel (parallax)~~ y ~~split button (menú y estados)~~: hechos en 0.18.0.
+5. ~~Carousel (parallax)~~ y split button (menú y estados): hechos en Unreleased. La animación de ancho del menú sigue como no-goal explícito (ver la tabla de componentes).
 6. Densidad por componente (hoy solo segmented) o exclusión explícita.
 7. ~~Vectores exactos del loading indicator~~: hecho en 0.14.0 (muestreo de los cubics exactos).
 8. ~~`prefers-contrast: more`~~: hecho en 0.15.0 (`src/contrast.css`), con `forced-colors`.
@@ -193,8 +193,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **248** en Chromium/Firefox/WebKit; `test:ci` 233.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (233: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **250** en Chromium/Firefox/WebKit; `test:ci` 234.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (234: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

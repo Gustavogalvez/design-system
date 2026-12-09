@@ -21,7 +21,6 @@ async function read(page) {
           right: toggleBox.right,
           top: toggleBox.top,
           bottom: toggleBox.bottom,
-          width: toggleBox.width,
           inner: parseFloat(toggleStyle.borderStartStartRadius),
           outer: parseFloat(toggleStyle.borderStartEndRadius),
         },
@@ -30,12 +29,11 @@ async function read(page) {
           right: menuBox.right,
           top: menuBox.top,
           bottom: menuBox.bottom,
-          width: menuBox.width,
-          min: parseFloat(menuStyle.minInlineSize),
         },
         icon: getComputedStyle(toggle.querySelector(".m3-icon")).transform,
         iconTransition: getComputedStyle(toggle.querySelector(".m3-icon"))
           .transitionProperty,
+        toggleTransition: toggleStyle.transitionProperty,
       };
     },
     { toggleSelector: TOGGLE, menuSelector: MENU },
@@ -57,8 +55,11 @@ test("split button: abre alineado al borde final, gira la flecha y morphea la es
 
   expect(state.expanded).toBe("true");
   expect(state.icon).toBe("matrix(-1, 0, 0, -1, 0, 0)");
-  // La esquina interior de la flecha sube al radio exterior (cápsula).
-  expect(state.toggle.inner).toBeGreaterThanOrEqual(state.toggle.outer - 0.5);
+  // La esquina interior de la flecha sube al radio exterior (cápsula real).
+  expect(state.toggle.outer).toBeGreaterThanOrEqual(19.5);
+  expect(Math.abs(state.toggle.inner - state.toggle.outer)).toBeLessThanOrEqual(
+    0.5,
+  );
 
   // El panel comparte el borde final con la flecha y abre dentro del botón.
   expect(Math.abs(state.menu.right - state.toggle.right)).toBeLessThanOrEqual(1);
@@ -104,6 +105,26 @@ test("split button: en RTL el menú también comparte el borde final", async ({
   expect(Math.abs(state.menu.left - state.toggle.left)).toBeLessThanOrEqual(1);
 });
 
+test("split button: una isla RTL dentro de un documento LTR conserva su borde final", async ({
+  page,
+}) => {
+  await page.goto("/preview/split-button.html", { waitUntil: "networkidle" });
+  await page.locator('[aria-controls="menu-rtl-filled"]').click();
+  await expect(page.locator("#menu-rtl-filled")).toBeVisible();
+  await page.waitForTimeout(450);
+  const state = await page.evaluate(() => {
+    const toggle = document
+      .querySelector('[aria-controls="menu-rtl-filled"]')
+      .getBoundingClientRect();
+    const menu = document
+      .getElementById("menu-rtl-filled")
+      .getBoundingClientRect();
+    return { toggleLeft: toggle.left, menuLeft: menu.left };
+  });
+  // El borde final de un componente RTL es su izquierdo.
+  expect(Math.abs(state.menuLeft - state.toggleLeft)).toBeLessThanOrEqual(1);
+});
+
 test("split button: con movimiento reducido no anima el giro ni la forma", async ({
   page,
 }) => {
@@ -111,6 +132,7 @@ test("split button: con movimiento reducido no anima el giro ni la forma", async
   await page.goto("/preview/split-button.html", { waitUntil: "networkidle" });
   const state = await read(page);
   expect(state.iconTransition).toBe("none");
+  expect(state.toggleTransition).toBe("none");
 
   await page.locator(TOGGLE).click();
   await expect(page.locator(MENU)).toBeVisible();
