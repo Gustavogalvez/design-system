@@ -34,13 +34,17 @@ function initCarousel(root) {
 
   /* Sincronía de puntos: solo si hay un punto por elemento. Si el autor pinta
      menos, la correspondencia sería inventada. */
-  const items = [...scroller.querySelectorAll(ITEMS)];
-  const dots = [...root.querySelectorAll(DOTS)];
+  const items = [...scroller.querySelectorAll(ITEMS)].filter(
+    (item) => item.closest(SELECTOR) === root,
+  );
+  const dots = [...root.querySelectorAll(DOTS)].filter(
+    (dot) => dot.closest(SELECTOR) === root,
+  );
   const syncDots = dots.length > 0 && dots.length === items.length;
   const originalCurrent = dots.map((dot) => dot.getAttribute("aria-current"));
-  let active = dots.findIndex(
-    (dot) => dot.getAttribute("aria-current") === "true",
-  );
+  /* -1 fuerza a escribir todos los puntos en el primer callback: si el
+     marcado trae dos `aria-current`, el duplicado también se limpia. */
+  let active = -1;
 
   function setActive(index) {
     if (index === active) return;
@@ -52,22 +56,25 @@ function initCarousel(root) {
   }
 
   function syncDotsWithScroll() {
-    /* El elemento con más superficie visible es el activo. Sirve igual para
-       las variantes alineadas al inicio y al centro, y en RTL: no depende de
-       `scrollLeft` ni de los offsets. */
-    const ratios = new Map();
+    /* Gana el elemento con más superficie visible, no el de mayor fracción:
+       en multi-browse una tarjeta pequeña entera puede ocupar menos píxeles
+       que una grande asomando. Sirve igual para las variantes alineadas al
+       inicio y al centro, y en RTL: no depende de `scrollLeft` ni de los
+       offsets. */
+    const areas = new Map();
     const thresholds = Array.from({ length: 21 }, (_, step) => step / 20);
     observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          ratios.set(entry.target, entry.intersectionRatio);
+          const rect = entry.intersectionRect;
+          areas.set(entry.target, rect.width * rect.height);
         }
         let best = -1;
-        let bestRatio = 0;
+        let bestArea = 0;
         items.forEach((item, index) => {
-          const ratio = ratios.get(item) ?? 0;
-          if (ratio > bestRatio) {
-            bestRatio = ratio;
+          const area = areas.get(item) ?? 0;
+          if (area > bestArea) {
+            bestArea = area;
             best = index;
           }
         });
