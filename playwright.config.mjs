@@ -60,6 +60,7 @@ export default defineConfig({
         "**/mobile.spec.mjs",
         "**/tooltip-touch.spec.mjs",
         "**/tooltip-static.spec.mjs",
+        "**/bottom-sheet-drag.spec.mjs",
       ],
     },
     {
@@ -87,6 +88,7 @@ export default defineConfig({
         "**/mobile.spec.mjs",
         "**/tooltip-touch.spec.mjs",
         "**/tooltip-static.spec.mjs",
+        "**/bottom-sheet-drag.spec.mjs",
       ],
     },
   ],
