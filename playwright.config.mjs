@@ -62,6 +62,8 @@ export default defineConfig({
         "**/tooltip-static.spec.mjs",
         "**/bottom-sheet-drag.spec.mjs",
         "**/snackbar-behavior.spec.mjs",
+        "**/tabs-scroll.spec.mjs",
+        "**/navigation-bar-clamp.spec.mjs",
       ],
     },
     {
@@ -96,6 +98,8 @@ export default defineConfig({
         "**/tooltip-static.spec.mjs",
         "**/bottom-sheet-drag.spec.mjs",
         "**/snackbar-behavior.spec.mjs",
+        "**/tabs-scroll.spec.mjs",
+        "**/navigation-bar-clamp.spec.mjs",
       ],
     },
   ],

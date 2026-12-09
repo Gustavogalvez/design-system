@@ -432,8 +432,9 @@
         <h2 class="m3-type-title-large m3-type--emphasized">Desplazable</h2>
         <p class="m3-type-body-medium hint">
           Ancho por contenido y scroll horizontal. El contenedor lleva
-          <code>tabindex="0"</code> y un nombre accesible para poder desplazarlo con el
-          teclado aunque no haya JS. Pruébalo en una ventana estrecha.
+          <code>tabindex="0"</code> y un nombre accesible; el behavior añade el
+          fade en el borde con contenido pendiente. Pruébalo en una ventana
+          estrecha.
         </p>
         <div class="frame frame--narrow">
           <div class="m3-tabs m3-tabs--scrollable">
@@ -443,7 +444,7 @@
               aria-label="Categorías desplazables"
               tabindex="0"
             >
-              <div class="m3-tabs__list" role="tablist" aria-label="Categorías">
+              <div class="m3-tabs__list" role="tablist" aria-label="Categorías" data-m3-tabs>
                 <button type="button" class="m3-tabs__tab" role="tab" aria-selected="false">
                   <span class="m3-tabs__label">Todas</span>
                   <span class="m3-tabs__indicator" aria-hidden="true"></span>
