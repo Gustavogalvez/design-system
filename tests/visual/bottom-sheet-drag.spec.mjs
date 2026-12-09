@@ -38,12 +38,18 @@ test("bottom sheet: el handle arrastra con snap y no duplica el clic", async ({
   await page.mouse.move(centerX, centerY - 40, { steps: 4 });
   const feedback = await page.locator("#hoja-viva .m3-bottom-sheet--modal").evaluate(
     (element) => ({
-      translate: getComputedStyle(element).translate,
+      height: element.getBoundingClientRect().height,
+      bottom: element.getBoundingClientRect().bottom,
+      innerHeight: window.innerHeight,
       dragging: element.classList.contains("m3-bottom-sheet--dragging"),
+      inlineBlockSize: element.style.blockSize,
     }),
   );
   expect(feedback.dragging).toBe(true);
-  expect(feedback.translate).not.toBe("none");
+  expect(feedback.inlineBlockSize).not.toBe("");
+  expect(feedback.height).toBeGreaterThan(0);
+  // El borde inferior no se despega: el gesto crece hacia arriba.
+  expect(feedback.bottom).toBeCloseTo(feedback.innerHeight, 0);
   // Vuelve al punto de partida para soltar sin cambiar de altura.
   await page.mouse.move(centerX, centerY, { steps: 4 });
   await page.mouse.up();

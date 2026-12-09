@@ -142,7 +142,7 @@ export class BottomSheet {
     this._scrollLocked = false;
     this._focusFrame = null;
     this._drag = null;
-    this._dragInlineTranslate = "";
+    this._dragInlineBlockSize = "";
     this._suppressHandleClick = false;
     this._destroyed = false;
 
@@ -413,11 +413,12 @@ export class BottomSheet {
     if (this._drag) return;
 
     this._suppressHandleClick = false;
-    this._dragInlineTranslate = this.dialog.style.translate;
+    this._dragInlineBlockSize = this.dialog.style.blockSize;
     this._drag = {
       id: event.pointerId,
       startY: event.clientY,
       startT: performance.now(),
+      startHeight: this.dialog.getBoundingClientRect().height,
       startExpanded: this.isExpanded,
       moved: false,
     };
@@ -436,13 +437,15 @@ export class BottomSheet {
     const delta = event.clientY - drag.startY;
     if (Math.abs(delta) > 4) drag.moved = true;
 
-    /* Solo se mueve en la dirección que cambia de altura; en la contraria se
-       amortigua para dar la sensación de tope sin saltar. */
-    const directed = drag.startExpanded ? delta : -delta;
-    const limit = Math.min(160, window.innerHeight * 0.35);
-    const amount = Math.min(directed < 0 ? directed * 0.2 : directed, limit);
-    const translate = drag.startExpanded ? amount : -amount;
-    this.dialog.style.translate = `0 ${translate}px`;
+    /* La altura sigue al puntero: subir agranda y bajar encoge, con el borde
+       inferior anclado (nada de translate, que despegaría la hoja del borde).
+       Fuera de los topes se amortigua para dar la sensación de límite. */
+    const max = window.innerHeight - 56;
+    const min = 160;
+    let height = drag.startHeight - delta;
+    if (height > max) height = max + (height - max) * 0.2;
+    if (height < min) height = min + (height - min) * 0.2;
+    this.dialog.style.blockSize = `${Math.max(120, height)}px`;
   }
 
   _onHandlePointerUp(event) {
@@ -487,12 +490,12 @@ export class BottomSheet {
     }
     this._drag = null;
     this.dialog.classList.remove(DRAGGING_CLASS);
-    if (this._dragInlineTranslate) {
-      this.dialog.style.translate = this._dragInlineTranslate;
+    if (this._dragInlineBlockSize) {
+      this.dialog.style.blockSize = this._dragInlineBlockSize;
     } else {
-      this.dialog.style.removeProperty("translate");
+      this.dialog.style.removeProperty("block-size");
     }
-    this._dragInlineTranslate = "";
+    this._dragInlineBlockSize = "";
   }
 
   _onKeydown(event) {
