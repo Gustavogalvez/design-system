@@ -49,6 +49,7 @@ import {
 
 const OPEN_CLASS = "m3-bottom-sheet-container--open";
 const EXPANDED_CLASS = "m3-bottom-sheet--expanded";
+const DRAGGING_CLASS = "m3-bottom-sheet--dragging";
 const TOGGLE_ATTR = "data-bottom-sheet-toggle";
 
 const instances = new Map();
@@ -140,6 +141,10 @@ export class BottomSheet {
     this._opener = null;
     this._scrollLocked = false;
     this._focusFrame = null;
+    this._drag = null;
+    this._dragInlineBlockSize = "";
+    this._dragInlineMaxBlockSize = "";
+    this._suppressHandleClick = false;
     this._destroyed = false;
 
     if (!hasAccessibleName(dialog)) {
@@ -158,12 +163,22 @@ export class BottomSheet {
     this._onScrimClick = this._onScrimClick.bind(this);
     this._onDialogClick = this._onDialogClick.bind(this);
     this._onHandleClick = this._onHandleClick.bind(this);
+    this._onHandlePointerDown = this._onHandlePointerDown.bind(this);
+    this._onHandlePointerMove = this._onHandlePointerMove.bind(this);
+    this._onHandlePointerUp = this._onHandlePointerUp.bind(this);
+    this._onHandlePointerCancel = this._onHandlePointerCancel.bind(this);
+    this._onLostPointerCapture = this._onLostPointerCapture.bind(this);
 
     document.addEventListener("click", this._onDocumentClick);
     document.addEventListener("keydown", this._onKeydown);
     this.scrim?.addEventListener("click", this._onScrimClick);
     this.dialog.addEventListener("click", this._onDialogClick);
     this.handle?.addEventListener("click", this._onHandleClick);
+    this.handle?.addEventListener("pointerdown", this._onHandlePointerDown);
+    this.handle?.addEventListener("pointermove", this._onHandlePointerMove);
+    this.handle?.addEventListener("pointerup", this._onHandlePointerUp);
+    this.handle?.addEventListener("pointercancel", this._onHandlePointerCancel);
+    this.handle?.addEventListener("lostpointercapture", this._onLostPointerCapture);
 
     this._syncOpenState();
     this._syncToggles();
@@ -208,6 +223,10 @@ export class BottomSheet {
    */
   close({ restoreFocus = this.options.returnFocus } = {}) {
     if (this._destroyed || !this.isOpen) return this;
+    if (this._drag) {
+      this._suppressHandleClick = true;
+      this._resetDrag();
+    }
 
     this.isOpen = false;
     this.root.classList.remove(OPEN_CLASS);
@@ -262,6 +281,12 @@ export class BottomSheet {
     this.scrim?.removeEventListener("click", this._onScrimClick);
     this.dialog.removeEventListener("click", this._onDialogClick);
     this.handle?.removeEventListener("click", this._onHandleClick);
+    this.handle?.removeEventListener("pointerdown", this._onHandlePointerDown);
+    this.handle?.removeEventListener("pointermove", this._onHandlePointerMove);
+    this.handle?.removeEventListener("pointerup", this._onHandlePointerUp);
+    this.handle?.removeEventListener("pointercancel", this._onHandlePointerCancel);
+    this.handle?.removeEventListener("lostpointercapture", this._onLostPointerCapture);
+    this._resetDrag();
 
     cancelFocusFrame(this);
     this._unlockScroll();
@@ -374,8 +399,139 @@ export class BottomSheet {
     }
   }
 
-  _onHandleClick() {
+  _onHandleClick(event) {
+    if (this._suppressHandleClick) {
+      this._suppressHandleClick = false;
+      /* Un clic de teclado (detail 0) no viene del gesto: debe alternar. */
+      if (event.detail > 0) {
+        event.preventDefault();
+        return;
+      }
+    }
     this.toggleExpanded();
+  }
+
+  /* --- Arrastre del handle ------------------------------------------------
+     El handle es un <button>: clic y Enter siguen alternando la altura. El
+     arrastre añade la interacción directa de M3 con captura de puntero,
+     realimentación 1:1 (amortiguada fuera de la dirección útil) y snap por
+     distancia o velocidad. Un gesto que se mueve no cuenta como clic.
+     ----------------------------------------------------------------------- */
+
+  _onHandlePointerDown(event) {
+    if (!this.isOpen || this._destroyed || !this.handle) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (this._drag) return;
+
+    this._suppressHandleClick = false;
+    this._dragInlineBlockSize = this.dialog.style.blockSize;
+    this._dragInlineMaxBlockSize = this.dialog.style.maxBlockSize;
+    this._drag = {
+      id: event.pointerId,
+      startY: event.clientY,
+      startT: performance.now(),
+      startHeight: this.dialog.getBoundingClientRect().height,
+      startExpanded: this.isExpanded,
+      moved: false,
+    };
+    this.dialog.classList.add(DRAGGING_CLASS);
+    try {
+      this.handle.setPointerCapture(event.pointerId);
+    } catch {
+      /* Sin captura el gesto sigue funcionando dentro del handle. */
+    }
+  }
+
+  _onHandlePointerMove(event) {
+    const drag = this._drag;
+    if (!drag || event.pointerId !== drag.id) return;
+
+    const delta = event.clientY - drag.startY;
+    if (Math.abs(delta) > 8) drag.moved = true;
+
+    /* La altura sigue al puntero: subir agranda y bajar encoge, con el borde
+       inferior anclado (nada de translate, que despegaría la hoja del borde).
+       Fuera de los topes se amortigua para dar la sensación de límite. */
+    const max = window.innerHeight - 56;
+    const min = 160;
+    let height = drag.startHeight - delta;
+    if (height > max) height = max + Math.min((height - max) * 0.2, 24);
+    if (height < min) height = min - Math.min((min - height) * 0.2, 24);
+    const size = `${Math.max(120, height)}px`;
+    this.dialog.style.blockSize = size;
+    /* Sin `calc-size` (Firefox) el max-block-size replegado recorta el alto
+       inline; se libera también durante el gesto. */
+    this.dialog.style.maxBlockSize = size;
+  }
+
+  _onHandlePointerUp(event) {
+    const drag = this._drag;
+    if (!drag || event.pointerId !== drag.id) return;
+
+    const delta = event.clientY - drag.startY;
+    const elapsed = Math.max(1, performance.now() - drag.startT);
+    const velocity = delta / elapsed;
+    const moved = drag.moved;
+    this._resetDrag();
+
+    if (!moved) return;
+    this._suppressHandleClick = true;
+
+    /* La velocidad solo decide si el gesto ya recorrió un mínimo: un toque
+       con 20 px de temblor no debe cambiar la altura. */
+    const farEnough = Math.abs(delta) >= 24;
+    if (drag.startExpanded && (delta > 50 || (farEnough && velocity > 0.5))) {
+      this.toggleExpanded(false);
+    } else if (
+      !drag.startExpanded &&
+      (delta < -50 || (farEnough && velocity < -0.5))
+    ) {
+      this.toggleExpanded(true);
+    }
+  }
+
+  _onHandlePointerCancel(event) {
+    if (!this._drag || event.pointerId !== this._drag.id) return;
+    this._suppressHandleClick = this._drag.moved;
+    this._resetDrag();
+  }
+
+  _onLostPointerCapture(event) {
+    if (!this._drag || event.pointerId !== this._drag.id) return;
+    this._suppressHandleClick = this._drag.moved;
+    this._resetDrag();
+  }
+
+  _resetDrag() {
+    if (
+      !this._drag &&
+      !this.dialog.classList.contains(DRAGGING_CLASS) &&
+      !this._dragInlineBlockSize
+    ) {
+      return;
+    }
+    const drag = this._drag;
+    this._drag = null;
+    if (drag && this.handle?.hasPointerCapture?.(drag.id)) {
+      try {
+        this.handle.releasePointerCapture(drag.id);
+      } catch {
+        /* ya liberada */
+      }
+    }
+    this.dialog.classList.remove(DRAGGING_CLASS);
+    if (this._dragInlineBlockSize) {
+      this.dialog.style.blockSize = this._dragInlineBlockSize;
+    } else {
+      this.dialog.style.removeProperty("block-size");
+    }
+    if (this._dragInlineMaxBlockSize) {
+      this.dialog.style.maxBlockSize = this._dragInlineMaxBlockSize;
+    } else {
+      this.dialog.style.removeProperty("max-block-size");
+    }
+    this._dragInlineBlockSize = "";
+    this._dragInlineMaxBlockSize = "";
   }
 
   _onKeydown(event) {

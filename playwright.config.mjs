@@ -60,6 +60,7 @@ export default defineConfig({
         "**/mobile.spec.mjs",
         "**/tooltip-touch.spec.mjs",
         "**/tooltip-static.spec.mjs",
+        "**/bottom-sheet-drag.spec.mjs",
       ],
     },
     {
@@ -75,7 +76,11 @@ export default defineConfig({
     {
       name: "firefox",
       use: { browserName: "firefox" },
-      testMatch: ["**/time-scroll.spec.mjs", "**/dialog-scroll.spec.mjs"],
+      testMatch: [
+        "**/time-scroll.spec.mjs",
+        "**/dialog-scroll.spec.mjs",
+        "**/bottom-sheet-drag.spec.mjs",
+      ],
     },
     {
       name: "webkit",
@@ -87,6 +92,7 @@ export default defineConfig({
         "**/mobile.spec.mjs",
         "**/tooltip-touch.spec.mjs",
         "**/tooltip-static.spec.mjs",
+        "**/bottom-sheet-drag.spec.mjs",
       ],
     },
   ],

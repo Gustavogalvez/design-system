@@ -16,13 +16,17 @@ y versionado [SemVer](https://semver.org/lang/es/).
   a 320/360/390/430/480/481/490/500/505 y 600.
 - Portada: la versión de respaldo sin JavaScript pasa a 0.17.1 y un test la
   contrasta con `package.json` para que no vuelva a quedarse atrás.
+- Bottom sheet (O-01): el handle arrastra con captura de puntero y crecimiento
+  de altura (el borde inferior queda anclado), snap por distancia o velocidad y
+  supresión del clic posterior. Un gesto corto no cambia la altura; clic y
+  Enter siguen alternando. Tests en Chromium, Firefox y WebKit.
 
 ### Verificación
 
 - `npm test` → 115/115.
-- `npm run test:visual` → 119 (15 capturas + 104 Chromium).
-- `npm run test:ci` → 173.
-- `npm run test:matrix` → 188.
+- `npm run test:visual` → 120 (15 capturas + 105 Chromium).
+- `npm run test:ci` → 176.
+- `npm run test:matrix` → 191.
 
 ## 0.17.1 — 2026-12-08
 

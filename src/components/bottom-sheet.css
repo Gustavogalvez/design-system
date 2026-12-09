@@ -207,6 +207,16 @@
   }
 }
 
+/* Mientras se arrastra, el desplazamiento y el alto siguen al puntero sin
+   transición; al soltar se retira la clase y el snap vuelve a animarse. */
+.m3-bottom-sheet--modal.m3-bottom-sheet--dragging {
+  transition: none;
+}
+
+.m3-bottom-sheet--dragging .m3-bottom-sheet__handle:is(button) {
+  cursor: grabbing;
+}
+
 /* --- Capa modal: contenedor + scrim --------------------------------------
    El rol de diálogo vive en la hoja, no aquí: el scrim es decorativo. La
    capa se enciende con `--open`. Cerrada no intercepta el puntero y la hoja
@@ -321,9 +331,11 @@
 .m3-bottom-sheet__handle:is(button) {
   border-radius: var(--md-sys-shape-corner-full);
   font: inherit;
-  cursor: pointer;
+  cursor: grab;
   isolation: isolate;
-  touch-action: manipulation;
+  /* El arrastre vertical no debe iniciar el scroll de la página. */
+  touch-action: none;
+  user-select: none;
   transition: color var(--md-sys-motion-effects-fast);
 }
 
