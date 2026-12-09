@@ -102,6 +102,11 @@
     display: block;
   }
 
+  .m3-menu.m3-menu--submenu[data-m3-menu-open] {
+    inset-block-start: 0;
+    inset-inline-start: calc(100% + var(--m3-menu-gap));
+  }
+
   .m3-menu[hidden] {
     display: none;
   }
@@ -111,6 +116,19 @@
  * del eje inline. `position-try-fallbacks` deja que el navegador elija la
  * posición de reserva si la principal no alcanza. */
 @supports (position-area: block-end) {
+  /* Submenú: al lado del ítem que lo abre, no debajo del menú padre. */
+  .m3-menu.m3-menu--submenu[popover] {
+    position-area: inline-end span-block-end;
+    margin-inline-start: var(--m3-menu-gap);
+    margin-block-start: 0;
+    position-try-fallbacks:
+      flip-inline,
+      flip-block,
+      flip-block flip-inline;
+    justify-self: start;
+    align-self: start;
+  }
+
   .m3-menu[popover] {
     position: fixed;
     inset: auto;
