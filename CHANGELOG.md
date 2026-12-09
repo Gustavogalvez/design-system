@@ -3,6 +3,23 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+### Corregido
+
+- Demo (M-04): el ejemplo de tooltip rico abierto por CSS (`--open`) se salía
+  del viewport en WebKit a 390 px porque su celda quedaba a la derecha del
+  escenario. A ≤30rem las celdas del escenario se apilan, el ancla queda
+  centrada y la burbuja cabe de 320 a 430 px. Solo afecta a la preview; el
+  behavior ya recolocaba la burbuja en el uso real. Test en Chromium y WebKit.
+
+### Verificación
+
+- `npm test` → 114/114.
+- `npm run test:visual` → 119 (15 capturas + 104 Chromium).
+- `npm run test:ci` → 173.
+- `npm run test:matrix` → 188.
+
 ## 0.17.1 — 2026-12-08
 
 Revisión móvil de 0.17.0 (M-01 y M-02).

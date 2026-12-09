@@ -93,6 +93,15 @@
         }
       }
 
+      /* El escenario de los tooltips ricos tiene dos celdas. A ≤30rem se
+         apilan para que el ancla quede centrada y la burbuja estática
+         (`--open`) no se salga del viewport. */
+      @media (max-width: 30rem) {
+        .stage--tall {
+          flex-direction: column;
+        }
+      }
+
       .cell {
         display: grid;
         justify-items: center;
