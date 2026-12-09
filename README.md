@@ -782,7 +782,7 @@ en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
 Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (176 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
-el scroll en Firefox/WebKit;
+el scroll/drag en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión

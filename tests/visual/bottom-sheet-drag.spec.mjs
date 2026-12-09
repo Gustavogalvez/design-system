@@ -12,11 +12,15 @@ test("bottom sheet: el handle arrastra con snap y no duplica el clic", async ({
   const opener = page.locator('[data-bottom-sheet-toggle="hoja-viva"]').first();
   await opener.scrollIntoViewIfNeeded();
   await opener.click();
-  // La hoja entra con 500 ms; el handle debe estar quieto antes de medirlo.
-  await page.waitForTimeout(600);
+  const dialog = page.locator("#hoja-viva .m3-bottom-sheet--modal");
+  // La hoja entra con 500 ms; espera a que no queden transiciones.
+  await page.waitForFunction(() => {
+    const sheet = document.querySelector("#hoja-viva .m3-bottom-sheet--modal");
+    if (!sheet || sheet.getBoundingClientRect().height === 0) return false;
+    return !sheet.getAnimations().some((animation) => animation.playState === "running");
+  });
 
   const handle = page.locator("#hoja-viva [data-bottom-sheet-handle]");
-  const dialog = page.locator("#hoja-viva .m3-bottom-sheet--modal");
   await expect(handle).toHaveAttribute("aria-expanded", "false");
   const initialHeight = await dialog.evaluate(
     (element) => element.getBoundingClientRect().height,
@@ -84,6 +88,12 @@ test("bottom sheet: el handle arrastra con snap y no duplica el clic", async ({
   await expect(page.locator("#hoja-viva .m3-bottom-sheet--modal")).not.toHaveClass(
     /--dragging/,
   );
+  expect(
+    await dialog.evaluate((element) => ({
+      blockSize: element.style.blockSize,
+      maxBlockSize: element.style.maxBlockSize,
+    })),
+  ).toEqual({ blockSize: "", maxBlockSize: "" });
 
   // Un pointercancel táctil no genera click: el flag de supresión queda vivo
   // y Enter debe seguir alternando (detail 0 no es un clic del gesto).
@@ -163,6 +173,7 @@ test("bottom sheet: el handle arrastra con snap y no duplica el clic", async ({
       inline: dialog.style.blockSize,
     };
     element.dispatchEvent(new PointerEvent("pointerup", options));
+    element.dispatchEvent(new MouseEvent("click", { detail: 1, bubbles: true }));
     return {
       during,
       expands,
@@ -178,14 +189,17 @@ test("bottom sheet: el handle arrastra con snap y no duplica el clic", async ({
     const root = document.querySelector("#hoja-viva");
     const dialog = root.querySelector(".m3-bottom-sheet--modal");
     dialog.style.blockSize = "500px";
+    dialog.style.maxBlockSize = "650px";
     dialog.style.translate = "0 -12px";
     const { initBottomSheet } = await import("/src/behaviors/bottom-sheet.js");
     initBottomSheet(root).destroy();
     return {
       blockSize: dialog.style.blockSize,
+      maxBlockSize: dialog.style.maxBlockSize,
       translate: dialog.style.translate,
     };
   });
   expect(preserved.blockSize).toBe("500px");
+  expect(preserved.maxBlockSize).toBe("650px");
   expect(preserved.translate).toContain("-12px");
 });
