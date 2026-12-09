@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 114 pruebas y Playwright 186 en la matriz (15 capturas + 103 Chromium + 10 Firefox + 58 WebKit); `test:ci` 171.
+La suite pasa 114 pruebas y Playwright 188 en la matriz (15 capturas + 104 Chromium + 10 Firefox + 59 WebKit); `test:ci` 173.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -152,7 +152,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **I. Vectores exactos** | **Hecho en 0.14.0**: 35 formas exactas opt-in, siluetas del loading muestreadas de los cubics y drag handle independiente. | 95/95; `test:matrix` 92; bottom app bar no (sin producto). |
 | **J. Alto contraste** | **Hecho en 0.15.0, corregido en 0.16.0 (A4)**: `prefers-contrast: more` (textos, rellenos de rol y contenedores ≥7:1, foco 4 px, bordes) y `forced-colors` en `src/contrast.css`. | 114/114; `contrast.spec.mjs` mide filled/tonal, los cuatro roles y sus contenedores; captura de alto contraste regenerada. |
 | **K. Capturas del time picker** | **Hecho en 0.15.1**: 6 referencias (esfera vibrant/clara, entrada, scroll y 320) en Chromium. | 95/95; `test:visual` 86; `test:matrix` 98. |
-| **Q. Revisión móvil 0.17.0** | **Hecho (M-01/M-02)**: los tooltips se abren con un toque corto y se cierran al tocarlos otra vez, al tocar fuera o con `Esc`; el panel compacto del tema claro (drawer) y el panel oscuro (rail) crecen en móvil y su texto deja de caer sobre el fondo de la página. Puertas nuevas: geometría a 320/390/430/600 px con axe móvil a 320–430 y tooltip táctil en Chromium y WebKit. | 114/114; `test:matrix` 186; `test:ci` 171. |
+| **Q. Revisión móvil 0.17.0** | **Hecho (M-01/M-02/M-04)**: los tooltips se abren con un toque corto y se cierran al tocarlos otra vez, al tocar fuera o con `Esc`; el panel compacto del tema claro (drawer) y el panel oscuro (rail) crecen en móvil; el tooltip rico estático cabe entero de 320 a 430 px. Puertas nuevas: geometría a 320/390/430/600 px con axe móvil a 320–430, tooltip táctil y tooltip estático en Chromium y WebKit. | 114/114; `test:matrix` 188; `test:ci` 173. |
 | **P. Auditoría C3** | **Hecho**: `SECURITY.md` (reporte privado por Advisories), `CODE_OF_CONDUCT.md`, plantillas de issue/PR, Dependabot semanal y workflow visual manual; bottom app bar y docs internas documentados como fuera de alcance. | Sin cambios de test; CI y release verdes. |
 | **O. Auditoría C2** | **Hecho**: sin variables sin usar ni asignaciones inútiles (ESLint), 20 selectores duplicados eliminados (Stylelint) y ambos lints en CI; deshabilitados (3,06:1, exención 1.4.3), tracking ±0,05 px y `corner-full` 999 documentados. | 114/114; `lint:js` y `lint:css` verdes; `test:matrix` 180. |
 | **N. Auditoría C1** | **Hecho**: alias `./components/*` y `./behaviors/*`, presupuesto `npm run size` (CSS 182,9/200 KiB, JS 67,5/75 KiB, tarball ≈325/400 KiB) en CI y en `release:check`, y decisión de no publicar `dist`/tipos (CSS-only, sin `attw`). | 114/114; `publint --strict` verde; `size` en CI. |
@@ -193,8 +193,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **114/114**; Playwright → **186** en Chromium/Firefox/WebKit; `test:ci` 171.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (171: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **114/114**; Playwright → **188** en Chromium/Firefox/WebKit; `test:ci` 173.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (173: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

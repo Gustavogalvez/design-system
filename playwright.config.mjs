@@ -59,6 +59,7 @@ export default defineConfig({
         "**/reflow.spec.mjs",
         "**/mobile.spec.mjs",
         "**/tooltip-touch.spec.mjs",
+        "**/tooltip-static.spec.mjs",
       ],
     },
     {
@@ -85,6 +86,7 @@ export default defineConfig({
         "**/a11y.spec.mjs",
         "**/mobile.spec.mjs",
         "**/tooltip-touch.spec.mjs",
+        "**/tooltip-static.spec.mjs",
       ],
     },
   ],

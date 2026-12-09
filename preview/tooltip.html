@@ -93,6 +93,21 @@
         }
       }
 
+      /* El escenario de los tooltips ricos tiene dos celdas. A ≤30rem se
+         apilan para que el ancla quede centrada y la burbuja estática
+         (`--open`) no se salga del viewport. La burbuja abierta puede
+         superponerse a la celda anterior: es el estado abierto de la demo,
+         no contenido que deba leerse a la vez. */
+      @media (max-width: 30rem) {
+        .stage--tall {
+          flex-direction: column;
+          /* El escenario recorta en horizontal para que un `--start/--end`
+             no abra scroll. Aquí las celdas se apilan y la burbuja rica,
+             más ancha que el escenario a 320/360, debe verse entera. */
+          overflow-x: visible;
+        }
+      }
+
       .cell {
         display: grid;
         justify-items: center;
