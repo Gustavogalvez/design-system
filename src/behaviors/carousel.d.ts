@@ -1,10 +1,13 @@
 /**
- * Carousel — centra la tarjeta que recibe el foco en `.m3-carousel`.
- * Sin eventos ni opciones.
+ * Carousel — centra la tarjeta enfocada y sincroniza los puntos.
+ *
+ * Los puntos (`.m3-carousel__dots`) marcan con `aria-current="true"` el
+ * elemento con más superficie visible. Solo se sincronizan si hay un punto por
+ * elemento. Sin eventos ni opciones; el parallax vive en el CSS.
  */
 
 export interface CarouselController {
-  /** Retira el listener de `focusin`. */
+  /** Retira el listener de `focusin`, el observer de puntos y restaura `aria-current`. */
   destroy(): void;
 }
 

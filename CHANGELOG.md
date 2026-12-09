@@ -20,6 +20,11 @@ y versionado [SemVer](https://semver.org/lang/es/).
   de altura (el borde inferior queda anclado), snap por distancia o velocidad y
   supresión del clic posterior. Un gesto corto no cambia la altura; clic y
   Enter siguen alternando. Tests en Chromium, Firefox y WebKit.
+- Carousel: los puntos de posición marcan con `aria-current` el elemento con
+  más superficie visible (sirve para hero, hero centrado y RTL) y lo restauran
+  al destruir el behavior; la imagen lleva un parallax ligado al scroll
+  (`animation-timeline: view(inline)`), invertido en RTL y apagado con
+  movimiento reducido.
 - Menús (D): submenús anidados con `aria-haspopup="menu"`, apertura con
   flecha hacia el final del eje (se refleja en RTL) o clic, cierre con la
   flecha contraria/Escape y devolución del foco; un solo submenú abierto por
@@ -41,9 +46,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 133 (15 capturas + 118 Chromium).
-- `npm run test:ci` → 205.
-- `npm run test:matrix` → 220.
+- `npm run test:visual` → 143 (15 capturas + 128 Chromium).
+- `npm run test:ci` → 225.
+- `npm run test:matrix` → 240.
 
 ## 0.17.1 — 2026-12-08
 

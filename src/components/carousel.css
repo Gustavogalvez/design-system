@@ -9,8 +9,9 @@
    Sin JavaScript: el desplazamiento es el nativo de un scroller con
    `overflow-x: auto` + scroll-snap. Rueda, trackpad, táctil y Tab funcionan
    solos; el navegador lleva el elemento enfocado a la vista y el snap lo
-   alinea. Avance automático, sincronía de los puntos al arrastrar y el
-   morphing de tamaño necesitan JS (ver docs/carousel.md).
+   alinea. El parallax son animaciones ligadas al scroll (CSS, opcionales);
+   `behaviors/carousel.js` sincroniza los puntos. Avance automático y morphing
+   de tamaño siguen necesitando JS (ver docs/carousel.md).
    ========================================================================== */
 
 .m3-carousel {
@@ -619,6 +620,37 @@
 .m3-carousel__footer {
   padding-block-start: 4px; /* 4.0.dp entre carrusel y Show all */
   padding-inline: var(--m3-carousel-padding-inline);
+}
+
+/* --- Parallax -------------------------------------------------------------
+   M3 desplaza el contenido de cada elemento con un parallax al entrar y salir
+   del viewport. Las animaciones ligadas al scroll lo hacen en el compositor,
+   sin JS: el soporte es opcional y, sin él, el carrusel queda exactamente como
+   antes. La escala evita que el borde de la imagen asome al desplazarla. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .m3-carousel__media {
+      scale: 1.06;
+      animation: m3-carousel-parallax linear both;
+      animation-timeline: view(inline);
+    }
+
+    /* En RTL la tarjeta entra por el lado contrario: el desplazamiento se
+       invierte para que la imagen siga yendo más despacio que la tarjeta. */
+    .m3-carousel__media:dir(rtl) {
+      animation-direction: reverse;
+    }
+  }
+}
+
+@keyframes m3-carousel-parallax {
+  from {
+    translate: -3% 0;
+  }
+
+  to {
+    translate: 3% 0;
+  }
 }
 
 /* --- Movimiento reducido --------------------------------------------------
