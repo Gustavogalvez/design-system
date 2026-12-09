@@ -292,7 +292,7 @@
   --z-bar: 10;
   --z-rail: 20;
   --z-overlay: 100; /* hojas, drawers, search y overlays sin top layer */
-  --z-snackbar: 110; /* por encima de hojas y menús */
+  --z-snackbar: 110; /* por encima de hojas y overlays; los popover van aparte */
   --z-tooltip: 120; /* última capa: contexto sobre cualquier overlay */
 
   /* Curvas spring (Compose Material3 1.5). La duración es el tiempo de

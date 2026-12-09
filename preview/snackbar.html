@@ -563,9 +563,10 @@
           accesible del cierre va en <code>aria-label</code>, y la etiqueta de
           la acción en <code>__action-label</code>: es el nodo que recorta con
           puntos suspensivos cuando no cabe (un texto suelto se corta a
-          seco). El temporizador de 4–10 s, el cierre y la acción se
-          implementan en el consumidor: el CSS no escucha clics ni teclas. Si
-          la snackbar lleva acción, no la cierres automáticamente.
+          seco). El temporizador de 4–10 s, la cola, el cierre y la acción los
+          aporta <code>src/behaviors/snackbar.js</code> (opcional); el CSS no
+          escucha clics ni teclas. Si la snackbar lleva acción, no la cierres
+          automáticamente.
         </p>
       </section>
 

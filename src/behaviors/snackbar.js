@@ -91,7 +91,6 @@ export function initSnackbar(root, options = {}) {
     timer: null,
     exitTimer: null,
     exitHandler: null,
-    frame: 0,
     remaining: 0,
     startedAt: 0,
     pointerInside: false,
@@ -159,10 +158,6 @@ export function initSnackbar(root, options = {}) {
       instance._clearTimer();
       instance.isOpen = false;
       instance.isExiting = true;
-      if (instance.frame) {
-        cancelAnimationFrame(instance.frame);
-        instance.frame = 0;
-      }
       bar.classList.remove(OPEN_CLASS);
 
       instance._waitExit(() => {
@@ -184,12 +179,10 @@ export function initSnackbar(root, options = {}) {
       if (instance.destroyed) return;
       instance.destroyed = true;
       instance._clearTimer();
-      if (instance.frame) cancelAnimationFrame(instance.frame);
       if (instance.exitTimer) clearTimeout(instance.exitTimer);
       if (instance.exitHandler) {
         bar.removeEventListener("transitionend", instance.exitHandler);
       }
-      instance.frame = 0;
       instance.exitTimer = null;
       instance.exitHandler = null;
       instance.queue.length = 0;

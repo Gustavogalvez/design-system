@@ -160,6 +160,7 @@ test("snackbar: default 5 s, persistente, clear, foco y reduced motion", async (
     window.__snackbar.show({ message: "Segunda", timeout: 100 });
     window.__snackbar.clear();
   });
+  expect(await page.evaluate(() => window.__snackbar.queue.length)).toBe(0);
   await page.clock.fastForward(600);
   await page.clock.fastForward(400);
   await expect(bar).toBeHidden();
@@ -175,6 +176,8 @@ test("snackbar: default 5 s, persistente, clear, foco y reduced motion", async (
   await bar.dispatchEvent("pointerenter");
   await bar.dispatchEvent("pointerleave");
   await page.clock.fastForward(500);
+  await page.clock.fastForward(400);
+  await expect(bar).toHaveClass(/m3-snackbar--open/);
   await expect(bar).toBeVisible();
   await page.evaluate(() =>
     document.querySelector('[data-snackbar-demo="simple"]').focus(),
@@ -182,6 +185,23 @@ test("snackbar: default 5 s, persistente, clear, foco y reduced motion", async (
   await page.clock.fastForward(500);
   await page.clock.fastForward(400);
   await expect(bar).toBeHidden();
+
+  // Pausa vencida: si el tiempo ya pasó cuando llega el foco, cierra.
+  await page.clock.fastForward(400);
+  await page.evaluate(() =>
+    window.__snackbar.show({ message: "Pausa tardía", timeout: 80 }),
+  );
+  const latePause = await page.evaluate(() => {
+    const bar = document.querySelector("#snackbar-live .m3-snackbar");
+    const until = performance.now() + 160;
+    while (performance.now() < until) {
+      /* bloquea el hilo para que el timeout venza sin ejecutarse */
+    }
+    bar.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    return { hidden: bar.hidden, exiting: window.__snackbar.isExiting };
+  });
+  expect(latePause.hidden || latePause.exiting).toBe(true);
+  await page.clock.fastForward(400);
 
   // Reduced motion: la cola no espera los 320 ms del fallback.
   await page.emulateMedia({ reducedMotion: "reduce" });
