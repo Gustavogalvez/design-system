@@ -601,8 +601,8 @@ coincida, colócalas primero en el markup.
 `m3-tooltip` simple o `--rich`; `--arrow` añade el caret de 16 × 8 (base ×
 alto) con el color del contenedor. La variante rica conserva
 `surface-container`; el simple, `inverse-surface`. Con el behavior, un toque
-corto abre la burbuja en táctil y se cierra al tocar fuera o con `Esc`; el
-ratón y el teclado mantienen `:hover` y `:focus-visible`.
+corto abre la burbuja en táctil y se cierra al tocarla otra vez, al tocar fuera
+o con `Esc`; el ratón y el teclado mantienen `:hover` y `:focus-visible`.
 
 ### Superficie
 

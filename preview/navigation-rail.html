@@ -180,14 +180,10 @@
         }
       }
 
-      /* En móvil el cuerpo cae a una segunda fila y no cabía en los 26rem
-         fijos: el texto quedaba sobre la página clara. La cáscara crece con
-         las dos filas. */
+      /* A ≤30rem reflow ya hace crecer la cáscara y envuelve el contenido. El
+         rail y el cuerpo no deben estirarse a la altura fija: si no, la
+         segunda fila cae fuera y el texto pierde el fondo del panel. */
       @media (max-width: 30rem) {
-        .dark-panel .shell {
-          block-size: auto;
-        }
-
         .dark-panel .shell > .m3-navigation-rail {
           block-size: auto;
         }

@@ -20,38 +20,49 @@ const cases = [
   },
 ];
 
+const geometryOf = (page, shell, content) =>
+  page.evaluate(
+    ({ shellSelector, contentSelector }) => {
+      const shellElement = document.querySelector(shellSelector);
+      const contentElement = document.querySelector(contentSelector);
+      if (!shellElement || !contentElement) return null;
+      const shellRect = shellElement.getBoundingClientRect();
+      const contentRect = contentElement.getBoundingClientRect();
+      return {
+        shellBottom: shellRect.bottom,
+        contentBottom: contentRect.bottom,
+        fits: contentRect.bottom <= shellRect.bottom + 1,
+        blockSize: getComputedStyle(shellElement).blockSize,
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      };
+    },
+    { shellSelector: shell, contentSelector: content },
+  );
+
 for (const { file, shell, content } of cases) {
   test(`móvil: ${file} mantiene el texto dentro del panel y sin contraste grave`, async ({
     page,
   }) => {
     await page.goto(`/preview/${file}`, { waitUntil: "networkidle" });
 
-    const geometry = await page.evaluate(
-      ({ shellSelector, contentSelector }) => {
-        const shell = document.querySelector(shellSelector);
-        const content = document.querySelector(contentSelector);
-        if (!shell || !content) return null;
-        const shellRect = shell.getBoundingClientRect();
-        const contentRect = content.getBoundingClientRect();
-        return {
-          shellBottom: shellRect.bottom,
-          contentBottom: contentRect.bottom,
-          fits: contentRect.bottom <= shellRect.bottom + 1,
-        };
-      },
-      { shellSelector: shell, contentSelector: content },
-    );
-    expect(geometry, "faltan el panel o el contenido").not.toBeNull();
-    expect(geometry, JSON.stringify(geometry)).toMatchObject({ fits: true });
+    for (const width of [320, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.waitForTimeout(150);
+      const geometry = await geometryOf(page, shell, content);
+      expect(geometry, "faltan el panel o el contenido").not.toBeNull();
+      expect(geometry, `${width}px ${JSON.stringify(geometry)}`).toMatchObject({
+        fits: true,
+        innerWidth: width,
+      });
+      expect(
+        geometry.scrollWidth,
+        `${width}px ${JSON.stringify(geometry)}`,
+      ).toBeLessThanOrEqual(width + 1);
+    }
 
-    const pageWidth = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-    }));
-    expect(pageWidth.scrollWidth, JSON.stringify(pageWidth)).toBeLessThanOrEqual(
-      pageWidth.innerWidth + 1,
-    );
-
+    await page.setViewportSize({ width: 360, height: 844 });
+    await page.waitForTimeout(150);
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"])
       .analyze();
@@ -62,5 +73,14 @@ for (const { file, shell, content } of cases) {
         nodes: violation.nodes.length,
       })),
     ).toEqual([]);
+
+    // A partir de 480 px la cáscara vuelve a su altura fija de escritorio.
+    await page.setViewportSize({ width: 600, height: 900 });
+    await page.waitForTimeout(150);
+    const desktop = await geometryOf(page, shell, content);
+    expect(desktop).not.toBeNull();
+    expect(desktop.blockSize).toMatch(/^\d+(\.\d+)?px$/);
+    expect(Number.parseFloat(desktop.blockSize)).toBeGreaterThan(300);
+    expect(desktop.scrollWidth).toBeLessThanOrEqual(601);
   });
 }
