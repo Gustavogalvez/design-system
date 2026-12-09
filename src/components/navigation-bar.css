@@ -270,11 +270,6 @@
   min-inline-size: 0;
 }
 
-.m3-navigation-bar--horizontal .m3-navigation-bar__destination {
-  inline-size: 100%;
-  min-inline-size: 0;
-}
-
 .m3-navigation-bar--horizontal .m3-navigation-bar__label {
   inline-size: 100%;
   max-inline-size: 100%;
@@ -294,7 +289,8 @@
   /* ItemActiveIndicatorIconLabelSpace 4.0.dp: separación entre icono y
      etiqueta cuando ambos viven dentro del indicador. */
   gap: var(--m3-navigation-bar-icon-label-space);
-  inline-size: auto;
+  inline-size: 100%;
+  min-inline-size: 0;
   min-block-size: 48px; /* target mínimo */
   padding-block: 0;
   padding-inline: 16px; /* ActiveIndicatorLeading/TrailingSpace 16.0.dp */

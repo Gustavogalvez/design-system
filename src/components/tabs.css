@@ -52,6 +52,7 @@
    aunque el contenido se desplace. */
 
 .m3-tabs__scroller {
+  --m3-tabs-fade: 24px;
   position: relative;
   box-sizing: border-box;
   max-inline-size: 100%;
@@ -341,10 +342,6 @@
 /* --- Afordancia de borde -------------------------------------------------
    El behavior marca el extremo con contenido pendiente; sin JS no hay fade.
    La máscara recorta solo el borde, no el contenido. */
-.m3-tabs__scroller {
-  --m3-tabs-fade: 24px;
-}
-
 .m3-tabs__scroller.m3-tabs--scroll-start {
   -webkit-mask-image: linear-gradient(
     to right,
