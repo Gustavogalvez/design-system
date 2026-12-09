@@ -7,7 +7,7 @@ Apache License 2.0 (ver `LICENSE.txt`). **No forman parte del paquete npm**:
 
 ## Regenerar los iconos
 
-1. Inventario real: abrir las 45 páginas y recoger el texto de los elementos
+1. Inventario real: abrir las 47 páginas y recoger el texto de los elementos
    cuya familia calculada sea `Material Symbols Outlined` (incluye los iconos
    que inyectan los behaviors). Los literales de `src/behaviors/*.js` también
    cuentan.

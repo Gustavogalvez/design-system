@@ -11,13 +11,13 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 116 pruebas y Playwright 272 en la matriz (15 capturas + 144 Chromium + 14 Firefox + 99 WebKit); `test:ci` 257.
+La suite pasa 116 pruebas y Playwright 276 en la matriz (15 capturas + 146 Chromium + 14 Firefox + 101 WebKit); `test:ci` 261.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
 | Prioridad | Brecha | Por qué importa |
 |---|---|---|
-| **P3** | Cobertura y exactitud | Lector de pantalla real; el resto de cobertura P3 está cerrada. |
+| **P3** | Cobertura y exactitud | Lector de pantalla real, previews de estados y comparativa con kits web. |
 
 **Decisión recomendada:** no perseguir paridad pixel a pixel con Compose. Los
 P1 de motion (0.7.0), button group (0.8.0), wavy progress + shapes (0.9.0) y
@@ -148,7 +148,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **E. Calidad** | **Hecho en 0.11.0**: ejes `GRAD`/`wdth`/`slnt`, preview, fixture visual y capturas Playwright (7), docs y release. | Suite 77/77 + 7 capturas en 0.11.0; matriz en 0.12.1; pendiente lector de pantalla real. |
 | **F. Time scroll** | **Hecho en 0.12.0**: columnas 100×120 con slot 52, snap, teclado, periodo y `time-scroll.js`; sin bucle infinito. | Tests puros y Playwright (6) en Chromium, Firefox y WebKit; axe WCAG 2.1 A/AA; pendiente lector de pantalla real. |
 | **G. Matriz y CI** | **Hecho en 0.12.1–0.12.2**: Playwright en Chromium/Firefox/WebKit, axe, workflow de GitHub Actions (unitarios + `test:ci`), caché y artefactos. | 92/92 en local; CI verde en push y PR; sin capturas pixel en CI (puerta local). |
-| **H. Accesibilidad** | **Hecho en 0.13.0**: axe en 45 páginas, 7 overlays con foco/Tab/Escape/retorno y regiones con scroll alcanzables. | `test:visual` 80; `test:ci` 83; pendiente lector de pantalla real. |
+| **H. Accesibilidad** | **Hecho en 0.13.0**: axe en 47 páginas, 7 overlays con foco/Tab/Escape/retorno y regiones con scroll alcanzables. | `test:visual` 80; `test:ci` 83; pendiente lector de pantalla real. |
 | **I. Vectores exactos** | **Hecho en 0.14.0**: 35 formas exactas opt-in, siluetas del loading muestreadas de los cubics y drag handle independiente. | 95/95; `test:matrix` 92; bottom app bar no (sin producto). |
 | **J. Alto contraste** | **Hecho en 0.15.0, corregido en 0.16.0 (A4)**: `prefers-contrast: more` (textos, rellenos de rol y contenedores ≥7:1, foco 4 px, bordes) y `forced-colors` en `src/contrast.css`. | 114/114; `contrast.spec.mjs` mide filled/tonal, los cuatro roles y sus contenedores; captura de alto contraste regenerada. |
 | **K. Capturas del time picker** | **Hecho en 0.15.1**: 6 referencias (esfera vibrant/clara, entrada, scroll y 320) en Chromium. | 95/95; `test:visual` 86; `test:matrix` 98. |
@@ -156,7 +156,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **P. Auditoría C3** | **Hecho**: `SECURITY.md` (reporte privado por Advisories), `CODE_OF_CONDUCT.md`, plantillas de issue/PR, Dependabot semanal y workflow visual manual; bottom app bar y docs internas documentados como fuera de alcance. | Sin cambios de test; CI y release verdes. |
 | **O. Auditoría C2** | **Hecho**: sin variables sin usar ni asignaciones inútiles (ESLint), 20 selectores duplicados eliminados (Stylelint) y ambos lints en CI; deshabilitados (3,06:1, exención 1.4.3), tracking ±0,05 px y `corner-full` 999 documentados. | 114/114; `lint:js` y `lint:css` verdes; `test:matrix` 180. |
 | **N. Auditoría C1** | **Hecho**: alias `./components/*` y `./behaviors/*`, presupuesto `npm run size` (CSS 182,9/200 KiB, JS 67,5/75 KiB, tarball ≈325/400 KiB) en CI y en `release:check`, y decisión de no publicar `dist`/tipos (CSS-only, sin `attw`). | 114/114; `publint --strict` verde; `size` en CI. |
-| **M. Auditoría B2** | **Hecho (B2a y B2b)**: `html-validate` en CI, 41 botones y 32 inputs con `type`, 22 formularios con submit, `inert` en el rail, licencia MIT/Apache aclarada y reflow a 320 px + 200 % en las 45 páginas (0 desbordes, antes 26). | 114/114; `validate:html` 0 errores (9 avisos); `test:matrix` 180. |
+| **M. Auditoría B2** | **Hecho (B2a y B2b)**: `html-validate` en CI, 41 botones y 32 inputs con `type`, 22 formularios con submit, `inert` en el rail, licencia MIT/Apache aclarada y reflow a 320 px + 200 % en las 47 páginas (0 desbordes, antes 26). | 114/114; `validate:html` 0 errores (9 avisos); `test:matrix` 180. |
 | **L. Auditoría 0.15.1** | **Hecho en 0.16.0 (A5/5) y B1**: diálogo con scroll, 20 behaviors, axe WCAG 2.2 en Chromium/WebKit, `prefers-contrast` ≥7:1, release con Trusted Publishing, demo sin Google Fonts y fase C completa (C1–C3). | 114/114; `test:matrix` 180; release `v0.17.0`; Lighthouse 702 KiB, 0 externos y CLS 0. |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
@@ -193,8 +193,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **272** en Chromium/Firefox/WebKit; `test:ci` 257.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (257: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **276** en Chromium/Firefox/WebKit; `test:ci` 261.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (261: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.
@@ -211,7 +211,7 @@ y deja todas las violaciones y los `incomplete` en
 `a11y.spec.mjs` corre en **Chromium y WebKit**; Firefox sigue cubriendo
 comportamiento y scroll.
 
-Tras A3: **0 violaciones** (WCAG y best-practice) en las 45 páginas en ambos
+Tras A3: **0 violaciones** (WCAG y best-practice) en las 47 páginas en ambos
 motores y **`target-size` en 0**. Las regresiones de F-13 que se corrigieron:
 
 | Página | Antes | Ahora |
@@ -255,4 +255,4 @@ nombre accesible es «Cuenta de Ana» y la inicial «A» es decorativa
 |---|---|---|
 | **2.4.11** Foco no oculto (mínimo) | foco programático en cada control de los dos demos de app bar con scroll; el centro del control no puede ser otro elemento (`elementFromPoint`) | 0 controles tapados |
 | **3.3.7** Entrada redundante | el paquete no incluye flujos multi-paso; los formularios de las previews no vuelven a pedir un dato ya aportado | no aplica |
-| **1.4.12** Espaciado de texto | overrides de 1.5 de línea, 0.12 de letra, 0.16 de palabra y 2 de párrafo en las 45 páginas, comparando recortes antes/después | sin recortes nuevos salvo el clamp de 2 líneas del carrusel (texto completo en `title`), el dial del time picker (overflow visible) y la elipsis documentada de la acción de snackbar |
+| **1.4.12** Espaciado de texto | overrides de 1.5 de línea, 0.12 de letra, 0.16 de palabra y 2 de párrafo en las 47 páginas, comparando recortes antes/después | sin recortes nuevos salvo el clamp de 2 líneas del carrusel (texto completo en `title`), el dial del time picker (overflow visible) y la elipsis documentada de la acción de snackbar |

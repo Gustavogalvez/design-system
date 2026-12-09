@@ -776,7 +776,7 @@ behaviors ≤ 75 KiB, tarball ≤ 400 KiB y desempaquetado ≤ 1,5 MiB.
 `lint:js` (ESLint) vigila variables sin usar y asignaciones inútiles; `lint:css`
 (Stylelint) impide selectores duplicados.
 
-`validate:html` pasa `html-validate` sobre las 45 páginas con
+`validate:html` pasa `html-validate` sobre las 47 páginas con
 `.htmlvalidate.json`: quedan activas las reglas de estructura, referencias y
 accesibilidad. Se desactivan las de estilo (`void-style`, `doctype-style`,
 `no-inline-style`, `no-trailing-whitespace`), `prefer-native-element` (controles
@@ -787,7 +787,7 @@ ARIA que la 1.2 marca como obsoletos (`aria-disabled` en contenedores,
 `aria-invalid` en radios) quedan como **aviso** (tope 9: un aviso más rompe
 `validate:html`), no como error.
 
-El test de **reflow** recorre las 45 páginas a 320 px con el texto al 200 % y
+El test de **reflow** recorre las 47 páginas a 320 px con el texto al 200 % y
 falla si la página gana scroll horizontal (WCAG 1.4.10 y 1.4.4); `preview/reflow.css`
 hace que los contenedores cedan, el código largo se parta y `pre`/tablas
 conserven su scroll propio.
@@ -810,7 +810,7 @@ repetido y reduced motion. En Firefox/WebKit se comprueba geometría y estado
 real (campos, slot de 52, `scrollTop` con tolerancia de snap), no píxeles.
 El time picker suma 6 referencias propias (esfera vibrant, esfera clara,
 entrada, scroll y ambos a 320). Axe comprueba WCAG 2.1 y 2.2 A/AA sobre las 45
-páginas (43 previews, portada y galería) en **Chromium y WebKit**, con
+páginas (45 previews, portada y galería) en **Chromium y WebKit**, con
 `target-size` activo, y falla con **cualquier** violación (WCAG y
 best-practice). Las violaciones y los `incomplete` quedan en
 `ds-reports/axe-annex/<motor>/<página>.json` para revisarlos (ver
@@ -825,15 +825,15 @@ La suite visual, `validate:html` y `lint:css` requieren Node 22.22+ (Playwright 
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (257 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (261 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
 el scroll/drag en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **272** pruebas (15 capturas,
-144 Chromium, 14 Firefox y 99 WebKit); `test:visual` ejecuta 159 y `test:ci` 257.
+regenerar las capturas de Chromium. La matriz suma **276** pruebas (15 capturas,
+146 Chromium, 14 Firefox y 101 WebKit); `test:visual` ejecuta 161 y `test:ci` 261.
 
 ## Empaquetado
 
