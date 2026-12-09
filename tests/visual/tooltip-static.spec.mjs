@@ -6,11 +6,11 @@ import { expect, test } from "@playwright/test";
 // apila las celdas y el ancla queda centrada.
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-test("tooltip rico estático: cabe en el viewport de 320 a 430", async ({ page }) => {
+test("tooltip rico estático: cabe entero de 320 a 600", async ({ page }) => {
   await page.goto("/preview/tooltip.html", { waitUntil: "networkidle" });
   const tooltip = page.locator("#tt-rico-open");
 
-  for (const width of [320, 360, 390, 430]) {
+  for (const width of [320, 360, 390, 430, 480, 481, 490, 500, 505]) {
     await page.setViewportSize({ width, height: 844 });
     await page.waitForTimeout(150);
     await tooltip.scrollIntoViewIfNeeded();
@@ -37,7 +37,7 @@ test("tooltip rico estático: cabe en el viewport de 320 a 430", async ({ page }
         opacity: style.opacity,
         clippedPx,
         scrollWidth: document.documentElement.scrollWidth,
-        innerWidth: window.innerWidth,
+        clientWidth: document.documentElement.clientWidth,
         innerHeight: window.innerHeight,
       };
     });
@@ -47,7 +47,7 @@ test("tooltip rico estático: cabe en el viewport de 320 a 430", async ({ page }
     expect(geometry.opacity, `${width}px ${JSON.stringify(geometry)}`).toBe("1");
     expect(geometry.left, `${width}px ${JSON.stringify(geometry)}`).toBeGreaterThanOrEqual(-1);
     expect(geometry.right, `${width}px ${JSON.stringify(geometry)}`).toBeLessThanOrEqual(
-      geometry.innerWidth + 1,
+      geometry.clientWidth + 1,
     );
     expect(geometry.top, `${width}px ${JSON.stringify(geometry)}`).toBeGreaterThanOrEqual(-1);
     expect(geometry.bottom, `${width}px ${JSON.stringify(geometry)}`).toBeLessThanOrEqual(
@@ -56,7 +56,9 @@ test("tooltip rico estático: cabe en el viewport de 320 a 430", async ({ page }
     expect(geometry.clippedPx, `${width}px ${JSON.stringify(geometry)}`).toBeLessThanOrEqual(
       0.5,
     );
-    expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.innerWidth + 1);
+    expect(geometry.scrollWidth, `${width}px ${JSON.stringify(geometry)}`).toBeLessThanOrEqual(
+      geometry.clientWidth + 1,
+    );
   }
 
   // A 600 px el escenario vuelve a su fila de escritorio y la burbuja sigue
@@ -68,10 +70,10 @@ test("tooltip rico estático: cabe en el viewport de 320 a 430", async ({ page }
     const rect = element.getBoundingClientRect();
     return {
       right: rect.right,
-      innerWidth: window.innerWidth,
+      clientWidth: document.documentElement.clientWidth,
       stageDirection: getComputedStyle(element.closest(".stage")).flexDirection,
     };
   });
   expect(desktop.stageDirection).toBe("row");
-  expect(desktop.right).toBeLessThanOrEqual(desktop.innerWidth + 1);
+  expect(desktop.right).toBeLessThanOrEqual(desktop.clientWidth + 1);
 });

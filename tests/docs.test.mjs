@@ -35,6 +35,14 @@ function markdownFiles(directory) {
   });
 }
 
+test("la versión de respaldo de la portada coincide con package.json", () => {
+  const pkg = JSON.parse(readFileSync(`${root}package.json`, "utf8"));
+  const html = readFileSync(`${root}preview.html`, "utf8");
+  const match = html.match(/data-version[^>]*>\s*([^<]+?)\s*</);
+  assert.ok(match, "no se encontró data-version en preview.html");
+  assert.equal(match[1].trim(), pkg.version);
+});
+
 test("los .md del repo no exponen rutas absolutas de una máquina", () => {
   const files = markdownFiles(root);
   assert.ok(files.length > 0, "no se encontraron .md");

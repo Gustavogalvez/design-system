@@ -9,14 +9,17 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 - Demo (M-04): el ejemplo de tooltip rico abierto por CSS (`--open`) se salía
   del viewport en WebKit a 390 px porque su celda quedaba a la derecha del
-  escenario. A ≤30rem las celdas se apilan, el ancla queda centrada y el
-  escenario deja de recortar en horizontal: la burbuja cabe entera de 320 a
-  430 px. Solo afecta a la preview; el
-  behavior ya recolocaba la burbuja en el uso real. Test en Chromium y WebKit.
+  escenario. A ≤30rem las celdas se apilan y, hasta 600 px, el escenario deja
+  de recortar en horizontal: la burbuja estática (`#tt-rico-open`) cabe entera
+  de 320 a 600 px, incluida la banda 481–505. Solo afecta a la preview; el
+  behavior ya recolocaba la burbuja en el uso real. Test en Chromium y WebKit
+  a 320/360/390/430/480/481/490/500/505 y 600.
+- Portada: la versión de respaldo sin JavaScript pasa a 0.17.1 y un test la
+  contrasta con `package.json` para que no vuelva a quedarse atrás.
 
 ### Verificación
 
-- `npm test` → 114/114.
+- `npm test` → 115/115.
 - `npm run test:visual` → 119 (15 capturas + 104 Chromium).
 - `npm run test:ci` → 173.
 - `npm run test:matrix` → 188.
