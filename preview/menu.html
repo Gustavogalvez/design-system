@@ -385,6 +385,43 @@
                   </button>
                 </div>
 
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitem"
+                  data-m3-menu-trigger
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="menu-sub-nivel2b"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-icon" aria-hidden="true">download</span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Exportar</span>
+                  </span>
+                  <span class="m3-menu__trailing m3-icon" aria-hidden="true">chevron_right</span>
+                </button>
+
+                <div
+                  class="m3-menu m3-menu--submenu"
+                  id="menu-sub-nivel2b"
+                  role="menu"
+                  popover="manual"
+                  aria-label="Exportar como"
+                >
+                  <button class="m3-menu__item" type="button" role="menuitem">
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">PDF</span>
+                    </span>
+                  </button>
+                  <button class="m3-menu__item" type="button" role="menuitem">
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Markdown</span>
+                    </span>
+                  </button>
+                </div>
+
                 <button class="m3-menu__item" type="button" role="menuitem">
                   <span class="m3-menu__leading">
                     <span class="m3-icon" aria-hidden="true">delete</span>
@@ -1016,9 +1053,10 @@
             <strong>Fuera de esta pista:</strong> el tema <em>vibrant</em> del
             kit (contenedor <code>tertiary-container</code> y seleccionado
             <code>tertiary</code>/<code>on-tertiary</code>) no se publica: el
-            paquete mantiene un único mapeo estándar. Del submenú, el kit solo
-            documenta el movimiento, sin componente; aquí queda la flecha
-            <code>chevron_right</code> como señal, sin motor de submenús.
+            paquete mantiene un único mapeo estándar. El submenú sigue la guía
+            del kit (anidado, con la flecha <code>chevron_right</code> como
+            señal) y lo resuelve <code>behaviors/menu.js</code>: cada nivel es
+            un menú independiente que abre con flecha hacia el final del eje.
           </p>
         </div>
       </section>

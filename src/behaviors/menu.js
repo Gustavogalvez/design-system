@@ -63,10 +63,14 @@ function resolveTrigger(root) {
 
 function resolveMenu(trigger) {
   const id = trigger.getAttribute("aria-controls");
-  if (id) {
-    const byId = trigger.ownerDocument.getElementById(id);
-    if (byId) return byId;
+  const byId = id ? trigger.ownerDocument.getElementById(id) : null;
+  /* Un ítem anidado solo puede apuntar a un menú que no lo contenga: el
+     fallback por ancestro devolvería su propio menú padre, crearía un segundo
+     controlador sobre él y le cambiaría el posicionamiento. */
+  if (trigger.closest('[role="menu"], .m3-menu')) {
+    return byId && !byId.contains(trigger) ? byId : null;
   }
+  if (byId) return byId;
   const anchor = trigger.closest(".m3-menu-anchor");
   return (
     anchor?.querySelector("[popover], .m3-menu") ??
@@ -147,7 +151,10 @@ export function initMenu(root) {
   }
   trigger.setAttribute("aria-expanded", "false");
   if (!menu.hasAttribute("role")) menu.setAttribute("role", "menu");
-  const isSubmenu = Boolean(trigger.closest('[role="menu"]'));
+  /* La clase se mira además del rol: el padre puede inicializarse después y
+     todavía no tener `role`. */
+  const isSubmenu = Boolean(trigger.closest('[role="menu"], .m3-menu'));
+  const addedSubmenuClass = isSubmenu && !menu.classList.contains("m3-menu--submenu");
   if (isSubmenu) menu.classList.add("m3-menu--submenu");
 
   let anchorName = "";
@@ -231,6 +238,16 @@ export function initMenu(root) {
        o abajo. */
     if (isSubmenu) {
       menu.dataset.m3MenuSide = "inline";
+      /* Solo un submenú abierto por padre: el hermano anterior se cierra. */
+      for (const sibling of ALL) {
+        if (
+          sibling !== controller &&
+          sibling.isOpen &&
+          sibling.parent === controller.parent
+        ) {
+          sibling.close({ returnFocus: false });
+        }
+      }
     } else {
       const space = roomAroundTrigger();
       menu.dataset.m3MenuSide =
@@ -336,6 +353,13 @@ export function initMenu(root) {
         ? triggerRect.top - gap - rect.height
         : triggerRect.bottom + gap;
       dy = targetTop - rect.top;
+    } else if (submenu) {
+      /* El submenú se ancla al ítem: si su caja se sale por abajo, se sube lo
+         justo para que el último ítem siga alcanzable. */
+      const overflowBottom = rect.bottom - (view.innerHeight - margin);
+      if (overflowBottom > 0) {
+        dy = -Math.min(overflowBottom, Math.max(0, rect.top - margin));
+      }
     }
 
     if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
@@ -353,15 +377,20 @@ export function initMenu(root) {
         : "left";
   }
 
-  function closeMenu({ returnFocus = true } = {}) {
-    if (!open) return;
-
-    /* Un submenú abierto pertenece a este menú: se cierra antes que el padre. */
+  /* Un submenú abierto pertenece a este menú: se cierra antes que el padre,
+     también cuando el popover se cierra por fuera (`hidePopover`). */
+  function closeChildren() {
     for (const other of ALL) {
       if (other !== controller && other.parent === controller && other.isOpen) {
         other.close({ returnFocus: false });
       }
     }
+  }
+
+  function closeMenu({ returnFocus = true } = {}) {
+    if (!open) return;
+
+    closeChildren();
 
     open = false;
     const openIndex = OPEN.indexOf(controller);
@@ -426,11 +455,14 @@ export function initMenu(root) {
       item.focus();
       return;
     }
-    const parent = controller.parent;
+    /* Elegir en un submenú cierra la cadena completa y devuelve el foco al
+       disparador superior; no solo al padre inmediato. */
+    const ancestors = [];
+    for (let ancestor = controller.parent; ancestor; ancestor = ancestor.parent) {
+      ancestors.push(ancestor);
+    }
     closeMenu();
-    /* Elegir en un submenú cierra también el menú padre y devuelve el foco
-       a su disparador. */
-    if (parent) parent.close();
+    for (const ancestor of ancestors) ancestor.close();
   }
 
   // --- Listeners ---------------------------------------------------------
@@ -473,6 +505,14 @@ export function initMenu(root) {
     if (!open || event.defaultPrevented) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
 
+    /* El evento burbujea del submenú al padre: sin este filtro el type-ahead y
+       las flechas movían el foco a un ítem del menú equivocado. */
+    const owner =
+      event.target instanceof Element
+        ? event.target.closest('[role="menu"], .m3-menu')
+        : null;
+    if (owner !== menu) return;
+
     // Tab cierra y deja que el foco siga su orden natural desde el disparador.
     if (event.key === "Tab") {
       closeMenu();
@@ -506,7 +546,17 @@ export function initMenu(root) {
       target instanceof Element ? target.closest(ITEM_SELECTOR) : null;
     if (!item || !menu.contains(item)) return;
 
-    if (event.key === "ArrowRight" && item.getAttribute("aria-haspopup") === "menu") {
+    /* En RTL el submenú abre hacia la izquierda: la flecha que abre es la
+       que apunta al final del eje, y la que cierra apunta al inicio. */
+    const rtl = getComputedStyle(menu).direction === "rtl";
+    const openKey = rtl ? "ArrowLeft" : "ArrowRight";
+    const closeKey = rtl ? "ArrowRight" : "ArrowLeft";
+
+    if (
+      event.key === openKey &&
+      item.getAttribute("aria-haspopup") === "menu" &&
+      !isDisabled(item)
+    ) {
       const child = childController(item);
       if (child) {
         event.preventDefault();
@@ -515,7 +565,7 @@ export function initMenu(root) {
       }
     }
 
-    if (event.key === "ArrowLeft" && isSubmenu) {
+    if (event.key === closeKey && isSubmenu) {
       event.preventDefault();
       closeMenu();
       return;
@@ -555,7 +605,9 @@ export function initMenu(root) {
     const target = event.target;
     const item =
       target instanceof Element ? target.closest(ITEM_SELECTOR) : null;
-    if (!item || !menu.contains(item)) return;
+    /* Un clic en un submenú no lo activa su menú padre: sin este filtro se
+       emitía un `m3-menu-select` extra en cada ancestro. */
+    if (!item || item.closest('[role="menu"], .m3-menu') !== menu) return;
 
     // M3: un ítem deshabilitado puede enfocarse, pero no se activa.
     if (isDisabled(item)) {
@@ -593,9 +645,12 @@ export function initMenu(root) {
 
   function onDocumentKeyDown(event) {
     if (!open || event.key !== "Escape") return;
-    /* Solo el menú abierto más profundo consume el Escape; el padre queda
-       abierto y el siguiente Escape lo cierra. */
-    if (OPEN[OPEN.length - 1] !== controller) return;
+    /* Solo el menú abierto más profundo del documento consume el Escape; el
+       padre queda abierto y el siguiente Escape lo cierra. Filtrar por
+       documento evita que un menú de un iframe robe el Escape del padre. */
+    const doc = menu.ownerDocument;
+    const deepest = [...OPEN].reverse().find((entry) => entry.menu.ownerDocument === doc);
+    if (deepest !== controller) return;
     event.preventDefault();
     event.stopPropagation();
     closeMenu();
@@ -604,6 +659,7 @@ export function initMenu(root) {
   // Si el popover se cierra por otra vía (hidePopover externo), sincroniza.
   function onToggle(event) {
     if (event.newState !== "closed" || !open) return;
+    closeChildren();
     open = false;
     const openIndex = OPEN.indexOf(controller);
     if (openIndex !== -1) OPEN.splice(openIndex, 1);
@@ -663,6 +719,7 @@ export function initMenu(root) {
         trigger.style.removeProperty("anchor-name");
         menu.style.removeProperty("position-anchor");
       }
+      if (addedSubmenuClass) menu.classList.remove("m3-menu--submenu");
 
       const openIndex = OPEN.indexOf(controller);
       if (openIndex !== -1) OPEN.splice(openIndex, 1);

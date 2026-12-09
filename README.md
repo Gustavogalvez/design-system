@@ -315,6 +315,13 @@ mantiene, cierra el menú en single (multiple permanece abierto) y emite
 `m3-menu-select` con `{item, value, checked}`. Un radio dentro de un menú
 multiple no alterna: usa checkbox para multiselección.
 
+Un ítem con `aria-haspopup="menu"` y `aria-controls` a otro `role="menu"`
+abre un **submenú**: la flecha hacia el final del eje (o el clic) lo abre y
+enfoca su primer ítem; la flecha contraria o `Escape` lo cierran y devuelven
+el foco. Solo hay un submenú abierto por menú, el padre cierra sus hijos y
+seleccionar un ítem cierra toda la cadena. El submenú se coloca al lado del
+ítem con anchor positioning; sin ese soporte usa posición absoluta.
+
 ### Search
 
 ```html
@@ -780,15 +787,15 @@ La suite visual, `validate:html` y `lint:css` requieren Node 22.22+ (Playwright 
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (193 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (205 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
 el scroll/drag en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **208** pruebas (15 capturas,
-112 Chromium, 14 Firefox y 67 WebKit); `test:visual` ejecuta 127 y `test:ci` 193.
+regenerar las capturas de Chromium. La matriz suma **220** pruebas (15 capturas,
+118 Chromium, 14 Firefox y 73 WebKit); `test:visual` ejecuta 133 y `test:ci` 205.
 
 ## Empaquetado
 

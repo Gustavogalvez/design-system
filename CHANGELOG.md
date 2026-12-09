@@ -21,9 +21,12 @@ y versionado [SemVer](https://semver.org/lang/es/).
   supresión del clic posterior. Un gesto corto no cambia la altura; clic y
   Enter siguen alternando. Tests en Chromium, Firefox y WebKit.
 - Menús (D): submenús anidados con `aria-haspopup="menu"`, apertura con
-  flecha derecha o clic, cierre con flecha izquierda/Escape y cierre en
-  cascada al seleccionar; posición al lado del ítem con anchor positioning y
-  fallback. Test en Chromium y WebKit.
+  flecha hacia el final del eje (se refleja en RTL) o clic, cierre con la
+  flecha contraria/Escape y devolución del foco; un solo submenú abierto por
+  padre, cierre en cascada al cerrar el padre por fuera o al seleccionar, y
+  caja acotada al viewport. Un ítem sin destino válido lanza en vez de
+  secuestrar el menú padre. Posición al lado del ítem con anchor positioning y
+  fallback. Tests en Chromium y WebKit.
 - Navegación (C): tabs desplazables marcan con un fade el borde que tiene
   contenido pendiente (clases `m3-tabs--scroll-start/end` desde `tabs.js`);
   la navigation bar horizontal ya no hace scroll (decisión M-03): los
@@ -38,9 +41,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 127 (15 capturas + 112 Chromium).
-- `npm run test:ci` → 193.
-- `npm run test:matrix` → 208.
+- `npm run test:visual` → 133 (15 capturas + 118 Chromium).
+- `npm run test:ci` → 205.
+- `npm run test:matrix` → 220.
 
 ## 0.17.1 — 2026-12-08
 
