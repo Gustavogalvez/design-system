@@ -449,7 +449,13 @@
 .m3-tabs__scroller.m3-tabs--scroll-start.m3-tabs--scroll-end:focus-visible,
 .m3-tabs__scroller:dir(rtl).m3-tabs--scroll-start:focus-visible,
 .m3-tabs__scroller:dir(rtl).m3-tabs--scroll-end:focus-visible,
-.m3-tabs__scroller:dir(rtl).m3-tabs--scroll-start.m3-tabs--scroll-end:focus-visible {
+.m3-tabs__scroller:dir(rtl).m3-tabs--scroll-start.m3-tabs--scroll-end:focus-visible,
+.m3-tabs__scroller.m3-tabs--scroll-start:focus-within,
+.m3-tabs__scroller.m3-tabs--scroll-end:focus-within,
+.m3-tabs__scroller.m3-tabs--scroll-start.m3-tabs--scroll-end:focus-within,
+.m3-tabs__scroller:dir(rtl).m3-tabs--scroll-start:focus-within,
+.m3-tabs__scroller:dir(rtl).m3-tabs--scroll-end:focus-within,
+.m3-tabs__scroller:dir(rtl).m3-tabs--scroll-start.m3-tabs--scroll-end:focus-within {
   -webkit-mask-image: none;
   mask-image: none;
 }
