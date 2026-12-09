@@ -240,8 +240,9 @@
 
 /* --- Ítems horizontales (ventanas medianas) -----------------------------
    Opt-in. La barra baja a 64 (ContainerHeight), el indicador mide 40 de alto
-   con 16 de sangría a cada lado y los destinos no se estiran: conservan su
-   ancho y quedan centrados, con el espacio sobrante en los extremos. */
+   con 16 de sangría a cada lado. No hace scroll (decisión M-03): si los
+   destinos no caben, se encogen y las etiquetas se truncan con puntos
+   suspensivos; el texto completo sigue en el DOM. */
 
 .m3-navigation-bar--horizontal {
   --m3-navigation-bar-height: 64px; /* ContainerHeight 64.0.dp */
@@ -250,32 +251,41 @@
 .m3-navigation-bar--horizontal .m3-navigation-bar__list {
   display: flex;
   align-items: center;
-  /* Centrado cuando cabe; si no, arranca al inicio sin recortar. */
   justify-content: safe center;
-  overflow-x: auto;
+  /* Decisión M-03: la variante horizontal no hace scroll; los destinos se
+     encogen y las etiquetas se truncan. */
+  overflow-x: clip;
   max-inline-size: 100%;
-  /* Un carril desplazable no debe imponer su ancho de contenido a un
-     contenedor dimensionado por contenido (una pista `auto`, un inline-block,
-     una celda). Sin esto, a 320 px los destinos empujaban la página a 354.
-     Con contención en el eje inline ocupa el ancho disponible y desplaza
-     dentro. */
+  /* Contención en el eje inline: la barra no impone su ancho de contenido a
+     un contenedor dimensionado por contenido (pista `auto`, inline-block,
+     celda). A 320 px los destinos se reparten el ancho disponible. */
   contain: inline-size;
-  overscroll-behavior-inline: contain;
-  /* Barra oculta: la clásica suma alto dentro de los 64 publicados y desplaza
-     el indicador. Rueda, trackpad, táctil y Tab siguen funcionando. */
-  scrollbar-width: none;
   gap: var(--space-2); /* separación entre destinos; decisión */
   min-block-size: var(--m3-navigation-bar-height);
   padding-inline: var(--space-2); /* margen exterior mínimo; decisión */
 }
 
-/* Sin barra también en WebKit (Firefox ya la oculta con scrollbar-width). */
-.m3-navigation-bar--horizontal .m3-navigation-bar__list::-webkit-scrollbar {
-  display: none;
+.m3-navigation-bar--horizontal .m3-navigation-bar__item {
+  flex: 0 1 auto;
+  min-inline-size: 0;
 }
 
-.m3-navigation-bar--horizontal .m3-navigation-bar__item {
-  flex: 0 0 auto;
+.m3-navigation-bar--horizontal .m3-navigation-bar__destination {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.m3-navigation-bar--horizontal .m3-navigation-bar__label {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow: hidden;
+  overflow-wrap: normal;
+  hyphens: none;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .m3-navigation-bar--horizontal .m3-navigation-bar__destination {
@@ -290,6 +300,15 @@
   padding-inline: 16px; /* ActiveIndicatorLeading/TrailingSpace 16.0.dp */
   border-radius: var(--md-sys-shape-corner-full);
   align-self: center;
+}
+
+/* En compacto el padding de 16 del indicador deja la etiqueta en ~8 px con
+   cuatro destinos. Se reduce para que las etiquetas cortas se lean enteras
+   sin volver al scroll; el kit mantiene 16 desde 600. */
+@media (width < 600px) {
+  .m3-navigation-bar--horizontal .m3-navigation-bar__destination {
+    padding-inline: 4px;
+  }
 }
 
 .m3-navigation-bar--horizontal .m3-navigation-bar__destination::before,

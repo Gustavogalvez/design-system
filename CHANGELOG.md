@@ -20,6 +20,10 @@ y versionado [SemVer](https://semver.org/lang/es/).
   de altura (el borde inferior queda anclado), snap por distancia o velocidad y
   supresión del clic posterior. Un gesto corto no cambia la altura; clic y
   Enter siguen alternando. Tests en Chromium, Firefox y WebKit.
+- Navegación (C): tabs desplazables marcan con un fade el borde que tiene
+  contenido pendiente (clases `m3-tabs--scroll-start/end` desde `tabs.js`);
+  la navigation bar horizontal ya no hace scroll (decisión M-03): los
+  destinos se encogen y las etiquetas largas se truncan. Tests a 320/390.
 - Snackbar (O-02/O-06): `src/behaviors/snackbar.js` opcional con una sola
   visible, cola, timeout 4–10 s (5 s sin acción; las accionables no se cierran
   solas), pausa con puntero/foco, acción, cierre y `destroy`. Capas
@@ -30,9 +34,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 123 (15 capturas + 108 Chromium).
-- `npm run test:ci` → 185.
-- `npm run test:matrix` → 200.
+- `npm run test:visual` → 126 (15 capturas + 111 Chromium).
+- `npm run test:ci` → 191.
+- `npm run test:matrix` → 206.
 
 ## 0.17.1 — 2026-12-08
 

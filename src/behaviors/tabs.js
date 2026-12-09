@@ -30,6 +30,8 @@
  */
 
 const REGISTRY = new WeakMap();
+const SCROLL_START_CLASS = "m3-tabs--scroll-start";
+const SCROLL_END_CLASS = "m3-tabs--scroll-end";
 
 function findTablist(root) {
   if (!root || typeof root.querySelector !== "function") return null;
@@ -75,6 +77,33 @@ export function initTabs(root, { activation = "manual" } = {}) {
   if (existing) return existing;
 
   const mode = activation === "automatic" ? "automatic" : "manual";
+  const scroller =
+    tablist.closest(".m3-tabs__scroller") ||
+    tablist.closest(".m3-tabs")?.querySelector(".m3-tabs__scroller") ||
+    null;
+
+  /* Fade en el borde con contenido pendiente. Sin scroller (tabs fijas) no
+     hay nada que marcar. */
+  function updateScrollAffordance() {
+    if (!scroller) return;
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    const overflows = max > 1;
+    scroller.classList.toggle(
+      SCROLL_START_CLASS,
+      overflows && scroller.scrollLeft > 1,
+    );
+    scroller.classList.toggle(
+      SCROLL_END_CLASS,
+      overflows && scroller.scrollLeft < max - 1,
+    );
+  }
+
+  let resizeObserver = null;
+  if (scroller && typeof ResizeObserver !== "undefined") {
+    resizeObserver = new ResizeObserver(updateScrollAffordance);
+    resizeObserver.observe(scroller);
+    resizeObserver.observe(tablist);
+  }
 
   /** Aplica selección, roving tabindex y visibilidad de paneles. */
   function sync(selectedTab) {
@@ -141,6 +170,7 @@ export function initTabs(root, { activation = "manual" } = {}) {
     const scroller = tab.closest(".m3-tabs__scroller");
     if (!scroller || scroller.scrollWidth <= scroller.clientWidth) return;
     tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    requestAnimationFrame(updateScrollAffordance);
   }
 
   function onClick(event) {
@@ -248,10 +278,26 @@ export function initTabs(root, { activation = "manual" } = {}) {
       tablist.removeEventListener("click", onClick);
       tablist.removeEventListener("focusin", onFocusIn);
       tablist.removeEventListener("keydown", onKeyDown);
+      if (scroller) {
+        scroller.removeEventListener("scroll", updateScrollAffordance);
+        scroller.classList.remove(SCROLL_START_CLASS, SCROLL_END_CLASS);
+      }
+      if (onResize) view.removeEventListener("resize", onResize);
+      resizeObserver?.disconnect();
       REGISTRY.delete(tablist);
       return true;
     },
   };
+
+  const view = tablist.ownerDocument.defaultView;
+  const onResize = scroller ? () => updateScrollAffordance() : null;
+  if (scroller) {
+    scroller.addEventListener("scroll", updateScrollAffordance, {
+      passive: true,
+    });
+  }
+  if (onResize) view?.addEventListener("resize", onResize, { passive: true });
+  updateScrollAffordance();
 
   REGISTRY.set(tablist, controller);
   return controller;

@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 116 pruebas y Playwright 200 en la matriz (15 capturas + 108 Chromium + 14 Firefox + 63 WebKit); `test:ci` 185.
+La suite pasa 116 pruebas y Playwright 206 en la matriz (15 capturas + 111 Chromium + 14 Firefox + 66 WebKit); `test:ci` 191.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -89,7 +89,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Progress | **Cumple (wavy)** | Linear/circular planos y `--wavy` lineal/circular en `src/components/progress.css` | El wavy lineal no cambia el marcado; el circular exige `<path>` con el `d` ondulado y `pathLength="100"`, documentado y demostrado en la preview. | — |
 | Carousel | **Parcial** | Multi-browse, hero, center-aligned hero y uncontained en `src/components/carousel.css:303-363` | El scroll es nativo; no hay parallax ni física de gesto Android. | P3 |
 | Search | **Cumple (1.5 web)** | Docked, expanded, `--morph` de márgenes, `--contained` y `AppBarWithSearch` en `src/components/search.css` y `app-bar.css` | Compose 1.5 no anima el ancho docked; el morph 24 → 12 es una adaptación web declarada, y `AppBarWithSearch` es Experimental en Compose. | — |
-| Navegación | **Cumple** | Bar, rail y drawer, incluido rail modal en `src/components/navigation-*.css` | — | — |
+| Navegación | **Cumple** | Bar, rail y drawer en `src/components/navigation-*.css`; horizontal sin scroll con etiquetas truncadas; tabs desplazables con fade | — | — |
 | Chips | **Cumple (morph opt-in)** | Variantes y estados en `src/components/chip.css`; `--morph` con ChipShapes 12/8/16 | El chip base conserva el radio 8 del kit; `--morph` reproduce el shape-morphing opt-in de Compose 1.5. El chip de entrada queda fuera. | — |
 | Cards, diálogos, sheets, snackbar, tabs | **Cumple (snackbar con behavior)** | Componentes y estados en `src/components/`; `behaviors/snackbar.js` añade cola, timeout y pausa; capas `--z-snackbar`/`--z-tooltip`. | Decisiones de kit documentadas en la auditoría interna de componentes (no versionada). | — |
 | Text fields | **Cumple (1.5)** | Outlined/filled + `--rounded` (12 en las cuatro esquinas), `--tonal` (reposo, hover y autofill) y `--label-above` (iconos dentro del input, una o varias líneas de etiqueta, y textarea) en `src/components/field.css` | Inside/Cutout siguen siendo los defaults; Above se añade con `--label-above`. `roundedShape` es hardcode 12 en Compose, no token. | — |
@@ -193,8 +193,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **200** en Chromium/Firefox/WebKit; `test:ci` 185.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (185: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **206** en Chromium/Firefox/WebKit; `test:ci` 191.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (191: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

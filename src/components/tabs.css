@@ -338,6 +338,60 @@
   color: var(--md-sys-color-on-surface); /* On surface */
 }
 
+/* --- Afordancia de borde -------------------------------------------------
+   El behavior marca el extremo con contenido pendiente; sin JS no hay fade.
+   La máscara recorta solo el borde, no el contenido. */
+.m3-tabs__scroller {
+  --m3-tabs-fade: 24px;
+}
+
+.m3-tabs__scroller.m3-tabs--scroll-start {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--m3-tabs-fade),
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--m3-tabs-fade),
+    #000 100%
+  );
+}
+
+.m3-tabs__scroller.m3-tabs--scroll-end {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 calc(100% - var(--m3-tabs-fade)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 calc(100% - var(--m3-tabs-fade)),
+    transparent 100%
+  );
+}
+
+.m3-tabs__scroller.m3-tabs--scroll-start.m3-tabs--scroll-end {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--m3-tabs-fade),
+    #000 calc(100% - var(--m3-tabs-fade)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--m3-tabs-fade),
+    #000 calc(100% - var(--m3-tabs-fade)),
+    transparent 100%
+  );
+}
+
 /* --- Desplazable ---------------------------------------------------------
    Ancho por contenido, no repartido: la etiqueta conserva su largo y el
    contenedor desplaza. El padding lateral de 16 ya es el del kit. */
