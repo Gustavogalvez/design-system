@@ -10,6 +10,11 @@
    opt-in: sin atributo, todo queda como antes. La densidad local de un
    componente (p. ej. `.m3-segmented-button--density-1`) gana a la global.
 
+   La API es el atributo. `--m3-density` y `--m3-density-step` son internos:
+   fijarlos sin el atributo no activa la escala. Importa también este archivo
+   (o `index.css`) para que el atributo tenga efecto; los componentes sueltos
+   mantienen su tamaño base por los fallbacks `0px`.
+
    Uso:
      <html data-m3-density="-1">
      <section data-m3-density="-2">…</section>

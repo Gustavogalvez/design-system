@@ -143,7 +143,7 @@
  * (Leading icon top padding 12dp cuando la altura es 88dp o mayor). */
 .m3-list__item--three-line > .m3-list__row {
   align-items: start;
-  padding-block: 12px;
+  padding-block: calc(12px + var(--m3-density-offset, 0px));
 }
 
 /* Una y dos líneas: alineación central, como publica M3. */

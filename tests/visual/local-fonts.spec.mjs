@@ -56,7 +56,7 @@ for (const url of pages) {
   });
 }
 
-test("todos los iconos de las 45 páginas se pintan como glifo", async ({
+test("todos los iconos de las 46 páginas se pintan como glifo", async ({
   page,
 }) => {
   // Un icono que falta en el subset se dibuja como su palabra (mucha más
