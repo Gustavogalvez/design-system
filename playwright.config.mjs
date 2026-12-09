@@ -57,6 +57,8 @@ export default defineConfig({
         "**/local-fonts.spec.mjs",
         "**/forms.spec.mjs",
         "**/reflow.spec.mjs",
+        "**/mobile.spec.mjs",
+        "**/tooltip-touch.spec.mjs",
       ],
     },
     {
@@ -81,6 +83,8 @@ export default defineConfig({
         "**/time-scroll.spec.mjs",
         "**/dialog-scroll.spec.mjs",
         "**/a11y.spec.mjs",
+        "**/mobile.spec.mjs",
+        "**/tooltip-touch.spec.mjs",
       ],
     },
   ],

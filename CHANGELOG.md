@@ -3,6 +3,31 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+Revisión móvil de 0.17.0 (M-01 y M-02).
+
+### Corregido
+
+- Tooltips (M-01): en un puntero táctil no hay `:hover` y el toque no marca
+  `:focus-visible`, así que la burbuja solo se podía abrir con teclado. Ahora un
+  toque corto en el anclaje la abre y otro toque en el anclaje, tocar fuera o
+  `Esc` la cierran; el camino de ratón y teclado no cambia. Test táctil en
+  Chromium y WebKit (dos toques, `Esc`, fuera y arrastre > 10 px).
+- Demos (M-02): en el panel compacto del tema claro (`navigation-drawer`) y en
+  el panel oscuro (`navigation-rail`) el contenido caía a una segunda fila que
+  no cabía en la cáscara de altura fija y el texto quedaba sobre el fondo de la
+  página (axe: 3,01:1 y 2,18:1 a 360/390 px). En móvil esos paneles crecen con
+  el contenido y el texto permanece sobre su superficie. Test de geometría a
+  320/390/430/600 px y axe móvil a 320–430 en Chromium y WebKit.
+
+### Verificación
+
+- `npm test` → 114/114.
+- `npm run test:visual` → 118 (15 capturas + 103 Chromium).
+- `npm run test:ci` → 171.
+- `npm run test:matrix` → 186.
+
 ## 0.17.0 — 2026-12-07
 
 Correcciones de la auditoría 0.15.1 (fases B y C).
