@@ -19,14 +19,14 @@ y versionado [SemVer](https://semver.org/lang/es/).
 - Bottom sheet (O-01): el handle arrastra con captura de puntero y crecimiento
   de altura (el borde inferior queda anclado), snap por distancia o velocidad y
   supresión del clic posterior. Un gesto corto no cambia la altura; clic y
-  Enter siguen alternando. Tests en Chromium y WebKit.
+  Enter siguen alternando. Tests en Chromium, Firefox y WebKit.
 
 ### Verificación
 
 - `npm test` → 115/115.
 - `npm run test:visual` → 120 (15 capturas + 105 Chromium).
-- `npm run test:ci` → 175.
-- `npm run test:matrix` → 190.
+- `npm run test:ci` → 176.
+- `npm run test:matrix` → 191.
 
 ## 0.17.1 — 2026-12-08
 

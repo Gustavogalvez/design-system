@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // O-01: el handle debe arrastrar la hoja y hacer snap entre las dos alturas.
 // Un arrastre corto no es un clic; un arrastre largo termina en la otra altura
 // aunque el puntero se suelte fuera del handle. El clic/Enter sigue alternando.
-test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+test.use({ viewport: { width: 390, height: 844 } });
 
 test("bottom sheet: el handle arrastra con snap y no duplica el clic", async ({
   page,
@@ -11,12 +11,16 @@ test("bottom sheet: el handle arrastra con snap y no duplica el clic", async ({
   await page.goto("/preview/bottom-sheet.html", { waitUntil: "networkidle" });
   const opener = page.locator('[data-bottom-sheet-toggle="hoja-viva"]').first();
   await opener.scrollIntoViewIfNeeded();
-  await opener.tap();
+  await opener.click();
   // La hoja entra con 500 ms; el handle debe estar quieto antes de medirlo.
   await page.waitForTimeout(600);
 
   const handle = page.locator("#hoja-viva [data-bottom-sheet-handle]");
+  const dialog = page.locator("#hoja-viva .m3-bottom-sheet--modal");
   await expect(handle).toHaveAttribute("aria-expanded", "false");
+  const initialHeight = await dialog.evaluate(
+    (element) => element.getBoundingClientRect().height,
+  );
   expect(
     await handle.evaluate((element) => getComputedStyle(element).touchAction),
   ).toBe("none");
@@ -45,13 +49,15 @@ test("bottom sheet: el handle arrastra con snap y no duplica el clic", async ({
       bottom: element.getBoundingClientRect().bottom,
       innerHeight: window.innerHeight,
       dragging: element.classList.contains("m3-bottom-sheet--dragging"),
+      transitionProperty: getComputedStyle(element).transitionProperty,
       inlineBlockSize: element.style.blockSize,
     }),
   );
   expect(feedback.dragging).toBe(true);
   expect(feedback.inlineBlockSize).not.toBe("");
-  expect(feedback.height).toBeGreaterThan(0);
-  // El borde inferior no se despega: el gesto crece hacia arriba.
+  expect(feedback.transitionProperty).toBe("none");
+  // El gesto crece de verdad y el borde inferior no se despega.
+  expect(feedback.height).toBeGreaterThan(initialHeight + 20);
   expect(feedback.bottom).toBeCloseTo(feedback.innerHeight, 0);
   // Vuelve al punto de partida para soltar sin cambiar de altura.
   await page.mouse.move(centerX, centerY, { steps: 4 });
@@ -127,6 +133,45 @@ test("bottom sheet: el handle arrastra con snap y no duplica el clic", async ({
   await handle.focus();
   await page.keyboard.press("Enter");
   await expect(handle).toHaveAttribute("aria-expanded", "false");
+
+  // Cerrar con un gesto en curso (sin pointercancel del navegador) debe
+  // cancelarlo y no emitir un expand espurio al soltar.
+  const closedDuringDrag = await page.evaluate(async () => {
+    const root = document.querySelector("#hoja-viva");
+    const dialog = root.querySelector(".m3-bottom-sheet--modal");
+    const element = root.querySelector("[data-bottom-sheet-handle]");
+    let expands = 0;
+    root.addEventListener("bottom-sheet:expand", () => {
+      expands += 1;
+    });
+    const rect = element.getBoundingClientRect();
+    const options = {
+      pointerId: 101,
+      pointerType: "touch",
+      bubbles: true,
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+    };
+    element.dispatchEvent(new PointerEvent("pointerdown", options));
+    element.dispatchEvent(
+      new PointerEvent("pointermove", { ...options, clientY: options.clientY - 60 }),
+    );
+    const { initBottomSheet } = await import("/src/behaviors/bottom-sheet.js");
+    initBottomSheet(root).close();
+    const during = {
+      dragging: dialog.classList.contains("m3-bottom-sheet--dragging"),
+      inline: dialog.style.blockSize,
+    };
+    element.dispatchEvent(new PointerEvent("pointerup", options));
+    return {
+      during,
+      expands,
+      open: root.classList.contains("m3-bottom-sheet-container--open"),
+    };
+  });
+  expect(closedDuringDrag.during).toEqual({ dragging: false, inline: "" });
+  expect(closedDuringDrag.expands).toBe(0);
+  expect(closedDuringDrag.open).toBe(false);
 
   // destroy() no debe tocar estilos inline que no escribió el behavior.
   const preserved = await page.evaluate(async () => {

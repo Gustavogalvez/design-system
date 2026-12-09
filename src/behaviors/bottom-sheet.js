@@ -143,6 +143,7 @@ export class BottomSheet {
     this._focusFrame = null;
     this._drag = null;
     this._dragInlineBlockSize = "";
+    this._dragInlineMaxBlockSize = "";
     this._suppressHandleClick = false;
     this._destroyed = false;
 
@@ -222,6 +223,10 @@ export class BottomSheet {
    */
   close({ restoreFocus = this.options.returnFocus } = {}) {
     if (this._destroyed || !this.isOpen) return this;
+    if (this._drag) {
+      this._suppressHandleClick = true;
+      this._resetDrag();
+    }
 
     this.isOpen = false;
     this.root.classList.remove(OPEN_CLASS);
@@ -420,6 +425,7 @@ export class BottomSheet {
 
     this._suppressHandleClick = false;
     this._dragInlineBlockSize = this.dialog.style.blockSize;
+    this._dragInlineMaxBlockSize = this.dialog.style.maxBlockSize;
     this._drag = {
       id: event.pointerId,
       startY: event.clientY,
@@ -451,7 +457,11 @@ export class BottomSheet {
     let height = drag.startHeight - delta;
     if (height > max) height = max + Math.min((height - max) * 0.2, 24);
     if (height < min) height = min - Math.min((min - height) * 0.2, 24);
-    this.dialog.style.blockSize = `${Math.max(120, height)}px`;
+    const size = `${Math.max(120, height)}px`;
+    this.dialog.style.blockSize = size;
+    /* Sin `calc-size` (Firefox) el max-block-size replegado recorta el alto
+       inline; se libera también durante el gesto. */
+    this.dialog.style.maxBlockSize = size;
   }
 
   _onHandlePointerUp(event) {
@@ -515,7 +525,13 @@ export class BottomSheet {
     } else {
       this.dialog.style.removeProperty("block-size");
     }
+    if (this._dragInlineMaxBlockSize) {
+      this.dialog.style.maxBlockSize = this._dragInlineMaxBlockSize;
+    } else {
+      this.dialog.style.removeProperty("max-block-size");
+    }
     this._dragInlineBlockSize = "";
+    this._dragInlineMaxBlockSize = "";
   }
 
   _onKeydown(event) {
