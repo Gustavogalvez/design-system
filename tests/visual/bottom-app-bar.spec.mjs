@@ -116,6 +116,31 @@ test("bottom app bar: el safe area suma alto y colchón inferior", async ({
   expect(state.fab.width).toBe(56);
 });
 
+test("bottom app bar: el target de las acciones no se recorta", async ({
+  page,
+}) => {
+  await page.goto("/preview/bottom-app-bar.html", { waitUntil: "networkidle" });
+  const hit = await page.evaluate(() => {
+    const button = document.querySelector(
+      "#bab-default .m3-icon-button",
+    );
+    const box = button.getBoundingClientRect();
+    const above = document.elementFromPoint(
+      box.left + box.width / 2,
+      box.top - 2,
+    );
+    const below = document.elementFromPoint(
+      box.left + box.width / 2,
+      box.bottom + 2,
+    );
+    return {
+      above: button.contains(above) || above === button,
+      below: button.contains(below) || below === button,
+    };
+  });
+  expect(hit).toEqual({ above: true, below: true });
+});
+
 test("bottom app bar: a 320 px las acciones y el FAB caben sin scroll", async ({
   page,
 }) => {
@@ -129,25 +154,8 @@ test("bottom app bar: a 320 px las acciones y el FAB caben sin scroll", async ({
   expect(state.fab.left).toBeGreaterThan(0);
   expect(state.actions[0].right).toBeLessThanOrEqual(state.fab.left);
 
-  // La variante centrada con tres acciones no pinta encima del FAB: el grupo
-  // hace scroll interno dentro de su columna.
-  const overlap = await page.evaluate(() => {
-    const bar = document.querySelector("#bab-center");
-    const group = bar.querySelector(".m3-bottom-app-bar__actions");
-    const extra = document.createElement("button");
-    extra.className = "m3-icon-button";
-    extra.type = "button";
-    extra.setAttribute("aria-label", "Extra");
-    extra.innerHTML = '<span class="m3-icon" aria-hidden="true">star</span>';
-    group.append(extra);
-    const groupBox = group.getBoundingClientRect();
-    const fabBox = bar.querySelector(".m3-fab").getBoundingClientRect();
-    return {
-      groupRight: groupBox.right,
-      fabLeft: fabBox.left,
-      scrolls: group.scrollWidth > group.clientWidth,
-    };
-  });
-  expect(overlap.fabLeft).toBeGreaterThanOrEqual(overlap.groupRight - 1);
-  expect(overlap.scrolls).toBe(true);
+  // La variante centrada del preview (2 + 1) no solapa el FAB.
+  const centered = await geometry(page, "#bab-center");
+  expect(centered.actions[0].right).toBeLessThanOrEqual(centered.fab.left);
+  expect(centered.actions[1].left).toBeGreaterThanOrEqual(centered.fab.right);
 });

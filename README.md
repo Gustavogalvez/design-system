@@ -24,7 +24,7 @@ y Material Symbols) son Apache-2.0 y viven en `preview/fonts/`; no forman parte
 del paquete npm.
 
 **Demo:** [design-system.ggalvez.cl](https://design-system.ggalvez.cl) — la
-landing y la galería con los 38 componentes, en vivo.
+landing y la galería con los 40 componentes, en vivo.
 
 **Conformidad:** [CONFORMANCE.md](./CONFORMANCE.md) — auditoría de brechas
 frente a M3 Expressive y plan priorizado.
@@ -210,6 +210,7 @@ implica respaldo.
 | Side sheet | `.m3-side-sheet` | `behaviors/side-sheet.js` |
 | Slider | `.m3-slider` | nativo |
 | Snackbar | `.m3-snackbar-region` | `behaviors/snackbar.js` (cola y timeout) |
+| Surface | `.m3-surface` | — |
 | Split button | `.m3-split-button` | — |
 | Switch | `.m3-switch` | nativo |
 | Tabs | `.m3-tabs` | `behaviors/tabs.js` |
@@ -355,7 +356,9 @@ su mínimo de contenido; menús y filas de tres líneas mantienen el paso de
 80 de alto, contenedor `surface-container` y 16 de margen lateral. El FAB va
 al final con `margin-inline-start: auto` (se refleja en RTL);
 `--center` lo centra con una rejilla y admite un grupo
-`.m3-bottom-app-bar__actions--end` a la derecha. Respeta
+`.m3-bottom-app-bar__actions--end` a la derecha. M3 admite 4 acciones
+contando el FAB; en `--center` el reparto es simétrico y a 320 caben 2 por
+lado (con 3 en un lado el grupo desborda su columna). Respeta
 `env(safe-area-inset-bottom)` y sube el borde en `forced-colors`.
 
 ### Search
@@ -683,7 +686,7 @@ En línea: [design-system.ggalvez.cl](https://design-system.ggalvez.cl)
 En el repositorio, con cualquier servidor estático:
 
 - `preview.html`: índice con una entrada por componente.
-- `gallery.html`: layout **list-detail** con los 38 componentes agrupados por
+- `gallery.html`: layout **list-detail** con los 40 componentes agrupados por
   categoría, buscador, un único iframe reutilizado y deep links `#c-<id>`.
 - `preview/<componente>.html`: la demo completa de ese componente.
 
@@ -809,7 +812,7 @@ motores**: comportamiento, 320 px, destroy, contenedor oculto, teclado
 repetido y reduced motion. En Firefox/WebKit se comprueba geometría y estado
 real (campos, slot de 52, `scrollTop` con tolerancia de snap), no píxeles.
 El time picker suma 6 referencias propias (esfera vibrant, esfera clara,
-entrada, scroll y ambos a 320). Axe comprueba WCAG 2.1 y 2.2 A/AA sobre las 45
+entrada, scroll y ambos a 320). Axe comprueba WCAG 2.1 y 2.2 A/AA sobre las 47
 páginas (45 previews, portada y galería) en **Chromium y WebKit**, con
 `target-size` activo, y falla con **cualquier** violación (WCAG y
 best-practice). Las violaciones y los `incomplete` quedan en
@@ -825,15 +828,15 @@ La suite visual, `validate:html` y `lint:css` requieren Node 22.22+ (Playwright 
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (261 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (263 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
 el scroll/drag en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **276** pruebas (15 capturas,
-146 Chromium, 14 Firefox y 101 WebKit); `test:visual` ejecuta 161 y `test:ci` 261.
+regenerar las capturas de Chromium. La matriz suma **278** pruebas (15 capturas,
+147 Chromium, 14 Firefox y 102 WebKit); `test:visual` ejecuta 162 y `test:ci` 263.
 
 ## Empaquetado
 

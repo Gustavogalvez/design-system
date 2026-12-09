@@ -51,11 +51,6 @@
   align-items: center;
   gap: var(--m3-bottom-app-bar-gap);
   min-inline-size: 0;
-  /* M3 admite hasta 4 acciones contando el FAB. Si el autor pone más (o el
-     ancho es muy estrecho), el grupo hace scroll interno en vez de pintar
-     encima del FAB. */
-  overflow-x: auto;
-  flex-wrap: nowrap;
 }
 
 /* El FAB empuja al final. `margin-inline-start` se refleja en RTL. */
@@ -70,8 +65,11 @@
 
 .m3-bottom-app-bar--center {
   display: grid;
-  /* minmax(0,…) deja que los grupos se encojan: con 1fr su min-content
-     desbordaba la columna y el FAB tapaba la última acción a 320. */
+  /* M3 admite 4 acciones contando el FAB. En `--center` el reparto es
+     simétrico: a 320 caben 2 acciones por lado; con 3 en un lado el grupo
+     desborda su columna y pisa el FAB. Es un límite de autoría documentado,
+     no se recorta con `overflow` porque eso cortaría el anillo de foco y el
+     target de 48. */
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 
