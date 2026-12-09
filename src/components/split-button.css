@@ -453,6 +453,17 @@
   }
 }
 
+/* El desplegable comparte el borde final con la flecha: se abre hacia dentro
+ * del botón, no hacia fuera, como un menú de barra de acciones. El ancla sigue
+ * siendo la flecha; `fitToViewport` lo corrige si no cabe. */
+@supports (position-area: block-end) {
+  .m3-split-button > .m3-menu[popover] {
+    position-area: block-end span-inline-start;
+    justify-self: end;
+    position-try-fallbacks: flip-block;
+  }
+}
+
 /* --- RTL ------------------------------------------------------------------ */
 
 .m3-split-button:dir(rtl) {

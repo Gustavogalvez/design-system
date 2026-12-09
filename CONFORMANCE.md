@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 116 pruebas y Playwright 240 en la matriz (15 capturas + 128 Chromium + 14 Firefox + 83 WebKit); `test:ci` 225.
+La suite pasa 116 pruebas y Playwright 248 en la matriz (15 capturas + 132 Chromium + 14 Firefox + 87 WebKit); `test:ci` 233.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -81,7 +81,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Buttons | **Cumple** | Tallas XS–XL, formas, colores y `aria-pressed` en `src/components/button.css:238-279` | — | — |
 | Toggle button | **Cumple** | Variante de alternancia en `src/components/button.css:238-279` | Compose 1.5 tiene API propia; el CSS cubre el estado visual y accesible. | — |
 | Button groups | **Cumple (behavior)** | CSS en `src/components/button-group.css`; selector, ancho y overflow en `src/behaviors/button-group.js` | `aria-pressed` single/multiple, `animateWidth` con flex-grow y overflow a menú. La animación de ancho es aproximación CSS, no el layout medido de Compose. | — |
-| Split button | **Parcial** | Menú con `behaviors/menu.js`, formas y estados en `src/components/split-button.css` | El menú se ancla a la flecha y no hay animación de ancho; documentado. | P3 |
+| Split button | **Cumple (menú y estados)** | Menú con `behaviors/menu.js`, formas y estados en `src/components/split-button.css`; el desplegable comparte el borde final de la flecha | No se anima el ancho del menú: animar `inline-size` reflowa las etiquetas y descuadra la colocación que mide `menu.js` al abrir. Decisión documentada; el giro y el morph de la flecha sí están animados. | — |
 | FAB y FAB menu | **Cumple** | FAB menu con foco, teclado, cascada y estados de elevación en `src/components/fab-menu.css` | El ítem va 0 en reposo/disabled, 4 en hover y 3 en foco/pulsado; reposo/disabled los cubre `tests/tokens.test.mjs` y los estados `tests/p3.test.mjs`. | — |
 | Icon buttons | **Cumple** | Tallas, formas y estados en `src/components/icon-button.css` | — | — |
 | Toolbars | **Cumple (overflow)** | Docked, floating y vibrant en `src/components/toolbar.css`; `behaviors/toolbar.js` con `data-m3-toolbar-overflow` | Mide, oculta y clona las acciones sobrantes en un `m3-menu`; el roving ignora las ocultas. Sin JS la toolbar conserva todas las acciones. | — |
@@ -127,7 +127,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 
 ### P3 — Cobertura y exactitud
 
-5. Split button (animación de ancho) y carousel (parallax), si el producto los necesita.
+5. ~~Carousel (parallax)~~ y ~~split button (menú y estados)~~: hechos en 0.18.0.
 6. Densidad por componente (hoy solo segmented) o exclusión explícita.
 7. ~~Vectores exactos del loading indicator~~: hecho en 0.14.0 (muestreo de los cubics exactos).
 8. ~~`prefers-contrast: more`~~: hecho en 0.15.0 (`src/contrast.css`), con `forced-colors`.
@@ -193,8 +193,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **240** en Chromium/Firefox/WebKit; `test:ci` 225.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (225: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **248** en Chromium/Firefox/WebKit; `test:ci` 233.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (233: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

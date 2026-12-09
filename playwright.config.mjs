@@ -66,6 +66,7 @@ export default defineConfig({
         "**/navigation-bar-clamp.spec.mjs",
         "**/menu-submenu.spec.mjs",
         "**/carousel-behavior.spec.mjs",
+        "**/split-button.spec.mjs",
       ],
     },
     {
@@ -104,6 +105,7 @@ export default defineConfig({
         "**/navigation-bar-clamp.spec.mjs",
         "**/menu-submenu.spec.mjs",
         "**/carousel-behavior.spec.mjs",
+        "**/split-button.spec.mjs",
       ],
     },
   ],
