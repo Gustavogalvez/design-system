@@ -3,7 +3,7 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
-## Unreleased
+## 0.17.1 — 2026-12-08
 
 Revisión móvil de 0.17.0 (M-01 y M-02).
 
