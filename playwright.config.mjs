@@ -65,6 +65,7 @@ export default defineConfig({
         "**/tabs-scroll.spec.mjs",
         "**/navigation-bar-clamp.spec.mjs",
         "**/menu-submenu.spec.mjs",
+        "**/carousel-behavior.spec.mjs",
       ],
     },
     {
@@ -102,6 +103,7 @@ export default defineConfig({
         "**/tabs-scroll.spec.mjs",
         "**/navigation-bar-clamp.spec.mjs",
         "**/menu-submenu.spec.mjs",
+        "**/carousel-behavior.spec.mjs",
       ],
     },
   ],
