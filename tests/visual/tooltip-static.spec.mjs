@@ -17,6 +17,17 @@ test("tooltip rico estático: cabe en el viewport de 320 a 430", async ({ page }
     const geometry = await tooltip.evaluate((element) => {
       const rect = element.getBoundingClientRect();
       const style = getComputedStyle(element);
+      let clippedPx = 0;
+      for (let node = element.parentElement; node; node = node.parentElement) {
+        const nodeStyle = getComputedStyle(node);
+        if (!["hidden", "clip"].includes(nodeStyle.overflowX)) continue;
+        const nodeRect = node.getBoundingClientRect();
+        clippedPx = Math.max(
+          clippedPx,
+          nodeRect.left - rect.left,
+          rect.right - nodeRect.right,
+        );
+      }
       return {
         left: rect.left,
         right: rect.right,
@@ -24,10 +35,10 @@ test("tooltip rico estático: cabe en el viewport de 320 a 430", async ({ page }
         bottom: rect.bottom,
         visibility: style.visibility,
         opacity: style.opacity,
+        clippedPx,
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
         innerHeight: window.innerHeight,
-        stageDirection: getComputedStyle(element.closest(".stage")).flexDirection,
       };
     });
     expect(geometry.visibility, `${width}px ${JSON.stringify(geometry)}`).toBe(
@@ -42,8 +53,10 @@ test("tooltip rico estático: cabe en el viewport de 320 a 430", async ({ page }
     expect(geometry.bottom, `${width}px ${JSON.stringify(geometry)}`).toBeLessThanOrEqual(
       geometry.innerHeight + 1,
     );
+    expect(geometry.clippedPx, `${width}px ${JSON.stringify(geometry)}`).toBeLessThanOrEqual(
+      0.5,
+    );
     expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.innerWidth + 1);
-    expect(geometry.stageDirection, `${width}px`).toBe("column");
   }
 
   // A 600 px el escenario vuelve a su fila de escritorio y la burbuja sigue

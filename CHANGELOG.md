@@ -9,8 +9,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 - Demo (M-04): el ejemplo de tooltip rico abierto por CSS (`--open`) se salía
   del viewport en WebKit a 390 px porque su celda quedaba a la derecha del
-  escenario. A ≤30rem las celdas del escenario se apilan, el ancla queda
-  centrada y la burbuja cabe de 320 a 430 px. Solo afecta a la preview; el
+  escenario. A ≤30rem las celdas se apilan, el ancla queda centrada y el
+  escenario deja de recortar en horizontal: la burbuja cabe entera de 320 a
+  430 px. Solo afecta a la preview; el
   behavior ya recolocaba la burbuja en el uso real. Test en Chromium y WebKit.
 
 ### Verificación
