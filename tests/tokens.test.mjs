@@ -6,6 +6,14 @@ const colors = readFileSync(new URL("../src/colors.css", import.meta.url), "utf8
 const tokens = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8");
 const icons = readFileSync(new URL("../src/icons.css", import.meta.url), "utf8");
 const base = readFileSync(new URL("../src/base.css", import.meta.url), "utf8");
+const snackbar = readFileSync(
+  new URL("../src/components/snackbar.css", import.meta.url),
+  "utf8",
+);
+const tooltip = readFileSync(
+  new URL("../src/components/tooltip.css", import.meta.url),
+  "utf8",
+);
 
 function block(source, selector) {
   const start = source.indexOf(selector);
@@ -289,4 +297,16 @@ test("ningún componente vuelve a fijar el grade ni la duración en crudo", () =
       );
     }
   }
+});
+
+test("las capas de snackbar y tooltip quedan por encima de las hojas", () => {
+  const layer = (name) => {
+    const match = tokens.match(new RegExp(`--${name}:\\s*(\\d+)`));
+    assert.ok(match, `falta --${name}`);
+    return Number(match[1]);
+  };
+  assert.ok(layer("z-snackbar") > layer("z-overlay"));
+  assert.ok(layer("z-tooltip") > layer("z-snackbar"));
+  assert.match(snackbar, /z-index:\s*var\(--z-snackbar\)/);
+  assert.match(tooltip, /z-index:\s*var\(--z-tooltip\)/);
 });

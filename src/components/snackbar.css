@@ -35,7 +35,7 @@
   --m3-snackbar-edge: 16px; /* distancia a los bordes; M3 no la publica */
 
   position: fixed;
-  z-index: var(--z-overlay);
+  z-index: var(--z-snackbar);
   inset-inline: 0;
   inset-block-end: calc(var(--m3-snackbar-edge) + env(safe-area-inset-bottom));
   box-sizing: border-box;
@@ -225,6 +225,11 @@
    completa, 12 de relleno lateral— y el cierre un icon button de 40 dentro de
    un target de 48. La capa de estado usa el color del contenido (M3: +8 /
    +10 / +10 %). */
+
+.m3-snackbar__action[hidden],
+.m3-snackbar__close[hidden] {
+  display: none;
+}
 
 .m3-snackbar__action,
 .m3-snackbar__close {

@@ -562,9 +562,69 @@
           la snackbar lleva acción, no la cierres automáticamente.
         </p>
       </section>
+
+      <section id="comportamiento">
+        <h2 class="m3-type-headline-small m3-type--emphasized">Comportamiento opcional (JS)</h2>
+        <p class="m3-type-body-medium muted">
+          <code>src/behaviors/snackbar.js</code> añade cola de una sola visible,
+          temporizador de 4–10 s (por defecto 5 s sin acción; las accionables no
+          se cierran solas), pausa al pasar el puntero o enfocar y cierre por
+          acción o botón. Sin el módulo, el CSS y las clases siguen mandando.
+        </p>
+        <div class="fila-botones">
+          <button class="m3-button m3-button--filled" type="button" data-snackbar-demo="simple">
+            Mostrar
+          </button>
+          <button class="m3-button m3-button--tonal" type="button" data-snackbar-demo="action">
+            Con acción
+          </button>
+          <button class="m3-button m3-button--outlined" type="button" data-snackbar-demo="queue">
+            Encolar dos
+          </button>
+        </div>
+      </section>
     </main>
+
+    <div class="m3-snackbar-region" id="snackbar-live" data-m3-snackbar>
+      <div class="m3-snackbar" role="status" aria-live="polite" aria-atomic="true" hidden>
+        <p class="m3-snackbar__text">
+          <span class="m3-snackbar__message"></span>
+        </p>
+        <button class="m3-snackbar__action" type="button" hidden>
+          <span class="m3-snackbar__action-label"></span>
+        </button>
+        <button class="m3-snackbar__close" type="button" aria-label="Cerrar" hidden>
+          <span class="m3-icon m3-snackbar__icon" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </div>
     <script type="module">
+      import { initSnackbar } from "../src/behaviors/snackbar.js";
       import "../src/behaviors/truncation.js";
+
+      const snackbar = initSnackbar(document.querySelector("#snackbar-live"));
+      document
+        .querySelector('[data-snackbar-demo="simple"]')
+        .addEventListener("click", () => {
+          snackbar.show({ message: "Cambios guardados.", timeout: 4000 });
+        });
+      document
+        .querySelector('[data-snackbar-demo="action"]')
+        .addEventListener("click", () => {
+          snackbar.show({
+            message: "Archivo movido a la papelera.",
+            actionLabel: "Deshacer",
+            onAction: () => {
+              snackbar.show({ message: "Movimiento deshecho.", timeout: 3000 });
+            },
+          });
+        });
+      document
+        .querySelector('[data-snackbar-demo="queue"]')
+        .addEventListener("click", () => {
+          snackbar.show({ message: "Primera acción completada.", timeout: 3000 });
+          snackbar.show({ message: "Segunda acción completada.", timeout: 3000 });
+        });
     </script>
       <script defer src="preview-a11y.js"></script>
   </body>
