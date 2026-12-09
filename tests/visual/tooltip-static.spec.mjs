@@ -10,7 +10,7 @@ test("tooltip rico estático: cabe en el viewport de 320 a 430", async ({ page }
   await page.goto("/preview/tooltip.html", { waitUntil: "networkidle" });
   const tooltip = page.locator("#tt-rico-open");
 
-  for (const width of [320, 360, 390, 430]) {
+  for (const width of [320, 360, 390, 430, 480, 490, 500]) {
     await page.setViewportSize({ width, height: 844 });
     await page.waitForTimeout(150);
     await tooltip.scrollIntoViewIfNeeded();

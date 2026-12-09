@@ -79,6 +79,12 @@
           overflow-x: clip;
         }
 
+        /* Los ricos son más anchos que el escenario en fila (481–505): no se
+           recortan; siguen dentro del viewport y no abren scroll. */
+        .stage--tall {
+          overflow-x: visible;
+        }
+
         .stage--wide {
           flex-direction: column;
           gap: var(--space-5);
@@ -101,10 +107,6 @@
       @media (max-width: 30rem) {
         .stage--tall {
           flex-direction: column;
-          /* El escenario recorta en horizontal para que un `--start/--end`
-             no abra scroll. Aquí las celdas se apilan y la burbuja rica,
-             más ancha que el escenario a 320/360, debe verse entera. */
-          overflow-x: visible;
         }
       }
 
