@@ -84,18 +84,30 @@ export function initTabs(root, { activation = "manual" } = {}) {
 
   /* Fade en el borde con contenido pendiente. Sin scroller (tabs fijas) no
      hay nada que marcar. */
+  let affordanceFrame = 0;
+
   function updateScrollAffordance() {
     if (!scroller) return;
     const max = scroller.scrollWidth - scroller.clientWidth;
     const overflows = max > 1;
-    scroller.classList.toggle(
-      SCROLL_START_CLASS,
-      overflows && scroller.scrollLeft > 1,
-    );
+    /* En RTL `scrollLeft` va de 0 a -max: se normaliza a distancia lógica
+       desde el inicio para que start/end signifiquen lo mismo en ambos
+       sentidos. */
+    const rtl = getComputedStyle(scroller).direction === "rtl";
+    const offset = rtl ? -scroller.scrollLeft : scroller.scrollLeft;
+    scroller.classList.toggle(SCROLL_START_CLASS, overflows && offset > 1);
     scroller.classList.toggle(
       SCROLL_END_CLASS,
-      overflows && scroller.scrollLeft < max - 1,
+      overflows && offset < max - 1,
     );
+  }
+
+  function scheduleScrollAffordance() {
+    if (affordanceFrame) cancelAnimationFrame(affordanceFrame);
+    affordanceFrame = requestAnimationFrame(() => {
+      affordanceFrame = 0;
+      updateScrollAffordance();
+    });
   }
 
   let resizeObserver = null;
@@ -170,7 +182,7 @@ export function initTabs(root, { activation = "manual" } = {}) {
     const scroller = tab.closest(".m3-tabs__scroller");
     if (!scroller || scroller.scrollWidth <= scroller.clientWidth) return;
     tab.scrollIntoView({ block: "nearest", inline: "nearest" });
-    requestAnimationFrame(updateScrollAffordance);
+    scheduleScrollAffordance();
   }
 
   function onClick(event) {
@@ -282,6 +294,8 @@ export function initTabs(root, { activation = "manual" } = {}) {
         scroller.removeEventListener("scroll", updateScrollAffordance);
         scroller.classList.remove(SCROLL_START_CLASS, SCROLL_END_CLASS);
       }
+      if (affordanceFrame) cancelAnimationFrame(affordanceFrame);
+      affordanceFrame = 0;
       if (onResize) view.removeEventListener("resize", onResize);
       resizeObserver?.disconnect();
       REGISTRY.delete(tablist);

@@ -76,6 +76,10 @@
    el anillo queda dentro para no recortarse contra el borde de la ventana. */
 .m3-tabs__scroller:focus-visible {
   outline-offset: -3px;
+  /* La máscara también recortaría el anillo de foco; con teclado se retira
+     mientras el contenedor está enfocado. */
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* --- Lista ---------------------------------------------------------------
@@ -372,6 +376,55 @@
   );
 }
 
+/* En RTL el borde lógico de inicio es el derecho: se invierten los
+   degradados físicos. */
+.m3-tabs__scroller:dir(rtl).m3-tabs--scroll-start {
+  -webkit-mask-image: linear-gradient(
+    to left,
+    transparent 0,
+    #000 var(--m3-tabs-fade),
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to left,
+    transparent 0,
+    #000 var(--m3-tabs-fade),
+    #000 100%
+  );
+}
+
+.m3-tabs__scroller:dir(rtl).m3-tabs--scroll-end {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--m3-tabs-fade),
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--m3-tabs-fade),
+    #000 100%
+  );
+}
+
+.m3-tabs__scroller:dir(rtl).m3-tabs--scroll-start.m3-tabs--scroll-end {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--m3-tabs-fade),
+    #000 calc(100% - var(--m3-tabs-fade)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--m3-tabs-fade),
+    #000 calc(100% - var(--m3-tabs-fade)),
+    transparent 100%
+  );
+}
+
 .m3-tabs__scroller.m3-tabs--scroll-start.m3-tabs--scroll-end {
   -webkit-mask-image: linear-gradient(
     to right,
@@ -387,6 +440,18 @@
     #000 calc(100% - var(--m3-tabs-fade)),
     transparent 100%
   );
+}
+
+/* El foco debe repetirse con la especificidad de las clases de borde: la
+   máscara no puede recortar el anillo. */
+.m3-tabs__scroller.m3-tabs--scroll-start:focus-visible,
+.m3-tabs__scroller.m3-tabs--scroll-end:focus-visible,
+.m3-tabs__scroller.m3-tabs--scroll-start.m3-tabs--scroll-end:focus-visible,
+.m3-tabs__scroller:dir(rtl).m3-tabs--scroll-start:focus-visible,
+.m3-tabs__scroller:dir(rtl).m3-tabs--scroll-end:focus-visible,
+.m3-tabs__scroller:dir(rtl).m3-tabs--scroll-start.m3-tabs--scroll-end:focus-visible {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* --- Desplazable ---------------------------------------------------------
