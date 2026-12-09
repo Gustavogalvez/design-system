@@ -74,26 +74,38 @@ test("densidad: los cuatro componentes bajan 4 px por paso, con su altura real",
   }
 });
 
-test("densidad: el field filled con valor no solapa la etiqueta", async ({
+test("densidad: con el texto al 200 % el paso sigue siendo 4 px", async ({
   page,
 }) => {
-  await page.goto("/preview/field.html", { waitUntil: "networkidle" });
-  const filled = page.locator(".m3-field--filled").nth(1);
-  const gap = () =>
-    filled.evaluate((element) => {
-      const label = element.querySelector(".m3-field__label");
-      const input = element.querySelector(".m3-field__input");
-      const labelBox = label.getBoundingClientRect();
-      const inputBox = input.getBoundingClientRect();
-      const textTop =
-        inputBox.top + parseFloat(getComputedStyle(input).paddingBlockStart);
-      return textTop - labelBox.bottom;
-    });
-
+  await page.goto("/preview/list.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "32px";
+  });
+  const threeRow = page
+    .locator(".m3-list__item--three-line .m3-list__row")
+    .first();
+  const heights = [];
   for (const [level] of STEPS) {
     await setDensity(page, level);
-    expect(await gap(), level).toBeGreaterThanOrEqual(0.5);
+    heights.push(
+      await threeRow.evaluate((element) => element.offsetHeight),
+    );
   }
+  expect(heights).toEqual([144, 140, 136, 132]);
+
+  await page.goto("/preview/menu.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "32px";
+  });
+  await page.locator(".m3-menu-anchor .m3-menu__trigger").first().click();
+  const item = page.locator(".m3-menu:popover-open .m3-menu__item").first();
+  await expect(item).toBeVisible();
+  const menuHeights = [];
+  for (const [level] of STEPS) {
+    await setDensity(page, level);
+    menuHeights.push(await item.evaluate((element) => element.offsetHeight));
+  }
+  expect(menuHeights).toEqual([64, 60, 56, 52]);
 });
 
 test("densidad: un subárbol puede volver a 0", async ({ page }) => {

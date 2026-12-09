@@ -269,7 +269,7 @@
   min-block-size: var(--m3-menu-item-height);
   margin-block: 0;
   padding-block: calc(
-    var(--m3-menu-item-padding-block) + var(--m3-density-offset, 0px)
+    var(--m3-menu-item-padding-block) + var(--m3-density-offset, 0px) / 2
   );
   padding-inline: var(--m3-menu-item-padding-inline);
   border: 0;

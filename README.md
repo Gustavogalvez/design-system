@@ -336,7 +336,9 @@ fields y segmented buttons; también se puede poner en cualquier subárbol y
 volver a `0` dentro. Es opt-in: sin atributo todo conserva su tamaño. La
 densidad local de un componente (`.m3-segmented-button--density-1`) gana a la
 global, no cambia la tipografía ni los iconos y ningún target baja de 24 px.
-M3 no publica una densidad global: es una adaptación web declarada.
+Con el texto al 200 %, segmented y las listas de una línea pueden quedarse en
+su mínimo de contenido; menús y filas de tres líneas mantienen el paso de
+4 px. M3 no publica una densidad global: es una adaptación web declarada.
 
 ### Search
 
