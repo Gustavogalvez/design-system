@@ -188,10 +188,10 @@ test("snackbar: default 5 s, persistente, clear, foco y reduced motion", async (
 
   // Pausa vencida: si el tiempo ya pasó cuando llega el foco, cierra.
   await page.clock.fastForward(400);
-  await page.evaluate(() =>
-    window.__snackbar.show({ message: "Pausa tardía", timeout: 80 }),
-  );
+  // show + long task + focusin en el mismo evaluate: el timeout no puede
+  // vencer entre dos llamadas y el mutante se detecta por la razón correcta.
   const latePause = await page.evaluate(() => {
+    window.__snackbar.show({ message: "Pausa tardía", timeout: 80 });
     const bar = document.querySelector("#snackbar-live .m3-snackbar");
     const until = performance.now() + 160;
     while (performance.now() < until) {
