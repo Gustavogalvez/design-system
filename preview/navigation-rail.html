@@ -179,6 +179,23 @@
           inline-size: 100%;
         }
       }
+
+      /* En móvil el cuerpo cae a una segunda fila y no cabía en los 26rem
+         fijos: el texto quedaba sobre la página clara. La cáscara crece con
+         las dos filas. */
+      @media (max-width: 30rem) {
+        .dark-panel .shell {
+          block-size: auto;
+        }
+
+        .dark-panel .shell > .m3-navigation-rail {
+          block-size: auto;
+        }
+
+        .dark-panel .shell__body {
+          inline-size: 100%;
+        }
+      }
     </style>
       <link rel="stylesheet" href="../src/contrast.css" />
       <link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin />

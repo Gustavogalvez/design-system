@@ -226,6 +226,24 @@
           padding: var(--space-4);
         }
       }
+
+      /* La cáscara envuelve (`flex-wrap: wrap`) y a 360 px el contenido cae a
+         una segunda fila que no cabía en los 22rem fijos: el texto quedaba
+         sobre el fondo oscuro de la página. En móvil la cáscara crece con las
+         dos filas y el contenido deja de recortarse. */
+      @media (max-width: 30rem) {
+        .theme-panel .shell--compact {
+          block-size: auto;
+        }
+
+        .theme-panel .shell--compact > .m3-navigation-drawer {
+          block-size: auto;
+        }
+
+        .theme-panel .shell--compact .shell__content {
+          overflow: visible;
+        }
+      }
     </style>
       <link rel="stylesheet" href="../src/contrast.css" />
       <link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin />
