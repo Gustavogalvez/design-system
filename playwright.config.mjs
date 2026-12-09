@@ -67,6 +67,7 @@ export default defineConfig({
         "**/menu-submenu.spec.mjs",
         "**/carousel-behavior.spec.mjs",
         "**/split-button.spec.mjs",
+        "**/density.spec.mjs",
       ],
     },
     {
@@ -106,6 +107,7 @@ export default defineConfig({
         "**/menu-submenu.spec.mjs",
         "**/carousel-behavior.spec.mjs",
         "**/split-button.spec.mjs",
+        "**/density.spec.mjs",
       ],
     },
   ],

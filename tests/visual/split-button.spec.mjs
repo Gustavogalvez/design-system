@@ -13,7 +13,6 @@ async function read(page) {
       const toggleBox = toggle.getBoundingClientRect();
       const menuBox = menu.getBoundingClientRect();
       const toggleStyle = getComputedStyle(toggle);
-      const menuStyle = getComputedStyle(menu);
       return {
         expanded: toggle.getAttribute("aria-expanded"),
         toggle: {
@@ -123,6 +122,32 @@ test("split button: una isla RTL dentro de un documento LTR conserva su borde fi
   });
   // El borde final de un componente RTL es su izquierdo.
   expect(Math.abs(state.menuLeft - state.toggleLeft)).toBeLessThanOrEqual(1);
+});
+
+test("split button: un componente LTR dentro de un documento RTL conserva su borde final", async ({
+  page,
+}) => {
+  await page.goto("/preview/split-button.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+    document.querySelector(".m3-split-button--filled").dir = "ltr";
+  });
+  await page.locator(TOGGLE).click();
+  await expect(page.locator(MENU)).toBeVisible();
+  await page.waitForTimeout(450);
+  const state = await page.evaluate(
+    ({ toggleSelector, menuSelector }) => {
+      const toggle = document
+        .querySelector(toggleSelector)
+        .getBoundingClientRect();
+      const menu = document
+        .querySelector(menuSelector)
+        .getBoundingClientRect();
+      return { toggleRight: toggle.right, menuRight: menu.right };
+    },
+    { toggleSelector: TOGGLE, menuSelector: MENU },
+  );
+  expect(Math.abs(state.menuRight - state.toggleRight)).toBeLessThanOrEqual(1);
 });
 
 test("split button: con movimiento reducido no anima el giro ni la forma", async ({

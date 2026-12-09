@@ -323,6 +323,21 @@ seleccionar un ítem cierra toda la cadena. El submenú se coloca al lado del
 ítem con anchor positioning; sin popover cae a posición absoluta y, con
 popover pero sin anchor positioning, conserva la posición centrada del UA.
 
+### Densidad
+
+```html
+<html data-m3-density="-1">
+  …
+</html>
+```
+
+`data-m3-density="0|-1|-2|-3"` resta 4 px por paso a listas, menús, text
+fields y segmented buttons; también se puede poner en cualquier subárbol y
+volver a `0` dentro. Es opt-in: sin atributo todo conserva su tamaño. La
+densidad local de un componente (`.m3-segmented-button--density-1`) gana a la
+global, no cambia la tipografía ni los iconos y ningún target baja de 24 px.
+M3 no publica una densidad global: es una adaptación web declarada.
+
 ### Search
 
 ```html
@@ -788,15 +803,15 @@ La suite visual, `validate:html` y `lint:css` requieren Node 22.22+ (Playwright 
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (234 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (245 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
 el scroll/drag en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **250** pruebas (15 capturas,
-133 Chromium, 14 Firefox y 88 WebKit); `test:visual` ejecuta 148 y `test:ci` 234.
+regenerar las capturas de Chromium. La matriz suma **260** pruebas (15 capturas,
+138 Chromium, 14 Firefox y 93 WebKit); `test:visual` ejecuta 153 y `test:ci` 245.
 
 ## Empaquetado
 

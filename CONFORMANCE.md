@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 116 pruebas y Playwright 250 en la matriz (15 capturas + 133 Chromium + 14 Firefox + 88 WebKit); `test:ci` 234.
+La suite pasa 116 pruebas y Playwright 260 en la matriz (15 capturas + 138 Chromium + 14 Firefox + 93 WebKit); `test:ci` 245.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -71,7 +71,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Elevación | **Cumple** | Niveles 0–5 en `src/tokens.css:261-266` | La sombra exacta es traducción web; no se promete dp. | — |
 | Capas de estado | **Cumple** | `--state-*` en `src/tokens.css:269-272` | — | — |
 | Contraste del usuario | **Cumple** | `src/contrast.css`: `prefers-contrast: more` (textos, rellenos de rol y contenedores a 7,18–7,87:1 medidos, foco 4 px, bordes) y `forced-colors`; `contrast.spec.mjs` mide filled/tonal, los cuatro roles y sus contenedores en claro y oscuro | El contenido deshabilitado se vuelve plenamente legible (se distingue por semántica/cursor). Un `[data-theme]` propio conserva sus roles si tema y modo van en el mismo elemento. | — |
-| Densidad | **Parcial** | `--density-1/2/3` solo en segmented (`src/components/segmented-button.css:271-280`) | No hay densidad global; se decide por componente. | P3 |
+| Densidad | **Cumple (global opt-in)** | `src/density.css` con `data-m3-density="0/-1/-2/-3"`; consumen listas, menús, text fields y segmented (`field.css`, `list.css`, `menu.css`, `segmented-button.css`); demo en `preview/density.html` | M3 no publica densidad global: es una adaptación web declarada. Resta 4 px por paso, no toca tipografía/iconos y no baja de 24 px; la densidad local de segmented gana a la global. | — |
 
 ## Matriz de componentes Expressive
 
@@ -193,8 +193,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **250** en Chromium/Firefox/WebKit; `test:ci` 234.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (234: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **260** en Chromium/Firefox/WebKit; `test:ci` 245.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (245: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

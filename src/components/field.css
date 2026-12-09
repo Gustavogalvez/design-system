@@ -15,7 +15,7 @@
   /* 56 a 16 de raíz. En rem para que el campo crezca con el tamaño de texto
    * del usuario: a 200 % (raíz 32) mide 112 y la etiqueta flotada no invade el
    * valor. ContainerHeight 56.0.dp a tamaño por defecto. */
-  --m3-field-height: 3.5rem;
+  --m3-field-height: calc(3.5rem + var(--m3-density-offset, 0px));
   --m3-field-padding: var(--space-4); /* Left/right padding without icons 16dp */
   --m3-field-radius: var(--md-sys-shape-corner-extra-small); /* CornerExtraSmall 4 */
   --m3-field-label-gap: var(--space-1); /* Label populated padding 4dp */

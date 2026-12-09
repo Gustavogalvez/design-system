@@ -10,7 +10,9 @@
 
 .m3-segmented-button {
   --m3-segmented-button-icon-size: 18px; /* IconSize 18dp */
-  --m3-segmented-button-height: 40px; /* ContainerHeight 40dp */
+  --m3-segmented-button-height: calc(
+    40px + var(--m3-density-offset, 0px)
+  ); /* ContainerHeight 40dp */
   /* CornerFull en una caja de 40 px son 20 de radio. `corner-full` vale 999 y
    * border-radius se interpola como número: la salida del spring espacial
    * (≈1,09) llevaría el radio a −85 a mitad de la pulsación y los fotogramas
@@ -262,6 +264,7 @@
 }
 
 /* Densidad del kit (`Density` 0 · −1 · −2 · −3): el contenedor baja 4 dp por
+ * paso. La clase local fija el valor y gana a la densidad global del subárbol.
  * paso y el target lo acompaña (48 · 44 · 40 · 36), porque el padding de 4 dp
  * del grupo y el ::after de -5 no cambian. El radio de los extremos sale solo
  * de la mitad del alto: 20 · 18 · 16 · 14. La etiqueta no se toca (`label-large`

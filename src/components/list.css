@@ -67,17 +67,23 @@
 /* --- Ítem y alturas ------------------------------------------------------ */
 
 .m3-list__item {
-  --m3-list-item-height: 56px; /* ItemOneLineContainerHeight 56.0.dp */
+  --m3-list-item-height: calc(
+    56px + var(--m3-density-offset, 0px)
+  ); /* ItemOneLineContainerHeight 56.0.dp */
 
   position: relative;
 }
 
 .m3-list__item--two-line {
-  --m3-list-item-height: 72px; /* ItemTwoLineContainerHeight 72.0.dp */
+  --m3-list-item-height: calc(
+    72px + var(--m3-density-offset, 0px)
+  ); /* ItemTwoLineContainerHeight 72.0.dp */
 }
 
 .m3-list__item--three-line {
-  --m3-list-item-height: 88px; /* ItemThreeLineContainerHeight 88.0.dp */
+  --m3-list-item-height: calc(
+    88px + var(--m3-density-offset, 0px)
+  ); /* ItemThreeLineContainerHeight 88.0.dp */
 }
 
 /* --- Fila: leading / contenido / trailing -------------------------------- */

@@ -20,6 +20,11 @@ y versionado [SemVer](https://semver.org/lang/es/).
   de altura (el borde inferior queda anclado), snap por distancia o velocidad y
   supresión del clic posterior. Un gesto corto no cambia la altura; clic y
   Enter siguen alternando. Tests en Chromium, Firefox y WebKit.
+- Densidad: escala global opt-in con `data-m3-density="0|-1|-2|-3"`
+  (`src/density.css`), consumida por listas, menús, text fields y segmented
+  buttons. Resta 4 px por paso, se puede resetear por subárbol, no toca
+  tipografía/iconos y ningún target baja de 24 px. La densidad local de
+  segmented gana a la global. Demo en `preview/density.html`.
 - Split button: el desplegable comparte el borde final de la flecha (se abre
   hacia dentro del botón) y el giro/morph al abrir quedan cubiertos por tests
   en Chromium y WebKit. El ancho del menú no se anima: reflowaría las etiquetas
@@ -50,9 +55,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 148 (15 capturas + 133 Chromium).
-- `npm run test:ci` → 234.
-- `npm run test:matrix` → 250.
+- `npm run test:visual` → 153 (15 capturas + 138 Chromium).
+- `npm run test:ci` → 245.
+- `npm run test:matrix` → 260.
 
 ## 0.17.1 — 2026-12-08
 

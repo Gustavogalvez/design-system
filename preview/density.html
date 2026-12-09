@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Densidad — M3 Expressive</title>
+
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <style>
+      /* Solo andamiaje de la vista previa; no forma parte del paquete. */
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .page {
+        max-inline-size: 880px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 4vw, 3rem);
+        min-inline-size: 0;
+      }
+
+      .page > * {
+        min-inline-size: 0;
+      }
+
+      .page header {
+        display: grid;
+        gap: var(--space-2);
+      }
+
+      .page h1,
+      .page h2,
+      .page p {
+        margin: 0;
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-3);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .hint {
+        max-inline-size: 72ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .control {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container);
+      }
+
+      .control label {
+        font: var(--md-sys-typescale-label-large);
+      }
+
+      .control select {
+        max-inline-size: 100%;
+        min-block-size: 40px;
+        padding-inline: var(--space-3);
+        border: 1px solid var(--md-sys-color-outline);
+        border-radius: var(--md-sys-shape-corner-extra-small);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+        font: var(--md-sys-typescale-body-large);
+      }
+
+      .samples {
+        display: grid;
+        gap: var(--space-5);
+        min-inline-size: 0;
+      }
+
+      .sample {
+        display: grid;
+        gap: var(--space-2);
+        min-inline-size: 0;
+      }
+
+      .sample h3 {
+        margin: 0;
+        font: var(--md-sys-typescale-title-small);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Fundamentos · adaptación web
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">Densidad</h1>
+        <p class="m3-type-body-large hint">
+          Un atributo <code>data-m3-density</code> en la raíz o en un subárbol
+          resta 4 px por paso a listas, menús, text fields y segmented buttons.
+          Es opt-in: sin atributo todo queda como antes. No cambia tipografía ni
+          iconos, y ningún target baja de 24 px.
+        </p>
+      </header>
+
+      <div class="control">
+        <label for="densidad">Densidad global</label>
+        <select id="densidad">
+          <option value="0" selected>0 · base</option>
+          <option value="-1">−1 · 4 px menos</option>
+          <option value="-2">−2 · 8 px menos</option>
+          <option value="-3">−3 · 12 px menos</option>
+        </select>
+        <output id="estado" class="m3-type-body-medium" aria-live="polite">
+          data-m3-density="0"
+        </output>
+      </div>
+
+      <section>
+        <h2 class="m3-type-title-large">Componentes que la consumen</h2>
+        <div class="samples">
+          <div class="sample">
+            <h3>Text field</h3>
+            <div class="m3-field">
+              <div class="m3-field__control">
+                <input
+                  type="text"
+                  class="m3-field__input"
+                  id="densidad-nombre"
+                  placeholder=" "
+                />
+                <label class="m3-field__label" for="densidad-nombre">Nombre</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="sample">
+            <h3>Lista</h3>
+            <ul class="m3-list">
+              <li class="m3-list__item">
+                <div class="m3-list__row">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">folder</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Documentos</span>
+                  </span>
+                  <span class="m3-list__trailing">12</span>
+                </div>
+              </li>
+              <li class="m3-list__item">
+                <div class="m3-list__row">
+                  <span class="m3-list__leading">
+                    <span class="m3-icon" aria-hidden="true">image</span>
+                  </span>
+                  <span class="m3-list__text">
+                    <span class="m3-list__label">Imágenes</span>
+                  </span>
+                  <span class="m3-list__trailing">48</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="sample">
+            <h3>Menú</h3>
+            <div class="m3-menu-anchor">
+              <button
+                class="m3-menu__trigger m3-button m3-button--outlined"
+                type="button"
+                data-m3-menu-trigger
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-densidad"
+              >
+                <span class="m3-button__label">Acciones</span>
+              </button>
+              <div
+                class="m3-menu"
+                id="menu-densidad"
+                role="menu"
+                popover="manual"
+                aria-label="Acciones"
+              >
+                <button class="m3-menu__item" type="button" role="menuitem">
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Editar</span>
+                  </span>
+                </button>
+                <button class="m3-menu__item" type="button" role="menuitem">
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Compartir</span>
+                  </span>
+                </button>
+                <button class="m3-menu__item" type="button" role="menuitem">
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Eliminar</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sample">
+            <h3>Segmented button</h3>
+            <div
+              class="m3-segmented-button m3-segmented-button--wrap"
+              role="group"
+              aria-label="Ordenar por"
+              data-selection="single"
+            >
+              <button
+                class="m3-segmented-button__segment"
+                type="button"
+                aria-pressed="true"
+              >
+                <span class="m3-segmented-button__label">Relevancia</span>
+              </button>
+              <button
+                class="m3-segmented-button__segment"
+                type="button"
+                aria-pressed="false"
+              >
+                <span class="m3-segmented-button__label">Recientes</span>
+              </button>
+              <button
+                class="m3-segmented-button__segment"
+                type="button"
+                aria-pressed="false"
+              >
+                <span class="m3-segmented-button__label">Populares</span>
+              </button>
+            </div>
+            <p class="m3-type-body-small hint">
+              La densidad local de un componente
+              (<code>.m3-segmented-button--density-1</code>) gana a la global.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module">
+      import { initAllMenus } from "../src/behaviors/menu.js";
+
+      initAllMenus();
+
+      const select = document.querySelector("#densidad");
+      const estado = document.querySelector("#estado");
+      select.addEventListener("change", () => {
+        document.documentElement.dataset.m3Density = select.value;
+        estado.textContent = `data-m3-density="${select.value}"`;
+      });
+    </script>
+    <script defer src="preview-a11y.js"></script>
+  </body>
+</html>
