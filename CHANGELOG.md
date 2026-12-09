@@ -20,6 +20,10 @@ y versionado [SemVer](https://semver.org/lang/es/).
   de altura (el borde inferior queda anclado), snap por distancia o velocidad y
   supresión del clic posterior. Un gesto corto no cambia la altura; clic y
   Enter siguen alternando. Tests en Chromium, Firefox y WebKit.
+- Menús (D): submenús anidados con `aria-haspopup="menu"`, apertura con
+  flecha derecha o clic, cierre con flecha izquierda/Escape y cierre en
+  cascada al seleccionar; posición al lado del ítem con anchor positioning y
+  fallback. Test en Chromium y WebKit.
 - Navegación (C): tabs desplazables marcan con un fade el borde que tiene
   contenido pendiente (clases `m3-tabs--scroll-start/end` desde `tabs.js`);
   la navigation bar horizontal ya no hace scroll (decisión M-03): los
@@ -34,9 +38,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 126 (15 capturas + 111 Chromium).
-- `npm run test:ci` → 191.
-- `npm run test:matrix` → 206.
+- `npm run test:visual` → 127 (15 capturas + 112 Chromium).
+- `npm run test:ci` → 193.
+- `npm run test:matrix` → 208.
 
 ## 0.17.1 — 2026-12-08
 

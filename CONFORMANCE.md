@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 116 pruebas y Playwright 206 en la matriz (15 capturas + 111 Chromium + 14 Firefox + 66 WebKit); `test:ci` 191.
+La suite pasa 116 pruebas y Playwright 208 en la matriz (15 capturas + 112 Chromium + 14 Firefox + 67 WebKit); `test:ci` 193.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -93,7 +93,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Chips | **Cumple (morph opt-in)** | Variantes y estados en `src/components/chip.css`; `--morph` con ChipShapes 12/8/16 | El chip base conserva el radio 8 del kit; `--morph` reproduce el shape-morphing opt-in de Compose 1.5. El chip de entrada queda fuera. | — |
 | Cards, diálogos, sheets, snackbar, tabs | **Cumple (snackbar con behavior)** | Componentes y estados en `src/components/`; `behaviors/snackbar.js` añade cola, timeout y pausa; capas `--z-snackbar`/`--z-tooltip`. | Decisiones de kit documentadas en la auditoría interna de componentes (no versionada). | — |
 | Text fields | **Cumple (1.5)** | Outlined/filled + `--rounded` (12 en las cuatro esquinas), `--tonal` (reposo, hover y autofill) y `--label-above` (iconos dentro del input, una o varias líneas de etiqueta, y textarea) en `src/components/field.css` | Inside/Cutout siguen siendo los defaults; Above se añade con `--label-above`. `roundedShape` es hardcode 12 en Compose, no token. | — |
-| Menús | **Cumple (selección)** | `menu.css` y `behaviors/menu.js` con `data-m3-menu-select`, `menuitemradio`/`menuitemcheckbox`, `aria-checked` y `m3-menu-select` | Sin submenús; el menú vertical seleccionable sí está cubierto. | P3 |
+| Menús | **Cumple (selección y submenús)** | `menu.css` y `behaviors/menu.js` con `data-m3-menu-select`, `menuitemradio`/`menuitemcheckbox`, `aria-checked`, `m3-menu-select` y submenús anidados (`aria-haspopup`, flechas, Escape y cierre en cascada) | — | — |
 | Listas | **Cumple (segmented)** | Lista expresiva y `m3-list--segmented` en `src/components/list.css`; `behaviors/list.js` con roving | Gap 2, radios 4/16, seleccionado `secondary-container` y roles radio/checkbox; los iconos bajan a 20 y el radiogroup tiene flechas/Home/End y activación con `m3-list-select`. | — |
 | Checkbox, radio, switch y slider | **Cumple** | Componentes en `src/components/` | Radio/switch usan 150 ms por excepción documentada. | P3 |
 | Date picker, badge, divider | **Cumple** | `src/components/` | Cobertura baseline; no se identificó una variante Expressive 1.5 que cambie el contrato. | — |
@@ -193,8 +193,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **206** en Chromium/Firefox/WebKit; `test:ci` 191.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (191: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **208** en Chromium/Firefox/WebKit; `test:ci` 193.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (193: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

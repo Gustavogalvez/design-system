@@ -64,6 +64,7 @@ export default defineConfig({
         "**/snackbar-behavior.spec.mjs",
         "**/tabs-scroll.spec.mjs",
         "**/navigation-bar-clamp.spec.mjs",
+        "**/menu-submenu.spec.mjs",
       ],
     },
     {
@@ -100,6 +101,7 @@ export default defineConfig({
         "**/snackbar-behavior.spec.mjs",
         "**/tabs-scroll.spec.mjs",
         "**/navigation-bar-clamp.spec.mjs",
+        "**/menu-submenu.spec.mjs",
       ],
     },
   ],

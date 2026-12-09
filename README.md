@@ -197,7 +197,7 @@ implica respaldo.
 | Icon button | `.m3-icon-button` | — |
 | List | `.m3-list` | `behaviors/list.js` (teclado segmentado) |
 | Loading indicator | `.m3-loading-indicator` | — |
-| Menu | `.m3-menu-anchor` | `behaviors/menu.js` |
+| Menu | `.m3-menu-anchor` | `behaviors/menu.js` (submenús) |
 | Navigation bar | `.m3-navigation-bar` | — |
 | Navigation drawer | `.m3-navigation-drawer` | `behaviors/navigation-drawer.js` |
 | Navigation rail | `.m3-navigation-rail` | `behaviors/navigation-rail.js` (menú y modal) |
@@ -780,15 +780,15 @@ La suite visual, `validate:html` y `lint:css` requieren Node 22.22+ (Playwright 
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (191 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (193 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
 el scroll/drag en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **206** pruebas (15 capturas,
-111 Chromium, 14 Firefox y 66 WebKit); `test:visual` ejecuta 126 y `test:ci` 191.
+regenerar las capturas de Chromium. La matriz suma **208** pruebas (15 capturas,
+112 Chromium, 14 Firefox y 67 WebKit); `test:visual` ejecuta 127 y `test:ci` 193.
 
 ## Empaquetado
 
