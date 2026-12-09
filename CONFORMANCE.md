@@ -1,6 +1,6 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-07** · Base: `@gustavogalveza/design-system@0.17.0` ·
+> Fecha: **2026-12-08** · Base: `@gustavogalveza/design-system@0.17.1` ·
 > Alcance: adaptación web token-first, no un port de Android.
 
 Este documento responde a una pregunta concreta: **qué tan fiel es el paquete a

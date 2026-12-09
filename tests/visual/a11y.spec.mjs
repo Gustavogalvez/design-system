@@ -22,6 +22,22 @@ const pages = [
 for (const { file, url } of pages) {
   test(`sin violaciones graves · ${file}`, async ({ page }, testInfo) => {
     await page.goto(url, { waitUntil: "networkidle" });
+    /* WebKit puede medir la etiqueta del extended-fab a mitad del fundido de
+       colapso (`opacity` + `visibility` discretas) y axe la marca como texto
+       de bajo contraste. Se esperan fuentes y transiciones para medir el
+       estado final; las animaciones infinitas (loading) se ignoran. */
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      const transitions = document
+        .getAnimations()
+        .filter((animation) => "transitionProperty" in animation);
+      await Promise.all(
+        transitions.map((animation) => animation.finished.catch(() => {})),
+      );
+    });
     /* El anexo se comprueba en una página que siempre trae `incomplete`
        (carrusel): existencia y contenido. Se borra antes para que un fichero
        viejo no oculte la regresión. */
