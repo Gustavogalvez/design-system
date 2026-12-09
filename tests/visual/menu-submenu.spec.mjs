@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test.use({ viewport: { width: 600, height: 900 } });
+/* Sin animación de entrada: las cotas se miden en reposo y no compiten con
+   el `transform` de apertura. */
+test.use({ viewport: { width: 600, height: 900 }, reducedMotion: "reduce" });
 
 async function openDemo(page) {
   await page.goto("/preview/menu.html", { waitUntil: "networkidle" });

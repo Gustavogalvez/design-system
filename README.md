@@ -320,7 +320,8 @@ abre un **submenú**: la flecha hacia el final del eje (o el clic) lo abre y
 enfoca su primer ítem; la flecha contraria o `Escape` lo cierran y devuelven
 el foco. Solo hay un submenú abierto por menú, el padre cierra sus hijos y
 seleccionar un ítem cierra toda la cadena. El submenú se coloca al lado del
-ítem con anchor positioning; sin ese soporte usa posición absoluta.
+ítem con anchor positioning; sin popover cae a posición absoluta y, con
+popover pero sin anchor positioning, conserva la posición centrada del UA.
 
 ### Search
 
