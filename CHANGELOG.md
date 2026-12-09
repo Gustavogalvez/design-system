@@ -19,7 +19,7 @@ Revisión móvil de 0.17.0 (M-01 y M-02).
   no cabía en la cáscara de altura fija y el texto quedaba sobre el fondo de la
   página (axe: 3,01:1 y 2,18:1 a 360/390 px). En móvil esos paneles crecen con
   el contenido y el texto permanece sobre su superficie. Test de geometría a
-  320/390/430/600 px y axe móvil en Chromium y WebKit.
+  320/390/430/600 px y axe móvil a 320–430 en Chromium y WebKit.
 
 ### Verificación
 

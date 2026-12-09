@@ -12,11 +12,13 @@ const cases = [
     file: "navigation-drawer.html",
     shell: ".theme-panel .shell--compact",
     content: ".theme-panel .shell--compact .shell__content > :last-child",
+    desktopBlockSize: 352,
   },
   {
     file: "navigation-rail.html",
     shell: ".dark-panel .shell",
     content: ".dark-panel .shell__body > :last-child",
+    desktopBlockSize: 416,
   },
 ];
 
@@ -40,7 +42,7 @@ const geometryOf = (page, shell, content) =>
     { shellSelector: shell, contentSelector: content },
   );
 
-for (const { file, shell, content } of cases) {
+for (const { file, shell, content, desktopBlockSize } of cases) {
   test(`móvil: ${file} mantiene el texto dentro del panel y sin contraste grave`, async ({
     page,
   }) => {
@@ -61,26 +63,31 @@ for (const { file, shell, content } of cases) {
       ).toBeLessThanOrEqual(width + 1);
     }
 
-    await page.setViewportSize({ width: 360, height: 844 });
-    await page.waitForTimeout(150);
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"])
-      .analyze();
-    expect(
-      results.violations.map((violation) => ({
-        id: violation.id,
-        impact: violation.impact,
-        nodes: violation.nodes.length,
-      })),
-    ).toEqual([]);
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.waitForTimeout(150);
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"])
+        .analyze();
+      expect(
+        results.violations.map((violation) => ({
+          width,
+          id: violation.id,
+          impact: violation.impact,
+          nodes: violation.nodes.length,
+        })),
+      ).toEqual([]);
+    }
 
     // A partir de 480 px la cáscara vuelve a su altura fija de escritorio.
     await page.setViewportSize({ width: 600, height: 900 });
     await page.waitForTimeout(150);
     const desktop = await geometryOf(page, shell, content);
     expect(desktop).not.toBeNull();
-    expect(desktop.blockSize).toMatch(/^\d+(\.\d+)?px$/);
-    expect(Number.parseFloat(desktop.blockSize)).toBeGreaterThan(300);
+    expect(
+      Math.abs(Number.parseFloat(desktop.blockSize) - desktopBlockSize),
+      JSON.stringify(desktop),
+    ).toBeLessThanOrEqual(1);
     expect(desktop.scrollWidth).toBeLessThanOrEqual(601);
   });
 }
