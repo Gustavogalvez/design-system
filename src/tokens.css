@@ -291,7 +291,7 @@
   /* --- Z ----------------------------------------------------------------- */
   --z-bar: 10;
   --z-rail: 20;
-  --z-overlay: 100; /* hojas, drawers, menús y search */
+  --z-overlay: 100; /* hojas, drawers, search y overlays sin top layer */
   --z-snackbar: 110; /* por encima de hojas y menús */
   --z-tooltip: 120; /* última capa: contexto sobre cualquier overlay */
 

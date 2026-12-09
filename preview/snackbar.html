@@ -70,6 +70,12 @@
         padding-inline: 0;
       }
 
+      .fila-botones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+
       .demo-grid {
         display: grid;
         gap: var(--space-4);
@@ -573,13 +579,13 @@
         </p>
         <div class="fila-botones">
           <button class="m3-button m3-button--filled" type="button" data-snackbar-demo="simple">
-            Mostrar
+            <span class="m3-button__label">Mostrar</span>
           </button>
           <button class="m3-button m3-button--tonal" type="button" data-snackbar-demo="action">
-            Con acción
+            <span class="m3-button__label">Con acción</span>
           </button>
           <button class="m3-button m3-button--outlined" type="button" data-snackbar-demo="queue">
-            Encolar dos
+            <span class="m3-button__label">Encolar dos</span>
           </button>
         </div>
       </section>

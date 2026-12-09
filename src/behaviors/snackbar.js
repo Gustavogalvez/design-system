@@ -94,6 +94,9 @@ export function initSnackbar(root, options = {}) {
     frame: 0,
     remaining: 0,
     startedAt: 0,
+    pointerInside: false,
+    focusInside: false,
+    defaultCloseLabel: close?.getAttribute("aria-label") || "Cerrar",
     maxQueue: Math.max(0, options.maxQueue ?? Infinity),
 
     /**
@@ -196,9 +199,9 @@ export function initSnackbar(root, options = {}) {
       bar.classList.remove(OPEN_CLASS, STACKED_CLASS);
       bar.hidden = true;
       bar.removeEventListener("click", onBarClick);
-      bar.removeEventListener("pointerenter", onPause);
-      bar.removeEventListener("pointerleave", onResume);
-      bar.removeEventListener("focusin", onPause);
+      bar.removeEventListener("pointerenter", onPointerEnter);
+      bar.removeEventListener("pointerleave", onPointerLeave);
+      bar.removeEventListener("focusin", onFocusIn);
       bar.removeEventListener("focusout", onFocusOut);
       instances.delete(root);
     },
@@ -209,6 +212,9 @@ export function initSnackbar(root, options = {}) {
       instance.isExiting = false;
       instance.remaining = item.timeout;
 
+      /* Fuerza una mutación aunque el texto se repita: algunos lectores no
+         vuelven a anunciar un cambio que no altera el DOM. */
+      if (message.textContent === item.message) message.textContent = "";
       message.textContent = item.message;
       bar.classList.toggle(STACKED_CLASS, item.stacked);
 
@@ -218,16 +224,17 @@ export function initSnackbar(root, options = {}) {
       }
       if (close) {
         close.hidden = !item.closable;
-        if (item.closeLabel) close.setAttribute("aria-label", item.closeLabel);
+        close.setAttribute(
+          "aria-label",
+          item.closeLabel || instance.defaultCloseLabel,
+        );
       }
 
+      /* `hidden=false` + `--open` en el mismo frame: `@starting-style` da el
+         fotograma de origen de la entrada y el nodo queda enfocable de
+         inmediato (un rAF lo dejaría `display:none` para el foco). */
       bar.hidden = false;
-      instance.frame = requestAnimationFrame(() => {
-        instance.frame = 0;
-        if (instance.isOpen && !instance.destroyed) {
-          bar.classList.add(OPEN_CLASS);
-        }
-      });
+      bar.classList.add(OPEN_CLASS);
       instance._startTimer(item.timeout);
     },
 
@@ -252,9 +259,13 @@ export function initSnackbar(root, options = {}) {
       const elapsed = performance.now() - instance.startedAt;
       instance.remaining = Math.max(0, instance.remaining - elapsed);
       instance._clearTimer();
+      /* Si el tiempo venció mientras el hilo estaba ocupado, la pausa llega
+         tarde: se cierra en vez de quedarse pegada para siempre. */
+      if (instance.remaining <= 0) instance.hide();
     },
 
     _resume() {
+      if (instance.pointerInside || instance.focusInside) return;
       if (!instance.isOpen || instance.timer || instance.remaining <= 0) return;
       instance._startTimer(instance.remaining);
     },
@@ -265,6 +276,11 @@ export function initSnackbar(root, options = {}) {
     },
 
     _waitExit(done) {
+      const view = root.ownerDocument.defaultView;
+      if (view?.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        done();
+        return;
+      }
       let finished = false;
       const finish = () => {
         if (finished) return;
@@ -285,6 +301,7 @@ export function initSnackbar(root, options = {}) {
   };
 
   function onBarClick(event) {
+    if (instance.isExiting) return;
     const target = event.target;
     if (!(target instanceof Element)) return;
     if (target.closest(".m3-snackbar__close")) {
@@ -298,24 +315,32 @@ export function initSnackbar(root, options = {}) {
     }
   }
 
-  function onPause() {
+  function onPointerEnter() {
+    instance.pointerInside = true;
     instance._pause();
   }
 
-  function onResume() {
+  function onPointerLeave() {
+    instance.pointerInside = false;
     instance._resume();
+  }
+
+  function onFocusIn() {
+    instance.focusInside = true;
+    instance._pause();
   }
 
   function onFocusOut(event) {
     const next = event.relatedTarget;
     if (next instanceof Node && instance.bar.contains(next)) return;
+    instance.focusInside = false;
     instance._resume();
   }
 
   bar.addEventListener("click", onBarClick);
-  bar.addEventListener("pointerenter", onPause);
-  bar.addEventListener("pointerleave", onResume);
-  bar.addEventListener("focusin", onPause);
+  bar.addEventListener("pointerenter", onPointerEnter);
+  bar.addEventListener("pointerleave", onPointerLeave);
+  bar.addEventListener("focusin", onFocusIn);
   bar.addEventListener("focusout", onFocusOut);
 
   instances.set(root, instance);
@@ -324,9 +349,14 @@ export function initSnackbar(root, options = {}) {
 
 /** @param {Document | Element} [scope] */
 export function initAllSnackbars(scope = document) {
-  return [...scope.querySelectorAll(`[${REGION_ATTR}]`)].map((region) =>
-    initSnackbar(region),
-  );
+  return [...scope.querySelectorAll(`[${REGION_ATTR}]`)].flatMap((region) => {
+    try {
+      return [initSnackbar(region)];
+    } catch (error) {
+      console.warn("[snackbar] Región ignorada:", error);
+      return [];
+    }
+  });
 }
 
 if (typeof document !== "undefined" && !globalThis.__M3_MANUAL_INIT__) {
