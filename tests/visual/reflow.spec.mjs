@@ -18,7 +18,7 @@ const files = [
 test("reflow: 320 px y texto al 200 % sin scroll horizontal", async ({
   page,
 }) => {
-  expect(files).toHaveLength(46);
+  expect(files).toHaveLength(47);
   await page.setViewportSize({ width: 320, height: 800 });
   const fallos = [];
   for (const file of files) {

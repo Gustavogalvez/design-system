@@ -7,6 +7,11 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ### Añadido
 
+- Bottom app bar: `src/components/bottom-app-bar.css` con 80 de alto,
+  acciones y FAB al final o centrado (`--center`, con grupo `--actions--end`),
+  RTL y `safe-area-inset-bottom`. Sin la ocultación por scroll de Compose ni
+  cradle/notch: el FAB vive dentro de la barra. Preview y tests en Chromium y
+  WebKit.
 - Densidad: escala global opt-in con `data-m3-density="0|-1|-2|-3"`
   (`src/density.css`), consumida por listas, menús, text fields y segmented
   buttons. Resta 4 px por paso, se puede resetear por subárbol, no toca
@@ -58,9 +63,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 154 (15 capturas + 139 Chromium).
-- `npm run test:ci` → 247.
-- `npm run test:matrix` → 262.
+- `npm run test:visual` → 159 (15 capturas + 144 Chromium).
+- `npm run test:ci` → 257.
+- `npm run test:matrix` → 272.
 
 ## 0.17.1 — 2026-12-08
 

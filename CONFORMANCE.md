@@ -11,13 +11,13 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 116 pruebas y Playwright 262 en la matriz (15 capturas + 139 Chromium + 14 Firefox + 94 WebKit); `test:ci` 247.
+La suite pasa 116 pruebas y Playwright 272 en la matriz (15 capturas + 144 Chromium + 14 Firefox + 99 WebKit); `test:ci` 257.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
 | Prioridad | Brecha | Por qué importa |
 |---|---|---|
-| **P3** | Cobertura y exactitud | Bottom app bar (sin producto) y lector de pantalla real. |
+| **P3** | Cobertura y exactitud | Lector de pantalla real; el resto de cobertura P3 está cerrada. |
 
 **Decisión recomendada:** no perseguir paridad pixel a pixel con Compose. Los
 P1 de motion (0.7.0), button group (0.8.0), wavy progress + shapes (0.9.0) y
@@ -98,7 +98,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Checkbox, radio, switch y slider | **Cumple** | Componentes en `src/components/` | Radio/switch usan 150 ms por excepción documentada. | P3 |
 | Date picker, badge, divider | **Cumple** | `src/components/` | Cobertura baseline; no se identificó una variante Expressive 1.5 que cambie el contrato. | — |
 | Time picker y tooltip | **Cumple (vibrant, scroll y caret)** | `--vibrant` y `--scroll` en `src/components/time-picker.css`; `behaviors/time-scroll.js`; caret 16×8 en `src/components/tooltip.css` | Scroll de columnas 100×120 con slot 52, snap, teclado, periodo y evento; sin bucle infinito (límite). | — |
-| Bottom app bar | **No cumple (decisión)** | No existe `src/components/bottom-app-bar.css` | M3 la publica, pero no hay producto que la use; YAGNI. Se implementará si aparece un consumidor. | P3 |
+| Bottom app bar | **Cumple (final y centrada)** | `src/components/bottom-app-bar.css` y `preview/bottom-app-bar.html`: 80 de alto, acciones y FAB al final o centrado, RTL y safe area | No implementa la ocultación por scroll de Compose (`BottomAppBarScrollBehavior`) ni el cradle/notch de Android: el FAB va dentro de la barra. | P3 |
 | Drag handle | **Cumple** | `src/components/drag-handle.css` (32 × 4, radio 2, `on-surface-variant`, 22 dp) y preview | Compose `SheetDefaults.DragHandle` verificado. La hoja comparte geometría/color; su área táctil sigue en 36 dp para no pisar la cabecera. El handle del bottom sheet arrastra con snap y mantiene clic/Enter como alternativa. Deuda: durante el gesto los topes son transitorios (`innerHeight − 56`/160) y WebKit no distingue las dos alturas por `calc-size`. | P3 |
 | Expanded list | **No verificado** | Solo hay `ExpandedListTokens` en Compose; no se confirmó página M3 ni API estable | No se prioriza sin fuente canónica. | — |
 | Adaptive layouts | **No aplica al paquete** | No hay scaffolds; el paquete ofrece CSS responsive | Navigation suite, list-detail y supporting pane son shells de producto; se documentan como recetas, no como port de Compose. | — |
@@ -128,10 +128,10 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 ### P3 — Cobertura y exactitud
 
 5. ~~Carousel (parallax)~~ y split button (menú y estados): hechos en Unreleased. La animación de ancho del menú sigue como no-goal explícito (ver la tabla de componentes).
-6. Densidad por componente (hoy solo segmented) o exclusión explícita.
+6. ~~Densidad global~~: hecha en Unreleased (`src/density.css`).
 7. ~~Vectores exactos del loading indicator~~: hecho en 0.14.0 (muestreo de los cubics exactos).
 8. ~~`prefers-contrast: more`~~: hecho en 0.15.0 (`src/contrast.css`), con `forced-colors`.
-9. Bottom app bar, si el producto la necesita; drag handle independiente hecho en 0.14.0.
+9. ~~Bottom app bar~~: hecha en Unreleased; drag handle independiente hecho en 0.14.0.
 10. Previews de estados que aún no se demuestran (los ejes variables ya están).
 11. Comparativa documentada con kits web de terceros, sin adoptarlos como canon.
 12. **Regresión visual (hecho en 0.11.0)**: Playwright con 320/600/1440, claro/oscuro, RTL, 200 % y reduced motion.
@@ -186,15 +186,15 @@ se prueba que el fallback sigue siendo usable.
   versión estable. Fijar una versión (1.5) para la auditoría.
 - **M3 docs vs Compose**: algunas páginas no publican cifras y el blog se sirve
   como shell; cuando no haya fuente, se marca `No verificado`.
-- **Bottom app bar / expanded list / adaptive layouts**: confirmar si son
-  requisito de producto antes de añadirlos.
+- **Expanded list / adaptive layouts**: confirmar si son requisito de producto
+  antes de añadirlos. Bottom app bar ya está implementada.
 
 ## Evidencia de la auditoría
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **262** en Chromium/Firefox/WebKit; `test:ci` 247.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (247: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **272** en Chromium/Firefox/WebKit; `test:ci` 257.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (257: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

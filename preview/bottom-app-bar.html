@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bottom app bar — M3 Expressive</title>
+
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../src/index.css" />
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <style>
+      /* Solo andamiaje de la vista previa; no forma parte del componente. */
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .page {
+        max-inline-size: 880px;
+        margin-inline: auto;
+        display: grid;
+        gap: clamp(2rem, 4vw, 3rem);
+      }
+
+      .page header {
+        display: grid;
+        gap: var(--space-2);
+      }
+
+      .page h1,
+      .page h2,
+      .page p {
+        margin: 0;
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-3);
+        padding-block-start: var(--space-6);
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .hint {
+        max-inline-size: 72ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .frame {
+        overflow: clip;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-large);
+        background: var(--md-sys-color-surface);
+      }
+
+      .frame__body {
+        display: grid;
+        gap: var(--space-2);
+        min-block-size: 220px;
+        align-content: start;
+        padding: var(--space-5);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      /* La barra se pega al fondo del marco para verla como en una app. */
+      .frame > .m3-bottom-app-bar {
+        border-radius: 0 0 var(--md-sys-shape-corner-large)
+          var(--md-sys-shape-corner-large);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+          Componentes · navegación
+        </p>
+        <h1 class="m3-type-display-small m3-type--emphasized">
+          Bottom app bar
+        </h1>
+        <p class="m3-type-body-large hint">
+          Barra inferior de 80 con acciones y un FAB opcional al final. La
+          variante <code>--center</code> centra el FAB y reparte las acciones;
+          <code>--actions--end</code> añade un grupo a la derecha en esa
+          variante. Sin JavaScript: el orden, el FAB y el safe area son CSS.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="m3-type-title-large">FAB al final</h2>
+        <p class="m3-type-body-medium hint">
+          Tres acciones y el FAB a 16 del borde final. Los icon buttons
+          conservan su target de 48 y el FAB mide 56.
+        </p>
+        <div class="frame">
+          <div class="frame__body">
+            <strong class="m3-type-title-medium">Nota</strong>
+            <p class="m3-type-body-medium">
+              Contenido de ejemplo para ver la barra en su sitio.
+            </p>
+          </div>
+          <nav
+            class="m3-bottom-app-bar"
+            id="bab-default"
+            aria-label="Acciones de la nota"
+          >
+            <div class="m3-bottom-app-bar__actions">
+              <button class="m3-icon-button" type="button" aria-label="Compartir">
+                <span class="m3-icon" aria-hidden="true">share</span>
+              </button>
+              <button class="m3-icon-button" type="button" aria-label="Archivar">
+                <span class="m3-icon" aria-hidden="true">archive</span>
+              </button>
+              <button class="m3-icon-button" type="button" aria-label="Borrar">
+                <span class="m3-icon" aria-hidden="true">delete</span>
+              </button>
+            </div>
+            <button
+              class="m3-fab m3-bottom-app-bar__fab"
+              type="button"
+              aria-label="Crear"
+            >
+              <span class="m3-icon" aria-hidden="true">add</span>
+            </button>
+          </nav>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large">FAB centrado</h2>
+        <p class="m3-type-body-medium hint">
+          <code>--center</code> con un grupo de acciones a cada lado. El FAB
+          queda en el centro geométrico de la barra.
+        </p>
+        <div class="frame">
+          <div class="frame__body">
+            <strong class="m3-type-title-medium">Documento</strong>
+            <p class="m3-type-body-medium">
+              La barra centrada deja el FAB en el medio para la acción
+              principal.
+            </p>
+          </div>
+          <nav
+            class="m3-bottom-app-bar m3-bottom-app-bar--center"
+            id="bab-center"
+            aria-label="Acciones del documento"
+          >
+            <div class="m3-bottom-app-bar__actions">
+              <button class="m3-icon-button" type="button" aria-label="Deshacer">
+                <span class="m3-icon" aria-hidden="true">undo</span>
+              </button>
+              <button class="m3-icon-button" type="button" aria-label="Rehacer">
+                <span class="m3-icon" aria-hidden="true">redo</span>
+              </button>
+            </div>
+            <button
+              class="m3-fab m3-bottom-app-bar__fab"
+              type="button"
+              aria-label="Editar"
+            >
+              <span class="m3-icon" aria-hidden="true">edit</span>
+            </button>
+            <div class="m3-bottom-app-bar__actions m3-bottom-app-bar__actions--end">
+              <button class="m3-icon-button" type="button" aria-label="Más opciones">
+                <span class="m3-icon" aria-hidden="true">more_vert</span>
+              </button>
+            </div>
+          </nav>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large">Sin FAB</h2>
+        <p class="m3-type-body-medium hint">
+          Las acciones ocupan el inicio; la barra mide lo mismo (80).
+        </p>
+        <div class="frame">
+          <div class="frame__body">
+            <strong class="m3-type-title-medium">Ajustes</strong>
+            <p class="m3-type-body-medium">Sin acción principal flotante.</p>
+          </div>
+          <nav
+            class="m3-bottom-app-bar"
+            id="bab-no-fab"
+            aria-label="Ajustes"
+          >
+            <div class="m3-bottom-app-bar__actions">
+              <button class="m3-icon-button" type="button" aria-label="Atrás">
+                <span class="m3-icon" aria-hidden="true">arrow_back</span>
+              </button>
+              <button class="m3-icon-button" type="button" aria-label="Buscar">
+                <span class="m3-icon" aria-hidden="true">search</span>
+              </button>
+            </div>
+          </nav>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large">RTL</h2>
+        <p class="m3-type-body-medium hint">
+          En RTL el FAB pasa al borde inicial izquierdo y las acciones se
+          reflejan sin cambiar el marcado.
+        </p>
+        <div class="frame" dir="rtl" lang="ar">
+          <div class="frame__body">
+            <strong class="m3-type-title-medium">ملاحظة</strong>
+            <p class="m3-type-body-medium">
+              المحتوى يوضح اتجاه الشريط في RTL.
+            </p>
+          </div>
+          <nav
+            class="m3-bottom-app-bar"
+            id="bab-rtl"
+            aria-label="إجراءات الملاحظة"
+          >
+            <div class="m3-bottom-app-bar__actions">
+              <button class="m3-icon-button" type="button" aria-label="مشاركة">
+                <span class="m3-icon" aria-hidden="true">share</span>
+              </button>
+              <button class="m3-icon-button" type="button" aria-label="حذف">
+                <span class="m3-icon" aria-hidden="true">delete</span>
+              </button>
+            </div>
+            <button
+              class="m3-fab m3-bottom-app-bar__fab"
+              type="button"
+              aria-label="إنشاء"
+            >
+              <span class="m3-icon" aria-hidden="true">add</span>
+            </button>
+          </nav>
+        </div>
+      </section>
+    </main>
+
+    <script defer src="preview-a11y.js"></script>
+  </body>
+</html>

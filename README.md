@@ -180,6 +180,7 @@ implica respaldo.
 |---|---|---|
 | App bar | `.m3-app-bar` | `behaviors/app-bar.js` (colapso) |
 | Badge | `.m3-badge` | — |
+| Bottom app bar | `.m3-bottom-app-bar` | — |
 | Bottom sheet | `.m3-bottom-sheet` | `behaviors/bottom-sheet.js` (drag y snap) |
 | Button | `.m3-button` | — |
 | Button group | `.m3-button-group` | `behaviors/button-group.js` |
@@ -339,6 +340,23 @@ global, no cambia la tipografía ni los iconos y ningún target baja de 24 px.
 Con el texto al 200 %, segmented y las listas de una línea pueden quedarse en
 su mínimo de contenido; menús y filas de tres líneas mantienen el paso de
 4 px. M3 no publica una densidad global: es una adaptación web declarada.
+
+### Bottom app bar
+
+```html
+<nav class="m3-bottom-app-bar" aria-label="Acciones">
+  <div class="m3-bottom-app-bar__actions">
+    <button class="m3-icon-button" type="button" aria-label="Compartir">…</button>
+  </div>
+  <button class="m3-fab m3-bottom-app-bar__fab" type="button" aria-label="Crear">…</button>
+</nav>
+```
+
+80 de alto, contenedor `surface-container` y 16 de margen lateral. El FAB va
+al final con `margin-inline-start: auto` (se refleja en RTL);
+`--center` lo centra con una rejilla y admite un grupo
+`.m3-bottom-app-bar__actions--end` a la derecha. Respeta
+`env(safe-area-inset-bottom)` y sube el borde en `forced-colors`.
 
 ### Search
 
@@ -683,8 +701,10 @@ incluye; en producción sirve las tuyas desde tu origen (ver «Tema»).
 - **Sin framework**: no hay componentes de React, Solid, Svelte ni Vue; el
   contrato es HTML nativo + clases `m3-*`.
 - **Tema propio**: incluye la paleta `violeta` (`[data-theme="violeta"]`); el consumidor puede sustituirla declarando todos los roles con sus propios `--md-sys-color-*`.
-- **Bottom app bar**: no se implementa (F-19); no hay producto que lo use y no se
-  añade “por si acaso”. Si aparece un caso real, entra como componente nuevo.
+- **Bottom app bar**: implementada con FAB al final o centrado y sin la
+  ocultación por scroll de Compose (`BottomAppBarScrollBehavior`), que
+  exigiría runtime y conocer la dirección del scroll. Tampoco replica el
+  cradle/notch de Android; el FAB se coloca dentro de la barra.
 - **Guías internas y evidencia bruta de auditoría**: no se publican en el
   repositorio; `CONFORMANCE.md` resume las conclusiones públicas y el contrato
   es este README y el `CHANGELOG.md`.
@@ -805,15 +825,15 @@ La suite visual, `validate:html` y `lint:css` requieren Node 22.22+ (Playwright 
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (247 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (257 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
 el scroll/drag en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **262** pruebas (15 capturas,
-139 Chromium, 14 Firefox y 94 WebKit); `test:visual` ejecuta 154 y `test:ci` 247.
+regenerar las capturas de Chromium. La matriz suma **272** pruebas (15 capturas,
+144 Chromium, 14 Firefox y 99 WebKit); `test:visual` ejecuta 159 y `test:ci` 257.
 
 ## Empaquetado
 
