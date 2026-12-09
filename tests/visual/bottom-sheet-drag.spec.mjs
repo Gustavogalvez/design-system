@@ -17,14 +17,17 @@ test("bottom sheet: el handle arrastra con snap y no duplica el clic", async ({
 
   const handle = page.locator("#hoja-viva [data-bottom-sheet-handle]");
   await expect(handle).toHaveAttribute("aria-expanded", "false");
+  expect(
+    await handle.evaluate((element) => getComputedStyle(element).touchAction),
+  ).toBe("none");
 
-  const drag = async (deltaY) => {
+  const drag = async (deltaY, deltaX = 0) => {
     const box = await handle.boundingBox();
     const x = box.x + box.width / 2;
     const y = box.y + box.height / 2;
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(x, y + deltaY, { steps: 6 });
+    await page.mouse.move(x + deltaX, y + deltaY, { steps: 6 });
     await page.mouse.up();
     await page.waitForTimeout(700);
   };
@@ -69,7 +72,75 @@ test("bottom sheet: el handle arrastra con snap y no duplica el clic", async ({
   await drag(80);
   await expect(handle).toHaveAttribute("aria-expanded", "false");
 
-  // El clic/Enter sigue siendo la alternativa de teclado.
-  await handle.click();
+  // Captura: el puntero sale del handle en horizontal y aun así hace snap.
+  await drag(-60, 180);
   await expect(handle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#hoja-viva .m3-bottom-sheet--modal")).not.toHaveClass(
+    /--dragging/,
+  );
+
+  // Un pointercancel táctil no genera click: el flag de supresión queda vivo
+  // y Enter debe seguir alternando (detail 0 no es un clic del gesto).
+  await page.evaluate(() => {
+    const element = document.querySelector("#hoja-viva [data-bottom-sheet-handle]");
+    const rect = element.getBoundingClientRect();
+    const options = {
+      pointerId: 99,
+      pointerType: "touch",
+      bubbles: true,
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+    };
+    element.dispatchEvent(new PointerEvent("pointerdown", options));
+    element.dispatchEvent(
+      new PointerEvent("pointermove", { ...options, clientY: options.clientY - 40 }),
+    );
+    element.dispatchEvent(new PointerEvent("pointercancel", options));
+  });
+  await expect(page.locator("#hoja-viva .m3-bottom-sheet--modal")).not.toHaveClass(
+    /--dragging/,
+  );
+
+  // Perder la captura a mitad de gesto también limpia el estado.
+  await page.evaluate(() => {
+    const element = document.querySelector("#hoja-viva [data-bottom-sheet-handle]");
+    const rect = element.getBoundingClientRect();
+    const options = {
+      pointerId: 100,
+      pointerType: "touch",
+      bubbles: true,
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+    };
+    element.dispatchEvent(new PointerEvent("pointerdown", options));
+    element.dispatchEvent(
+      new PointerEvent("pointermove", { ...options, clientY: options.clientY - 40 }),
+    );
+    element.dispatchEvent(new PointerEvent("lostpointercapture", options));
+  });
+  await expect(page.locator("#hoja-viva .m3-bottom-sheet--modal")).not.toHaveClass(
+    /--dragging/,
+  );
+  await expect(handle).toHaveAttribute("aria-expanded", "true");
+
+  // Enter sigue alternando aunque venga de un arrastre (sin doble toggle).
+  await handle.focus();
+  await page.keyboard.press("Enter");
+  await expect(handle).toHaveAttribute("aria-expanded", "false");
+
+  // destroy() no debe tocar estilos inline que no escribió el behavior.
+  const preserved = await page.evaluate(async () => {
+    const root = document.querySelector("#hoja-viva");
+    const dialog = root.querySelector(".m3-bottom-sheet--modal");
+    dialog.style.blockSize = "500px";
+    dialog.style.translate = "0 -12px";
+    const { initBottomSheet } = await import("/src/behaviors/bottom-sheet.js");
+    initBottomSheet(root).destroy();
+    return {
+      blockSize: dialog.style.blockSize,
+      translate: dialog.style.translate,
+    };
+  });
+  expect(preserved.blockSize).toBe("500px");
+  expect(preserved.translate).toContain("-12px");
 });

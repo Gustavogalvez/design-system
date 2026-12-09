@@ -166,6 +166,7 @@ export class BottomSheet {
     this._onHandlePointerMove = this._onHandlePointerMove.bind(this);
     this._onHandlePointerUp = this._onHandlePointerUp.bind(this);
     this._onHandlePointerCancel = this._onHandlePointerCancel.bind(this);
+    this._onLostPointerCapture = this._onLostPointerCapture.bind(this);
 
     document.addEventListener("click", this._onDocumentClick);
     document.addEventListener("keydown", this._onKeydown);
@@ -176,6 +177,7 @@ export class BottomSheet {
     this.handle?.addEventListener("pointermove", this._onHandlePointerMove);
     this.handle?.addEventListener("pointerup", this._onHandlePointerUp);
     this.handle?.addEventListener("pointercancel", this._onHandlePointerCancel);
+    this.handle?.addEventListener("lostpointercapture", this._onLostPointerCapture);
 
     this._syncOpenState();
     this._syncToggles();
@@ -278,6 +280,7 @@ export class BottomSheet {
     this.handle?.removeEventListener("pointermove", this._onHandlePointerMove);
     this.handle?.removeEventListener("pointerup", this._onHandlePointerUp);
     this.handle?.removeEventListener("pointercancel", this._onHandlePointerCancel);
+    this.handle?.removeEventListener("lostpointercapture", this._onLostPointerCapture);
     this._resetDrag();
 
     cancelFocusFrame(this);
@@ -394,8 +397,11 @@ export class BottomSheet {
   _onHandleClick(event) {
     if (this._suppressHandleClick) {
       this._suppressHandleClick = false;
-      event.preventDefault();
-      return;
+      /* Un clic de teclado (detail 0) no viene del gesto: debe alternar. */
+      if (event.detail > 0) {
+        event.preventDefault();
+        return;
+      }
     }
     this.toggleExpanded();
   }
@@ -435,7 +441,7 @@ export class BottomSheet {
     if (!drag || event.pointerId !== drag.id) return;
 
     const delta = event.clientY - drag.startY;
-    if (Math.abs(delta) > 4) drag.moved = true;
+    if (Math.abs(delta) > 8) drag.moved = true;
 
     /* La altura sigue al puntero: subir agranda y bajar encoge, con el borde
        inferior anclado (nada de translate, que despegaría la hoja del borde).
@@ -443,8 +449,8 @@ export class BottomSheet {
     const max = window.innerHeight - 56;
     const min = 160;
     let height = drag.startHeight - delta;
-    if (height > max) height = max + (height - max) * 0.2;
-    if (height < min) height = min + (height - min) * 0.2;
+    if (height > max) height = max + Math.min((height - max) * 0.2, 24);
+    if (height < min) height = min - Math.min((min - height) * 0.2, 24);
     this.dialog.style.blockSize = `${Math.max(120, height)}px`;
   }
 
@@ -480,15 +486,29 @@ export class BottomSheet {
     this._resetDrag();
   }
 
+  _onLostPointerCapture(event) {
+    if (!this._drag || event.pointerId !== this._drag.id) return;
+    this._suppressHandleClick = this._drag.moved;
+    this._resetDrag();
+  }
+
   _resetDrag() {
-    if (this._drag && this.handle?.hasPointerCapture?.(this._drag.id)) {
+    if (
+      !this._drag &&
+      !this.dialog.classList.contains(DRAGGING_CLASS) &&
+      !this._dragInlineBlockSize
+    ) {
+      return;
+    }
+    const drag = this._drag;
+    this._drag = null;
+    if (drag && this.handle?.hasPointerCapture?.(drag.id)) {
       try {
-        this.handle.releasePointerCapture(this._drag.id);
+        this.handle.releasePointerCapture(drag.id);
       } catch {
         /* ya liberada */
       }
     }
-    this._drag = null;
     this.dialog.classList.remove(DRAGGING_CLASS);
     if (this._dragInlineBlockSize) {
       this.dialog.style.blockSize = this._dragInlineBlockSize;
