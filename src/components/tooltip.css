@@ -75,10 +75,9 @@
   --m3-tooltip-origin-block: 100%;
 
   position: absolute;
-  /* Por encima de la capa de overlay: la región de snackbar usa el mismo
-     `--z-overlay` y, con valores iguales, el orden de pintado lo decidiría el
-     orden del DOM. Un tooltip explica un control, así que gana siempre. */
-  z-index: calc(var(--z-overlay) + 1);
+  /* Por encima de hojas y snackbar: un tooltip explica un control, así que
+     gana siempre. `--z-tooltip` (120) > `--z-snackbar` (110) > overlay. */
+  z-index: var(--z-tooltip);
   box-sizing: border-box;
   display: block;
   /* Se dimensiona al texto y se limita en ancho. El máximo no corrige la

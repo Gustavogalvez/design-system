@@ -20,13 +20,19 @@ y versionado [SemVer](https://semver.org/lang/es/).
   de altura (el borde inferior queda anclado), snap por distancia o velocidad y
   supresión del clic posterior. Un gesto corto no cambia la altura; clic y
   Enter siguen alternando. Tests en Chromium, Firefox y WebKit.
+- Snackbar (O-02/O-06): `src/behaviors/snackbar.js` opcional con una sola
+  visible, cola, timeout 4–10 s (5 s sin acción; las accionables no se cierran
+  solas), pausa con puntero/foco, acción, cierre y `destroy`. Capas
+  `--z-snackbar` (110) y `--z-tooltip` (120) dejan la snackbar sobre hojas y
+  overlays; los menús `popover` siguen en el top layer y el tooltip queda
+  arriba. Demo en vivo y tests en Chromium, Firefox y WebKit.
 
 ### Verificación
 
-- `npm test` → 115/115.
-- `npm run test:visual` → 120 (15 capturas + 105 Chromium).
-- `npm run test:ci` → 176.
-- `npm run test:matrix` → 191.
+- `npm test` → 116/116.
+- `npm run test:visual` → 123 (15 capturas + 108 Chromium).
+- `npm run test:ci` → 185.
+- `npm run test:matrix` → 200.
 
 ## 0.17.1 — 2026-12-08
 
