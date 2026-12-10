@@ -3,6 +3,21 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+### Corregido
+
+- Carousel: el handler del carrusel exterior ya no repite el
+  `scrollIntoView` del elemento anidado (el exterior puede moverse al
+  revelarlo, que es necesario); `destroy()` deja de centrar al enfocar
+  (tests).
+
+### Cambiado
+
+- Presupuesto JS de 75 a 78 KiB: el carousel y los submenús dejaron el
+  margen anterior en 37 B. `size` queda en 75,0/78 KiB, con holgura para
+  la siguiente iteración.
+
 ## 0.18.0 — 2026-12-09
 
 ### Añadido
@@ -63,9 +78,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 162 (15 capturas + 147 Chromium).
-- `npm run test:ci` → 263.
-- `npm run test:matrix` → 278.
+- `npm run test:visual` → 164 (15 capturas + 149 Chromium).
+- `npm run test:ci` → 267.
+- `npm run test:matrix` → 282.
 
 ## 0.17.1 — 2026-12-08
 

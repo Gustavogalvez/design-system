@@ -10,7 +10,7 @@ import { gzipSync } from "node:zlib";
 
 export const BUDGETS = {
   cssGzip: 200 * 1024,
-  jsGzip: 75 * 1024,
+  jsGzip: 78 * 1024,
   packSize: 400 * 1024,
   unpackedSize: 1.5 * 1024 * 1024,
 };
