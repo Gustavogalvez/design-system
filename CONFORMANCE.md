@@ -11,7 +11,7 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 116 pruebas y Playwright 282 en la matriz (15 capturas + 149 Chromium + 14 Firefox + 104 WebKit); `test:ci` 267.
+La suite pasa 116 pruebas y Playwright 291 en la matriz (15 capturas + 152 Chromium + 17 Firefox + 107 WebKit); `test:ci` 276.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
@@ -99,7 +99,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Date picker, badge, divider | **Cumple** | `src/components/` | Cobertura baseline; no se identificó una variante Expressive 1.5 que cambie el contrato. | — |
 | Time picker y tooltip | **Cumple (vibrant, scroll y caret)** | `--vibrant` y `--scroll` en `src/components/time-picker.css`; `behaviors/time-scroll.js`; caret 16×8 en `src/components/tooltip.css` | Scroll de columnas 100×120 con slot 52, snap, teclado, periodo y evento; sin bucle infinito (límite). | — |
 | Bottom app bar | **Cumple (final y centrada)** | `src/components/bottom-app-bar.css` y `preview/bottom-app-bar.html`: 80 de alto, acciones y FAB al final o centrado, RTL y safe area | No implementa la ocultación por scroll de Compose (`BottomAppBarScrollBehavior`) ni el cradle/notch de Android: el FAB va dentro de la barra. En `--center`, a 320 caben 2 acciones por lado; con 3 en un lado el grupo desborda su columna (límite de autoría, sin `overflow` para no recortar foco ni targets). | P3 |
-| Drag handle | **Cumple** | `src/components/drag-handle.css` (32 × 4, radio 2, `on-surface-variant`, 22 dp) y preview | Compose `SheetDefaults.DragHandle` verificado. La hoja comparte geometría/color; su área táctil sigue en 36 dp para no pisar la cabecera. El handle del bottom sheet arrastra con snap y mantiene clic/Enter como alternativa. Deuda: durante el gesto los topes son transitorios (`innerHeight − 56`/160) y WebKit no distingue las dos alturas por `calc-size`. | P3 |
+| Drag handle | **Cumple** | `src/components/drag-handle.css` (32 × 4, radio 2, `on-surface-variant`, 22 dp) y preview | Compose `SheetDefaults.DragHandle` verificado. La hoja comparte geometría/color; su área táctil sigue en 36 dp para no pisar la cabecera. El handle del bottom sheet arrastra con snap y mantiene clic/Enter como alternativa. Los topes del gesto son configurables por hoja (`--m3-bottom-sheet-drag-max-gap`/`min-block-size`/`floor`) y el máximo sigue al `visualViewport`; WebKit no distingue las dos alturas por `calc-size` (fallback documentado). | P3 |
 | Expanded list | **No verificado** | Solo hay `ExpandedListTokens` en Compose; no se confirmó página M3 ni API estable | No se prioriza sin fuente canónica. | — |
 | Adaptive layouts | **No aplica al paquete** | No hay scaffolds; el paquete ofrece CSS responsive | Navigation suite, list-detail y supporting pane son shells de producto; se documentan como recetas, no como port de Compose. | — |
 
@@ -193,8 +193,8 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **282** en Chromium/Firefox/WebKit; `test:ci` 267.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (267: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **291** en Chromium/Firefox/WebKit; `test:ci` 276.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (276: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.

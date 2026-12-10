@@ -426,6 +426,17 @@ export class BottomSheet {
     this._suppressHandleClick = false;
     this._dragInlineBlockSize = this.dialog.style.blockSize;
     this._dragInlineMaxBlockSize = this.dialog.style.maxBlockSize;
+    /* Topes configurables por hoja. Solo se aceptan px positivos: un `rem`,
+       `%` o `calc()` no se resuelve en una custom property y se leería como
+       px. Los tokens se congelan al iniciar el gesto; el viewport se consulta
+       en cada movimiento. */
+    const style = getComputedStyle(this.dialog);
+    const size = (name, fallback) => {
+      const raw = style.getPropertyValue(name).trim();
+      if (!/^\+?\d*\.?\d+(e\d+)?px$/i.test(raw)) return fallback;
+      const value = parseFloat(raw);
+      return value > 0 ? value : fallback;
+    };
     this._drag = {
       id: event.pointerId,
       startY: event.clientY,
@@ -433,6 +444,9 @@ export class BottomSheet {
       startHeight: this.dialog.getBoundingClientRect().height,
       startExpanded: this.isExpanded,
       moved: false,
+      gap: size("--m3-bottom-sheet-drag-max-gap", 56),
+      minHeight: size("--m3-bottom-sheet-drag-min-block-size", 160),
+      floor: size("--m3-bottom-sheet-drag-floor", 120),
     };
     this.dialog.classList.add(DRAGGING_CLASS);
     try {
@@ -452,12 +466,16 @@ export class BottomSheet {
     /* La altura sigue al puntero: subir agranda y bajar encoge, con el borde
        inferior anclado (nada de translate, que despegaría la hoja del borde).
        Fuera de los topes se amortigua para dar la sensación de límite. */
-    const max = window.innerHeight - 56;
-    const min = 160;
+    /* El viewport puede cambiar a mitad del gesto (rotación, barra del
+       navegador); se consulta en cada movimiento. Si el hueco deja el máximo
+       por debajo del mínimo, manda el mínimo. */
+    const viewport = window.visualViewport?.height ?? window.innerHeight;
+    const max = Math.max(drag.minHeight, viewport - drag.gap);
+    const min = drag.minHeight;
     let height = drag.startHeight - delta;
     if (height > max) height = max + Math.min((height - max) * 0.2, 24);
     if (height < min) height = min - Math.min((min - height) * 0.2, 24);
-    const size = `${Math.max(120, height)}px`;
+    const size = `${Math.max(drag.floor, height)}px`;
     this.dialog.style.blockSize = size;
     /* Sin `calc-size` (Firefox) el max-block-size replegado recorta el alto
        inline; se libera también durante el gesto. */
