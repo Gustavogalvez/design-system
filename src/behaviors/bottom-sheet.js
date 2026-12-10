@@ -433,7 +433,7 @@ export class BottomSheet {
     const style = getComputedStyle(this.dialog);
     const size = (name, fallback) => {
       const raw = style.getPropertyValue(name).trim();
-      if (!/^\d*\.?\d+px$/.test(raw)) return fallback;
+      if (!/^\+?\d*\.?\d+(e\d+)?px$/i.test(raw)) return fallback;
       const value = parseFloat(raw);
       return value > 0 ? value : fallback;
     };
