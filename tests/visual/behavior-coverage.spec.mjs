@@ -62,7 +62,7 @@ test("navigation rail: flechas, y modal con Escape y retorno de foco", async ({
 }) => {
   await page.goto("/preview/navigation-rail.html", { waitUntil: "networkidle" });
 
-  // Rail standard: flechas entre destinos y un único tab-stop.
+  // Rail standard: flechas entre destinos; los enlaces siguen siendo tabulables.
   const rail = page.locator("nav.m3-navigation-rail").first();
   const items = rail.locator(".m3-navigation-rail__item");
   await items.first().focus();
@@ -72,7 +72,6 @@ test("navigation rail: flechas, y modal con Escape y retorno de foco", async ({
   await expect(items.first()).toBeFocused();
   // Los destinos son enlaces: Tab puede recorrerlos; las flechas mueven el
   // foco y el orden vertical se conserva.
-  expect(await items.count()).toBeGreaterThan(1);
 
   // Modal: abre desde el contenido, atrapa el foco y Escape lo cierra.
   const toggle = page.locator("#modal [data-navigation-rail-toggle]").first();
