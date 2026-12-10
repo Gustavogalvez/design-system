@@ -324,6 +324,8 @@ el foco. Solo hay un submenú abierto por menú, el padre cierra sus hijos y
 seleccionar un ítem cierra toda la cadena. El submenú se coloca al lado del
 ítem con anchor positioning; sin popover cae a posición absoluta y, con
 popover pero sin anchor positioning, conserva la posición centrada del UA.
+Si la página hace scroll con el menú abierto, el menú se cierra (el scroll
+dentro del propio menú no), para no quedarse con un ajuste obsoleto.
 
 ### Densidad
 
@@ -775,7 +777,7 @@ vértices, los ejes variables de tipografía, el scroll de hora/minuto y que
 ningún componente vuelva a fijar `GRAD` o duraciones en crudo.
 
 `npm run size` comprueba el presupuesto del paquete: CSS ≤ 200 KiB gzip,
-behaviors ≤ 75 KiB, tarball ≤ 400 KiB y desempaquetado ≤ 1,5 MiB.
+behaviors ≤ 78 KiB, tarball ≤ 400 KiB y desempaquetado ≤ 1,5 MiB.
 `lint:js` (ESLint) vigila variables sin usar y asignaciones inútiles; `lint:css`
 (Stylelint) impide selectores duplicados.
 
@@ -828,15 +830,15 @@ La suite visual, `validate:html` y `lint:css` requieren Node 22.22+ (Playwright 
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (263 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (269 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
 el scroll/drag en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **278** pruebas (15 capturas,
-147 Chromium, 14 Firefox y 102 WebKit); `test:visual` ejecuta 162 y `test:ci` 263.
+regenerar las capturas de Chromium. La matriz suma **284** pruebas (15 capturas,
+150 Chromium, 14 Firefox y 105 WebKit); `test:visual` ejecuta 165 y `test:ci` 269.
 
 ## Empaquetado
 

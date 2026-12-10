@@ -89,7 +89,10 @@ function initCarousel(root) {
     const item = event.target instanceof Element
       ? event.target.closest(".m3-carousel__item, .m3-carousel__link")
       : null;
-    if (!item || !scroller.contains(item)) return;
+    /* Un carrusel anidado no debe mover el exterior. */
+    if (!item || !scroller.contains(item) || item.closest(SELECTOR) !== root) {
+      return;
+    }
 
     /* En el siguiente frame: el foco ya está aplicado y el navegador ha hecho
        su propio ajuste (o no). */

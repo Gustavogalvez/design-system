@@ -142,6 +142,16 @@ test("carousel: parallax de la imagen ligado al scroll, sin él con movimiento r
   );
   expect(after).not.toBe(before);
 
+  // El último elemento, aún entrando por la derecha, está en el extremo
+  // negativo del keyframe (translate ≈ -3 %).
+  const entering = await page.evaluate(() => {
+    const images = document.querySelectorAll(
+      ".m3-carousel--hero .m3-carousel__media",
+    );
+    return parseFloat(getComputedStyle(images[images.length - 1]).translate);
+  });
+  expect(entering).toBeLessThan(-2);
+
   // La imagen cubre la tarjeta en los extremos: la escala compensa el 3 % de
   // desplazamiento (6 % de escala deja 3 % por lado).
   const covers = await page.evaluate(() => {
@@ -376,4 +386,79 @@ test("carousel: destroy restaura los aria-current y deja de observar", async ({
   expect(result.restored).toEqual(["page", null, null]);
   // Sin observer, desplazar ya no cambia nada.
   expect(result.afterScroll).toEqual(["page", null, null]);
+});
+
+test("carousel: destroy deja de centrar al enfocar", async ({ page }) => {
+  await page.goto("/preview/carousel.html", { waitUntil: "networkidle" });
+  const root = ".m3-carousel--hero";
+  await page.evaluate(async (selector) => {
+    const { initCarousel } = await import("/src/behaviors/carousel.js");
+    initCarousel(document.querySelector(selector)).destroy();
+  }, root);
+
+  await page.locator(`${root} .m3-carousel__link`).nth(4).focus();
+  await page.waitForTimeout(250);
+  const distance = await page.evaluate((selector) => {
+    const carousel = document.querySelector(selector);
+    const scroller = carousel.querySelector(".m3-carousel__scroller");
+    const link = carousel.querySelectorAll(".m3-carousel__link")[4];
+    const view = scroller.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    return Math.abs(
+      (view.left + view.right) / 2 - (item.left + item.right) / 2,
+    );
+  }, root);
+  expect(distance).toBeGreaterThan(8);
+});
+
+test("carousel: el foco de un carrusel anidado no lo centra el exterior", async ({
+  page,
+}) => {
+  await page.goto("/preview/carousel.html", { waitUntil: "networkidle" });
+  const calls = await page.evaluate(async () => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <div class="m3-carousel" id="outer-carousel" style="inline-size:300px">
+        <ul class="m3-carousel__scroller" role="list">
+          <li class="m3-carousel__item" style="flex:0 0 200px">
+            <a class="m3-carousel__link" href="#o1">A</a>
+          </li>
+          <li class="m3-carousel__item" style="flex:0 0 200px">
+            <div class="m3-carousel" id="inner-carousel" style="inline-size:160px">
+              <ul class="m3-carousel__scroller" role="list">
+                <li class="m3-carousel__item" style="flex:0 0 120px">
+                  <a class="m3-carousel__link" href="#i1">B</a>
+                </li>
+                <li class="m3-carousel__item" style="flex:0 0 120px">
+                  <a class="m3-carousel__link" href="#i2">C</a>
+                </li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+      </div>`,
+    );
+    const outer = document.getElementById("outer-carousel");
+    const inner = document.getElementById("inner-carousel");
+    const innerLink = inner.querySelectorAll(".m3-carousel__link")[1];
+    const { initCarousel } = await import("/src/behaviors/carousel.js");
+    initCarousel(outer);
+    initCarousel(inner);
+
+    // Solo cuenta las llamadas del behavior; el desplazamiento nativo del
+    // navegador al enfocar no pasa por scrollIntoView.
+    const seen = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (...args) {
+      seen.push(this);
+      return original.apply(this, args);
+    };
+    innerLink.focus();
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    Element.prototype.scrollIntoView = original;
+    return seen.filter((element) => element === innerLink).length;
+  });
+  // Una sola: la del carrusel interno. El exterior no debe centrarla.
+  expect(calls).toBe(1);
 });

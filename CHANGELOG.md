@@ -3,6 +3,22 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+### Corregido
+
+- Menús: el scroll de la página cierra el menú abierto (el scroll dentro del
+  menú no), con una ventana de gracia de 250 ms para el scroll de acomodo del
+  disparador. Evita que el `translate` de colocación quede obsoleto.
+- Carousel: el foco de un carrusel anidado ya no lo centra el carrusel
+  exterior; `destroy()` deja de centrar al enfocar (tests).
+
+### Cambiado
+
+- Presupuesto JS de 75 a 78 KiB: los behaviors crecieron con carousel,
+  submenús y los listeners de scroll. `size` queda en 75,4/78 KiB, con
+  margen para la siguiente iteración.
+
 ## 0.18.0 — 2026-12-09
 
 ### Añadido
@@ -63,9 +79,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 162 (15 capturas + 147 Chromium).
-- `npm run test:ci` → 263.
-- `npm run test:matrix` → 278.
+- `npm run test:visual` → 165 (15 capturas + 150 Chromium).
+- `npm run test:ci` → 269.
+- `npm run test:matrix` → 284.
 
 ## 0.17.1 — 2026-12-08
 
