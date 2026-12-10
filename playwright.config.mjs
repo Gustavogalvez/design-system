@@ -69,7 +69,6 @@ export default defineConfig({
         "**/split-button.spec.mjs",
         "**/density.spec.mjs",
         "**/bottom-app-bar.spec.mjs",
-        "**/menu-scroll-placement.spec.mjs",
       ],
     },
     {
@@ -111,7 +110,6 @@ export default defineConfig({
         "**/split-button.spec.mjs",
         "**/density.spec.mjs",
         "**/bottom-app-bar.spec.mjs",
-        "**/menu-scroll-placement.spec.mjs",
       ],
     },
   ],

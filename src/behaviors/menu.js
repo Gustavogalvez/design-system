@@ -174,55 +174,12 @@ export function initMenu(root) {
 
   let open = false;
   let documentListening = false;
-  let viewportListening = false;
-  let openedAt = 0;
 
   function attachDocumentListeners() {
     if (documentListening) return;
     documentListening = true;
     trigger.ownerDocument.addEventListener("pointerdown", onPointerDown, true);
     trigger.ownerDocument.addEventListener("keydown", onDocumentKeyDown, true);
-  }
-
-  /* El popover sigue al ancla por CSS, pero el `translate` que corrige la
-     colocación se calcula al abrir y queda obsoleto al mover la página. En
-     vez de recolocarlo (el orden de anclaje lo hace frágil), el scroll de la
-     página cierra el menú; el scroll dentro del propio menú no. */
-  function onViewportChange(event) {
-    if (!open) return;
-    /* El scroll que el navegador hace para dejar visible el disparador puede
-       llegar después del clic; no debe cerrar el menú recién abierto. */
-    if (performance.now() - openedAt < 250) return;
-    const target = event?.target;
-    if (
-      target instanceof Node &&
-      OPEN.some(
-        (entry) =>
-          entry.menu.contains(target) || entry.trigger.contains(target),
-      )
-    ) {
-      return;
-    }
-    closeMenu({ returnFocus: false });
-  }
-
-  function attachViewportListeners() {
-    if (viewportListening) return;
-    viewportListening = true;
-    const view = trigger.ownerDocument.defaultView;
-    view?.addEventListener("scroll", onViewportChange, {
-      capture: true,
-      passive: true,
-    });
-    view?.addEventListener("resize", onViewportChange, { passive: true });
-  }
-
-  function detachViewportListeners() {
-    if (!viewportListening) return;
-    viewportListening = false;
-    const view = trigger.ownerDocument.defaultView;
-    view?.removeEventListener("scroll", onViewportChange, { capture: true });
-    view?.removeEventListener("resize", onViewportChange);
   }
 
   function detachDocumentListeners() {
@@ -308,10 +265,8 @@ export function initMenu(root) {
       menu.setAttribute("data-m3-menu-open", "");
     }
 
-    openedAt = performance.now();
     if (!OPEN.includes(controller)) OPEN.push(controller);
     attachDocumentListeners();
-    attachViewportListeners();
 
     /* Acota el menú al espacio real: el ancho publicado (280) no cabe en
        ventanas de 320 y el alto de 20 ítems se sale por abajo. Los fallbacks
@@ -458,7 +413,6 @@ export function initMenu(root) {
     typeBuffer = "";
 
     detachDocumentListeners();
-    detachViewportListeners();
     if (returnFocus) trigger.focus();
   }
 
@@ -711,7 +665,6 @@ export function initMenu(root) {
     if (openIndex !== -1) OPEN.splice(openIndex, 1);
     trigger.setAttribute("aria-expanded", "false");
     detachDocumentListeners();
-    detachViewportListeners();
   }
 
   trigger.addEventListener("click", onTriggerClick);

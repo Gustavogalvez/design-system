@@ -446,8 +446,10 @@ test("carousel: el foco de un carrusel anidado no lo centra el exterior", async 
     initCarousel(outer);
     initCarousel(inner);
 
-    // Solo cuenta las llamadas del behavior; el desplazamiento nativo del
-    // navegador al enfocar no pasa por scrollIntoView.
+    /* El desplazamiento nativo del navegador al enfocar no pasa por
+       scrollIntoView; el del behavior sí. El interior puede mover el exterior
+       al revelar su tarjeta (scrollIntoView recorre los ancestros), así que lo
+       que se aísla es la llamada del handler exterior. */
     const seen = [];
     const original = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = function (...args) {

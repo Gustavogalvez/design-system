@@ -7,9 +7,6 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ### Corregido
 
-- Menús: el scroll de la página cierra el menú abierto (el scroll dentro del
-  menú no), con una ventana de gracia de 250 ms para el scroll de acomodo del
-  disparador. Evita que el `translate` de colocación quede obsoleto.
 - Carousel: el foco de un carrusel anidado ya no lo centra el carrusel
   exterior; `destroy()` deja de centrar al enfocar (tests).
 
@@ -79,9 +76,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 165 (15 capturas + 150 Chromium).
-- `npm run test:ci` → 269.
-- `npm run test:matrix` → 284.
+- `npm run test:visual` → 164 (15 capturas + 149 Chromium).
+- `npm run test:ci` → 267.
+- `npm run test:matrix` → 282.
 
 ## 0.17.1 — 2026-12-08
 

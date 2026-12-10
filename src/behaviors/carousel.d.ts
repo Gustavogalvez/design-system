@@ -11,7 +11,7 @@ export interface CarouselController {
   destroy(): void;
 }
 
-/** Conecta un `.m3-carousel`; throws si no es un `HTMLElement`. */
+/** Conecta un `.m3-carousel` (la clase es parte del contrato); throws si no es un `HTMLElement`. */
 export function initCarousel(root: HTMLElement): CarouselController;
 
 /** Inicializa los `.m3-carousel` del ámbito (el documento por defecto). */
