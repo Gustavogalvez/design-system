@@ -13,7 +13,7 @@ Apache License 2.0 (ver `LICENSE.txt`). **No forman parte del paquete npm**:
    cuentan.
 2. Pedir el subconjunto a Google Fonts con `icon_names=` (lista separada por
    comas) y descargar el `woff2`.
-3. Sustituir `icons.woff2`. `tests/visual/local-fonts.spec.mjs` recorre las 45
+3. Sustituir `icons.woff2`. `tests/visual/local-fonts.spec.mjs` recorre las 47
    páginas y mide todos los iconos con canvas: un nombre fuera del subconjunto
    se pinta como palabra y el test falla.
 4. Presupuesto: las cuatro fuentes deben sumar ≤ 500 KiB

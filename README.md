@@ -210,8 +210,8 @@ implica respaldo.
 | Side sheet | `.m3-side-sheet` | `behaviors/side-sheet.js` |
 | Slider | `.m3-slider` | nativo |
 | Snackbar | `.m3-snackbar-region` | `behaviors/snackbar.js` (cola y timeout) |
-| Surface | `.m3-surface` | — |
 | Split button | `.m3-split-button` | — |
+| Surface | `.m3-surface` | — |
 | Switch | `.m3-switch` | nativo |
 | Tabs | `.m3-tabs` | `behaviors/tabs.js` |
 | Text field | `.m3-field` | nativo |
