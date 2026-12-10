@@ -90,6 +90,12 @@ export default defineConfig({
         "**/dialog-scroll.spec.mjs",
         "**/bottom-sheet-drag.spec.mjs",
         "**/snackbar-behavior.spec.mjs",
+        "**/split-button.spec.mjs",
+        "**/density.spec.mjs",
+        "**/bottom-app-bar.spec.mjs",
+        "**/menu-submenu.spec.mjs",
+        "**/carousel-behavior.spec.mjs",
+        "**/behavior-coverage.spec.mjs",
       ],
     },
     {
