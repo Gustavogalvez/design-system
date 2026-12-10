@@ -15,6 +15,8 @@ test("toolbar: roving, overflow y acción desde el menú", async ({ page }) => {
   await actions.first().focus();
   await page.keyboard.press("ArrowRight");
   await expect(actions.nth(1)).toBeFocused();
+  expect(await actions.nth(1).evaluate((element) => element.tabIndex)).toBe(0);
+  expect(await actions.first().evaluate((element) => element.tabIndex)).toBe(-1);
 
   // Las acciones que no caben pasan al menú, con su misma etiqueta.
   const overflowed = toolbar.locator(".m3-toolbar__action--overflowed");
@@ -39,12 +41,20 @@ test("toolbar: roving, overflow y acción desde el menú", async ({ page }) => {
   await expect(page.locator("[data-overflow-status]")).toHaveText(
     `Última acción: ${label}`,
   );
-  if (pressed !== null) {
-    await expect(overflowed.first()).toHaveAttribute(
-      "aria-pressed",
-      String(pressed !== "true"),
-    );
-  }
+  expect(pressed).toBeNull();
+
+  // La acción de alternancia viaja como menuitemcheckbox y conserva el check.
+  await trigger.click();
+  const checkbox = menu.locator('[role="menuitemcheckbox"]');
+  await expect(checkbox).toHaveCount(1);
+  await expect(checkbox).toHaveAttribute("aria-checked", "false");
+  await checkbox.click();
+  await expect(page.locator("[data-overflow-status]")).toHaveText(
+    /Última acción: Negrita/,
+  );
+  await expect(
+    toolbar.locator('.m3-toolbar__action[aria-label="Negrita"]'),
+  ).toHaveAttribute("aria-pressed", "true");
 });
 
 test("navigation rail: flechas, y modal con Escape y retorno de foco", async ({
@@ -60,8 +70,8 @@ test("navigation rail: flechas, y modal con Escape y retorno de foco", async ({
   await expect(items.nth(1)).toBeFocused();
   await page.keyboard.press("ArrowUp");
   await expect(items.first()).toBeFocused();
-  // Los destinos son enlaces: Tab puede recorrerlos; las flechas siguen
-  // moviendo el foco.
+  // Los destinos son enlaces: Tab puede recorrerlos; las flechas mueven el
+  // foco y el orden vertical se conserva.
   expect(await items.count()).toBeGreaterThan(1);
 
   // Modal: abre desde el contenido, atrapa el foco y Escape lo cierra.
@@ -82,6 +92,12 @@ test("navigation rail: flechas, y modal con Escape y retorno de foco", async ({
   await expect(container).not.toHaveClass(/m3-navigation-rail-container--open/);
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toBeFocused();
+
+  // El scrim también cierra.
+  await toggle.click();
+  await expect(container).toHaveClass(/m3-navigation-rail-container--open/);
+  await page.locator("[data-navigation-rail-scrim]").click();
+  await expect(container).not.toHaveClass(/m3-navigation-rail-container--open/);
 });
 
 test("side sheet: abre, enfoca dentro, Escape cierra y devuelve el foco", async ({
@@ -102,4 +118,13 @@ test("side sheet: abre, enfoca dentro, Escape cierra y devuelve el foco", async 
   await page.keyboard.press("Escape");
   await expect(sheet).not.toHaveClass(/m3-side-sheet-container--open/);
   await expect(toggle).toBeFocused();
+  // El contenedor cerrado sale del árbol accesible y del foco.
+  await expect
+    .poll(() =>
+      sheet.evaluate((element) => ({
+        inert: element.hasAttribute("inert"),
+        hidden: element.getAttribute("aria-hidden"),
+      })),
+    )
+    .toEqual({ inert: true, hidden: "true" });
 });

@@ -5,6 +5,8 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## Unreleased
 
+### Añadido
+
 - Cobertura de behaviors: tests de overflow y roving de toolbar, flechas y
   modal del navigation rail (Escape y retorno de foco) y apertura/cierre del
   side sheet con foco. Chromium y WebKit.
@@ -23,8 +25,15 @@ y versionado [SemVer](https://semver.org/lang/es/).
   `--m3-bottom-sheet-drag-floor` (56/160/120 por defecto) al iniciar el gesto,
   y el máximo usa `visualViewport` cuando existe. Cada hoja puede ajustarlos.
 - Presupuesto JS de 75 a 78 KiB: el carousel y los submenús dejaron el
-  margen anterior en 37 B. `size` queda en 75,0/78 KiB, con holgura para
+  margen anterior en 37 B. `size` queda en 75,4/78 KiB, con holgura para
   la siguiente iteración.
+
+### Verificación
+
+- `npm test` → 116/116.
+- `npm run test:visual` → 170 (15 capturas + 155 Chromium).
+- `npm run test:ci` → 282.
+- `npm run test:matrix` → 297.
 
 ## 0.18.0 — 2026-12-09
 
@@ -86,9 +95,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 170 (15 capturas + 155 Chromium).
-- `npm run test:ci` → 282.
-- `npm run test:matrix` → 297.
+- `npm run test:visual` → 162 (15 capturas + 147 Chromium).
+- `npm run test:ci` → 263.
+- `npm run test:matrix` → 278.
 
 ## 0.17.1 — 2026-12-08
 
