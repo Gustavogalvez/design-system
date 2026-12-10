@@ -82,9 +82,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 165 (15 capturas + 150 Chromium).
-- `npm run test:ci` → 270.
-- `npm run test:matrix` → 285.
+- `npm run test:visual` → 167 (15 capturas + 152 Chromium).
+- `npm run test:ci` → 276.
+- `npm run test:matrix` → 291.
 
 ## 0.17.1 — 2026-12-08
 

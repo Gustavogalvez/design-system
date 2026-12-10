@@ -602,7 +602,8 @@ contenedor. Variables: `--m3-drag-handle-width|height|color|margin`. En
 color; su área táctil sigue siendo 36 dp para no pisar la cabecera. El arrastre
 lee `--m3-bottom-sheet-drag-max-gap`, `--m3-bottom-sheet-drag-min-block-size` y
 `--m3-bottom-sheet-drag-floor` (56 / 160 / 120 por defecto) al iniciar el gesto,
-así que cada hoja puede fijar sus topes.
+así que cada hoja puede fijar sus topes. Solo se aceptan valores en `px`; otras
+unidades caen al valor por defecto.
 
 ### List
 
@@ -834,15 +835,15 @@ La suite visual, `validate:html` y `lint:css` requieren Node 22.22+ (Playwright 
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (270 pruebas)
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (276 pruebas)
 ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
 el scroll/drag en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **285** pruebas (15 capturas,
-150 Chromium, 15 Firefox y 105 WebKit); `test:visual` ejecuta 165 y `test:ci` 270.
+regenerar las capturas de Chromium. La matriz suma **291** pruebas (15 capturas,
+152 Chromium, 17 Firefox y 107 WebKit); `test:visual` ejecuta 167 y `test:ci` 276.
 
 ## Empaquetado
 

@@ -251,3 +251,86 @@ test("bottom sheet: los topes de arrastre son configurables", async ({ page }) =
   await page.mouse.up();
   await page.waitForTimeout(700);
 });
+
+test("bottom sheet: unidad inválida cae al default y el floor manda", async ({
+  page,
+}) => {
+  await page.goto("/preview/bottom-sheet.html", { waitUntil: "networkidle" });
+  const opener = page.locator('[data-bottom-sheet-toggle="hoja-viva"]').first();
+  await opener.scrollIntoViewIfNeeded();
+  await opener.click();
+  const dialog = page.locator("#hoja-viva .m3-bottom-sheet--modal");
+  await page.waitForFunction(() => {
+    const sheet = document.querySelector("#hoja-viva .m3-bottom-sheet--modal");
+    if (!sheet || sheet.getBoundingClientRect().height === 0) return false;
+    return !sheet.getAnimations().some((animation) => animation.playState === "running");
+  });
+  await dialog.evaluate((element) => {
+    // `rem` no es px: debe caer al 56 por defecto.
+    element.style.setProperty("--m3-bottom-sheet-drag-max-gap", "4rem");
+    element.style.setProperty("--m3-bottom-sheet-drag-floor", "300px");
+  });
+
+  const handle = page.locator("#hoja-viva [data-bottom-sheet-handle]");
+  const height = () =>
+    dialog.evaluate((element) => element.getBoundingClientRect().height);
+  const viewportHeight = await page.evaluate(() => window.innerHeight);
+
+  let box = await handle.boundingBox();
+  let x = box.x + box.width / 2;
+  let y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 700, { steps: 10 });
+  const maxHeight = await height();
+  expect(maxHeight).toBeLessThanOrEqual(viewportHeight - 56 + 25);
+  await page.mouse.up();
+  await page.waitForTimeout(700);
+
+  // Con floor 300 por encima del mínimo 160, la hoja no baja de 300.
+  box = await handle.boundingBox();
+  x = box.x + box.width / 2;
+  y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 650, { steps: 10 });
+  const floorHeight = await height();
+  expect(floorHeight).toBeGreaterThanOrEqual(300);
+  expect(floorHeight).toBeLessThanOrEqual(324);
+  await page.mouse.up();
+  await page.waitForTimeout(700);
+});
+
+test("bottom sheet: el tope sigue al viewport a mitad del gesto", async ({
+  page,
+}) => {
+  await page.goto("/preview/bottom-sheet.html", { waitUntil: "networkidle" });
+  const opener = page.locator('[data-bottom-sheet-toggle="hoja-viva"]').first();
+  await opener.scrollIntoViewIfNeeded();
+  await opener.click();
+  const dialog = page.locator("#hoja-viva .m3-bottom-sheet--modal");
+  await page.waitForFunction(() => {
+    const sheet = document.querySelector("#hoja-viva .m3-bottom-sheet--modal");
+    if (!sheet || sheet.getBoundingClientRect().height === 0) return false;
+    return !sheet.getAnimations().some((animation) => animation.playState === "running");
+  });
+
+  const handle = page.locator("#hoja-viva [data-bottom-sheet-handle]");
+  const box = await handle.boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 300, { steps: 6 });
+
+  // La ventana se encoge a mitad del arrastre: el máximo debe recalcularse.
+  await page.setViewportSize({ width: 390, height: 420 });
+  await page.mouse.move(x, 60, { steps: 6 });
+  const height = await dialog.evaluate(
+    (element) => element.getBoundingClientRect().height,
+  );
+  expect(height).toBeLessThanOrEqual(420 - 56 + 25);
+  await page.mouse.up();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(700);
+});
