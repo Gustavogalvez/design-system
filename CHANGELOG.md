@@ -5,6 +5,10 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## Unreleased
 
+- Cobertura de behaviors: tests de overflow y roving de toolbar, flechas y
+  modal del navigation rail (Escape y retorno de foco) y apertura/cierre del
+  side sheet con foco. Chromium y WebKit.
+
 ### Corregido
 
 - Carousel: el handler del carrusel exterior ya no repite el
@@ -82,9 +86,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 167 (15 capturas + 152 Chromium).
-- `npm run test:ci` → 276.
-- `npm run test:matrix` → 291.
+- `npm run test:visual` → 170 (15 capturas + 155 Chromium).
+- `npm run test:ci` → 282.
+- `npm run test:matrix` → 297.
 
 ## 0.17.1 — 2026-12-08
 
