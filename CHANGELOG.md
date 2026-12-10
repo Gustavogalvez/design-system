@@ -5,6 +5,19 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## Unreleased
 
+### Añadido
+
+- Bottom app bar: `src/components/bottom-app-bar.css` con 80 de alto,
+  acciones y FAB al final o centrado (`--center`, con grupo `--actions--end`),
+  RTL y `safe-area-inset-bottom`. Sin la ocultación por scroll de Compose ni
+  cradle/notch: el FAB vive dentro de la barra. Preview y tests en Chromium y
+  WebKit.
+- Densidad: escala global opt-in con `data-m3-density="0|-1|-2|-3"`
+  (`src/density.css`), consumida por listas, menús, text fields y segmented
+  buttons. Resta 4 px por paso, se puede resetear por subárbol, no toca
+  tipografía/iconos y ningún target baja de 24 px. La densidad local de
+  segmented gana a la global. Demo en `preview/density.html`.
+
 ### Corregido
 
 - Demo (M-04): el ejemplo de tooltip rico abierto por CSS (`--open`) se salía
@@ -20,6 +33,10 @@ y versionado [SemVer](https://semver.org/lang/es/).
   de altura (el borde inferior queda anclado), snap por distancia o velocidad y
   supresión del clic posterior. Un gesto corto no cambia la altura; clic y
   Enter siguen alternando. Tests en Chromium, Firefox y WebKit.
+- Split button: el desplegable comparte el borde final de la flecha (se abre
+  hacia dentro del botón) y el giro/morph al abrir quedan cubiertos por tests
+  en Chromium y WebKit. El ancho del menú no se anima: reflowaría las etiquetas
+  y descuadraría la colocación; decisión documentada.
 - Carousel: los puntos de posición marcan con `aria-current` el elemento con
   más superficie visible (sirve para hero, hero centrado y RTL) y lo restauran
   al destruir el behavior; la imagen lleva un parallax ligado al scroll
@@ -46,9 +63,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 143 (15 capturas + 128 Chromium).
-- `npm run test:ci` → 225.
-- `npm run test:matrix` → 240.
+- `npm run test:visual` → 162 (15 capturas + 147 Chromium).
+- `npm run test:ci` → 263.
+- `npm run test:matrix` → 278.
 
 ## 0.17.1 — 2026-12-08
 

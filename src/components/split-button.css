@@ -453,6 +453,27 @@
   }
 }
 
+/* El desplegable comparte el borde final con la flecha: se abre hacia dentro
+ * del botón, no hacia fuera, como un menú de barra de acciones. El ancla sigue
+ * siendo la flecha; `fitToViewport` lo corrige si no cabe. */
+@supports (position-area: block-end) {
+  .m3-split-button > .m3-menu[popover] {
+    position-area: block-end span-inline-start;
+    justify-self: end;
+    position-try-fallbacks: flip-block;
+  }
+
+  /* `position-area` y `justify-self` se resuelven con el writing mode del
+     containing block (la raíz, porque el popover es `fixed`), no con el del
+     componente. Con una isla de dirección hay que invertir el par para que el
+     menú siga compartiendo su borde final. */
+  :root:dir(ltr) .m3-split-button:dir(rtl) > .m3-menu[popover],
+  :root:dir(rtl) .m3-split-button:dir(ltr) > .m3-menu[popover] {
+    position-area: block-end span-inline-end;
+    justify-self: start;
+  }
+}
+
 /* --- RTL ------------------------------------------------------------------ */
 
 .m3-split-button:dir(rtl) {
@@ -489,10 +510,12 @@
 /* --- Movimiento reducido -------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .m3-split-button__main,
-  .m3-split-button__toggle,
-  .m3-split-button__toggle::before,
-  .m3-split-button__toggle .m3-icon {
+  /* Con la clase del contenedor para ganar a las reglas base, que la incluyen
+     (`.m3-split-button .m3-split-button__toggle`). */
+  .m3-split-button
+    :is(.m3-split-button__main, .m3-split-button__toggle),
+  .m3-split-button .m3-split-button__toggle::before,
+  .m3-split-button .m3-split-button__toggle .m3-icon {
     transition: none;
   }
 }

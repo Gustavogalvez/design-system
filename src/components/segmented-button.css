@@ -10,7 +10,9 @@
 
 .m3-segmented-button {
   --m3-segmented-button-icon-size: 18px; /* IconSize 18dp */
-  --m3-segmented-button-height: 40px; /* ContainerHeight 40dp */
+  --m3-segmented-button-height: calc(
+    40px + var(--m3-density-offset, 0px)
+  ); /* ContainerHeight 40dp */
   /* CornerFull en una caja de 40 px son 20 de radio. `corner-full` vale 999 y
    * border-radius se interpola como número: la salida del spring espacial
    * (≈1,09) llevaría el radio a −85 a mitad de la pulsación y los fotogramas

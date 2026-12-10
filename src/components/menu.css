@@ -53,7 +53,9 @@
   --m3-menu-max-inline-size: 280px; /* Container width max 280dp */
   --m3-menu-padding-block: 4px; /* 2 dp del slot + 2 dp del ítem en el kit */
   --m3-menu-item-inset: 4px; /* El state layer del ítem nace a 4 dp del borde */
-  --m3-menu-item-height: 48px; /* List item height 48dp */
+  --m3-menu-item-height: calc(
+    48px + var(--m3-density-offset, 0px)
+  ); /* List item height 48dp */
   --m3-menu-item-padding-block: 12px; /* Padding vertical del ítem (12/12) */
   --m3-menu-item-padding-inline: 12px; /* Padding horizontal del ítem */
   --m3-menu-item-gap: 8px; /* Padding between elements within an item 8dp */
@@ -266,7 +268,9 @@
   margin-inline: var(--m3-menu-item-inset);
   min-block-size: var(--m3-menu-item-height);
   margin-block: 0;
-  padding-block: var(--m3-menu-item-padding-block);
+  padding-block: calc(
+    var(--m3-menu-item-padding-block) + var(--m3-density-offset, 0px) / 2
+  );
   padding-inline: var(--m3-menu-item-padding-inline);
   border: 0;
   border-radius: var(--m3-menu-item-shape);

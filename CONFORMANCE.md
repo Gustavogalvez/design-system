@@ -11,13 +11,13 @@ fija la referencia, mide la brecha y prioriza.
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
 espaciado, estados) y varios componentes Expressive **total o parcialmente**.
-La suite pasa 116 pruebas y Playwright 240 en la matriz (15 capturas + 128 Chromium + 14 Firefox + 83 WebKit); `test:ci` 225.
+La suite pasa 116 pruebas y Playwright 278 en la matriz (15 capturas + 147 Chromium + 14 Firefox + 102 WebKit); `test:ci` 263.
 
 La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
 | Prioridad | Brecha | Por qué importa |
 |---|---|---|
-| **P3** | Cobertura y exactitud | Bottom app bar (sin producto) y lector de pantalla real. |
+| **P3** | Cobertura y exactitud | Lector de pantalla real, previews de estados y comparativa con kits web. |
 
 **Decisión recomendada:** no perseguir paridad pixel a pixel con Compose. Los
 P1 de motion (0.7.0), button group (0.8.0), wavy progress + shapes (0.9.0) y
@@ -71,7 +71,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Elevación | **Cumple** | Niveles 0–5 en `src/tokens.css:261-266` | La sombra exacta es traducción web; no se promete dp. | — |
 | Capas de estado | **Cumple** | `--state-*` en `src/tokens.css:269-272` | — | — |
 | Contraste del usuario | **Cumple** | `src/contrast.css`: `prefers-contrast: more` (textos, rellenos de rol y contenedores a 7,18–7,87:1 medidos, foco 4 px, bordes) y `forced-colors`; `contrast.spec.mjs` mide filled/tonal, los cuatro roles y sus contenedores en claro y oscuro | El contenido deshabilitado se vuelve plenamente legible (se distingue por semántica/cursor). Un `[data-theme]` propio conserva sus roles si tema y modo van en el mismo elemento. | — |
-| Densidad | **Parcial** | `--density-1/2/3` solo en segmented (`src/components/segmented-button.css:271-280`) | No hay densidad global; se decide por componente. | P3 |
+| Densidad | **Cumple (global opt-in)** | `src/density.css` con `data-m3-density="0/-1/-2/-3"`; consumen listas, menús, text fields y segmented (`field.css`, `list.css`, `menu.css`, `segmented-button.css`); demo en `preview/density.html` | M3 no publica densidad global: es una adaptación web declarada. Resta 4 px por paso, no toca tipografía/iconos y no baja de 24 px; la densidad local de segmented gana a la global. | — |
 
 ## Matriz de componentes Expressive
 
@@ -81,7 +81,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Buttons | **Cumple** | Tallas XS–XL, formas, colores y `aria-pressed` en `src/components/button.css:238-279` | — | — |
 | Toggle button | **Cumple** | Variante de alternancia en `src/components/button.css:238-279` | Compose 1.5 tiene API propia; el CSS cubre el estado visual y accesible. | — |
 | Button groups | **Cumple (behavior)** | CSS en `src/components/button-group.css`; selector, ancho y overflow en `src/behaviors/button-group.js` | `aria-pressed` single/multiple, `animateWidth` con flex-grow y overflow a menú. La animación de ancho es aproximación CSS, no el layout medido de Compose. | — |
-| Split button | **Parcial** | Menú con `behaviors/menu.js`, formas y estados en `src/components/split-button.css` | El menú se ancla a la flecha y no hay animación de ancho; documentado. | P3 |
+| Split button | **Cumple (menú y estados)** | Menú con `behaviors/menu.js`, formas y estados en `src/components/split-button.css`; el desplegable comparte el borde final de la flecha | No se anima el ancho del menú: animar `inline-size` reflowa las etiquetas y descuadra la colocación que mide `menu.js` al abrir. Decisión documentada; el giro y el morph de la flecha sí están animados. | — |
 | FAB y FAB menu | **Cumple** | FAB menu con foco, teclado, cascada y estados de elevación en `src/components/fab-menu.css` | El ítem va 0 en reposo/disabled, 4 en hover y 3 en foco/pulsado; reposo/disabled los cubre `tests/tokens.test.mjs` y los estados `tests/p3.test.mjs`. | — |
 | Icon buttons | **Cumple** | Tallas, formas y estados en `src/components/icon-button.css` | — | — |
 | Toolbars | **Cumple (overflow)** | Docked, floating y vibrant en `src/components/toolbar.css`; `behaviors/toolbar.js` con `data-m3-toolbar-overflow` | Mide, oculta y clona las acciones sobrantes en un `m3-menu`; el roving ignora las ocultas. Sin JS la toolbar conserva todas las acciones. | — |
@@ -98,7 +98,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Checkbox, radio, switch y slider | **Cumple** | Componentes en `src/components/` | Radio/switch usan 150 ms por excepción documentada. | P3 |
 | Date picker, badge, divider | **Cumple** | `src/components/` | Cobertura baseline; no se identificó una variante Expressive 1.5 que cambie el contrato. | — |
 | Time picker y tooltip | **Cumple (vibrant, scroll y caret)** | `--vibrant` y `--scroll` en `src/components/time-picker.css`; `behaviors/time-scroll.js`; caret 16×8 en `src/components/tooltip.css` | Scroll de columnas 100×120 con slot 52, snap, teclado, periodo y evento; sin bucle infinito (límite). | — |
-| Bottom app bar | **No cumple (decisión)** | No existe `src/components/bottom-app-bar.css` | M3 la publica, pero no hay producto que la use; YAGNI. Se implementará si aparece un consumidor. | P3 |
+| Bottom app bar | **Cumple (final y centrada)** | `src/components/bottom-app-bar.css` y `preview/bottom-app-bar.html`: 80 de alto, acciones y FAB al final o centrado, RTL y safe area | No implementa la ocultación por scroll de Compose (`BottomAppBarScrollBehavior`) ni el cradle/notch de Android: el FAB va dentro de la barra. En `--center`, a 320 caben 2 acciones por lado; con 3 en un lado el grupo desborda su columna (límite de autoría, sin `overflow` para no recortar foco ni targets). | P3 |
 | Drag handle | **Cumple** | `src/components/drag-handle.css` (32 × 4, radio 2, `on-surface-variant`, 22 dp) y preview | Compose `SheetDefaults.DragHandle` verificado. La hoja comparte geometría/color; su área táctil sigue en 36 dp para no pisar la cabecera. El handle del bottom sheet arrastra con snap y mantiene clic/Enter como alternativa. Deuda: durante el gesto los topes son transitorios (`innerHeight − 56`/160) y WebKit no distingue las dos alturas por `calc-size`. | P3 |
 | Expanded list | **No verificado** | Solo hay `ExpandedListTokens` en Compose; no se confirmó página M3 ni API estable | No se prioriza sin fuente canónica. | — |
 | Adaptive layouts | **No aplica al paquete** | No hay scaffolds; el paquete ofrece CSS responsive | Navigation suite, list-detail y supporting pane son shells de producto; se documentan como recetas, no como port de Compose. | — |
@@ -127,11 +127,11 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 
 ### P3 — Cobertura y exactitud
 
-5. Split button (animación de ancho) y carousel (parallax), si el producto los necesita.
-6. Densidad por componente (hoy solo segmented) o exclusión explícita.
+5. ~~Carousel (parallax)~~ y split button (menú y estados): hechos en Unreleased. La animación de ancho del menú sigue como no-goal explícito (ver la tabla de componentes).
+6. ~~Densidad global~~: hecha en Unreleased (`src/density.css`).
 7. ~~Vectores exactos del loading indicator~~: hecho en 0.14.0 (muestreo de los cubics exactos).
 8. ~~`prefers-contrast: more`~~: hecho en 0.15.0 (`src/contrast.css`), con `forced-colors`.
-9. Bottom app bar, si el producto la necesita; drag handle independiente hecho en 0.14.0.
+9. ~~Bottom app bar~~: hecha en Unreleased; drag handle independiente hecho en 0.14.0.
 10. Previews de estados que aún no se demuestran (los ejes variables ya están).
 11. Comparativa documentada con kits web de terceros, sin adoptarlos como canon.
 12. **Regresión visual (hecho en 0.11.0)**: Playwright con 320/600/1440, claro/oscuro, RTL, 200 % y reduced motion.
@@ -148,7 +148,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **E. Calidad** | **Hecho en 0.11.0**: ejes `GRAD`/`wdth`/`slnt`, preview, fixture visual y capturas Playwright (7), docs y release. | Suite 77/77 + 7 capturas en 0.11.0; matriz en 0.12.1; pendiente lector de pantalla real. |
 | **F. Time scroll** | **Hecho en 0.12.0**: columnas 100×120 con slot 52, snap, teclado, periodo y `time-scroll.js`; sin bucle infinito. | Tests puros y Playwright (6) en Chromium, Firefox y WebKit; axe WCAG 2.1 A/AA; pendiente lector de pantalla real. |
 | **G. Matriz y CI** | **Hecho en 0.12.1–0.12.2**: Playwright en Chromium/Firefox/WebKit, axe, workflow de GitHub Actions (unitarios + `test:ci`), caché y artefactos. | 92/92 en local; CI verde en push y PR; sin capturas pixel en CI (puerta local). |
-| **H. Accesibilidad** | **Hecho en 0.13.0**: axe en 45 páginas, 7 overlays con foco/Tab/Escape/retorno y regiones con scroll alcanzables. | `test:visual` 80; `test:ci` 83; pendiente lector de pantalla real. |
+| **H. Accesibilidad** | **Hecho en 0.13.0**: axe en 47 páginas, 7 overlays con foco/Tab/Escape/retorno y regiones con scroll alcanzables. | `test:visual` 80; `test:ci` 83; pendiente lector de pantalla real. |
 | **I. Vectores exactos** | **Hecho en 0.14.0**: 35 formas exactas opt-in, siluetas del loading muestreadas de los cubics y drag handle independiente. | 95/95; `test:matrix` 92; bottom app bar no (sin producto). |
 | **J. Alto contraste** | **Hecho en 0.15.0, corregido en 0.16.0 (A4)**: `prefers-contrast: more` (textos, rellenos de rol y contenedores ≥7:1, foco 4 px, bordes) y `forced-colors` en `src/contrast.css`. | 114/114; `contrast.spec.mjs` mide filled/tonal, los cuatro roles y sus contenedores; captura de alto contraste regenerada. |
 | **K. Capturas del time picker** | **Hecho en 0.15.1**: 6 referencias (esfera vibrant/clara, entrada, scroll y 320) en Chromium. | 95/95; `test:visual` 86; `test:matrix` 98. |
@@ -156,7 +156,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **P. Auditoría C3** | **Hecho**: `SECURITY.md` (reporte privado por Advisories), `CODE_OF_CONDUCT.md`, plantillas de issue/PR, Dependabot semanal y workflow visual manual; bottom app bar y docs internas documentados como fuera de alcance. | Sin cambios de test; CI y release verdes. |
 | **O. Auditoría C2** | **Hecho**: sin variables sin usar ni asignaciones inútiles (ESLint), 20 selectores duplicados eliminados (Stylelint) y ambos lints en CI; deshabilitados (3,06:1, exención 1.4.3), tracking ±0,05 px y `corner-full` 999 documentados. | 114/114; `lint:js` y `lint:css` verdes; `test:matrix` 180. |
 | **N. Auditoría C1** | **Hecho**: alias `./components/*` y `./behaviors/*`, presupuesto `npm run size` (CSS 182,9/200 KiB, JS 67,5/75 KiB, tarball ≈325/400 KiB) en CI y en `release:check`, y decisión de no publicar `dist`/tipos (CSS-only, sin `attw`). | 114/114; `publint --strict` verde; `size` en CI. |
-| **M. Auditoría B2** | **Hecho (B2a y B2b)**: `html-validate` en CI, 41 botones y 32 inputs con `type`, 22 formularios con submit, `inert` en el rail, licencia MIT/Apache aclarada y reflow a 320 px + 200 % en las 45 páginas (0 desbordes, antes 26). | 114/114; `validate:html` 0 errores (9 avisos); `test:matrix` 180. |
+| **M. Auditoría B2** | **Hecho (B2a y B2b)**: `html-validate` en CI, 41 botones y 32 inputs con `type`, 22 formularios con submit, `inert` en el rail, licencia MIT/Apache aclarada y reflow a 320 px + 200 % en las 47 páginas (0 desbordes, antes 26). | 114/114; `validate:html` 0 errores (9 avisos); `test:matrix` 180. |
 | **L. Auditoría 0.15.1** | **Hecho en 0.16.0 (A5/5) y B1**: diálogo con scroll, 20 behaviors, axe WCAG 2.2 en Chromium/WebKit, `prefers-contrast` ≥7:1, release con Trusted Publishing, demo sin Google Fonts y fase C completa (C1–C3). | 114/114; `test:matrix` 180; release `v0.17.0`; Lighthouse 702 KiB, 0 externos y CLS 0. |
 
 Cada vertical debe ser un PR independiente y mergeable. No mezclar motion con
@@ -186,15 +186,15 @@ se prueba que el fallback sigue siendo usable.
   versión estable. Fijar una versión (1.5) para la auditoría.
 - **M3 docs vs Compose**: algunas páginas no publican cifras y el blog se sirve
   como shell; cuando no haya fuente, se marca `No verificado`.
-- **Bottom app bar / expanded list / adaptive layouts**: confirmar si son
-  requisito de producto antes de añadirlos.
+- **Expanded list / adaptive layouts**: confirmar si son requisito de producto
+  antes de añadirlos. Bottom app bar ya está implementada.
 
 ## Evidencia de la auditoría
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **240** en Chromium/Firefox/WebKit; `test:ci` 225.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (225: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **278** en Chromium/Firefox/WebKit; `test:ci` 263.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (263: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.
@@ -211,7 +211,7 @@ y deja todas las violaciones y los `incomplete` en
 `a11y.spec.mjs` corre en **Chromium y WebKit**; Firefox sigue cubriendo
 comportamiento y scroll.
 
-Tras A3: **0 violaciones** (WCAG y best-practice) en las 45 páginas en ambos
+Tras A3: **0 violaciones** (WCAG y best-practice) en las 47 páginas en ambos
 motores y **`target-size` en 0**. Las regresiones de F-13 que se corrigieron:
 
 | Página | Antes | Ahora |
@@ -255,4 +255,4 @@ nombre accesible es «Cuenta de Ana» y la inicial «A» es decorativa
 |---|---|---|
 | **2.4.11** Foco no oculto (mínimo) | foco programático en cada control de los dos demos de app bar con scroll; el centro del control no puede ser otro elemento (`elementFromPoint`) | 0 controles tapados |
 | **3.3.7** Entrada redundante | el paquete no incluye flujos multi-paso; los formularios de las previews no vuelven a pedir un dato ya aportado | no aplica |
-| **1.4.12** Espaciado de texto | overrides de 1.5 de línea, 0.12 de letra, 0.16 de palabra y 2 de párrafo en las 45 páginas, comparando recortes antes/después | sin recortes nuevos salvo el clamp de 2 líneas del carrusel (texto completo en `title`), el dial del time picker (overflow visible) y la elipsis documentada de la acción de snackbar |
+| **1.4.12** Espaciado de texto | overrides de 1.5 de línea, 0.12 de letra, 0.16 de palabra y 2 de párrafo en las 47 páginas, comparando recortes antes/después | sin recortes nuevos salvo el clamp de 2 líneas del carrusel (texto completo en `title`), el dial del time picker (overflow visible) y la elipsis documentada de la acción de snackbar |
