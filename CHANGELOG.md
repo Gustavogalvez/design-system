@@ -14,6 +14,10 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ### Cambiado
 
+- Bottom sheet: los topes del arrastre se leen de
+  `--m3-bottom-sheet-drag-max-gap`, `--m3-bottom-sheet-drag-min-block-size` y
+  `--m3-bottom-sheet-drag-floor` (56/160/120 por defecto) al iniciar el gesto,
+  y el máximo usa `visualViewport` cuando existe. Cada hoja puede ajustarlos.
 - Presupuesto JS de 75 a 78 KiB: el carousel y los submenús dejaron el
   margen anterior en 37 B. `size` queda en 75,0/78 KiB, con holgura para
   la siguiente iteración.
@@ -78,9 +82,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 ### Verificación
 
 - `npm test` → 116/116.
-- `npm run test:visual` → 164 (15 capturas + 149 Chromium).
-- `npm run test:ci` → 267.
-- `npm run test:matrix` → 282.
+- `npm run test:visual` → 165 (15 capturas + 150 Chromium).
+- `npm run test:ci` → 270.
+- `npm run test:matrix` → 285.
 
 ## 0.17.1 — 2026-12-08
 

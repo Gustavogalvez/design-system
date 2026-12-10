@@ -426,6 +426,14 @@ export class BottomSheet {
     this._suppressHandleClick = false;
     this._dragInlineBlockSize = this.dialog.style.blockSize;
     this._dragInlineMaxBlockSize = this.dialog.style.maxBlockSize;
+    /* Topes configurables por hoja. `visualViewport` sigue al teclado en
+       móvil; sin él, la ventana. */
+    const style = getComputedStyle(this.dialog);
+    const size = (name, fallback) => {
+      const value = parseFloat(style.getPropertyValue(name));
+      return Number.isFinite(value) && value > 0 ? value : fallback;
+    };
+    const viewport = window.visualViewport?.height ?? window.innerHeight;
     this._drag = {
       id: event.pointerId,
       startY: event.clientY,
@@ -433,6 +441,9 @@ export class BottomSheet {
       startHeight: this.dialog.getBoundingClientRect().height,
       startExpanded: this.isExpanded,
       moved: false,
+      maxHeight: viewport - size("--m3-bottom-sheet-drag-max-gap", 56),
+      minHeight: size("--m3-bottom-sheet-drag-min-block-size", 160),
+      floor: size("--m3-bottom-sheet-drag-floor", 120),
     };
     this.dialog.classList.add(DRAGGING_CLASS);
     try {
@@ -452,12 +463,12 @@ export class BottomSheet {
     /* La altura sigue al puntero: subir agranda y bajar encoge, con el borde
        inferior anclado (nada de translate, que despegaría la hoja del borde).
        Fuera de los topes se amortigua para dar la sensación de límite. */
-    const max = window.innerHeight - 56;
-    const min = 160;
+    const max = drag.maxHeight;
+    const min = drag.minHeight;
     let height = drag.startHeight - delta;
     if (height > max) height = max + Math.min((height - max) * 0.2, 24);
     if (height < min) height = min - Math.min((min - height) * 0.2, 24);
-    const size = `${Math.max(120, height)}px`;
+    const size = `${Math.max(drag.floor, height)}px`;
     this.dialog.style.blockSize = size;
     /* Sin `calc-size` (Firefox) el max-block-size replegado recorta el alto
        inline; se libera también durante el gesto. */

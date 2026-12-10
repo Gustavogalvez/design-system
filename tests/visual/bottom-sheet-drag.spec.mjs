@@ -203,3 +203,51 @@ test("bottom sheet: el handle arrastra con snap y no duplica el clic", async ({
   expect(preserved.maxBlockSize).toBe("650px");
   expect(preserved.translate).toContain("-12px");
 });
+
+test("bottom sheet: los topes de arrastre son configurables", async ({ page }) => {
+  await page.goto("/preview/bottom-sheet.html", { waitUntil: "networkidle" });
+  const opener = page.locator('[data-bottom-sheet-toggle="hoja-viva"]').first();
+  await opener.scrollIntoViewIfNeeded();
+  await opener.click();
+  const dialog = page.locator("#hoja-viva .m3-bottom-sheet--modal");
+  await page.waitForFunction(() => {
+    const sheet = document.querySelector("#hoja-viva .m3-bottom-sheet--modal");
+    if (!sheet || sheet.getBoundingClientRect().height === 0) return false;
+    return !sheet.getAnimations().some((animation) => animation.playState === "running");
+  });
+  await dialog.evaluate((element) => {
+    element.style.setProperty("--m3-bottom-sheet-drag-max-gap", "200px");
+    element.style.setProperty("--m3-bottom-sheet-drag-min-block-size", "240px");
+    element.style.setProperty("--m3-bottom-sheet-drag-floor", "100px");
+  });
+
+  const handle = page.locator("#hoja-viva [data-bottom-sheet-handle]");
+  const height = () =>
+    dialog.evaluate((element) => element.getBoundingClientRect().height);
+  const viewportHeight = await page.evaluate(() => window.innerHeight);
+
+  // Arriba más allá del tope: el alto no supera viewport - gap (+ amortiguación).
+  let box = await handle.boundingBox();
+  let x = box.x + box.width / 2;
+  let y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 300, { steps: 8 });
+  const maxHeight = await height();
+  expect(maxHeight).toBeLessThanOrEqual(viewportHeight - 200 + 25);
+  await page.mouse.up();
+  await page.waitForTimeout(700);
+
+  // Abajo más allá del mínimo configurado.
+  box = await handle.boundingBox();
+  x = box.x + box.width / 2;
+  y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 500, { steps: 8 });
+  const minHeight = await height();
+  expect(minHeight).toBeGreaterThanOrEqual(240 - 25);
+  expect(minHeight).toBeGreaterThanOrEqual(100);
+  await page.mouse.up();
+  await page.waitForTimeout(700);
+});

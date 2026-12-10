@@ -33,6 +33,12 @@
   --m3-bottom-sheet-handle-height: 4px; /* DockedDragHandleHeight 4.0.dp */
   /* Target horizontal: la barra de 32 más 8 de aire a cada lado. */
   --m3-bottom-sheet-handle-target: 48px;
+  /* Topes del arrastre: hueco superior que se respeta al crecer y altura
+   * mínima al encoger. Configurables por hoja; el behavior los lee al iniciar
+   * el gesto. */
+  --m3-bottom-sheet-drag-max-gap: 56px;
+  --m3-bottom-sheet-drag-min-block-size: 160px;
+  --m3-bottom-sheet-drag-floor: 120px;
   /* Área del handle en el kit: 16 + 4 + 16 = 36. Es también el target
      vertical: el target no puede medir 48 de alto sin invadir la cabecera,
      que empieza justo a 36 (ver el bloque «Drag handle»). */
