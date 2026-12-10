@@ -324,7 +324,7 @@ el foco. Solo hay un submenú abierto por menú, el padre cierra sus hijos y
 seleccionar un ítem cierra toda la cadena. El submenú se coloca al lado del
 ítem con anchor positioning; sin popover cae a posición absoluta y, con
 popover pero sin anchor positioning, conserva la posición centrada del UA.
-El ajuste fino del submenú al viewport se calcula al abrir; si la página se
+El ajuste fino de colocación de un menú o submenú se calcula al abrir; si la página se
 desplaza con el menú abierto, ese ajuste puede quedar obsoleto (límite
 documentado).
 

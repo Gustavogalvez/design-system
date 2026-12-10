@@ -7,14 +7,16 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ### Corregido
 
-- Carousel: el foco de un carrusel anidado ya no lo centra el carrusel
-  exterior; `destroy()` deja de centrar al enfocar (tests).
+- Carousel: el handler del carrusel exterior ya no repite el
+  `scrollIntoView` del elemento anidado (el exterior puede moverse al
+  revelarlo, que es necesario); `destroy()` deja de centrar al enfocar
+  (tests).
 
 ### Cambiado
 
-- Presupuesto JS de 75 a 78 KiB: los behaviors crecieron con carousel,
-  submenús y los listeners de scroll. `size` queda en 75,4/78 KiB, con
-  margen para la siguiente iteración.
+- Presupuesto JS de 75 a 78 KiB: el carousel y los submenús dejaron el
+  margen anterior en 37 B. `size` queda en 75,0/78 KiB, con holgura para
+  la siguiente iteración.
 
 ## 0.18.0 — 2026-12-09
 
