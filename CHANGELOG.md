@@ -10,9 +10,15 @@ y versionado [SemVer](https://semver.org/lang/es/).
 - Cobertura de behaviors: tests de overflow y roving de toolbar, flechas y
   modal del navigation rail (Escape y retorno de foco) y apertura/cierre del
   side sheet con foco. Chromium y WebKit.
+- Cobertura Firefox: split button, densidad, bottom app bar, menús con
+  submenús, carousel y behavior-coverage se ejecutan también en Firefox
+  (salvo la geometría del submenú, limitada por su anchor positioning).
 
 ### Corregido
 
+- Menús: en Firefox el submenú compensa el `translate` del menú padre y
+  queda alineado con el ítem, como en Chromium y WebKit (su anchor
+  positioning mide contra la posición pre-translate).
 - Carousel: el handler del carrusel exterior ya no repite el
   `scrollIntoView` del elemento anidado (el exterior puede moverse al
   revelarlo, que es necesario); `destroy()` deja de centrar al enfocar
@@ -32,8 +38,8 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 - `npm test` → 116/116.
 - `npm run test:visual` → 170 (15 capturas + 155 Chromium).
-- `npm run test:ci` → 282.
-- `npm run test:matrix` → 297.
+- `npm run test:ci` → 321.
+- `npm run test:matrix` → 336.
 
 ## 0.18.0 — 2026-12-09
 

@@ -55,6 +55,13 @@ const supportsAnchor =
   typeof CSS.supports === "function" &&
   CSS.supports("position-area: block-end");
 
+/* Firefox ancla el popup contra la posición pre-`translate` de un menú padre:
+   el submenú aparecía desplazado lo que el padre se había movido. */
+const isFirefox =
+  typeof CSS !== "undefined" &&
+  typeof CSS.supports === "function" &&
+  CSS.supports("-moz-appearance: none");
+
 function resolveTrigger(root) {
   if (!root || typeof root.matches !== "function") return null;
   if (root.matches("[data-m3-menu-trigger], .m3-menu__trigger")) return root;
@@ -354,11 +361,18 @@ export function initMenu(root) {
         : triggerRect.bottom + gap;
       dy = targetTop - rect.top;
     } else if (submenu) {
-      /* El submenú se ancla al ítem: si su caja se sale por abajo, se sube lo
-         justo para que el último ítem siga alcanzable. */
-      const overflowBottom = rect.bottom - (view.innerHeight - margin);
+      /* En Firefox el popup se mide contra el padre sin su `translate`:
+         se alinea al ítem antes de corregir el viewport. */
+      if (isFirefox) dy = triggerRect.top - rect.top;
+      /* Si la caja se sale por abajo, se sube lo justo para que el último
+         ítem siga alcanzable. */
+      const overflowBottom =
+        rect.bottom + dy - (view.innerHeight - margin);
       if (overflowBottom > 0) {
-        dy = -Math.min(overflowBottom, Math.max(0, rect.top - margin));
+        dy -= Math.min(
+          overflowBottom,
+          Math.max(0, rect.top + dy - margin),
+        );
       }
     }
 

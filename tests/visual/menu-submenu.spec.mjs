@@ -16,7 +16,9 @@ async function openDemo(page) {
   };
 }
 
-test("menú: submenú con flechas, Escape y cierre en cascada", async ({ page }) => {
+test("menú: submenú con flechas, Escape y cierre en cascada", async ({
+  page,
+}) => {
   // Ancho holgado: aquí se mide la relación con el ítem, no el ajuste al borde.
   await page.setViewportSize({ width: 900, height: 900 });
   const { trigger, parent, share, shareMenu } = await openDemo(page);
@@ -37,6 +39,8 @@ test("menú: submenú con flechas, Escape y cierre en cascada", async ({ page })
   const itemBox = await share.boundingBox();
   const childBox = await shareMenu.boundingBox();
   expect(childBox.x).toBeGreaterThanOrEqual(itemBox.x + itemBox.width - 1);
+  // Firefox ancla contra la posición pre-translate del padre; el behavior
+  // lo compensa y el submenú queda alineado en los tres motores.
   expect(childBox.y).toBeGreaterThanOrEqual(itemBox.y - 2);
   expect(childBox.y).toBeLessThan(itemBox.y + itemBox.height);
 
