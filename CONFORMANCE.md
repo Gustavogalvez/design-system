@@ -210,7 +210,7 @@ y deja todas las violaciones y los `incomplete` en
 `ds-reports/axe-annex/<motor>/<página>.json` (gitignored) para revisarlos.
 `a11y.spec.mjs` corre en **Chromium y WebKit**; Firefox cubre comportamiento
 (menús, carousel, densidad, split button, bottom app bar y behaviors) y
-scroll/drag, además de los casos de `bottom-sheet-drag`.
+scroll/drag.
 
 Tras A3: **0 violaciones** (WCAG y best-practice) en las 47 páginas en ambos
 motores y **`target-size` en 0**. Las regresiones de F-13 que se corrigieron:
