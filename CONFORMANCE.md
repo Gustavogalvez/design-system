@@ -194,7 +194,7 @@ se prueba que el fallback sigue siendo usable.
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
 - Pruebas: toda la suite (`tests/*.test.mjs`) → **116/116**; Playwright → **336** en Chromium/Firefox/WebKit; `test:ci` 321.
-- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (321: comportamiento, axe y overlays en Chromium, axe y móvil en WebKit y scroll/drag en Firefox/WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
+- CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (321: comportamiento, axe y overlays en Chromium; axe y móvil en WebKit; comportamiento y scroll/drag en Firefox y WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.
 - Documentación de auditoría de componentes: interna y no versionada; no forma parte del PR.
@@ -208,8 +208,9 @@ se prueba que el fallback sigue siendo usable.
 Bloquea **cualquier** violación, también las best-practice de rol y landmark,
 y deja todas las violaciones y los `incomplete` en
 `ds-reports/axe-annex/<motor>/<página>.json` (gitignored) para revisarlos.
-`a11y.spec.mjs` corre en **Chromium y WebKit**; Firefox sigue cubriendo
-comportamiento y scroll.
+`a11y.spec.mjs` corre en **Chromium y WebKit**; Firefox cubre comportamiento
+(menús, carousel, densidad, split button, bottom app bar y behaviors) y
+scroll/drag, además de los casos de `bottom-sheet-drag`.
 
 Tras A3: **0 violaciones** (WCAG y best-practice) en las 47 páginas en ambos
 motores y **`target-size` en 0**. Las regresiones de F-13 que se corrigieron:

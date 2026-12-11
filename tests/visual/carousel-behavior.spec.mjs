@@ -376,7 +376,7 @@ test("carousel: destroy restaura los aria-current y deja de observar", async ({
     controller.destroy();
     const restored = read();
 
-    scroller.scrollLeft = 0;
+    scroller.scrollTo({ left: 0, behavior: "instant" });
     await wait();
     return { synced, restored, afterScroll: read() };
   });

@@ -16,6 +16,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ### Corregido
 
+- Menús: en Firefox el submenú compensa el `translate` del menú padre y
+  queda alineado con el ítem, como en Chromium y WebKit (su anchor
+  positioning mide contra la posición pre-translate).
 - Carousel: el handler del carrusel exterior ya no repite el
   `scrollIntoView` del elemento anidado (el exterior puede moverse al
   revelarlo, que es necesario); `destroy()` deja de centrar al enfocar
