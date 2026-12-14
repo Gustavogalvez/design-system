@@ -3,6 +3,15 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+### Documentación
+
+- CONFORMANCE: comparativa con kits web (MDC Web, Material Web, Angular
+  Material/Mat Expressive y Compose), estados deshabilitados en la preview de
+  bottom app bar y decisiones explícitas para springs WAAPI y colocación de
+  menús al scroll. P3 documental cerrado.
+
 ## 0.19.1 — 2026-12-10
 
 ### Añadido

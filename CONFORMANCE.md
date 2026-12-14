@@ -17,7 +17,7 @@ La brecha principal no es “faltan colores o clases”. Es **comportamiento**:
 
 | Prioridad | Brecha | Por qué importa |
 |---|---|---|
-| **P3** | Cobertura y exactitud | Lector de pantalla real, previews de estados y comparativa con kits web. |
+| **P3** | Cobertura y exactitud | Lector de pantalla real (auditoría manual externa); el resto está cerrado o decidido. |
 
 **Decisión recomendada:** no perseguir paridad pixel a pixel con Compose. Los
 P1 de motion (0.7.0), button group (0.8.0), wavy progress + shapes (0.9.0) y
@@ -43,6 +43,23 @@ kits web de terceros no se usan como canon.
 | [`WavyProgressIndicator.kt`](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/WavyProgressIndicator.kt) | Variante ondulada de progress. |
 | [`carousel/Carousel.kt`](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/carousel/Carousel.kt) | Carousel y parallax. |
 | [`Material Web`](https://github.com/material-components/material-web) | **Mantenimiento**: no es una implementación Expressive de referencia. |
+
+## Comparativa con kits web
+
+Se revisaron como referencia, nunca como canon (el canon es M3 Expressive y
+Compose Material3 1.5):
+
+| Kit | Enfoque | Qué se tomó | Por qué no se adopta |
+|---|---|---|---|
+| [MDC Web](https://github.com/material-components/material-components-web) | CSS/Sass + JS por componente, linaje Material 2 | La idea de densidad en pasos de 4 dp | Sin variantes Expressive y en mantenimiento frente a Material Web. |
+| [Material Web](https://github.com/material-components/material-web) | Web Components (Lit) de M3 | Nombres de tokens y estados de interacción | Runtime Lit y Shadow DOM; este paquete es CSS + HTML nativo con behaviors ESM opcionales. |
+| [Angular Material](https://github.com/angular/material) y [Mat Expressive](https://expressive.angular-material.dev/) | Componentes Angular con estilos M3/Expressive | Confirmación de anatomía, tallas y estados | Depende de Angular; el paquete no elige framework. |
+| [Compose Material3 1.5](https://developer.android.com/jetpack/androidx/releases/compose-material3) | Android/KMP | Tokens, geometría, formas, densidades del kit y curvas spring | Es nativo Android/KMP; aquí se traduce a CSS y HTML. |
+
+Decisiones derivadas: sin dependencias de runtime; tokens como custom
+properties; densidad global como adaptación web declarada; las curvas spring
+se publican como `linear()` con fallback `cubic-bezier` y el helper WAAPI
+interrumpible es no-goal hasta que aparezca un consumidor.
 
 ## Método y estados
 
@@ -110,7 +127,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 | Dynamic color / HCT en runtime | **No aplica**. El paquete es CSS; se puede generar la paleta en build con MCU y publicar roles. |
 | Haptics, predictive back, overscroll, system bars | **No aplica**. Son APIs de Android. |
 | 35 formas exactas | **Cumple (opt-in)**. Los 35 trazados de `androidx.graphics.shapes` están en `src/shapes-exact.css` (máscara SVG, 61 kB aparte); el loading muestrea sus cubics y los 6 polígonos de `src/shapes.css` quedan para morphs. |
-| Física de springs exacta | **Parcial**. Se aproxima con `linear()` y un umbral de asentamiento de 0,1 % (Compose usa 1 %); el helper WAAPI interrumpible queda en P3. No se promete paridad con Compose. |
+| Física de springs exacta | **Cumple (curvas CSS)**. Se aproxima con `linear()` y un umbral de asentamiento de 0,1 % (Compose usa 1 %); el helper WAAPI interrumpible es no-goal hasta que un consumidor necesite física interrumpible. No se promete paridad con Compose. |
 | Fuentes | **Consumidor**. El paquete no sirve Roboto Flex ni Material Symbols. |
 | Terceros (`md3.io`, React/Angular) | **No canónicos**. Se pueden comparar, no copiar como especificación. |
 
@@ -118,7 +135,7 @@ exactitud o documentación. La regresión visual es transversal y se trata apart
 
 ### P1 — Diferenciadores Expressive
 
-Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados. El helper WAAPI interrumpible sigue en P3.
+Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados. El helper WAAPI interrumpible es no-goal hasta que haya un consumidor.
 
 ### P2 — Componentes y tokens
 
@@ -132,10 +149,11 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 7. ~~Vectores exactos del loading indicator~~: hecho en 0.14.0 (muestreo de los cubics exactos).
 8. ~~`prefers-contrast: more`~~: hecho en 0.15.0 (`src/contrast.css`), con `forced-colors`.
 9. ~~Bottom app bar~~: hecha en Unreleased; drag handle independiente hecho en 0.14.0.
-10. Previews de estados que aún no se demuestran (los ejes variables ya están).
-11. Comparativa documentada con kits web de terceros, sin adoptarlos como canon.
+10. ~~Previews de estados~~: revisados; añadidos los deshabilitados de bottom app bar (los ejes variables ya están).
+11. ~~Comparativa documentada con kits web~~: hecha arriba, sin adoptarlos como canon.
 12. **Regresión visual (hecho en 0.11.0)**: Playwright con 320/600/1440, claro/oscuro, RTL, 200 % y reduced motion.
-13. Helper WAAPI opcional para springs interrumpibles en gestos.
+13. ~~Helper WAAPI para springs interrumpibles~~: no-goal hasta que un consumidor pida física interrumpible.
+14. ~~Colocación de menús al hacer scroll~~: no-goal mientras no haya motor propio; cerrar al scroll se descartó porque rompe el auto-scroll. El ajuste calculado al abrir queda como límite documentado.
 
 ## Plan de implementación por verticales
 
