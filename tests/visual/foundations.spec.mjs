@@ -1,0 +1,315 @@
+import { expect, test } from "@playwright/test";
+
+test("button: el padding vertical no colapsa al 200 % y crece la caja", async ({
+  page,
+}) => {
+  await page.goto("/preview/button.html", { waitUntil: "networkidle" });
+  const button = page.locator(".m3-button").first();
+  const measure = () =>
+    button.evaluate((el) => ({
+      padding: parseFloat(getComputedStyle(el).paddingBlockStart),
+      height: el.getBoundingClientRect().height,
+    }));
+  const before = await measure();
+  expect(before.padding).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "32px";
+  });
+  const after = await measure();
+  expect(after.padding).toBe(before.padding);
+  expect(after.height).toBeGreaterThan(before.height);
+});
+
+test("button: el target de puntero fino cubre 44 px de alto", async ({
+  page,
+}) => {
+  await page.goto("/preview/button.html", { waitUntil: "networkidle" });
+  const point = await page.locator(".m3-button").first().evaluate((el) => {
+    el.style.position = "fixed";
+    el.style.insetBlockStart = "200px";
+    el.style.insetInlineStart = "200px";
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const inside = document.elementFromPoint(x, r.top - 1);
+    const outside = document.elementFromPoint(x, r.top - 4);
+    return {
+      inside: inside === el || el.contains(inside),
+      outside: outside === el || el.contains(outside),
+    };
+  });
+  expect(point.inside).toBe(true);
+  expect(point.outside).toBe(false);
+});
+
+test("dialog: a 320 px las acciones siguen el orden del DOM", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/preview/dialog.html", { waitUntil: "networkidle" });
+  await page.locator('[data-dialog="#basico-2"]').click();
+  const dialog = page.locator("#basico-2");
+  await expect(dialog).toBeVisible();
+  const actions = dialog.locator(".m3-dialog__action");
+  const firstBox = await actions.nth(0).boundingBox();
+  const secondBox = await actions.nth(1).boundingBox();
+  expect(firstBox.y).toBeLessThan(secondBox.y);
+  expect(
+    await dialog
+      .locator(".m3-dialog__actions")
+      .evaluate((el) => getComputedStyle(el).flexDirection),
+  ).toBe("column");
+});
+
+test("card: selección, arrastre y destinos de drop", async ({ page }) => {
+  await page.goto("/preview/card.html", { waitUntil: "networkidle" });
+  const card = page.locator(".m3-card").first();
+  const secondary = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor =
+      "var(--md-sys-color-secondary-container)";
+    document.body.append(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  });
+  await card.evaluate((el) => el.setAttribute("aria-selected", "true"));
+  expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+    secondary,
+  );
+  await card.evaluate((el) => {
+    el.removeAttribute("aria-selected");
+    el.classList.add("m3-card--selected", "m3-card--dragging", "m3-card--drop-target");
+  });
+  const state = await card.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      background: cs.backgroundColor,
+      outline: cs.outlineStyle,
+    };
+  });
+  expect(state.background).toBe(secondary);
+  await expect
+    .poll(async () =>
+      Number(await card.evaluate((el) => getComputedStyle(el).opacity)),
+    )
+    .toBeCloseTo(0.85, 2);
+  expect(state.outline).not.toBe("none");
+  await card.evaluate((el) => {
+    el.classList.remove("m3-card--drop-target");
+    el.classList.add("m3-card--drop-invalid");
+  });
+  expect(
+    await card.evaluate((el) => getComputedStyle(el).cursor),
+  ).toBe("not-allowed");
+});
+
+test("list y chip: la clase dragging aplica la capa del 16 %", async ({
+  page,
+}) => {
+  await page.goto("/preview/list.html", { waitUntil: "networkidle" });
+  const row = page.locator(".m3-list__row:is(a, button)").first();
+  await row.evaluate((el) => {
+    el.closest(".m3-list__item").classList.add("m3-list__item--dragging");
+  });
+  const listOpacity = () =>
+    row.evaluate((el) => Number(getComputedStyle(el, "::before").opacity));
+  await expect.poll(listOpacity).toBeCloseTo(0.16, 2);
+  await row.hover();
+  await expect.poll(listOpacity).toBeCloseTo(0.16, 2);
+  const listBox = await row.boundingBox();
+  await page.mouse.move(listBox.x + listBox.width / 2, listBox.y + listBox.height / 2);
+  await page.mouse.down();
+  await expect.poll(listOpacity).toBeCloseTo(0.16, 2);
+  await page.mouse.up();
+  const secondRow = page.locator(".m3-list__row:is(a, button)").nth(1);
+  await secondRow.evaluate((el) => el.classList.add("m3-list__row--dragging"));
+  await secondRow.hover();
+  await expect
+    .poll(async () =>
+      Number(
+        await secondRow.evaluate((el) => getComputedStyle(el, "::before").opacity),
+      ),
+    )
+    .toBeCloseTo(0.16, 2);
+
+  await page.goto("/preview/chip.html", { waitUntil: "networkidle" });
+  const chip = page.locator(".m3-chip:not(:disabled)").first();
+  await chip.evaluate((el) => el.classList.add("m3-chip--dragging"));
+  const chipOpacity = () =>
+    chip.evaluate((el) => Number(getComputedStyle(el, "::before").opacity));
+  await expect.poll(chipOpacity).toBeCloseTo(0.16, 2);
+  await chip.hover();
+  await expect.poll(chipOpacity).toBeCloseTo(0.16, 2);
+  const chipBox = await chip.boundingBox();
+  await page.mouse.move(chipBox.x + chipBox.width / 2, chipBox.y + chipBox.height / 2);
+  await page.mouse.down();
+  await expect.poll(chipOpacity).toBeCloseTo(0.16, 2);
+  await page.mouse.up();
+  await chip.evaluate((el) => {
+    el.disabled = true;
+  });
+  await expect.poll(chipOpacity).toBe(0);
+});
+
+test("app bar: icono direccional se espeja en RTL", async ({ page }) => {
+  await page.goto("/preview/app-bar.html", { waitUntil: "networkidle" });
+  const icon = page.locator(".m3-icon--directional").first();
+  await expect(icon).toBeVisible();
+  expect(
+    await icon.evaluate((el) => getComputedStyle(el).transform),
+  ).toBe("none");
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+  });
+  await expect
+    .poll(async () => icon.evaluate((el) => getComputedStyle(el).transform))
+    .toBe("matrix(-1, 0, 0, 1, 0, 0)");
+});
+
+test("bottom sheet: variante despegada a 16 px con radio completo", async ({
+  page,
+}) => {
+  await page.goto("/preview/bottom-sheet.html", { waitUntil: "networkidle" });
+  const sheet = page.locator(".m3-bottom-sheet--detached").first();
+  await expect(sheet).toBeAttached();
+  const state = await sheet.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      marginBlockEnd: cs.marginBlockEnd,
+      topLeft: cs.borderTopLeftRadius,
+      topRight: cs.borderTopRightRadius,
+      bottomLeft: cs.borderBottomLeftRadius,
+      bottomRight: cs.borderBottomRightRadius,
+      maxInlineSize: cs.maxInlineSize,
+    };
+  });
+  expect(state.marginBlockEnd).toBe("16px");
+  expect(state.topLeft).toBe("28px");
+  expect(state.topRight).toBe("28px");
+  expect(state.bottomLeft).toBe("28px");
+  expect(state.bottomRight).toBe("28px");
+  expect(state.maxInlineSize).toBe("min(640px, 100%)");
+});
+
+test("date picker: modal nativo <dialog> abre en top layer y cierra con Escape", async ({
+  page,
+}) => {
+  await page.goto("/preview/date-picker.html", { waitUntil: "networkidle" });
+  const trigger = page.locator('[data-date-picker-open="dp-live"]').first();
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const dialog = page.locator("dialog.m3-date-picker-modal#dp-live-layer");
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((el) => el.matches(":modal"))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.activeElement?.getAttribute("data-date-picker-open") === "dp-live",
+      ),
+    )
+    .toBe(true);
+});
+
+test("date picker: un close() externo del dialog resincroniza y permite reabrir", async ({
+  page,
+}) => {
+  await page.goto("/preview/date-picker.html", { waitUntil: "networkidle" });
+  const trigger = page.locator('[data-date-picker-open="dp-live"]').first();
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const dialog = page.locator("dialog.m3-date-picker-modal#dp-live-layer");
+  await expect(dialog).toBeVisible();
+  await page.evaluate(() => {
+    document.getElementById("dp-live-layer").close();
+  });
+  await expect(dialog).not.toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => ({
+        cls: document.getElementById("dp-live-layer").className,
+        expanded: document
+          .querySelector('[data-date-picker-open="dp-live"]')
+          .getAttribute("aria-expanded"),
+        overflow: document.documentElement.style.overflow,
+      })),
+    )
+    .toEqual({
+      cls: "m3-date-picker-modal",
+      expanded: "false",
+      overflow: "",
+    });
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((el) => el.matches(":modal"))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+});
+
+test("bottom sheet modal despegada: inset en altura y translate de cierre", async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await page.goto("/preview/bottom-sheet.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <div id="qa-detached-wrap" class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+        <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
+        <div class="m3-bottom-sheet m3-bottom-sheet--modal m3-bottom-sheet--detached"
+             role="dialog" aria-modal="true" aria-label="Prueba">
+          <div class="m3-bottom-sheet__content" style="min-block-size:2000px">Contenido</div>
+        </div>
+      </div>
+      <div id="qa-detached-probe" class="m3-bottom-sheet m3-bottom-sheet--modal m3-bottom-sheet--detached"
+           style="display:flex; position:fixed; inset-block-start:0; inset-inline-start:0; block-size:200px; inline-size:300px"></div>`,
+    );
+  });
+  await page.waitForTimeout(700);
+  const metrics = await page.evaluate(() => {
+    const sheet = document.querySelector("#qa-detached-wrap .m3-bottom-sheet");
+    const rect = sheet.getBoundingClientRect();
+    const probe = document.querySelector("#qa-detached-probe");
+    return {
+      top: rect.top,
+      bottom: rect.bottom,
+      viewportHeight: window.innerHeight,
+      probeTop: probe.getBoundingClientRect().top,
+    };
+  });
+  // WebKit no resuelve el `calc-size(auto, min(...))` preexistente de la hoja
+  // con contenido enorme (también falla en la modal estándar); el inset de
+  // altura se comprueba en Chromium/Firefox y el borde inferior en los tres.
+  if (browserName !== "webkit") {
+    expect(metrics.top).toBeGreaterThanOrEqual(55);
+  }
+  expect(metrics.bottom).toBeLessThanOrEqual(metrics.viewportHeight - 15);
+  expect(metrics.probeTop).toBeCloseTo(216, 0);
+});
+
+test("app bar collapse: safe-area superior suma altura y desplaza el título", async ({
+  page,
+}) => {
+  await page.goto("/preview/app-bar.html", { waitUntil: "networkidle" });
+  const result = await page.locator(".m3-app-bar--collapse").first().evaluate((el) => {
+    el.style.setProperty("--m3-app-bar-safe-top", "40px");
+    el.style.setProperty("--m3-app-bar-collapse", "1");
+    const header = el.getBoundingClientRect();
+    const title = el
+      .querySelector(".m3-app-bar__title-group--collapsed")
+      .getBoundingClientRect();
+    return {
+      height: header.height,
+      offset: title.top - header.top,
+      titleHeight: title.height,
+      titleBottom: title.bottom - header.top,
+    };
+  });
+  expect(result.height).toBeCloseTo(104, 0);
+  expect(result.offset).toBeCloseTo(40, 0);
+  expect(result.titleHeight).toBeCloseTo(64, 0);
+  expect(result.titleBottom).toBeLessThanOrEqual(result.height + 0.5);
+});

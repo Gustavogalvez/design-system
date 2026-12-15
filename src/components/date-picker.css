@@ -660,6 +660,27 @@
    clic en el scrim y el bloqueo del scroll.
    ------------------------------------------------------------------------- */
 
+/* Reset del modal nativo: cubre el viewport en el top layer con el mismo
+   layout que la capa legacy; el scrim interior sigue siendo el visible. */
+dialog.m3-date-picker-modal {
+  margin: 0;
+  border: 0;
+  max-inline-size: none;
+  max-block-size: none;
+  inline-size: 100%;
+  block-size: 100%;
+  background: transparent;
+  color: inherit;
+}
+
+dialog.m3-date-picker-modal::backdrop {
+  background: transparent;
+}
+
+dialog.m3-date-picker-modal:not([open]) {
+  display: none;
+}
+
 .m3-date-picker-modal {
   /* Duración pura para el retardo de `display`: 200 ms, la misma que la
      opacidad (`effects-default`), para que el modal se apague al terminar el

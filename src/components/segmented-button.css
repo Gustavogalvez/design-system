@@ -1,8 +1,8 @@
 /* Segmented button — M3 Expressive.
  * Grupo de 2–5 botones de alternancia. Contenedor 40dp, outline 1dp, radio
  * completo solo en los extremos y target 48 (4dp de padding por arriba/abajo).
- * Con `--density-1/2/3` el contenedor baja a 36 · 32 · 28 y el target a
- * 44 · 40 · 36, como el `Density` 0 · −1 · −2 · −3 del kit.
+ * Con `--density-1/2/3` el contenedor baja a 36 · 32 · 28, como el `Density`
+ * 0 · −1 · −2 · −3 del kit, pero el ::after mantiene el target en 48×48.
  * La selección se pinta desde `aria-pressed`: el consumidor la mantiene.
  * La capa de estado es un ::before con el radio del segmento y al pulsar
  * morphan solo las esquinas de fuera del grupo.
@@ -98,16 +98,15 @@
   --_m3-segmented-button-end-radius: var(--m3-segmented-button-radius);
 }
 
-/* Target vertical 48: el ::after se mide desde la caja de padding (38px sin
- * los bordes), así que -5px deja 48. El padding del grupo y este -5 no cambian
- * con la densidad: el target del kit es siempre el contenedor + 8, o sea
- * 48 · 44 · 40 · 36 con alto 40 · 36 · 32 · 28. En horizontal cubre el border
- * box y los 4dp extra caen en el padding del grupo, no sobre el contenido de
- * al lado. */
+/* Target vertical 48 en todas las densidades: el ::after se centra sobre la
+ * caja de padding (`(100% - 48px) / 2`, que es negativo cuando la caja visible
+ * baja a 38/34/30/26) sin cambiar la altura visual del segmento. En horizontal
+ * cubre el border box y los 4dp extra caen en el padding del grupo, no sobre
+ * el contenido de al lado. */
 .m3-segmented-button__segment::after {
   content: "";
   position: absolute;
-  inset-block: -5px; /* (48 - 38 de padding box) / 2 */
+  inset-block: calc((100% - 48px) / 2);
   inset-inline: -1px; /* cubre los bordes laterales del propio segmento */
 }
 
@@ -264,12 +263,11 @@
 }
 
 /* Densidad del kit (`Density` 0 · −1 · −2 · −3): el contenedor baja 4 dp por
- * paso y el target lo acompaña (48 · 44 · 40 · 36), porque el padding de 4 dp
- * del grupo y el ::after de -5 no cambian. El radio de los extremos sale solo
- * de la mitad del alto: 20 · 18 · 16 · 14. La etiqueta no se toca (`label-large`
- * sigue en 14/20) y cabe hasta en 28. A −3 el target queda en 36: es lo que
- * publica el kit, por debajo de los 48 recomendados por M3 y por encima de los
- * 24 que exige WCAG 2.2, así que es opt-in para interfaces densas. */
+ * paso (alto 40 · 36 · 32 · 28) y el radio de los extremos sale de la mitad
+ * del alto: 20 · 18 · 16 · 14. La etiqueta no se toca (`label-large` sigue en
+ * 14/20) y cabe hasta en 28. El ::after mantiene el target accesible en 48×48
+ * en los cuatro pasos aunque la caja visible sea menor, como exige M3. Es
+ * opt-in para interfaces densas. */
 .m3-segmented-button--density-1 {
   --m3-segmented-button-height: 36px;
 }

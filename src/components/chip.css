@@ -117,6 +117,14 @@
   opacity: var(--state-pressed); /* 10 % */
 }
 
+/* Arrastre: capa del 16 %, gana a hover (8 %) y active (10 %) mientras se
+   arrastra y no aplica a chips deshabilitados. */
+.m3-chip.m3-chip--dragging:not(:disabled)::before,
+.m3-chip.m3-chip--dragging:hover:not(:disabled)::before,
+.m3-chip.m3-chip--dragging:active:not(:disabled)::before {
+  opacity: var(--state-dragged);
+}
+
 .m3-chip:active:not(:disabled):not(:has(> .m3-chip__avatar)) {
   border-radius: var(--m3-chip-pressed-radius);
 }

@@ -56,6 +56,7 @@
   --m3-bottom-sheet-state-layer: 40px; /* StateLayerSize 40.0.dp */
   --m3-bottom-sheet-background: var(--md-sys-color-surface-container-low);
   --m3-bottom-sheet-elevation: var(--md-sys-elevation-level-1); /* DockedContainerElevation Level1 */
+  --m3-bottom-sheet-detached-inset: var(--space-4); /* 16 px de aire en escritorio */
 
   position: relative;
   box-sizing: border-box;
@@ -108,6 +109,27 @@
   position: sticky;
   inset-block-end: 0;
   z-index: var(--z-bar);
+}
+
+/* --- Despegada (escritorio) ----------------------------------------------
+   M3 pide despegar la bottom sheet del borde inferior en pantallas grandes:
+   16 px de aire, radio completo de 28 en las cuatro esquinas y el mismo tope
+   de 640 px. Se combina con standard o modal. */
+.m3-bottom-sheet--detached {
+  margin-block-end: var(--m3-bottom-sheet-detached-inset);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+}
+
+.m3-bottom-sheet--modal.m3-bottom-sheet--detached {
+  margin-block-end: var(--m3-bottom-sheet-detached-inset);
+  /* Al cerrarse baja 100 % de su alto MÁS el inset: con 100 % a secas dejaba
+     una franja visible de 16 px durante el cierre. El alto máximo también
+     descuenta el inset para no invadir el margen superior. */
+  translate: 0 calc(100% + var(--m3-bottom-sheet-detached-inset));
+  --m3-bottom-sheet-max-block-size: calc(
+    100dvh - var(--m3-bottom-sheet-top-margin, 72px) -
+      var(--m3-bottom-sheet-detached-inset)
+  );
 }
 
 /* --- Modal: hoja sobre scrim ---------------------------------------------
@@ -301,6 +323,10 @@
 @starting-style {
   .m3-bottom-sheet-container--open .m3-bottom-sheet--modal {
     translate: 0 100%;
+  }
+
+  .m3-bottom-sheet-container--open .m3-bottom-sheet--modal.m3-bottom-sheet--detached {
+    translate: 0 calc(100% + var(--m3-bottom-sheet-detached-inset));
   }
 }
 

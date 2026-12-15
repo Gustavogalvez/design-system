@@ -57,6 +57,11 @@
 .m3-icon--rounded { --m3-icon-family: "Material Symbols Rounded"; }
 .m3-icon--sharp { --m3-icon-family: "Material Symbols Sharp"; }
 
+/* Iconos direccionales (atrás/adelante): se espejan en RTL. */
+[dir="rtl"] .m3-icon--directional {
+  transform: scaleX(-1);
+}
+
 .m3-icon--18 { font-size: 18px; }
 .m3-icon--20 { font-size: 20px; }
 .m3-icon--24 { font-size: 24px; }

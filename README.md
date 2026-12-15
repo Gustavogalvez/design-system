@@ -249,7 +249,7 @@ y en su preview.
 | Carousel | `.m3-carousel` | `behaviors/carousel.js` |
 | Checkbox | `.m3-checkbox` | nativo |
 | Chip | `.m3-chip` | — |
-| Date picker | `.m3-date-picker` | `behaviors/date-picker.js` |
+| Date picker | `.m3-date-picker` | `behaviors/date-picker.js` (modal `<dialog>` y rejilla) |
 | Dialog | `.m3-dialog` | `behaviors/dialog.js` (scroll) |
 | Divider | `.m3-divider` | — |
 | Drag handle | `.m3-drag-handle` | — |
@@ -348,7 +348,8 @@ duplicar el texto visible en el nombre accesible;
 `--scroll` si no deben envolver. Forma: el chip base conserva el radio 8 del
 kit; `--morph` activa `ChipShapes` de Compose 1.5 (12 sin seleccionar, 8 al
 pulsar y píldora de 16 al seleccionar). El chip de entrada queda fuera del
-morph: el kit lo dibuja a 8 y su avatar ya es píldora.
+morph: el kit lo dibuja a 8 y su avatar ya es píldora. Para ordenar chips,
+`.m3-chip--dragging` aplica la capa de arrastre del 16 %.
 
 </details>
 
@@ -590,6 +591,10 @@ Límites y equivalencias:
 </header>
 ```
 
+La barra suma `env(safe-area-inset-top)` al padding superior y usa áreas
+seguras lógicas (en RTL intercambia inicio/fin). La flecha de volver lleva
+`m3-icon--directional` para espejarse en RTL.
+
 `--collapse` baja medium/large flexible de 112/120 a 64 al desplazar. El
 behavior mide el scroll, escribe `--m3-app-bar-collapse` y
 `--m3-app-bar-title-alpha`, alterna `aria-hidden` entre las dos copias del
@@ -628,6 +633,10 @@ aire. `behaviors/search.js` sigue gestionando apertura, foco y `Escape`.
 </nav>
 ```
 
+En escritorio, `.m3-bottom-sheet--detached` despega la bottom sheet 16 px
+del borde inferior y usa radio completo en las cuatro esquinas (mismo tope de
+640 px).
+
 80 de alto, contenedor `surface-container` y 16 de margen lateral. El FAB va
 al final con `margin-inline-start: auto` (se refleja en RTL);
 `--center` lo centra con una rejilla y admite un grupo
@@ -650,7 +659,10 @@ lado (con 3 en un lado el grupo desborda su columna). Respeta
 ```
 
 Variantes: `--elevated`, `--filled`, `--outlined`. `--interactive` añade hover,
-pressed y foco.
+pressed y foco. Selección: `aria-selected="true"` o `--selected` usan
+`secondary-container`. Arrastre: `--dragging` aplica la capa del 16 % y baja
+la opacidad a `--m3-card-dragged-opacity` (0,85); `--drop-target` y
+`--drop-invalid` marcan el destino de soltado (clases opt-in para el producto).
 
 #### List
 
@@ -660,7 +672,9 @@ seleccionado pasan a 16, el seleccionado usa `secondary-container` y los
 iconos bajan a 20. La selección se expresa con `role="radio"`/`aria-checked`
 (single) o `role="checkbox"` (multiple); `behaviors/list.js` aporta roving,
 flechas/Home/End y actualiza `aria-checked`/`aria-selected` al activar,
-emitiendo `m3-list-select` con `{item, value, checked}`.
+emitiendo `m3-list-select` con `{item, value, checked}`. Para arrastrar un
+ítem, `.m3-list__item--dragging` o `--dragging` en la fila aplica la capa del
+16 %. En Slider el arrastre también usa la capa del 16 % (`--state-dragged`).
 
 #### Progress
 
@@ -731,7 +745,8 @@ Ejes variables: `--md-sys-typescale-axis-{grade,width,slant}` (GRAD
 −200..150, wdth 25..151, slnt −10..0) y utilidades `m3-type-axis--grade-low|high`, `--width-narrow|wide` y
 `--slanted`; el consumidor debe servir Roboto Flex con esos ejes.
 Iconos: `m3-icon` + `--18|20|24|32|40|48`, `--filled`, `--rounded` y `--sharp`;
-el `GRAD` baja a −25 en modo oscuro y la baseline se compensa un 11,5 %.
+`--directional` espeja el icono bajo `[dir="rtl"]` (flechas de volver/avanzar).
+El `GRAD` baja a −25 en modo oscuro y la baseline se compensa un 11,5 %.
 
 #### Movimiento
 
@@ -789,6 +804,9 @@ initAllMenus(document.querySelector("#mi-zona"));
 
 El diálogo con scroll necesita `behaviors/dialog.js` (se autoinicializa) para
 que el cuerpo sea alcanzable con teclado en WebKit; el CSS solo no lo resuelve.
+El modal del date picker usa `<dialog>` nativo con `showModal()` y `::backdrop`
+transparente (conserva el scrim interior); un `<div data-date-picker-modal>`
+sigue funcionando como fallback.
 
 ### Tipos
 
@@ -853,9 +871,8 @@ Cinco límites son **geométricos**, no defectos de implementación:
 | Menú alineado con el `direction` del documento | `position-area` no refleja el `direction` del propio menú |
 | Dial del time picker con target menor por debajo de 256 px | 12 círculos de 48 no caben en 220 |
 
-Hay además P2 de guía aceptados (rol de Segmented button, modal del Date picker
-con `<div>` en vez de `<dialog>`). Su detalle está documentado en la guía interna
-del componente y no afecta al uso.
+Hay además un P2 de guía aceptado (rol de Segmented button). Su detalle está
+documentado en la guía interna del componente y no afecta al uso.
 
 ### Decisiones y alcance
 
@@ -912,8 +929,8 @@ npm run size        # presupuestos de CSS, JS y tarball
 npm run test:ci     # Playwright: Chromium, Firefox y WebKit
 ```
 
-- **127** pruebas unitarias · **369** en la matriz (15 capturas + 166 Chromium
-  + 67 Firefox + 121 WebKit) · **181** en `test:visual` · **354** en `test:ci`.
+- **142** pruebas unitarias · **405** en la matriz (15 capturas + 178 Chromium
+  + 79 Firefox + 133 WebKit) · **193** en `test:visual` · **390** en `test:ci`.
 - Playwright 1.66; `validate:html`, `lint:css` y la suite visual requieren
   Node 22.22+. El paquete CSS sigue funcionando en Node 18.
 - CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta

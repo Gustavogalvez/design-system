@@ -71,6 +71,7 @@ export default defineConfig({
         "**/bottom-app-bar.spec.mjs",
         "**/behavior-coverage.spec.mjs",
         "**/layout.spec.mjs",
+        "**/foundations.spec.mjs",
       ],
     },
     {
@@ -98,6 +99,7 @@ export default defineConfig({
         "**/carousel-behavior.spec.mjs",
         "**/behavior-coverage.spec.mjs",
         "**/layout.spec.mjs",
+        "**/foundations.spec.mjs",
       ],
     },
     {
@@ -121,6 +123,7 @@ export default defineConfig({
         "**/bottom-app-bar.spec.mjs",
         "**/behavior-coverage.spec.mjs",
         "**/layout.spec.mjs",
+        "**/foundations.spec.mjs",
       ],
     },
   ],

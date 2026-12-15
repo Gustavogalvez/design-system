@@ -28,7 +28,7 @@
   --m3-icon-button-pressed-shape: 8px; /* PressedContainerShape 8 (S) */
   --m3-icon-button-shape: var(--m3-icon-button-round-radius); /* Round */
   --m3-icon-button-selected-shape: var(--m3-icon-button-square-radius);
-  --m3-icon-button-pressed-opacity: 0.08; /* capa Pressed del kit */
+  --m3-icon-button-pressed-opacity: var(--state-pressed); /* capa Press +10 % */
   /* El COMPONENT del kit envuelve la caja visual en un target de 48. */
   --m3-icon-button-target-size: 48px;
   --m3-icon-button-target-inset: calc(
@@ -113,7 +113,7 @@
  * o 12/16/28 si está seleccionado). */
 
 .m3-icon-button:active:not(:disabled)::before {
-  opacity: var(--m3-icon-button-pressed-opacity); /* 8 % */
+  opacity: var(--m3-icon-button-pressed-opacity); /* 10 % */
 }
 
 /* M3 Expressive: al pulsar la forma se vuelve más cuadrada; no se encoge. */

@@ -5,6 +5,26 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## Unreleased
 
+### Corregido
+
+- Button conserva el padding vertical al 200 % del texto, amplía su target a
+  44 px con puntero fino (48 con coarse), aísla la capa de estado con
+  `z-index: -1` y alinea el pulsado al 10 % junto con Icon button y Dialog.
+- Dialog apila las acciones a <360 px en el orden del DOM (sin
+  `column-reverse`); Segmented button mantiene target 48×48 en densidad
+  −1/−2/−3.
+- Estados de arrastre: Slider usa `--state-dragged` (16 %), List y Chip
+  publican `--dragging`; Card añade selección (`aria-selected`/`--selected`),
+  translucidez al arrastrar (`--m3-card-dragged-opacity`) y clases opt-in
+  `--drop-target`/`--drop-invalid`.
+- `.m3-icon--directional` espeja iconos en RTL; App bar suma safe-area
+  superior y lógica RTL; el skip-link usa propiedades lógicas.
+- Bottom sheet: variante `.m3-bottom-sheet--detached` (16 px del borde,
+  radio completo) para escritorio.
+- Date picker modal migrado a `<dialog>` nativo con `showModal()`/`close()`,
+  `cancel` y `::backdrop` transparente; mantiene el fallback `<div>` con
+  `inert`/`aria-hidden`.
+
 ### Añadido
 
 - Tokens de breakpoint y layout (`--md-sys-breakpoint-*`,
