@@ -91,3 +91,28 @@ test("layout: panes split, spacer centrado y rail region", async ({ page }) => {
     await page.locator("#qa-rail").evaluate((el) => getComputedStyle(el).gap),
   ).toBe("24px");
 });
+
+test("layout: toolbar vertical de 64 px con flechas arriba/abajo", async ({
+  page,
+}) => {
+  await page.goto("/preview/toolbar.html", { waitUntil: "networkidle" });
+  const toolbar = page.locator(
+    '.m3-toolbar--vertical[role="toolbar"][aria-orientation="vertical"]',
+  );
+  await expect(toolbar).toHaveCount(1);
+  const box = await toolbar.boundingBox();
+  expect(Math.round(box.width)).toBe(64);
+  expect(
+    await toolbar.evaluate((el) => getComputedStyle(el).flexDirection),
+  ).toBe("column");
+  const actions = toolbar.locator(".m3-toolbar__action");
+  await expect(actions).toHaveCount(3);
+  const first = await actions.nth(0).boundingBox();
+  const second = await actions.nth(1).boundingBox();
+  expect(second.y).toBeGreaterThan(first.y);
+  await actions.nth(0).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(actions.nth(1)).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(actions.nth(0)).toBeFocused();
+});

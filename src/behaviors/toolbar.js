@@ -72,24 +72,46 @@ function initToolbar(toolbar, { rtl = null } = {}) {
     if (list.length === 0) return;
 
     const index = list.indexOf(doc.activeElement);
+    const vertical =
+      toolbar.getAttribute("aria-orientation") === "vertical" ||
+      getComputedStyle(toolbar).flexDirection === "column";
     const step = isRtl() ? -1 : 1;
     let next;
 
-    switch (event.key) {
-      case "ArrowRight":
-        next = list[(index + step + list.length) % list.length];
-        break;
-      case "ArrowLeft":
-        next = list[(index - step + list.length) % list.length];
-        break;
-      case "Home":
-        next = list[0];
-        break;
-      case "End":
-        next = list[list.length - 1];
-        break;
-      default:
-        return;
+    if (vertical) {
+      switch (event.key) {
+        case "ArrowDown":
+          next = list[(index + 1) % list.length];
+          break;
+        case "ArrowUp":
+          next = list[(index - 1 + list.length) % list.length];
+          break;
+        case "Home":
+          next = list[0];
+          break;
+        case "End":
+          next = list[list.length - 1];
+          break;
+        default:
+          return;
+      }
+    } else {
+      switch (event.key) {
+        case "ArrowRight":
+          next = list[(index + step + list.length) % list.length];
+          break;
+        case "ArrowLeft":
+          next = list[(index - step + list.length) % list.length];
+          break;
+        case "Home":
+          next = list[0];
+          break;
+        case "End":
+          next = list[list.length - 1];
+          break;
+        default:
+          return;
+      }
     }
 
     event.preventDefault();

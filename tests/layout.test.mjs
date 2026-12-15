@@ -99,3 +99,59 @@ test("layout.css expone scaffold, panes, grid y rail region", () => {
     /\.m3-rail-region\s*\{[^}]*gap:\s*var\(--md-sys-layout-gap\)/s,
   );
 });
+
+const toolbar = readFileSync(
+  new URL("../src/components/toolbar.css", import.meta.url),
+  "utf8",
+);
+
+test("toolbar vertical de 64 px reutilizando targets", () => {
+  assert.match(
+    toolbar,
+    /\.m3-toolbar--vertical\s*\{[^}]*flex-direction:\s*column/s,
+  );
+  assert.match(
+    toolbar,
+    /\.m3-toolbar--vertical\s*\{[^}]*--m3-toolbar-width:\s*64px/s,
+  );
+  assert.match(
+    toolbar,
+    /\.m3-toolbar--vertical\s*\{[^}]*inline-size:\s*var\(--m3-toolbar-width\)/s,
+  );
+  assert.match(
+    toolbar,
+    /\.m3-toolbar--vertical\s*\{[^}]*block-size:\s*auto/s,
+  );
+});
+
+test("README documenta el patrón adaptativo bar/rail y FAB/extended", () => {
+  assert.match(readme, /m3-navigation-rail--expanded/);
+  assert.match(readme, /m3-extended-fab/);
+  assert.match(readme, /840px/);
+});
+
+test("los componentes de layout consumen la escala --space-*", () => {
+  const layoutComponents = [
+    "app-bar",
+    "navigation-bar",
+    "navigation-rail",
+    "toolbar",
+  ];
+  for (const name of layoutComponents) {
+    const css = readFileSync(
+      new URL(`../src/components/${name}.css`, import.meta.url),
+      "utf8",
+    );
+    assert.match(css, /var\(--space-\d/, `${name} no usa la escala --space-*`);
+    assert.doesNotMatch(
+      css,
+      /padding(?:-inline|-block)?:\s*16px\b/,
+      `${name} conserva padding literal 16px`,
+    );
+    assert.doesNotMatch(
+      css,
+      /gap:\s*24px\b/,
+      `${name} conserva gap literal 24px`,
+    );
+  }
+});

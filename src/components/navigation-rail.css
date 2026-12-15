@@ -47,18 +47,18 @@
   --m3-navigation-rail-expanded-min: 220px; /* ContainerWidthMinimum 220.0.dp */
   --m3-navigation-rail-expanded-max: 360px; /* ContainerWidthMaximum 360.0.dp */
   --m3-navigation-rail-top-space: 44px; /* TopSpace 44.0.dp */
-  --m3-navigation-rail-gap: 4px; /* ItemVerticalSpace 4.0.dp */
+  --m3-navigation-rail-gap: var(--space-1); /* ItemVerticalSpace 4.0.dp */
   --m3-navigation-rail-gap-expanded: 0px; /* between-item-space 0.0.dp */
   --m3-navigation-rail-header-min: 40px; /* HeaderSpaceMinimum 40.0.dp */
-  --m3-navigation-rail-header-gap: 4px; /* «Menu & Fab»: itemSpacing 4.0.dp */
+  --m3-navigation-rail-header-gap: var(--space-1); /* «Menu & Fab»: itemSpacing 4.0.dp */
   --m3-navigation-rail-header-space: 40px; /* header → primer destino 40.0.dp */
   --m3-navigation-rail-indicator-width: 56px; /* ActiveIndicatorWidth 56.0.dp */
   --m3-navigation-rail-indicator-height: 32px; /* ActiveIndicatorHeight 32.0.dp */
   --m3-navigation-rail-indicator-height-expanded: 56px; /* HorizontalItem 56.0.dp */
   --m3-navigation-rail-icon-size: 24px; /* IconSize 24.0.dp */
-  --m3-navigation-rail-icon-label-space: 4px; /* IconLabelSpace 4.0.dp */
-  --m3-navigation-rail-icon-label-space-expanded: 8px; /* HorizontalItem 8.0.dp */
-  --m3-navigation-rail-leading-space: 16px; /* LeadingSpace 16.0.dp */
+  --m3-navigation-rail-icon-label-space: var(--space-1); /* IconLabelSpace 4.0.dp */
+  --m3-navigation-rail-icon-label-space-expanded: var(--space-2); /* HorizontalItem 8.0.dp */
+  --m3-navigation-rail-leading-space: var(--space-4); /* LeadingSpace 16.0.dp */
   /* Relleno del ítem horizontal: los 16 de sangría de la píldora más los 16 de
      aire interno que el kit dibuja dentro del indicador (Expanded Start
      Padding). El icono queda a 32 del borde del rail, como en la configuración
@@ -75,7 +75,7 @@
   --m3-navigation-rail-item-height: 64px; /* NavigationRailBaselineItem 64.0.dp */
   /* (64 − 32 − 4 − 16) / 2. La variante collapsed no publica altura de ítem;
      se parte de la baseline y se reparte el aire arriba/abajo. */
-  --m3-navigation-rail-item-padding: 6px;
+  --m3-navigation-rail-item-padding: var(--space-1-5);
   /* --- Color: roles M3, sobreescribibles -------------------------------- */
   --m3-navigation-rail-filled-container-color: var(
     --md-sys-color-surface-container

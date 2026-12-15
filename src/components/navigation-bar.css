@@ -293,7 +293,7 @@
   min-inline-size: 0;
   min-block-size: 48px; /* target mínimo */
   padding-block: 0;
-  padding-inline: 16px; /* ActiveIndicatorLeading/TrailingSpace 16.0.dp */
+  padding-inline: var(--space-4); /* ActiveIndicatorLeading/TrailingSpace 16.0.dp */
   border-radius: var(--md-sys-shape-corner-full);
   align-self: center;
 }
@@ -303,7 +303,7 @@
    sin volver al scroll; el kit mantiene 16 desde 600. */
 @media (width < 600px) {
   .m3-navigation-bar--horizontal .m3-navigation-bar__destination {
-    padding-inline: 4px;
+    padding-inline: var(--space-1);
   }
 }
 

@@ -203,6 +203,24 @@ Primitivas en `src/components/layout.css` (incluidas en `index.css`):
 - El redimensionado de panes es del consumidor: conecta puntero/teclado sobre
   `.m3-drag-handle` y actualiza `--m3-pane-width` en el pane fijo.
 
+Patrón adaptativo (sin JavaScript) para cambiar variantes al cruzar breakpoint:
+
+```css
+/* Compacto: barra inferior y FAB normal. Desde expanded: rail expandido y
+   extended FAB. Las clases alternativas las declara el consumidor en el markup
+   o se activan con estas reglas sobre sus propios contenedores. */
+@media (width >= 840px) {
+  .app-nav .m3-navigation-bar { display: none; }
+  .app-nav .m3-navigation-rail--expanded { display: flex; }
+  .app-fab .m3-fab { display: none; }
+  .app-fab .m3-extended-fab { display: inline-flex; }
+}
+```
+
+En componentes nuevos, todo `padding`, `margin` o `gap` sale de `--space-*` o
+de una variable local derivada; los literales de la escala en app bar,
+navigation bar, navigation rail y toolbar ya usan esos tokens.
+
 ## Contrato por componente
 
 Cada componente es HTML nativo con clases `m3-*`. Los behaviors son

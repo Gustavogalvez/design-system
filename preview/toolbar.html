@@ -677,17 +677,48 @@
           píldora y a 16 en la docked, relleno lateral de 8 y 16, separación de
           4 y la píldora en 168 con tres acciones y 220 con cuatro, como los
           ejemplos del kit. La docked no lleva sombra; la flotante, elevación 3.
-          Quedan fuera la orientación vertical y la XR toolbar.
+          La orientación vertical para el rail final está disponible con
+          <code>.m3-toolbar--vertical</code>; queda fuera la XR toolbar.
         </p>
         <div class="nota m3-type-body-medium">
           <p>
             <strong>Orientación vertical.</strong> El kit dibuja una píldora
-            vertical de 64 × 168. El paquete no la publica: el behavior de la
-            barra mueve el foco con izquierda y derecha, y una barra vertical
-            necesita arriba y abajo. Anunciar
-            <code>aria-orientation="vertical"</code> sin esas teclas sería una
-            promesa que la barra no cumple.
+            vertical de 64 × 168. En el paquete, <code>.m3-toolbar--vertical</code>
+            fija 64 de ancho, apila las acciones en columna y el behavior mueve
+            el foco con <kbd>↑</kbd>/<kbd>↓</kbd> además de izquierda y derecha
+            en las barras horizontales. Anuncia
+            <code>aria-orientation="vertical"</code> en el
+            <code>role="toolbar"</code>.
           </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Rail final · vertical
+        </h2>
+        <p class="m3-type-body-medium muted">
+          Barra vertical de 64 px para el rail final; las acciones conservan su
+          target de 48 y las flechas <kbd>↑</kbd>/<kbd>↓</kbd> recorren sus
+          controles.
+        </p>
+        <div class="panel" style="justify-items: center">
+          <div
+            class="m3-toolbar m3-toolbar--vertical"
+            role="toolbar"
+            aria-orientation="vertical"
+            aria-label="Acciones del panel"
+          >
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Añadir">
+              <span class="m3-icon" aria-hidden="true">add</span>
+            </button>
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Etiqueta">
+              <span class="m3-icon" aria-hidden="true">label</span>
+            </button>
+            <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Más opciones">
+              <span class="m3-icon" aria-hidden="true">more_horiz</span>
+            </button>
+          </div>
         </div>
       </section>
 

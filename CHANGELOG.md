@@ -13,6 +13,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 - `src/components/layout.css`: `.m3-scaffold`, `.m3-panes`, `.m3-pane`,
   `.m3-pane--fixed`, `.m3-pane--flexible`, `.m3-pane-spacer`, `.m3-grid`,
   `.m3-title-ruler` y `.m3-rail-region`.
+- Toolbar vertical `.m3-toolbar--vertical` (64 px) para el rail final; el
+  behavior recorre con ↑/↓ cuando `aria-orientation="vertical"`. Los
+  componentes de layout consumen `--space-*` en sus literales de escala.
 
 ## 0.19.3 — 2026-12-15
 
