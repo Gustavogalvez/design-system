@@ -70,6 +70,7 @@ export default defineConfig({
         "**/density.spec.mjs",
         "**/bottom-app-bar.spec.mjs",
         "**/behavior-coverage.spec.mjs",
+        "**/layout.spec.mjs",
       ],
     },
     {
@@ -96,6 +97,7 @@ export default defineConfig({
         "**/menu-submenu.spec.mjs",
         "**/carousel-behavior.spec.mjs",
         "**/behavior-coverage.spec.mjs",
+        "**/layout.spec.mjs",
       ],
     },
     {
@@ -118,6 +120,7 @@ export default defineConfig({
         "**/density.spec.mjs",
         "**/bottom-app-bar.spec.mjs",
         "**/behavior-coverage.spec.mjs",
+        "**/layout.spec.mjs",
       ],
     },
   ],

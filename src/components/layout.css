@@ -1,0 +1,154 @@
+/* ==========================================================================
+   Layout — scaffold, panes, grid y rail region (adaptación web de Foundations)
+
+   Geometría del traspaso M3:
+   - 1–3 panes visibles; al menos uno flexible.
+   - Pane fijo: 360 dp; recomendado 412 dp en extra-large (media >= 1200 px).
+   - Supporting pane: 360 dp (mismo token `--md-sys-layout-pane-fixed`).
+   - Márgenes de página: 16 px en compacto, 24 px desde medium (600 px).
+   - Gap entre panes y en la rail region: 24 px.
+   - Columnas de grid: el corpus sólo muestra 4 en compacto y 8 en plegable
+     como ejemplo, sin tabla normativa; se publican 4 → 8 desde 600 px como
+     adaptación web documentada y configurable con `--m3-grid-columns`.
+   - El gap de grid (16 px) también es un valor por defecto de la adaptación
+     web, sobrescribible con `--m3-grid-gap`.
+
+   Todo es CSS puro y usa propiedades lógicas. El redimensionado de panes no
+   vive aquí: el consumidor conecta puntero/teclado sobre `.m3-drag-handle` y
+   ajusta `--m3-pane-width` en el pane fijo.
+   ========================================================================== */
+
+/* --- Scaffold: barra, rail y pane ---------------------------------------- */
+
+.m3-scaffold {
+  display: grid;
+  grid-template-areas:
+    "bar bar"
+    "rail pane";
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-inline-size: 0;
+  min-block-size: 100dvh;
+  box-sizing: border-box;
+}
+
+.m3-scaffold__bar {
+  grid-area: bar;
+  min-inline-size: 0;
+}
+
+.m3-scaffold__rail {
+  grid-area: rail;
+  min-inline-size: 0;
+}
+
+.m3-scaffold__pane {
+  grid-area: pane;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+/* --- Panes ---------------------------------------------------------------- */
+
+.m3-panes {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.m3-pane {
+  --m3-pane-width: var(--md-sys-layout-pane-fixed);
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.m3-pane--fixed {
+  flex: none;
+  inline-size: var(--m3-pane-width, var(--md-sys-layout-pane-fixed));
+}
+
+.m3-pane--flexible {
+  flex: 1 1 0;
+}
+
+/* Hueco de 24 px entre dos panes flexibles: al ser ambos `flex: 1 1 0`, el
+   spacer queda visualmente centrado. */
+.m3-pane-spacer {
+  flex: none;
+  inline-size: var(--md-sys-layout-gap);
+}
+
+/* Asa interactiva entre dos panes: botón con role="separator" que el behavior
+   pane-resize conecta. El asa visual reutiliza `.m3-drag-handle` girada. */
+.m3-pane-resizer {
+  --m3-pane-resizer-width: var(--md-sys-layout-gap);
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: var(--m3-pane-resizer-width);
+  min-block-size: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant, currentColor);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+/* Autocontenida: si el consumidor importa sólo layout.css (sin
+   drag-handle.css), el asa debe seguir midiendo 4 × 32 y ser visible. */
+.m3-pane-resizer .m3-drag-handle {
+  display: block;
+  flex: none;
+  inline-size: var(--m3-drag-handle-height, 4px);
+  block-size: var(--m3-drag-handle-width, 32px);
+  margin: 0;
+  border-radius: calc(var(--m3-drag-handle-height, 4px) / 2);
+  background: var(--m3-drag-handle-color, var(--md-sys-color-on-surface-variant, currentColor));
+}
+
+@media (forced-colors: active) {
+  .m3-pane-resizer .m3-drag-handle {
+    background: CanvasText;
+  }
+}
+
+/* --- Grid y ruler de título ---------------------------------------------- */
+
+.m3-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(var(--m3-grid-columns, var(--md-sys-layout-columns)), minmax(0, 1fr));
+  gap: var(--m3-grid-gap, var(--space-4));
+  padding-inline: var(--m3-grid-margin, var(--md-sys-layout-margin));
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+
+.m3-title-ruler {
+  padding-inline: var(--md-sys-layout-margin);
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+
+/* --- Rail region ----------------------------------------------------------
+   Franja perimetral que aloja rail/toolbar vertical u otros controles y
+   reserva su espacio: padding de página (16 compacto / 24 desde 600 px) y
+   gap de 24 px, como pide el traspaso. */
+
+.m3-rail-region {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-layout-gap);
+  padding: var(--md-sys-layout-margin);
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+
+.m3-rail-region--leading,
+.m3-rail-region--trailing {
+  flex: none;
+}

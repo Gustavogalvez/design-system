@@ -479,7 +479,7 @@
    vivir dentro de una página o tarjeta con padding y la lista no debe salirse
    por el inicio. En escritorio el ancho máximo vuelve a ser el del viewport
    menos los 16 px de margen. */
-@media (max-width: 600px) {
+@media (width < 600px) {
   .m3-fab-menu {
     --m3-fab-menu-edge-guard: 32px;
   }
@@ -497,7 +497,7 @@
   z-index: var(--z-overlay);
 }
 
-@media (min-width: 1200px) {
+@media (width >= 1200px) {
   .m3-fab-menu--fixed {
     inset-block-end: var(--space-5);
     inset-inline-end: var(--space-5);

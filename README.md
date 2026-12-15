@@ -25,6 +25,7 @@ runtime obligatorio, sin framework y sin dependencias.
 - [Demo](#demo)
 - [Inicio rápido](#inicio-rápido)
 - [Tema y personalización](#tema-y-personalización)
+- [Layout y breakpoints](#layout-y-breakpoints)
 - [Contrato por componente](#contrato-por-componente)
 - [Behaviors](#behaviors)
 - [Compatibilidad, accesibilidad y límites](#compatibilidad-accesibilidad-y-límites)
@@ -147,6 +148,84 @@ de fuera:
 | `--m3-slider-start` / `--m3-slider-end` | El consumidor, solo en el rango (0–100); el CSS declara 0 y 100 |
 | `--m3-divider-length` | El consumidor, para un divider vertical de longitud fija |
 | `--m3-time-picker-angle` | El behavior del time picker, con el ángulo de la manecilla |
+
+## Layout y breakpoints
+
+Tokens de ventana y de layout publicados en `src/tokens.css`:
+
+| Breakpoint | Ancho | `--md-sys-layout-margin` | Columnas de `.m3-grid` |
+|---|---|---|---|
+| Compact | < 600 px | 16 px | 4 |
+| Medium | 600–839 px | 24 px | 8 |
+| Expanded | 840–1199 px | 24 px | 8 |
+| Large | 1200–1599 px | 24 px | 8 |
+| Extra-large | ≥ 1600 px | 24 px | 8 |
+
+- `--md-sys-breakpoint-{medium,expanded,large,extra-large}`: `600px`, `840px`,
+  `1200px` y `1600px`.
+- `--md-sys-layout-margin` (16 → 24 desde medium), `--md-sys-layout-gap` (24),
+  `--md-sys-layout-columns` (4 → 8 desde medium), `--md-sys-layout-pane-fixed`
+  (360 → 412 desde large) y `--md-sys-layout-side-sheet-max` (400).
+- Los `@media` de los componentes usan los mismos umbrales en literal porque
+  `@media` no admite `var()`; los tests comprueban que no aparezcan literales
+  de ventana divergentes.
+- **Guardas de componente**: `640` (bottom sheet), `400` (date/time picker) y
+  `360` (diálogo apilado) son cortes internos de componente, no breakpoints de
+  ventana.
+
+Primitivas en `src/components/layout.css` (incluidas en `index.css`):
+
+```html
+<div class="m3-scaffold">
+  <header class="m3-scaffold__bar">…</header>
+  <nav class="m3-scaffold__rail">…</nav>
+  <main class="m3-scaffold__pane">…</main>
+</div>
+
+<div class="m3-panes">
+  <aside class="m3-pane m3-pane--fixed">Lista</aside>
+  <div class="m3-pane-spacer" aria-hidden="true"></div>
+  <section class="m3-pane m3-pane--flexible">Detalle</section>
+</div>
+
+<section class="m3-grid">…</section>
+```
+
+- `.m3-scaffold` reparte barra, rail y pane en una grid de dos filas.
+- `.m3-pane--fixed` mide `--md-sys-layout-pane-fixed` (360 → 412 desde large) y
+  admite override `--m3-pane-width`; `.m3-pane--flexible` ocupa el resto
+  (`flex: 1 1 0`) y `.m3-pane-spacer` reserva 24 px centrados.
+- `.m3-grid` usa `--m3-grid-columns` (4 → 8 desde medium), `--m3-grid-gap`
+  (16 px por defecto) y `--m3-grid-margin` (`--md-sys-layout-margin`).
+  `.m3-title-ruler` alinea el título con el margen de página.
+- `.m3-rail-region` (con `--leading` / `--trailing`) reserva una franja para
+  rail, toolbar vertical u otros controles: padding de página (16 px compacto,
+  24 px desde 600) y 24 px de gap.
+- Redimensionado opcional con `behaviors/pane-resize.js`: marca el asa con
+  `class="m3-pane-resizer"`, `role="separator"`, `aria-orientation="vertical"`,
+  `aria-controls="<id del pane>"`, `aria-valuenow`, `aria-valuemin`,
+  `aria-valuemax` y `data-m3-pane-resizer`; el módulo escribe
+  `--m3-pane-width`, actualiza `aria-valuenow` y emite `pane-resize`. Teclado:
+  flechas ±16 px, Home/End a topes, Enter/Espacio alterna con el ancho inicial.
+  Si no quieres el behavior, el asa puede ser solo visual.
+
+Patrón adaptativo (sin JavaScript) para cambiar variantes al cruzar breakpoint:
+
+```css
+/* Compacto: barra inferior y FAB normal. Desde expanded: rail expandido y
+   extended FAB. Las clases alternativas las declara el consumidor en el markup
+   o se activan con estas reglas sobre sus propios contenedores. */
+@media (width >= 840px) {
+  .app-nav .m3-navigation-bar { display: none; }
+  .app-nav .m3-navigation-rail--expanded { display: flex; }
+  .app-fab .m3-fab { display: none; }
+  .app-fab .m3-extended-fab { display: inline-flex; }
+}
+```
+
+En componentes nuevos, todo `padding`, `margin` o `gap` sale de `--space-*` o
+de una variable local derivada; los literales de la escala en app bar,
+navigation bar, navigation rail y toolbar ya usan esos tokens.
 
 ## Contrato por componente
 
@@ -698,7 +777,7 @@ o con `Esc`; el ratón y el teclado mantienen `:hover` y `:focus-visible`.
 
 ## Behaviors
 
-Los módulos de `src/behaviors/` son opcionales. **Dieciséis de ellos se
+Los módulos de `src/behaviors/` son opcionales. **Dieciocho de ellos se
 autoinicializan al importarse** (`tabs`, `menu`, `time-picker` y `time-scroll`
 no). Para inicializar a mano:
 
@@ -713,7 +792,7 @@ que el cuerpo sea alcanzable con teclado en WebKit; el CSS solo no lo resuelve.
 
 ### Tipos
 
-El paquete incluye las declaraciones de los veinte módulos públicos
+El paquete incluye las declaraciones de los veintiún módulos públicos
 (más `_shared.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 
@@ -833,8 +912,8 @@ npm run size        # presupuestos de CSS, JS y tarball
 npm run test:ci     # Playwright: Chromium, Firefox y WebKit
 ```
 
-- **116** pruebas unitarias · **336** en la matriz (15 capturas + 155 Chromium
-  + 56 Firefox + 110 WebKit) · **170** en `test:visual` · **321** en `test:ci`.
+- **127** pruebas unitarias · **369** en la matriz (15 capturas + 166 Chromium
+  + 67 Firefox + 121 WebKit) · **181** en `test:visual` · **354** en `test:ci`.
 - Playwright 1.66; `validate:html`, `lint:css` y la suite visual requieren
   Node 22.22+. El paquete CSS sigue funcionando en Node 18.
 - CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta

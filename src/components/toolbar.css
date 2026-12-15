@@ -21,10 +21,10 @@
      entre elementos, pero cada icon button ya aporta su propio aire dentro
      del target de 48: con 32 la barra se deshilacha. Se usa el mínimo y se
      deja el valor configurable. Decisión propia. */
-  --m3-toolbar-gap: 4px;
-  --m3-toolbar-inset-inline: 16px; /* DockedToolbar ContainerLeading/TrailingSpace 16.0.dp */
-  --m3-toolbar-floating-inset: 8px; /* FloatingToolbar ContainerLeading/TrailingSpace 8.0.dp */
-  --m3-toolbar-external-margin: 16px; /* FloatingToolbar ContainerExternalPadding 16.0.dp */
+  --m3-toolbar-gap: var(--space-1);
+  --m3-toolbar-inset-inline: var(--space-4); /* DockedToolbar ContainerLeading/TrailingSpace 16.0.dp */
+  --m3-toolbar-floating-inset: var(--space-2); /* FloatingToolbar ContainerLeading/TrailingSpace 8.0.dp */
+  --m3-toolbar-external-margin: var(--space-4); /* FloatingToolbar ContainerExternalPadding 16.0.dp */
   --m3-toolbar-elevation: var(--md-sys-elevation-level-0);
 
   /* --- Color: esquema estándar ------------------------------------------ */
@@ -58,6 +58,18 @@
      1,01:1 / 1,07:1 (texto y fondo casi idénticos). Sin transición de color el
      cambio es instantáneo y siempre legible. */
   transition: box-shadow var(--md-sys-motion-effects-default);
+}
+
+/* Variante vertical para el rail final (64 dp de ancho; targets de 48). */
+.m3-toolbar--vertical {
+  --m3-toolbar-width: 64px;
+  flex-direction: column;
+  align-items: center;
+  inline-size: var(--m3-toolbar-width);
+  block-size: auto;
+  min-block-size: 0;
+  padding-block: var(--m3-toolbar-inset-inline);
+  padding-inline: 0;
 }
 
 /* --- Variante docked -----------------------------------------------------
@@ -228,13 +240,13 @@
 
 .m3-toolbar__action {
   flex: none;
-  margin: 4px; /* (target 48 - caja 40) / 2 */
+  margin: var(--space-1); /* (target 48 - caja 40) / 2 */
 }
 
 /* Con el tamaño extra pequeño (32) los targets de 48 de dos acciones contiguas
  * se solapaban: el margen lateral sube a 8 para dejar 48 exactos. */
 .m3-toolbar__action.m3-icon-button--xs {
-  margin: 4px 8px;
+  margin: var(--space-1) var(--space-2);
 }
 
 /* El relleno de las acciones estándar ya lo declara `.m3-icon-button` en su

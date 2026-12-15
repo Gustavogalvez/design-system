@@ -3,6 +3,23 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+### Añadido
+
+- Tokens de breakpoint y layout (`--md-sys-breakpoint-*`,
+  `--md-sys-layout-*`) y alineación de las media queries de ventana de
+  `fab-menu` y `snackbar` con los umbrales M3.
+- `src/components/layout.css`: `.m3-scaffold`, `.m3-panes`, `.m3-pane`,
+  `.m3-pane--fixed`, `.m3-pane--flexible`, `.m3-pane-spacer`, `.m3-grid`,
+  `.m3-title-ruler` y `.m3-rail-region`.
+- Toolbar vertical `.m3-toolbar--vertical` (64 px) para el rail final; el
+  behavior recorre con ↑/↓ cuando `aria-orientation="vertical"`. Los
+  componentes de layout consumen `--space-*` en sus literales de escala.
+- `behaviors/pane-resize.js` + `.d.ts`: asa accesible (`role="separator"`)
+  con puntero, flechas, Home/End y Enter/Espacio; `.m3-pane-resizer` en
+  `layout.css`. El presupuesto JS sube de 78 a 84 KiB gzip para cubrirlo.
+
 ## 0.19.3 — 2026-12-15
 
 ### Documentación

@@ -61,6 +61,9 @@ function initToolbar(toolbar, { rtl = null } = {}) {
   const doc = toolbar.ownerDocument;
   const isRtl = () =>
     rtl ?? getComputedStyle(toolbar).direction === "rtl";
+  const isVertical = () =>
+    toolbar.getAttribute("aria-orientation") === "vertical" ||
+    getComputedStyle(toolbar).flexDirection === "column";
 
   const onKeydown = (event) => {
     if (event.defaultPrevented) return;
@@ -75,21 +78,40 @@ function initToolbar(toolbar, { rtl = null } = {}) {
     const step = isRtl() ? -1 : 1;
     let next;
 
-    switch (event.key) {
-      case "ArrowRight":
-        next = list[(index + step + list.length) % list.length];
-        break;
-      case "ArrowLeft":
-        next = list[(index - step + list.length) % list.length];
-        break;
-      case "Home":
-        next = list[0];
-        break;
-      case "End":
-        next = list[list.length - 1];
-        break;
-      default:
-        return;
+    if (isVertical()) {
+      switch (event.key) {
+        case "ArrowDown":
+          next = list[(index + 1) % list.length];
+          break;
+        case "ArrowUp":
+          next = list[(index - 1 + list.length) % list.length];
+          break;
+        case "Home":
+          next = list[0];
+          break;
+        case "End":
+          next = list[list.length - 1];
+          break;
+        default:
+          return;
+      }
+    } else {
+      switch (event.key) {
+        case "ArrowRight":
+          next = list[(index + step + list.length) % list.length];
+          break;
+        case "ArrowLeft":
+          next = list[(index - step + list.length) % list.length];
+          break;
+        case "Home":
+          next = list[0];
+          break;
+        case "End":
+          next = list[list.length - 1];
+          break;
+        default:
+          return;
+      }
     }
 
     event.preventDefault();
@@ -347,7 +369,11 @@ function initToolbar(toolbar, { rtl = null } = {}) {
   toolbar.addEventListener("keydown", onKeydown);
   toolbar.addEventListener("focusin", onFocusIn);
 
-  const overflow = toolbar.hasAttribute(OVERFLOW_ATTR) ? initOverflow() : null;
+  /* El overflow es horizontal (mide anchos): en una toolbar vertical de 64 px
+     ocultaría todas las acciones. En vertical se omite y quedan el roving y
+     las flechas ↑/↓. */
+  const overflow =
+    toolbar.hasAttribute(OVERFLOW_ATTR) && !isVertical() ? initOverflow() : null;
   const initialTab = new Map(
     items(toolbar).map((item) => [item, item.getAttribute("tabindex")]),
   );
