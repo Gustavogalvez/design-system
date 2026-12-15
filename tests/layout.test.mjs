@@ -51,3 +51,51 @@ test("README documenta breakpoints, tokens y guardas de componente", () => {
   assert.match(readme, /400/);
   assert.match(readme, /360/);
 });
+
+const layout = readFileSync(
+  new URL("../src/components/layout.css", import.meta.url),
+  "utf8",
+);
+const index = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
+
+test("layout.css expone scaffold, panes, grid y rail region", () => {
+  assert.match(index, /@import "\.\/components\/layout\.css";/);
+  for (const selector of [
+    ".m3-scaffold",
+    ".m3-scaffold__bar",
+    ".m3-scaffold__rail",
+    ".m3-scaffold__pane",
+    ".m3-panes",
+    ".m3-pane",
+    ".m3-pane--fixed",
+    ".m3-pane--flexible",
+    ".m3-pane-spacer",
+    ".m3-grid",
+    ".m3-title-ruler",
+    ".m3-rail-region",
+    ".m3-rail-region--leading",
+    ".m3-rail-region--trailing",
+  ]) {
+    assert.ok(layout.includes(selector), `falta ${selector}`);
+  }
+  assert.match(
+    layout,
+    /\.m3-pane--fixed\s*\{[^}]*inline-size:\s*var\(--m3-pane-width,\s*var\(--md-sys-layout-pane-fixed\)\)/s,
+  );
+  assert.match(
+    layout,
+    /\.m3-grid\s*\{[^}]*padding-inline:\s*var\(--m3-grid-margin,\s*var\(--md-sys-layout-margin\)\)/s,
+  );
+  assert.match(
+    layout,
+    /grid-template-columns:\s*repeat\(var\(--m3-grid-columns,\s*var\(--md-sys-layout-columns\)\),\s*minmax\(0,\s*1fr\)\)/,
+  );
+  assert.match(
+    layout,
+    /\.m3-pane-spacer\s*\{[^}]*inline-size:\s*var\(--md-sys-layout-gap\)/s,
+  );
+  assert.match(
+    layout,
+    /\.m3-rail-region\s*\{[^}]*gap:\s*var\(--md-sys-layout-gap\)/s,
+  );
+});

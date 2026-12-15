@@ -10,6 +10,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 - Tokens de breakpoint y layout (`--md-sys-breakpoint-*`,
   `--md-sys-layout-*`) y alineación de las media queries de ventana de
   `fab-menu` y `snackbar` con los umbrales M3.
+- `src/components/layout.css`: `.m3-scaffold`, `.m3-panes`, `.m3-pane`,
+  `.m3-pane--fixed`, `.m3-pane--flexible`, `.m3-pane-spacer`, `.m3-grid`,
+  `.m3-title-ruler` y `.m3-rail-region`.
 
 ## 0.19.3 — 2026-12-15
 

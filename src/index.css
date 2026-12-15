@@ -5,6 +5,7 @@
 @import "./icons.css";
 @import "./shapes.css";
 @import "./components/surface.css";
+@import "./components/layout.css";
 @import "./components/app-bar.css";
 @import "./components/badge.css";
 @import "./components/bottom-sheet.css";

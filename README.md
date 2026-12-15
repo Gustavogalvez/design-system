@@ -173,6 +173,36 @@ Tokens de ventana y de layout publicados en `src/tokens.css`:
   `360` (diálogo apilado) son cortes internos de componente, no breakpoints de
   ventana.
 
+Primitivas en `src/components/layout.css` (incluidas en `index.css`):
+
+```html
+<div class="m3-scaffold">
+  <header class="m3-scaffold__bar">…</header>
+  <nav class="m3-scaffold__rail">…</nav>
+  <main class="m3-scaffold__pane">…</main>
+</div>
+
+<div class="m3-panes">
+  <aside class="m3-pane m3-pane--fixed">Lista</aside>
+  <div class="m3-pane-spacer" aria-hidden="true"></div>
+  <section class="m3-pane m3-pane--flexible">Detalle</section>
+</div>
+
+<section class="m3-grid">…</section>
+```
+
+- `.m3-scaffold` reparte barra, rail y pane en una grid de dos filas.
+- `.m3-pane--fixed` mide `--md-sys-layout-pane-fixed` (360 → 412 desde large) y
+  admite override `--m3-pane-width`; `.m3-pane--flexible` ocupa el resto
+  (`flex: 1 1 0`) y `.m3-pane-spacer` reserva 24 px centrados.
+- `.m3-grid` usa `--m3-grid-columns` (4 → 8 desde medium), `--m3-grid-gap`
+  (16 px por defecto) y `--m3-grid-margin` (`--md-sys-layout-margin`).
+  `.m3-title-ruler` alinea el título con el margen de página.
+- `.m3-rail-region` (con `--leading` / `--trailing`) reserva una franja con
+  24 px de padding y gap para rail, toolbar vertical u otros controles.
+- El redimensionado de panes es del consumidor: conecta puntero/teclado sobre
+  `.m3-drag-handle` y actualiza `--m3-pane-width` en el pane fijo.
+
 ## Contrato por componente
 
 Cada componente es HTML nativo con clases `m3-*`. Los behaviors son
