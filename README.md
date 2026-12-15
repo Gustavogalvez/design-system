@@ -32,6 +32,8 @@ runtime obligatorio, sin framework y sin dependencias.
 
 ## Demo
 
+[![Demostración del design system: la portada cambia a tema claro y recorre los componentes](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/hero.gif)](https://design-system.ggalvez.cl)
+
 Puedes ver los 40 componentes en vivo en
 [design-system.ggalvez.cl](https://design-system.ggalvez.cl). En el repositorio,
 con cualquier servidor estático:
@@ -44,6 +46,32 @@ con cualquier servidor estático:
 Los previews self-hostean Material Symbols, Roboto Flex y Roboto Mono en
 `preview/fonts/` (subconjunto latin y solo los iconos usados). El paquete **no**
 incluye esas fuentes; en producción sirve las tuyas desde tu origen.
+
+### Interacciones
+
+| Bottom sheet | Menú con submenús |
+|---|---|
+| [![Hoja inferior que se abre, se arrastra y ajusta a su posición](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/bottom-sheet.gif)](https://design-system.ggalvez.cl/preview/bottom-sheet.html) | [![Menú que abre un submenú anidado y lo cierra con Escape](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/menu.gif)](https://design-system.ggalvez.cl/preview/menu.html) |
+| **Time picker en scroll** | **Densidad global** |
+| [![Columnas de hora y minuto que se desplazan hasta 11:11](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/time-picker.gif)](https://design-system.ggalvez.cl/preview/time-picker.html#estatico) | [![Selector de densidad que pliega la lista de 0 a -1 y la restaura](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/density.gif)](https://design-system.ggalvez.cl/preview/density.html) |
+| **Split button** | **Carousel** |
+| [![Split button que despliega su menú y gira la flecha](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/split-button.gif)](https://design-system.ggalvez.cl/preview/split-button.html) | [![Carousel deslizando entre estrenos y actualizando los indicadores](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/carousel.gif)](https://design-system.ggalvez.cl/preview/carousel.html) |
+
+| FAB menu |
+|---|
+| [![FAB que despliega acciones de envío, correo y copiar enlace](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/fab-menu.gif)](https://design-system.ggalvez.cl/preview/fab-menu.html) |
+
+### Estáticos
+
+| Galería list-detail | Escala tipográfica |
+|---|---|
+| [![Galería con buscador, lista de 40 componentes y la demo de Menú abierta](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/gallery.webp)](https://design-system.ggalvez.cl/gallery.html) | [![Escala tipográfica baseline con los estilos display y headline](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/typography.webp)](https://design-system.ggalvez.cl/preview/typography.html) |
+| **Portada en tema claro** | **Densidad global** |
+| [![Portada de la demo en tema claro con las cifras de componentes y categorías](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/landing.webp)](https://design-system.ggalvez.cl) | [![Densidad global en -2 con la lista y el campo de texto compactados](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/density.webp)](https://design-system.ggalvez.cl/preview/density.html) |
+
+Los visuales de esta sección se generan con
+`node scripts/capture-readme.mjs` (Playwright + `ffmpeg`, `gifski` y `cwebp`)
+desde las previews locales; viven en `assets/readme/` y no se publican en npm.
 
 ## Inicio rápido
 
