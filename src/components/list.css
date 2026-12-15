@@ -342,12 +342,12 @@ button.m3-list__row {
   opacity: var(--state-pressed);
 }
 
-/* Arrastre: capa del 16 % publicada para el producto que mueve ítems. */
-.m3-list__item--dragging > .m3-list__row::before {
-  opacity: var(--state-dragged);
-}
-
-.m3-list__row--dragging::before {
+/* Arrastre: capa del 16 % que gana a hover/active mientras se arrastra.
+   Misma especificidad (0,4,1) que esas reglas y colocada después; excluye
+   filas deshabilitadas. */
+.m3-list__item--dragging
+  > :is(a, button).m3-list__row:not([aria-disabled="true"]):not(:disabled)::before,
+:is(a, button).m3-list__row.m3-list__row--dragging:not([aria-disabled="true"]):not(:disabled)::before {
   opacity: var(--state-dragged);
 }
 

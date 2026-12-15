@@ -19,6 +19,8 @@ test("el behavior usa showModal/close nativos con fallback para div", () => {
   assert.match(behavior, /showModal\s*\(/);
   assert.match(behavior, /\.close\s*\(/);
   assert.match(behavior, /instanceof HTMLDialogElement|tagName === "DIALOG"/);
+  assert.match(behavior, /addEventListener\("close", this\._onDialogClose\)/);
+  assert.match(behavior, /_onDialogClose\(\)/);
 });
 
 test("la preview viva del modal usa <dialog> sin role duplicado", () => {

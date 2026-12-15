@@ -79,13 +79,27 @@ test("El slider usa la capa de arrastre del 16 %", () => {
 });
 
 test("List y Chip exponen el estado dragging con la capa de arrastre", () => {
+  const list = component("list");
   assert.match(
-    component("list"),
-    /\.m3-list__item--dragging[^{]*\.m3-list__row::before\s*\{[^}]*opacity:\s*var\(--state-dragged\)/s,
+    list,
+    /\.m3-list__item--dragging[\s\S]*?\.m3-list__row:not\(\[aria-disabled="true"\]\):not\(:disabled\)::before[\s\S]*?opacity:\s*var\(--state-dragged\)/,
   );
   assert.match(
-    component("chip"),
-    /\.m3-chip--dragging::before\s*\{[^}]*opacity:\s*var\(--state-dragged\)/s,
+    list,
+    /\.m3-list__row\.m3-list__row--dragging:not\(\[aria-disabled="true"\]\):not\(:disabled\)::before/,
+  );
+  const chip = component("chip");
+  assert.match(
+    chip,
+    /\.m3-chip\.m3-chip--dragging:not\(:disabled\)::before/,
+  );
+  assert.match(
+    chip,
+    /\.m3-chip\.m3-chip--dragging:hover:not\(:disabled\)::before/,
+  );
+  assert.match(
+    chip,
+    /\.m3-chip\.m3-chip--dragging:active:not\(:disabled\)::before[\s\S]*?opacity:\s*var\(--state-dragged\)/,
   );
 });
 
@@ -116,7 +130,11 @@ test("App bar suma safe-area superior y respeta RTL", () => {
   const appBar = component("app-bar");
   assert.match(
     appBar,
-    /padding-block-start:\s*max\(var\(--m3-app-bar-padding-block\),\s*env\(safe-area-inset-top,\s*0px\)\)/,
+    /--m3-app-bar-safe-top:\s*env\(safe-area-inset-top,\s*0px\)/,
+  );
+  assert.match(
+    appBar,
+    /padding-block-start:\s*max\(var\(--m3-app-bar-padding-block\),\s*var\(--m3-app-bar-safe-top\)\)/,
   );
   assert.match(
     appBar,
@@ -133,6 +151,14 @@ test("App bar suma safe-area superior y respeta RTL", () => {
   assert.match(
     appBar,
     /padding-inline:\s*max\(var\(--m3-app-bar-leading-space\),\s*var\(--m3-app-bar-safe-inline-start\)\)/,
+  );
+  assert.match(
+    appBar,
+    /--m3-app-bar-collapsed-height\) \+ var\(--m3-app-bar-safe-top\)/,
+  );
+  assert.match(
+    appBar,
+    /inset-block-start:\s*var\(--m3-app-bar-safe-top\)/,
   );
 });
 
@@ -154,6 +180,14 @@ test("Bottom sheet despegada: 16 px, radio completo y tope 640", () => {
   assert.match(
     css,
     /\.m3-bottom-sheet--detached\s*\{[^}]*margin-block-end:\s*var\(--m3-bottom-sheet-detached-inset\)/s,
+  );
+  assert.match(
+    css,
+    /\.m3-bottom-sheet--modal\.m3-bottom-sheet--detached\s*\{[^}]*translate:\s*0 calc\(100% \+ var\(--m3-bottom-sheet-detached-inset\)\)/s,
+  );
+  assert.match(
+    css,
+    /\.m3-bottom-sheet-container--open \.m3-bottom-sheet--modal\.m3-bottom-sheet--detached\s*\{[^}]*translate:\s*0 calc\(100% \+ var\(--m3-bottom-sheet-detached-inset\)\)/s,
   );
 });
 

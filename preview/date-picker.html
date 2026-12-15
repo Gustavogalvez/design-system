@@ -477,11 +477,12 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Modal abierto</h2>
         <p class="m3-type-body-medium muted">
-          La misma tarjeta dentro de un <code>&lt;dialog&gt;</code> nativo
-          (top layer, <code>showModal()</code>), sobre un scrim al 32 %. En esta figura
-          el modal está abierto solo por CSS
-          (<code>.m3-date-picker-modal--open</code>) y anclado al escenario; la
-          demo con comportamiento real está al final. La elevación es nivel 3 y
+          La misma tarjeta dentro de una capa modal, sobre un scrim al 32 %.
+          Esta figura estática usa un <code>&lt;div&gt;</code>
+          (<code>.m3-date-picker-modal--open</code>) anclado al escenario; la
+          demo con comportamiento real, al final, usa un
+          <code>&lt;dialog&gt;</code> nativo (top layer,
+          <code>showModal()</code>). La elevación es nivel 3 y
           el radio 28; a diferencia del docked, no lleva borde. El 25 de
           diciembre aparece <strong>deshabilitado</strong> como ejemplo de
           estado: se atenúa al 38 % y no es enfocable. La disponibilidad real de

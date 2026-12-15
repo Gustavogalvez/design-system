@@ -122,6 +122,14 @@
 
 .m3-bottom-sheet--modal.m3-bottom-sheet--detached {
   margin-block-end: var(--m3-bottom-sheet-detached-inset);
+  /* Al cerrarse baja 100 % de su alto MÁS el inset: con 100 % a secas dejaba
+     una franja visible de 16 px durante el cierre. El alto máximo también
+     descuenta el inset para no invadir el margen superior. */
+  translate: 0 calc(100% + var(--m3-bottom-sheet-detached-inset));
+  --m3-bottom-sheet-max-block-size: calc(
+    100dvh - var(--m3-bottom-sheet-top-margin, 72px) -
+      var(--m3-bottom-sheet-detached-inset)
+  );
 }
 
 /* --- Modal: hoja sobre scrim ---------------------------------------------
@@ -315,6 +323,10 @@
 @starting-style {
   .m3-bottom-sheet-container--open .m3-bottom-sheet--modal {
     translate: 0 100%;
+  }
+
+  .m3-bottom-sheet-container--open .m3-bottom-sheet--modal.m3-bottom-sheet--detached {
+    translate: 0 calc(100% + var(--m3-bottom-sheet-detached-inset));
   }
 }
 

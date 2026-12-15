@@ -1,8 +1,8 @@
 /* Segmented button — M3 Expressive.
  * Grupo de 2–5 botones de alternancia. Contenedor 40dp, outline 1dp, radio
  * completo solo en los extremos y target 48 (4dp de padding por arriba/abajo).
- * Con `--density-1/2/3` el contenedor baja a 36 · 32 · 28 y el target a
- * 44 · 40 · 36, como el `Density` 0 · −1 · −2 · −3 del kit.
+ * Con `--density-1/2/3` el contenedor baja a 36 · 32 · 28, como el `Density`
+ * 0 · −1 · −2 · −3 del kit, pero el ::after mantiene el target en 48×48.
  * La selección se pinta desde `aria-pressed`: el consumidor la mantiene.
  * La capa de estado es un ::before con el radio del segmento y al pulsar
  * morphan solo las esquinas de fuera del grupo.

@@ -366,6 +366,7 @@ export class DatePicker {
     this._onScrimClick = this._onScrimClick.bind(this);
     this._onModalClick = this._onModalClick.bind(this);
     this._onDialogCancel = this._onDialogCancel.bind(this);
+    this._onDialogClose = this._onDialogClose.bind(this);
 
     this.grid.addEventListener("click", this._onGridClick);
     this.grid.addEventListener("focusin", this._onGridFocusIn);
@@ -378,6 +379,7 @@ export class DatePicker {
     this.modal?.addEventListener("click", this._onModalClick);
     if (this.nativeDialog) {
       this.modal.addEventListener("cancel", this._onDialogCancel);
+      this.modal.addEventListener("close", this._onDialogClose);
     }
 
     this._render();
@@ -575,6 +577,7 @@ export class DatePicker {
     this.modal?.removeEventListener("click", this._onModalClick);
     if (this.nativeDialog) {
       this.modal.removeEventListener("cancel", this._onDialogCancel);
+      this.modal.removeEventListener("close", this._onDialogClose);
       if (this.modal.open) this.modal.close();
     }
 
@@ -1027,6 +1030,24 @@ export class DatePicker {
   _onDialogCancel(event) {
     event.preventDefault();
     if (this.isModal && this.isOpen) this.cancel();
+  }
+
+  /* Cierre nativo externo (`dialog.close()`, form method="dialog"): sincroniza
+     el estado y efectos sin volver a llamar a `close()` (que ya sería no-op). */
+  _onDialogClose() {
+    if (this._destroyed || !this.isModal || !this.isOpen) return;
+    this.isOpen = false;
+    this.modal.classList.remove(OPEN_CLASS);
+    this._syncToggles();
+    this._unlockScroll();
+    const opener = this._opener;
+    this._opener = null;
+    if (this.options.returnFocus && opener?.isConnected) {
+      opener.focus({ preventScroll: true });
+    } else if (this.root.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    this._emit("date-picker:close");
   }
 
   _onModalClick(event) {

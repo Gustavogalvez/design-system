@@ -107,25 +107,48 @@ test("list y chip: la clase dragging aplica la capa del 16 %", async ({
   page,
 }) => {
   await page.goto("/preview/list.html", { waitUntil: "networkidle" });
-  const row = page.locator(".m3-list__row").first();
+  const row = page.locator(".m3-list__row:is(a, button)").first();
   await row.evaluate((el) => {
     el.closest(".m3-list__item").classList.add("m3-list__item--dragging");
   });
-  await expect
-    .poll(async () =>
-      Number(await row.evaluate((el) => getComputedStyle(el, "::before").opacity)),
-    )
-    .toBeCloseTo(0.16, 2);
-  await page.goto("/preview/chip.html", { waitUntil: "networkidle" });
-  const chip = page.locator(".m3-chip").first();
-  await chip.evaluate((el) => el.classList.add("m3-chip--dragging"));
+  const listOpacity = () =>
+    row.evaluate((el) => Number(getComputedStyle(el, "::before").opacity));
+  await expect.poll(listOpacity).toBeCloseTo(0.16, 2);
+  await row.hover();
+  await expect.poll(listOpacity).toBeCloseTo(0.16, 2);
+  const listBox = await row.boundingBox();
+  await page.mouse.move(listBox.x + listBox.width / 2, listBox.y + listBox.height / 2);
+  await page.mouse.down();
+  await expect.poll(listOpacity).toBeCloseTo(0.16, 2);
+  await page.mouse.up();
+  const secondRow = page.locator(".m3-list__row:is(a, button)").nth(1);
+  await secondRow.evaluate((el) => el.classList.add("m3-list__row--dragging"));
+  await secondRow.hover();
   await expect
     .poll(async () =>
       Number(
-        await chip.evaluate((el) => getComputedStyle(el, "::before").opacity),
+        await secondRow.evaluate((el) => getComputedStyle(el, "::before").opacity),
       ),
     )
     .toBeCloseTo(0.16, 2);
+
+  await page.goto("/preview/chip.html", { waitUntil: "networkidle" });
+  const chip = page.locator(".m3-chip:not(:disabled)").first();
+  await chip.evaluate((el) => el.classList.add("m3-chip--dragging"));
+  const chipOpacity = () =>
+    chip.evaluate((el) => Number(getComputedStyle(el, "::before").opacity));
+  await expect.poll(chipOpacity).toBeCloseTo(0.16, 2);
+  await chip.hover();
+  await expect.poll(chipOpacity).toBeCloseTo(0.16, 2);
+  const chipBox = await chip.boundingBox();
+  await page.mouse.move(chipBox.x + chipBox.width / 2, chipBox.y + chipBox.height / 2);
+  await page.mouse.down();
+  await expect.poll(chipOpacity).toBeCloseTo(0.16, 2);
+  await page.mouse.up();
+  await chip.evaluate((el) => {
+    el.disabled = true;
+  });
+  await expect.poll(chipOpacity).toBe(0);
 });
 
 test("app bar: icono direccional se espeja en RTL", async ({ page }) => {
@@ -187,4 +210,106 @@ test("date picker: modal nativo <dialog> abre en top layer y cierra con Escape",
       ),
     )
     .toBe(true);
+});
+
+test("date picker: un close() externo del dialog resincroniza y permite reabrir", async ({
+  page,
+}) => {
+  await page.goto("/preview/date-picker.html", { waitUntil: "networkidle" });
+  const trigger = page.locator('[data-date-picker-open="dp-live"]').first();
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const dialog = page.locator("dialog.m3-date-picker-modal#dp-live-layer");
+  await expect(dialog).toBeVisible();
+  await page.evaluate(() => {
+    document.getElementById("dp-live-layer").close();
+  });
+  await expect(dialog).not.toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => ({
+        cls: document.getElementById("dp-live-layer").className,
+        expanded: document
+          .querySelector('[data-date-picker-open="dp-live"]')
+          .getAttribute("aria-expanded"),
+        overflow: document.documentElement.style.overflow,
+      })),
+    )
+    .toEqual({
+      cls: "m3-date-picker-modal",
+      expanded: "false",
+      overflow: "",
+    });
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((el) => el.matches(":modal"))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+});
+
+test("bottom sheet modal despegada: inset en altura y translate de cierre", async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await page.goto("/preview/bottom-sheet.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <div id="qa-detached-wrap" class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+        <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
+        <div class="m3-bottom-sheet m3-bottom-sheet--modal m3-bottom-sheet--detached"
+             role="dialog" aria-modal="true" aria-label="Prueba">
+          <div class="m3-bottom-sheet__content" style="min-block-size:2000px">Contenido</div>
+        </div>
+      </div>
+      <div id="qa-detached-probe" class="m3-bottom-sheet m3-bottom-sheet--modal m3-bottom-sheet--detached"
+           style="display:flex; position:fixed; inset-block-start:0; inset-inline-start:0; block-size:200px; inline-size:300px"></div>`,
+    );
+  });
+  await page.waitForTimeout(700);
+  const metrics = await page.evaluate(() => {
+    const sheet = document.querySelector("#qa-detached-wrap .m3-bottom-sheet");
+    const rect = sheet.getBoundingClientRect();
+    const probe = document.querySelector("#qa-detached-probe");
+    return {
+      top: rect.top,
+      bottom: rect.bottom,
+      viewportHeight: window.innerHeight,
+      probeTop: probe.getBoundingClientRect().top,
+    };
+  });
+  // WebKit no resuelve el `calc-size(auto, min(...))` preexistente de la hoja
+  // con contenido enorme (también falla en la modal estándar); el inset de
+  // altura se comprueba en Chromium/Firefox y el borde inferior en los tres.
+  if (browserName !== "webkit") {
+    expect(metrics.top).toBeGreaterThanOrEqual(55);
+  }
+  expect(metrics.bottom).toBeLessThanOrEqual(metrics.viewportHeight - 15);
+  expect(metrics.probeTop).toBeCloseTo(216, 0);
+});
+
+test("app bar collapse: safe-area superior suma altura y desplaza el título", async ({
+  page,
+}) => {
+  await page.goto("/preview/app-bar.html", { waitUntil: "networkidle" });
+  const result = await page.locator(".m3-app-bar--collapse").first().evaluate((el) => {
+    el.style.setProperty("--m3-app-bar-safe-top", "40px");
+    el.style.setProperty("--m3-app-bar-collapse", "1");
+    const header = el.getBoundingClientRect();
+    const title = el
+      .querySelector(".m3-app-bar__title-group--collapsed")
+      .getBoundingClientRect();
+    return {
+      height: header.height,
+      offset: title.top - header.top,
+      titleHeight: title.height,
+      titleBottom: title.bottom - header.top,
+    };
+  });
+  expect(result.height).toBeCloseTo(104, 0);
+  expect(result.offset).toBeCloseTo(40, 0);
+  expect(result.titleHeight).toBeCloseTo(64, 0);
+  expect(result.titleBottom).toBeLessThanOrEqual(result.height + 0.5);
 });
