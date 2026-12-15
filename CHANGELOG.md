@@ -3,6 +3,28 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## 0.19.3 — 2026-12-15
+
+### Documentación
+
+- README reestructurado: portada con badges (CI, npm, licencia), pitch,
+  enlaces a demo y documentos, índice navegable y aviso legal único; contrato
+  por familias plegado en `<details>`; límites, decisiones y alcance
+  fusionados. Pasa de 887 a 855 líneas sin perder contrato ni cifras.
+- Visuales del README: hero, 7 micro-GIFs y 4 WebP en `assets/readme/`
+  (~1,3 MB, fuera del tarball npm) embebidos con URLs absolutas y alt text
+  descriptivo. Se generan con `scripts/capture-readme.mjs` (Playwright +
+  `ffmpeg`, `gifski` y `cwebp`).
+- `CONTRIBUTING.md` recibe el detalle de suite, empaquetado y publicación
+  (incluye regeneración de capturas, informes de axe y notas de `npm stage
+  publish`).
+
+### Verificación
+
+- `npm test` → 116/116.
+- `npm run test:ci` → 321.
+- `npm run test:matrix` → 336.
+
 ## 0.19.2 — 2026-12-14
 
 ### Documentación
