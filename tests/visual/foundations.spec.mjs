@@ -142,3 +142,28 @@ test("app bar: icono direccional se espeja en RTL", async ({ page }) => {
     .poll(async () => icon.evaluate((el) => getComputedStyle(el).transform))
     .toBe("matrix(-1, 0, 0, 1, 0, 0)");
 });
+
+test("bottom sheet: variante despegada a 16 px con radio completo", async ({
+  page,
+}) => {
+  await page.goto("/preview/bottom-sheet.html", { waitUntil: "networkidle" });
+  const sheet = page.locator(".m3-bottom-sheet--detached").first();
+  await expect(sheet).toBeAttached();
+  const state = await sheet.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      marginBlockEnd: cs.marginBlockEnd,
+      topLeft: cs.borderTopLeftRadius,
+      topRight: cs.borderTopRightRadius,
+      bottomLeft: cs.borderBottomLeftRadius,
+      bottomRight: cs.borderBottomRightRadius,
+      maxInlineSize: cs.maxInlineSize,
+    };
+  });
+  expect(state.marginBlockEnd).toBe("16px");
+  expect(state.topLeft).toBe("28px");
+  expect(state.topRight).toBe("28px");
+  expect(state.bottomLeft).toBe("28px");
+  expect(state.bottomRight).toBe("28px");
+  expect(state.maxInlineSize).toBe("min(640px, 100%)");
+});

@@ -144,4 +144,17 @@ test("skip-link usa propiedades lógicas", () => {
   assert.doesNotMatch(block, /\b(?:top|left):/);
 });
 
+test("Bottom sheet despegada: 16 px, radio completo y tope 640", () => {
+  const css = component("bottom-sheet");
+  assert.match(css, /--m3-bottom-sheet-detached-inset:\s*var\(--space-4\);/);
+  assert.match(
+    css,
+    /\.m3-bottom-sheet--detached\s*\{[^}]*border-radius:\s*var\(--md-sys-shape-corner-extra-large\)/s,
+  );
+  assert.match(
+    css,
+    /\.m3-bottom-sheet--detached\s*\{[^}]*margin-block-end:\s*var\(--m3-bottom-sheet-detached-inset\)/s,
+  );
+});
+
 

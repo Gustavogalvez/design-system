@@ -633,6 +633,10 @@ aire. `behaviors/search.js` sigue gestionando apertura, foco y `Escape`.
 </nav>
 ```
 
+En escritorio, `.m3-bottom-sheet--detached` despega la bottom sheet 16 px
+del borde inferior y usa radio completo en las cuatro esquinas (mismo tope de
+640 px).
+
 80 de alto, contenedor `surface-container` y 16 de margen lateral. El FAB va
 al final con `margin-inline-start: auto` (se refleja en RTL);
 `--center` lo centra con una rejilla y admite un grupo

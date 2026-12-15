@@ -19,6 +19,8 @@ y versionado [SemVer](https://semver.org/lang/es/).
   `--drop-target`/`--drop-invalid`.
 - `.m3-icon--directional` espeja iconos en RTL; App bar suma safe-area
   superior y lógica RTL; el skip-link usa propiedades lógicas.
+- Bottom sheet: variante `.m3-bottom-sheet--detached` (16 px del borde,
+  radio completo) para escritorio.
 
 ### Añadido
 
