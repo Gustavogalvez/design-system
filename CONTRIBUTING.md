@@ -97,7 +97,7 @@ npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
   `@gustavogalveza/design-system/behaviors/<archivo>` exponen CSS y behaviors
   sin pasar por el índice completo.
 - `npm run size` mide el CSS (siguiendo los `@import`), los 24 behaviors y el
-  tarball real de `npm pack`: CSS ≤ 200 KiB gzip, behaviors ≤ 78 KiB, tarball
+  tarball real de `npm pack`: CSS ≤ 200 KiB gzip, behaviors ≤ 84 KiB, tarball
   ≤ 400 KiB y desempaquetado ≤ 1,5 MiB.
 - Sin `dist` ni minificado: el paquete es CSS/JS legible y el consumidor
   minifica. Sin tipos en el paquete: es CSS-only y `publint --strict` valida el

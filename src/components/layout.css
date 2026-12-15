@@ -80,6 +80,30 @@
   inline-size: var(--md-sys-layout-gap);
 }
 
+/* Asa interactiva entre dos panes: botón con role="separator" que el behavior
+   pane-resize conecta. El asa visual reutiliza `.m3-drag-handle` girada. */
+.m3-pane-resizer {
+  --m3-pane-resizer-width: var(--md-sys-layout-gap);
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: var(--m3-pane-resizer-width);
+  min-block-size: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.m3-pane-resizer .m3-drag-handle {
+  inline-size: var(--m3-drag-handle-height);
+  block-size: var(--m3-drag-handle-width);
+  margin: 0;
+}
+
 /* --- Grid y ruler de título ---------------------------------------------- */
 
 .m3-grid {

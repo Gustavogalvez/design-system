@@ -200,8 +200,13 @@ Primitivas en `src/components/layout.css` (incluidas en `index.css`):
   `.m3-title-ruler` alinea el título con el margen de página.
 - `.m3-rail-region` (con `--leading` / `--trailing`) reserva una franja con
   24 px de padding y gap para rail, toolbar vertical u otros controles.
-- El redimensionado de panes es del consumidor: conecta puntero/teclado sobre
-  `.m3-drag-handle` y actualiza `--m3-pane-width` en el pane fijo.
+- Redimensionado opcional con `behaviors/pane-resize.js`: marca el asa con
+  `class="m3-pane-resizer"`, `role="separator"`, `aria-orientation="vertical"`,
+  `aria-controls="<id del pane>"`, `aria-valuenow`, `aria-valuemin`,
+  `aria-valuemax` y `data-m3-pane-resizer`; el módulo escribe
+  `--m3-pane-width`, actualiza `aria-valuenow` y emite `pane-resize`. Teclado:
+  flechas ±16 px, Home/End a topes, Enter/Espacio alterna con el ancho inicial.
+  Si no quieres el behavior, el asa puede ser solo visual.
 
 Patrón adaptativo (sin JavaScript) para cambiar variantes al cruzar breakpoint:
 
@@ -771,7 +776,7 @@ o con `Esc`; el ratón y el teclado mantienen `:hover` y `:focus-visible`.
 
 ## Behaviors
 
-Los módulos de `src/behaviors/` son opcionales. **Dieciséis de ellos se
+Los módulos de `src/behaviors/` son opcionales. **Dieciocho de ellos se
 autoinicializan al importarse** (`tabs`, `menu`, `time-picker` y `time-scroll`
 no). Para inicializar a mano:
 
@@ -786,7 +791,7 @@ que el cuerpo sea alcanzable con teclado en WebKit; el CSS solo no lo resuelve.
 
 ### Tipos
 
-El paquete incluye las declaraciones de los veinte módulos públicos
+El paquete incluye las declaraciones de los veintiún módulos públicos
 (más `_shared.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 
