@@ -85,9 +85,12 @@ npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
   se regeneran con `test:visual:update`. Las violaciones e `incomplete` de axe
   quedan en `ds-reports/axe-annex/<motor>/<página>.json` (ver `CONFORMANCE.md`).
 - **CI** (`.github/workflows/ci.yml`) ejecuta `npm test` y `test:ci` en cada
-  push a `main` y en cada PR. No compara píxeles: las capturas son una puerta
-  local de Chromium (umbral 0.03). Los `color-contrast` incompletos de axe se
-  revisaron píxel a píxel; ver `CONFORMANCE.md`.
+  push a `main` y en cada PR. `test:ci` corre con `fullyParallel` y 4 workers
+  en CI; la caché de navegadores de Playwright se indexa por versión de
+  `@playwright/test` (no por el lock completo) para no invalidarla en cada
+  bump. No compara píxeles: las capturas son una puerta local de Chromium
+  (umbral 0.03). Los `color-contrast` incompletos de axe se revisaron píxel a
+  píxel; ver `CONFORMANCE.md`.
 - La suite visual, `validate:html` y `lint:css` requieren Node 22.22+; el
   paquete CSS sigue funcionando en Node 18.
 
@@ -109,7 +112,11 @@ npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
 `size`, matriz, `publint --strict` y `npm pack --dry-run`. El workflow
 `.github/workflows/release.yml` corre lo mismo en cada tag `v*` y publica con
 **Trusted Publishing** (OIDC): pide `id-token: write`, usa Node 24 (npm ≥
-11.5.1) y no guarda tokens de larga duración. En npmjs.com el paquete debe
+11.5.1) y no guarda tokens de larga duración. El paso explícito de
+`release:check` actúa de puerta y el publish usa `npm publish --ignore-scripts`
+para no repetirlo otra vez vía `prepublishOnly` (ese hook sigue protegiendo el
+publish manual); `setup-node` cachea npm y la caché de navegadores se indexa
+por versión de Playwright. En npmjs.com el paquete debe
 tener configurado el publicador de GitHub Actions (`Gustavogalvez/design-system`,
 workflow `release.yml`). Marca **`npm publish`** además de *stage*: desde
 2026-09-03 las configuraciones nuevas nacen solo con `npm stage publish`. La

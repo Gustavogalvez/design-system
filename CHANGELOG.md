@@ -3,6 +3,16 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+### CI
+
+- CI: Playwright en paralelo (`fullyParallel` y 4 workers en CI) con reflow y
+  fuentes locales optimizados para no agotar el timeout; caché de navegadores
+  por versión de Playwright y `cache: npm` también en Release.
+- Release: `npm publish --ignore-scripts` evita ejecutar `release:check` dos
+  veces.
+
 ## 0.20.0 — 2026-12-15
 
 ### Corregido

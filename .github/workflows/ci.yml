@@ -41,11 +41,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Versión de Playwright
+        id: playwright_version
+        run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Cachear navegadores de Playwright
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: playwright-${{ runner.os }}-${{ steps.playwright_version.outputs.version }}
           restore-keys: |
             playwright-${{ runner.os }}-
       - name: Instalar navegadores

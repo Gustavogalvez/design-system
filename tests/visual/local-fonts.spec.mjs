@@ -59,6 +59,7 @@ for (const url of pages) {
 test("todos los iconos de las 47 páginas se pintan como glifo", async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   // Un icono que falta en el subset se dibuja como su palabra (mucha más
   // anchura que un glifo); se mide con canvas y la fuente real.
   const files = [
@@ -71,11 +72,14 @@ test("todos los iconos de las 47 páginas se pintan como glifo", async ({
       .map((file) => `preview/${file}`),
   ];
   const fallos = [];
+  // Un solo listener para todo el bucle; se vacía en cada página.
+  const externos = [];
+  externas(page, externos);
   for (const file of files) {
-    const externos = [];
-    externas(page, externos);
-    await page.goto(`${base}/${file}`, { waitUntil: "networkidle" });
-    expect(externos, `${file}: peticiones externas`).toEqual([]);
+    externos.length = 0;
+    // `load` + document.fonts.ready dentro de evaluate: networkidle sumaba
+    // 500 ms por página y superaba el timeout recorriendo las 47 páginas.
+    await page.goto(`${base}/${file}`, { waitUntil: "load" });
     const malos = await page.evaluate(async () => {
       await document.fonts.ready;
       const context = document.createElement("canvas").getContext("2d");
@@ -99,6 +103,7 @@ test("todos los iconos de las 47 páginas se pintan como glifo", async ({
       }
       return out;
     });
+    expect(externos, `${file}: peticiones externas`).toEqual([]);
     for (const icon of malos) fallos.push({ file, ...icon });
   }
   expect(fallos).toEqual([]);
