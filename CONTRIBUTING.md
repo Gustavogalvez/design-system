@@ -59,9 +59,10 @@ npm run lint:js
 npm run lint:css
 npm run validate:html
 npm run size
-npm run test:visual   # capturas + comportamiento en Chromium (puerta local)
-npm run test:matrix   # todo: capturas + comportamiento + axe
-npm run test:ci       # comportamiento + axe en Chromium, Firefox y WebKit
+npm run test:visual        # capturas + comportamiento en Chromium (puerta local)
+npm run test:visual:update # regenera las capturas de Chromium
+npm run test:matrix        # todo: capturas + comportamiento + axe
+npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
 ```
 
 - **Unitarios** (`npm test`, 116 pruebas): roles `fixed`, pares `on-*`, bloque
@@ -80,7 +81,9 @@ npm run test:ci       # comportamiento + axe en Chromium, Firefox y WebKit
   Chromium/Firefox/WebKit y axe WCAG 2.1 y 2.2 A/AA en Chromium y WebKit.
   Matriz completa: **336** pruebas (15 capturas + 155 Chromium + 56 Firefox +
   110 WebKit); `test:visual` 170; `test:ci` 321. Las capturas viven en
-  `tests/visual/__screenshots__/<motor>/`.
+  `tests/visual/__screenshots__/<motor>/`; si cambia un `.woff2` o el motor,
+  se regeneran con `test:visual:update`. Las violaciones e `incomplete` de axe
+  quedan en `ds-reports/axe-annex/<motor>/<página>.json` (ver `CONFORMANCE.md`).
 - **CI** (`.github/workflows/ci.yml`) ejecuta `npm test` y `test:ci` en cada
   push a `main` y en cada PR. No compara píxeles: las capturas son una puerta
   local de Chromium (umbral 0.03). Los `color-contrast` incompletos de axe se
@@ -108,8 +111,11 @@ npm run test:ci       # comportamiento + axe en Chromium, Firefox y WebKit
 **Trusted Publishing** (OIDC): pide `id-token: write`, usa Node 24 (npm ≥
 11.5.1) y no guarda tokens de larga duración. En npmjs.com el paquete debe
 tener configurado el publicador de GitHub Actions (`Gustavogalvez/design-system`,
-workflow `release.yml`). La configuración caduca si no publica en 2 días y no se
-puede editar: si algo falla se borra y se crea otra.
+workflow `release.yml`). Marca **`npm publish`** además de *stage*: desde
+2026-09-03 las configuraciones nuevas nacen solo con `npm stage publish`. La
+configuración caduca si no publica en 2 días y no se puede editar: si algo
+falla se borra y se crea otra. El paquete ya existe, así que no hace falta un
+primer publish manual.
 
 El tag se empuja aparte (el workflow se dispara con él); si el tag ya existía
 antes del workflow, hay que moverlo a `main` porque un re-run reutiliza el YAML

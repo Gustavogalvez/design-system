@@ -9,8 +9,9 @@ Material 3 Expressive en CSS, HTML nativo y behaviors ESM opcionales. Sin
 runtime obligatorio, sin framework y sin dependencias.
 
 > No está afiliada, respaldada ni patrocinada por Google LLC. «Material»,
-> «Material Design», «Material 3», «M3 Expressive» y «Material Symbols» son
-> marcas de Google LLC; el uso aquí es descriptivo y no implica respaldo.
+> «Material Design», «Material 3», «M3», «M3 Expressive», «Material You» y
+> «Material Symbols» son marcas de Google LLC; el uso aquí es descriptivo y no
+> implica respaldo.
 
 - **Demo en vivo:** [design-system.ggalvez.cl](https://design-system.ggalvez.cl) ·
   [galería](https://design-system.ggalvez.cl/gallery.html)
@@ -53,13 +54,13 @@ incluye esas fuentes; en producción sirve las tuyas desde tu origen.
 |---|---|
 | [![Hoja inferior que se abre, se arrastra y ajusta a su posición](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/bottom-sheet.gif)](https://design-system.ggalvez.cl/preview/bottom-sheet.html) | [![Menú que abre un submenú anidado y lo cierra con Escape](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/menu.gif)](https://design-system.ggalvez.cl/preview/menu.html) |
 | **Time picker en scroll** | **Densidad global** |
-| [![Columnas de hora y minuto que se desplazan hasta 11:11](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/time-picker.gif)](https://design-system.ggalvez.cl/preview/time-picker.html#estatico) | [![Selector de densidad que pliega la lista de 0 a -1 y la restaura](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/density.gif)](https://design-system.ggalvez.cl/preview/density.html) |
+| [![Columnas de hora y minuto que se desplazan hasta 11:11](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/time-picker.gif)](https://design-system.ggalvez.cl/preview/time-picker.html#estatico) | [![Selector de densidad que compacta la lista hasta -3, pasa por -1 y la restaura](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/density.gif)](https://design-system.ggalvez.cl/preview/density.html) |
 | **Split button** | **Carousel** |
 | [![Split button que despliega su menú y gira la flecha](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/split-button.gif)](https://design-system.ggalvez.cl/preview/split-button.html) | [![Carousel deslizando entre estrenos y actualizando los indicadores](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/carousel.gif)](https://design-system.ggalvez.cl/preview/carousel.html) |
 
 | FAB menu |
 |---|
-| [![FAB que despliega acciones de envío, correo y copiar enlace](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/fab-menu.gif)](https://design-system.ggalvez.cl/preview/fab-menu.html) |
+| [![FAB que despliega cuatro acciones de compartir y se cierra con Escape](https://raw.githubusercontent.com/Gustavogalvez/design-system/main/assets/readme/fab-menu.gif)](https://design-system.ggalvez.cl/preview/fab-menu.html) |
 
 ### Estáticos
 
@@ -755,8 +756,9 @@ Firefox 128+**.
 deshabilitados, los rellenos `primary`/`secondary`/`tertiary`/`error` y el
 texto de sus contenedores (medido 7,18–7,87:1 en claro y oscuro con la
 paleta por defecto; un `[data-theme]` propio conserva sus roles), refuerza el
-foco a 4 px y añade borde a las superficies que solo se separaban por tono. Con
-`forced-colors: active` usa `Highlight`, `CanvasText` y bordes del sistema
+foco a 4 px y añade borde a las superficies que solo se separaban por tono. El
+nivel estándar no se altera sin la preferencia. Con `forced-colors: active`
+usa `Highlight`, `CanvasText` y bordes del sistema
 (incluidas las formas y el loading). Si cargas CSS de componentes por separado,
 enlaza `contrast.css` después de ellos.
 

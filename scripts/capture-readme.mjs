@@ -12,7 +12,15 @@
  * Salida: assets/readme/*.gif|webp. Los assets no se publican en npm.
  */
 import { spawnSync } from "node:child_process";
-import { createReadStream, existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { createServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -21,7 +29,7 @@ import { chromium } from "@playwright/test";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(root, "assets/readme");
-const tmp = path.join(os.tmpdir(), "m3-readme-capture");
+let tmp;
 mkdirSync(outDir, { recursive: true });
 
 const MIME = {
@@ -39,9 +47,16 @@ const MIME = {
 
 function startServer() {
   const server = createServer((req, res) => {
-    const urlPath = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+    let urlPath;
+    try {
+      urlPath = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+    } catch {
+      res.writeHead(400).end("bad request");
+      return;
+    }
     const file = path.resolve(root, `.${urlPath}`);
-    if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) {
+    const insideRoot = file === root || file.startsWith(`${root}${path.sep}`);
+    if (!insideRoot || !existsSync(file) || statSync(file).isDirectory()) {
       res.writeHead(404).end("not found");
       return;
     }
@@ -182,9 +197,13 @@ const clips = {
   "fab-menu": {
     viewport: { width: 900, height: 560 },
     path: "/preview/fab-menu.html",
-    target: '[aria-controls="fab-menu-cerrado"]',
+    target: "[data-demo-menu]",
     async action(page) {
-      await page.locator('[aria-controls="fab-menu-cerrado"]').click();
+      await page
+        .locator("[data-demo-menu]")
+        .evaluate((el) => el.closest("section")?.scrollIntoView({ block: "center" }));
+      await page.waitForTimeout(350);
+      await page.locator("[data-demo-menu] .m3-fab-menu__trigger").click();
       await page.waitForTimeout(900);
       await page.keyboard.press("Escape");
       await page.waitForTimeout(350);
@@ -311,6 +330,14 @@ async function captureStill(browser, base, name, config) {
 }
 
 const requested = process.argv.slice(2);
+const available = [...new Set([...Object.keys(clips), ...Object.keys(stills)])];
+const unknown = requested.filter((name) => !available.includes(name));
+if (unknown.length > 0) {
+  console.error(
+    `Asset desconocido: ${unknown.join(", ")}. Válidos: ${available.join(", ")}.`,
+  );
+  process.exit(1);
+}
 const want = (name) => requested.length === 0 || requested.includes(name);
 
 for (const tool of ["ffmpeg", "ffprobe", "gifski", "cwebp"]) {
@@ -320,11 +347,14 @@ for (const tool of ["ffmpeg", "ffprobe", "gifski", "cwebp"]) {
   }
 }
 
-rmSync(tmp, { recursive: true, force: true });
-mkdirSync(path.join(tmp, "video"), { recursive: true });
-const { server, base } = await startServer();
-const browser = await chromium.launch();
+tmp = mkdtempSync(path.join(os.tmpdir(), "m3-readme-capture-"));
+let server;
+let base;
+let browser;
 try {
+  mkdirSync(path.join(tmp, "video"), { recursive: true });
+  ({ server, base } = await startServer());
+  browser = await chromium.launch();
   for (const [name, config] of Object.entries(clips)) {
     if (want(name)) await captureClip(browser, base, name, config);
   }
@@ -332,7 +362,7 @@ try {
     if (want(name)) await captureStill(browser, base, name, config);
   }
 } finally {
-  await browser.close();
-  server.close();
+  await browser?.close();
+  server?.close();
   rmSync(tmp, { recursive: true, force: true });
 }
