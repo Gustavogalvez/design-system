@@ -196,6 +196,45 @@
       </section>
 
       <section>
+        <h2 class="m3-type-title-large">Estados</h2>
+        <p class="m3-type-body-medium hint">
+          Acciones y FAB deshabilitados: conservan su tamaño y semántica
+          nativa (<code>disabled</code>) con la capa de estado apagada.
+        </p>
+        <div class="frame">
+          <div class="frame__body">
+            <strong class="m3-type-title-medium">Borrador</strong>
+            <p class="m3-type-body-medium">
+              Enviar y compartir están deshabilitados hasta completar el
+              formulario.
+            </p>
+          </div>
+          <nav
+            class="m3-bottom-app-bar"
+            id="bab-disabled"
+            aria-label="Acciones deshabilitadas"
+          >
+            <div class="m3-bottom-app-bar__actions">
+              <button class="m3-icon-button" type="button" aria-label="Compartir" disabled>
+                <span class="m3-icon" aria-hidden="true">share</span>
+              </button>
+              <button class="m3-icon-button" type="button" aria-label="Archivar">
+                <span class="m3-icon" aria-hidden="true">archive</span>
+              </button>
+            </div>
+            <button
+              class="m3-fab m3-bottom-app-bar__fab"
+              type="button"
+              aria-label="Enviar"
+              disabled
+            >
+              <span class="m3-icon" aria-hidden="true">send</span>
+            </button>
+          </nav>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-title-large">RTL</h2>
         <p class="m3-type-body-medium hint">
           En RTL el FAB pasa al borde inicial izquierdo y las acciones se
