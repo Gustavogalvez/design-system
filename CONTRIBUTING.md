@@ -65,7 +65,7 @@ npm run test:matrix        # todo: capturas + comportamiento + axe
 npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
 ```
 
-- **Unitarios** (`npm test`, 116 pruebas): roles `fixed`, pares `on-*`, bloque
+- **Unitarios** (`npm test`, 127 pruebas): roles `fixed`, pares `on-*`, bloque
   oscuro frente a `prefers-color-scheme`, contenedores retonados, 16 duraciones,
   curvas spring y fallback, espaciado en `px`, tipografía por rol e idioma,
   variantes de icono, button group, wavy, formas, ejes variables y time scroll.
@@ -79,8 +79,8 @@ npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
 - **Playwright**: 15 capturas en `chromium-visual` (320/600/1440, claro/oscuro,
   RTL, 200 %, reduced motion, formas y time picker), comportamiento en
   Chromium/Firefox/WebKit y axe WCAG 2.1 y 2.2 A/AA en Chromium y WebKit.
-  Matriz completa: **336** pruebas (15 capturas + 155 Chromium + 56 Firefox +
-  110 WebKit); `test:visual` 170; `test:ci` 321. Las capturas viven en
+  Matriz completa: **369** pruebas (15 capturas + 166 Chromium + 67 Firefox +
+  121 WebKit); `test:visual` 181; `test:ci` 354. Las capturas viven en
   `tests/visual/__screenshots__/<motor>/`; si cambia un `.woff2` o el motor,
   se regeneran con `test:visual:update`. Las violaciones e `incomplete` de axe
   quedan en `ds-reports/axe-annex/<motor>/<página>.json` (ver `CONFORMANCE.md`).
@@ -96,7 +96,7 @@ npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
 - `@gustavogalveza/design-system/components/<archivo>` y
   `@gustavogalveza/design-system/behaviors/<archivo>` exponen CSS y behaviors
   sin pasar por el índice completo.
-- `npm run size` mide el CSS (siguiendo los `@import`), los 24 behaviors y el
+- `npm run size` mide el CSS (siguiendo los `@import`), los 25 behaviors y el
   tarball real de `npm pack`: CSS ≤ 200 KiB gzip, behaviors ≤ 84 KiB, tarball
   ≤ 400 KiB y desempaquetado ≤ 1,5 MiB.
 - Sin `dist` ni minificado: el paquete es CSS/JS legible y el consumidor

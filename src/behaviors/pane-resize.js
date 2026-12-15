@@ -13,13 +13,15 @@
  *     <section class="m3-pane m3-pane--flexible">…</section>
  *   </div>
  *
- * El módulo escribe `--m3-pane-width` en el pane, actualiza `aria-valuenow` y
- * emite `pane-resize` (burbujea) con `{ width, min, max, pane }`. Teclado:
- * flechas ±16 px (según dirección), Home/End a los topes y Enter/Espacio
- * alterna entre el ancho inicial y el mínimo (colapsar/expandir). El arrastre
- * con puntero usa pointer capture; doble clic también alterna. El ancho
- * máximo inicial de 480 px es una adaptación web: M3 sólo fija 360/412 dp
- * como anchos recomendados.
+ * El módulo escribe `--m3-pane-width` en el pane sólo tras un cambio de la
+ * persona usuaria, actualiza `aria-valuenow`/`aria-valuemin`/`aria-valuemax` y
+ * emite `pane-resize` (burbujea) con `{ width, min, max, pane }`. Mientras no
+ * haya override manual, el ancho y `aria-valuenow` siguen al token del pane
+ * (por ejemplo 360 → 412 al cruzar 1200 px). Teclado: flechas ±16 px (según
+ * dirección), Home/End a los topes y Enter/Espacio alterna entre el ancho
+ * inicial y el mínimo (colapsar/expandir). El arrastre con puntero usa pointer
+ * capture; doble clic también alterna. Los topes por defecto 240/480 px son una
+ * adaptación web: M3 sólo fija 360/412 dp como anchos recomendados.
  */
 const SELECTOR = "[data-m3-pane-resizer]";
 const DEFAULT_MIN = 240;
@@ -35,6 +37,13 @@ function numberOr(value, fallback) {
 
 function isElement(value) {
   return typeof HTMLElement !== "undefined" && value instanceof HTMLElement;
+}
+
+function finiteNumber(value, name) {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new TypeError(`${name} debe ser un número finito.`);
+  }
+  return value;
 }
 
 function resolvePane(handle, provided) {
@@ -56,34 +65,70 @@ function initPaneResize(handle, options = {}) {
     throw new TypeError("initPaneResize necesita un pane (aria-controls u opción pane).");
   }
 
-  const min = options.min ?? numberOr(handle.getAttribute("aria-valuemin"), DEFAULT_MIN);
-  const max = options.max ?? numberOr(handle.getAttribute("aria-valuemax"), DEFAULT_MAX);
-  const step = options.step ?? DEFAULT_STEP;
+  const min = finiteNumber(
+    options.min ?? numberOr(handle.getAttribute("aria-valuemin"), DEFAULT_MIN),
+    "min",
+  );
+  const max = finiteNumber(
+    options.max ?? numberOr(handle.getAttribute("aria-valuemax"), DEFAULT_MAX),
+    "max",
+  );
+  if (min <= 0 || max < min) {
+    throw new RangeError("initPaneResize necesita 0 < min <= max.");
+  }
+  const step = finiteNumber(options.step ?? DEFAULT_STEP, "step");
+  if (step <= 0) {
+    throw new RangeError("initPaneResize necesita step > 0.");
+  }
+
   const initialStyle = pane.style.getPropertyValue("--m3-pane-width");
   const initialNow = handle.getAttribute("aria-valuenow");
   const initialText = handle.getAttribute("aria-valuetext");
+  const initialMin = handle.getAttribute("aria-valuemin");
+  const initialMax = handle.getAttribute("aria-valuemax");
 
-  const readWidth = () => {
-    const declared = numberOr(handle.getAttribute("aria-valuenow"), NaN);
-    if (Number.isFinite(declared)) return declared;
+  const readLayoutWidth = () => {
     const css = numberOr(
       getComputedStyle(pane).getPropertyValue("--m3-pane-width"),
       NaN,
     );
     if (Number.isFinite(css)) return css;
-    return pane.getBoundingClientRect().width || 360;
+    const rect = pane.getBoundingClientRect().width;
+    if (rect > 0) return rect;
+    return numberOr(handle.getAttribute("aria-valuenow"), 360);
   };
 
   const clamp = (value) => Math.min(max, Math.max(min, Math.round(value)));
-  let current = clamp(readWidth());
-  const initial = current;
+  let current = clamp(readLayoutWidth());
+  let initial = current;
+  let manual = false;
+  let destroyed = false;
   let drag = null;
+  let observer = null;
 
-  function apply(width) {
-    current = clamp(width);
-    pane.style.setProperty("--m3-pane-width", `${current}px`);
+  function syncAria() {
+    handle.setAttribute("aria-valuemin", String(min));
+    handle.setAttribute("aria-valuemax", String(max));
     handle.setAttribute("aria-valuenow", String(current));
     handle.setAttribute("aria-valuetext", `${current} px`);
+  }
+
+  function syncFromLayout() {
+    if (destroyed || manual || drag) return;
+    const next = clamp(readLayoutWidth());
+    if (next === current) return;
+    current = next;
+    initial = next;
+    syncAria();
+  }
+
+  function apply(width) {
+    const next = clamp(width);
+    if (next === current) return;
+    manual = true;
+    current = next;
+    pane.style.setProperty("--m3-pane-width", `${current}px`);
+    syncAria();
     const detail = { width: current, min, max, pane };
     options.onChange?.(detail);
     handle.dispatchEvent(
@@ -91,9 +136,7 @@ function initPaneResize(handle, options = {}) {
     );
   }
 
-  const isRtl = () =>
-    getComputedStyle(handle).direction === "rtl";
-
+  const isRtl = () => getComputedStyle(handle).direction === "rtl";
   const toggle = () => apply(current === min ? initial : min);
 
   const onKeydown = (event) => {
@@ -124,14 +167,18 @@ function initPaneResize(handle, options = {}) {
   };
 
   const onPointerDown = (event) => {
-    if (event.button !== 0 || !event.isPrimary) return;
+    if (event.button !== 0 || event.isPrimary === false) return;
     event.preventDefault();
     drag = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startWidth: current,
     };
-    handle.setPointerCapture?.(event.pointerId);
+    try {
+      handle.setPointerCapture?.(event.pointerId);
+    } catch {
+      /* Puntero sintético sin captura activa: el arrastre sigue por eventos. */
+    }
     handle.focus();
   };
 
@@ -143,10 +190,14 @@ function initPaneResize(handle, options = {}) {
 
   const endDrag = (event) => {
     if (!drag || event.pointerId !== drag.pointerId) return;
+    drag = null;
     if (handle.hasPointerCapture?.(event.pointerId)) {
       handle.releasePointerCapture(event.pointerId);
     }
-    drag = null;
+  };
+
+  const onLostPointerCapture = (event) => {
+    if (drag && event.pointerId === drag.pointerId) drag = null;
   };
 
   handle.addEventListener("keydown", onKeydown);
@@ -154,31 +205,55 @@ function initPaneResize(handle, options = {}) {
   handle.addEventListener("pointermove", onPointerMove);
   handle.addEventListener("pointerup", endDrag);
   handle.addEventListener("pointercancel", endDrag);
+  handle.addEventListener("lostpointercapture", onLostPointerCapture);
   handle.addEventListener("dblclick", toggle);
+
+  syncAria();
+  if (typeof ResizeObserver !== "undefined") {
+    observer = new ResizeObserver(syncFromLayout);
+    observer.observe(pane);
+  }
 
   const api = {
     destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      observer?.disconnect();
+      observer = null;
+      if (drag) {
+        const pointerId = drag.pointerId;
+        drag = null;
+        try {
+          if (handle.hasPointerCapture?.(pointerId)) {
+            handle.releasePointerCapture(pointerId);
+          }
+        } catch {
+          /* La captura ya no existe. */
+        }
+      }
       handle.removeEventListener("keydown", onKeydown);
       handle.removeEventListener("pointerdown", onPointerDown);
       handle.removeEventListener("pointermove", onPointerMove);
       handle.removeEventListener("pointerup", endDrag);
       handle.removeEventListener("pointercancel", endDrag);
+      handle.removeEventListener("lostpointercapture", onLostPointerCapture);
       handle.removeEventListener("dblclick", toggle);
       if (initialStyle) pane.style.setProperty("--m3-pane-width", initialStyle);
       else pane.style.removeProperty("--m3-pane-width");
-      if (initialNow === null) handle.removeAttribute("aria-valuenow");
-      else handle.setAttribute("aria-valuenow", initialNow);
-      if (initialText === null) handle.removeAttribute("aria-valuetext");
-      else handle.setAttribute("aria-valuetext", initialText);
-      views.delete(handle);
+      for (const [name, value] of [
+        ["aria-valuenow", initialNow],
+        ["aria-valuetext", initialText],
+        ["aria-valuemin", initialMin],
+        ["aria-valuemax", initialMax],
+      ]) {
+        if (value === null) handle.removeAttribute(name);
+        else handle.setAttribute(name, value);
+      }
+      if (views.get(handle) === api) views.delete(handle);
     },
   };
 
   views.set(handle, api);
-  // Fuerza el estado inicial accesible sin emitir evento.
-  pane.style.setProperty("--m3-pane-width", `${current}px`);
-  handle.setAttribute("aria-valuenow", String(current));
-  handle.setAttribute("aria-valuetext", `${current} px`);
   return api;
 }
 

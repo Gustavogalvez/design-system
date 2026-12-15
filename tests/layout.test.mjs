@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const tokens = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8");
@@ -137,6 +137,7 @@ test("los componentes de layout consumen la escala --space-*", () => {
     "navigation-rail",
     "toolbar",
   ];
+  const scale = "(?:2|4|6|8|10|12|14|16|18|24|32|48|64)";
   for (const name of layoutComponents) {
     const css = readFileSync(
       new URL(`../src/components/${name}.css`, import.meta.url),
@@ -145,13 +146,59 @@ test("los componentes de layout consumen la escala --space-*", () => {
     assert.match(css, /var\(--space-\d/, `${name} no usa la escala --space-*`);
     assert.doesNotMatch(
       css,
-      /padding(?:-inline|-block)?:\s*16px\b/,
-      `${name} conserva padding literal 16px`,
+      new RegExp(`padding(?:-inline|-block)?:\\s*${scale}px\\b`),
+      `${name} conserva padding literal de escala`,
     );
     assert.doesNotMatch(
       css,
-      /gap:\s*24px\b/,
-      `${name} conserva gap literal 24px`,
+      new RegExp(`gap:\\s*${scale}px\\b`),
+      `${name} conserva gap literal de escala`,
+    );
+    assert.doesNotMatch(
+      css,
+      new RegExp(`--m3-[\\w-]*(?:space|padding|margin|gap|inset)[\\w-]*:\\s*${scale}px\\b`),
+      `${name} conserva custom property literal de escala`,
     );
   }
+});
+
+test("las únicas media queries de ancho son umbrales M3 o guardas documentadas", () => {
+  const src = new URL("../src/", import.meta.url);
+  const files = [
+    ...readdirSync(src)
+      .filter((name) => name.endsWith(".css"))
+      .map((name) => `../src/${name}`),
+    ...readdirSync(new URL("components/", src))
+      .filter((name) => name.endsWith(".css"))
+      .map((name) => `../src/components/${name}`),
+  ];
+  const allowed = new Set(["600", "840", "1200", "1600", "640", "400", "360"]);
+  for (const file of files) {
+    const css = readFileSync(new URL(file, import.meta.url), "utf8");
+    for (const match of css.matchAll(/@media \(width\s*[<>]=?\s*(\d+)px\)/g)) {
+      assert.ok(
+        allowed.has(match[1]),
+        `umbral de ancho no documentado en ${file}: ${match[1]}px`,
+      );
+    }
+  }
+});
+
+test("layout.css incluye el asa del resizer sin depender de drag-handle.css", () => {
+  assert.match(
+    layout,
+    /\.m3-pane-resizer \.m3-drag-handle\s*\{[^}]*inline-size:\s*var\(--m3-drag-handle-height,\s*4px\)/s,
+  );
+  assert.match(
+    layout,
+    /\.m3-pane-resizer \.m3-drag-handle\s*\{[^}]*block-size:\s*var\(--m3-drag-handle-width,\s*32px\)/s,
+  );
+  assert.match(
+    layout,
+    /\.m3-pane-resizer \.m3-drag-handle\s*\{[^}]*background:\s*var\(--m3-drag-handle-color,\s*var\(--md-sys-color-on-surface-variant,\s*currentColor\)\)/s,
+  );
+  assert.match(
+    layout,
+    /@media \(forced-colors: active\)\s*\{\s*\.m3-pane-resizer \.m3-drag-handle\s*\{[^}]*background:\s*CanvasText/s,
+  );
 });

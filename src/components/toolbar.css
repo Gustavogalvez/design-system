@@ -22,8 +22,8 @@
      del target de 48: con 32 la barra se deshilacha. Se usa el mínimo y se
      deja el valor configurable. Decisión propia. */
   --m3-toolbar-gap: var(--space-1);
-  --m3-toolbar-inset-inline: 16px; /* DockedToolbar ContainerLeading/TrailingSpace 16.0.dp */
-  --m3-toolbar-floating-inset: 8px; /* FloatingToolbar ContainerLeading/TrailingSpace 8.0.dp */
+  --m3-toolbar-inset-inline: var(--space-4); /* DockedToolbar ContainerLeading/TrailingSpace 16.0.dp */
+  --m3-toolbar-floating-inset: var(--space-2); /* FloatingToolbar ContainerLeading/TrailingSpace 8.0.dp */
   --m3-toolbar-external-margin: var(--space-4); /* FloatingToolbar ContainerExternalPadding 16.0.dp */
   --m3-toolbar-elevation: var(--md-sys-elevation-level-0);
 

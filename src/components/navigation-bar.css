@@ -16,7 +16,7 @@
   --m3-navigation-bar-indicator-inline: 64px; /* NavigationBarVerticalItem ActiveIndicatorWidth 64.0.dp */
   --m3-navigation-bar-indicator-block: 32px; /* NavigationBarVerticalItem ActiveIndicatorHeight 32.0.dp */
   --m3-navigation-bar-icon-size: 24px; /* IconSize 24.0.dp */
-  --m3-navigation-bar-icon-label-space: 4px; /* ItemActiveIndicatorIconLabelSpace 4.0.dp */
+  --m3-navigation-bar-icon-label-space: var(--space-1); /* ItemActiveIndicatorIconLabelSpace 4.0.dp */
   /* M3 publica la altura total, no el reparto interno. 12 + 32 + 4 + 16 + 16
      = 80: el indicador arranca a 12 del borde superior y la etiqueta deja 16
      debajo. Decisión propia.
@@ -25,8 +25,8 @@
      ya mide 80. El set compacto del kit (64) exige además los dos inset a 6 y
      la píldora a 56; con esas cuatro custom properties la barra mide 64
      (medido a 1280 con 3 destinos). */
-  --m3-navigation-bar-inset-block-start: 12px;
-  --m3-navigation-bar-inset-block-end: 16px;
+  --m3-navigation-bar-inset-block-start: var(--space-3);
+  --m3-navigation-bar-inset-block-end: var(--space-4);
 
   position: relative;
   z-index: var(--z-bar);

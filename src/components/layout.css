@@ -93,15 +93,27 @@
   border: 0;
   border-radius: var(--md-sys-shape-corner-full);
   background: transparent;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant, currentColor);
   cursor: col-resize;
   touch-action: none;
 }
 
+/* Autocontenida: si el consumidor importa sólo layout.css (sin
+   drag-handle.css), el asa debe seguir midiendo 4 × 32 y ser visible. */
 .m3-pane-resizer .m3-drag-handle {
-  inline-size: var(--m3-drag-handle-height);
-  block-size: var(--m3-drag-handle-width);
+  display: block;
+  flex: none;
+  inline-size: var(--m3-drag-handle-height, 4px);
+  block-size: var(--m3-drag-handle-width, 32px);
   margin: 0;
+  border-radius: calc(var(--m3-drag-handle-height, 4px) / 2);
+  background: var(--m3-drag-handle-color, var(--md-sys-color-on-surface-variant, currentColor));
+}
+
+@media (forced-colors: active) {
+  .m3-pane-resizer .m3-drag-handle {
+    background: CanvasText;
+  }
 }
 
 /* --- Grid y ruler de título ---------------------------------------------- */
@@ -124,7 +136,8 @@
 
 /* --- Rail region ----------------------------------------------------------
    Franja perimetral que aloja rail/toolbar vertical u otros controles y
-   reserva su espacio; 24 px de padding y gap, como pide el traspaso. */
+   reserva su espacio: padding de página (16 compacto / 24 desde 600 px) y
+   gap de 24 px, como pide el traspaso. */
 
 .m3-rail-region {
   display: flex;

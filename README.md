@@ -198,8 +198,9 @@ Primitivas en `src/components/layout.css` (incluidas en `index.css`):
 - `.m3-grid` usa `--m3-grid-columns` (4 → 8 desde medium), `--m3-grid-gap`
   (16 px por defecto) y `--m3-grid-margin` (`--md-sys-layout-margin`).
   `.m3-title-ruler` alinea el título con el margen de página.
-- `.m3-rail-region` (con `--leading` / `--trailing`) reserva una franja con
-  24 px de padding y gap para rail, toolbar vertical u otros controles.
+- `.m3-rail-region` (con `--leading` / `--trailing`) reserva una franja para
+  rail, toolbar vertical u otros controles: padding de página (16 px compacto,
+  24 px desde 600) y 24 px de gap.
 - Redimensionado opcional con `behaviors/pane-resize.js`: marca el asa con
   `class="m3-pane-resizer"`, `role="separator"`, `aria-orientation="vertical"`,
   `aria-controls="<id del pane>"`, `aria-valuenow`, `aria-valuemin`,
@@ -911,8 +912,8 @@ npm run size        # presupuestos de CSS, JS y tarball
 npm run test:ci     # Playwright: Chromium, Firefox y WebKit
 ```
 
-- **116** pruebas unitarias · **336** en la matriz (15 capturas + 155 Chromium
-  + 56 Firefox + 110 WebKit) · **170** en `test:visual` · **321** en `test:ci`.
+- **127** pruebas unitarias · **369** en la matriz (15 capturas + 166 Chromium
+  + 67 Firefox + 121 WebKit) · **181** en `test:visual` · **354** en `test:ci`.
 - Playwright 1.66; `validate:html`, `lint:css` y la suite visual requieren
   Node 22.22+. El paquete CSS sigue funcionando en Node 18.
 - CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta

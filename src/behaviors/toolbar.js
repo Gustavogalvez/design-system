@@ -61,6 +61,9 @@ function initToolbar(toolbar, { rtl = null } = {}) {
   const doc = toolbar.ownerDocument;
   const isRtl = () =>
     rtl ?? getComputedStyle(toolbar).direction === "rtl";
+  const isVertical = () =>
+    toolbar.getAttribute("aria-orientation") === "vertical" ||
+    getComputedStyle(toolbar).flexDirection === "column";
 
   const onKeydown = (event) => {
     if (event.defaultPrevented) return;
@@ -72,13 +75,10 @@ function initToolbar(toolbar, { rtl = null } = {}) {
     if (list.length === 0) return;
 
     const index = list.indexOf(doc.activeElement);
-    const vertical =
-      toolbar.getAttribute("aria-orientation") === "vertical" ||
-      getComputedStyle(toolbar).flexDirection === "column";
     const step = isRtl() ? -1 : 1;
     let next;
 
-    if (vertical) {
+    if (isVertical()) {
       switch (event.key) {
         case "ArrowDown":
           next = list[(index + 1) % list.length];
@@ -369,7 +369,11 @@ function initToolbar(toolbar, { rtl = null } = {}) {
   toolbar.addEventListener("keydown", onKeydown);
   toolbar.addEventListener("focusin", onFocusIn);
 
-  const overflow = toolbar.hasAttribute(OVERFLOW_ATTR) ? initOverflow() : null;
+  /* El overflow es horizontal (mide anchos): en una toolbar vertical de 64 px
+     ocultaría todas las acciones. En vertical se omite y quedan el roving y
+     las flechas ↑/↓. */
+  const overflow =
+    toolbar.hasAttribute(OVERFLOW_ATTR) && !isVertical() ? initOverflow() : null;
   const initialTab = new Map(
     items(toolbar).map((item) => [item, item.getAttribute("tabindex")]),
   );
