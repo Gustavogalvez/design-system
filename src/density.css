@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Densidad — escala global opt-in
+
+   Material publica densidad por componente, no una escala global. Este archivo
+   ofrece la adaptación web: un atributo `data-m3-density="0|-1|-2|-3"` en la
+   raíz (o en cualquier subárbol) que resta 4 px por paso a los componentes que
+   la consumen: listas, menús, text fields y segmented buttons.
+
+   No toca tipografía, iconos ni targets por debajo de 24 px (WCAG 2.2). Es
+   opt-in: sin atributo, todo queda como antes. La densidad local de un
+   componente (p. ej. `.m3-segmented-button--density-1`) gana a la global.
+
+   La API es el atributo. `--m3-density` y `--m3-density-step` son internos:
+   fijarlos sin el atributo no activa la escala. Importa también este archivo
+   (o `index.css`) para que el atributo tenga efecto; los componentes sueltos
+   mantienen su tamaño base por los fallbacks `0px`.
+
+   Uso:
+     <html data-m3-density="-1">
+     <section data-m3-density="-2">…</section>
+     <div data-m3-density="0">…</div>   <!-- vuelve al tamaño base -->
+   ========================================================================== */
+
+:root {
+  --m3-density: 0;
+  --m3-density-step: 4px;
+  --m3-density-offset: 0px;
+}
+
+/* El offset se recalcula en cada contenedor con densidad: los custom
+   properties heredan su valor ya resuelto, así que declararlo solo en :root
+   dejaría a los subárboles con el 0 de la raíz. */
+[data-m3-density] {
+  --m3-density-offset: calc(
+    var(--m3-density) * var(--m3-density-step)
+  );
+}
+
+[data-m3-density="0"] {
+  --m3-density: 0;
+}
+
+[data-m3-density="-1"] {
+  --m3-density: -1;
+}
+
+[data-m3-density="-2"] {
+  --m3-density: -2;
+}
+
+[data-m3-density="-3"] {
+  --m3-density: -3;
+}

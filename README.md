@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Gustavogalvez/design-system/actions/workflows/ci.yml)
 
-**Versión actual: 0.16.0.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
+**Versión actual: 0.19.2.** Implementación independiente y no oficial de Material 3 Expressive en CSS, HTML nativo y behaviors opcionales.
 
 > Implementación independiente y **no oficial**. No está afiliada, respaldada ni
 > patrocinada por Google LLC. «Material», «Material Design», «Material 3»,
@@ -24,7 +24,7 @@ y Material Symbols) son Apache-2.0 y viven en `preview/fonts/`; no forman parte
 del paquete npm.
 
 **Demo:** [design-system.ggalvez.cl](https://design-system.ggalvez.cl) — la
-landing y la galería con los 38 componentes, en vivo.
+landing y la galería con los 40 componentes, en vivo.
 
 **Conformidad:** [CONFORMANCE.md](./CONFORMANCE.md) — auditoría de brechas
 frente a M3 Expressive y plan priorizado.
@@ -180,7 +180,8 @@ implica respaldo.
 |---|---|---|
 | App bar | `.m3-app-bar` | `behaviors/app-bar.js` (colapso) |
 | Badge | `.m3-badge` | — |
-| Bottom sheet | `.m3-bottom-sheet` | `behaviors/bottom-sheet.js` |
+| Bottom app bar | `.m3-bottom-app-bar` | — |
+| Bottom sheet | `.m3-bottom-sheet` | `behaviors/bottom-sheet.js` (drag y snap) |
 | Button | `.m3-button` | — |
 | Button group | `.m3-button-group` | `behaviors/button-group.js` |
 | Card | `.m3-card` | — |
@@ -197,7 +198,7 @@ implica respaldo.
 | Icon button | `.m3-icon-button` | — |
 | List | `.m3-list` | `behaviors/list.js` (teclado segmentado) |
 | Loading indicator | `.m3-loading-indicator` | — |
-| Menu | `.m3-menu-anchor` | `behaviors/menu.js` |
+| Menu | `.m3-menu-anchor` | `behaviors/menu.js` (submenús) |
 | Navigation bar | `.m3-navigation-bar` | — |
 | Navigation drawer | `.m3-navigation-drawer` | `behaviors/navigation-drawer.js` |
 | Navigation rail | `.m3-navigation-rail` | `behaviors/navigation-rail.js` (menú y modal) |
@@ -208,8 +209,9 @@ implica respaldo.
 | Shapes | `.m3-shape` | — |
 | Side sheet | `.m3-side-sheet` | `behaviors/side-sheet.js` |
 | Slider | `.m3-slider` | nativo |
-| Snackbar | `.m3-snackbar-region` | — |
+| Snackbar | `.m3-snackbar-region` | `behaviors/snackbar.js` (cola y timeout) |
 | Split button | `.m3-split-button` | — |
+| Surface | `.m3-surface` | — |
 | Switch | `.m3-switch` | nativo |
 | Tabs | `.m3-tabs` | `behaviors/tabs.js` |
 | Text field | `.m3-field` | nativo |
@@ -314,6 +316,53 @@ morph: el kit lo dibuja a 8 y su avatar ya es píldora.
 mantiene, cierra el menú en single (multiple permanece abierto) y emite
 `m3-menu-select` con `{item, value, checked}`. Un radio dentro de un menú
 multiple no alterna: usa checkbox para multiselección.
+
+Un ítem con `aria-haspopup="menu"` y `aria-controls` a otro `role="menu"`
+abre un **submenú**: la flecha hacia el final del eje (o el clic) lo abre y
+enfoca su primer ítem; la flecha contraria o `Escape` lo cierran y devuelven
+el foco. Solo hay un submenú abierto por menú, el padre cierra sus hijos y
+seleccionar un ítem cierra toda la cadena. El submenú se coloca al lado del
+ítem con anchor positioning; sin popover cae a posición absoluta y, con
+popover pero sin anchor positioning, conserva la posición centrada del UA.
+El ajuste fino de colocación de un menú o submenú se calcula al abrir; si la página se
+desplaza con el menú abierto, ese ajuste puede quedar obsoleto (límite
+documentado).
+
+### Densidad
+
+```html
+<html data-m3-density="-1">
+  …
+</html>
+```
+
+`data-m3-density="0|-1|-2|-3"` resta 4 px por paso a listas, menús, text
+fields y segmented buttons; también se puede poner en cualquier subárbol y
+volver a `0` dentro. Es opt-in: sin atributo todo conserva su tamaño. La
+densidad local de un componente (`.m3-segmented-button--density-1`) gana a la
+global, no cambia la tipografía ni los iconos y ningún target baja de 24 px.
+Con el texto al 200 %, segmented y las listas de una línea pueden quedarse en
+su mínimo de contenido; menús y filas de tres líneas mantienen el paso de
+4 px. M3 no publica una densidad global: es una adaptación web declarada.
+
+### Bottom app bar
+
+```html
+<nav class="m3-bottom-app-bar" aria-label="Acciones">
+  <div class="m3-bottom-app-bar__actions">
+    <button class="m3-icon-button" type="button" aria-label="Compartir">…</button>
+  </div>
+  <button class="m3-fab m3-bottom-app-bar__fab" type="button" aria-label="Crear">…</button>
+</nav>
+```
+
+80 de alto, contenedor `surface-container` y 16 de margen lateral. El FAB va
+al final con `margin-inline-start: auto` (se refleja en RTL);
+`--center` lo centra con una rejilla y admite un grupo
+`.m3-bottom-app-bar__actions--end` a la derecha. M3 admite 4 acciones
+contando el FAB; en `--center` el reparto es simétrico y a 320 caben 2 por
+lado (con 3 en un lado el grupo desborda su columna). Respeta
+`env(safe-area-inset-bottom)` y sube el borde en `forced-colors`.
 
 ### Search
 
@@ -550,7 +599,11 @@ Compose). Es decorativa: `aria-hidden="true"`; si la conviertes en botón para
 arrastrar, dale nombre y foco visible y resuelve el target de 48 × 48 en el
 contenedor. Variables: `--m3-drag-handle-width|height|color|margin`. En
 `forced-colors` pasa a `CanvasText`. El bottom sheet comparte la geometría y el
-color; su área táctil sigue siendo 36 dp para no pisar la cabecera.
+color; su área táctil sigue siendo 36 dp para no pisar la cabecera. El arrastre
+lee `--m3-bottom-sheet-drag-max-gap`, `--m3-bottom-sheet-drag-min-block-size` y
+`--m3-bottom-sheet-drag-floor` (56 / 160 / 120 por defecto) al iniciar el gesto,
+así que cada hoja puede fijar sus topes. Solo se aceptan valores en `px`; otras
+unidades caen al valor por defecto.
 
 ### List
 
@@ -600,7 +653,9 @@ coincida, colócalas primero en el markup.
 
 `m3-tooltip` simple o `--rich`; `--arrow` añade el caret de 16 × 8 (base ×
 alto) con el color del contenedor. La variante rica conserva
-`surface-container`; el simple, `inverse-surface`.
+`surface-container`; el simple, `inverse-surface`. Con el behavior, un toque
+corto abre la burbuja en táctil y se cierra al tocarla otra vez, al tocar fuera
+o con `Esc`; el ratón y el teclado mantienen `:hover` y `:focus-visible`.
 
 ### Superficie
 
@@ -638,7 +693,7 @@ En línea: [design-system.ggalvez.cl](https://design-system.ggalvez.cl)
 En el repositorio, con cualquier servidor estático:
 
 - `preview.html`: índice con una entrada por componente.
-- `gallery.html`: layout **list-detail** con los 38 componentes agrupados por
+- `gallery.html`: layout **list-detail** con los 40 componentes agrupados por
   categoría, buscador, un único iframe reutilizado y deep links `#c-<id>`.
 - `preview/<componente>.html`: la demo completa de ese componente.
 
@@ -656,8 +711,10 @@ incluye; en producción sirve las tuyas desde tu origen (ver «Tema»).
 - **Sin framework**: no hay componentes de React, Solid, Svelte ni Vue; el
   contrato es HTML nativo + clases `m3-*`.
 - **Tema propio**: incluye la paleta `violeta` (`[data-theme="violeta"]`); el consumidor puede sustituirla declarando todos los roles con sus propios `--md-sys-color-*`.
-- **Bottom app bar**: no se implementa (F-19); no hay producto que lo use y no se
-  añade “por si acaso”. Si aparece un caso real, entra como componente nuevo.
+- **Bottom app bar**: implementada con FAB al final o centrado y sin la
+  ocultación por scroll de Compose (`BottomAppBarScrollBehavior`), que
+  exigiría runtime y conocer la dirección del scroll. Tampoco replica el
+  cradle/notch de Android; el FAB se coloca dentro de la barra.
 - **Guías internas y evidencia bruta de auditoría**: no se publican en el
   repositorio; `CONFORMANCE.md` resume las conclusiones públicas y el contrato
   es este README y el `CHANGELOG.md`.
@@ -715,7 +772,7 @@ npm run lint:js
 npm run lint:css
 ```
 
-La suite tiene 114 pruebas: comprueba los 12 roles fixed con sus valores, los
+La suite tiene 116 pruebas: comprueba los 12 roles fixed con sus valores, los
 pares `on-*`, la igualdad entre el bloque oscuro y la copia de
 `prefers-color-scheme`, los contenedores retonados, las 16 duraciones exactas,
 las curvas spring generadas y su fallback, el espaciado en `px`, la tipografía
@@ -725,11 +782,11 @@ vértices, los ejes variables de tipografía, el scroll de hora/minuto y que
 ningún componente vuelva a fijar `GRAD` o duraciones en crudo.
 
 `npm run size` comprueba el presupuesto del paquete: CSS ≤ 200 KiB gzip,
-behaviors ≤ 75 KiB, tarball ≤ 400 KiB y desempaquetado ≤ 1,5 MiB.
+behaviors ≤ 78 KiB, tarball ≤ 400 KiB y desempaquetado ≤ 1,5 MiB.
 `lint:js` (ESLint) vigila variables sin usar y asignaciones inútiles; `lint:css`
 (Stylelint) impide selectores duplicados.
 
-`validate:html` pasa `html-validate` sobre las 45 páginas con
+`validate:html` pasa `html-validate` sobre las 47 páginas con
 `.htmlvalidate.json`: quedan activas las reglas de estructura, referencias y
 accesibilidad. Se desactivan las de estilo (`void-style`, `doctype-style`,
 `no-inline-style`, `no-trailing-whitespace`), `prefer-native-element` (controles
@@ -740,7 +797,7 @@ ARIA que la 1.2 marca como obsoletos (`aria-disabled` en contenedores,
 `aria-invalid` en radios) quedan como **aviso** (tope 9: un aviso más rompe
 `validate:html`), no como error.
 
-El test de **reflow** recorre las 45 páginas a 320 px con el texto al 200 % y
+El test de **reflow** recorre las 47 páginas a 320 px con el texto al 200 % y
 falla si la página gana scroll horizontal (WCAG 1.4.10 y 1.4.4); `preview/reflow.css`
 hace que los contenedores cedan, el código largo se parta y `pre`/tablas
 conserven su scroll propio.
@@ -762,8 +819,8 @@ motores**: comportamiento, 320 px, destroy, contenedor oculto, teclado
 repetido y reduced motion. En Firefox/WebKit se comprueba geometría y estado
 real (campos, slot de 52, `scrollTop` con tolerancia de snap), no píxeles.
 El time picker suma 6 referencias propias (esfera vibrant, esfera clara,
-entrada, scroll y ambos a 320). Axe comprueba WCAG 2.1 y 2.2 A/AA sobre las 45
-páginas (43 previews, portada y galería) en **Chromium y WebKit**, con
+entrada, scroll y ambos a 320). Axe comprueba WCAG 2.1 y 2.2 A/AA sobre las 47
+páginas (45 previews, portada y galería) en **Chromium y WebKit**, con
 `target-size` activo, y falla con **cualquier** violación (WCAG y
 best-practice). Las violaciones y los `incomplete` quedan en
 `ds-reports/axe-annex/<motor>/<página>.json` para revisarlos (ver
@@ -778,15 +835,15 @@ La suite visual, `validate:html` y `lint:css` requieren Node 22.22+ (Playwright 
 sigue funcionando en Node 18. GitHub Actions ejecuta `npm test` y `test:ci`
 en cada push a `main` y en cada PR (`.github/workflows/ci.yml`).
 CI **no compara píxeles**: el rasterizado del runner no reproduce la base de
-Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (165 pruebas)
-ejecuta el comportamiento, axe y los overlays en `chromium`, axe en `webkit` y
-el scroll en Firefox/WebKit;
+Debian y un umbral laxo dejaría pasar cambios de color. `test:ci` (321 pruebas)
+ejecuta el comportamiento, axe y los overlays en `chromium`, axe y móvil en
+`webkit`, y comportamiento y scroll/drag en Firefox/WebKit;
 las 15 capturas viven en `chromium-visual` y son una puerta local en Chromium
 (`test:visual`, umbral 0.03). Las capturas usan las fuentes self-host de la
 demo; ya no dependen de un CDN, así que la base solo cambia con una revisión
 del propio `.woff2` o del motor: si cambia, se regenera la base. Una actualización de fuente o motor puede requerir
-regenerar las capturas de Chromium. La matriz suma **180** pruebas (15 capturas,
-100 Chromium, 10 Firefox y 55 WebKit); `test:visual` ejecuta 115 y `test:ci` 165.
+regenerar las capturas de Chromium. La matriz suma **336** pruebas (15 capturas,
+155 Chromium, 56 Firefox y 110 WebKit); `test:visual` ejecuta 170 y `test:ci` 321.
 
 ## Empaquetado
 

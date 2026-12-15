@@ -319,6 +319,122 @@
           </div>
         </section>
 
+        <section class="demo" id="demo-submenu">
+          <div class="demo__head">
+            <h2 class="m3-type-title-medium">Submenú</h2>
+            <p class="m3-type-body-medium">
+              Un ítem con <code>aria-haspopup="menu"</code> abre un menú
+              anidado con flecha derecha; izquierda o <span class="key">Esc</span>
+              lo cierran y devuelven el foco al ítem.
+            </p>
+          </div>
+          <div class="demo__stage">
+            <div class="m3-menu-anchor">
+              <button
+                class="m3-menu__trigger m3-button m3-button--outlined"
+                type="button"
+                data-m3-menu-trigger
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-sub-demo"
+              >
+                <span class="m3-button__label">Más acciones</span>
+              </button>
+
+              <div
+                class="m3-menu"
+                id="menu-sub-demo"
+                role="menu"
+                popover="manual"
+                aria-label="Acciones avanzadas"
+              >
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitem"
+                  data-m3-menu-trigger
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="menu-sub-nivel2"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-icon" aria-hidden="true">share</span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Compartir</span>
+                  </span>
+                  <span class="m3-menu__trailing m3-icon" aria-hidden="true">chevron_right</span>
+                </button>
+
+                <div
+                  class="m3-menu m3-menu--submenu"
+                  id="menu-sub-nivel2"
+                  role="menu"
+                  popover="manual"
+                  aria-label="Compartir en"
+                >
+                  <button class="m3-menu__item" type="button" role="menuitem">
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Correo</span>
+                    </span>
+                  </button>
+                  <button class="m3-menu__item" type="button" role="menuitem">
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Mensaje</span>
+                    </span>
+                  </button>
+                </div>
+
+                <button
+                  class="m3-menu__item"
+                  type="button"
+                  role="menuitem"
+                  data-m3-menu-trigger
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="menu-sub-nivel2b"
+                >
+                  <span class="m3-menu__leading">
+                    <span class="m3-icon" aria-hidden="true">download</span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Exportar</span>
+                  </span>
+                  <span class="m3-menu__trailing m3-icon" aria-hidden="true">chevron_right</span>
+                </button>
+
+                <div
+                  class="m3-menu m3-menu--submenu"
+                  id="menu-sub-nivel2b"
+                  role="menu"
+                  popover="manual"
+                  aria-label="Exportar como"
+                >
+                  <button class="m3-menu__item" type="button" role="menuitem">
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">PDF</span>
+                    </span>
+                  </button>
+                  <button class="m3-menu__item" type="button" role="menuitem">
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Markdown</span>
+                    </span>
+                  </button>
+                </div>
+
+                <button class="m3-menu__item" type="button" role="menuitem">
+                  <span class="m3-menu__leading">
+                    <span class="m3-icon" aria-hidden="true">delete</span>
+                  </span>
+                  <span class="m3-menu__text">
+                    <span class="m3-menu__label">Eliminar</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="demo">
           <div class="demo__head">
             <h2 class="m3-type-title-medium">Selección</h2>
@@ -937,9 +1053,10 @@
             <strong>Fuera de esta pista:</strong> el tema <em>vibrant</em> del
             kit (contenedor <code>tertiary-container</code> y seleccionado
             <code>tertiary</code>/<code>on-tertiary</code>) no se publica: el
-            paquete mantiene un único mapeo estándar. Del submenú, el kit solo
-            documenta el movimiento, sin componente; aquí queda la flecha
-            <code>chevron_right</code> como señal, sin motor de submenús.
+            paquete mantiene un único mapeo estándar. El submenú sigue la guía
+            del kit (anidado, con la flecha <code>chevron_right</code> como
+            señal) y lo resuelve <code>behaviors/menu.js</code>: cada nivel es
+            un menú independiente que abre con flecha hacia el final del eje.
           </p>
         </div>
       </section>
