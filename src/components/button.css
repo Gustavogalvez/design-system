@@ -22,15 +22,17 @@
   --m3-button-square-radius: var(--md-sys-shape-corner-medium); /* 12 */
   /* PressedContainerShape: 8 en XS/S, 12 en M y 16 en L/XL. */
   --m3-button-pressed-radius: var(--md-sys-shape-corner-small); /* 8 */
-  /* Opacidad de la capa pulsada. El kit pinta hover y pressed con la capa
-   * Opacity-08; el token global --state-pressed reserva el 10 % para el foco,
-   * así que la talla se fija aquí, no en tokens.css. */
-  --m3-button-pressed-opacity: 0.08;
+  /* Opacidad de la capa pulsada: alineada con la capa Press +10 % de M3
+   * (state-layers.md), igual que el resto de componentes. */
+  --m3-button-pressed-opacity: var(--state-pressed);
   /* El botón elevado usa level1 en todas las tallas y sube a level2 al hover;
    * las tallas no cambian el reposo. */
   --m3-button-elevation: var(--md-sys-elevation-level-1);
   --m3-button-label-size: var(--md-sys-typescale-label-large-size);
   --m3-button-label-line: var(--md-sys-typescale-label-large-line);
+  /* Línea de 1× fija en px (la del icono de cada talla): el padding vertical
+   * se calcula con ella y se conserva cuando el texto crece al 200 %. */
+  --m3-button-label-line-base: 20px;
   --m3-button-label-tracking: var(--md-sys-typescale-label-large-tracking);
   --m3-button-label-weight: var(--md-sys-typescale-label-large-weight);
 
@@ -49,7 +51,7 @@
   padding-block: max(
     0px,
     calc(
-      (var(--m3-button-height) - var(--m3-button-label-line)) / 2 -
+      (var(--m3-button-height) - var(--m3-button-label-line-base)) / 2 -
         var(--m3-button-border-width)
     )
   );
@@ -82,6 +84,7 @@
   content: "";
   position: absolute;
   inset: 0;
+  z-index: -1;
   border-radius: inherit;
   background: currentColor;
   opacity: 0;
@@ -125,6 +128,7 @@
 .m3-button--xs,
 .m3-button--sm {
   --m3-button-height: 32px; /* XSmall ContainerHeight */
+  --m3-button-label-line-base: 20px;
   --m3-button-padding-inline: var(--space-3); /* 12 */
   --m3-button-gap: var(--space-1); /* 4 */
   --m3-button-square-radius: var(--md-sys-shape-corner-medium); /* 12 */
@@ -133,6 +137,7 @@
 
 .m3-button--md {
   --m3-button-height: 56px; /* Medium ContainerHeight */
+  --m3-button-label-line-base: 24px;
   --m3-button-padding-inline: var(--space-5); /* 24 */
   --m3-button-gap: var(--space-2); /* 8 */
   --m3-button-icon-size: 24px;
@@ -147,6 +152,7 @@
 
 .m3-button--lg {
   --m3-button-height: 96px; /* Large ContainerHeight */
+  --m3-button-label-line-base: 32px;
   --m3-button-padding-inline: var(--space-7); /* 48 */
   --m3-button-gap: var(--space-3); /* 12 */
   --m3-button-icon-size: 32px;
@@ -162,6 +168,7 @@
 
 .m3-button--xl {
   --m3-button-height: 136px; /* XLarge ContainerHeight */
+  --m3-button-label-line-base: 40px;
   --m3-button-padding-inline: var(--space-8); /* 64 */
   --m3-button-gap: var(--space-4); /* 16 */
   --m3-button-icon-size: 40px;
@@ -320,6 +327,20 @@
   .m3-button--xs::after,
   .m3-button--sm::after {
     inset: calc(-8px - var(--m3-button-border-width, 0px));
+  }
+}
+
+/* Puntero fino: 44 px recomendados por M3 (la base de 40 y XSmall de 32). */
+@media (pointer: fine) {
+  .m3-button::after {
+    content: "";
+    position: absolute;
+    inset: calc(-2px - var(--m3-button-border-width, 0px));
+  }
+
+  .m3-button--xs::after,
+  .m3-button--sm::after {
+    inset: calc(-6px - var(--m3-button-border-width, 0px));
   }
 }
 

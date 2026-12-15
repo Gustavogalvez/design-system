@@ -272,9 +272,8 @@
      al interpolar 999 → 8 el radio pasa por debajo de 0 y el botón enseña
      esquinas rectas durante el morph. Mismo criterio que button.css. */
   --m3-dialog-action-radius: min(var(--md-sys-shape-corner-full), calc(var(--m3-dialog-action-height) / 2));
-  /* El kit pinta hover y pulsado con la capa Opacity-08; `--state-pressed`
-     reserva el 10 % para el foco. Mismo valor que button.css. */
-  --m3-dialog-action-pressed: 0.08;
+  /* Capa Press +10 % de M3, igual que button.css e icon-button.css. */
+  --m3-dialog-action-pressed: var(--state-pressed);
 
   position: relative;
   isolation: isolate;

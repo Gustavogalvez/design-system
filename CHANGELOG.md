@@ -5,6 +5,12 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## Unreleased
 
+### Corregido
+
+- Button conserva el padding vertical al 200 % del texto, amplía su target a
+  44 px con puntero fino (48 con coarse), aísla la capa de estado con
+  `z-index: -1` y alinea el pulsado al 10 % junto con Icon button y Dialog.
+
 ### Añadido
 
 - Tokens de breakpoint y layout (`--md-sys-breakpoint-*`,
