@@ -45,6 +45,9 @@
   --m3-card-actions-gap: var(--space-2);
   /* Media de la orientación horizontal: 80 × 80 al final de la fila. */
   --m3-card-horizontal-media-size: 80px;
+  /* M3 pide translucidez en el elemento arrastrado sin fijar cifra: 0.85 es
+   * la adaptación web del paquete, sobrescribible. */
+  --m3-card-dragged-opacity: 0.85;
 
   position: relative;
   isolation: isolate;
@@ -336,6 +339,30 @@
 
 .m3-card--interactive.m3-card--dragging {
   cursor: grabbing;
+}
+
+.m3-card--dragging {
+  opacity: var(--m3-card-dragged-opacity);
+}
+
+/* Selección (M3 incluye Card entre los componentes seleccionables): mismo
+   relleno tonal que List. */
+.m3-card[aria-selected="true"],
+.m3-card--selected {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+/* Destinos de soltado opt-in: borde de inserción válido o prohibición. */
+.m3-card--drop-target {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.m3-card--drop-invalid {
+  outline: 2px dashed var(--md-sys-color-error);
+  outline-offset: 2px;
+  cursor: not-allowed;
 }
 
 /* La capa de arrastre (16 %) aclara el contenedor lo suficiente para que

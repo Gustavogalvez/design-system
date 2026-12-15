@@ -117,6 +117,11 @@
   opacity: var(--state-pressed); /* 10 % */
 }
 
+/* Arrastre: capa del 16 % publicada para chips ordenables. */
+.m3-chip--dragging::before {
+  opacity: var(--state-dragged);
+}
+
 .m3-chip:active:not(:disabled):not(:has(> .m3-chip__avatar)) {
   border-radius: var(--m3-chip-pressed-radius);
 }

@@ -348,7 +348,8 @@ duplicar el texto visible en el nombre accesible;
 `--scroll` si no deben envolver. Forma: el chip base conserva el radio 8 del
 kit; `--morph` activa `ChipShapes` de Compose 1.5 (12 sin seleccionar, 8 al
 pulsar y píldora de 16 al seleccionar). El chip de entrada queda fuera del
-morph: el kit lo dibuja a 8 y su avatar ya es píldora.
+morph: el kit lo dibuja a 8 y su avatar ya es píldora. Para ordenar chips,
+`.m3-chip--dragging` aplica la capa de arrastre del 16 %.
 
 </details>
 
@@ -650,7 +651,10 @@ lado (con 3 en un lado el grupo desborda su columna). Respeta
 ```
 
 Variantes: `--elevated`, `--filled`, `--outlined`. `--interactive` añade hover,
-pressed y foco.
+pressed y foco. Selección: `aria-selected="true"` o `--selected` usan
+`secondary-container`. Arrastre: `--dragging` aplica la capa del 16 % y baja
+la opacidad a `--m3-card-dragged-opacity` (0,85); `--drop-target` y
+`--drop-invalid` marcan el destino de soltado (clases opt-in para el producto).
 
 #### List
 
@@ -660,7 +664,9 @@ seleccionado pasan a 16, el seleccionado usa `secondary-container` y los
 iconos bajan a 20. La selección se expresa con `role="radio"`/`aria-checked`
 (single) o `role="checkbox"` (multiple); `behaviors/list.js` aporta roving,
 flechas/Home/End y actualiza `aria-checked`/`aria-selected` al activar,
-emitiendo `m3-list-select` con `{item, value, checked}`.
+emitiendo `m3-list-select` con `{item, value, checked}`. Para arrastrar un
+ítem, `.m3-list__item--dragging` o `--dragging` en la fila aplica la capa del
+16 %. En Slider el arrastre también usa la capa del 16 % (`--state-dragged`).
 
 #### Progress
 

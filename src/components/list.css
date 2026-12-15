@@ -342,6 +342,15 @@ button.m3-list__row {
   opacity: var(--state-pressed);
 }
 
+/* Arrastre: capa del 16 % publicada para el producto que mueve ítems. */
+.m3-list__item--dragging > .m3-list__row::before {
+  opacity: var(--state-dragged);
+}
+
+.m3-list__row--dragging::before {
+  opacity: var(--state-dragged);
+}
+
 /* --- Selección ----------------------------------------------------------- */
 
 /* `aria-current` es el estado; `--selected` es el mismo dibujo para quien no

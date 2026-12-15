@@ -59,3 +59,71 @@ test("dialog: a 320 px las acciones siguen el orden del DOM", async ({
       .evaluate((el) => getComputedStyle(el).flexDirection),
   ).toBe("column");
 });
+
+test("card: selección, arrastre y destinos de drop", async ({ page }) => {
+  await page.goto("/preview/card.html", { waitUntil: "networkidle" });
+  const card = page.locator(".m3-card").first();
+  const secondary = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor =
+      "var(--md-sys-color-secondary-container)";
+    document.body.append(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  });
+  await card.evaluate((el) => el.setAttribute("aria-selected", "true"));
+  expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+    secondary,
+  );
+  await card.evaluate((el) => {
+    el.removeAttribute("aria-selected");
+    el.classList.add("m3-card--selected", "m3-card--dragging", "m3-card--drop-target");
+  });
+  const state = await card.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      background: cs.backgroundColor,
+      outline: cs.outlineStyle,
+    };
+  });
+  expect(state.background).toBe(secondary);
+  await expect
+    .poll(async () =>
+      Number(await card.evaluate((el) => getComputedStyle(el).opacity)),
+    )
+    .toBeCloseTo(0.85, 2);
+  expect(state.outline).not.toBe("none");
+  await card.evaluate((el) => {
+    el.classList.remove("m3-card--drop-target");
+    el.classList.add("m3-card--drop-invalid");
+  });
+  expect(
+    await card.evaluate((el) => getComputedStyle(el).cursor),
+  ).toBe("not-allowed");
+});
+
+test("list y chip: la clase dragging aplica la capa del 16 %", async ({
+  page,
+}) => {
+  await page.goto("/preview/list.html", { waitUntil: "networkidle" });
+  const row = page.locator(".m3-list__row").first();
+  await row.evaluate((el) => {
+    el.closest(".m3-list__item").classList.add("m3-list__item--dragging");
+  });
+  await expect
+    .poll(async () =>
+      Number(await row.evaluate((el) => getComputedStyle(el, "::before").opacity)),
+    )
+    .toBeCloseTo(0.16, 2);
+  await page.goto("/preview/chip.html", { waitUntil: "networkidle" });
+  const chip = page.locator(".m3-chip").first();
+  await chip.evaluate((el) => el.classList.add("m3-chip--dragging"));
+  await expect
+    .poll(async () =>
+      Number(
+        await chip.evaluate((el) => getComputedStyle(el, "::before").opacity),
+      ),
+    )
+    .toBeCloseTo(0.16, 2);
+});

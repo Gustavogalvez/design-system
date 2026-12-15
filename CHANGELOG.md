@@ -13,6 +13,10 @@ y versionado [SemVer](https://semver.org/lang/es/).
 - Dialog apila las acciones a <360 px en el orden del DOM (sin
   `column-reverse`); Segmented button mantiene target 48×48 en densidad
   −1/−2/−3.
+- Estados de arrastre: Slider usa `--state-dragged` (16 %), List y Chip
+  publican `--dragging`; Card añade selección (`aria-selected`/`--selected`),
+  translucidez al arrastrar (`--m3-card-dragged-opacity`) y clases opt-in
+  `--drop-target`/`--drop-invalid`.
 
 ### Añadido
 

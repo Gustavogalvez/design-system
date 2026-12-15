@@ -70,4 +70,38 @@ test("Segmented button mantiene target 48 con densidad", () => {
   );
 });
 
+test("El slider usa la capa de arrastre del 16 %", () => {
+  const css = component("slider");
+  assert.match(
+    css,
+    /\.m3-slider__input:not\(:disabled\):active\s*~\s*\.m3-slider__state\s*\{[^}]*opacity:\s*var\(--state-dragged\)/s,
+  );
+});
+
+test("List y Chip exponen el estado dragging con la capa de arrastre", () => {
+  assert.match(
+    component("list"),
+    /\.m3-list__item--dragging[^{]*\.m3-list__row::before\s*\{[^}]*opacity:\s*var\(--state-dragged\)/s,
+  );
+  assert.match(
+    component("chip"),
+    /\.m3-chip--dragging::before\s*\{[^}]*opacity:\s*var\(--state-dragged\)/s,
+  );
+});
+
+test("Card añade selección, translucidez y destinos de drop", () => {
+  const css = component("card");
+  assert.match(
+    css,
+    /\.m3-card\[aria-selected="true"\],\s*\.m3-card--selected\s*\{[^}]*background(?:-color)?:\s*var\(--md-sys-color-secondary-container\)/s,
+  );
+  assert.match(
+    css,
+    /\.m3-card--dragging\s*\{[^}]*opacity:\s*var\(--m3-card-dragged-opacity\)/s,
+  );
+  assert.match(css, /--m3-card-dragged-opacity:\s*0\.85;/);
+  assert.match(css, /\.m3-card--drop-target\s*\{[^}]*outline:/s);
+  assert.match(css, /\.m3-card--drop-invalid\s*\{[^}]*cursor:\s*not-allowed/s);
+});
+
 

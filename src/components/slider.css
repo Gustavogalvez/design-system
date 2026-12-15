@@ -822,7 +822,7 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
-/* Solo hay una capa de estado a la vez: hover 8 %, foco 10 %, pulsado 10 %.
+/* Solo hay una capa de estado a la vez: hover 8 %, foco 10 %, arrastre 16 %.
  * El hover exige puntero fino: en táctil el `:hover` se queda pegado tras el
  * toque y la capa no baja hasta tocar fuera. */
 @media (hover: hover) and (pointer: fine) {
@@ -836,7 +836,7 @@
 }
 
 .m3-slider__input:not(:disabled):active ~ .m3-slider__state {
-  opacity: var(--state-pressed);
+  opacity: var(--state-dragged);
 }
 
 .m3-slider__rail:has(.m3-slider__input:not(:disabled):focus-visible)::after {
