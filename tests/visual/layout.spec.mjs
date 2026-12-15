@@ -307,6 +307,7 @@ test("pane-resize: sin override manual sigue al token (360 → 412)", async ({
   });
   await page.setViewportSize({ width: 1200, height: 800 });
   await expect.poll(async () => (await snapshot()).width).toBe(412);
+  await expect.poll(async () => (await snapshot()).now).toBe("412");
   expect(await snapshot()).toEqual({
     style: "",
     width: 412,
