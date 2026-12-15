@@ -118,10 +118,20 @@ violeta. `npm test` comprueba que los bloques claro, oscuro y la copia de
 hereda el esquema claro.
 
 Incluye los 12 roles `*-fixed`, los 15 tokens de familia, los 45 alias
-`emphasized` y el metadato `--md-ref-palette-source`. Los tokens
-`--md-sys-typescale-<rol>-font` son el punto de override por rol;
-`--md-ref-typeface-brand`/`plain` se resuelven en `:root`, así que un cambio de
-familia en un subárbol debe usar el token del rol.
+`emphasized` y el metadato `--md-ref-palette-source`. Jerarquía de tokens:
+`ref` (`src/palette.css`: `--md-ref-palette-<grupo>-<tono>`) → `sys`
+(`src/colors.css`: `--md-sys-color-*`, alias de la paleta) → `comp`
+(`--m3-<componente>-*`, capa oficial de componente del paquete, equivalente a
+`md.comp` de M3). Un tema propio puede sobrescribir los roles
+`--md-sys-color-*` o los tonos de referencia; los alias heredan el cambio.
+
+Los tokens `--md-sys-typescale-<rol>-font` son el punto de override de
+tipografía por rol; `--md-ref-typeface-brand`/`plain` se resuelven en `:root`,
+así que un cambio de familia en un subárbol debe usar el token del rol. La
+forma se sobrescribe con los tokens `--md-sys-shape-corner-*` o con la
+variable local `--m3-<componente>-*` correspondiente (`--m3-button-radius`,
+`--m3-field-radius`…). En componentes nuevos, todo `padding`, `margin` o `gap`
+sale de `--space-*` o de una variable local derivada.
 
 El paquete **no incluye fuentes**: el consumidor debe servir Roboto Flex, Roboto,
 Noto Sans y Material Symbols desde su propio origen. Sin Material Symbols los

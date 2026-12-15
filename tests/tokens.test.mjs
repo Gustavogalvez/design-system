@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const colors = readFileSync(new URL("../src/colors.css", import.meta.url), "utf8");
+const palette = readFileSync(new URL("../src/palette.css", import.meta.url), "utf8");
 const tokens = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8");
 const icons = readFileSync(new URL("../src/icons.css", import.meta.url), "utf8");
 const base = readFileSync(new URL("../src/base.css", import.meta.url), "utf8");
@@ -44,12 +45,28 @@ function mediaBlock(source, query) {
   throw new Error(`media sin cierre: ${query}`);
 }
 
-function propsOf(text) {
+function paletteHex() {
   const values = {};
-  for (const match of text.matchAll(
-    /(--md-sys-color-[\w-]+):\s*(#[0-9a-f]{6})/gi,
+  for (const match of block(palette, ":root").matchAll(
+    /(--md-ref-palette-[\w-]+):\s*(#[0-9a-f]{6})/gi,
   )) {
     values[match[1]] = match[2].toLowerCase();
+  }
+  return values;
+}
+
+function propsOf(text) {
+  const refs = paletteHex();
+  const values = {};
+  for (const match of text.matchAll(
+    /(--md-sys-color-[\w-]+):\s*([^;]+);/gi,
+  )) {
+    const raw = match[2].trim();
+    const ref = raw.match(/^var\((--md-ref-palette-[\w-]+)\)$/);
+    const hex = ref ? refs[ref[1]] : raw;
+    if (hex && /^#[0-9a-f]{6}$/i.test(hex)) {
+      values[match[1]] = hex.toLowerCase();
+    }
   }
   return values;
 }

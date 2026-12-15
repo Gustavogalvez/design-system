@@ -1,0 +1,95 @@
+/* Paleta de referencia (capa ref) de la paleta violeta propia del paquete.
+ * Cada tono es una clave estable derivada de la L* del color existente;
+ * los roles --md-sys-color-* de colors.css son alias de estos tokens. */
+:root {
+  /* primary */
+  --md-ref-palette-primary-98: #fef7ff;
+  --md-ref-palette-primary-90: #ecdcff;
+  --md-ref-palette-primary-85: #e1cbff;
+  --md-ref-palette-primary-80: #d6baff;
+  --md-ref-palette-primary-78: #d2b3ff;
+  --md-ref-palette-primary-71: #c19df7;
+  --md-ref-palette-primary-41: #6f4ea1;
+  --md-ref-palette-primary-40: #6b548d;
+  --md-ref-palette-primary-31: #543e76;
+  --md-ref-palette-primary-30: #563587;
+  --md-ref-palette-primary-26: #4b2a7c;
+  --md-ref-palette-primary-10: #280056;
+  /* secondary */
+  --md-ref-palette-secondary-98: #ecffdd;
+  --md-ref-palette-secondary-95: #def9cd;
+  --md-ref-palette-secondary-90: #d8e7cc;
+  --md-ref-palette-secondary-81: #bccbb1;
+  --md-ref-palette-secondary-80: #bccbb0;
+  --md-ref-palette-secondary-40: #4e6544;
+  --md-ref-palette-secondary-38: #4a603f;
+  --md-ref-palette-secondary-30: #3d4b36;
+  --md-ref-palette-secondary-27: #374430;
+  --md-ref-palette-secondary-10: #131f0e;
+  /* tertiary */
+  --md-ref-palette-tertiary-98: #edffd8;
+  --md-ref-palette-tertiary-97: #e5ffca;
+  --md-ref-palette-tertiary-92: #c3f897;
+  --md-ref-palette-tertiary-90: #bdf291;
+  --md-ref-palette-tertiary-80: #a2d578;
+  --md-ref-palette-tertiary-41: #3f6a1a;
+  --md-ref-palette-tertiary-40: #3d6819;
+  --md-ref-palette-tertiary-36: #356010;
+  --md-ref-palette-tertiary-30: #275100;
+  --md-ref-palette-tertiary-10: #0c2000;
+  /* error */
+  --md-ref-palette-error-98: #fff7f7;
+  --md-ref-palette-error-74: #ff97a3;
+  --md-ref-palette-error-65: #fd6f85;
+  --md-ref-palette-error-63: #f76a80;
+  --md-ref-palette-error-40: #ac3149;
+  --md-ref-palette-error-30: #8a1632;
+  --md-ref-palette-error-20: #68001f;
+  --md-ref-palette-error-12: #490013;
+  /* success */
+  --md-ref-palette-success-100: #ffffff;
+  --md-ref-palette-success-91: #b9f4b7;
+  --md-ref-palette-success-90: #b7f1b4;
+  --md-ref-palette-success-84: #a6e0a4;
+  --md-ref-palette-success-40: #356939;
+  --md-ref-palette-success-30: #1c5124;
+  --md-ref-palette-success-20: #00390f;
+  --md-ref-palette-success-10: #002106;
+  /* warning */
+  --md-ref-palette-warning-100: #ffffff;
+  --md-ref-palette-warning-90: #ffddb2;
+  --md-ref-palette-warning-85: #ffcc85;
+  --md-ref-palette-warning-35: #724a00;
+  --md-ref-palette-warning-30: #624000;
+  --md-ref-palette-warning-20: #452b00;
+  --md-ref-palette-warning-10: #291800;
+  /* neutral-variant */
+  --md-ref-palette-neutral-variant-90: #ecdcff;
+  --md-ref-palette-neutral-variant-72: #bea9da;
+  --md-ref-palette-neutral-variant-70: #b4a5c8;
+  --md-ref-palette-neutral-variant-52: #8573a0;
+  --md-ref-palette-neutral-variant-49: #7d6f90;
+  --md-ref-palette-neutral-variant-40: #685782;
+  --md-ref-palette-neutral-variant-30: #4f4261;
+  --md-ref-palette-neutral-variant-15: #2b203d;
+  /* neutral */
+  --md-ref-palette-neutral-100: #ffffff;
+  --md-ref-palette-neutral-98: #fef7ff;
+  --md-ref-palette-neutral-96: #faf0ff;
+  --md-ref-palette-neutral-94: #f5eaff;
+  --md-ref-palette-neutral-92: #f1e3ff;
+  --md-ref-palette-neutral-91: #efe0ff;
+  --md-ref-palette-neutral-90: #ecdcff;
+  --md-ref-palette-neutral-87: #e6d2ff;
+  --md-ref-palette-neutral-65: #a498b3;
+  --md-ref-palette-neutral-36: #5a5264;
+  --md-ref-palette-neutral-21: #3a2b53;
+  --md-ref-palette-neutral-18: #332646;
+  --md-ref-palette-neutral-15: #2b203d;
+  --md-ref-palette-neutral-12: #251b33;
+  --md-ref-palette-neutral-9: #1e162b;
+  --md-ref-palette-neutral-6: #171022;
+  --md-ref-palette-neutral-5: #120a1e;
+  --md-ref-palette-neutral-4: #110b1a;
+  --md-ref-palette-neutral-0: #000000;
+}

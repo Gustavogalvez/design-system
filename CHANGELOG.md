@@ -27,6 +27,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ### Añadido
 
+- Capa de paleta de referencia `src/palette.css` (`--md-ref-palette-*`);
+  `src/colors.css` mantiene exactamente los mismos valores como alias
+  `--md-sys-color-*` (jerarquía ref → sys → comp documentada en README).
 - Tokens de breakpoint y layout (`--md-sys-breakpoint-*`,
   `--md-sys-layout-*`) y alineación de las media queries de ventana de
   `fab-menu` y `snackbar` con los umbrales M3.
