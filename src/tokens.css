@@ -288,6 +288,17 @@
   --space-7: 48px;
   --space-8: 64px;
 
+  /* --- Layout y breakpoints (adaptación web de Foundations) -------------- */
+  --md-sys-breakpoint-medium: 600px;
+  --md-sys-breakpoint-expanded: 840px;
+  --md-sys-breakpoint-large: 1200px;
+  --md-sys-breakpoint-extra-large: 1600px;
+  --md-sys-layout-margin: 16px; /* compact */
+  --md-sys-layout-gap: 24px;
+  --md-sys-layout-pane-fixed: 360px;
+  --md-sys-layout-side-sheet-max: 400px;
+  --md-sys-layout-columns: 4; /* compact; 8 desde medium (ejemplo del corpus) */
+
   /* --- Z ----------------------------------------------------------------- */
   --z-bar: 10;
   --z-rail: 20;
@@ -312,6 +323,21 @@
   --md-sys-motion-spring-standard-effects-slow: 330ms linear(0, 0.0351, 0.1165, 0.2184, 0.3253, 0.4282, 0.5221, 0.6052, 0.6768, 0.7374, 0.7881, 0.8299, 0.8641, 0.8919, 0.9144, 0.9324, 0.9467, 0.9582, 0.9672, 0.9744, 0.98, 0.9844, 0.9879, 0.9906, 0.9927, 0.9944, 0.9956, 0.9966, 0.9974, 0.998, 0.9985, 0.9988, 1);
 }
 
+
+/* Valores de layout que cambian con el breakpoint. Las media queries de los
+   componentes usan los mismos umbrales en literal: `@media` no admite var(). */
+@media (width >= 600px) {
+  :root {
+    --md-sys-layout-margin: 24px;
+    --md-sys-layout-columns: 8;
+  }
+}
+
+@media (width >= 1200px) {
+  :root {
+    --md-sys-layout-pane-fixed: 412px;
+  }
+}
 
 /* Spring curves solo donde `linear()` está soportado; si no, se conserva el
    fallback cubic-bezier de arriba. */

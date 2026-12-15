@@ -25,6 +25,7 @@ runtime obligatorio, sin framework y sin dependencias.
 - [Demo](#demo)
 - [Inicio rápido](#inicio-rápido)
 - [Tema y personalización](#tema-y-personalización)
+- [Layout y breakpoints](#layout-y-breakpoints)
 - [Contrato por componente](#contrato-por-componente)
 - [Behaviors](#behaviors)
 - [Compatibilidad, accesibilidad y límites](#compatibilidad-accesibilidad-y-límites)
@@ -147,6 +148,30 @@ de fuera:
 | `--m3-slider-start` / `--m3-slider-end` | El consumidor, solo en el rango (0–100); el CSS declara 0 y 100 |
 | `--m3-divider-length` | El consumidor, para un divider vertical de longitud fija |
 | `--m3-time-picker-angle` | El behavior del time picker, con el ángulo de la manecilla |
+
+## Layout y breakpoints
+
+Tokens de ventana y de layout publicados en `src/tokens.css`:
+
+| Breakpoint | Ancho | `--md-sys-layout-margin` | Columnas de `.m3-grid` |
+|---|---|---|---|
+| Compact | < 600 px | 16 px | 4 |
+| Medium | 600–839 px | 24 px | 8 |
+| Expanded | 840–1199 px | 24 px | 8 |
+| Large | 1200–1599 px | 24 px | 8 |
+| Extra-large | ≥ 1600 px | 24 px | 8 |
+
+- `--md-sys-breakpoint-{medium,expanded,large,extra-large}`: `600px`, `840px`,
+  `1200px` y `1600px`.
+- `--md-sys-layout-margin` (16 → 24 desde medium), `--md-sys-layout-gap` (24),
+  `--md-sys-layout-columns` (4 → 8 desde medium), `--md-sys-layout-pane-fixed`
+  (360 → 412 desde large) y `--md-sys-layout-side-sheet-max` (400).
+- Los `@media` de los componentes usan los mismos umbrales en literal porque
+  `@media` no admite `var()`; los tests comprueban que no aparezcan literales
+  de ventana divergentes.
+- **Guardas de componente**: `640` (bottom sheet), `400` (date/time picker) y
+  `360` (diálogo apilado) son cortes internos de componente, no breakpoints de
+  ventana.
 
 ## Contrato por componente
 
