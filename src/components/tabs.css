@@ -235,7 +235,7 @@
 }
 
 @media (hover: hover) {
-  .m3-tabs__tab:hover::before {
+  .m3-tabs__tab:hover:not(:disabled):not([aria-disabled="true"])::before {
     opacity: var(--state-hover);
   }
 }
