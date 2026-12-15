@@ -1,3 +1,5 @@
+@import "./palette.css";
+
 /* Paleta por defecto del sistema: violeta propia del paquete. Los contenedores
 y las fixed siguen los tonos M3; no es una salida reproducible de
 SchemeExpressive(#b48cf2), ver docs/styles/color. El consumidor puede

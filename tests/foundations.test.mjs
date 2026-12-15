@@ -208,7 +208,16 @@ test("Tabs excluye deshabilitados del hover y Carousel oculta controles por defe
     carousel,
     /\.m3-carousel:hover \.m3-carousel__controls[\s\S]*?opacity:\s*1/,
   );
+  assert.match(carousel, /:has\(\+ \.m3-carousel:hover\) \.m3-carousel__controls/);
+  assert.match(
+    carousel,
+    /:has\(\+ \.m3-carousel--controls-pinned\) \.m3-carousel__controls/,
+  );
   assert.match(carousel, /\.m3-carousel--controls-pinned \.m3-carousel__controls/);
+  const reduced = carousel.slice(
+    carousel.indexOf("@media (prefers-reduced-motion: reduce)"),
+  );
+  assert.match(reduced, /\.m3-carousel__controls,/);
 });
 
 test("los mensajes de snackbar de una línea no terminan en punto", () => {
@@ -240,6 +249,10 @@ test("README documenta campo, tooltip 200 %, elevación XR y movimiento por dist
   assert.match(readme, /320[–-]480/);
   assert.match(readme, /Etiquetas al 200 %/);
   assert.match(readme, /--level-5/);
+  assert.match(
+    readme,
+    /<span class="m3-tooltip-anchor">[\s\S]*?m3-tooltip--top[\s\S]*?<\/span>\s*<\/span>/,
+  );
   assert.match(
     readme,
     /spatial-fast[\s\S]{0,200}spatial-default[\s\S]{0,200}spatial-slow/,

@@ -318,12 +318,19 @@ test("carousel: controles visibles al hover/foco y opt-in pinned", async ({
   page,
 }) => {
   await page.goto("/preview/carousel.html", { waitUntil: "networkidle" });
-  const controls = page.locator(".m3-carousel__controls").first();
+  const hero = page.locator(".m3-carousel--hero").first();
+  const controls = page
+    .locator(".frame:has(.m3-carousel--hero)")
+    .locator(".m3-carousel__controls")
+    .first();
   await expect(controls).toBeAttached();
   const opacity = () =>
     controls.evaluate((el) => Number(getComputedStyle(el).opacity));
-  await page.mouse.move(0, 0);
   await controls.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  await expect.poll(opacity).toBe(0);
+  await hero.hover();
+  await expect.poll(opacity).toBe(1);
   await page.mouse.move(0, 0);
   await expect.poll(opacity).toBe(0);
   await controls.hover();
@@ -335,6 +342,26 @@ test("carousel: controles visibles al hover/foco y opt-in pinned", async ({
   await expect.poll(opacity).toBe(1);
   await firstControl.blur();
   await expect.poll(opacity).toBe(0);
-  await controls.evaluate((el) => el.classList.add("m3-carousel__controls--pinned"));
+  await hero.evaluate((el) => el.classList.add("m3-carousel--controls-pinned"));
   await expect.poll(opacity).toBe(1);
+});
+
+test("colors.css es autocontenido y resuelve los roles de sistema", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.setContent(
+    `<!doctype html><base href="http://127.0.0.1:8091/">
+     <link rel="stylesheet" href="/src/colors.css">
+     <div id="probe" style="color: var(--md-sys-color-primary)"></div>`,
+    { waitUntil: "load" },
+  );
+  await page.waitForFunction(
+    () => getComputedStyle(document.querySelector("#probe")).color !== "rgb(0, 0, 0)",
+  );
+  expect(
+    await page
+      .locator("#probe")
+      .evaluate((el) => getComputedStyle(el).color),
+  ).toBe("rgb(111, 78, 161)");
 });

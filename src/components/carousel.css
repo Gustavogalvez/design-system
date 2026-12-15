@@ -511,8 +511,14 @@
   .m3-carousel:focus-within .m3-carousel__controls,
   .m3-carousel__controls:hover,
   .m3-carousel__controls:focus-within,
+  .m3-carousel__controls:has(~ .m3-carousel:hover),
+  .m3-carousel__controls:has(~ .m3-carousel:focus-within),
+  :has(+ .m3-carousel:hover) .m3-carousel__controls,
+  :has(+ .m3-carousel:focus-within) .m3-carousel__controls,
   .m3-carousel__controls--pinned,
-  .m3-carousel--controls-pinned .m3-carousel__controls {
+  .m3-carousel--controls-pinned .m3-carousel__controls,
+  :has(+ .m3-carousel--controls-pinned) .m3-carousel__controls,
+  .m3-carousel--controls-pinned ~ .m3-carousel__controls {
     opacity: 1;
   }
 }
@@ -683,6 +689,7 @@
 
   /* La marca activa declara su propio spring y tiene más especificidad que
      `.m3-carousel__dot-mark`: hay que nombrarla también aquí. */
+  .m3-carousel__controls,
   .m3-carousel__link,
   .m3-carousel__link::before,
   .m3-carousel__control,

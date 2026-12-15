@@ -123,7 +123,10 @@ Incluye los 12 roles `*-fixed`, los 15 tokens de familia, los 45 alias
 (`src/colors.css`: `--md-sys-color-*`, alias de la paleta) → `comp`
 (`--m3-<componente>-*`, capa oficial de componente del paquete, equivalente a
 `md.comp` de M3). Un tema propio puede sobrescribir los roles
-`--md-sys-color-*` o los tonos de referencia; los alias heredan el cambio.
+`--md-sys-color-*` o los tonos de `--md-ref-palette-*` en `:root` o en el mismo
+selector que declare el bloque `sys` (por ejemplo `[data-theme][data-mode]`);
+un override de tonos en un contenedor sin bloque `sys` no recalcula los alias,
+que se heredan ya resueltos.
 
 Los tokens `--md-sys-typescale-<rol>-font` son el punto de override de
 tipografía por rol; `--md-ref-typeface-brand`/`plain` se resuelven en `:root`,
@@ -806,11 +809,13 @@ Navigation bar, Navigation rail o Tabs queda justo, conserva el nombre
 accesible y añade un tooltip con la etiqueta completa:
 
 ```html
-<button class="m3-icon-button" type="button" aria-label="Buscar"
-        aria-describedby="tip-buscar">
-  <span class="m3-icon" aria-hidden="true">search</span>
-</button>
-<span class="m3-tooltip m3-tooltip--top" role="tooltip" id="tip-buscar">Buscar</span>
+<span class="m3-tooltip-anchor">
+  <button class="m3-icon-button" type="button" aria-label="Buscar"
+          aria-describedby="tip-buscar">
+    <span class="m3-icon" aria-hidden="true">search</span>
+  </button>
+  <span class="m3-tooltip m3-tooltip--top" role="tooltip" id="tip-buscar">Buscar</span>
+</span>
 ```
 
 </details>
@@ -960,8 +965,8 @@ npm run size        # presupuestos de CSS, JS y tarball
 npm run test:ci     # Playwright: Chromium, Firefox y WebKit
 ```
 
-- **147** pruebas unitarias · **408** en la matriz (15 capturas + 179 Chromium
-  + 80 Firefox + 134 WebKit) · **194** en `test:visual` · **393** en `test:ci`.
+- **147** pruebas unitarias · **411** en la matriz (15 capturas + 180 Chromium
+  + 81 Firefox + 135 WebKit) · **195** en `test:visual` · **396** en `test:ci`.
 - Playwright 1.66; `validate:html`, `lint:css` y la suite visual requieren
   Node 22.22+. El paquete CSS sigue funcionando en Node 18.
 - CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta

@@ -51,7 +51,8 @@
     "./src/*": "./src/*",
     "./package.json": "./package.json",
     "./components/*": "./src/components/*",
-    "./behaviors/*": "./src/behaviors/*"
+    "./behaviors/*": "./src/behaviors/*",
+    "./palette.css": "./src/palette.css"
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",

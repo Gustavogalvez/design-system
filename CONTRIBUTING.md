@@ -79,8 +79,8 @@ npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
 - **Playwright**: 15 capturas en `chromium-visual` (320/600/1440, claro/oscuro,
   RTL, 200 %, reduced motion, formas y time picker), comportamiento en
   Chromium/Firefox/WebKit y axe WCAG 2.1 y 2.2 A/AA en Chromium y WebKit.
-  Matriz completa: **408** pruebas (15 capturas + 179 Chromium + 80 Firefox +
-  134 WebKit); `test:visual` 194; `test:ci` 393. Las capturas viven en
+  Matriz completa: **411** pruebas (15 capturas + 180 Chromium + 81 Firefox +
+  135 WebKit); `test:visual` 195; `test:ci` 396. Las capturas viven en
   `tests/visual/__screenshots__/<motor>/`; si cambia un `.woff2` o el motor,
   se regeneran con `test:visual:update`. Las violaciones e `incomplete` de axe
   quedan en `ds-reports/axe-annex/<motor>/<página>.json` (ver `CONFORMANCE.md`).
