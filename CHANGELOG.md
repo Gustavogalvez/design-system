@@ -3,7 +3,7 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
-## Unreleased
+## 0.20.0 — 2026-12-15
 
 ### Corregido
 
@@ -27,9 +27,10 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ### Añadido
 
-- Capa de paleta de referencia `src/palette.css` (`--md-ref-palette-*`);
-  `src/colors.css` mantiene exactamente los mismos valores como alias
-  `--md-sys-color-*` (jerarquía ref → sys → comp documentada en README).
+- Capa de paleta de referencia `src/palette.css` (`--md-ref-palette-*`,
+  export `./palette.css`); `src/colors.css` importa la paleta y mantiene
+  exactamente los mismos valores como alias `--md-sys-color-*` (jerarquía
+  ref → sys → comp documentada en README).
 - P3: hover de Tabs excluye deshabilitados; controles de Carousel se revelan
   al hover/foco en puntero fino (opt-in `--controls-pinned`); mensajes de
   snackbar de una línea sin punto final; README documenta ancho de campo,
@@ -46,6 +47,15 @@ y versionado [SemVer](https://semver.org/lang/es/).
 - `behaviors/pane-resize.js` + `.d.ts`: asa accesible (`role="separator"`)
   con puntero, flechas, Home/End y Enter/Espacio; `.m3-pane-resizer` en
   `layout.css`. El presupuesto JS sube de 78 a 84 KiB gzip para cubrirlo.
+
+### Verificación
+
+- `npm test` → 147/147.
+- `npm run test:ci` → 396 (180 Chromium + 81 Firefox + 135 WebKit).
+- `npm run test:matrix` → 411 (15 capturas + 396).
+- `npm run test:visual` → 195.
+- `npm run size` → CSS 189,4/200 KiB · JS 78,5/84 KiB · npm 351,6/400 KiB
+  · 104 ficheros.
 
 ## 0.19.3 — 2026-12-15
 
