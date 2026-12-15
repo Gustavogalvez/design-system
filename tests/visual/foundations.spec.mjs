@@ -313,3 +313,28 @@ test("app bar collapse: safe-area superior suma altura y desplaza el título", a
   expect(result.titleHeight).toBeCloseTo(64, 0);
   expect(result.titleBottom).toBeLessThanOrEqual(result.height + 0.5);
 });
+
+test("carousel: controles visibles al hover/foco y opt-in pinned", async ({
+  page,
+}) => {
+  await page.goto("/preview/carousel.html", { waitUntil: "networkidle" });
+  const controls = page.locator(".m3-carousel__controls").first();
+  await expect(controls).toBeAttached();
+  const opacity = () =>
+    controls.evaluate((el) => Number(getComputedStyle(el).opacity));
+  await page.mouse.move(0, 0);
+  await controls.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  await expect.poll(opacity).toBe(0);
+  await controls.hover();
+  await expect.poll(opacity).toBe(1);
+  await page.mouse.move(0, 0);
+  await expect.poll(opacity).toBe(0);
+  const firstControl = controls.locator("a, button").first();
+  await firstControl.focus();
+  await expect.poll(opacity).toBe(1);
+  await firstControl.blur();
+  await expect.poll(opacity).toBe(0);
+  await controls.evaluate((el) => el.classList.add("m3-carousel__controls--pinned"));
+  await expect.poll(opacity).toBe(1);
+});

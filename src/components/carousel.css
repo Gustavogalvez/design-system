@@ -498,6 +498,25 @@
   gap: 4px;
 }
 
+/* En puntero fino los controles se revelan al hover o foco (recomendación
+   condicional de M3); en táctil siguen siempre visibles. `--controls-pinned`
+   en el propio bloque o en un ancestro los deja fijos si el producto lo pide. */
+@media (hover: hover) and (pointer: fine) {
+  .m3-carousel__controls {
+    opacity: 0;
+    transition: opacity var(--md-sys-motion-effects-fast);
+  }
+
+  .m3-carousel:hover .m3-carousel__controls,
+  .m3-carousel:focus-within .m3-carousel__controls,
+  .m3-carousel__controls:hover,
+  .m3-carousel__controls:focus-within,
+  .m3-carousel__controls--pinned,
+  .m3-carousel--controls-pinned .m3-carousel__controls {
+    opacity: 1;
+  }
+}
+
 .m3-carousel__control {
   position: relative;
   isolation: isolate;

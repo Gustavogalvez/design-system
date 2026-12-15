@@ -352,8 +352,8 @@ overflow no refleja el `aria-pressed` de un ítem oculto.
 
 Seleccionado: `m3-chip--selected` + `aria-pressed="true"`. Tipos: filtro (base),
 `--suggestion`, `--assistive` y `--input` (avatar, cierre y desplegable). El
-avatar decorativo usa `data-initial` (la inicial se dibuja con CSS) para no
-duplicar el texto visible en el nombre accesible;
+avatar decorativo usa `data-initial` (la inicial se dibuja con CSS) y
+`aria-hidden="true"` para no duplicar el texto visible en el nombre accesible;
 `--elevated` para el contenedor tonal. Los grupos usan `.m3-chip-group`, con
 `--scroll` si no deben envolver. Forma: el chip base conserva el radio 8 del
 kit; `--morph` activa `ChipShapes` de Compose 1.5 (12 sin seleccionar, 8 al
@@ -402,6 +402,9 @@ El input nativo da teclado, formularios y estado. No requiere JavaScript.
   <p class="m3-field__support" id="nombre-support">Texto de apoyo</p>
 </div>
 ```
+
+En escritorio mantén el campo en un contenedor de 320–480 px: el campo ocupa
+el 100 % de su contenedor y no publica un máximo propio.
 
 `placeholder=" "` (un espacio) es **obligatorio**: la etiqueta flotante se
 detecta con `:placeholder-shown`, y sin el atributo el navegador considera que
@@ -798,6 +801,18 @@ alto) con el color del contenedor. La variante rica conserva
 corto abre la burbuja en táctil y se cierra al tocarla otra vez, al tocar fuera
 o con `Esc`; el ratón y el teclado mantienen `:hover` y `:focus-visible`.
 
+**Etiquetas al 200 %:** cuando el texto crece y el destino de App bar,
+Navigation bar, Navigation rail o Tabs queda justo, conserva el nombre
+accesible y añade un tooltip con la etiqueta completa:
+
+```html
+<button class="m3-icon-button" type="button" aria-label="Buscar"
+        aria-describedby="tip-buscar">
+  <span class="m3-icon" aria-hidden="true">search</span>
+</button>
+<span class="m3-tooltip m3-tooltip--top" role="tooltip" id="tip-buscar">Buscar</span>
+```
+
 </details>
 
 ## Behaviors
@@ -922,6 +937,12 @@ documentado en la guía interna del componente y no afecta al uso.
   px a `em`; el redondeo es intencional y no se cambia a ciegas.
 - **`corner-full` 999 px**: el concepto M3 es “full”; 999 evita el recorte de
   Safari en cápsulas y hojas.
+- **Elevación en XR/diálogos**: un `surface` con `--level-5` no debe superar
+  la elevación de un diálogo contenedor; usa niveles 0–4 dentro de un modal y
+  reserva el nivel 5 para superficies de primer plano fuera de él.
+- **Movimiento por distancia**: elige `spatial-fast` para cambios pequeños,
+  `spatial-default` para distancias medias y `spatial-slow` para grandes; los
+  springs de efectos (`effects-*`) cubren color y opacidad.
 
 ## Desarrollo
 
@@ -939,8 +960,8 @@ npm run size        # presupuestos de CSS, JS y tarball
 npm run test:ci     # Playwright: Chromium, Firefox y WebKit
 ```
 
-- **142** pruebas unitarias · **405** en la matriz (15 capturas + 178 Chromium
-  + 79 Firefox + 133 WebKit) · **193** en `test:visual` · **390** en `test:ci`.
+- **147** pruebas unitarias · **408** en la matriz (15 capturas + 179 Chromium
+  + 80 Firefox + 134 WebKit) · **194** en `test:visual` · **393** en `test:ci`.
 - Playwright 1.66; `validate:html`, `lint:css` y la suite visual requieren
   Node 22.22+. El paquete CSS sigue funcionando en Node 18.
 - CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta

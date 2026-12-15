@@ -30,6 +30,10 @@ y versionado [SemVer](https://semver.org/lang/es/).
 - Capa de paleta de referencia `src/palette.css` (`--md-ref-palette-*`);
   `src/colors.css` mantiene exactamente los mismos valores como alias
   `--md-sys-color-*` (jerarquía ref → sys → comp documentada en README).
+- P3: hover de Tabs excluye deshabilitados; controles de Carousel se revelan
+  al hover/foco en puntero fino (opt-in `--controls-pinned`); mensajes de
+  snackbar de una línea sin punto final; README documenta ancho de campo,
+  etiquetas al 200 %, elevación XR y movimiento por distancia.
 - Tokens de breakpoint y layout (`--md-sys-breakpoint-*`,
   `--md-sys-layout-*`) y alineación de las media queries de ventana de
   `fab-menu` y `snackbar` con los umbrales M3.
