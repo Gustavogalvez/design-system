@@ -179,6 +179,19 @@
           inline-size: 100%;
         }
       }
+
+      /* A ≤30rem reflow ya hace crecer la cáscara y envuelve el contenido. El
+         rail y el cuerpo no deben estirarse a la altura fija: si no, la
+         segunda fila cae fuera y el texto pierde el fondo del panel. */
+      @media (max-width: 30rem) {
+        .dark-panel .shell > .m3-navigation-rail {
+          block-size: auto;
+        }
+
+        .dark-panel .shell__body {
+          inline-size: 100%;
+        }
+      }
     </style>
       <link rel="stylesheet" href="../src/contrast.css" />
       <link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin />

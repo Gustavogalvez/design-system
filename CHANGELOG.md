@@ -3,9 +3,159 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
-## Unreleased
+## 0.19.2 — 2026-12-14
 
-Auditoría 0.15.1, fase B (calidad).
+### Documentación
+
+- CONFORMANCE: comparativa con kits web (MDC Web, Material Web, Angular
+  Material/Mat Expressive y Compose), estados deshabilitados en la preview de
+  bottom app bar y decisiones explícitas para springs WAAPI y colocación de
+  menús al scroll. P3 documental cerrado.
+
+## 0.19.1 — 2026-12-10
+
+### Añadido
+
+- Cobertura Firefox: split button, densidad, bottom app bar, menús con
+  submenús, carousel y behavior-coverage se ejecutan también en Firefox.
+
+### Corregido
+
+- Menús: en Firefox el submenú compensa el `translate` del menú padre y
+  queda alineado con el ítem, como en Chromium y WebKit (su anchor
+  positioning mide contra la posición pre-translate).
+
+### Verificación
+
+- `npm test` → 116/116.
+- `npm run test:visual` → 170 (15 capturas + 155 Chromium).
+- `npm run test:ci` → 321.
+- `npm run test:matrix` → 336.
+
+## 0.19.0 — 2026-12-10
+
+### Añadido
+
+- Cobertura de behaviors: tests de overflow y roving de toolbar, flechas y
+  modal del navigation rail (Escape y retorno de foco) y apertura/cierre del
+  side sheet con foco. Chromium y WebKit.
+
+### Corregido
+
+- Carousel: el handler del carrusel exterior ya no repite el
+  `scrollIntoView` del elemento anidado (el exterior puede moverse al
+  revelarlo, que es necesario); `destroy()` deja de centrar al enfocar
+  (tests).
+
+### Cambiado
+
+- Bottom sheet: los topes del arrastre se leen de
+  `--m3-bottom-sheet-drag-max-gap`, `--m3-bottom-sheet-drag-min-block-size` y
+  `--m3-bottom-sheet-drag-floor` (56/160/120 por defecto) al iniciar el gesto,
+  y el máximo usa `visualViewport` cuando existe. Cada hoja puede ajustarlos.
+- Presupuesto JS de 75 a 78 KiB: el carousel y los submenús dejaron el
+  margen anterior en 37 B. `size` queda en 75,4/78 KiB, con holgura para
+  la siguiente iteración.
+
+### Verificación
+
+- `npm test` → 116/116.
+- `npm run test:visual` → 170 (15 capturas + 155 Chromium).
+- `npm run test:ci` → 282.
+- `npm run test:matrix` → 297.
+
+## 0.18.0 — 2026-12-09
+
+### Añadido
+
+- Bottom app bar: `src/components/bottom-app-bar.css` con 80 de alto,
+  acciones y FAB al final o centrado (`--center`, con grupo `--actions--end`),
+  RTL y `safe-area-inset-bottom`. Sin la ocultación por scroll de Compose ni
+  cradle/notch: el FAB vive dentro de la barra. Preview y tests en Chromium y
+  WebKit.
+- Densidad: escala global opt-in con `data-m3-density="0|-1|-2|-3"`
+  (`src/density.css`), consumida por listas, menús, text fields y segmented
+  buttons. Resta 4 px por paso, se puede resetear por subárbol, no toca
+  tipografía/iconos y ningún target baja de 24 px. La densidad local de
+  segmented gana a la global. Demo en `preview/density.html`.
+
+### Corregido
+
+- Demo (M-04): el ejemplo de tooltip rico abierto por CSS (`--open`) se salía
+  del viewport en WebKit a 390 px porque su celda quedaba a la derecha del
+  escenario. A ≤30rem las celdas se apilan y, hasta 600 px, el escenario deja
+  de recortar en horizontal: la burbuja estática (`#tt-rico-open`) cabe entera
+  de 320 a 600 px, incluida la banda 481–505. Solo afecta a la preview; el
+  behavior ya recolocaba la burbuja en el uso real. Test en Chromium y WebKit
+  a 320/360/390/430/480/481/490/500/505 y 600.
+- Portada: la versión de respaldo sin JavaScript pasa a 0.17.1 y un test la
+  contrasta con `package.json` para que no vuelva a quedarse atrás.
+- Bottom sheet (O-01): el handle arrastra con captura de puntero y crecimiento
+  de altura (el borde inferior queda anclado), snap por distancia o velocidad y
+  supresión del clic posterior. Un gesto corto no cambia la altura; clic y
+  Enter siguen alternando. Tests en Chromium, Firefox y WebKit.
+- Split button: el desplegable comparte el borde final de la flecha (se abre
+  hacia dentro del botón) y el giro/morph al abrir quedan cubiertos por tests
+  en Chromium y WebKit. El ancho del menú no se anima: reflowaría las etiquetas
+  y descuadraría la colocación; decisión documentada.
+- Carousel: los puntos de posición marcan con `aria-current` el elemento con
+  más superficie visible (sirve para hero, hero centrado y RTL) y lo restauran
+  al destruir el behavior; la imagen lleva un parallax ligado al scroll
+  (`animation-timeline: view(inline)`), invertido en RTL y apagado con
+  movimiento reducido.
+- Menús (D): submenús anidados con `aria-haspopup="menu"`, apertura con
+  flecha hacia el final del eje (se refleja en RTL) o clic, cierre con la
+  flecha contraria/Escape y devolución del foco; un solo submenú abierto por
+  padre, cierre en cascada al cerrar el padre por fuera o al seleccionar, y
+  caja acotada al viewport. Un ítem sin destino válido lanza en vez de
+  secuestrar el menú padre. Posición al lado del ítem con anchor positioning y
+  fallback. Tests en Chromium y WebKit.
+- Navegación (C): tabs desplazables marcan con un fade el borde que tiene
+  contenido pendiente (clases `m3-tabs--scroll-start/end` desde `tabs.js`);
+  la navigation bar horizontal ya no hace scroll (decisión M-03): los
+  destinos se encogen y las etiquetas largas se truncan. Tests a 320/390.
+- Snackbar (O-02/O-06): `src/behaviors/snackbar.js` opcional con una sola
+  visible, cola, timeout 4–10 s (5 s sin acción; las accionables no se cierran
+  solas), pausa con puntero/foco, acción, cierre y `destroy`. Capas
+  `--z-snackbar` (110) y `--z-tooltip` (120) dejan la snackbar sobre hojas y
+  overlays; los menús `popover` siguen en el top layer y el tooltip queda
+  arriba. Demo en vivo y tests en Chromium, Firefox y WebKit.
+
+### Verificación
+
+- `npm test` → 116/116.
+- `npm run test:visual` → 162 (15 capturas + 147 Chromium).
+- `npm run test:ci` → 263.
+- `npm run test:matrix` → 278.
+
+## 0.17.1 — 2026-12-08
+
+Revisión móvil de 0.17.0 (M-01 y M-02).
+
+### Corregido
+
+- Tooltips (M-01): en un puntero táctil no hay `:hover` y el toque no marca
+  `:focus-visible`, así que la burbuja solo se podía abrir con teclado. Ahora un
+  toque corto en el anclaje la abre y otro toque en el anclaje, tocar fuera o
+  `Esc` la cierran; el camino de ratón y teclado no cambia. Test táctil en
+  Chromium y WebKit (dos toques, `Esc`, fuera y arrastre > 10 px).
+- Demos (M-02): en el panel compacto del tema claro (`navigation-drawer`) y en
+  el panel oscuro (`navigation-rail`) el contenido caía a una segunda fila que
+  no cabía en la cáscara de altura fija y el texto quedaba sobre el fondo de la
+  página (axe: 3,01:1 y 2,18:1 a 360/390 px). En móvil esos paneles crecen con
+  el contenido y el texto permanece sobre su superficie. Test de geometría a
+  320/390/430/600 px y axe móvil a 320–430 en Chromium y WebKit.
+
+### Verificación
+
+- `npm test` → 114/114.
+- `npm run test:visual` → 118 (15 capturas + 103 Chromium).
+- `npm run test:ci` → 171.
+- `npm run test:matrix` → 186.
+
+## 0.17.0 — 2026-12-07
+
+Correcciones de la auditoría 0.15.1 (fases B y C).
 
 ### Cambiado
 

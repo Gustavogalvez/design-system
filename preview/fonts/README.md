@@ -7,13 +7,13 @@ Apache License 2.0 (ver `LICENSE.txt`). **No forman parte del paquete npm**:
 
 ## Regenerar los iconos
 
-1. Inventario real: abrir las 45 páginas y recoger el texto de los elementos
+1. Inventario real: abrir las 47 páginas y recoger el texto de los elementos
    cuya familia calculada sea `Material Symbols Outlined` (incluye los iconos
    que inyectan los behaviors). Los literales de `src/behaviors/*.js` también
    cuentan.
 2. Pedir el subconjunto a Google Fonts con `icon_names=` (lista separada por
    comas) y descargar el `woff2`.
-3. Sustituir `icons.woff2`. `tests/visual/local-fonts.spec.mjs` recorre las 45
+3. Sustituir `icons.woff2`. `tests/visual/local-fonts.spec.mjs` recorre las 47
    páginas y mide todos los iconos con canvas: un nombre fuera del subconjunto
    se pinta como palabra y el test falla.
 4. Presupuesto: las cuatro fuentes deben sumar ≤ 500 KiB
