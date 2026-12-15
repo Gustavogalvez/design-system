@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task (o subagent-driven-development si está disponible). Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Cerrar las brechas P2 (y los P3 acoplados) de la auditoría de Foundations M3 en `~/PROJECT/design-system` usando el traspaso exhaustivo como especificación, sin romper el contrato público ni los presupuestos de tamaño.
+**Goal:** Cerrar las brechas P2 (y los P3 acoplados) de la auditoría de Foundations M3 en `design-system` usando el traspaso exhaustivo como especificación, sin romper el contrato público ni los presupuestos de tamaño.
 
-**Architecture:** Cuatro PR encadenados: (1) tokens de layout/breakpoints y primitivas CSS de scaffold/panes/grid; (2) fidelidad de componentes (targets, estados, RTL, bottom sheet, date picker); (3) jerarquía de tokens ref→sys→comp y pulido P3/documentación; (4) verificación completa y release 0.20.0. Todo es CSS nativo y HTML; no se añaden dependencias ni behavior nuevo (el presupuesto JS solo tiene 2,5 KiB libres), así que el resize de panes se documenta como contrato de consumidor sobre `.m3-drag-handle`.
+**Architecture:** Cuatro PR encadenados: (1) tokens de layout/breakpoints, primitivas CSS de scaffold/panes/grid y behavior `pane-resize` (el usuario autorizó subir el presupuesto JS a 84 KiB); (2) fidelidad de componentes (targets, estados, RTL, bottom sheet, date picker); (3) jerarquía de tokens ref→sys→comp y pulido P3/documentación; (4) verificación completa y release 0.20.0. Todo es CSS nativo y HTML sin dependencias nuevas.
 
 **Tech Stack:** CSS con custom properties, HTML nativo, ESM behaviors existentes, `node:test` para unitarios, Playwright (Chromium/Firefox/WebKit) para comportamiento y axe.
 
@@ -12,9 +12,9 @@
 
 ## Global Constraints
 
-- Repo de trabajo: `~/PROJECT/design-system` (rama por fase). **No tocar** `design-system-docs/`, `design-system-src/` ni `ds-reports/`; los documentos de auditoría son solo lectura.
+- Repo de trabajo: `design-system` (rama por fase). **No tocar** `design-system-docs/`, `design-system-src/` ni `ds-reports/`; los documentos de auditoría son solo lectura.
 - Usar Node local: `export PATH=$HOME/.local/node/bin:$PATH` (Node 22.22+ para Playwright/validate).
-- Presupuestos (`npm run size`): CSS ≤ 200 KiB gzip (base 185,6), JS ≤ 78 KiB gzip (base 75,5), tarball ≤ 400 KiB, desempaquetado ≤ 1,5 MiB. No añadir dependencias runtime ni de desarrollo.
+- Presupuestos (`npm run size`): CSS ≤ 200 KiB gzip (base 185,6), JS ≤ 84 KiB gzip (base 77,4 tras `pane-resize`), tarball ≤ 400 KiB, desempaquetado ≤ 1,5 MiB. No añadir dependencias runtime ni de desarrollo.
 - CSS nativo sin build. `@media` no admite `var()`: los tokens de breakpoint publican el contrato (600/840/1200/1600 px) y las media queries usan los literales alineados; los tests unitarios lo comprueban.
 - Valores exactos del traspaso: breakpoints compact <600, medium 600–839, expanded 840–1199, large 1200–1599, extra-large ≥1600; target 48×48; densidad −4 dp por paso (0/−1/−2/−3); capas de estado hover 8 %, foco 10 %, pulsado 10 %, arrastrado 16 %; panes fijos 360 dp y 412 dp en extra-large; supporting pane 360 dp; side sheet máx. 400 dp; márgenes de página 16 compacto / 24 desde medium; gap de rail 24 dp; toolbar vertical 64 px; bottom sheet despegada 16 px del borde.
 - No romper APIs públicas existentes (`--m3-*`, clases `m3-*`, `--md-sys-*`); los cambios son aditivos salvo correcciones visuales acordadas.
@@ -1026,7 +1026,7 @@ Verificar tras el workflow: `npm view @gustavogalveza/design-system@0.20.0 versi
 
 ## Fuera de alcance de este plan
 
-- **Behavior de resize de panes**: requiere JS nuevo; el presupuesto JS queda en 75,5/78 KiB y no se amplía en este plan. Se documenta el contrato para que el consumidor conecte puntero/teclado sobre `.m3-drag-handle` y `.m3-pane--fixed` con `--m3-pane-width`.
+- **Behavior de resize de panes**: implementado en Fase 1 como `src/behaviors/pane-resize.js` con `.m3-pane-resizer`; el presupuesto JS sube a 84 KiB gzip.
 - **Data table y canonical examples demo** (feed/list-detail/supporting pane): capa Producto/P3; se documenta la composición con Checkbox/List/Side sheet en una iteración posterior si se pide.
 - **Paleta dinámica MCU / generador reproducible**: la paleta de referencia se deriva de los valores existentes; no se añade `@material/material-color-utilities` ni se cambia el algoritmo de generación.
 - **Platform watches/XR**: sin equivalente web; se mantienen como `No aplica` en la auditoría.
