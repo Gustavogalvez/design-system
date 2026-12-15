@@ -362,12 +362,13 @@
   cursor: not-allowed;
 }
 
-/* Por debajo de 360 px las acciones del cuerpo se apilan a ancho completo,
-   con la confirmación arriba y el descarte debajo (orden visual de M3). Solo
-   las del bloque `__actions`: la app bar y el pie miden lo que su etiqueta. */
+/* Por debajo de 360 px las acciones del cuerpo se apilan a ancho completo en
+   el mismo orden que el DOM (descarte arriba, confirmación abajo), para que
+   la lectura y el orden de tabulación coincidan. Solo las del bloque
+   `__actions`: la app bar y el pie miden lo que su etiqueta. */
 @media (width < 360px) {
   .m3-dialog__actions {
-    flex-direction: column-reverse;
+    flex-direction: column;
     align-items: stretch;
   }
 

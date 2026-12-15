@@ -74,6 +74,31 @@ test("densidad: los cuatro componentes bajan 4 px por paso, con su altura real",
   }
 });
 
+test("densidad: el target del segmento mide 48 en todos los pasos", async ({
+  page,
+}) => {
+  await page.goto("/preview/segmented-button.html", { waitUntil: "networkidle" });
+  const segment = page.locator(".m3-segmented-button__segment").first();
+  for (const [level] of STEPS) {
+    await setDensity(page, level);
+    const hit = await segment.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const at = (y) => {
+        const target = document.elementFromPoint(cx, y);
+        return target === el || el.contains(target);
+      };
+      return { above: at(cy - 22), below: at(cy + 22), outside: at(cy + 30) };
+    });
+    expect(hit, `densidad ${level}`).toEqual({
+      above: true,
+      below: true,
+      outside: false,
+    });
+  }
+});
+
 test("densidad: con el texto al 200 % el paso sigue siendo 4 px", async ({
   page,
 }) => {

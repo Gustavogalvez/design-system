@@ -40,3 +40,22 @@ test("button: el target de puntero fino cubre 44 px de alto", async ({
   expect(point.inside).toBe(true);
   expect(point.outside).toBe(false);
 });
+
+test("dialog: a 320 px las acciones siguen el orden del DOM", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/preview/dialog.html", { waitUntil: "networkidle" });
+  await page.locator('[data-dialog="#basico-2"]').click();
+  const dialog = page.locator("#basico-2");
+  await expect(dialog).toBeVisible();
+  const actions = dialog.locator(".m3-dialog__action");
+  const firstBox = await actions.nth(0).boundingBox();
+  const secondBox = await actions.nth(1).boundingBox();
+  expect(firstBox.y).toBeLessThan(secondBox.y);
+  expect(
+    await dialog
+      .locator(".m3-dialog__actions")
+      .evaluate((el) => getComputedStyle(el).flexDirection),
+  ).toBe("column");
+});

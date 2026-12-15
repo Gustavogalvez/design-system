@@ -10,6 +10,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 - Button conserva el padding vertical al 200 % del texto, amplía su target a
   44 px con puntero fino (48 con coarse), aísla la capa de estado con
   `z-index: -1` y alinea el pulsado al 10 % junto con Icon button y Dialog.
+- Dialog apila las acciones a <360 px en el orden del DOM (sin
+  `column-reverse`); Segmented button mantiene target 48×48 en densidad
+  −1/−2/−3.
 
 ### Añadido
 

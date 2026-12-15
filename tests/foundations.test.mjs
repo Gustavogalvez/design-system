@@ -53,4 +53,21 @@ test("Button amplía el target a 44 px en puntero fino y 48 en coarse", () => {
   );
 });
 
+test("Dialog apila acciones sin invertir el orden del DOM", () => {
+  const css = component("dialog");
+  assert.doesNotMatch(css, /column-reverse/);
+  assert.match(
+    css,
+    /@media \(width < 360px\)\s*\{[\s\S]*?\.m3-dialog__actions\s*\{[^}]*flex-direction:\s*column\b/s,
+  );
+});
+
+test("Segmented button mantiene target 48 con densidad", () => {
+  const css = component("segmented-button");
+  assert.match(
+    css,
+    /\.m3-segmented-button__segment::after\s*\{[^}]*inset-block:\s*calc\(\(100% - 48px\) \/ 2\)/s,
+  );
+});
+
 
