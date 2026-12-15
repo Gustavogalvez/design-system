@@ -226,6 +226,20 @@
           padding: var(--space-4);
         }
       }
+
+      /* A ≤30rem reflow ya hace crecer la cáscara y envuelve el contenido. El
+         drawer y el contenido no deben estirarse a la altura fija ni
+         recortarse: si no, la segunda fila cae fuera y el texto pierde el
+         fondo del panel. */
+      @media (max-width: 30rem) {
+        .theme-panel .shell--compact > .m3-navigation-drawer {
+          block-size: auto;
+        }
+
+        .theme-panel .shell--compact .shell__content {
+          overflow: visible;
+        }
+      }
     </style>
       <link rel="stylesheet" href="../src/contrast.css" />
       <link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin />

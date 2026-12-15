@@ -439,6 +439,9 @@ export function initTooltip(root) {
       anchor.removeEventListener("mouseleave", onLeave);
       anchor.removeEventListener("focusin", onFocusIn);
       anchor.removeEventListener("focusout", onFocusOut);
+      anchor.removeEventListener("pointerdown", onPointerDown);
+      anchor.removeEventListener("pointerup", onPointerUp);
+      doc.removeEventListener("pointerdown", onDocumentPointerDown, true);
       doc.removeEventListener("keydown", onKeyDown);
       view.removeEventListener("scroll", onViewportChange, true);
       view.removeEventListener("resize", onViewportChange);
@@ -466,6 +469,34 @@ export function initTooltip(root) {
       other.anchor.classList.add(DISMISSED_CLASS);
       other.dismissed = true;
     }
+  }
+
+  /* En táctil no existe `:hover` y el toque no marca `:focus-visible`: la
+     burbuja se abre con un toque corto en el anclaje y se cierra al tocar
+     fuera o con `Esc`. El umbral evita abrirla al terminar un scroll. */
+  let touchStart = null;
+
+  function onPointerDown(event) {
+    if (event.pointerType !== "touch") return;
+    touchStart = { x: event.clientX, y: event.clientY };
+  }
+
+  function onPointerUp(event) {
+    if (event.pointerType !== "touch") return;
+    const start = touchStart;
+    touchStart = null;
+    if (!start || instance.destroyed) return;
+    const distance = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+    if (distance > 10) return;
+    if (isShown(instance)) instance.hide();
+    else instance.show();
+  }
+
+  function onDocumentPointerDown(event) {
+    if (event.pointerType !== "touch") return;
+    if (anchor.contains(event.target)) return;
+    if (!anchor.classList.contains(VISIBLE_CLASS)) return;
+    instance.hide();
   }
 
   function onEnter() {
@@ -523,6 +554,9 @@ export function initTooltip(root) {
   anchor.addEventListener("mouseleave", onLeave);
   anchor.addEventListener("focusin", onFocusIn);
   anchor.addEventListener("focusout", onFocusOut);
+  anchor.addEventListener("pointerdown", onPointerDown);
+  anchor.addEventListener("pointerup", onPointerUp);
+  doc.addEventListener("pointerdown", onDocumentPointerDown, true);
   doc.addEventListener("keydown", onKeyDown);
   /* `capture` cubre también los contenedores con scroll propio. */
   view.addEventListener("scroll", onViewportChange, {

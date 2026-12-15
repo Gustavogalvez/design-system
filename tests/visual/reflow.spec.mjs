@@ -18,7 +18,7 @@ const files = [
 test("reflow: 320 px y texto al 200 % sin scroll horizontal", async ({
   page,
 }) => {
-  expect(files).toHaveLength(45);
+  expect(files).toHaveLength(47);
   await page.setViewportSize({ width: 320, height: 800 });
   const fallos = [];
   for (const file of files) {
@@ -59,7 +59,9 @@ test("a tamaño normal la barra, la tabla y el marco del side-sheet no cambian",
     x: Math.round(element.getBoundingClientRect().x),
   }));
   expect(nav.grow).toBe("0");
-  expect(nav.x).toBeGreaterThan(250);
+  // El nav va empujado a la derecha del brand; el umbral no fija un ancho
+  // concreto para no atarse a cada enlace nuevo de la portada.
+  expect(nav.x).toBeGreaterThan(200);
 
   await page.goto("/preview/radio.html", { waitUntil: "networkidle" });
   const table = await page.locator("table").first().evaluate((element) => ({
