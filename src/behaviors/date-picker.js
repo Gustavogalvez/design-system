@@ -46,14 +46,15 @@
  *     </div>
  *   </div>
  *
- * Modal:
+ * Modal (nativo; un `<div>` con los mismos atributos sigue funcionando como
+ * fallback con inert/aria-hidden):
  *
- *   <div class="m3-date-picker-modal" id="cita" data-date-picker-modal>
+ *   <dialog class="m3-date-picker-modal" id="cita" data-date-picker-modal
+ *           aria-labelledby="cita-label">
  *     <div class="m3-date-picker-modal__scrim" data-date-picker-scrim aria-hidden="true"></div>
- *     <div class="m3-date-picker m3-date-picker--modal" role="dialog"
- *          aria-modal="true" aria-labelledby="cita-label"
+ *     <div class="m3-date-picker m3-date-picker--modal"
  *          data-date-picker data-year="…" data-month="…">…</div>
- *   </div>
+ *   </dialog>
  *
  *   <button type="button" data-date-picker-open="cita">Elegir fecha</button>
  *
@@ -197,6 +198,11 @@ export class DatePicker {
       root.closest("[data-date-picker-modal]") ||
       (root.matches("[data-date-picker-modal]") ? root : null);
     this.isModal = Boolean(this.modal);
+    this.nativeDialog = Boolean(
+      this.modal &&
+        typeof HTMLDialogElement !== "undefined" &&
+        this.modal instanceof HTMLDialogElement,
+    );
     this.scrim = this.modal
       ? this.modal.querySelector("[data-date-picker-scrim]")
       : null;
@@ -233,7 +239,14 @@ export class DatePicker {
       this.periodEl.id = `${this.id}-period`;
     }
 
-    if (this.isModal) {
+    if (this.isModal && this.nativeDialog) {
+      if (!this.modal.hasAttribute("aria-labelledby") && this.labelEl) {
+        this.modal.setAttribute("aria-labelledby", this.labelEl.id);
+      }
+      if (!this.modal.hasAttribute("aria-describedby") && this.selectedEl) {
+        this.modal.setAttribute("aria-describedby", this.selectedEl.id);
+      }
+    } else if (this.isModal) {
       root.setAttribute("role", "dialog");
       root.setAttribute("aria-modal", "true");
       if (!root.hasAttribute("tabindex")) root.setAttribute("tabindex", "-1");
@@ -332,7 +345,9 @@ export class DatePicker {
       : viewDate.getMonth();
 
     this.isOpen = this.isModal
-      ? this.modal.classList.contains(OPEN_CLASS)
+      ? this.nativeDialog
+        ? this.modal.hasAttribute("open")
+        : this.modal.classList.contains(OPEN_CLASS)
       : true;
     this._opener = null;
     this._destroyed = false;
@@ -350,6 +365,7 @@ export class DatePicker {
     this._onNextClick = this._onNextClick.bind(this);
     this._onScrimClick = this._onScrimClick.bind(this);
     this._onModalClick = this._onModalClick.bind(this);
+    this._onDialogCancel = this._onDialogCancel.bind(this);
 
     this.grid.addEventListener("click", this._onGridClick);
     this.grid.addEventListener("focusin", this._onGridFocusIn);
@@ -360,6 +376,9 @@ export class DatePicker {
     this.nextButton?.addEventListener("click", this._onNextClick);
     this.scrim?.addEventListener("click", this._onScrimClick);
     this.modal?.addEventListener("click", this._onModalClick);
+    if (this.nativeDialog) {
+      this.modal.addEventListener("cancel", this._onDialogCancel);
+    }
 
     this._render();
     this._syncToggles();
@@ -398,6 +417,9 @@ export class DatePicker {
     this._render();
 
     this.modal.classList.add(OPEN_CLASS);
+    if (this.nativeDialog && !this.modal.open) {
+      this.modal.showModal();
+    }
     this._syncModalState();
     this._syncToggles();
     this._lockScroll();
@@ -417,6 +439,9 @@ export class DatePicker {
 
     this.isOpen = false;
     this.modal.classList.remove(OPEN_CLASS);
+    if (this.nativeDialog && this.modal.open) {
+      this.modal.close();
+    }
     this._syncToggles();
     this._unlockScroll();
 
@@ -548,6 +573,10 @@ export class DatePicker {
     this.nextButton?.removeEventListener("click", this._onNextClick);
     this.scrim?.removeEventListener("click", this._onScrimClick);
     this.modal?.removeEventListener("click", this._onModalClick);
+    if (this.nativeDialog) {
+      this.modal.removeEventListener("cancel", this._onDialogCancel);
+      if (this.modal.open) this.modal.close();
+    }
 
     cancelFocusFrame(this);
     this._unlockScroll();
@@ -646,7 +675,7 @@ export class DatePicker {
   }
 
   _syncModalState() {
-    if (!this.modal || !this.options) return;
+    if (!this.modal || !this.options || this.nativeDialog) return;
     if (this.isOpen) {
       this.modal.removeAttribute("inert");
       this.modal.removeAttribute("aria-hidden");
@@ -993,6 +1022,11 @@ export class DatePicker {
 
   _onScrimClick() {
     if (this.isOpen) this.cancel();
+  }
+
+  _onDialogCancel(event) {
+    event.preventDefault();
+    if (this.isModal && this.isOpen) this.cancel();
   }
 
   _onModalClick(event) {

@@ -249,7 +249,7 @@ y en su preview.
 | Carousel | `.m3-carousel` | `behaviors/carousel.js` |
 | Checkbox | `.m3-checkbox` | nativo |
 | Chip | `.m3-chip` | — |
-| Date picker | `.m3-date-picker` | `behaviors/date-picker.js` |
+| Date picker | `.m3-date-picker` | `behaviors/date-picker.js` (modal `<dialog>` y rejilla) |
 | Dialog | `.m3-dialog` | `behaviors/dialog.js` (scroll) |
 | Divider | `.m3-divider` | — |
 | Drag handle | `.m3-drag-handle` | — |
@@ -804,6 +804,9 @@ initAllMenus(document.querySelector("#mi-zona"));
 
 El diálogo con scroll necesita `behaviors/dialog.js` (se autoinicializa) para
 que el cuerpo sea alcanzable con teclado en WebKit; el CSS solo no lo resuelve.
+El modal del date picker usa `<dialog>` nativo con `showModal()` y `::backdrop`
+transparente (conserva el scrim interior); un `<div data-date-picker-modal>`
+sigue funcionando como fallback.
 
 ### Tipos
 
@@ -868,9 +871,8 @@ Cinco límites son **geométricos**, no defectos de implementación:
 | Menú alineado con el `direction` del documento | `position-area` no refleja el `direction` del propio menú |
 | Dial del time picker con target menor por debajo de 256 px | 12 círculos de 48 no caben en 220 |
 
-Hay además P2 de guía aceptados (rol de Segmented button, modal del Date picker
-con `<div>` en vez de `<dialog>`). Su detalle está documentado en la guía interna
-del componente y no afecta al uso.
+Hay además un P2 de guía aceptado (rol de Segmented button). Su detalle está
+documentado en la guía interna del componente y no afecta al uso.
 
 ### Decisiones y alcance
 

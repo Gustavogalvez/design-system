@@ -167,3 +167,24 @@ test("bottom sheet: variante despegada a 16 px con radio completo", async ({
   expect(state.bottomRight).toBe("28px");
   expect(state.maxInlineSize).toBe("min(640px, 100%)");
 });
+
+test("date picker: modal nativo <dialog> abre en top layer y cierra con Escape", async ({
+  page,
+}) => {
+  await page.goto("/preview/date-picker.html", { waitUntil: "networkidle" });
+  const trigger = page.locator('[data-date-picker-open="dp-live"]').first();
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const dialog = page.locator("dialog.m3-date-picker-modal#dp-live-layer");
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((el) => el.matches(":modal"))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.activeElement?.getAttribute("data-date-picker-open") === "dp-live",
+      ),
+    )
+    .toBe(true);
+});

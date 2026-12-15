@@ -21,6 +21,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
   superior y lógica RTL; el skip-link usa propiedades lógicas.
 - Bottom sheet: variante `.m3-bottom-sheet--detached` (16 px del borde,
   radio completo) para escritorio.
+- Date picker modal migrado a `<dialog>` nativo con `showModal()`/`close()`,
+  `cancel` y `::backdrop` transparente; mantiene el fallback `<div>` con
+  `inert`/`aria-hidden`.
 
 ### Añadido
 
