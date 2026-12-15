@@ -51,6 +51,82 @@ npm run test:ci
 `npm run test:visual` es una puerta local opcional (capturas); no se exige en el
 PR si el render no cambia.
 
+## Suite y puertas de calidad
+
+```bash
+npm test
+npm run lint:js
+npm run lint:css
+npm run validate:html
+npm run size
+npm run test:visual   # capturas + comportamiento en Chromium (puerta local)
+npm run test:matrix   # todo: capturas + comportamiento + axe
+npm run test:ci       # comportamiento + axe en Chromium, Firefox y WebKit
+```
+
+- **Unitarios** (`npm test`, 116 pruebas): roles `fixed`, pares `on-*`, bloque
+  oscuro frente a `prefers-color-scheme`, contenedores retonados, 16 duraciones,
+  curvas spring y fallback, espaciado en `px`, tipografía por rol e idioma,
+  variantes de icono, button group, wavy, formas, ejes variables y time scroll.
+- **`validate:html`**: `html-validate` sobre las 47 páginas. Quedan activas las
+  reglas de estructura, referencias y accesibilidad; se desactivan las de estilo
+  (`void-style`, `doctype-style`, `no-inline-style`, `no-trailing-whitespace`),
+  `prefer-native-element` y `no-redundant-role`. Los 9 avisos de ARIA obsoleta
+  son el tope: uno más rompe la puerta.
+- **Reflow**: recorre las 47 páginas a 320 px con el texto al 200 % y falla si
+  aparece scroll horizontal.
+- **Playwright**: 15 capturas en `chromium-visual` (320/600/1440, claro/oscuro,
+  RTL, 200 %, reduced motion, formas y time picker), comportamiento en
+  Chromium/Firefox/WebKit y axe WCAG 2.1 y 2.2 A/AA en Chromium y WebKit.
+  Matriz completa: **336** pruebas (15 capturas + 155 Chromium + 56 Firefox +
+  110 WebKit); `test:visual` 170; `test:ci` 321. Las capturas viven en
+  `tests/visual/__screenshots__/<motor>/`.
+- **CI** (`.github/workflows/ci.yml`) ejecuta `npm test` y `test:ci` en cada
+  push a `main` y en cada PR. No compara píxeles: las capturas son una puerta
+  local de Chromium (umbral 0.03). Los `color-contrast` incompletos de axe se
+  revisaron píxel a píxel; ver `CONFORMANCE.md`.
+- La suite visual, `validate:html` y `lint:css` requieren Node 22.22+; el
+  paquete CSS sigue funcionando en Node 18.
+
+## Empaquetado
+
+- `@gustavogalveza/design-system/components/<archivo>` y
+  `@gustavogalveza/design-system/behaviors/<archivo>` exponen CSS y behaviors
+  sin pasar por el índice completo.
+- `npm run size` mide el CSS (siguiendo los `@import`), los 24 behaviors y el
+  tarball real de `npm pack`: CSS ≤ 200 KiB gzip, behaviors ≤ 78 KiB, tarball
+  ≤ 400 KiB y desempaquetado ≤ 1,5 MiB.
+- Sin `dist` ni minificado: el paquete es CSS/JS legible y el consumidor
+  minifica. Sin tipos en el paquete: es CSS-only y `publint --strict` valida el
+  empaquetado (`attw` no aplica).
+
+## Publicación
+
+`npm publish` ejecuta `prepublishOnly` → `release:check`: unitarios, lints,
+`size`, matriz, `publint --strict` y `npm pack --dry-run`. El workflow
+`.github/workflows/release.yml` corre lo mismo en cada tag `v*` y publica con
+**Trusted Publishing** (OIDC): pide `id-token: write`, usa Node 24 (npm ≥
+11.5.1) y no guarda tokens de larga duración. En npmjs.com el paquete debe
+tener configurado el publicador de GitHub Actions (`Gustavogalvez/design-system`,
+workflow `release.yml`). La configuración caduca si no publica en 2 días y no se
+puede editar: si algo falla se borra y se crea otra.
+
+El tag se empuja aparte (el workflow se dispara con él); si el tag ya existía
+antes del workflow, hay que moverlo a `main` porque un re-run reutiliza el YAML
+del commit viejo:
+
+```bash
+git switch main && git pull --ff-only
+git push --delete origin vX.Y.Z
+git tag -d vX.Y.Z
+git tag -a vX.Y.Z -m "X.Y.Z — …"
+git push origin vX.Y.Z
+```
+
+Después se crea la GitHub Release con la sección del CHANGELOG. Si npm rechaza
+la publicación, la release se crea con una nota y el run termina en rojo; si la
+versión ya está publicada no se reintenta y la release no lleva nota.
+
 ## Conducta
 
 Sé directo con el código y respetuoso con las personas. Las revisiones señalan
