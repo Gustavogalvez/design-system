@@ -20,12 +20,16 @@ jobs:
           # Trusted Publishing (OIDC) exige npm >= 11.5.1; Node 24 lo trae.
           node-version: 24
           registry-url: https://registry.npmjs.org
+          cache: npm
       - run: npm ci
+      - name: Versión de Playwright
+        id: playwright_version
+        run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Cachear navegadores de Playwright
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: playwright-${{ runner.os }}-${{ steps.playwright_version.outputs.version }}
           restore-keys: |
             playwright-${{ runner.os }}-
       - name: Instalar navegadores
@@ -70,7 +74,9 @@ jobs:
         # Si npm rechaza la publicación, la release se crea igualmente con la
         # nota y el job termina en rojo en el último paso.
         continue-on-error: true
-        run: npm publish --provenance --access public
+        # `release:check` ya corrió justo antes en este job; --ignore-scripts
+        # evita repetirlo otra vez dentro del prepublishOnly.
+        run: npm publish --provenance --access public --ignore-scripts
       - name: Crear o actualizar la release con el CHANGELOG
         env:
           GH_TOKEN: ${{ github.token }}

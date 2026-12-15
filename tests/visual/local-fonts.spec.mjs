@@ -74,7 +74,9 @@ test("todos los iconos de las 47 páginas se pintan como glifo", async ({
   for (const file of files) {
     const externos = [];
     externas(page, externos);
-    await page.goto(`${base}/${file}`, { waitUntil: "networkidle" });
+    // `load` + document.fonts.ready dentro de evaluate: networkidle sumaba
+    // 500 ms por página y superaba el timeout recorriendo las 47 páginas.
+    await page.goto(`${base}/${file}`, { waitUntil: "load" });
     expect(externos, `${file}: peticiones externas`).toEqual([]);
     const malos = await page.evaluate(async () => {
       await document.fonts.ready;

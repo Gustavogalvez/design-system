@@ -8,10 +8,10 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests/visual",
   testMatch: "**/*.spec.mjs",
-  fullyParallel: false,
-  workers: 1,
+  fullyParallel: true,
+  workers: process.env.CI ? 4 : undefined,
   retries: 0,
-  reporter: "list",
+  reporter: process.env.CI ? "dot" : "list",
   snapshotPathTemplate:
     "{testDir}/__screenshots__/{projectName}/{testFileName}/{arg}{ext}",
   use: {
