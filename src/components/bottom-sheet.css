@@ -33,6 +33,12 @@
   --m3-bottom-sheet-handle-height: 4px; /* DockedDragHandleHeight 4.0.dp */
   /* Target horizontal: la barra de 32 más 8 de aire a cada lado. */
   --m3-bottom-sheet-handle-target: 48px;
+  /* Topes del arrastre: hueco superior que se respeta al crecer y altura
+   * mínima al encoger. Configurables por hoja; el behavior los lee al iniciar
+   * el gesto. */
+  --m3-bottom-sheet-drag-max-gap: 56px;
+  --m3-bottom-sheet-drag-min-block-size: 160px;
+  --m3-bottom-sheet-drag-floor: 120px;
   /* Área del handle en el kit: 16 + 4 + 16 = 36. Es también el target
      vertical: el target no puede medir 48 de alto sin invadir la cabecera,
      que empieza justo a 36 (ver el bloque «Drag handle»). */
@@ -207,6 +213,16 @@
   }
 }
 
+/* Mientras se arrastra, el desplazamiento y el alto siguen al puntero sin
+   transición; al soltar se retira la clase y el snap vuelve a animarse. */
+.m3-bottom-sheet--modal.m3-bottom-sheet--dragging {
+  transition: none;
+}
+
+.m3-bottom-sheet--dragging .m3-bottom-sheet__handle:is(button) {
+  cursor: grabbing;
+}
+
 /* --- Capa modal: contenedor + scrim --------------------------------------
    El rol de diálogo vive en la hoja, no aquí: el scrim es decorativo. La
    capa se enciende con `--open`. Cerrada no intercepta el puntero y la hoja
@@ -321,9 +337,11 @@
 .m3-bottom-sheet__handle:is(button) {
   border-radius: var(--md-sys-shape-corner-full);
   font: inherit;
-  cursor: pointer;
+  cursor: grab;
   isolation: isolate;
-  touch-action: manipulation;
+  /* El arrastre vertical no debe iniciar el scroll de la página. */
+  touch-action: none;
+  user-select: none;
   transition: color var(--md-sys-motion-effects-fast);
 }
 

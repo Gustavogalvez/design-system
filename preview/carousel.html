@@ -251,7 +251,8 @@
         <p class="m3-type-body-medium hint">
           Un elemento grande por vista —316 × 204 en 412, el 83,16 % del contenido— con el
           siguiente asomando 56. Radio 28 y <code>scroll-snap-stop: always</code>: se
-          recorre de uno en uno. Los puntos y las flechas son enlaces ancla —sin JS— y su
+          recorre de uno en uno. Los puntos son enlaces ancla y el behavior marca con
+          <code>aria-current</code> el visible; las flechas también son enlaces ancla. La
           caja táctil mide 48. Aquí el alto sube a 320 porque la página es ancha; el valor
           del kit (204) es el de por defecto.
         </p>
@@ -1103,9 +1104,13 @@
             <code>&lt;button&gt;</code> manteniendo las clases.
           </p>
           <p>
-            Necesitan JavaScript: avance automático, sincronizar los puntos y las flechas al
-            desplazar a mano, el morphing de tamaño y el parallax. El CSS no los incluye y el
-            navegador no los puede resolver solo.
+            <code>behaviors/carousel.js</code> mantiene <code>aria-current</code> en el punto
+            del elemento visible (también en RTL y con hero centrado) y lo restaura al
+            destruirse. El parallax de la imagen son animaciones ligadas al scroll
+            (<code>animation-timeline: view(inline)</code>), con el desplazamiento invertido en
+            RTL y apagadas con <code>prefers-reduced-motion</code>. Siguen necesitando
+            JavaScript el avance automático, el morphing de tamaño y un «siguiente» que dependa
+            de la posición actual.
           </p>
           <p>
             Con <code>prefers-reduced-motion</code> se apagan el scroll suave y la escala de
