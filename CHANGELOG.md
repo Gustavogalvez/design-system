@@ -17,6 +17,8 @@ y versionado [SemVer](https://semver.org/lang/es/).
   publican `--dragging`; Card añade selección (`aria-selected`/`--selected`),
   translucidez al arrastrar (`--m3-card-dragged-opacity`) y clases opt-in
   `--drop-target`/`--drop-invalid`.
+- `.m3-icon--directional` espeja iconos en RTL; App bar suma safe-area
+  superior y lógica RTL; el skip-link usa propiedades lógicas.
 
 ### Añadido
 

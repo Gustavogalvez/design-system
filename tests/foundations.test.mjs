@@ -104,4 +104,44 @@ test("Card añade selección, translucidez y destinos de drop", () => {
   assert.match(css, /\.m3-card--drop-invalid\s*\{[^}]*cursor:\s*not-allowed/s);
 });
 
+test("Icon direccional se espeja en RTL", () => {
+  const icons = readFileSync(new URL("../src/icons.css", import.meta.url), "utf8");
+  assert.match(
+    icons,
+    /\[dir="rtl"\]\s+\.m3-icon--directional\s*\{[^}]*transform:\s*scaleX\(-1\)/s,
+  );
+});
+
+test("App bar suma safe-area superior y respeta RTL", () => {
+  const appBar = component("app-bar");
+  assert.match(
+    appBar,
+    /padding-block-start:\s*max\(var\(--m3-app-bar-padding-block\),\s*env\(safe-area-inset-top,\s*0px\)\)/,
+  );
+  assert.match(
+    appBar,
+    /--m3-app-bar-safe-inline-start:\s*env\(safe-area-inset-left,\s*0px\)/,
+  );
+  assert.match(
+    appBar,
+    /--m3-app-bar-safe-inline-end:\s*env\(safe-area-inset-right,\s*0px\)/,
+  );
+  assert.match(
+    appBar,
+    /\[dir="rtl"\]\s+\.m3-app-bar\s*\{[^}]*--m3-app-bar-safe-inline-start:\s*env\(safe-area-inset-right/s,
+  );
+  assert.match(
+    appBar,
+    /padding-inline:\s*max\(var\(--m3-app-bar-leading-space\),\s*var\(--m3-app-bar-safe-inline-start\)\)/,
+  );
+});
+
+test("skip-link usa propiedades lógicas", () => {
+  const base = readFileSync(new URL("../src/base.css", import.meta.url), "utf8");
+  const block = base.match(/\.skip-link\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(block, /inset-block-start:\s*var\(--space-2\)/);
+  assert.match(block, /inset-inline-start:\s*var\(--space-2\)/);
+  assert.doesNotMatch(block, /\b(?:top|left):/);
+});
+
 

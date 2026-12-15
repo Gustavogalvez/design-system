@@ -591,6 +591,10 @@ Límites y equivalencias:
 </header>
 ```
 
+La barra suma `env(safe-area-inset-top)` al padding superior y usa áreas
+seguras lógicas (en RTL intercambia inicio/fin). La flecha de volver lleva
+`m3-icon--directional` para espejarse en RTL.
+
 `--collapse` baja medium/large flexible de 112/120 a 64 al desplazar. El
 behavior mide el scroll, escribe `--m3-app-bar-collapse` y
 `--m3-app-bar-title-alpha`, alterna `aria-hidden` entre las dos copias del
@@ -737,7 +741,8 @@ Ejes variables: `--md-sys-typescale-axis-{grade,width,slant}` (GRAD
 −200..150, wdth 25..151, slnt −10..0) y utilidades `m3-type-axis--grade-low|high`, `--width-narrow|wide` y
 `--slanted`; el consumidor debe servir Roboto Flex con esos ejes.
 Iconos: `m3-icon` + `--18|20|24|32|40|48`, `--filled`, `--rounded` y `--sharp`;
-el `GRAD` baja a −25 en modo oscuro y la baseline se compensa un 11,5 %.
+`--directional` espeja el icono bajo `[dir="rtl"]` (flechas de volver/avanzar).
+El `GRAD` baja a −25 en modo oscuro y la baseline se compensa un 11,5 %.
 
 #### Movimiento
 

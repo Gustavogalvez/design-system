@@ -127,3 +127,18 @@ test("list y chip: la clase dragging aplica la capa del 16 %", async ({
     )
     .toBeCloseTo(0.16, 2);
 });
+
+test("app bar: icono direccional se espeja en RTL", async ({ page }) => {
+  await page.goto("/preview/app-bar.html", { waitUntil: "networkidle" });
+  const icon = page.locator(".m3-icon--directional").first();
+  await expect(icon).toBeVisible();
+  expect(
+    await icon.evaluate((el) => getComputedStyle(el).transform),
+  ).toBe("none");
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+  });
+  await expect
+    .poll(async () => icon.evaluate((el) => getComputedStyle(el).transform))
+    .toBe("matrix(-1, 0, 0, 1, 0, 0)");
+});

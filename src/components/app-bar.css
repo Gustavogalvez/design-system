@@ -15,6 +15,9 @@
   --m3-app-bar-height: 64px; /* AppBarSmall ContainerHeight 64.0.dp */
   --m3-app-bar-leading-space: var(--space-1); /* LeadingSpace 4.0.dp */
   --m3-app-bar-trailing-space: var(--space-1); /* TrailingSpace 4.0.dp */
+  /* Áreas seguras lógicas: en RTL el inicio es el borde derecho. */
+  --m3-app-bar-safe-inline-start: env(safe-area-inset-left, 0px);
+  --m3-app-bar-safe-inline-end: env(safe-area-inset-right, 0px);
   --m3-app-bar-icon-size: 24px; /* IconSize 24.0.dp */
   --m3-app-bar-icon-button-size: 48px; /* target interactivo 48; la capa mide 40 */
   --m3-app-bar-state-layer-size: 40px; /* State layer 40.0.dp */
@@ -57,12 +60,13 @@
   inline-size: 100%;
   min-block-size: var(--m3-app-bar-height);
   padding-block: var(--m3-app-bar-padding-block);
+  padding-block-start: max(var(--m3-app-bar-padding-block), env(safe-area-inset-top, 0px));
   /* Las muescas laterales (móvil en horizontal) no deben tapar el botón de
      navegación ni la última acción. En pantallas sin muesca, `env()` vale 0 y
      quedan los 4 de Leading/TrailingSpace. */
   padding-inline:
-    max(var(--m3-app-bar-leading-space), env(safe-area-inset-left, 0px))
-    max(var(--m3-app-bar-trailing-space), env(safe-area-inset-right, 0px));
+    max(var(--m3-app-bar-leading-space), var(--m3-app-bar-safe-inline-start))
+    max(var(--m3-app-bar-trailing-space), var(--m3-app-bar-safe-inline-end));
   border-radius: var(--md-sys-shape-corner-none); /* ContainerShape CornerNone */
   background-color: var(--md-sys-color-surface); /* Surface en reposo */
   /* Nivel 0 explícito: la transición necesita un valor de partida, no `none`
@@ -132,6 +136,7 @@
   grid-template-areas: "leading search actions";
   grid-template-columns: auto minmax(0, 1fr) auto;
   padding-block: var(--space-1);
+  padding-block-start: max(var(--space-1), env(safe-area-inset-top, 0px));
 }
 
 .m3-app-bar--with-search .m3-app-bar__search {
@@ -198,6 +203,10 @@
   padding-block:
     calc(var(--space-2) * (1 - var(--m3-app-bar-collapse)))
     calc(var(--space-3) * (1 - var(--m3-app-bar-collapse)));
+  padding-block-start: max(
+    calc(var(--space-2) * (1 - var(--m3-app-bar-collapse))),
+    env(safe-area-inset-top, 0px)
+  );
   row-gap: calc(var(--m3-app-bar-row-gap) * (1 - var(--m3-app-bar-collapse)));
   grid-template-rows:
     calc(
@@ -530,6 +539,13 @@
   .m3-app-bar__icon-button .m3-icon {
     transition: none;
   }
+}
+
+/* En RTL el inicio es el borde derecho: se intercambian las áreas seguras
+   físicas para que el padding lógico siga al inicio/fin real. */
+[dir="rtl"] .m3-app-bar {
+  --m3-app-bar-safe-inline-start: env(safe-area-inset-right, 0px);
+  --m3-app-bar-safe-inline-end: env(safe-area-inset-left, 0px);
 }
 
 /* --- Alto contraste ------------------------------------------------------
