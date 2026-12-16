@@ -19,12 +19,12 @@ test("reflow: 320 px y texto al 200 % sin scroll horizontal", async ({
   page,
 }) => {
   test.setTimeout(60_000);
-  expect(files).toHaveLength(47);
+  expect(files).toHaveLength(48);
   await page.setViewportSize({ width: 320, height: 800 });
   const fallos = [];
   for (const file of files) {
     // `load` + fuentes listas: `networkidle` añadía 500 ms por página y con
-    // 47 páginas superaba el timeout del test al paralelizar los workers.
+    // 48 páginas superaba el timeout del test al paralelizar los workers.
     const response = await page.goto(`/${file}`, { waitUntil: "load" });
     expect(response?.status(), file).toBe(200);
     await page.evaluate(() => document.fonts.ready);

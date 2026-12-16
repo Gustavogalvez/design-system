@@ -1,6 +1,6 @@
 /*
  * Reflow de la demo (WCAG 1.4.10 y 1.4.4). Se enlaza al final del <head> de
- * las 45 páginas, después de los estilos propios de cada preview.
+ * todas las previews, después de los estilos propios de cada una.
  *
  * - Los elementos pueden encogerse por debajo de su ancho de contenido y las
  *   palabras largas se parten.
