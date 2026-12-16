@@ -95,7 +95,7 @@
   }
 }
 
-@media (width < 840px) {
+@media (width < 1200px) {
   .top-link--optional {
     display: none;
   }

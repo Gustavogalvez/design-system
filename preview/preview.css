@@ -158,7 +158,7 @@ body {
   inline-size: 100%;
   max-inline-size: var(--pv-max-width);
   margin-inline: auto;
-  padding-inline: var(--md-sys-layout-margin);
+  padding-inline: clamp(var(--md-sys-layout-margin), 5vw, var(--space-7));
   padding-block: var(--space-5) var(--space-8);
   min-inline-size: 0;
   box-sizing: border-box;
@@ -270,16 +270,29 @@ body {
   color: var(--md-sys-color-on-surface-variant);
 }
 
-.pv-section {
+.pv-section,
+.pv-content > section {
   display: grid;
   gap: var(--space-4);
   min-inline-size: 0;
 }
 
-.pv-section + .pv-section {
+.pv-section + .pv-section,
+.pv-content > section + section {
   margin-block-start: var(--space-7);
   padding-block-start: var(--space-6);
   border-block-start: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.pv-content h1,
+.pv-content h2,
+.pv-content h3,
+.pv-content p {
+  margin-block-start: 0;
+}
+
+.pv-content > section > h2:first-child {
+  margin-block-start: 0;
 }
 
 .pv-section-head {

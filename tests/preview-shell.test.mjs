@@ -18,7 +18,23 @@ const existingCss = () =>
   });
 
 // Crece por lotes en las Tareas 4–9; la Tarea 10 exige las 45 páginas.
-const migratedPages = [];
+const migratedPages = [
+  "button.html",
+  "icon-button.html",
+  "fab.html",
+  "extended-fab.html",
+  "fab-menu.html",
+  "button-group.html",
+  "segmented-button.html",
+  "split-button.html",
+  "chip.html",
+  "field.html",
+  "search.html",
+  "checkbox.html",
+  "radio.html",
+  "switch.html",
+  "slider.html",
+];
 
 test("existe la capa compartida del shell y preview-shell.js cumple el contrato", () => {
   const css = read("preview/preview.css");
