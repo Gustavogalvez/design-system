@@ -120,7 +120,7 @@ test("galería: iframe de Menu sin chrome y sincroniza tema", async ({ page }) =
     tocLinks: 0,
     api: true,
   });
-  await page.locator("[data-gallery-theme]").click();
+  await page.locator(".detail-pane [data-gallery-theme]").click();
   await expect
     .poll(() => child.evaluate(() => document.documentElement.dataset.mode))
     .toBe("light");
@@ -205,6 +205,72 @@ test("portada: las cifras conservan su rejilla de 2/4 columnas", async ({ page }
     expect(state.gap, `ancho ${width}`).toBe("12px");
     expect(state.rows, `ancho ${width}`).toBe(Math.ceil(state.items / cols));
   }
+});
+
+test("portada: las formas del hero tienen tamaño y posición propios", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  const shapes = await page.evaluate(() =>
+    [...document.querySelectorAll(".pv-hero .pv-shape")].map((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        width: Math.round(rect.width),
+        x: Math.round(rect.left),
+        y: Math.round(rect.top),
+      };
+    }),
+  );
+  expect(shapes).toHaveLength(3);
+  for (const shape of shapes) expect(shape.width).toBeGreaterThanOrEqual(70);
+  expect(new Set(shapes.map((shape) => `${shape.x},${shape.y}`)).size).toBe(3);
+});
+
+test("RTL: el código conserva el orden lógico", async ({ page }) => {
+  await page.goto("/preview/button.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+  });
+  const codeDirections = await page.evaluate(() => ({
+    block: getComputedStyle(document.querySelector("pre.code")).direction,
+    inline: getComputedStyle(document.querySelector("main p code")).direction,
+  }));
+  expect(codeDirections).toEqual({ block: "ltr", inline: "ltr" });
+
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+  });
+  expect(
+    await page
+      .locator("[data-landing-start]")
+      .evaluate((element) => getComputedStyle(element).direction),
+  ).toBe("ltr");
+});
+
+test("galería: tema accesible en compacto y RTL heredado por el iframe", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/gallery.html", { waitUntil: "networkidle" });
+  const listToggle = page.locator(".list-theme");
+  const detailToggle = page.locator(".detail-pane [data-gallery-theme]");
+  await expect(listToggle).toBeVisible();
+  await expect(detailToggle).toBeHidden();
+  await listToggle.click();
+  expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+  await expect(listToggle).toHaveAttribute("aria-pressed", "false");
+
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await expect(listToggle).toBeHidden();
+  await expect(detailToggle).toBeVisible();
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+  });
+  await page.locator('[data-gallery-item][data-id="menu"]').click();
+  const frame = page.locator("[data-gallery-frame]");
+  await expect
+    .poll(() => frame.evaluate((element) => element.contentDocument?.documentElement.dir))
+    .toBe("rtl");
 });
 
 test("shell: geometría de contenido igual en directo y embebido", async ({
@@ -367,7 +433,7 @@ test("galería: iframe embebido, tema y reflow", async ({ page }) => {
     "href",
     "./preview/menu.html",
   );
-  const toggle = page.locator("[data-gallery-theme]");
+  const toggle = page.locator(".detail-pane [data-gallery-theme]");
   await expect(toggle).toHaveClass(/pv-theme-toggle/);
   expect(
     await toggle

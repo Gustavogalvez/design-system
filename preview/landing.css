@@ -144,21 +144,21 @@
   z-index: 1;
 }
 
-.pv-hero .pv-shape--burst {
+.pv-hero .m3-shape--burst {
   --m3-shape-size: clamp(140px, 24vw, 260px);
   inset-block-start: calc(-1 * var(--space-7));
   inset-inline-end: calc(-1 * var(--space-6));
   opacity: 0.16;
 }
 
-.pv-hero .pv-shape--circle {
+.pv-hero .m3-shape--circle {
   --m3-shape-size: clamp(100px, 16vw, 170px);
   inset-block-end: calc(-1 * var(--space-6));
   inset-inline-start: 42%;
   opacity: 0.12;
 }
 
-.pv-hero .pv-shape--diamond {
+.pv-hero .m3-shape--diamond {
   --m3-shape-size: 72px;
   inset-block-start: 28%;
   inset-inline-start: var(--space-4);
