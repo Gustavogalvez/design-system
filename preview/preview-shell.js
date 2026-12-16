@@ -1,0 +1,140 @@
+/* Shell de documentación — Material 3 Expressive (demo-only, no npm).
+ * Script clásico en <head>: detecta embebido y aplica el tema antes del
+ * primer pintado; el resto se inicializa cuando el DOM está listo. */
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "gallery-mode";
+  var root = document.documentElement;
+  var params = new URLSearchParams(window.location.search);
+  var embedded =
+    params.get("embed") === "1" || window.self !== window.top;
+
+  if (embedded) root.setAttribute("data-embedded", "true");
+
+  function validMode(value) {
+    return value === "light" || value === "dark" ? value : null;
+  }
+
+  function readStoredMode() {
+    try {
+      return validMode(localStorage.getItem(STORAGE_KEY));
+    } catch {
+      return null;
+    }
+  }
+
+  function writeStoredMode(mode) {
+    try {
+      localStorage.setItem(STORAGE_KEY, mode);
+    } catch {
+      /* almacenamiento bloqueado: el modo vive en memoria y en data-mode */
+    }
+  }
+
+  var mode =
+    readStoredMode() ||
+    validMode(root.dataset.mode) ||
+    "dark";
+  root.dataset.mode = mode;
+
+  function syncToggles() {
+    var dark = mode === "dark";
+    var toggles = document.querySelectorAll("[data-pv-theme]");
+    for (var i = 0; i < toggles.length; i += 1) {
+      var toggle = toggles[i];
+      toggle.setAttribute("aria-pressed", String(dark));
+      toggle.setAttribute("aria-label", "Modo oscuro");
+      toggle.title = dark ? "Tema oscuro" : "Tema claro";
+      var icon = toggle.querySelector(".m3-icon");
+      if (icon) icon.textContent = dark ? "light_mode" : "dark_mode";
+    }
+  }
+
+  function setMode(next) {
+    var normalized = validMode(next);
+    if (!normalized) return mode;
+    mode = normalized;
+    root.dataset.mode = mode;
+    writeStoredMode(mode);
+    syncToggles();
+    document.dispatchEvent(
+      new CustomEvent("m3-preview-mode", { detail: { mode: mode } }),
+    );
+    return mode;
+  }
+
+  function toggleMode() {
+    return setMode(mode === "dark" ? "light" : "dark");
+  }
+
+  window.M3Preview = {
+    getMode: function () {
+      return mode;
+    },
+    setMode: setMode,
+    toggleMode: toggleMode,
+  };
+
+  function buildToc() {
+    if (embedded) return;
+    var container = document.querySelector("[data-pv-toc]");
+    if (!container) return;
+    var headings = document.querySelectorAll("main h2");
+    if (!headings.length) {
+      container.textContent = "";
+      return;
+    }
+
+    var heading = document.createElement("p");
+    heading.className = "pv-toc__title m3-type-label-large";
+    heading.textContent = "En esta página";
+    var list = document.createElement("ul");
+
+    for (var i = 0; i < headings.length; i += 1) {
+      var source = headings[i];
+      if (!source.id) {
+        var n = i + 1;
+        var id = "pv-seccion-" + n;
+        while (document.getElementById(id)) {
+          n += 1;
+          id = "pv-seccion-" + n;
+        }
+        source.id = id;
+      }
+      var item = document.createElement("li");
+      var link = document.createElement("a");
+      link.href = "#" + source.id;
+      link.textContent = (source.textContent || "").trim();
+      item.appendChild(link);
+      list.appendChild(item);
+    }
+
+    container.textContent = "";
+    container.appendChild(heading);
+    container.appendChild(list);
+  }
+
+  function bindToggles() {
+    var toggles = document.querySelectorAll("[data-pv-theme]");
+    for (var i = 0; i < toggles.length; i += 1) {
+      var toggle = toggles[i];
+      if (toggle.dataset.pvThemeBound === "true") continue;
+      toggle.dataset.pvThemeBound = "true";
+      toggle.addEventListener("click", toggleMode);
+    }
+    syncToggles();
+  }
+
+  function start() {
+    bindToggles();
+    buildToc();
+    root.dataset.mode = mode;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+})();

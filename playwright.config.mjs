@@ -51,6 +51,7 @@ export default defineConfig({
         "**/a11y-overlays.spec.mjs",
         "**/preview-a11y.spec.mjs",
         "**/preview-m3.spec.mjs",
+        "**/preview-redesign.spec.mjs",
         "**/drag-handle.spec.mjs",
         "**/contrast.spec.mjs",
         "**/dialog-scroll.spec.mjs",
@@ -101,6 +102,7 @@ export default defineConfig({
         "**/behavior-coverage.spec.mjs",
         "**/layout.spec.mjs",
         "**/foundations.spec.mjs",
+        "**/preview-redesign.spec.mjs",
       ],
     },
     {
@@ -125,6 +127,7 @@ export default defineConfig({
         "**/behavior-coverage.spec.mjs",
         "**/layout.spec.mjs",
         "**/foundations.spec.mjs",
+        "**/preview-redesign.spec.mjs",
       ],
     },
   ],
