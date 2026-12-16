@@ -20,6 +20,10 @@ y versionado [SemVer](https://semver.org/lang/es/).
 - Targets con puntero fino: chip y acciones de Dialog/Date picker amplían su
   `::after` a 44 px (`pointer: fine`) y mantienen 48 con `pointer: coarse`.
 - Split button: el toggle usa `--state-pressed` (10 %) en `:active`.
+- Previews: portada con rejilla de cifras 2/4 y formas del hero propias;
+  toggle de tema accesible en la galería compacta; código y literales técnicos
+  en orden lógico LTR dentro de documentos RTL; propagación de `dir` al iframe
+  embebido.
 
 ### Añadido
 
@@ -49,13 +53,20 @@ y versionado [SemVer](https://semver.org/lang/es/).
   material-color-utilities, tabla de pares mínimos ≥4.5:1, formato CSS como
   único soportado, tabla de datos con List + Checkbox, contrato de swipe/arrastre,
   señales de estado aceptadas y extensiones `disabled` de Tabs/FAB.
+- Rediseño del área `/preview` con Material 3 Expressive: portada, galería y
+  45 previews con shell compartido (`preview/preview.css`,
+  `preview/landing.css`, `preview/gallery.css`, `preview/preview-shell.js`),
+  tema persistente, índice «En esta página», modo embebido `?embed=1` para la
+  galería y fixture aislado en `preview/visual.html`. Lint de `preview/` y
+  cobertura en `tests/preview-shell.test.mjs`,
+  `tests/visual/preview-redesign.spec.mjs` y `tests/visual/a11y-light.spec.mjs`.
 
 ### Verificación
 
-- `npm test` → 164/164; `npm run test:ci` → 448 pasan, 4 omitidos;
-  `npm run test:visual` → 15 capturas + 207 Chromium; lints, `validate:html`
-  (9 warnings) y `size` (CSS 191,9/200 KiB · JS 81,2/84 KiB · npm 361,2/400 KiB
-  · 106 ficheros) en verde; `verificar-auditoria.py` y
+- `npm test` → 171/171; `npm run test:ci` → 598 pasan, 4 omitidos (602);
+  `npm run test:visual` → 15 capturas + 273 Chromium (288); lints,
+  `validate:html` (9 warnings) y `size` (CSS 191,9/200 KiB · JS 81,2/84 KiB ·
+  npm 361,6/400 KiB · 106 ficheros) en verde; `verificar-auditoria.py` y
   `verificar-traspaso.py` en 0 errores/ausentes.
 
 ### CI

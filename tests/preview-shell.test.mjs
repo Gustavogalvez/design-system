@@ -141,8 +141,9 @@ test("preview/*.css no usan colores literales ni propiedades físicas", () => {
 test("las páginas migradas cumplen el contrato del shell", () => {
   for (const name of migratedPages) {
     const html = preview(name);
-    assert.match(html, /<link rel="stylesheet" href="preview\.css\?v=[\w-]+" \/>/, name);
-    assert.match(html, /<script src="preview-shell\.js"><\/script>/, name);
+    assert.ok(html.includes('<link rel="stylesheet" href="preview.css" />'), name);
+    assert.ok(html.includes('<script src="preview-shell.js"></script>'), name);
+    assert.doesNotMatch(html, /\?v=/, name);
     assert.match(html, /<link rel="stylesheet" href="reflow\.css" \/>/, name);
     assert.match(html, /class="skip-link" href="#contenido"/, name);
     assert.match(html, /<main id="contenido" class="pv-content" tabindex="-1"/, name);
@@ -157,9 +158,10 @@ test("las páginas migradas cumplen el contrato del shell", () => {
 
 test("la portada consume el shell y conserva sus hooks", () => {
   const html = read("preview.html");
-  assert.match(html, /href="\.\/preview\/preview\.css\?v=[\w-]+"/);
-  assert.match(html, /href="\.\/preview\/landing\.css\?v=[\w-]+"/);
-  assert.match(html, /src="\.\/preview\/preview-shell\.js"/);
+  assert.ok(html.includes('href="./preview/preview.css"'));
+  assert.ok(html.includes('href="./preview/landing.css"'));
+  assert.ok(html.includes('src="./preview/preview-shell.js"'));
+  assert.doesNotMatch(html, /\?v=/);
   assert.match(html, /data-landing-theme data-pv-theme/);
   assert.match(html, /class="top-nav"/);
   assert.match(html, /<strong>23<\/strong><span>behaviors<\/span>/);
@@ -191,9 +193,10 @@ test("la lista de migración cubre las 45 previews no-fixture", () => {
 
 test("la galería usa el shell de tema y conserva su contrato", () => {
   const html = read("gallery.html");
-  assert.match(html, /href="\.\/preview\/preview\.css\?v=[\w-]+"/);
-  assert.match(html, /href="\.\/preview\/gallery\.css\?v=[\w-]+"/);
-  assert.match(html, /src="\.\/preview\/preview-shell\.js"/);
+  assert.ok(html.includes('href="./preview/preview.css"'));
+  assert.ok(html.includes('href="./preview/gallery.css"'));
+  assert.ok(html.includes('src="./preview/preview-shell.js"'));
+  assert.doesNotMatch(html, /\?v=/);
   assert.match(html, /data-gallery-theme data-pv-theme/);
   assert.match(html, /frame\.src = `\.\/preview\/\$\{id\}\.html\?embed=1`/);
   assert.match(html, /syncFrameMode/);
