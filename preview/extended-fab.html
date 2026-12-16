@@ -154,6 +154,8 @@
         font-size: var(--md-sys-typescale-body-small-size);
       }
     </style>
+    <link rel="stylesheet" href="preview.css" />
+    <script src="preview-shell.js"></script>
       <link rel="stylesheet" href="../src/contrast.css" />
       <link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/icons.woff2" as="font" type="font/woff2" crossorigin />
@@ -161,13 +163,37 @@
     <link rel="stylesheet" href="reflow.css" />
   </head>
   <body>
-    <main class="page">
-      <header>
-        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="pv-topbar" data-pv-chrome>
+      <a class="pv-brand" href="../preview.html">
+        <span class="pv-brand__mark" aria-hidden="true">M3</span>
+        <span class="pv-brand__text">Material 3 Expressive</span>
+      </a>
+      <nav class="pv-topnav" aria-label="Sitio de la demo">
+        <a class="pv-topnav__link" href="../gallery.html" aria-label="Galería">
+          <span class="m3-icon" aria-hidden="true">grid_view</span>
+          <span class="pv-topnav__label">Galería</span>
+        </a>
+        <a class="pv-topnav__link" href="../preview.html" aria-label="Inicio">
+          <span class="m3-icon" aria-hidden="true">home</span>
+          <span class="pv-topnav__label">Inicio</span>
+        </a>
+      </nav>
+      <button class="pv-theme-toggle m3-icon-button" type="button" data-pv-theme
+        aria-label="Modo oscuro" aria-pressed="true">
+        <span class="pv-theme-toggle__icon" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div class="pv-shell">
+      <nav class="pv-toc" data-pv-toc data-pv-chrome aria-label="En esta página"></nav>
+      <main id="contenido" class="pv-content" tabindex="-1">
+      <header class="pv-page-header">
+        <p class="m3-type-label-large pv-eyebrow" style="color: var(--md-sys-color-primary)">
           Material 3 Expressive · CSS
         </p>
-        <h1 class="m3-type-display-small m3-type--emphasized">Extended FAB</h1>
-        <p class="m3-type-body-large note">
+        <h1 class="m3-type-display-small m3-type--emphasized pv-title">Extended FAB</h1>
+        <p class="m3-type-body-large note pv-lead">
           Acción principal con etiqueta sobre <code>&lt;button&gt;</code> nativo.
           Seis colores, tres alturas (56 / 80 / 96) y un estado colapsado a FAB
           que muestra solo el icono. La etiqueta usa <code>title-medium</code> en
@@ -602,6 +628,15 @@
 &lt;button class="m3-extended-fab m3-extended-fab--tertiary-container" …&gt;</code></pre>
       </section>
     </main>
+  </div>
+    <footer class="pv-footer" data-pv-chrome>
+      <nav aria-label="Enlaces del proyecto">
+        <a href="../gallery.html">Galería</a>
+        <a href="../preview.html">Inicio</a>
+        <a href="../preview/canonical.html">Layouts canónicos</a>
+      </nav>
+    </footer>
+
 
     <script type="module">
       const fab = document.querySelector("#scroll-fab");
