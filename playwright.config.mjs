@@ -113,6 +113,7 @@ export default defineConfig({
         "**/time-scroll.spec.mjs",
         "**/dialog-scroll.spec.mjs",
         "**/a11y.spec.mjs",
+        "**/a11y-light.spec.mjs",
         "**/mobile.spec.mjs",
         "**/tooltip-touch.spec.mjs",
         "**/tooltip-static.spec.mjs",

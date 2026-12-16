@@ -13,6 +13,14 @@
   --pv-gap: var(--md-sys-layout-gap);
 }
 
+html {
+  scroll-padding-block-start: calc(var(--pv-topbar-height) + var(--space-2));
+}
+
+html[data-embedded] {
+  scroll-padding-block-start: 0;
+}
+
 body {
   margin: 0;
   padding: 0;
@@ -27,21 +35,28 @@ body {
 /* --- Top app bar ---------------------------------------------------------- */
 
 .pv-topbar {
+  --pv-safe-start: env(safe-area-inset-left, 0px);
+  --pv-safe-end: env(safe-area-inset-right, 0px);
   position: sticky;
   inset-block-start: 0;
-  z-index: 20;
+  z-index: 30;
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-block-size: var(--pv-topbar-height);
-  padding-inline: max(var(--space-4), env(safe-area-inset-left))
-    max(var(--space-4), env(safe-area-inset-right));
+  padding-inline: max(var(--space-4), var(--pv-safe-start))
+    max(var(--space-4), var(--pv-safe-end));
   padding-block-start: env(safe-area-inset-top, 0px);
   border-block-end: 1px solid var(--md-sys-color-outline-variant);
   background: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
   box-sizing: border-box;
   min-inline-size: 0;
+}
+
+[dir="rtl"] .pv-topbar {
+  --pv-safe-start: env(safe-area-inset-right, 0px);
+  --pv-safe-end: env(safe-area-inset-left, 0px);
 }
 
 .pv-brand {
@@ -103,6 +118,7 @@ body {
   padding-inline: var(--space-3);
   border: 1px solid transparent;
   border-radius: var(--md-sys-shape-corner-full);
+  box-sizing: border-box;
   color: var(--md-sys-color-on-surface-variant);
   text-decoration: none;
   font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
@@ -170,7 +186,7 @@ body {
   inline-size: 100%;
   max-inline-size: var(--pv-max-width);
   margin-inline: auto;
-  padding-inline: clamp(var(--md-sys-layout-margin), 5vw, var(--space-7));
+  padding-inline: var(--md-sys-layout-margin);
   padding-block: var(--space-5) var(--space-8);
   min-inline-size: 0;
   box-sizing: border-box;
@@ -284,6 +300,7 @@ body {
 }
 
 .pv-type-hero {
+  max-inline-size: 60ch;
   margin: 0;
   color: var(--md-sys-color-primary);
   line-height: 1;
@@ -330,7 +347,7 @@ body {
 
 /* --- Marcos de demo, notas, código y especificaciones --------------------- */
 
-.pv-demo {
+.pv-frame {
   min-inline-size: 0;
   padding: var(--space-4);
   border: 1px solid var(--md-sys-color-outline-variant);
@@ -339,14 +356,14 @@ body {
   box-sizing: border-box;
 }
 
-.pv-demo__label {
+.pv-frame__label {
   margin: 0 0 var(--space-3);
   color: var(--md-sys-color-on-surface-variant);
   font: 500 0.75rem/1rem var(--md-ref-typeface-plain);
   letter-spacing: 0.04em;
 }
 
-.pv-note {
+.pv-callout {
   min-inline-size: 0;
   max-inline-size: 60ch;
   margin: 0;
@@ -358,7 +375,7 @@ body {
   color: var(--md-sys-color-on-surface-variant);
 }
 
-.pv-code {
+.pv-codeblock {
   max-inline-size: 100%;
   margin: 0;
   padding: var(--space-4);
@@ -403,7 +420,7 @@ body {
   min-inline-size: 0;
 }
 
-.pv-row {
+.pv-layout-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -411,7 +428,7 @@ body {
   min-inline-size: 0;
 }
 
-.pv-stack {
+.pv-layout-stack {
   display: grid;
   gap: var(--space-3);
   min-inline-size: 0;
@@ -470,31 +487,48 @@ body {
 }
 
 .pv-motion-demo__fade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
   padding: var(--space-2) var(--space-3);
   border: 1px solid transparent;
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
   font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
+  text-decoration: none;
   cursor: pointer;
-  transition: opacity var(--md-sys-motion-effects-default);
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast);
 }
 
 .pv-motion-demo:hover .pv-motion-demo__fade,
 .pv-motion-demo__fade:focus-visible {
-  opacity: 0.65;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
 }
 
 /* --- Footer --------------------------------------------------------------- */
 
 .pv-footer {
+  --pv-safe-start: env(safe-area-inset-left, 0px);
+  --pv-safe-end: env(safe-area-inset-right, 0px);
   margin-block-start: var(--space-8);
-  padding: var(--space-5) max(var(--space-4), env(safe-area-inset-left))
+  padding-block: var(--space-5)
     calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  padding-inline: max(var(--space-4), var(--pv-safe-start))
+    max(var(--space-4), var(--pv-safe-end));
   border-block-start: 1px solid var(--md-sys-color-outline-variant);
   background: var(--md-sys-color-surface-container-low);
   color: var(--md-sys-color-on-surface-variant);
   box-sizing: border-box;
+}
+
+[dir="rtl"] .pv-footer {
+  --pv-safe-start: env(safe-area-inset-right, 0px);
+  --pv-safe-end: env(safe-area-inset-left, 0px);
 }
 
 .pv-footer nav {
@@ -532,11 +566,6 @@ body {
 /* --- Breakpoints ---------------------------------------------------------- */
 
 @media (width >= 600px) {
-  .pv-topbar {
-    padding-inline: max(var(--space-4), env(safe-area-inset-left))
-      max(var(--space-4), env(safe-area-inset-right));
-  }
-
   .pv-toc {
     max-inline-size: var(--pv-max-width);
     margin-inline: auto;
@@ -563,8 +592,8 @@ body {
   }
 
   .pv-topbar {
-    padding-inline: max(var(--space-5), env(safe-area-inset-left))
-      max(var(--space-5), env(safe-area-inset-right));
+    padding-inline: max(var(--space-5), var(--pv-safe-start))
+      max(var(--space-5), var(--pv-safe-end));
   }
 
   .pv-title--hero {
@@ -578,7 +607,7 @@ body {
     padding-block-start: var(--space-4);
   }
 
-  .pv-demo {
+  .pv-frame {
     padding: var(--space-3);
   }
 }
@@ -612,6 +641,7 @@ body {
     inline-size: 100%;
     border-color: transparent;
     border-start-start-radius: var(--md-sys-shape-corner-full);
+    box-sizing: border-box;
   }
 
   .pv-toc a:hover {
@@ -661,6 +691,7 @@ html[data-embedded]  .pv-content {
   .pv-brand,
   .pv-topnav__link,
   .pv-theme-toggle,
+  .pv-theme-toggle[aria-pressed] .pv-theme-toggle__icon,
   .pv-toc,
   .pv-toc a,
   .pv-footer,
@@ -672,7 +703,8 @@ html[data-embedded]  .pv-content {
     animation: none;
   }
 
-  .pv-shape {
+  .pv-shape,
+  .pv-theme-toggle[aria-pressed] .pv-theme-toggle__icon {
     transform: none;
   }
 }

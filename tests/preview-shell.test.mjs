@@ -7,15 +7,6 @@ const read = (path) =>
 
 const preview = (name) => read(`preview/${name}`);
 const cssFiles = ["preview/preview.css", "preview/landing.css", "preview/gallery.css"];
-const existingCss = () =>
-  cssFiles.filter((path) => {
-    try {
-      read(path);
-      return true;
-    } catch {
-      return false;
-    }
-  });
 
 // Crece por lotes en las Tareas 4–9; la Tarea 10 exige las 45 páginas.
 const migratedPages = [
@@ -84,12 +75,12 @@ test("existe la capa compartida del shell y preview-shell.js cumple el contrato"
     ".pv-section",
     ".pv-section-head",
     ".pv-grid",
-    ".pv-row",
-    ".pv-stack",
-    ".pv-demo",
-    ".pv-demo__label",
-    ".pv-note",
-    ".pv-code",
+    ".pv-layout-row",
+    ".pv-layout-stack",
+    ".pv-frame",
+    ".pv-frame__label",
+    ".pv-callout",
+    ".pv-codeblock",
     ".pv-spec",
     ".pv-split",
     ".pv-footer",
@@ -116,7 +107,7 @@ test("existe la capa compartida del shell y preview-shell.js cumple el contrato"
 });
 
 test("preview/*.css no usan colores literales ni propiedades físicas", () => {
-  for (const file of existingCss()) {
+  for (const file of cssFiles) {
     const text = read(file)
       .replace(/\/\*[\s\S]*?\*\//g, "")
       .replace(/url\([^)]*\)/g, "");
@@ -125,6 +116,7 @@ test("preview/*.css no usan colores literales ni propiedades físicas", () => {
       /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|hwb|oklch|lab|lch)\(/,
       `${file}: color literal`,
     );
+    assert.doesNotMatch(text, /color-scheme\s*:/, `${file}: color-scheme duplicado`);
     assert.doesNotMatch(
       text,
       /(?:^|[;{])\s*(?:left|right|float|margin-left|margin-right|padding-left|padding-right|border-left|border-right)\s*:/m,
@@ -132,13 +124,12 @@ test("preview/*.css no usan colores literales ni propiedades físicas", () => {
     );
     assert.doesNotMatch(text, /transition\s*:[^;]*\ball\b/, `${file}: transition all`);
     if (file === "preview/preview.css") {
-      assert.doesNotMatch(text, /color-scheme\s*:/, "preview.css declara color-scheme");
       assert.match(text, /@media \(forced-colors: active\)\s*\{/);
       assert.match(text, /@media \(prefers-contrast: more\)\s*\{/);
       const reduced = text.slice(text.indexOf("@media (prefers-reduced-motion: reduce)"));
       assert.match(reduced, /\.pv-topbar/);
       assert.match(reduced, /\.pv-shape/);
-      assert.doesNotMatch(reduced, /\.pv-demo\b|\.m3-/);
+      assert.doesNotMatch(reduced, /\.pv-frame\b|\.m3-/);
     }
   }
 });

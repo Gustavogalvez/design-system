@@ -50,6 +50,12 @@ test("portada: hero Editorial, tema y reflow", async ({ page }) => {
     /m3-type-axis--grade-high/,
   );
   const toggle = page.locator("[data-landing-theme]");
+  await expect(toggle).toHaveClass(/pv-theme-toggle/);
+  expect(
+    await toggle
+      .locator(".pv-theme-toggle__icon")
+      .evaluate((element) => getComputedStyle(element).maskImage),
+  ).not.toBe("none");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
@@ -76,7 +82,17 @@ test("portada: modo embebido y persistencia de tema", async ({ page }) => {
   await page.goto("/preview.html?embed=1", { waitUntil: "networkidle" });
   expect(await page.evaluate(() => document.documentElement.dataset.embedded)).toBe("true");
   expect(await page.evaluate(() => window.M3Preview.getMode())).toBe("dark");
-  await page.locator("[data-landing-theme]").click();
+  expect(
+    await page
+      .locator(".pv-topbar")
+      .evaluate((element) => getComputedStyle(element).display),
+  ).toBe("none");
+  expect(
+    await page
+      .locator(".pv-footer")
+      .evaluate((element) => getComputedStyle(element).display),
+  ).toBe("none");
+  await page.evaluate(() => window.M3Preview.setMode("light"));
   expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
 });
 
@@ -120,6 +136,9 @@ test("shell: tema declarativo, un solo clic y persistencia", async ({ page }) =>
   expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("dark");
   await toggle.click();
   expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+  await page.reload({ waitUntil: "networkidle" });
+  expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+  expect(await page.evaluate(() => localStorage.getItem("gallery-mode"))).toBe("light");
 });
 
 test("shell: la preferencia guardada gana al data-mode declarativo", async ({
@@ -130,6 +149,22 @@ test("shell: la preferencia guardada gana al data-mode declarativo", async ({
   });
   await page.goto("/preview/button.html", { waitUntil: "networkidle" });
   expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+});
+
+test("shell: el TOC solo lista cabeceras de sección visibles", async ({ page }) => {
+  await page.goto("/preview/search.html", { waitUntil: "networkidle" });
+  const state = await page.evaluate(() => {
+    const links = [...document.querySelectorAll("[data-pv-toc] a")].map(
+      (link) => link.textContent.trim(),
+    );
+    const sections = [...document.querySelectorAll("main > section > h2")].map(
+      (heading) => heading.textContent.trim(),
+    );
+    return { links, sections };
+  });
+  expect(state.links).toEqual(state.sections);
+  expect(state.links).not.toContain("Sugerencias");
+  expect(state.links).not.toContain("النتائج");
 });
 
 test("shell: geometría de contenido igual en directo y embebido", async ({
@@ -165,12 +200,13 @@ test("shell: geometría de contenido igual en directo y embebido", async ({
 
 test("shell: grids flush y anidados conservan su padding", async ({ page }) => {
   await page.goto("/preview.html", { waitUntil: "networkidle" });
-  expect(
-    await page
-      .locator(".pv-grid--flush")
-      .first()
-      .evaluate((element) => getComputedStyle(element).paddingInlineStart),
-  ).toBe("0px");
+  const flushPadding = await page
+    .locator(".pv-grid--flush")
+    .evaluateAll((elements) =>
+      elements.map((element) => getComputedStyle(element).paddingInlineStart),
+    );
+  expect(flushPadding.length).toBe(3);
+  expect(flushPadding.every((value) => value === "0px")).toBe(true);
   await page.goto("/preview/canonical.html", { waitUntil: "networkidle" });
   expect(
     await page

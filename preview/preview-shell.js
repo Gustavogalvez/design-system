@@ -45,7 +45,7 @@
       var toggle = toggles[i];
       toggle.setAttribute("aria-pressed", String(dark));
       toggle.setAttribute("aria-label", "Modo oscuro");
-      toggle.title = dark ? "Tema oscuro" : "Tema claro";
+      toggle.removeAttribute("title");
     }
   }
 
@@ -77,8 +77,32 @@
   function buildToc() {
     if (embedded) return;
     var container = document.querySelector("[data-pv-toc]");
-    if (!container) return;
-    var headings = document.querySelectorAll("main h2");
+    var main = document.querySelector("main");
+    if (!container || !main) return;
+
+    var headings = [];
+    var seen = Object.create(null);
+    var candidates = main.querySelectorAll("h2");
+    for (var i = 0; i < candidates.length; i += 1) {
+      var candidate = candidates[i];
+      if (candidate.closest("dialog, [hidden], [aria-hidden='true']")) continue;
+      var ancestor = candidate.parentElement;
+      var insideComponent = false;
+      while (ancestor && ancestor !== main) {
+        var className = ancestor.getAttribute("class") || "";
+        if (/(^|\s)m3-/.test(className)) {
+          insideComponent = true;
+          break;
+        }
+        ancestor = ancestor.parentElement;
+      }
+      if (insideComponent) continue;
+      var text = (candidate.textContent || "").trim();
+      if (!text || seen[text]) continue;
+      seen[text] = true;
+      headings.push(candidate);
+    }
+
     if (!headings.length) {
       container.textContent = "";
       return;
@@ -89,10 +113,10 @@
     heading.textContent = "En esta página";
     var list = document.createElement("ul");
 
-    for (var i = 0; i < headings.length; i += 1) {
-      var source = headings[i];
+    for (var index = 0; index < headings.length; index += 1) {
+      var source = headings[index];
       if (!source.id) {
-        var n = i + 1;
+        var n = index + 1;
         var id = "pv-seccion-" + n;
         while (document.getElementById(id)) {
           n += 1;

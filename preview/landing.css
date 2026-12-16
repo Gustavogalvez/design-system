@@ -1,20 +1,27 @@
 /* Landing /preview — composición M3 Expressive (demo-only). */
 
 .top-bar {
+  --pv-safe-start: env(safe-area-inset-left, 0px);
+  --pv-safe-end: env(safe-area-inset-right, 0px);
   position: sticky;
   inset-block-start: 0;
-  z-index: 20;
+  z-index: 30;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
   min-block-size: 64px;
-  padding-inline: max(var(--space-4), env(safe-area-inset-left))
-    max(var(--space-4), env(safe-area-inset-right));
+  padding-inline: max(var(--space-4), var(--pv-safe-start))
+    max(var(--space-4), var(--pv-safe-end));
   padding-block-start: env(safe-area-inset-top, 0px);
   border-block-end: 1px solid var(--md-sys-color-outline-variant);
   background: var(--md-sys-color-surface);
+}
+
+[dir="rtl"] .top-bar {
+  --pv-safe-start: env(safe-area-inset-right, 0px);
+  --pv-safe-end: env(safe-area-inset-left, 0px);
 }
 
 .brand {
