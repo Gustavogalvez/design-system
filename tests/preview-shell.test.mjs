@@ -114,6 +114,32 @@ test("las páginas migradas cumplen el contrato del shell", () => {
   }
 });
 
+test("la portada consume el shell y conserva sus hooks", () => {
+  const html = read("preview.html");
+  assert.match(html, /href="\.\/preview\/preview\.css"/);
+  assert.match(html, /href="\.\/preview\/landing\.css"/);
+  assert.match(html, /src="\.\/preview\/preview-shell\.js"/);
+  assert.match(html, /data-landing-theme data-pv-theme/);
+  assert.match(html, /class="top-nav"/);
+  assert.match(html, /<strong>23<\/strong><span>behaviors<\/span>/);
+  for (const hook of [
+    "data-landing-hero",
+    "data-landing-stats",
+    "data-landing-categories",
+    "data-landing-capability",
+    "data-landing-tokens",
+    "data-landing-start",
+    "data-component-link",
+    "data-version",
+  ]) {
+    assert.ok(html.includes(hook), `falta ${hook} en la portada`);
+  }
+  assert.match(html, /m3-type-axis--grade-high/);
+  assert.match(html, /m3-type-axis--width-wide/);
+  assert.match(html, /class="stats m3-grid pv-grid--flush"/);
+  assert.match(html, /class="category-grid m3-grid pv-grid--flush"/);
+});
+
 test("preview/visual.html sigue siendo el fixture aislado", () => {
   const html = preview("visual.html");
   assert.doesNotMatch(html, /preview\.css|landing\.css|gallery\.css|preview-shell\.js/);

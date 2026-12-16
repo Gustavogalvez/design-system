@@ -42,3 +42,43 @@ test("shell: tema, API, evento y TOC aislado", async ({ page }) => {
     { text: "Dos", href: "#pv-seccion-2" },
   ]);
 });
+
+test("portada: hero Editorial, tema y reflow", async ({ page }) => {
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  await expect(page.locator("[data-landing-hero]")).toBeVisible();
+  await expect(page.locator("[data-landing-hero] h1")).toHaveClass(/m3-type-display-medium/);
+  await expect(page.locator("[data-landing-hero] h1")).toHaveClass(/m3-type--emphasized/);
+  await expect(page.locator("[data-landing-hero] .pv-editorial")).toHaveClass(
+    /m3-type-axis--grade-high/,
+  );
+  const toggle = page.locator("[data-landing-theme]");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(toggle.locator(".m3-icon")).toHaveText("dark_mode");
+  expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+  await page.reload({ waitUntil: "networkidle" });
+  expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+  const flush = await page
+    .locator(".pv-grid--flush")
+    .first()
+    .evaluate((element) => getComputedStyle(element).paddingInlineStart);
+  expect(flush).toBe("0px");
+  for (const width of [320, 390, 1200]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addStyleTag({ content: "html{font-size:200% !important}" });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(overflow, `portada a ${width}px/200 %`).toBe(false);
+    await page.reload({ waitUntil: "networkidle" });
+  }
+});
+
+test("portada: modo embebido y persistencia de tema", async ({ page }) => {
+  await page.goto("/preview.html?embed=1", { waitUntil: "networkidle" });
+  expect(await page.evaluate(() => document.documentElement.dataset.embedded)).toBe("true");
+  expect(await page.evaluate(() => window.M3Preview.getMode())).toBe("dark");
+  await page.locator("[data-landing-theme]").click();
+  expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+});
