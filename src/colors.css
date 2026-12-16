@@ -15,8 +15,9 @@ sobrescribir los roles con sus propios [data-theme][data-mode].
  * `surface`, `on-surface` y los `surface-container-*`.
  *
  * Jerarquía de tokens: ref (palette.css: --md-ref-palette-*) → sys
- * (colors.css: --md-sys-color-*) → comp (--m3-<componente>-*). Cada rol
- * de este archivo es un alias de la paleta de referencia.
+ * (colors.css: --md-sys-color-*) → comp (--m3-<componente>-*, contrato
+ * estable del paquete con alias --md-comp-<componente>-* en las variables más
+ * estables). Cada rol de este archivo es un alias de la paleta de referencia.
  */
 
 :root, [data-theme="violeta"], [data-mode="light"] {

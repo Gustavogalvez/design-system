@@ -13,9 +13,9 @@
    - El gap de grid (16 px) también es un valor por defecto de la adaptación
      web, sobrescribible con `--m3-grid-gap`.
 
-   Todo es CSS puro y usa propiedades lógicas. El redimensionado de panes no
-   vive aquí: el consumidor conecta puntero/teclado sobre `.m3-drag-handle` y
-   ajusta `--m3-pane-width` en el pane fijo.
+   Todo es CSS puro y usa propiedades lógicas. El asa `.m3-pane-resizer` y el
+   behavior `pane-resize.js` ajustan `--m3-pane-width` en un pane fijo o
+   `flex-basis` en uno flexible (split-pane), con snap y persistencia opt-in.
    ========================================================================== */
 
 /* --- Scaffold: barra, rail y pane ---------------------------------------- */

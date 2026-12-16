@@ -103,9 +103,10 @@
         <h1 class="m3-type-display-small m3-type--emphasized">Densidad</h1>
         <p class="m3-type-body-large hint">
           Un atributo <code>data-m3-density</code> en la raíz o en un subárbol
-          resta 4 px por paso a listas, menús, text fields y segmented buttons.
-          Es opt-in: sin atributo todo queda como antes. No cambia tipografía ni
-          iconos, y ningún target baja de 24 px.
+          resta 4 px por paso a listas, text fields y segmented buttons; menús,
+          snackbars y diálogos quedan excluidos. Es opt-in: sin atributo todo
+          queda como antes. No cambia tipografía ni iconos, y los targets
+          interactivos conservan al menos 48 px.
         </p>
       </header>
 
@@ -169,7 +170,7 @@
           </div>
 
           <div class="sample">
-            <h3>Menú</h3>
+            <h3>Menú (excluido: mantiene 48 px)</h3>
             <div class="m3-menu-anchor">
               <button
                 class="m3-menu__trigger m3-button m3-button--outlined"

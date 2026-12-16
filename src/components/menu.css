@@ -51,18 +51,18 @@
   --m3-menu-container-color: var(--md-sys-color-surface-container-low); /* Vertical menu: Surface container low */
   --m3-menu-min-inline-size: 112px; /* Container width min 112dp */
   --m3-menu-max-inline-size: 280px; /* Container width max 280dp */
-  --m3-menu-padding-block: 4px; /* 2 dp del slot + 2 dp del ítem en el kit */
-  --m3-menu-item-inset: 4px; /* El state layer del ítem nace a 4 dp del borde */
-  --m3-menu-item-height: calc(
-    48px + var(--m3-density-offset, 0px)
-  ); /* List item height 48dp */
-  --m3-menu-item-padding-block: 12px; /* Padding vertical del ítem (12/12) */
-  --m3-menu-item-padding-inline: 12px; /* Padding horizontal del ítem */
-  --m3-menu-item-gap: 8px; /* Padding between elements within an item 8dp */
+  --m3-menu-padding-block: var(--space-1); /* 2 dp del slot + 2 dp del ítem en el kit */
+  --m3-menu-item-inset: var(--space-1); /* El state layer del ítem nace a 4 dp del borde */
+  /* M3 prohíbe aplicar densidad a los menús (tareas de selección enfocada):
+     48 px fijos, sin `--m3-density-offset`. */
+  --m3-menu-item-height: 48px; /* List item height 48dp */
+  --m3-menu-item-padding-block: var(--space-3); /* Padding vertical del ítem (12/12) */
+  --m3-menu-item-padding-inline: var(--space-3); /* Padding horizontal del ítem */
+  --m3-menu-item-gap: var(--space-2); /* Padding between elements within an item 8dp */
   --m3-menu-icon-size: 20px; /* Leading/trailing icon size 20dp */
-  --m3-menu-divider-space: 4px; /* Aire sobre y bajo el divisor */
-  --m3-menu-divider-inset: 8px; /* Divider left/right padding 8dp */
-  --m3-menu-gap: 4px; /* Separación con el ancla: decisión propia, no publicada */
+  --m3-menu-divider-space: var(--space-1); /* Aire sobre y bajo el divisor */
+  --m3-menu-divider-inset: var(--space-2); /* Divider left/right padding 8dp */
+  --m3-menu-gap: var(--space-1); /* Separación con el ancla: decisión propia, no publicada */
   --m3-menu-item-shape: var(--md-sys-shape-corner-extra-small); /* 4dp; inner radius del state layer */
 
   box-sizing: border-box;
@@ -242,7 +242,7 @@
 
 .m3-menu__header {
   display: block;
-  padding-block: 6px;
+  padding-block: var(--space-1-5);
   padding-inline: calc(
     var(--m3-menu-item-inset) + var(--m3-menu-item-padding-inline)
   );
@@ -268,9 +268,7 @@
   margin-inline: var(--m3-menu-item-inset);
   min-block-size: var(--m3-menu-item-height);
   margin-block: 0;
-  padding-block: calc(
-    var(--m3-menu-item-padding-block) + var(--m3-density-offset, 0px) / 2
-  );
+  padding-block: var(--m3-menu-item-padding-block);
   padding-inline: var(--m3-menu-item-padding-inline);
   border: 0;
   border-radius: var(--m3-menu-item-shape);

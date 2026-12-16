@@ -37,8 +37,8 @@
   --m3-card-headline-gap: 0px;
   /* Header: 72 = 12 + 48 del target + 12, con 16 al inicio y 4 al final. */
   --m3-card-header-block-size: 72px;
-  --m3-card-header-padding-block: 12px;
-  --m3-card-header-padding-inline: var(--space-4) 4px;
+  --m3-card-header-padding-block: var(--space-3);
+  --m3-card-header-padding-inline: var(--space-4) var(--space-1);
   /* Actions: 40 de caja (los 48 del target del botón la desbordan 4 por lado en
      el kit, no en la caja) y 8 entre botones. */
   --m3-card-actions-block-size: 40px;
@@ -113,7 +113,7 @@
  * apilada y el texto de la horizontal); el Title/Subtitle del contenido, 0. */
 .m3-card__header .m3-card__headline,
 .m3-card--horizontal > .m3-card__content > .m3-card__headline {
-  --m3-card-headline-gap: 4px;
+  --m3-card-headline-gap: var(--space-1);
 }
 
 /* Text content del kit: título, cuerpo y acciones separados 32 dentro de 16. */

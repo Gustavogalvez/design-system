@@ -20,13 +20,13 @@
 
 .m3-list {
   /* --- Tokens del componente -------------------------------------------- */
-  --m3-list-leading-space: 16px; /* ItemLeadingSpace 16.0.dp */
+  --m3-list-leading-space: var(--space-4); /* ItemLeadingSpace 16.0.dp */
   /* ItemTrailingSpace 16.0.dp: el contenido y el divisor acaban en el mismo
    * borde. El diagrama baseline de lists pide 24dp a la derecha, pero el token
    * v29 lo baja a 16 y el divisor ya va a 16; se sigue el token. */
-  --m3-list-trailing-padding: 16px;
-  --m3-list-gap: 16px; /* hueco leading/contenido/trailing: no publicado (decisión) */
-  --m3-list-divider-inset: 16px; /* DividerLeadingSpace / DividerTrailingSpace 16.0.dp */
+  --m3-list-trailing-padding: var(--space-4);
+  --m3-list-gap: var(--space-4); /* hueco leading/contenido/trailing: no publicado (decisión) */
+  --m3-list-divider-inset: var(--space-4); /* DividerLeadingSpace / DividerTrailingSpace 16.0.dp */
   --m3-list-shape: var(--md-sys-shape-corner-extra-small); /* ItemContainerExpressiveShape: CornerExtraSmall (4) */
   --m3-list-shape-hover: var(--md-sys-shape-corner-medium); /* ItemHoveredContainerExpressiveShape: CornerMedium (12) */
   --m3-list-shape-active: var(--md-sys-shape-corner-large); /* focused / pressed / selected: CornerLarge (16) */
@@ -54,8 +54,8 @@
   min-block-size: 48px;
   margin: 0;
   /* 12 + 24 (label large) + 12 = 48; con el texto al 200 % crece a 64. */
-  padding-block: 12px;
-  padding-inline: var(--m3-list-leading-space, 16px);
+  padding-block: var(--space-3);
+  padding-inline: var(--m3-list-leading-space, var(--space-4));
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-label-large-size);
@@ -67,22 +67,28 @@
 /* --- Ítem y alturas ------------------------------------------------------ */
 
 .m3-list__item {
-  --m3-list-item-height: calc(
-    56px + var(--m3-density-offset, 0px)
+  /* La densidad resta 4 px por paso pero el target de la fila no baja de 48:
+     a −2 y −3 la altura se queda en 48 en vez de 44. (M3: el target accesible
+     conserva 48×48 aunque la caja visual sea menor.) */
+  --m3-list-item-height: max(
+    48px,
+    calc(56px + var(--m3-density-offset, 0px))
   ); /* ItemOneLineContainerHeight 56.0.dp */
 
   position: relative;
 }
 
 .m3-list__item--two-line {
-  --m3-list-item-height: calc(
-    72px + var(--m3-density-offset, 0px)
+  --m3-list-item-height: max(
+    48px,
+    calc(72px + var(--m3-density-offset, 0px))
   ); /* ItemTwoLineContainerHeight 72.0.dp */
 }
 
 .m3-list__item--three-line {
-  --m3-list-item-height: calc(
-    88px + var(--m3-density-offset, 0px)
+  --m3-list-item-height: max(
+    48px,
+    calc(88px + var(--m3-density-offset, 0px))
   ); /* ItemThreeLineContainerHeight 88.0.dp */
 }
 
@@ -143,7 +149,7 @@
  * (Leading icon top padding 12dp cuando la altura es 88dp o mayor). */
 .m3-list__item--three-line > .m3-list__row {
   align-items: start;
-  padding-block: calc(12px + var(--m3-density-offset, 0px) / 2);
+  padding-block: calc(var(--space-3) + var(--m3-density-offset, 0px) / 2);
 }
 
 /* Una y dos líneas: alineación central, como publica M3. */
@@ -475,7 +481,7 @@ button.m3-list__row {
  * `--selected`. */
 .m3-list--segmented {
   display: grid;
-  gap: 2px;
+  gap: var(--space-0-5);
 }
 
 .m3-list--segmented .m3-list__row {

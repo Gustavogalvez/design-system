@@ -23,20 +23,22 @@
 
 .m3-tabs {
   /* --- Tokens del componente -------------------------------------------- */
-  --m3-tabs-height: 48px; /* ContainerHeight 48.0.dp (solo etiqueta) */
+  --md-comp-tabs-height: 48px; /* ContainerHeight 48.0.dp (solo etiqueta) */
+  --m3-tabs-height: var(--md-comp-tabs-height);
   --m3-tabs-height-icon: 64px; /* IconAndLabelTextContainerHeight 64.0.dp */
-  --m3-tabs-indicator-height: 3px; /* ActiveIndicatorHeight 3.0.dp */
+  --md-comp-tabs-indicator-height: 3px; /* ActiveIndicatorHeight 3.0.dp */
+  --m3-tabs-indicator-height: var(--md-comp-tabs-indicator-height);
   /* El kit sangra el indicador 2 sobre el CONTENIDO (etiqueta o icono), no
      sobre la pestaña: una etiqueta de 24 deja una barra de 20. */
-  --m3-tabs-indicator-inset: 2px;
+  --m3-tabs-indicator-inset: var(--space-0-5);
   --m3-tabs-icon-size: 24px; /* IconSize 24.0.dp */
-  --m3-tabs-icon-label-space: 2px; /* icono–etiqueta apilada (kit: gap 2) */
-  --m3-tabs-icon-label-space-inline: 8px; /* icono–etiqueta en línea (secundaria) */
-  --m3-tabs-label-badge-space: 4px; /* padding entre texto y badge 4.0.dp */
+  --m3-tabs-icon-label-space: var(--space-0-5); /* icono–etiqueta apilada (kit: gap 2) */
+  --m3-tabs-icon-label-space-inline: var(--space-2); /* icono–etiqueta en línea (secundaria) */
+  --m3-tabs-label-badge-space: var(--space-1); /* padding entre texto y badge 4.0.dp */
   /* 16 por lado en las cinco configuraciones del kit. En px, como el resto de
      las medidas del componente: a 200 % de texto el relleno no crece y la
      etiqueta conserva el ancho que necesita para envolver. */
-  --m3-tabs-padding-inline: 16px;
+  --m3-tabs-padding-inline: var(--space-4);
   /* Divisor del contenedor: el indicador se apoya en él. */
   --m3-tabs-divider: 1px; /* DividerHeight 1.0.dp */
 

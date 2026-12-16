@@ -55,12 +55,12 @@
      separación (`ContainerPadding 4.0.dp`, `LeadingIconButton 48.0.dp`,
      `itemSpacing 4.0.dp`). El texto arranca a 56 del borde, como en los tres
      layouts de la página Search. */
-  --m3-search-edge: 4px;
-  --m3-search-leading-target: 48px;
-  --m3-search-leading-gap: 4px;
-  --m3-search-trailing-space: 4px;
+  --m3-search-edge: var(--space-1);
+  --m3-search-leading-target: var(--space-7);
+  --m3-search-leading-gap: var(--space-1);
+  --m3-search-trailing-space: var(--space-1);
   /* 8 entre cajas de 40: los targets de 48 de dos acciones quedan contiguos. */
-  --m3-search-actions-gap: 8px;
+  --m3-search-actions-gap: var(--space-2);
 
   /* El morph de márgenes al enfocar (24 → 12 en la guía de search) pertenece
      al layout que coloca la barra: el componente no fija márgenes externos. */
@@ -104,10 +104,10 @@
   --m3-search-morph-inline: 360px;
   inline-size: min(
     var(--m3-search-morph-inline),
-    calc(100% - 2 * var(--m3-search-morph-margin, 24px))
+    calc(100% - 2 * var(--m3-search-morph-margin, var(--space-5)))
   );
   min-inline-size: 0;
-  margin-inline: var(--m3-search-morph-margin, 24px);
+  margin-inline: var(--m3-search-morph-margin, var(--space-5));
   transition:
     inline-size var(--md-sys-motion-spatial-default),
     margin-inline var(--md-sys-motion-spatial-default);
@@ -116,9 +116,9 @@
 .m3-search--morph:focus-within {
   inline-size: min(
     var(--m3-search-max-inline-size),
-    calc(100% - 24px)
+    calc(100% - var(--space-5))
   );
-  margin-inline: 12px;
+  margin-inline: var(--space-3);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -358,7 +358,7 @@
   /* --- Tokens del componente -------------------------------------------- */
   --m3-search-view-header-height: 72px; /* FullScreenHeaderContainerHeight 72.0.dp;
      el layout del kit, con la barra sola, usa 56 (--m3-search-height). */
-  --m3-search-view-edge: 12px; /* margen del docked: 24 → 12 al enfocar */
+  --m3-search-view-edge: var(--space-3); /* margen del docked: 24 → 12 al enfocar */
   --m3-search-view-inline: var(--space-1); /* aire de la cabecera; el kit usa 12
      cuando la barra ocupa el ancho completo del layout activo. */
   --m3-search-view-max-inline-size: 720px; /* Docked container max 720dp */

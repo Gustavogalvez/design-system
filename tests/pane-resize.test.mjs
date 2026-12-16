@@ -20,6 +20,17 @@ test("pane-resize tiene declaración TypeScript y CSS de resizer", () => {
   );
   assert.match(types, /export function initPaneResize/);
   assert.match(types, /export function initAllPaneResizes/);
+  assert.match(types, /snap\?: boolean \| PaneResizeSnapPoint\[\]/);
+  assert.match(types, /persist\?: boolean \| string/);
+  assert.match(types, /flexible\?: boolean/);
+  const behavior = readFileSync(
+    new URL("../src/behaviors/pane-resize.js", import.meta.url),
+    "utf8",
+  );
+  assert.match(behavior, /snapWidth/);
+  assert.match(behavior, /localStorage/);
+  assert.match(behavior, /flex-basis/);
+  assert.match(behavior, /min < 0/);
   const css = readFileSync(
     new URL("../src/components/layout.css", import.meta.url),
     "utf8",

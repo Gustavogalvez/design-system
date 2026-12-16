@@ -52,7 +52,7 @@
      8dp de trazo, 12dp = 10,61. El trazo escala con el tamaño, así que entra en
      la cuenta: el hueco visible entre remates queda en 4dp a cualquier escala. */
   --m3-progress-gap: calc(
-    (4px + var(--m3-progress-thickness) * var(--m3-progress-size) / 40px)
+    (var(--space-1) + var(--m3-progress-thickness) * var(--m3-progress-size) / 40px)
       / (3.1416 * 0.9 * var(--m3-progress-size)) * 100
   );
   /* Hueco efectivo: desaparece a 0 % (pista entera) y no pasa de media vuelta. */

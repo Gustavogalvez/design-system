@@ -20,7 +20,10 @@ const timePreview = preview("time-picker.html");
 const tooltipPreview = preview("tooltip.html");
 
 test("la lista segmented usa gap 2, radios 4/16 y selección tonal", () => {
-  assert.match(list, /\.m3-list--segmented\s*\{[^}]*display:\s*grid[^}]*gap:\s*2px/s);
+  assert.match(
+    list,
+    /\.m3-list--segmented\s*\{[^}]*display:\s*grid[^}]*gap:\s*var\(--space-0-5\)/s,
+  );
   assert.match(
     list,
     /\.m3-list--segmented > \.m3-list__item:first-child > \.m3-list__row\s*\{[^}]*border-start-start-radius:\s*var\(--m3-list-shape-active\)[^}]*border-start-end-radius:\s*var\(--m3-list-shape-active\)/s,
@@ -66,13 +69,24 @@ test("el time picker vibrant usa surface-container, 12 y acciones arriba", () =>
   assert.match(timePicker, /\.m3-time-picker--vibrant\s*\{/);
   assert.match(
     timePicker,
-    /\.m3-time-picker--vibrant\s*\{[^}]*padding:\s*12px[^}]*gap:\s*12px[^}]*background:\s*var\(--md-sys-color-surface-container\)/s,
+    /\.m3-time-picker--vibrant\s*\{[^}]*padding:\s*var\(--space-3\)[^}]*gap:\s*var\(--space-3\)[^}]*background:\s*var\(--md-sys-color-surface-container\)/s,
   );
+  assert.doesNotMatch(timePicker, /\border:\s*-?[1-9]/);
   assert.match(
     timePicker,
-    /\.m3-time-picker--vibrant \.m3-time-picker__actions\s*\{[^}]*order:\s*-1[^}]*padding-block:\s*0/s,
+    /\.m3-time-picker--vibrant \.m3-time-picker__actions\s*\{[^}]*padding-block:\s*0/s,
   );
-  assert.match(timePicker, /--m3-time-picker-action-inset:\s*12px/);
+  const vibrant = timePreview.slice(
+    timePreview.indexOf('id="tp1"'),
+    timePreview.indexOf('name="tp1"'),
+  );
+  assert.ok(timePreview.includes("m3-time-picker--vibrant"));
+  assert.ok(
+    vibrant.indexOf("m3-time-picker__actions") <
+      vibrant.indexOf("m3-time-picker__header"),
+    "en vibrant las acciones deben preceder a la cabecera en el DOM",
+  );
+  assert.match(timePicker, /--m3-time-picker-action-inset:\s*var\(--space-3\)/);
   assert.match(
     timePicker,
     /\.m3-time-picker--vibrant \.m3-time-picker__dial\s*\{[^}]*surface-container-lowest/s,

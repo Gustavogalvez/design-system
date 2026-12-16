@@ -26,17 +26,17 @@
   /* --- Tokens del componente -------------------------------------------- */
   --m3-navigation-drawer-width: 360px; /* ContainerWidth 360.0.dp */
   --m3-navigation-drawer-indicator-height: 56px; /* ActiveIndicatorHeight 56.0.dp */
-  --m3-navigation-drawer-indicator-inset: 12px; /* Active indicator padding 12dp */
+  --m3-navigation-drawer-indicator-inset: var(--space-3); /* Active indicator padding 12dp */
   /* La píldora (336 × 56) reparte 16 a cada lado: con el inset de 12 del
      destino, el contenido queda a los 28 que publica la especificación. */
-  --m3-navigation-drawer-content-inset: 16px; /* Left/Right padding 28dp */
+  --m3-navigation-drawer-content-inset: var(--space-4); /* Left/Right padding 28dp */
   /* Cabecera, secciones y divisor comparten la sangría de 28 del kit
      (12 del contenedor + 16 del bloque). */
   --m3-navigation-drawer-text-inset: 28px; /* 360 − 2 × 28 = 304 de línea */
   /* Section header del kit: 56 de alto con 18 arriba y abajo (18 + 20 + 18).
      El padding, y no solo un alto mínimo, es lo que conserva el aire cuando
      la etiqueta envuelve y la fila crece en vertical (HUG en el kit). */
-  --m3-navigation-drawer-row-padding: 18px; /* (56 − 20) / 2 */
+  --m3-navigation-drawer-row-padding: var(--space-4-5); /* (56 − 20) / 2 */
   --m3-navigation-drawer-indicator-shape: var(--md-sys-shape-corner-full); /* ActiveIndicatorShape CornerFull */
   --m3-navigation-drawer-icon-size: 24px; /* IconSize 24.0.dp */
   --m3-navigation-drawer-icon-label-space: var(--space-3); /* M3 no publica el hueco icono-etiqueta */

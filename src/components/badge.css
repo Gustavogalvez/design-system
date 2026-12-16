@@ -13,7 +13,7 @@
   box-sizing: border-box;
   min-block-size: 16px; /* LargeSize */
   min-inline-size: 16px; /* LargeSize */
-  padding-inline: 4px; /* LargeBadge: 4 dp entre etiqueta y contenedor */
+  padding-inline: var(--space-1); /* LargeBadge: 4 dp entre etiqueta y contenedor */
   border: 0;
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-error);
@@ -72,7 +72,7 @@
 .m3-badge--large {
   min-block-size: 16px; /* LargeSize */
   min-inline-size: 16px; /* LargeSize */
-  padding-inline: 4px; /* LargeBadge: 4 dp entre etiqueta y contenedor */
+  padding-inline: var(--space-1); /* LargeBadge: 4 dp entre etiqueta y contenedor */
 }
 
 /* Punto: círculo vacío, sin etiqueta. Repite el mínimo en los dos ejes: el

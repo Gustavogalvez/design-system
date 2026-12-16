@@ -293,8 +293,13 @@
   --md-sys-breakpoint-expanded: 840px;
   --md-sys-breakpoint-large: 1200px;
   --md-sys-breakpoint-extra-large: 1600px;
-  --md-sys-layout-margin: 16px; /* compact */
-  --md-sys-layout-gap: 24px;
+  /* La densidad global (`data-m3-density`, density.css) resta 4 px a los
+     componentes; el layout usa la mitad de ese paso (factor 0,5) para que
+     márgenes, gaps y spacers acompañen sin romper la rejilla. Con densidad 0
+     el offset es 0 y quedan los valores base del breakpoint. */
+  --md-sys-layout-density-factor: 0.5;
+  --md-sys-layout-margin-base: 16px; /* compact */
+  --md-sys-layout-gap-base: 24px;
   --md-sys-layout-pane-fixed: 360px;
   --md-sys-layout-side-sheet-max: 400px;
   --md-sys-layout-columns: 4; /* compact; 8 desde medium (ejemplo del corpus) */
@@ -324,11 +329,32 @@
 }
 
 
+/* Los tokens derivados se evalúan donde se usan: la densidad puede declararse
+   en `:root` o en un subárbol `[data-m3-density]`; si solo se resolvieran en
+   `:root`, el subárbol heredaría el valor ya calculado con offset 0. */
+:root,
+[data-m3-density] {
+  --md-sys-layout-margin: max(
+    0px,
+    calc(
+      var(--md-sys-layout-margin-base) +
+        var(--m3-density-offset, 0px) * var(--md-sys-layout-density-factor)
+    )
+  );
+  --md-sys-layout-gap: max(
+    0px,
+    calc(
+      var(--md-sys-layout-gap-base) +
+        var(--m3-density-offset, 0px) * var(--md-sys-layout-density-factor)
+    )
+  );
+}
+
 /* Valores de layout que cambian con el breakpoint. Las media queries de los
    componentes usan los mismos umbrales en literal: `@media` no admite var(). */
 @media (width >= 600px) {
   :root {
-    --md-sys-layout-margin: 24px;
+    --md-sys-layout-margin-base: 24px;
     --md-sys-layout-columns: 8;
   }
 }

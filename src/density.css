@@ -4,11 +4,15 @@
    Material publica densidad por componente, no una escala global. Este archivo
    ofrece la adaptación web: un atributo `data-m3-density="0|-1|-2|-3"` en la
    raíz (o en cualquier subárbol) que resta 4 px por paso a los componentes que
-   la consumen: listas, menús, text fields y segmented buttons.
+   la consumen: listas, text fields y segmented buttons.
 
-   No toca tipografía, iconos ni targets por debajo de 24 px (WCAG 2.2). Es
-   opt-in: sin atributo, todo queda como antes. La densidad local de un
-   componente (p. ej. `.m3-segmented-button--density-1`) gana a la global.
+   Menús, snackbars y diálogos quedan excluidos: M3 prohíbe aumentar la
+   densidad en tareas de selección enfocada y en componentes que alertan de
+   cambios. Los targets interactivos conservan al menos 48×48 px (listas y
+   fields se limitan a 48 px; segmented button usa `::after`). No toca
+   tipografía ni iconos. Es opt-in: sin atributo, todo queda como antes. La
+   densidad local de un componente (p. ej. `.m3-segmented-button--density-1`)
+   gana a la global.
 
    La API es el atributo. `--m3-density` y `--m3-density-step` son internos:
    fijarlos sin el atributo no activa la escala. Importa también este archivo

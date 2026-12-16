@@ -18,12 +18,21 @@ test("tokens de breakpoint y layout con los umbrales M3", () => {
   assert.match(tokens, /--md-sys-breakpoint-expanded:\s*840px;/);
   assert.match(tokens, /--md-sys-breakpoint-large:\s*1200px;/);
   assert.match(tokens, /--md-sys-breakpoint-extra-large:\s*1600px;/);
-  assert.match(tokens, /--md-sys-layout-margin:\s*16px;/);
+  assert.match(tokens, /--md-sys-layout-density-factor:\s*0\.5;/);
+  assert.match(tokens, /--md-sys-layout-margin-base:\s*16px;/);
   assert.match(
     tokens,
-    /@media \(width >= 600px\)\s*\{[\s\S]*?--md-sys-layout-margin:\s*24px/,
+    /@media \(width >= 600px\)\s*\{[\s\S]*?--md-sys-layout-margin-base:\s*24px/,
   );
-  assert.match(tokens, /--md-sys-layout-gap:\s*24px;/);
+  assert.match(tokens, /--md-sys-layout-gap-base:\s*24px;/);
+  assert.match(
+    tokens,
+    /--md-sys-layout-margin:\s*max\([\s\S]*?--m3-density-offset/,
+  );
+  assert.match(
+    tokens,
+    /--md-sys-layout-gap:\s*max\([\s\S]*?--m3-density-offset/,
+  );
   assert.match(tokens, /--md-sys-layout-pane-fixed:\s*360px;/);
   assert.match(tokens, /--md-sys-layout-side-sheet-max:\s*400px;/);
   assert.match(tokens, /--md-sys-layout-columns:\s*4;/);
@@ -130,36 +139,55 @@ test("README documenta el patrón adaptativo bar/rail y FAB/extended", () => {
   assert.match(readme, /840px/);
 });
 
-test("los componentes de layout consumen la escala --space-*", () => {
-  const layoutComponents = [
-    "app-bar",
-    "navigation-bar",
-    "navigation-rail",
-    "toolbar",
-  ];
+test("todos los componentes consumen la escala --space-* sin literales", () => {
+  const directory = new URL("../src/components/", import.meta.url);
+  const files = readdirSync(directory).filter((name) => name.endsWith(".css"));
+  assert.ok(files.length > 30, "no se encontraron componentes");
   const scale = "(?:2|4|6|8|10|12|14|16|18|24|32|48|64)";
-  for (const name of layoutComponents) {
-    const css = readFileSync(
-      new URL(`../src/components/${name}.css`, import.meta.url),
-      "utf8",
-    );
-    assert.match(css, /var\(--space-\d/, `${name} no usa la escala --space-*`);
-    assert.doesNotMatch(
-      css,
-      new RegExp(`padding(?:-inline|-block)?:\\s*${scale}px\\b`),
-      `${name} conserva padding literal de escala`,
+  // Hojas sin espaciado de escala: fab e icon-button sólo usan padding 0 y
+  // drag-handle conserva el margen propio de 22 px del kit.
+  const sinEscala = new Set(["drag-handle.css", "fab.css", "icon-button.css"]);
+  for (const name of files) {
+    const css = readFileSync(new URL(name, directory), "utf8").replace(
+      /\/\*[\s\S]*?\*\//g,
+      "",
     );
     assert.doesNotMatch(
       css,
-      new RegExp(`gap:\\s*${scale}px\\b`),
+      new RegExp(
+        `(?:^|[;{])\\s*(?:padding|margin)(?:-[a-z]+)*\\s*:[^;{}]*\\b${scale}px\\b`,
+      ),
+      `${name} conserva padding/margin literal de escala`,
+    );
+    assert.doesNotMatch(
+      css,
+      new RegExp(
+        `(?:^|[;{])\\s*(?:row-|column-)?gap\\s*:[^;{}]*\\b${scale}px\\b`,
+      ),
       `${name} conserva gap literal de escala`,
     );
     assert.doesNotMatch(
       css,
-      new RegExp(`--m3-[\\w-]*(?:space|padding|margin|gap|inset)[\\w-]*:\\s*${scale}px\\b`),
+      new RegExp(
+        `(?:^|[;{])\\s*--m3-[\\w-]*(?:space|padding|margin|gap|inset|pad|edge|trailing|leading)[\\w-]*\\s*:\\s*-?${scale}px\\b`,
+      ),
       `${name} conserva custom property literal de escala`,
     );
+    if (!sinEscala.has(name)) {
+      assert.match(css, /var\(--space-\d/, `${name} no usa la escala --space-*`);
+    }
   }
+});
+
+test("gallery.html consume tokens de layout y no duplica --pane/--gap/--pad", () => {
+  const gallery = readFileSync(
+    new URL("../gallery.html", import.meta.url),
+    "utf8",
+  );
+  assert.match(gallery, /gap:\s*var\(--md-sys-layout-gap\)/);
+  assert.match(gallery, /padding:\s*var\(--md-sys-layout-margin\)/);
+  assert.match(gallery, /var\(--md-sys-layout-pane-fixed\)/);
+  assert.doesNotMatch(gallery, /--(?:pane|gap|pad)\s*:/);
 });
 
 test("las únicas media queries de ancho son umbrales M3 o guardas documentadas", () => {

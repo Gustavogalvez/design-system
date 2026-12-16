@@ -99,7 +99,7 @@
  * borde de 1 px de button.css (promovido a ButtonText) y el hueco de 2 dp
  * mantienen la separación, sin bordes duplicados. */
 .m3-button-group--connected {
-  gap: var(--m3-button-group-gap) 2px;
+  gap: var(--m3-button-group-gap) var(--space-0-5);
 }
 
 .m3-button-group--connected > .m3-button {

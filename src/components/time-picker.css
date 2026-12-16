@@ -34,8 +34,8 @@
 .m3-time-picker {
   /* --- Contenedor ------------------------------------------------------- */
   --m3-time-picker-width: 328px; /* ancho del kit; el contenido mide 280 */
-  --m3-time-picker-padding-inline: 24px; /* Container padding 24.0.dp */
-  --m3-time-picker-padding-block: 24px;
+  --m3-time-picker-padding-inline: var(--space-5); /* Container padding 24.0.dp */
+  --m3-time-picker-padding-block: var(--space-5);
   /* `itemSpacing 20` de la tarjeta del kit entre cabecera, cuerpo y acciones.
      El aire inferior de 20 lo pone la fila de acciones, no el contenedor, para
      que la aritmética cierre en 520 sin sumar dos rellenos. */
@@ -43,7 +43,7 @@
   /* `itemSpacing 36` entre el selector y la esfera (Input Selection). */
   --m3-time-picker-gap-dial: 36px;
   --m3-time-picker-actions-padding-bottom: 20px;
-  --m3-time-picker-action-inset: 12px; /* Actions padding-left 12.0.dp */
+  --m3-time-picker-action-inset: var(--space-3); /* Actions padding-left 12.0.dp */
 
   /* --- Selector de hora -------------------------------------------------- */
   --m3-time-picker-time-width: 96px; /* TimeSelectorContainerWidth 96.0.dp */
@@ -59,7 +59,7 @@
 
   /* --- Esfera ------------------------------------------------------------ */
   --m3-time-picker-dial-size: 256px; /* ClockDialContainerSize 256.0.dp */
-  --m3-time-picker-dial-inset: 2px; /* handle a 2 del borde: radio 102 */
+  --m3-time-picker-dial-inset: var(--space-0-5); /* handle a 2 del borde: radio 102 */
   --m3-time-picker-handle-size: 48px; /* ClockDialSelectorHandleContainerSize 48.0.dp */
   --m3-time-picker-track-width: 2px; /* ClockDialSelectorTrackContainerWidth 2.0.dp */
   --m3-time-picker-center-size: 8px; /* ClockDialSelectorCenterContainerSize 8.0.dp */
@@ -909,8 +909,8 @@
 
 @media (width < 400px) {
   .m3-time-picker {
-    --m3-time-picker-padding-inline: 16px;
-    --m3-time-picker-padding-block: 16px;
+    --m3-time-picker-padding-inline: var(--space-4);
+    --m3-time-picker-padding-block: var(--space-4);
     /* 66 + 24 + 66 + 12 + 52 = 220: el selector cabe en los 222 que deja la
        página a 320 sin desbordar. El kit no publica variante estrecha. */
     --m3-time-picker-time-width: 66px;
@@ -1150,7 +1150,7 @@
   --m3-time-picker-period-height: 120px;
   --m3-time-picker-period-bleed: 0px;
 
-  margin-inline-start: 4px;
+  margin-inline-start: var(--space-1);
 }
 
 /* --- Vibrant (Expressive 1.5) -------------------------------------------
@@ -1161,20 +1161,22 @@
  * paquete: requiere sincronizar el índice y el bucle con JS; queda documentada
  * como límite. */
 .m3-time-picker--vibrant {
-  --m3-time-picker-padding-inline: 12px;
-  --m3-time-picker-padding-block: 12px;
-  --m3-time-picker-gap: 12px;
-  --m3-time-picker-gap-dial: 12px;
+  --m3-time-picker-padding-inline: var(--space-3);
+  --m3-time-picker-padding-block: var(--space-3);
+  --m3-time-picker-gap: var(--space-3);
+  --m3-time-picker-gap-dial: var(--space-3);
   --m3-time-picker-actions-padding-bottom: 0;
-  --m3-time-picker-action-inset: 12px;
+  --m3-time-picker-action-inset: var(--space-3);
 
-  padding: 12px;
-  gap: 12px;
+  padding: var(--space-3);
+  gap: var(--space-3);
   background: var(--md-sys-color-surface-container);
 }
 
+/* Vibrant sube las acciones arriba en el markup (antes de la cabecera y las
+ * vistas), no con `order`: el orden visual coincide así con el DOM, la lectura
+ * y la tabulación. */
 .m3-time-picker--vibrant .m3-time-picker__actions {
-  order: -1;
   padding-block: 0;
 }
 

@@ -121,8 +121,9 @@ Incluye los 12 roles `*-fixed`, los 15 tokens de familia, los 45 alias
 `emphasized` y el metadato `--md-ref-palette-source`. Jerarquía de tokens:
 `ref` (`src/palette.css`: `--md-ref-palette-<grupo>-<tono>`) → `sys`
 (`src/colors.css`: `--md-sys-color-*`, alias de la paleta) → `comp`
-(`--m3-<componente>-*`, capa oficial de componente del paquete, equivalente a
-`md.comp` de M3). Un tema propio puede sobrescribir los roles
+(`--m3-<componente>-*`, contrato estable de la capa de componente del paquete
+equivalente a `md.comp` de M3, con alias `--md-comp-*` en las variables más
+estables). Un tema propio puede sobrescribir los roles
 `--md-sys-color-*` o los tonos de `--md-ref-palette-*` en `:root` o en el mismo
 selector que declare el bloque `sys` (por ejemplo `[data-theme][data-mode]`);
 un override de tonos en un contenedor sin bloque `sys` no recalcula los alias,
@@ -152,8 +153,25 @@ transferencia de IP a Google.
 ```
 
 Cada componente expone sus propias variables `--m3-<componente>-*` en su archivo
-CSS (`--m3-button-height`, `--m3-tabs-indicator-thickness`, etc.). Estas vienen
-de fuera:
+CSS (`--m3-button-height`, `--m3-tabs-indicator-height`, etc.); esa
+nomenclatura es el contrato estable de la capa de componente del paquete
+(equivalente a `md.comp` en M3). Las variables más estables publican además un
+alias `--md-comp-<componente>-<rol>` que alimenta el `--m3-*` correspondiente;
+sobrescribir cualquiera de los dos cambia el componente, también en sus
+variantes de talla. Declara el override en el elemento o selector del
+componente (o inline), no en `:root`: cada componente fija su valor base y
+ganaría la cascada local.
+
+| Alias `--md-comp-*` | Variable `--m3-*` equivalente |
+|---|---|
+| `--md-comp-button-height`, `--md-comp-button-padding-inline`, `--md-comp-button-gap`, `--md-comp-button-icon-size` | `--m3-button-height`, `--m3-button-padding-inline`, `--m3-button-gap`, `--m3-button-icon-size` |
+| `--md-comp-field-height`, `--md-comp-field-padding` | `--m3-field-height`, `--m3-field-padding` |
+| `--md-comp-chip-height` | `--m3-chip-height` |
+| `--md-comp-icon-button-size` | `--m3-icon-button-size` |
+| `--md-comp-dialog-padding` | `--m3-dialog-padding` |
+| `--md-comp-tabs-height`, `--md-comp-tabs-indicator-height` | `--m3-tabs-height`, `--m3-tabs-indicator-height` |
+
+Estas variables vienen de fuera:
 
 | Variable | Quién la define |
 |---|---|
@@ -208,6 +226,11 @@ Primitivas en `src/components/layout.css` (incluidas en `index.css`):
 - `.m3-pane--fixed` mide `--md-sys-layout-pane-fixed` (360 → 412 desde large) y
   admite override `--m3-pane-width`; `.m3-pane--flexible` ocupa el resto
   (`flex: 1 1 0`) y `.m3-pane-spacer` reserva 24 px centrados.
+- `--md-sys-layout-margin` (16 → 24 desde 600) y `--md-sys-layout-gap` (24)
+  escalan con la densidad global mediante `--md-sys-layout-density-factor`
+  (0,5): cada paso de `data-m3-density` resta 2 px al margen y al gap (suelo 0).
+  Afecta a `.m3-grid`, `.m3-title-ruler`, `.m3-rail-region`, `.m3-pane-spacer`
+  y `.m3-pane-resizer`.
 - `.m3-grid` usa `--m3-grid-columns` (4 → 8 desde medium), `--m3-grid-gap`
   (16 px por defecto) y `--m3-grid-margin` (`--md-sys-layout-margin`).
   `.m3-title-ruler` alinea el título con el margen de página.
@@ -218,9 +241,16 @@ Primitivas en `src/components/layout.css` (incluidas en `index.css`):
   `class="m3-pane-resizer"`, `role="separator"`, `aria-orientation="vertical"`,
   `aria-controls="<id del pane>"`, `aria-valuenow`, `aria-valuemin`,
   `aria-valuemax` y `data-m3-pane-resizer`; el módulo escribe
-  `--m3-pane-width`, actualiza `aria-valuenow` y emite `pane-resize`. Teclado:
-  flechas ±16 px, Home/End a topes, Enter/Espacio alterna con el ancho inicial.
-  Si no quieres el behavior, el asa puede ser solo visual.
+  `--m3-pane-width` en un pane fijo o `flex-basis` (con `flex-grow: 0`) en un
+  `.m3-pane--flexible` de split-pane, actualiza `aria-valuenow` y emite
+  `pane-resize`. Teclado: flechas ±16 px, Home/End a topes, Enter/Espacio
+  alterna con el ancho inicial; `min: 0` (o `aria-valuemin="0"`) permite
+  colapsar del todo. Opciones: `snap` (al soltar el arrastre ajusta a 360, 412
+  y 50 % centrado con `true`, o a una lista de puntos `number | "half"`;
+  umbral 24 px), `persist` (guarda/restaura en `localStorage` con `true` o una
+  clave string; también `data-m3-pane-persist` en el asa) y `flexible` para
+  forzar el modo flexible. Si no quieres el behavior, el asa puede ser solo
+  visual.
 
 Patrón adaptativo (sin JavaScript) para cambiar variantes al cruzar breakpoint:
 
@@ -236,9 +266,12 @@ Patrón adaptativo (sin JavaScript) para cambiar variantes al cruzar breakpoint:
 }
 ```
 
-En componentes nuevos, todo `padding`, `margin` o `gap` sale de `--space-*` o
-de una variable local derivada; los literales de la escala en app bar,
-navigation bar, navigation rail y toolbar ya usan esos tokens.
+El espaciado de los componentes toma `padding`, `margin` y `gap` de la escala
+`--space-*` cuando el valor pertenece a ella (37 hojas; `fab` e `icon-button`
+sólo usan padding 0 y `drag-handle` conserva su margen propio de 22 px), y los
+tests impiden reintroducir literales de la escala. `gallery.html` consume
+`--md-sys-layout-margin`, `--md-sys-layout-gap` y `--md-sys-layout-pane-fixed`
+en vez de duplicar esos valores.
 
 ## Contrato por componente
 
@@ -476,9 +509,9 @@ scroll.destroy();
 `role="listbox"`/`aria-activedescendant` y emite `time-scroll-change` (burbujea)
 al asentar el scroll. Normalmente no lo llames a mano: `initTimePicker` lo
 monta cuando el markup lleva `data-m3-time-scroll` o `data-view="scroll"`, y
-llama a `refresh()` al mostrarse si el contenedor estaba oculto. El orden visual
-de acciones arriba en vibrant es CSS; el orden de tabulación sigue el DOM
-(acciones al final); si necesitas que coincida, colócalas primero en el markup.
+llama a `refresh()` al mostrarse si el contenedor estaba oculto. En vibrant las
+acciones van **antes** de la cabecera y las vistas en el markup: el orden
+visual coincide con el DOM, la lectura y la tabulación sin usar `order`.
 
 </details>
 
@@ -782,14 +815,18 @@ escala de 16 duraciones. El generador reproducible está en
 </html>
 ```
 
-`data-m3-density="0|-1|-2|-3"` resta 4 px por paso a listas, menús, text
-fields y segmented buttons; también se puede poner en cualquier subárbol y
-volver a `0` dentro. Es opt-in: sin atributo todo conserva su tamaño. La
-densidad local de un componente (`.m3-segmented-button--density-1`) gana a la
-global, no cambia la tipografía ni los iconos y ningún target baja de 24 px.
-Con el texto al 200 %, segmented y las listas de una línea pueden quedarse en
-su mínimo de contenido; menús y filas de tres líneas mantienen el paso de
-4 px. M3 no publica una densidad global: es una adaptación web declarada.
+`data-m3-density="0|-1|-2|-3"` resta 4 px por paso a listas, text fields y
+segmented buttons; también se puede poner en cualquier subárbol y volver a `0`
+dentro. **Menús, snackbars y diálogos quedan excluidos** (M3 prohíbe densidad
+en tareas de selección enfocada y componentes de alerta). Es opt-in: sin
+atributo todo conserva su tamaño. La densidad local de un componente
+(`.m3-segmented-button--density-1`) gana a la global, no cambia la tipografía
+ni los iconos y los targets interactivos conservan al menos 48×48 px: las
+filas de una línea y el text field se limitan a 48 px en los pasos más
+densos, y segmented button compensa con `::after`. El espaciado de layout
+(`--md-sys-layout-margin`, `--md-sys-layout-gap`) escala con
+`--md-sys-layout-density-factor` (0,5 × `--m3-density-offset`). M3 no publica
+una densidad global: es una adaptación web declarada.
 
 </details>
 

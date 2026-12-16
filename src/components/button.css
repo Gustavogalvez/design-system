@@ -9,10 +9,14 @@
   /* ButtonSmall (component-tokens v0_11_0): ContainerHeight 40,
    * Leading/TrailingSpace 16, IconLabelSpace 8, IconSize 20,
    * PressedContainerShape CornerSmall. El resto de tallas está más abajo. */
-  --m3-button-height: 40px;
-  --m3-button-padding-inline: var(--space-4); /* Leading/TrailingSpace 16dp */
-  --m3-button-gap: var(--space-2); /* IconLabelSpace 8dp */
-  --m3-button-icon-size: 20px;
+  --md-comp-button-height: 40px;
+  --m3-button-height: var(--md-comp-button-height);
+  --md-comp-button-padding-inline: var(--space-4); /* Leading/TrailingSpace 16dp */
+  --m3-button-padding-inline: var(--md-comp-button-padding-inline);
+  --md-comp-button-gap: var(--space-2); /* IconLabelSpace 8dp */
+  --m3-button-gap: var(--md-comp-button-gap);
+  --md-comp-button-icon-size: 20px;
+  --m3-button-icon-size: var(--md-comp-button-icon-size);
   /* CornerFull en una caja de 40 px son 20 de radio. `min()` consume el token
    * y conserva la mitad de la altura: usar 999 directamente haría que el spring
    * espacial (overshoot 1.09) pasara por 0 al pulsar y el botón enseñaría
@@ -127,20 +131,20 @@
 
 .m3-button--xs,
 .m3-button--sm {
-  --m3-button-height: 32px; /* XSmall ContainerHeight */
+  --md-comp-button-height: 32px; /* XSmall ContainerHeight */
   --m3-button-label-line-base: 20px;
-  --m3-button-padding-inline: var(--space-3); /* 12 */
-  --m3-button-gap: var(--space-1); /* 4 */
+  --md-comp-button-padding-inline: var(--space-3); /* 12 */
+  --md-comp-button-gap: var(--space-1); /* 4 */
   --m3-button-square-radius: var(--md-sys-shape-corner-medium); /* 12 */
   --m3-button-pressed-radius: var(--md-sys-shape-corner-small); /* 8 */
 }
 
 .m3-button--md {
-  --m3-button-height: 56px; /* Medium ContainerHeight */
+  --md-comp-button-height: 56px; /* Medium ContainerHeight */
   --m3-button-label-line-base: 24px;
-  --m3-button-padding-inline: var(--space-5); /* 24 */
-  --m3-button-gap: var(--space-2); /* 8 */
-  --m3-button-icon-size: 24px;
+  --md-comp-button-padding-inline: var(--space-5); /* 24 */
+  --md-comp-button-gap: var(--space-2); /* 8 */
+  --md-comp-button-icon-size: 24px;
   --m3-button-square-radius: var(--md-sys-shape-corner-large); /* 16 */
   --m3-button-pressed-radius: var(--md-sys-shape-corner-medium); /* 12 */
   --m3-button-elevation: var(--md-sys-elevation-level-1);
@@ -151,11 +155,11 @@
 }
 
 .m3-button--lg {
-  --m3-button-height: 96px; /* Large ContainerHeight */
+  --md-comp-button-height: 96px; /* Large ContainerHeight */
   --m3-button-label-line-base: 32px;
-  --m3-button-padding-inline: var(--space-7); /* 48 */
-  --m3-button-gap: var(--space-3); /* 12 */
-  --m3-button-icon-size: 32px;
+  --md-comp-button-padding-inline: var(--space-7); /* 48 */
+  --md-comp-button-gap: var(--space-3); /* 12 */
+  --md-comp-button-icon-size: 32px;
   --m3-button-square-radius: var(--md-sys-shape-corner-extra-large); /* 28 */
   --m3-button-pressed-radius: var(--md-sys-shape-corner-large); /* 16 */
   --m3-button-border-width: 2px; /* OutlinedOutlineWidth 2dp */
@@ -167,11 +171,11 @@
 }
 
 .m3-button--xl {
-  --m3-button-height: 136px; /* XLarge ContainerHeight */
+  --md-comp-button-height: 136px; /* XLarge ContainerHeight */
   --m3-button-label-line-base: 40px;
-  --m3-button-padding-inline: var(--space-8); /* 64 */
-  --m3-button-gap: var(--space-4); /* 16 */
-  --m3-button-icon-size: 40px;
+  --md-comp-button-padding-inline: var(--space-8); /* 64 */
+  --md-comp-button-gap: var(--space-4); /* 16 */
+  --md-comp-button-icon-size: 40px;
   --m3-button-square-radius: var(--md-sys-shape-corner-extra-large); /* 28 */
   --m3-button-pressed-radius: var(--md-sys-shape-corner-large); /* 16 */
   --m3-button-border-width: 2px; /* OutlinedOutlineWidth 2dp */

@@ -25,12 +25,13 @@
      Lo que M3 no publica va marcado como decisión propia. */
   --m3-dialog-min-inline-size: 280px; /* ContainerWidth min 280.0.dp */
   --m3-dialog-max-inline-size: 560px; /* ContainerWidth max 560.0.dp */
-  --m3-dialog-padding: 24px; /* Padding 24.0.dp (arriba, lados y abajo) */
+  --md-comp-dialog-padding: var(--space-5); /* Padding 24.0.dp (arriba, lados y abajo) */
+  --m3-dialog-padding: var(--md-comp-dialog-padding);
   --m3-dialog-icon-size: 24px; /* IconSize 24.0.dp */
-  --m3-dialog-gap-icon: 16px; /* Icono → titular 16.0.dp */
-  --m3-dialog-gap-title: 16px; /* Titular → cuerpo 16.0.dp */
-  --m3-dialog-gap-actions: 24px; /* Cuerpo → acciones 24.0.dp (aire visible) */
-  --m3-dialog-gap-buttons: 8px; /* Botón → botón 8.0.dp */
+  --m3-dialog-gap-icon: var(--space-4); /* Icono → titular 16.0.dp */
+  --m3-dialog-gap-title: var(--space-4); /* Titular → cuerpo 16.0.dp */
+  --m3-dialog-gap-actions: var(--space-5); /* Cuerpo → acciones 24.0.dp (aire visible) */
+  --m3-dialog-gap-buttons: var(--space-2); /* Botón → botón 8.0.dp */
   /* Text button Small: 40 de alto visible con target de 48. El kit dibuja la
      barra como 20 + 48 + 20 = 88; con la caja de 40 son 24 de aire visible
      arriba y 24 abajo, que es lo que declara `--m3-dialog-gap-actions` y el
@@ -46,8 +47,8 @@
   --m3-dialog-duration-effects: var(--md-sys-motion-duration-short3);
 
   /* Decisiones propias; ver docs/dialog.md. */
-  --m3-dialog-edge: 24px; /* aire mínimo entre el diálogo y la ventana */
-  --m3-dialog-bar-padding: 12px; /* 12 + 12 del text button = 24 ópticos */
+  --m3-dialog-edge: var(--space-5); /* aire mínimo entre el diálogo y la ventana */
+  --m3-dialog-bar-padding: var(--space-3); /* 12 + 12 del text button = 24 ópticos */
   --m3-dialog-max-block: 90dvh; /* tope de alto del conjunto */
   /* Cromo *mínimo* del básico: 24 + 32 (titular de una línea) + 16 + 24 + 40 +
      24. Es el tope del cuerpo cuando el diálogo no es su contenedor flex; con
@@ -338,14 +339,22 @@
   border-radius: var(--md-sys-shape-corner-small);
 }
 
-/* Target táctil de 48 con `::after` en puntero grueso, como button.css: la
-   caja visible se queda en 40 y el aire del target no participa del layout,
+/* Target de 44 en puntero fino y 48 en grueso con `::after`, como button.css:
+   la caja visible se queda en 40 y el aire del target no participa del layout,
    así que el ritmo de 24 del bloque de acciones no cambia. */
+@media (pointer: fine) {
+  .m3-dialog__action::after {
+    content: "";
+    position: absolute;
+    inset: -2px; /* (44 − 40) / 2 */
+  }
+}
+
 @media (pointer: coarse) {
   .m3-dialog__action::after {
     content: "";
     position: absolute;
-    inset: -4px;
+    inset: -4px; /* (48 − 40) / 2 */
   }
 }
 

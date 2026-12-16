@@ -5,6 +5,40 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## Unreleased
 
+### Corregido
+
+- Densidad global `data-m3-density`: menús, snackbars y diálogos quedan
+  excluidos; las filas de lista y el text field limitan su altura a 48 px con
+  `max(48px, …)` en los pasos densos y segmented button conserva su target
+  48×48 con `::after`.
+- `--md-sys-layout-margin` y `--md-sys-layout-gap` consumen
+  `--m3-density-offset` a través de `--md-sys-layout-density-factor` (0,5) con
+  suelo 0; `.m3-grid`, `.m3-title-ruler`, `.m3-rail-region`,
+  `.m3-pane-spacer` y `.m3-pane-resizer` heredan el ajuste.
+- Time picker `--vibrant`: se retira `order: -1`; las acciones van antes de la
+  cabecera y las vistas en el markup para que orden visual y DOM coincidan.
+- Targets con puntero fino: chip y acciones de Dialog/Date picker amplían su
+  `::after` a 44 px (`pointer: fine`) y mantienen 48 con `pointer: coarse`.
+- Split button: el toggle usa `--state-pressed` (10 %) en `:active`.
+
+### Añadido
+
+- Alias `--md-comp-<componente>-<rol>` en button, field, chip, icon-button,
+  dialog y tabs, documentados junto a `--m3-*` como contrato estable.
+- `pane-resize.js`: opciones `snap` (360/412/50 % al soltar, umbral 24 px),
+  `persist` (`localStorage` opt-in o `data-m3-pane-persist`), `flexible` con
+  `flex-basis` en split-pane y `min: 0` para colapso completo.
+- Todos los componentes migrados a `--space-*` (test global); `gallery.html`
+  consume `--md-sys-layout-margin`, `--md-sys-layout-gap` y
+  `--md-sys-layout-pane-fixed`.
+
+### Verificación
+
+- `npm test` → 153/153; `npm run test:ci` → 421 pasan, 2 omitidos;
+  `npm run test:visual` → 15 capturas + 189 Chromium; lints, `validate:html`
+  (9 warnings) y `size` (CSS 190,4/200 KiB · JS 80,2/84 KiB · npm 356,1/400 KiB
+  · 104 ficheros) en verde.
+
 ### CI
 
 - CI: Playwright en paralelo (`fullyParallel` y 4 workers en CI) con reflow y
