@@ -219,13 +219,15 @@ test("todos los componentes consumen la escala --space-* sin literales", () => {
 });
 
 test("gallery.html consume tokens de layout y no duplica --pane/--gap/--pad", () => {
-  const gallery = readFileSync(
-    new URL("../gallery.html", import.meta.url),
-    "utf8",
-  );
+  const gallery =
+    readFileSync(new URL("../gallery.html", import.meta.url), "utf8") +
+    "\n" +
+    readFileSync(new URL("../preview/gallery.css", import.meta.url), "utf8");
   assert.match(gallery, /gap:\s*var\(--md-sys-layout-gap\)/);
   assert.match(gallery, /padding:\s*var\(--md-sys-layout-margin\)/);
   assert.match(gallery, /var\(--md-sys-layout-pane-fixed\)/);
+  assert.match(gallery, /@media \(width >= 840px\)/);
+  assert.match(gallery, /@media \(width < 840px\)/);
   assert.doesNotMatch(gallery, /--(?:pane|gap|pad)\s*:/);
 });
 

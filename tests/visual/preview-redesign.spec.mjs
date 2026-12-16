@@ -82,3 +82,28 @@ test("portada: modo embebido y persistencia de tema", async ({ page }) => {
   await page.locator("[data-landing-theme]").click();
   expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
 });
+
+test("galería: iframe embebido, tema y reflow", async ({ page }) => {
+  await page.goto("/gallery.html", { waitUntil: "networkidle" });
+  await page.locator('[data-gallery-item][data-id="menu"]').click();
+  const frame = page.locator("[data-gallery-frame]");
+  await expect(frame).toHaveAttribute("src", /preview\/menu\.html\?embed=1$/);
+  await expect(page.locator("[data-gallery-open]")).toHaveAttribute(
+    "href",
+    "./preview/menu.html",
+  );
+  const toggle = page.locator("[data-gallery-theme]");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+  await page.reload({ waitUntil: "networkidle" });
+  expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+  for (const width of [320, 599, 900]) {
+    await page.setViewportSize({ width, height: 900 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(overflow, `galería a ${width}px`).toBe(false);
+  }
+});

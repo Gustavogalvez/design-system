@@ -140,6 +140,18 @@ test("la portada consume el shell y conserva sus hooks", () => {
   assert.match(html, /class="category-grid m3-grid pv-grid--flush"/);
 });
 
+test("la galería usa el shell de tema y conserva su contrato", () => {
+  const html = read("gallery.html");
+  assert.match(html, /href="\.\/preview\/preview\.css"/);
+  assert.match(html, /href="\.\/preview\/gallery\.css"/);
+  assert.match(html, /src="\.\/preview\/preview-shell\.js"/);
+  assert.match(html, /data-gallery-theme data-pv-theme/);
+  assert.match(html, /frame\.src = `\.\/preview\/\$\{id\}\.html\?embed=1`/);
+  assert.match(html, /syncFrameMode/);
+  assert.doesNotMatch(html, /theme\.addEventListener\("click"/);
+  assert.doesNotMatch(html, /applyMode\(readMode\(\)\)/);
+});
+
 test("preview/visual.html sigue siendo el fixture aislado", () => {
   const html = preview("visual.html");
   assert.doesNotMatch(html, /preview\.css|landing\.css|gallery\.css|preview-shell\.js/);
