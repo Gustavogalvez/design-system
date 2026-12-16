@@ -258,6 +258,12 @@
   opacity: var(--state-pressed);
 }
 
+/* Segunda señal al pulsar: además de la capa al 10 %, la forma de la capa
+   pasa de rectángulo a radio pequeño (mismo lenguaje que Button/Split). */
+.m3-tabs__tab:active:not(:disabled):not([aria-disabled="true"])::before {
+  border-radius: var(--md-sys-shape-corner-small);
+}
+
 /* --- Indicador activo ----------------------------------------------------
    Primario: 3 de alto, ancho del contenido menos 2 por lado y esquinas
    superiores redondeadas. Se coloca de forma absoluta en la columna del

@@ -183,6 +183,27 @@ test("canonical: supporting pane apila hasta medium y pasa al lado en expanded",
   expect((await metrics()).supportWidth).toBe(360);
 });
 
+test("canonical: navegación adaptativa cambia barra→rail y FAB→extended desde 840", async ({
+  page,
+}) => {
+  await page.goto("/preview/canonical.html", { waitUntil: "networkidle" });
+  const section = page.locator("#adaptativa");
+  for (const width of [599, 839]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(section.locator(".m3-navigation-bar")).toBeVisible();
+    await expect(section.locator(".m3-navigation-rail--expanded")).toBeHidden();
+    await expect(section.locator(".m3-fab")).toBeVisible();
+    await expect(section.locator(".m3-extended-fab")).toBeHidden();
+  }
+  for (const width of [840, 1200]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(section.locator(".m3-navigation-bar")).toBeHidden();
+    await expect(section.locator(".m3-navigation-rail--expanded")).toBeVisible();
+    await expect(section.locator(".m3-fab")).toBeHidden();
+    await expect(section.locator(".m3-extended-fab")).toBeVisible();
+  }
+});
+
 test("canonical: list-detail compacto muestra un pane y permite volver", async ({
   page,
 }) => {

@@ -309,6 +309,12 @@
   /* Contexto de tamaño: el número del día escala con la columna real cuando
      7 × 48 no caben (320 + 200 %), en vez de desbordar la cápsula. */
   container-type: inline-size;
+  /* Si el ancho disponible no llega para 7 columnas de 40 con 8 de hueco
+     (328), la rejilla conserva su mínimo y el panel scrollea en horizontal:
+     así el día sigue midiendo 40 y su ::after alcanza 48 sin solaparse. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
   /* Sin hueco entre la fila de días de la semana y la primera semana: la
      propia fila de 48 ya centra el número y deja aire. Así el conjunto mide
      336 (48 + 6 × 48) y la tarjeta 572, la aritmética del kit contando la
@@ -328,6 +334,9 @@
 .m3-date-picker__grid {
   display: grid;
   gap: 0;
+  min-inline-size: calc(
+    7 * var(--m3-date-picker-date-size) + 6 * var(--space-2)
+  );
 }
 
 .m3-date-picker__weekdays,
@@ -792,11 +801,6 @@ dialog.m3-date-picker-modal:not([open]) {
        la cabecera y la rejilla (medido: 16 frente a 8). Los ejes que dependen
        de la retícula van en px; solo el aire decorativo escala. */
     padding-inline: var(--m3-date-picker-padding-inline);
-  }
-
-  .m3-date-picker__weekdays,
-  .m3-date-picker__row {
-    column-gap: var(--space-1);
   }
 
   .m3-date-picker-modal {

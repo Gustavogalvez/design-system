@@ -70,6 +70,14 @@ test("Segmented button mantiene target 48 con densidad", () => {
   );
 });
 
+test("Tabs suma una segunda señal de forma al pulsar", () => {
+  const css = component("tabs");
+  assert.match(
+    css,
+    /\.m3-tabs__tab:active:not\(:disabled\):not\(\[aria-disabled="true"\]\)::before\s*\{[^}]*border-radius:\s*var\(--md-sys-shape-corner-small\)/s,
+  );
+});
+
 test("El slider usa la capa de arrastre del 16 %", () => {
   const css = component("slider");
   assert.match(
@@ -371,7 +379,7 @@ test("la portada enlaza los layouts canónicos y cuenta los behaviors reales", (
     "utf8",
   );
   assert.match(landing, /href="\.\/preview\/canonical\.html"/);
-  assert.match(landing, /<strong>22<\/strong><span>behaviors<\/span>/);
+  assert.match(landing, /<strong>23<\/strong><span>behaviors<\/span>/);
 });
 
 test("README documenta campo, tooltip 200 %, elevación XR y movimiento por distancia", () => {

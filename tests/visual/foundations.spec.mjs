@@ -67,6 +67,64 @@ test("alias --md-comp-* sobrescriben también las variantes de talla", async ({
   expect(sizes.icon).toEqual({ width: 60, height: 60 });
 });
 
+test("date picker y time picker conservan targets de 48/44 en anchos estrechos", async ({
+  page,
+}) => {
+  await page.goto("/preview/date-picker.html", { waitUntil: "networkidle" });
+  const dateMetrics = await page.evaluate(() => {
+    const picker = document.querySelector(".m3-date-picker");
+    picker.style.inlineSize = "280px";
+    const calendar = picker.querySelector(".m3-date-picker__calendar");
+    const day = picker.querySelector(".m3-date-picker__day");
+    const after = getComputedStyle(day, "::after");
+    return {
+      dayWidth: Math.round(day.getBoundingClientRect().width),
+      gridMin: getComputedStyle(
+        picker.querySelector(".m3-date-picker__grid"),
+      ).minInlineSize,
+      calendarOverflow: getComputedStyle(calendar).overflowX,
+      scrollable: calendar.scrollWidth > calendar.clientWidth,
+      targetInset: after.insetInlineStart || after.left,
+    };
+  });
+  expect(dateMetrics).toEqual({
+    dayWidth: 40,
+    gridMin: "328px",
+    calendarOverflow: "auto",
+    scrollable: true,
+    targetInset: "-4px",
+  });
+
+  await page.goto("/preview/time-picker.html", { waitUntil: "networkidle" });
+  const timeMetrics = await page.evaluate(() => {
+    const picker = [...document.querySelectorAll(".m3-time-picker")].find(
+      (candidate) =>
+        candidate.querySelector(".m3-time-picker__view--dial:not([hidden])") &&
+        candidate.getClientRects().length > 0,
+    );
+    picker.style.minInlineSize = "0";
+    picker.style.maxInlineSize = "200px";
+    picker.style.inlineSize = "200px";
+    const dial = picker.querySelector(".m3-time-picker__dial");
+    const number = picker.querySelector(".m3-time-picker__number");
+    const view = picker.querySelector(".m3-time-picker__view--dial");
+    return {
+      numberWidth: Math.round(number.getBoundingClientRect().width),
+      numberHeight: Math.round(number.getBoundingClientRect().height),
+      dialWidth: Math.round(dial.getBoundingClientRect().width),
+      viewOverflow: getComputedStyle(view).overflowX,
+      scrollable: view.scrollWidth > view.clientWidth,
+    };
+  });
+  expect(timeMetrics).toEqual({
+    numberWidth: 44,
+    numberHeight: 44,
+    dialWidth: 220,
+    viewOverflow: "auto",
+    scrollable: true,
+  });
+});
+
 test("dialog: a 320 px las acciones siguen el orden del DOM", async ({
   page,
 }) => {

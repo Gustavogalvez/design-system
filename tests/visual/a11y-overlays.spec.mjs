@@ -238,6 +238,8 @@ test("búsqueda: foco en el campo, axe, Escape y retorno", async ({ page }, test
     )
     .toBe(true);
   await expectNoSeriousViolations(page, testInfo);
+  const input = page.locator("#search-modal input[type='search']");
+  await input.fill("registros de auditoría");
   await page.keyboard.press("Escape");
   await expect
     .poll(() => page.evaluate(() => window.__busqueda.isOpen))
@@ -249,6 +251,51 @@ test("búsqueda: foco en el campo, axe, Escape y retorno", async ({ page }, test
       ),
     )
     .toBe(true);
+  // El texto escrito se conserva en la vista oculta y el foco ya no queda
+  // dentro del diálogo cerrado.
+  expect(await input.inputValue()).toBe("registros de auditoría");
+  expect(
+    await page.evaluate(() => ({
+      closed: document.querySelector("#search-modal").open,
+      focusInView: window.__busqueda.view.contains(document.activeElement),
+    })),
+  ).toEqual({ closed: false, focusInView: false });
+});
+
+test("teclado: orden de tabulación de página completa con Tab y Shift+Tab", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto("/preview/canonical.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => document.activeElement?.blur());
+  const focused = () =>
+    page.evaluate(() => {
+      const active = document.activeElement;
+      return {
+        tag: active?.tagName ?? null,
+        text: (active?.textContent ?? active?.getAttribute?.("aria-label") ?? "")
+          .trim()
+          .replace(/\s+/g, " ")
+          .slice(0, 32),
+        visible: active ? active.getClientRects().length > 0 : false,
+      };
+    });
+  const sequence = [];
+  for (let index = 0; index < 5; index += 1) {
+    await page.keyboard.press("Tab");
+    sequence.push(await focused());
+  }
+  expect(sequence).toEqual([
+    { tag: "A", text: "Volver", visible: true },
+    { tag: "A", text: "Galería", visible: true },
+    { tag: "A", text: "Feed", visible: true },
+    { tag: "A", text: "List-detail", visible: true },
+    { tag: "A", text: "Supporting pane", visible: true },
+  ]);
+  await page.keyboard.press("Shift+Tab");
+  expect(await focused()).toMatchObject({ tag: "A", text: "List-detail" });
+  await page.keyboard.press("Tab");
+  expect(await focused()).toMatchObject({ tag: "A", text: "Supporting pane" });
 });
 
 test("time picker modal: foco, axe, Escape y retorno", async ({ page }, testInfo) => {

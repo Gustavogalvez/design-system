@@ -31,13 +31,32 @@ y versionado [SemVer](https://semver.org/lang/es/).
 - Todos los componentes migrados a `--space-*` (test global); `gallery.html`
   consume `--md-sys-layout-margin`, `--md-sys-layout-gap` y
   `--md-sys-layout-pane-fixed`.
+- P3: `behaviors/segmented-button.js` (+ `.d.ts`) añade roving tabindex,
+  flechas (RTL), Home/End y sigue la parada al foco/click sin tocar
+  `aria-pressed`; 23 behaviors en portada.
+- P3 layout: `--md-sys-layout-supporting-pane: 360px` y
+  `.m3-pane--supporting`; `.m3-panes--rail-compensated` (spacer centrado en la
+  ventana); `.m3-pane--floating` no modal; `.m3-bar-ruler` con safe areas y
+  `.m3-content-ruler`; `side-sheet.css` deriva su tope de
+  `--md-sys-layout-side-sheet-max`; ejemplo adaptativo en
+  `preview/canonical.html#adaptativa`.
+- P3 targets: el calendario reserva 328 px mínimos y scrollea en horizontal por
+  debajo; la esfera del time picker mantiene 220 px con números de 44 px y
+  scroll interno en tarjetas menores.
+- P3 Tabs: segunda señal de forma al pulsar (`:active::before` con radio
+  pequeño) además de la capa del 10 %.
+- README: flujo de generación tonal con Material Theme Builder /
+  material-color-utilities, tabla de pares mínimos ≥4.5:1, formato CSS como
+  único soportado, tabla de datos con List + Checkbox, contrato de swipe/arrastre,
+  señales de estado aceptadas y extensiones `disabled` de Tabs/FAB.
 
 ### Verificación
 
-- `npm test` → 153/153; `npm run test:ci` → 421 pasan, 2 omitidos;
-  `npm run test:visual` → 15 capturas + 189 Chromium; lints, `validate:html`
-  (9 warnings) y `size` (CSS 190,4/200 KiB · JS 80,2/84 KiB · npm 356,1/400 KiB
-  · 104 ficheros) en verde.
+- `npm test` → 164/164; `npm run test:ci` → 446 pasan, 2 omitidos;
+  `npm run test:visual` → 15 capturas + 205 Chromium; lints, `validate:html`
+  (9 warnings) y `size` (CSS 191,5/200 KiB · JS 81,1/84 KiB · npm 360,2/400 KiB
+  · 106 ficheros) en verde; `verificar-auditoria.py` y
+  `verificar-traspaso.py` en 0 errores/ausentes.
 
 ### CI
 

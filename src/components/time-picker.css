@@ -145,6 +145,14 @@
   }
 }
 
+/* Si la tarjeta queda por debajo de 220, la esfera mantiene su mínimo y
+   scrollea dentro de la vista en vez de encoger los números por debajo de 44. */
+.m3-time-picker__view--dial {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+}
+
 .m3-time-picker__selector {
   display: flex;
   align-items: center;
@@ -372,10 +380,13 @@
   --m3-time-picker-dir: 1;
   /* `min()` en vez de `max-inline-size`: en una pista `auto` el máximo no
      aplicaba y la esfera se salía 19 px a 320. */
-  --m3-time-picker-dial-size: min(256px, 100%);
-  /* El handle escala con la esfera (48 en 256). Si no, a 220 los 12 números de
-     48 quedaban a 40 px y se solapaban. */
-  --m3-time-picker-handle-size: calc(var(--m3-time-picker-dial-size) * 0.1875);
+  --m3-time-picker-dial-size: max(220px, min(256px, 100%));
+  /* El handle escala con la esfera (48 en 256) sin bajar de 44: a 220 doce
+     números de 44 caben alrededor de la esfera; por debajo, la vista scrollea. */
+  --m3-time-picker-handle-size: max(
+    44px,
+    calc(var(--m3-time-picker-dial-size) * 0.1875)
+  );
   /* La manecilla usa el mismo radio: sin esto se quedaba 3,4 px corta a 220. */
   --m3-time-picker-radius: calc(
     50% - var(--m3-time-picker-handle-size) / 2 - var(--m3-time-picker-dial-inset)

@@ -131,9 +131,10 @@
         min-inline-size: 0;
       }
 
-      /* Supporting pane: 360 dp fijos en expanded, como pide Foundations. */
+      /* Supporting pane: usa el token de 360 dp (--md-sys-layout-supporting-pane)
+       * a través de .m3-pane--supporting. */
       .demo-supporting {
-        --m3-pane-width: 360px;
+        background: var(--md-sys-color-surface);
       }
 
       .pane-back {
@@ -160,6 +161,47 @@
         padding: var(--space-3) var(--space-4);
         border-block-start: 1px solid var(--md-sys-color-outline-variant);
         color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .demo-adaptive {
+        display: grid;
+        gap: var(--space-4);
+        padding: var(--space-4);
+      }
+
+      .app-nav .m3-navigation-rail--expanded,
+      .app-fab .m3-extended-fab {
+        display: none;
+      }
+
+      .app-nav .m3-navigation-bar {
+        display: block;
+      }
+
+      .app-fab {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+        align-items: center;
+        justify-content: flex-end;
+      }
+
+      @media (width >= 840px) {
+        .app-nav .m3-navigation-bar {
+          display: none;
+        }
+
+        .app-nav .m3-navigation-rail--expanded {
+          display: flex;
+        }
+
+        .app-fab .m3-fab {
+          display: none;
+        }
+
+        .app-fab .m3-extended-fab {
+          display: inline-flex;
+        }
       }
 
       /* Compacto: list-detail usa un solo pane visible (lista o detalle). */
@@ -235,6 +277,7 @@
           <a class="m3-button m3-button--text" href="#feed">Feed</a>
           <a class="m3-button m3-button--text" href="#list-detail">List-detail</a>
           <a class="m3-button m3-button--text" href="#supporting-pane">Supporting pane</a>
+          <a class="m3-button m3-button--text" href="#adaptativa">Adaptativa</a>
         </nav>
       </header>
 
@@ -436,7 +479,7 @@
               </div>
             </section>
             <div class="m3-pane-spacer" aria-hidden="true"></div>
-            <aside class="m3-pane m3-pane--fixed demo-supporting" aria-labelledby="soporte-canonico">
+            <aside class="m3-pane m3-pane--fixed m3-pane--supporting demo-supporting" aria-labelledby="soporte-canonico">
               <div class="pane-head">
                 <p class="m3-type-label-medium pane-kicker">Pane de apoyo</p>
                 <h3 id="soporte-canonico" class="m3-type-title-medium">Notas</h3>
@@ -450,6 +493,66 @@
           <p class="demo__caption m3-type-body-small">
             <code>.m3-pane--flexible</code> + <code>.m3-pane-spacer</code> +
             <code>.m3-pane--fixed</code>.
+          </p>
+        </div>
+      </section>
+      <section id="adaptativa" aria-labelledby="adaptativa-title">
+        <h2 id="adaptativa-title" class="m3-type-title-large m3-type--emphasized">Navegación adaptativa</h2>
+        <p class="m3-type-body-medium hint">
+          Sin JavaScript: hasta 839 px se muestra la navigation bar y el FAB
+          normal; desde 840 px el mismo DOM cambia a navigation rail expandido y
+          extended FAB con las reglas del patrón adaptativo del README.
+        </p>
+        <div class="demo demo-adaptive">
+          <div class="app-nav">
+            <nav class="m3-navigation-bar" aria-label="Principal adaptativa">
+              <ul class="m3-navigation-bar__list">
+                <li class="m3-navigation-bar__item">
+                  <a class="m3-navigation-bar__destination" href="#adaptativa" aria-current="page">
+                    <span class="m3-navigation-bar__icon">
+                      <span class="m3-icon m3-icon--24 m3-icon--filled" aria-hidden="true">home</span>
+                    </span>
+                    <span class="m3-navigation-bar__label">Inicio</span>
+                  </a>
+                </li>
+                <li class="m3-navigation-bar__item">
+                  <a class="m3-navigation-bar__destination" href="#adaptativa">
+                    <span class="m3-navigation-bar__icon">
+                      <span class="m3-icon m3-icon--24" aria-hidden="true">search</span>
+                    </span>
+                    <span class="m3-navigation-bar__label">Buscar</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+            <nav class="m3-navigation-rail m3-navigation-rail--expanded" aria-label="Principal expandida">
+              <a class="m3-navigation-rail__item" href="#adaptativa" aria-current="page">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">home</span>
+                </span>
+                <span class="m3-navigation-rail__label">Inicio</span>
+              </a>
+              <a class="m3-navigation-rail__item" href="#adaptativa">
+                <span class="m3-navigation-rail__indicator">
+                  <span class="m3-icon" aria-hidden="true">search</span>
+                </span>
+                <span class="m3-navigation-rail__label">Buscar</span>
+              </a>
+            </nav>
+          </div>
+          <div class="app-fab">
+            <button class="m3-fab" type="button" aria-label="Crear aviso">
+              <span class="m3-icon" aria-hidden="true">add</span>
+            </button>
+            <button class="m3-extended-fab" type="button">
+              <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">add</span>
+              <span class="m3-extended-fab__label">Crear aviso</span>
+            </button>
+          </div>
+          <p class="demo__caption m3-type-body-small">
+            <code>.app-nav .m3-navigation-bar</code> ↔
+            <code>.m3-navigation-rail--expanded</code>; <code>.m3-fab</code> ↔
+            <code>.m3-extended-fab</code>.
           </p>
         </div>
       </section>
