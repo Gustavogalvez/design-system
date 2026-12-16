@@ -434,7 +434,7 @@
                 role="status"
                 aria-live="polite"
               >
-                <p class="m3-snackbar__text"><span class="m3-snackbar__message">تم حفظ التغييرات في مكتبتك.</span></p>
+                <p class="m3-snackbar__text"><span class="m3-snackbar__message">تم حفظ التغييرات في مكتبتك</span></p>
                 <button class="m3-snackbar__action" type="button"><span class="m3-snackbar__action-label">تراجع</span></button>
                 <button
                   class="m3-snackbar__close"
@@ -539,7 +539,7 @@
 
         <pre class="demo-code"><code>&lt;div class="m3-snackbar-region m3-snackbar-region--end"&gt;
   &lt;div class="m3-snackbar m3-snackbar--open" role="status" aria-live="polite"&gt;
-    &lt;p class="m3-snackbar__text"&gt;&lt;span class="m3-snackbar__message"&gt;Archivo movido a la papelera.&lt;/span&gt;&lt;/p&gt;
+    &lt;p class="m3-snackbar__text"&gt;&lt;span class="m3-snackbar__message"&gt;Archivo movido a la papelera&lt;/span&gt;&lt;/p&gt;
     &lt;button class="m3-snackbar__action" type="button"&gt;
       &lt;span class="m3-snackbar__action-label"&gt;Deshacer&lt;/span&gt;
     &lt;/button&gt;
@@ -619,18 +619,18 @@
         .querySelector('[data-snackbar-demo="action"]')
         .addEventListener("click", () => {
           snackbar.show({
-            message: "Archivo movido a la papelera.",
+            message: "Archivo movido a la papelera",
             actionLabel: "Deshacer",
             onAction: () => {
-              snackbar.show({ message: "Movimiento deshecho.", timeout: 3000 });
+              snackbar.show({ message: "Movimiento deshecho", timeout: 3000 });
             },
           });
         });
       document
         .querySelector('[data-snackbar-demo="queue"]')
         .addEventListener("click", () => {
-          snackbar.show({ message: "Primera acción completada.", timeout: 3000 });
-          snackbar.show({ message: "Segunda acción completada.", timeout: 3000 });
+          snackbar.show({ message: "Primera acción completada", timeout: 3000 });
+          snackbar.show({ message: "Segunda acción completada", timeout: 3000 });
         });
     </script>
       <script defer src="preview-a11y.js"></script>

@@ -56,7 +56,7 @@ for (const url of pages) {
   });
 }
 
-test("todos los iconos de las 47 páginas se pintan como glifo", async ({
+test("todos los iconos de las 48 páginas se pintan como glifo", async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -78,7 +78,7 @@ test("todos los iconos de las 47 páginas se pintan como glifo", async ({
   for (const file of files) {
     externos.length = 0;
     // `load` + document.fonts.ready dentro de evaluate: networkidle sumaba
-    // 500 ms por página y superaba el timeout recorriendo las 47 páginas.
+    // 500 ms por página y superaba el timeout recorriendo las 48 páginas.
     await page.goto(`${base}/${file}`, { waitUntil: "load" });
     const malos = await page.evaluate(async () => {
       await document.fonts.ready;
