@@ -148,7 +148,7 @@ test("layout: safe areas RTL en bar-ruler y pane flotante (ancestro y self)", as
     browserName !== "chromium",
     "Emulation.setSafeAreaInsetsOverride solo existe en Chromium",
   );
-  await page.setViewportSize({ width: 900, height: 800 });
+  await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/preview.html", { waitUntil: "networkidle" });
   const client = await page.context().newCDPSession(page);
   await client.send("Emulation.setSafeAreaInsetsOverride", {
@@ -174,10 +174,16 @@ test("layout: safe areas RTL en bar-ruler y pane flotante (ancestro y self)", as
         parseFloat(cs.paddingInlineEnd),
       ];
     };
-    const floating = (id) =>
-      parseFloat(
-        getComputedStyle(document.querySelector(id)).insetInlineEnd,
-      );
+    const floating = (id) => {
+      const element = document.querySelector(id);
+      const rect = element.getBoundingClientRect();
+      return {
+        insetEnd: parseFloat(getComputedStyle(element).insetInlineEnd),
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        width: Math.round(rect.width),
+      };
+    };
     return {
       bars: {
         ltr: bar("#qa-safe-ltr"),
@@ -191,12 +197,27 @@ test("layout: safe areas RTL en bar-ruler y pane flotante (ancestro y self)", as
       },
     };
   });
-  expect(result.bars.ltr).toEqual([44, 64]);
-  expect(result.bars.ancestor).toEqual([64, 44]);
-  expect(result.bars.self).toEqual([64, 44]);
-  expect(result.floats.ltr).toBe(56);
-  expect(result.floats.ancestor).toBe(36);
-  expect(result.floats.self).toBe(36);
+  expect(result.bars.ltr).toEqual([36, 56]);
+  expect(result.bars.ancestor).toEqual([56, 36]);
+  expect(result.bars.self).toEqual([56, 36]);
+  expect(result.floats.ltr).toEqual({
+    insetEnd: 56,
+    left: 36,
+    right: 304,
+    width: 268,
+  });
+  expect(result.floats.ancestor).toEqual({
+    insetEnd: 36,
+    left: 36,
+    right: 304,
+    width: 268,
+  });
+  expect(result.floats.self).toEqual({
+    insetEnd: 36,
+    left: 36,
+    right: 304,
+    width: 268,
+  });
 });
 
 test("layout: split compensado por rail mantiene el spacer centrado en la ventana", async ({

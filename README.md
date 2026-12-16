@@ -413,9 +413,10 @@ y en su preview.
   `aria-selected`/`aria-checked`.
 - **Swipe y arrastre**: Carousel es la única superficie con desplazamiento
   horizontal nativo; Tabs se opera con clic y flechas (sin swipe). Los estados
-  arrastrados de Card, List, Chip y Slider se aplican con clases
-  (`m3-*-dragging`) y los destinos con `m3-card--drop-target`/`--drop-invalid`;
-  el puntero/teclado se documenta en cada behavior especializado
+  arrastrados de Card, List y Chip se aplican con clases `m3-*-dragging`,
+  Slider usa `input:active ~ .m3-slider__state` con `--state-dragged` y los
+  destinos de Card con `m3-card--drop-target`/`--drop-invalid`; el
+  puntero/teclado se documenta en cada behavior especializado
   (`bottom-sheet.js`, `pane-resize.js`), sin un behavior genérico de
   orden/arrastre.
 

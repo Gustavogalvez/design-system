@@ -130,9 +130,15 @@
   );
   inline-size: min(
     var(--m3-pane-floating-width),
-    calc(100vw - 2 * var(--m3-pane-floating-inset))
+    calc(
+      100vw - 2 * var(--m3-pane-floating-inset) -
+        env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+    )
   );
-  max-block-size: calc(100dvh - 2 * var(--m3-pane-floating-inset));
+  max-block-size: calc(
+    100dvh - 2 * var(--m3-pane-floating-inset) -
+      env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+  );
   overflow: auto;
   box-sizing: border-box;
   border-radius: var(--md-sys-shape-corner-large);

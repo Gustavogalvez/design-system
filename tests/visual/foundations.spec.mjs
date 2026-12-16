@@ -127,6 +127,7 @@ test("date picker y time picker conservan targets de 48/44 en anchos estrechos",
   });
   expect(dateRing).toEqual([]);
 
+  await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/preview/time-picker.html#estatico", {
     waitUntil: "networkidle",
   });
