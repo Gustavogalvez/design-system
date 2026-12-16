@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Text field — vista previa</title>
 
 
@@ -206,6 +206,13 @@
             </div>
           </div>
 
+          <div class="m3-field m3-field--tonal">
+            <div class="m3-field__control">
+              <input type="text" class="m3-field__input" id="exp-tonal-outlined" placeholder=" " />
+              <label class="m3-field__label" for="exp-tonal-outlined">Outlined tonal</label>
+            </div>
+          </div>
+
           <div class="m3-field m3-field--label-above">
             <div class="m3-field__control">
               <input type="text" class="m3-field__input" id="exp-above" placeholder=" " />
@@ -284,7 +291,7 @@
               />
               <label class="m3-field__label" for="icono-final">Correo</label>
               <span class="m3-field__trailing">
-                <button class="m3-icon-button" type="button" aria-label="Limpiar correo">
+                <button class="m3-icon-button" type="button" data-clear-email aria-label="Limpiar correo">
                   <span class="m3-icon" aria-hidden="true">close</span>
                 </button>
               </span>
@@ -306,13 +313,14 @@
                 id="multilinea"
                 placeholder=" "
                 rows="3"
+                maxlength="200"
                 aria-describedby="multilinea-support"
               ></textarea>
               <label class="m3-field__label" for="multilinea">Mensaje</label>
             </div>
             <p class="m3-field__support" id="multilinea-support">
               <span>Hasta 200 caracteres.</span>
-              <span class="m3-field__counter">0/200</span>
+              <span class="m3-field__counter" data-contador-multilinea>0/200</span>
             </p>
           </div>
 
@@ -330,7 +338,7 @@
             </div>
             <p class="m3-field__support" id="con-contador-support">
               <span>Nombre visible.</span>
-              <span class="m3-field__counter">7/20</span>
+              <span class="m3-field__counter" data-contador-nombre>7/20</span>
             </p>
           </div>
         </div>
@@ -403,6 +411,29 @@
       </nav>
     </footer>
 
+    <script>
+      const clearEmail = document.querySelector("[data-clear-email]");
+      const emailInput = document.querySelector("#icono-final");
+      clearEmail?.addEventListener("click", () => {
+        emailInput.value = "";
+        emailInput.focus();
+      });
+
+      for (const field of [
+        ["#multilinea", "[data-contador-multilinea]"],
+        ["#con-contador", "[data-contador-nombre]"],
+      ]) {
+        const input = document.querySelector(field[0]);
+        const counter = document.querySelector(field[1]);
+        if (!input || !counter) continue;
+        const max = input.getAttribute("maxlength");
+        const update = () => {
+          counter.textContent = `${input.value.length}/${max}`;
+        };
+        update();
+        input.addEventListener("input", update);
+      }
+    </script>
       <script defer src="preview-a11y.js"></script>
   </body>
 </html>

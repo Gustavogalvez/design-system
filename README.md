@@ -880,7 +880,7 @@ unidades caen al valor por defecto.
 `m3-surface` + `--surface|lowest|low|container|high|highest`,
 `--level-0…5` (tono + sombra de la escala), `--inverse`, `--outlined`,
 `--shape-{none…full}` y `--pad-{none|sm|md|lg}`. Un rol explícito gana al tono
-del nivel: `--low --level-3` es la combinación del menú.
+del nivel: `--low --level-2` es la combinación del menú.
 
 #### Tipografía e iconos
 
@@ -1112,8 +1112,8 @@ npm run size        # presupuestos de CSS, JS y tarball
 npm run test:ci     # Playwright: Chromium, Firefox y WebKit
 ```
 
-- **171** pruebas unitarias · **602** en `test:ci` (4 omitidos) · **273** de
-  comportamiento en Chromium + **15** capturas en `test:visual` (288 en total).
+- **172** pruebas unitarias · **632** en `test:ci` (4 omitidos) · **283** de
+  comportamiento en Chromium + **15** capturas en `test:visual` (298 en total).
 - Playwright 1.66; `validate:html`, `lint:css` y la suite visual requieren
   Node 22.22+. El paquete CSS sigue funcionando en Node 18.
 - CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta

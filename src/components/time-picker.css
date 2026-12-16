@@ -56,6 +56,7 @@
   --m3-time-picker-period-width: 52px; /* PeriodSelectorContainerWidth 52.0.dp */
   --m3-time-picker-period-height: 80px;
   --m3-time-picker-period-bleed: 8px; /* (target 48 − mitad 40) */
+  --m3-time-picker-scale-extra: max(0px, 1rem - 16px);
 
   /* --- Esfera ------------------------------------------------------------ */
   --m3-time-picker-dial-size: 256px; /* ClockDialContainerSize 256.0.dp */
@@ -137,6 +138,23 @@
   display: none;
 }
 
+.m3-time-picker__view--input {
+  /* El target de 48 del periodo sobresale 12 px fuera de su botón: el
+     scrollport reserva esa holgura y el margen negativo conserva el layout. */
+  margin-block: calc(var(--space-3) * -1);
+  padding-block: var(--space-3);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+}
+
+/* Solo cuando el texto al 200 % desborda de verdad el selector: alinea al
+   inicio para que el scroll empiece en el primer campo y no en contenido
+   inalcanzable a la izquierda. En tamaño normal se conserva el centrado. */
+.m3-time-picker__view--overflow > .m3-time-picker__selector {
+  justify-content: safe center;
+}
+
 /* Sin JavaScript la conmutación no existe: se muestran las dos entradas para
    que la esfera y los campos sigan siendo usables. */
 @media (scripting: none) {
@@ -199,7 +217,8 @@
   align-items: center;
   justify-content: center;
   /* La caja de hora · separador · minuto mide 216 sin huecos (96 + 24 + 96);
-     el único aire lo pone el periodo, 12 a su inicio. */
+     el único aire lo pone el periodo, 12 a su inicio. A 200 % los hijos no
+     encogen bajo su ancho de texto y la vista scrollea en horizontal. */
   gap: 0;
   min-inline-size: 0;
 }
@@ -213,7 +232,7 @@
   place-items: center;
   flex: 0 1 auto;
   box-sizing: border-box;
-  min-inline-size: var(--m3-time-picker-time-width);
+  min-inline-size: max(var(--m3-time-picker-time-width), 1.45em);
   inline-size: auto;
   min-block-size: var(--m3-time-picker-time-height);
   block-size: auto;
@@ -602,7 +621,10 @@
   justify-items: center;
   flex: 0 1 auto;
   inline-size: auto;
-  min-inline-size: var(--m3-time-picker-field-width);
+  min-inline-size: calc(
+    var(--m3-time-picker-field-width) +
+      var(--m3-time-picker-scale-extra, 0px) * 4.5
+  );
   gap: var(--m3-time-picker-field-gap);
 }
 
@@ -612,7 +634,7 @@
      200 % de texto: dos dígitos en display-large ya no caben en 96 y el campo
      acompaña en vez de recortarlos. */
   inline-size: max(var(--m3-time-picker-field-width), 1.3em);
-  min-inline-size: 0;
+  min-inline-size: max(var(--m3-time-picker-field-width), 1.45em);
   min-block-size: var(--m3-time-picker-field-height); /* TimeFieldContainerHeight */
   block-size: auto;
   padding: var(--space-1);
@@ -1114,18 +1136,27 @@
  * opciones estáticas. El periodo reutiliza el grupo de dos mitades a 120. */
 .m3-time-picker__scroll {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0;
+  row-gap: var(--space-3);
   min-inline-size: 0;
 }
 
 .m3-time-picker__scroll-field {
+  --m3-time-picker-scroll-extra: max(0px, 1rem - 16px);
+  --m3-time-picker-scroll-slot: calc(
+    52px + var(--m3-time-picker-scroll-extra) * 5
+  );
+  --m3-time-picker-scroll-height: calc(
+    120px + var(--m3-time-picker-scroll-extra) * 7.5
+  );
   flex: 1 1 0;
   inline-size: 100px;
-  max-inline-size: 100px;
-  min-inline-size: 0;
-  block-size: 120px;
+  max-inline-size: min(100%, max(100px, 6.25rem));
+  min-inline-size: calc(var(--m3-time-picker-scroll-extra) * 12.5);
+  block-size: var(--m3-time-picker-scroll-height);
   border-radius: var(--md-sys-shape-corner-large);
   background: var(--md-sys-color-surface-container-lowest);
   overflow: hidden;
@@ -1133,7 +1164,10 @@
 
 .m3-time-picker__scroll-list {
   block-size: 100%;
-  padding-block: 34px; /* (120 − 52) / 2: el primer ítem queda centrado */
+  padding-block: calc(
+    (var(--m3-time-picker-scroll-height) - var(--m3-time-picker-scroll-slot)) /
+      2
+  );
   overflow-y: auto;
   overflow-anchor: none; /* el cambio de tamaño de la opción no debe anclar */
   overscroll-behavior: contain;
@@ -1157,14 +1191,14 @@
   display: grid;
   place-items: center;
   inline-size: 100%;
-  block-size: 52px;
+  block-size: var(--m3-time-picker-scroll-slot);
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--md-sys-color-outline);
   font-family: var(--md-ref-typeface-brand);
   font-size: var(--md-sys-typescale-display-medium-size);
-  line-height: 52px;
+  line-height: var(--m3-time-picker-scroll-slot);
   font-weight: var(--md-sys-typescale-display-medium-weight);
   font-variant-numeric: tabular-nums;
   cursor: pointer;

@@ -14,6 +14,22 @@ export interface TimeParts {
   minutes: number;
 }
 
+/** Etiquetas accesibles configurables; por defecto, español. */
+export interface TimePickerLabels {
+  hour?: string;
+  minute?: string;
+  period?: string;
+  dialHour?: string;
+  dialMinute?: string;
+  toggleText?: string;
+  toggleDial?: string;
+  /** Alias kebab-case aceptados por la opción en runtime. */
+  "dial-hour"?: string;
+  "dial-minute"?: string;
+  "toggle-text"?: string;
+  "toggle-dial"?: string;
+}
+
 export interface TimePickerOptions {
   /** Hora inicial `"HH:MM"` o `{ hours, minutes }`; gana a `data-value`. */
   value?: string | TimeParts;
@@ -23,6 +39,8 @@ export interface TimePickerOptions {
   field?: "hour" | "minute";
   /** Al elegir la hora salta a los minutos. Por defecto `true`. */
   autoAdvance?: boolean;
+  /** Sobrescribe las etiquetas accesibles; `data-label-*` actúa por raíz. */
+  labels?: Partial<TimePickerLabels>;
   /** Callback además del evento. */
   onChange?: (detail: TimePickerChangeDetail) => void;
 }

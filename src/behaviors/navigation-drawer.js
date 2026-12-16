@@ -125,8 +125,11 @@ export class NavigationDrawer {
     this._syncToggles();
 
     /* Un drawer que nace abierto (demo o HTML estático) también bloquea el
-       scroll, como si se hubiera abierto con la API. */
-    if (this.isOpen) this._lockScroll();
+       scroll y reclama el foco inicial, como si se hubiera abierto con la API. */
+    if (this.isOpen) {
+      this._lockScroll();
+      this._moveInitialFocus();
+    }
 
     instances.set(root, this);
   }

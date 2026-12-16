@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Split button — M3 Expressive</title>
 
 
@@ -182,12 +182,14 @@
         line-height: 1.6;
       }
 
-      /* Estados simulados con los mismos valores que el componente. El kit
-         publica hover y pulsado con la misma capa (Opacity-08) y el mismo
+      /* Estados simulados con los mismos valores que el componente: hover
+         8 % (`--state-hover`), pulsado 10 % (`--state-pressed`) y el mismo
          cambio de forma: solo la esquina interior, el exterior no se toca. */
-      .demo-hover::before,
-      .demo-pressed::before {
+      .demo-hover::before {
         opacity: var(--state-hover);
+      }
+      .demo-pressed::before {
+        opacity: var(--state-pressed);
       }
 
       .demo-hover.m3-split-button__main,
@@ -785,7 +787,7 @@
               class="m3-button m3-split-button__main demo-pressed"
               type="button"
             >
-              <span class="m3-button__label">Pulsado 8 %</span>
+              <span class="m3-button__label">Pulsado 10 %</span>
             </button>
             <button
               class="m3-split-button__toggle demo-pressed"

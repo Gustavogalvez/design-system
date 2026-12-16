@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Layouts canónicos — M3 Expressive</title>
 
     <link rel="icon" href="data:," />
@@ -242,6 +242,12 @@
         .demo-panes--supporting {
           flex-direction: column;
           block-size: auto;
+        }
+
+        /* En columna `flex: 1 1 0` heredado del pane horizontal colapsaba el
+           principal a 0 px; conserva su altura natural. */
+        .demo-panes--supporting .m3-pane--flexible {
+          flex: 1 1 auto;
         }
 
         .demo-panes--supporting .m3-pane--fixed {

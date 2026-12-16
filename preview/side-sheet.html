@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Side sheet — M3 Expressive</title>
     <link rel="icon" href="data:," />
 
@@ -271,6 +271,10 @@
 
         /* En compacta M3 prefiere la hoja modal. La demo standard se queda
            solo con el panel para no simular un layout de escritorio a 320. */
+        .shell {
+          justify-content: flex-end;
+        }
+
         .shell > .shell__content {
           display: none;
         }
@@ -525,8 +529,8 @@
               class="m3-type-body-medium"
               style="color: var(--md-sys-color-on-surface-variant)"
             >
-              El fondo queda tras el scrim y no recibe interacción. Pulsa Esc o
-              el icono de cierre para salir.
+              El fondo queda tras el scrim y no recibe interacción. Esta es una
+              maqueta estática; la interacción real está en las hojas de abajo.
             </p>
             <div class="stage__blocks">
               <div class="stage__block m3-type-body-medium">Proyecto Atlas</div>
@@ -538,8 +542,8 @@
           <div
             class="m3-side-sheet-container m3-side-sheet-container--open"
             id="sheet-share"
-            data-side-sheet
-            data-side-sheet-lock-scroll="false"
+            inert
+            aria-hidden="true"
           >
             <div
               class="m3-side-sheet__scrim"
@@ -560,7 +564,7 @@
                   data-side-sheet-close
                   aria-label="Volver"
                 >
-                  <span class="m3-icon" aria-hidden="true">arrow_back</span>
+                  <span class="m3-icon m3-icon--directional" aria-hidden="true">arrow_back</span>
                 </button>
                 <div class="m3-side-sheet__heading">
                   <h2 class="m3-side-sheet__title" id="sheet-share-title">
@@ -734,7 +738,7 @@
                   data-side-sheet-close
                   aria-label="Volver a la bandeja"
                 >
-                  <span class="m3-icon" aria-hidden="true">arrow_back</span>
+                  <span class="m3-icon m3-icon--directional" aria-hidden="true">arrow_back</span>
                 </button>
                 <div class="m3-side-sheet__heading">
                   <h2 class="m3-side-sheet__title" id="sheet-compose-title">
@@ -1030,7 +1034,7 @@
                   data-side-sheet-close
                   aria-label="رجوع"
                 >
-                  <span class="m3-icon" aria-hidden="true">arrow_back</span>
+                  <span class="m3-icon m3-icon--directional" aria-hidden="true">arrow_back</span>
                 </button>
                 <div class="m3-side-sheet__heading">
                   <h2

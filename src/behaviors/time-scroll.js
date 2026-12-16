@@ -59,15 +59,20 @@ export function scrollValue(index, min) {
   return Math.trunc(min) + Math.trunc(index);
 }
 
-function nearestIndex(scrollTop, count) {
-  return Math.min(count - 1, Math.max(0, Math.round(scrollTop / SLOT)));
+function slotHeight(field) {
+  const measured = field.options[0]?.getBoundingClientRect().height ?? 0;
+  return measured > 0 ? measured : SLOT;
+}
+
+function nearestIndex(scrollTop, count, slot) {
+  return Math.min(count - 1, Math.max(0, Math.round(scrollTop / slot)));
 }
 
 function prefersReducedMotion(doc) {
   return doc.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function buildField(doc, baseId, field) {
+function buildField(doc, baseId, field, labels = {}) {
   const kind =
     field.getAttribute("data-m3-time-scroll-field") === "minute"
       ? "minute"
@@ -84,6 +89,7 @@ function buildField(doc, baseId, field) {
   }
 
   const label =
+    labels?.[kind] ??
     field.getAttribute("data-label") ??
     (kind === "hour" ? "Hora" : "Minuto");
   list.replaceChildren();
@@ -138,7 +144,7 @@ export function initTimeScroll(root, options = {}) {
   const baseId = root.id || `m3-time-scroll-${++uid}`;
   const fields = Array.from(
     root.querySelectorAll("[data-m3-time-scroll-field]"),
-  ).map((field) => buildField(doc, baseId, field));
+  ).map((field) => buildField(doc, baseId, field, options.labels));
   const hourField = fields.find((field) => field.kind === "hour");
   const minuteField = fields.find((field) => field.kind === "minute");
 
@@ -180,7 +186,7 @@ export function initTimeScroll(root, options = {}) {
     field.value = scrollValue(index, field.min);
     paint(field, index);
 
-    const top = index * SLOT;
+    const top = index * slotHeight(field);
     field.targetTop = top;
     if (Math.abs(field.list.scrollTop - top) <= 1) {
       field.syncing = false;
@@ -194,7 +200,11 @@ export function initTimeScroll(root, options = {}) {
   }
 
   function commit(field) {
-    const index = nearestIndex(field.list.scrollTop, field.options.length);
+    const index = nearestIndex(
+      field.list.scrollTop,
+      field.options.length,
+      slotHeight(field),
+    );
     const value = scrollValue(index, field.min);
     if (value === field.value) return;
     field.value = value;
@@ -203,7 +213,7 @@ export function initTimeScroll(root, options = {}) {
   }
 
   function settle(field) {
-    const top = scrollIndex(field.value, field.min) * SLOT;
+    const top = scrollIndex(field.value, field.min) * slotHeight(field);
     clearTimeout(field.timer);
     field.syncing = true;
     field.targetTop = top;
@@ -316,6 +326,7 @@ export function initTimeScroll(root, options = {}) {
       });
     });
     observer.observe(root);
+    for (const field of fields) observer.observe(field.field);
   }
 
   const controller = {

@@ -422,6 +422,7 @@
 }
 
 .m3-carousel--full-screen .m3-carousel__scroller {
+  gap: 0;
   block-size: 100%;
   padding: 0;
   scroll-padding-inline: 0;

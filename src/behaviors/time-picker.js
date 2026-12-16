@@ -43,6 +43,9 @@
  *   view         "dial" | "input" (gana a data-view)
  *   field        "hour" | "minute" (gana a data-field)
  *   autoAdvance  true por defecto: al elegir la hora salta a los minutos
+ *   labels       etiquetas accesibles opcionales: hour, minute, period,
+ *                dialHour, dialMinute, toggleText, toggleDial; también se
+ *                pueden fijar por raíz con data-label-<clave>
  *   onChange     callback(detail) además del evento
  *
  * Evento: `time-picker:change` en la raíz, burbujea.
@@ -177,6 +180,103 @@ export function initTimePicker(root, options = {}) {
       ? "input"
       : "dial";
   const autoAdvance = options.autoAdvance !== false;
+  function syncOverflow() {
+    for (const view of views) {
+      if (view.hidden || view.clientWidth === 0) continue;
+      const selector = view.querySelector(
+        ":scope > .m3-time-picker__selector",
+      );
+      if (!selector) continue;
+      const viewRect = view.getBoundingClientRect();
+      const children = [...selector.children]
+        .map((child) => child.getBoundingClientRect())
+        .filter((rect) => rect.width > 0);
+      if (!children.length) continue;
+      const overflow = Math.max(
+        viewRect.left - Math.min(...children.map((rect) => rect.left)),
+        Math.max(...children.map((rect) => rect.right)) - viewRect.right,
+      );
+      view.classList.toggle(
+        "m3-time-picker__view--overflow",
+        overflow > 1,
+      );
+    }
+  }
+
+  const labelKeys = {
+    "dial-hour": "dialHour",
+    "dial-minute": "dialMinute",
+    "toggle-text": "toggleText",
+    "toggle-dial": "toggleDial",
+  };
+  const configuredLabel = (key) =>
+    options.labels?.[key] ??
+    options.labels?.[labelKeys[key]] ??
+    root.getAttribute(`data-label-${key}`);
+  const readLabel = (key, fallback) => configuredLabel(key) ?? fallback;
+  const labels = {
+    hour: readLabel("hour", "Hora"),
+    minute: readLabel("minute", "Minuto"),
+    period: readLabel("period", "Periodo de la hora"),
+    dialHour: readLabel("dial-hour", "Esfera de horas"),
+    dialMinute: readLabel("dial-minute", "Esfera de minutos"),
+    toggleText: readLabel("toggle-text", "Cambiar a entrada de texto"),
+    toggleDial: readLabel("toggle-dial", "Cambiar a esfera de reloj"),
+  };
+  const explicit = {
+    hour: Boolean(configuredLabel("hour")),
+    minute: Boolean(configuredLabel("minute")),
+    period: Boolean(configuredLabel("period")),
+    dialHour: Boolean(configuredLabel("dial-hour")),
+    dialMinute: Boolean(configuredLabel("dial-minute")),
+    toggleText: Boolean(configuredLabel("toggle-text")),
+    toggleDial: Boolean(configuredLabel("toggle-dial")),
+  };
+  const initialText = (element) =>
+    element?.getAttribute("aria-label")?.trim() ?? "";
+  const stripNumber = (text, fallback) => {
+    const cleaned = (text ?? "").replace(/\s+\d{1,2}$/, "").trim();
+    return cleaned || fallback;
+  };
+  const hourPrefix = explicit.hour
+    ? labels.hour
+    : stripNumber(initialText(hourButton), labels.hour);
+  const minutePrefix = explicit.minute
+    ? labels.minute
+    : stripNumber(initialText(minuteButton), labels.minute);
+  const initialDial = initialText(dial);
+  const defaultDial = ["Esfera de horas", "Esfera de minutos"];
+  const customDial =
+    !explicit.dialHour &&
+    !explicit.dialMinute &&
+    initialDial &&
+    !defaultDial.includes(initialDial)
+      ? initialDial
+      : null;
+  const initialToggle = initialText(toggle);
+  const defaultToggle = [
+    "Cambiar a entrada de texto",
+    "Cambiar a esfera de reloj",
+  ];
+  const customToggle =
+    !explicit.toggleText &&
+    !explicit.toggleDial &&
+    initialToggle &&
+    !defaultToggle.includes(initialToggle)
+      ? initialToggle
+      : null;
+  const scrollLabels = {};
+  if (configuredLabel("hour")) scrollLabels.hour = labels.hour;
+  if (configuredLabel("minute")) scrollLabels.minute = labels.minute;
+
+  root
+    .querySelectorAll(".m3-time-picker__period")
+    .forEach((period) => {
+      if (explicit.period) period.setAttribute("aria-label", labels.period);
+      else if (!period.hasAttribute("aria-label")) {
+        period.setAttribute("aria-label", labels.period);
+      }
+    });
 
   const periodOf = (hours) => (hours < 12 ? "AM" : "PM");
   const hour12 = () => state.hours % 12 || 12;
@@ -212,7 +312,7 @@ export function initTimePicker(root, options = {}) {
     if (hourButton) {
       hourButton.textContent = h;
       hourButton.setAttribute("aria-pressed", field === "hour" ? "true" : "false");
-      hourButton.setAttribute("aria-label", `Hora ${h}`);
+      hourButton.setAttribute("aria-label", `${hourPrefix} ${h}`);
     }
 
     if (minuteButton) {
@@ -221,7 +321,7 @@ export function initTimePicker(root, options = {}) {
         "aria-pressed",
         field === "minute" ? "true" : "false",
       );
-      minuteButton.setAttribute("aria-label", `Minuto ${m}`);
+      minuteButton.setAttribute("aria-label", `${minutePrefix} ${m}`);
     }
 
     if (hourInput && syncInputs && doc.activeElement !== hourInput) {
@@ -242,8 +342,8 @@ export function initTimePicker(root, options = {}) {
           ? 12
           : index;
       const label = isMinute
-        ? `Minuto ${pad2(value)}`
-        : `Hora ${value}`;
+        ? `${minutePrefix} ${pad2(value)}`
+        : `${hourPrefix} ${value}`;
       const text = isMinute ? pad2(value) : String(value);
 
       if (button.textContent !== text) button.textContent = text;
@@ -258,7 +358,7 @@ export function initTimePicker(root, options = {}) {
     if (dial) {
       dial.setAttribute(
         "aria-label",
-        isMinute ? "Esfera de minutos" : "Esfera de horas",
+        customDial ?? (isMinute ? labels.dialMinute : labels.dialHour),
       );
       const target = isMinute ? state.minutes * 6 : hourIndex() * 30;
       dialAngle = shortAngle(target);
@@ -363,15 +463,15 @@ export function initTimePicker(root, options = {}) {
       element.hidden =
         element.getAttribute("data-m3-time-picker-view") !== value;
     }
+    syncOverflow();
 
     root.setAttribute("data-view", value);
 
     if (toggle) {
       toggle.setAttribute(
         "aria-label",
-        value === "dial"
-          ? "Cambiar a entrada de texto"
-          : "Cambiar a esfera de reloj",
+        customToggle ??
+          (value === "dial" ? labels.toggleText : labels.toggleDial),
       );
     }
 
@@ -611,6 +711,8 @@ export function initTimePicker(root, options = {}) {
       root.removeEventListener("change", onChange);
       visibilityObserver?.disconnect();
       visibilityObserver = null;
+      overflowObserver?.disconnect();
+      overflowObserver = null;
 
       scrollController?.destroy();
       scrollController = null;
@@ -620,10 +722,17 @@ export function initTimePicker(root, options = {}) {
   };
 
   let visibilityObserver = null;
+  let overflowObserver = null;
+  if (typeof ResizeObserver === "function") {
+    overflowObserver = new ResizeObserver(syncOverflow);
+    overflowObserver.observe(root);
+    overflowObserver.observe(doc.documentElement);
+  }
   if (hasScroll) {
     scrollController = initTimeScroll(scrollRoot, {
       hours: state.hours,
       minutes: state.minutes,
+      labels: scrollLabels,
       onChange: ({ hour, minute }) => {
         state.hours = (hour % 12) + (state.hours >= 12 ? 12 : 0);
         state.minutes = minute;

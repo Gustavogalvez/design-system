@@ -65,7 +65,7 @@
 .top-link {
   display: inline-flex;
   align-items: center;
-  min-block-size: 44px;
+  min-block-size: 48px;
   padding-inline: var(--space-3);
   border-radius: var(--md-sys-shape-corner-full);
   color: var(--md-sys-color-on-surface-variant);

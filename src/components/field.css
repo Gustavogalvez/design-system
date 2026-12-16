@@ -440,17 +440,17 @@
   color: var(--md-sys-color-on-surface-variant);
 }
 
-.m3-field:not(.m3-field--filled).m3-field--tonal:not(.m3-field--error) .m3-field__input {
+      .m3-field:not(.m3-field--filled).m3-field--tonal:not(.m3-field--error) .m3-field__input {
   border-color: var(--md-sys-color-outline-variant);
-  --m3-field-ring-color: var(--md-sys-color-outline-variant);
+  --m3-field-ring-color: var(--md-sys-color-primary);
 }
 
 .m3-field:not(.m3-field--filled).m3-field--tonal:not(.m3-field--error) .m3-field__input:focus {
-  border-color: var(--md-sys-color-outline-variant);
+  border-color: var(--md-sys-color-primary);
 }
 
 .m3-field:not(.m3-field--filled).m3-field--tonal:not(.m3-field--error) .m3-field__input:focus + .m3-field__label {
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--md-sys-color-primary);
 }
 
 /* El hover del filled normal mezcla on-surface con surface-container-highest.

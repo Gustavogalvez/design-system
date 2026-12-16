@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Dialog — M3 Expressive</title>
 
 
@@ -99,7 +99,7 @@
         position: relative;
         display: grid;
         place-items: center;
-        min-block-size: 21rem;
+        min-block-size: 23rem;
         padding: var(--space-4);
         overflow: clip;
         border-radius: var(--md-sys-shape-corner-large);
@@ -312,8 +312,8 @@
           elevación de nivel 3 y 24 dp de padding. El icono es opcional y, si
           está, el titular se centra. Las acciones van al borde de fin: la
           confirmación es la última del DOM. Un ancho mínimo de 280 dp y uno
-          máximo de 560 dp se acotan además al viewport, así que a 320 px mide
-          272 px y no desborda.
+          máximo de 560 dp se acotan además al viewport; en las maquetas
+          estáticas de 320 px mide 240 px y no desborda.
         </p>
 
         <div class="demo-grid">
@@ -975,8 +975,8 @@
                 </h2>
                 <div class="m3-dialog__body" id="estado-texto">
                   <p>
-                    La confirmación queda deshabilitada hasta que marques la
-                    casilla. Descartar sigue disponible.
+                    La confirmación está deshabilitada en este estado.
+                    Descartar sigue disponible.
                   </p>
                 </div>
                 <div class="m3-dialog__actions">

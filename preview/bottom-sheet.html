@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Bottom sheet — M3 Expressive</title>
 
 
@@ -387,7 +387,7 @@
             </p>
           </div>
 
-          <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+          <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open" inert aria-hidden="true">
             <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
             <div
               class="m3-bottom-sheet m3-bottom-sheet--modal"
@@ -489,7 +489,7 @@
             <h3 class="m3-type-title-medium">Nueva carpeta</h3>
           </div>
 
-          <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+          <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open" inert aria-hidden="true">
             <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
             <div
               class="m3-bottom-sheet m3-bottom-sheet--modal"
@@ -566,17 +566,18 @@
         </h2>
         <p class="m3-type-body-medium muted">
           <code>.m3-bottom-sheet--expanded</code> sube la hoja hasta el margen
-          superior (72 px; 56 px con ventana &gt; 640). El handle alterna entre
-          las dos alturas con clic, <span class="key">Enter</span> o
-          <span class="key">Espacio</span>: es la alternativa de un solo puntero
-          que M3 exige cuando hay handle. La transición del alto
-          (<code>block-size</code>) usa el spring espacial al expandir y una
-          curva sin rebote al contraer.
+          superior (72 px; 56 px con ventana &gt; 640). En la hoja viva de arriba,
+          el handle alterna entre las dos alturas con clic,
+          <span class="key">Enter</span> o <span class="key">Espacio</span>: es
+          la alternativa de un solo puntero que M3 exige cuando hay handle. Las
+          maquetas de abajo son estáticas y muestran las dos posiciones. La
+          transición del alto (<code>block-size</code>) usa el spring espacial
+          al expandir y una curva sin rebote al contraer.
         </p>
         <div class="demo-grid">
           <figure class="demo-figure">
             <div class="stage stage--preset">
-              <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+              <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open" inert aria-hidden="true">
                 <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
                 <div
                   class="m3-bottom-sheet m3-bottom-sheet--modal"
@@ -631,7 +632,7 @@
 
           <figure class="demo-figure">
             <div class="stage stage--preset">
-              <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+              <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open" inert aria-hidden="true">
                 <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
                 <div
                   class="m3-bottom-sheet m3-bottom-sheet--modal m3-bottom-sheet--expanded"
@@ -701,7 +702,7 @@
           <div class="stage__app">
             <h3 class="m3-type-title-medium">Pantalla compacta</h3>
           </div>
-          <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+          <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open" inert aria-hidden="true">
             <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
             <div
               class="m3-bottom-sheet m3-bottom-sheet--modal"
@@ -745,14 +746,14 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
         <p class="m3-type-body-medium muted">
           Los roles cambian con el tema: contenedor
-          <code>surface-container-low</code>, handle en <code>outline</code> (el
-          color del kit), cierre en <code>on-surface-variant</code> y scrim
-          negro al 32 % en ambos temas.
+          <code>surface-container-low</code>, handle en
+          <code>on-surface-variant</code>, cierre en
+          <code>on-surface-variant</code> y scrim negro al 32 % en ambos temas.
           El anillo de foco usa <code>primary</code>.
         </p>
         <div class="demo-panel" data-mode="light">
           <div class="stage">
-            <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+            <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open" inert aria-hidden="true">
               <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
               <div
                 class="m3-bottom-sheet m3-bottom-sheet--modal"
@@ -802,7 +803,7 @@
         </p>
         <div class="demo-panel" dir="rtl" lang="ar">
           <div class="stage">
-            <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open">
+            <div class="m3-bottom-sheet-container m3-bottom-sheet-container--open" inert aria-hidden="true">
               <div class="m3-bottom-sheet__scrim" aria-hidden="true"></div>
               <div
                 class="m3-bottom-sheet m3-bottom-sheet--modal"

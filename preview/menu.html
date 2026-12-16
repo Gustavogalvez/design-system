@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Menu — M3 Expressive</title>
 
 
@@ -222,7 +222,7 @@
           Superficie temporal de acciones sobre <code>popover</code>, con
           selección, grupos, atajos y estados deshabilitados. Menú vertical
           expresivo del kit: radio 16, ítems de 48 con icono de 20, gap de 8,
-          <code>surface-container-low</code> y elevación 3. Los menús abiertos de
+          <code>surface-container-low</code> y elevación 2. Los menús abiertos de
           esta página están anclados con CSS Anchor Positioning; el
           comportamiento es el de <code>src/behaviors/menu.js</code>.
         </p>
@@ -1057,7 +1057,7 @@
         <div class="notes m3-type-body-medium">
           <p>
             <strong>Contenedor:</strong> radio 16 (<code>CornerLarge</code>),
-            <code>surface-container-low</code>, elevación 3, 4 de aire vertical
+            <code>surface-container-low</code>, elevación 2, 4 de aire vertical
             y ancho 112–280. El kit dibuja sus ejemplos a 208 fijos; aquí el
             panel se ajusta al contenido con ese mínimo y ese máximo.
           </p>
@@ -1076,13 +1076,13 @@
             <code>label-medium</code> a <code>label-large</code>, como el kit.
           </p>
           <p>
-            <strong>Fuera de esta pista:</strong> el tema <em>vibrant</em> del
-            kit (contenedor <code>tertiary-container</code> y seleccionado
-            <code>tertiary</code>/<code>on-tertiary</code>) no se publica: el
-            paquete mantiene un único mapeo estándar. El submenú sigue la guía
-            del kit (anidado, con la flecha <code>chevron_right</code> como
-            señal) y lo resuelve <code>behaviors/menu.js</code>: cada nivel es
-            un menú independiente que abre con flecha hacia el final del eje.
+            <strong>Selección y tema:</strong> el paquete no publica el tema
+            <em>vibrant</em> como variante separada; el ítem seleccionado usa
+            <code>tertiary-container</code> y <code>on-tertiary-container</code>
+            con su check. El submenú sigue la guía del kit (anidado, con la
+            flecha <code>chevron_right</code> como señal) y lo resuelve
+            <code>behaviors/menu.js</code>: cada nivel es un menú independiente
+            que abre con flecha hacia el final del eje.
           </p>
         </div>
       </section>
@@ -1105,8 +1105,25 @@
       const controllers = initAllMenus(document);
       const byTrigger = new Map(controllers.map((c) => [c.trigger, c]));
 
-      for (const trigger of document.querySelectorAll("[data-demo-open]")) {
-        byTrigger.get(trigger)?.open({ focus: false });
+      const nextFrame = () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        );
+      const openDemos = async () => {
+        for (const trigger of document.querySelectorAll("[data-demo-open]")) {
+          byTrigger.get(trigger)?.open({ focus: false });
+          /* Un popover por frame: abrir ocho en la misma tarea dejaba el
+             primero medido antes de que asentara su anclaje. */
+          await nextFrame();
+        }
+      };
+
+      if (document.fonts?.ready) {
+        document.fonts.ready.then(() => {
+          openDemos();
+        });
+      } else {
+        openDemos();
       }
 
       const acciones = document.querySelector("#menu-acciones");

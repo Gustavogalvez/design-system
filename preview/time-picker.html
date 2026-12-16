@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Time picker — M3 Expressive</title>
 
 
@@ -275,7 +275,9 @@
             <p class="demo-state" data-status="tp1">10:10 AM</p>
             <div class="notes m3-type-body-medium">
               <p>
-                Tarjeta de 328 × 520: 24 de relleno arriba y a los lados, 20
+                La tarjeta <code>--vibrant</code> mide 328 × 460: 12 de relleno
+                y 12 entre bloques, con las acciones arriba. Las tarjetas
+                baseline miden 328 × 520: 24 de relleno arriba y a los lados, 20
                 entre cabecera, selector y pie, 36 hasta la esfera. La esfera
                 mide 256 y cada número vive en un target de 48 a radio 102.
               </p>
@@ -649,11 +651,11 @@
         </div>
       </section>
 
-      <section lang="ar">
+      <section>
         <h2 class="m3-type-title-large m3-type--emphasized">RTL</h2>
         <div class="showcase">
-          <div class="frame" dir="rtl">
-            <div class="m3-time-picker m3-time-picker--docked" id="tp5" role="group" aria-labelledby="tp5-label" data-m3-time-picker data-value="10:10">
+          <div class="frame" dir="rtl" lang="ar">
+            <div class="m3-time-picker m3-time-picker--docked" id="tp5" role="group" aria-labelledby="tp5-label" data-m3-time-picker data-value="10:10" data-label-hour="ساعة" data-label-minute="دقيقة" data-label-period="فترة اليوم" data-label-dial-hour="قرص الساعات" data-label-dial-minute="قرص الدقائق" data-label-toggle-text="التبديل إلى إدخال النص" data-label-toggle-dial="التبديل إلى قرص الساعة">
               <div class="m3-time-picker__header">
                 <p class="m3-time-picker__label" id="tp5-label">وقت المنبه</p>
                 <p class="visually-hidden" role="status" data-m3-time-picker-status>10:10 AM</p>
@@ -694,14 +696,14 @@
                 <div class="m3-time-picker__selector">
                   <div class="m3-time-picker__input-group">
                     <input class="m3-time-picker__input" id="tp5-hour" type="number" min="0" max="23" step="1" inputmode="numeric" autocomplete="off" value="10" data-m3-time-picker-hour-input />
-                    <label class="m3-time-picker__input-label" for="tp5-hour">Hora</label>
+                    <label class="m3-time-picker__input-label" for="tp5-hour">الساعة</label>
                   </div>
                   <span class="m3-time-picker__separator" aria-hidden="true">:</span>
                   <div class="m3-time-picker__input-group">
                     <input class="m3-time-picker__input" id="tp5-minute" type="number" min="0" max="59" step="1" inputmode="numeric" autocomplete="off" value="10" data-m3-time-picker-minute-input />
-                    <label class="m3-time-picker__input-label" for="tp5-minute">Minuto</label>
+                    <label class="m3-time-picker__input-label" for="tp5-minute">الدقيقة</label>
                   </div>
-                  <div class="m3-time-picker__period" role="group" aria-label="Periodo de la hora">
+                  <div class="m3-time-picker__period" role="group" aria-label="فترة اليوم">
                     <button class="m3-time-picker__period-button" type="button" data-m3-time-picker-period-button="AM" aria-pressed="true">AM</button>
                     <button class="m3-time-picker__period-button" type="button" data-m3-time-picker-period-button="PM" aria-pressed="false">PM</button>
                   </div>
@@ -709,7 +711,7 @@
               </div>
 
               <div class="m3-time-picker__actions">
-                <button class="m3-time-picker__icon-button" type="button" data-m3-time-picker-toggle aria-label="Cambiar a entrada de texto">
+                <button class="m3-time-picker__icon-button" type="button" data-m3-time-picker-toggle aria-label="التبديل إلى إدخال النص">
                   <span class="m3-icon m3-icon--24" aria-hidden="true" data-m3-time-picker-toggle-icon>keyboard</span>
                 </button>
                 <div class="m3-time-picker__actions-group">
@@ -811,7 +813,7 @@
       <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Modal</h2>
         <div class="showcase">
-          <button class="m3-button m3-button--filled" type="button" data-open-modal>
+          <button class="m3-button m3-button--filled" type="button" data-open-modal aria-haspopup="dialog" aria-controls="tp7-dialog" aria-expanded="false">
             <span class="m3-button__label">Abrir time picker</span>
           </button>
           <p class="demo-state" data-status="tp7">19:30 · PM</p>
@@ -1023,35 +1025,63 @@
         };
 
         if (slot) slot.textContent = picker.value + " · " + picker.period;
-        picker.root.addEventListener("time-picker:change", (event) => {
-          paint(event.detail);
-        });
+        if (picker.root.id !== "tp7") {
+          picker.root.addEventListener("time-picker:change", (event) => {
+            paint(event.detail);
+          });
+        }
       }
 
       const dialog = document.getElementById("tp7-dialog");
       const opener = document.querySelector("[data-open-modal]");
+      const tp7 = pickers.find((item) => item.root.id === "tp7");
+      const tp7Slot = document.querySelector('[data-status="tp7"]');
+      let tp7Committed = tp7?.value ?? "19:30";
 
-      opener?.addEventListener("click", () => dialog.showModal());
+      const syncTp7Slot = () => {
+        if (tp7 && tp7Slot) {
+          tp7Slot.textContent = `${tp7.value} · ${tp7.period}`;
+        }
+      };
+
+      function openModal() {
+        if (!dialog || !tp7) return;
+        tp7.setValue(tp7Committed, { emit: false });
+        syncTp7Slot();
+        opener?.setAttribute("aria-expanded", "true");
+        dialog.showModal();
+      }
+
+      function closeModal({ confirm = false } = {}) {
+        if (!dialog || !tp7) return;
+        if (confirm) {
+          tp7Committed = tp7.value;
+        } else {
+          tp7.setValue(tp7Committed, { emit: false });
+        }
+        syncTp7Slot();
+        opener?.setAttribute("aria-expanded", "false");
+        if (dialog.open) dialog.close();
+      }
+
+      opener?.addEventListener("click", openModal);
 
       dialog?.addEventListener("click", (event) => {
-        if (event.target === dialog) dialog.close();
+        if (event.target === dialog) closeModal();
+      });
+      dialog?.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        closeModal();
       });
 
       for (const button of dialog?.querySelectorAll("[data-close]") ?? []) {
         button.addEventListener("click", () => {
-          if (button.hasAttribute("data-confirm")) {
-            const picker = pickers.find((item) => item.root.id === "tp7");
-            const slot = document.querySelector('[data-status="tp7"]');
-            if (picker && slot) {
-              slot.textContent = picker.value + " · " + picker.period;
-            }
-          }
-          dialog.close();
+          closeModal({ confirm: button.hasAttribute("data-confirm") });
         });
       }
 
       if (dialog && window.location.hash !== "#estatico") {
-        dialog.showModal();
+        openModal();
       }
     </script>
       <script defer src="preview-a11y.js"></script>

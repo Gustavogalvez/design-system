@@ -111,10 +111,21 @@ export function initTabs(root, { activation = "manual" } = {}) {
   }
 
   let resizeObserver = null;
+  const refreshVisible = () => {
+    const current =
+      enabledTabs(tablist).find(
+        (tab) => tab.getAttribute("aria-selected") === "true",
+      ) ?? null;
+    if (current) ensureVisible(current);
+    updateScrollAffordance();
+  };
   if (scroller && typeof ResizeObserver !== "undefined") {
-    resizeObserver = new ResizeObserver(updateScrollAffordance);
+    resizeObserver = new ResizeObserver(refreshVisible);
     resizeObserver.observe(scroller);
     resizeObserver.observe(tablist);
+    /* Un zoom de texto cambia la caja de las pestañas sin cambiar el ancho del
+       scroller: observar la raíz detecta ese cambio de altura/tipografía. */
+    resizeObserver.observe(tablist.ownerDocument.documentElement);
   }
 
   /** Aplica selección, roving tabindex y visibilidad de paneles. */
@@ -139,7 +150,6 @@ export function initTabs(root, { activation = "manual" } = {}) {
       item.tabIndex = item === tab ? 0 : -1;
     }
     tab.focus();
-    ensureVisible(tab);
   }
 
   function select(tab, { focus = false, emit = true } = {}) {
@@ -160,7 +170,7 @@ export function initTabs(root, { activation = "manual" } = {}) {
     const previousPanel = previousTab ? panelFor(previousTab) : null;
     sync(tab);
     if (focus) tab.focus();
-    ensureVisible(tab);
+    else ensureVisible(tab);
 
     if (emit) {
       tablist.dispatchEvent(
@@ -180,8 +190,21 @@ export function initTabs(root, { activation = "manual" } = {}) {
   /** Mantiene visible la pestaña enfocada dentro del contenedor desplazable. */
   function ensureVisible(tab) {
     const scroller = tab.closest(".m3-tabs__scroller");
-    if (!scroller || scroller.scrollWidth <= scroller.clientWidth) return;
-    tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (!scroller || scroller.scrollWidth <= scroller.clientWidth + 1) return;
+    const view = scroller.getBoundingClientRect();
+    const box = tab.getBoundingClientRect();
+    /* Solo se desplaza el scroller horizontal: `scrollIntoView` también movía
+       el documento entero al inicializar o al cambiar el tamaño del texto.
+       `instant` evita que el zoom de texto deje la pestaña a medio desplazar. */
+    let target = scroller.scrollLeft;
+    if (box.left < view.left) {
+      target += box.left - view.left;
+    } else if (box.right > view.right) {
+      target += box.right - view.right;
+    } else {
+      return;
+    }
+    scroller.scrollTo({ left: target, behavior: "instant" });
     scheduleScrollAffordance();
   }
 
@@ -253,6 +276,7 @@ export function initTabs(root, { activation = "manual" } = {}) {
 
   if (initial) {
     sync(initial);
+    ensureVisible(initial);
   } else {
     for (const tab of tablist.querySelectorAll('[role="tab"]')) {
       tab.tabIndex = -1;
