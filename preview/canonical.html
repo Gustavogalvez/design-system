@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="es" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Layouts canónicos — M3 Expressive</title>
+
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../src/index.css" />
+    <style>
+      body {
+        padding: clamp(1.5rem, 5vw, 3rem);
+      }
+
+      .page {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(2rem, 4vw, 3rem);
+        max-inline-size: 1120px;
+        margin-inline: auto;
+      }
+
+      .page > * {
+        min-inline-size: 0;
+      }
+
+      .page h1,
+      .page h2,
+      .page h3,
+      .page p {
+        margin: 0;
+      }
+
+      .eyebrow {
+        color: var(--md-sys-color-primary);
+      }
+
+      .top-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-4);
+        margin-block-start: var(--space-4);
+      }
+
+      .page section {
+        display: grid;
+        gap: var(--space-4);
+        padding-block-start: var(--space-6);
+        border-block-start: 1px solid var(--md-sys-color-outline-variant);
+      }
+
+      .hint {
+        max-inline-size: 72ch;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .demo {
+        min-inline-size: 0;
+        overflow: clip;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .demo .m3-scaffold {
+        min-block-size: 0;
+      }
+
+      .demo-bar {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-block-size: var(--space-8);
+        padding: var(--space-2) var(--space-4);
+        border-block-end: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface);
+      }
+
+      .demo-bar .m3-icon {
+        color: var(--md-sys-color-primary);
+      }
+
+      .demo-ruler {
+        display: grid;
+        gap: var(--space-1);
+        padding-block: var(--space-4) var(--space-2);
+      }
+
+      .demo-grid {
+        padding-block-end: var(--space-5);
+      }
+
+      /* El grid publica 4 columnas en compacto y 8 desde medium; cada tarjeta
+       * ocupa 4 para quedar a una columna en móvil y a dos desde 600 px. */
+      .demo-grid > * {
+        grid-column: span 4;
+      }
+
+      .demo-panes {
+        block-size: 360px;
+      }
+
+      .pane-head {
+        display: grid;
+        gap: var(--space-1);
+        padding: var(--space-4) var(--space-4) var(--space-3);
+        border-block-end: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .pane-kicker {
+        color: var(--md-sys-color-primary);
+      }
+
+      .demo-list {
+        flex: 1;
+        min-block-size: 0;
+        overflow-y: auto;
+        padding: var(--space-2);
+      }
+
+      .demo-list .m3-list__row {
+        padding-inline: var(--space-2);
+      }
+
+      .demo-detail,
+      .demo-primary,
+      .demo-supporting {
+        background: var(--md-sys-color-surface);
+        min-inline-size: 0;
+      }
+
+      .demo-detail {
+        overflow-y: auto;
+      }
+
+      .demo-body {
+        display: grid;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .demo-body strong {
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .demo__caption {
+        padding: var(--space-3) var(--space-4);
+        border-block-start: 1px solid var(--md-sys-color-outline-variant);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      @media (width < 600px) {
+        .demo-panes {
+          flex-direction: column;
+          block-size: auto;
+        }
+
+        .demo-panes .m3-pane--fixed {
+          inline-size: 100%;
+        }
+
+        .demo-panes .m3-pane-resizer {
+          display: none;
+        }
+
+        .demo-panes--supporting .m3-pane-spacer {
+          block-size: var(--md-sys-layout-gap);
+          inline-size: auto;
+        }
+
+        .demo-list {
+          max-block-size: 240px;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="../src/contrast.css" />
+    <link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/icons.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <link rel="stylesheet" href="reflow.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="m3-type-label-large eyebrow">Layout · Material 3 Expressive</p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized">Layouts canónicos</h1>
+        <p class="m3-type-body-large hint">
+          Los tres ejemplos canónicos de Foundations —feed, list-detail y supporting pane—
+          construidos con las primitivas de <code>layout.css</code>: <code>.m3-scaffold</code>,
+          <code>.m3-panes</code>, <code>.m3-grid</code> y <code>.m3-rail-region</code>. Los
+          márgenes, gaps y anchos de pane salen de los tokens de layout.
+        </p>
+        <nav class="top-links" aria-label="Enlaces de la página">
+          <a class="m3-button m3-button--text" href="../preview.html">Volver</a>
+          <a class="m3-button m3-button--text" href="../gallery.html">Galería</a>
+          <a class="m3-button m3-button--text" href="#feed">Feed</a>
+          <a class="m3-button m3-button--text" href="#list-detail">List-detail</a>
+          <a class="m3-button m3-button--text" href="#supporting-pane">Supporting pane</a>
+        </nav>
+      </header>
+
+      <section id="feed" aria-labelledby="feed-title">
+        <h2 id="feed-title" class="m3-type-title-large m3-type--emphasized">Feed</h2>
+        <p class="m3-type-body-medium hint">
+          Barra superior y cuadrícula de contenido dentro de <code>.m3-scaffold</code>. La
+          cuadrícula usa 4 columnas en compacto y 8 desde 600 px, con el margen de página y el
+          gap de 16 px que publica <code>.m3-grid</code>.
+        </p>
+        <div class="demo">
+          <div class="m3-scaffold">
+            <header class="m3-scaffold__bar demo-bar">
+              <span class="m3-icon" aria-hidden="true">auto_awesome</span>
+              <span class="m3-type-title-medium">Novedades</span>
+            </header>
+            <div class="m3-scaffold__pane">
+              <div class="m3-title-ruler demo-ruler">
+                <h3 class="m3-type-title-large m3-type--emphasized">Para ti</h3>
+                <p class="m3-type-body-small hint">Contenido en tarjetas, sin acciones principales.</p>
+              </div>
+              <div class="m3-grid demo-grid">
+                <article class="m3-card m3-card--elevated">
+                  <div class="m3-card__content">
+                    <div class="m3-card__headline">
+                      <p class="m3-card__title">Tipografía variable</p>
+                      <p class="m3-card__subtitle">Hace 10 min</p>
+                    </div>
+                    <p class="m3-card__body">Ejes de peso, ancho y grado en una sola familia.</p>
+                  </div>
+                </article>
+                <article class="m3-card m3-card--filled">
+                  <div class="m3-card__content">
+                    <div class="m3-card__headline">
+                      <p class="m3-card__title">Color tonal</p>
+                      <p class="m3-card__subtitle">Hace 1 h</p>
+                    </div>
+                    <p class="m3-card__body">Roles semánticos derivados de la paleta de referencia.</p>
+                  </div>
+                </article>
+                <article class="m3-card m3-card--outlined">
+                  <div class="m3-card__content">
+                    <div class="m3-card__headline">
+                      <p class="m3-card__title">Forma expresiva</p>
+                      <p class="m3-card__subtitle">Ayer</p>
+                    </div>
+                    <p class="m3-card__body">Radios de esquina y morph entre formas del kit.</p>
+                  </div>
+                </article>
+                <article class="m3-card m3-card--elevated">
+                  <div class="m3-card__content">
+                    <div class="m3-card__headline">
+                      <p class="m3-card__title">Movimiento por partes</p>
+                      <p class="m3-card__subtitle">Ayer</p>
+                    </div>
+                    <p class="m3-card__body">Curvas spring para entradas y transiciones cortas.</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+          <p class="demo__caption m3-type-body-small">
+            <code>.m3-scaffold__bar</code> + <code>.m3-scaffold__pane</code> +
+            <code>.m3-title-ruler</code> + <code>.m3-grid</code>.
+          </p>
+        </div>
+      </section>
+
+      <section id="list-detail" aria-labelledby="list-detail-title">
+        <h2 id="list-detail-title" class="m3-type-title-large m3-type--emphasized">List-detail</h2>
+        <p class="m3-type-body-medium hint">
+          Pane fijo de 360 px (412 desde 1200 px) y pane flexible. El asa es un
+          <code>&lt;button role="separator"&gt;</code> que el behavior
+          <code>pane-resize.js</code> conecta: flechas ±16 px, <kbd>Home</kbd>/<kbd>End</kbd>
+          a los topes y <kbd>Enter</kbd>/<kbd>Espacio</kbd> para alternar. En compacto los
+          panes se apilan y el asa se oculta.
+        </p>
+        <div class="demo">
+          <div class="m3-panes demo-panes" role="group" aria-label="Ejemplo de list-detail">
+            <aside class="m3-pane m3-pane--fixed" id="lista-canonica" aria-label="Lista de conversaciones">
+              <div class="pane-head">
+                <p class="m3-type-label-medium pane-kicker">Bandeja</p>
+                <h3 class="m3-type-title-medium">Conversaciones</h3>
+              </div>
+              <ul class="m3-list demo-list">
+                <li class="m3-list__item">
+                  <a class="m3-list__row" href="#conversacion-1" aria-current="page">
+                    <span class="m3-list__leading">
+                      <span class="m3-icon" aria-hidden="true">chat_bubble</span>
+                    </span>
+                    <span class="m3-list__text">
+                      <span class="m3-list__label">Equipo de diseño</span>
+                    </span>
+                  </a>
+                </li>
+                <li class="m3-list__item">
+                  <a class="m3-list__row" href="#conversacion-2">
+                    <span class="m3-list__leading">
+                      <span class="m3-icon" aria-hidden="true">mail</span>
+                    </span>
+                    <span class="m3-list__text">
+                      <span class="m3-list__label">Revisión semanal</span>
+                    </span>
+                  </a>
+                </li>
+                <li class="m3-list__item">
+                  <a class="m3-list__row" href="#conversacion-3">
+                    <span class="m3-list__leading">
+                      <span class="m3-icon" aria-hidden="true">forum</span>
+                    </span>
+                    <span class="m3-list__text">
+                      <span class="m3-list__label">Soporte</span>
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </aside>
+            <button
+              class="m3-pane-resizer"
+              type="button"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Redimensionar lista"
+              aria-controls="lista-canonica"
+              aria-valuenow="360"
+              aria-valuemin="240"
+              aria-valuemax="480"
+              data-m3-pane-resizer
+            >
+              <span class="m3-drag-handle" aria-hidden="true"></span>
+            </button>
+            <section class="m3-pane m3-pane--flexible demo-detail" aria-labelledby="detalle-canonico">
+              <div class="pane-head">
+                <p class="m3-type-label-medium pane-kicker">Equipo de diseño</p>
+                <h3 id="detalle-canonico" class="m3-type-title-medium">Próxima entrega</h3>
+              </div>
+              <div class="demo-body m3-type-body-medium">
+                <p>
+                  <strong>Objetivo.</strong> Cerrar la auditoría de componentes y publicar
+                  las correcciones de accesibilidad antes del viernes.
+                </p>
+                <p>
+                  El pane de detalle es flexible y conserva su propio scroll cuando el
+                  contenido crece; el pane de lista mantiene el ancho fijo redimensionable.
+                </p>
+              </div>
+            </section>
+          </div>
+          <p class="demo__caption m3-type-body-small">
+            <code>.m3-panes</code> + <code>.m3-pane--fixed</code> +
+            <code>.m3-pane-resizer</code> + <code>.m3-pane--flexible</code>.
+          </p>
+        </div>
+      </section>
+
+      <section id="supporting-pane" aria-labelledby="supporting-title">
+        <h2 id="supporting-title" class="m3-type-title-large m3-type--emphasized">Supporting pane</h2>
+        <p class="m3-type-body-medium hint">
+          Pane principal flexible y pane de apoyo fijo de 360 px separados por
+          <code>.m3-pane-spacer</code>, que reserva el gap de 24 px. El pane de apoyo usa el
+          mismo token que el pane fijo, como recomienda Foundations.
+        </p>
+        <div class="demo">
+          <div
+            class="m3-panes demo-panes demo-panes--supporting"
+            role="group"
+            aria-label="Ejemplo de supporting pane"
+          >
+            <section class="m3-pane m3-pane--flexible demo-primary" aria-labelledby="principal-canonico">
+              <div class="pane-head">
+                <p class="m3-type-label-medium pane-kicker">Vista principal</p>
+                <h3 id="principal-canonico" class="m3-type-title-medium">Informe trimestral</h3>
+              </div>
+              <div class="demo-body m3-type-body-medium">
+                <p>
+                  <strong>Resumen.</strong> La actividad creció un 12 % y las incidencias
+                  abiertas bajaron a la mitad tras el último cierre.
+                </p>
+                <p>
+                  La vista principal ocupa el espacio restante y el pane de apoyo se queda
+                  visible a su lado en pantallas medianas y grandes.
+                </p>
+              </div>
+            </section>
+            <div class="m3-pane-spacer" aria-hidden="true"></div>
+            <aside class="m3-pane m3-pane--fixed demo-supporting" aria-labelledby="soporte-canonico">
+              <div class="pane-head">
+                <p class="m3-type-label-medium pane-kicker">Pane de apoyo</p>
+                <h3 id="soporte-canonico" class="m3-type-title-medium">Notas</h3>
+              </div>
+              <div class="demo-body m3-type-body-medium">
+                <p>Dos comentarios pendientes de revisar con el equipo de producto.</p>
+                <p>El pane de apoyo no compite con la acción principal de la vista.</p>
+              </div>
+            </aside>
+          </div>
+          <p class="demo__caption m3-type-body-small">
+            <code>.m3-pane--flexible</code> + <code>.m3-pane-spacer</code> +
+            <code>.m3-pane--fixed</code>.
+          </p>
+        </div>
+      </section>
+    </main>
+    <script type="module">
+      import "../src/behaviors/pane-resize.js";
+    </script>
+    <script defer src="preview-a11y.js"></script>
+  </body>
+</html>

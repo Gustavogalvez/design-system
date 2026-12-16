@@ -358,6 +358,46 @@
       </section>
 
       <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Seleccionada y destinos de drop</h2>
+        <p class="m3-type-body-medium hint">
+          La selección usa el mismo relleno tonal que una fila de lista seleccionada:
+          <code>secondary-container</code> con <code>on-secondary-container</code>, mediante
+          <code>.m3-card--selected</code> o <code>aria-selected="true"</code> en un contenedor
+          con rol de opción. Los destinos de soltado son opt-in: borde primario para el válido
+          y borde discontinuo de error con <code>not-allowed</code> para el inválido.
+        </p>
+        <div class="grid">
+          <div class="m3-card m3-card--filled m3-card--interactive m3-card--selected">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Seleccionada</p>
+                <p class="m3-card__subtitle">Relleno tonal</p>
+              </div>
+              <p class="m3-card__body">La tarjeta queda marcada como parte de la selección actual.</p>
+            </div>
+          </div>
+          <div class="m3-card m3-card--outlined m3-card--interactive m3-card--drop-target">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Suelta aquí</p>
+                <p class="m3-card__subtitle">Destino válido</p>
+              </div>
+              <p class="m3-card__body">Borde de inserción de 2 px con <code>primary</code>.</p>
+            </div>
+          </div>
+          <div class="m3-card m3-card--outlined m3-card--interactive m3-card--drop-invalid">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">No se puede soltar</p>
+                <p class="m3-card__subtitle">Destino inválido</p>
+              </div>
+              <p class="m3-card__body">Borde discontinuo de error y cursor de prohibición.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Deshabilitada</h2>
         <div class="grid">
           <a class="m3-card m3-card--filled m3-card--disabled" aria-disabled="true">

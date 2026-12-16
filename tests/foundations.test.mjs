@@ -111,6 +111,10 @@ test("Card añade selección, translucidez y destinos de drop", () => {
   );
   assert.match(
     css,
+    /\.m3-card--selected :is\(\.m3-card__title,\s*\.m3-card__subtitle,\s*\.m3-card__body\)\s*\{[^}]*color:\s*var\(--md-sys-color-on-secondary-container\)/s,
+  );
+  assert.match(
+    css,
     /\.m3-card--dragging\s*\{[^}]*opacity:\s*var\(--m3-card-dragged-opacity\)/s,
   );
   assert.match(css, /--m3-card-dragged-opacity:\s*0\.85;/);
@@ -233,16 +237,123 @@ test("los mensajes de snackbar de una línea no terminan en punto", () => {
     "Informe descargado",
     "Mensaje marcado como leído",
     "Sincronización pausada",
+    "تم حفظ التغييرات في مكتبتك",
+    "Movimiento deshecho",
+    "Primera acción completada",
+    "Segunda acción completada",
   ]) {
+    assert.ok(html.includes(message), `falta el mensaje sin punto final: ${message}`);
     assert.ok(
-      html.includes(`>${message}<`),
-      `falta el mensaje sin punto final: ${message}`,
-    );
-    assert.ok(
-      !html.includes(`>${message}.<`),
+      !html.includes(`${message}.`),
       `mensaje con punto final: ${message}.`,
     );
   }
+  assert.ok(
+    html.includes(
+      '&lt;span class="m3-snackbar__message"&gt;Archivo movido a la papelera&lt;/span&gt;',
+    ),
+    "el contrato de snackbar conserva un punto final",
+  );
+  assert.match(html, /message:\s*"Archivo movido a la papelera"/);
+  assert.doesNotMatch(html, /message:\s*"[^"]*\."/);
+});
+
+const preview = (name) =>
+  readFileSync(new URL(`../preview/${name}`, import.meta.url), "utf8");
+const galleryHtml = readFileSync(
+  new URL("../gallery.html", import.meta.url),
+  "utf8",
+);
+
+test("la galería consume los tokens de layout y no duplica sus medidas", () => {
+  assert.match(galleryHtml, /gap:\s*var\(--md-sys-layout-gap\)/);
+  assert.match(galleryHtml, /padding:\s*var\(--md-sys-layout-margin\)/);
+  assert.match(
+    galleryHtml,
+    /var\(--md-sys-layout-pane-fixed\)\s+minmax\(0,\s*1fr\)/,
+  );
+  assert.match(galleryHtml, /@media \(width >= 840px\)/);
+  assert.match(galleryHtml, /@media \(width < 840px\)/);
+  assert.doesNotMatch(galleryHtml, /--pane:\s*360px/);
+  assert.doesNotMatch(galleryHtml, /--gap:\s*24px/);
+  assert.doesNotMatch(galleryHtml, /--pad:\s*24px/);
+});
+
+test("la galería permite desactivar el atajo / de una sola tecla", () => {
+  assert.match(galleryHtml, /data-gallery-shortcut-toggle/);
+  assert.match(galleryHtml, /aria-pressed="true"/);
+  assert.match(galleryHtml, /aria-keyshortcuts="\/"/);
+  assert.match(galleryHtml, /gallery-shortcut/);
+  assert.match(galleryHtml, /shortcutToggle\?\.addEventListener/);
+  assert.match(galleryHtml, /\[contenteditable='true'\]/);
+});
+
+test("las previews no repiten el rol en las etiquetas de navegación", () => {
+  const files = [
+    "navigation-bar.html",
+    "navigation-rail.html",
+    "badge.html",
+    "typography.html",
+    "motion.html",
+    "schemes.html",
+  ];
+  for (const name of files) {
+    const html = preview(name);
+    for (const match of html.matchAll(/<nav\b[^>]*\baria-label="([^"]+)"/g)) {
+      assert.doesNotMatch(
+        match[1],
+        /navegaci[oó]n/i,
+        `${name}: la etiqueta repite el rol (${match[1]})`,
+      );
+    }
+  }
+});
+
+test("las previews enseñan imagen informativa y estados de Card", () => {
+  const carousel = preview("carousel.html");
+  assert.match(
+    carousel,
+    /<img\s+alt="Ilustración de un escenario de teatro iluminado con un foco cálido central"/,
+  );
+  assert.match(carousel, /alt=""[\s\S]*?Decorativa/);
+  const card = preview("card.html");
+  for (const className of [
+    "m3-card--selected",
+    "m3-card--drop-target",
+    "m3-card--drop-invalid",
+  ]) {
+    assert.ok(card.includes(className), `Card no muestra ${className}`);
+  }
+});
+
+test("la preview de layouts canónicos usa las primitivas y el resizer", () => {
+  const html = preview("canonical.html");
+  for (const token of [
+    "m3-scaffold",
+    "m3-scaffold__bar",
+    "m3-scaffold__pane",
+    "m3-grid",
+    "m3-title-ruler",
+    "m3-panes",
+    "m3-pane--fixed",
+    "m3-pane--flexible",
+    "m3-pane-spacer",
+    "m3-pane-resizer",
+    "data-m3-pane-resizer",
+    "behaviors/pane-resize.js",
+  ]) {
+    assert.ok(html.includes(token), `falta ${token} en canonical.html`);
+  }
+  assert.match(html, /aria-label="Enlaces de la página"/);
+});
+
+test("la portada enlaza los layouts canónicos y cuenta los behaviors reales", () => {
+  const landing = readFileSync(
+    new URL("../preview.html", import.meta.url),
+    "utf8",
+  );
+  assert.match(landing, /href="\.\/preview\/canonical\.html"/);
+  assert.match(landing, /<strong>22<\/strong><span>behaviors<\/span>/);
 });
 
 test("README documenta campo, tooltip 200 %, elevación XR y movimiento por distancia", () => {

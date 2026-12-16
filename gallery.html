@@ -38,16 +38,16 @@
       .skip-link {
         position: absolute;
         inset-block-start: -100%;
-        inset-inline-start: 16px;
+        inset-inline-start: var(--space-4);
         z-index: 10;
-        padding: 12px 16px;
-        border-radius: 12px;
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
         background: var(--md-sys-color-primary);
         color: var(--md-sys-color-on-primary);
         font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
       }
       .skip-link:focus-visible {
-        inset-block-start: 8px;
+        inset-block-start: var(--space-2);
       }
 
       /* `.m3-icon-button` fija `display`, así que el atributo `hidden` no
@@ -57,34 +57,24 @@
       }
 
       .gallery {
-        --pane: 360px;
-        --gap: 24px;
-        --pad: 24px;
+        /* Layout M3: margen 16→24 desde 600, gap 24 y pane fijo 360→412 desde
+         * 1200 los publican los tokens de layout; no se duplican aquí. */
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--gap);
-        padding: var(--pad);
+        gap: var(--md-sys-layout-gap);
+        padding: var(--md-sys-layout-margin);
         block-size: 100%;
         box-sizing: border-box;
       }
-      @media (max-width: 599px) {
+      @media (width >= 840px) {
         .gallery {
-          --pad: 16px;
-        }
-      }
-      @media (min-width: 840px) {
-        .gallery {
-          grid-template-columns: var(--pane) minmax(0, 1fr);
-        }
-      }
-      @media (min-width: 1200px) {
-        .gallery {
-          --pane: 412px;
+          grid-template-columns:
+            var(--md-sys-layout-pane-fixed) minmax(0, 1fr);
         }
       }
 
       /* Compacto: un solo panel. El atributo data-view lo elige. */
-      @media (max-width: 839px) {
+      @media (width < 840px) {
         .gallery[data-view="list"] .detail-pane,
         .gallery[data-view="detail"] .list-pane {
           display: none;
@@ -113,13 +103,13 @@
       .list-head {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
-        padding: 20px 16px 12px;
+        gap: var(--space-3);
+        padding: 20px var(--space-4) var(--space-3);
       }
       .list-brand {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: var(--space-3);
       }
       .list-brand h1 {
         flex: 1;
@@ -131,11 +121,11 @@
       .list-home {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: var(--space-1-5);
         flex: none;
         min-block-size: 40px;
-        padding: 8px 12px;
-        border-radius: 999px;
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--md-sys-shape-corner-full);
         color: var(--md-sys-color-primary);
         text-decoration: none;
         font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
@@ -151,7 +141,7 @@
         outline: 3px solid var(--md-sys-color-primary);
         outline-offset: 2px;
       }
-      @media (max-width: 420px) {
+      @media (width < 420px) {
         .list-home .list-home-text {
           position: absolute;
           inline-size: 1px;
@@ -162,7 +152,7 @@
           white-space: nowrap;
         }
         .list-home {
-          padding: 8px;
+          padding: var(--space-2);
         }
       }
       .list-mark {
@@ -189,11 +179,11 @@
       .search {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: var(--space-3);
         min-inline-size: 0;
         min-block-size: 56px;
-        padding-inline: 16px;
-        border-radius: 28px;
+        padding-inline: var(--space-4);
+        border-radius: var(--md-sys-shape-corner-full);
         background: var(--md-sys-color-surface-container-high);
         color: var(--md-sys-color-on-surface-variant);
       }
@@ -217,18 +207,35 @@
         outline: 3px solid var(--md-sys-color-primary);
         outline-offset: 2px;
       }
-      .search kbd {
+      /* El atajo `/` es de una sola tecla: este botón permite desactivarlo y
+       * el estado se recuerda en localStorage (WCAG 2.1.4). */
+      .search-shortcut {
+        display: grid;
+        place-items: center;
         flex: none;
-        padding: 2px 6px;
+        min-inline-size: 44px;
+        min-block-size: 44px;
+        padding: 0;
         border: 1px solid var(--md-sys-color-outline-variant);
         border-radius: 4px;
+        background: transparent;
         color: var(--md-sys-color-on-surface-variant);
+        cursor: pointer;
+      }
+      .search-shortcut kbd {
         font: 500 0.6875rem/1rem var(--md-ref-typeface-mono);
       }
-      @media (max-width: 599px) {
-        .search kbd {
-          display: none;
-        }
+      .search-shortcut:hover {
+        background: var(--md-sys-color-surface-container-highest);
+        color: var(--md-sys-color-on-surface);
+      }
+      .search-shortcut:focus-visible {
+        outline: 3px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+      .search-shortcut[aria-pressed="false"] {
+        border-style: dashed;
+        text-decoration: line-through;
       }
       .list-count {
         margin: 0;
@@ -245,10 +252,10 @@
         min-block-size: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 4px 8px 16px;
+        padding: var(--space-1) var(--space-2) var(--space-4);
       }
       .empty {
-        margin: 24px 16px;
+        margin: var(--space-5) var(--space-4);
         color: var(--md-sys-color-on-surface-variant);
         font: 400 0.875rem/1.25rem var(--md-ref-typeface-plain);
       }
@@ -257,9 +264,9 @@
       .detail-bar {
         display: flex;
         align-items: center;
-        gap: 8px;
-        min-block-size: 64px;
-        padding: 8px 8px 8px 12px;
+        gap: var(--space-2);
+        min-block-size: var(--space-8);
+        padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
         border-block-end: 1px solid var(--md-sys-color-outline-variant);
       }
       .detail-titles {
@@ -290,7 +297,7 @@
       }
       .detail-actions {
         display: flex;
-        gap: 4px;
+        gap: var(--space-1);
         flex: none;
       }
 
@@ -312,8 +319,8 @@
         display: grid;
         place-content: center;
         justify-items: center;
-        gap: 8px;
-        padding: 24px;
+        gap: var(--space-2);
+        padding: var(--space-5);
         text-align: center;
         color: var(--md-sys-color-on-surface-variant);
       }
@@ -376,8 +383,18 @@
               placeholder="Buscar componente"
               autocomplete="off"
               spellcheck="false"
+              aria-keyshortcuts="/"
             />
-            <kbd aria-hidden="true">/</kbd>
+            <button
+              class="search-shortcut"
+              type="button"
+              data-gallery-shortcut-toggle
+              aria-pressed="true"
+              aria-label="Desactivar atajo de teclado /"
+              title="Atajo / activado"
+            >
+              <kbd aria-hidden="true">/</kbd>
+            </button>
           </div>
           <p class="list-count" data-gallery-count aria-live="polite">40 componentes</p>
         </header>
@@ -712,6 +729,9 @@
     <script type="module">
       const gallery = document.querySelector("[data-gallery]");
       const search = document.querySelector("[data-gallery-search]");
+      const shortcutToggle = document.querySelector(
+        "[data-gallery-shortcut-toggle]",
+      );
       const count = document.querySelector("[data-gallery-count]");
       const empty = document.querySelector("[data-gallery-empty]");
       const emptyQuery = document.querySelector("[data-gallery-query]");
@@ -724,7 +744,7 @@
       const kicker = document.querySelector("[data-gallery-kicker]");
       const items = [...document.querySelectorAll("[data-gallery-item]")];
       const sections = [...document.querySelectorAll("[data-gallery-section]")];
-      const compact = window.matchMedia("(max-width: 839px)");
+      const compact = window.matchMedia("(width < 840px)");
       const selected = () => document.querySelector('[data-gallery-item][aria-current="page"]');
 
       const normalize = (text) =>
@@ -732,6 +752,43 @@
 
       function setCount(n) {
         count.textContent = n === 1 ? "1 componente" : `${n} componentes`;
+      }
+
+      let shortcutMemory = true;
+
+      function readShortcut() {
+        try {
+          return localStorage.getItem("gallery-shortcut") !== "off";
+        } catch {
+          return shortcutMemory;
+        }
+      }
+
+      function writeShortcut(enabled) {
+        shortcutMemory = enabled;
+        try {
+          localStorage.setItem("gallery-shortcut", enabled ? "on" : "off");
+        } catch {
+          /* almacenamiento bloqueado: el atajo funciona igual, sin persistir */
+        }
+      }
+
+      function syncShortcut() {
+        const enabled = readShortcut();
+        shortcutToggle?.setAttribute("aria-pressed", String(enabled));
+        shortcutToggle?.setAttribute(
+          "aria-label",
+          enabled
+            ? "Desactivar atajo de teclado /"
+            : "Activar atajo de teclado /",
+        );
+        if (shortcutToggle) {
+          shortcutToggle.title = enabled
+            ? "Atajo / activado"
+            : "Atajo / desactivado";
+        }
+        if (enabled) search.setAttribute("aria-keyshortcuts", "/");
+        else search.removeAttribute("aria-keyshortcuts");
       }
 
       function filter() {
@@ -825,6 +882,11 @@
       /* --- Eventos ------------------------------------------------------- */
       search.addEventListener("input", filter);
 
+      shortcutToggle?.addEventListener("click", () => {
+        writeShortcut(!readShortcut());
+        syncShortcut();
+      });
+
       search.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
           search.value = "";
@@ -841,9 +903,27 @@
       });
 
       document.addEventListener("keydown", (event) => {
-        if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
-        const tag = document.activeElement?.tagName;
-        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (
+          !readShortcut() ||
+          event.key !== "/" ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.altKey ||
+          event.defaultPrevented
+        ) {
+          return;
+        }
+        const target =
+          event.target instanceof Element
+            ? event.target
+            : document.activeElement;
+        if (
+          target?.closest(
+            "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role='textbox'], dialog[open]",
+          )
+        ) {
+          return;
+        }
         event.preventDefault();
         /* En compacto con el detalle abierto el buscador está tras un panel
          * oculto: se vuelve a la lista antes de enfocarlo. */
@@ -895,6 +975,7 @@
 
       /* --- Estado inicial ------------------------------------------------- */
       applyMode(readMode());
+      syncShortcut();
       const initial = location.hash.replace(/^#c-/, "");
       if (initial && items.some((item) => item.dataset.id === initial)) select(initial);
     </script>

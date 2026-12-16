@@ -69,12 +69,12 @@ npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
   oscuro frente a `prefers-color-scheme`, contenedores retonados, 16 duraciones,
   curvas spring y fallback, espaciado en `px`, tipografía por rol e idioma,
   variantes de icono, button group, wavy, formas, ejes variables y time scroll.
-- **`validate:html`**: `html-validate` sobre las 47 páginas. Quedan activas las
+- **`validate:html`**: `html-validate` sobre las 48 páginas. Quedan activas las
   reglas de estructura, referencias y accesibilidad; se desactivan las de estilo
   (`void-style`, `doctype-style`, `no-inline-style`, `no-trailing-whitespace`),
   `prefer-native-element` y `no-redundant-role`. Los 9 avisos de ARIA obsoleta
   son el tope: uno más rompe la puerta.
-- **Reflow**: recorre las 47 páginas a 320 px con el texto al 200 % y falla si
+- **Reflow**: recorre las 48 páginas a 320 px con el texto al 200 % y falla si
   aparece scroll horizontal.
 - **Playwright**: 15 capturas en `chromium-visual` (320/600/1440, claro/oscuro,
   RTL, 200 %, reduced motion, formas y time picker), comportamiento en

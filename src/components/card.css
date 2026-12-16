@@ -353,6 +353,13 @@
   color: var(--md-sys-color-on-secondary-container);
 }
 
+/* Los slots fijan on-surface/on-surface-variant para la superficie normal;
+ * sobre el contenedor secundario de la selección manda el par tonal. */
+.m3-card[aria-selected="true"] :is(.m3-card__title, .m3-card__subtitle, .m3-card__body),
+.m3-card--selected :is(.m3-card__title, .m3-card__subtitle, .m3-card__body) {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
 /* Destinos de soltado opt-in: borde de inserción válido o prohibición. */
 .m3-card--drop-target {
   outline: 2px solid var(--md-sys-color-primary);
