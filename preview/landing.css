@@ -81,6 +81,12 @@
   color: var(--md-sys-color-primary);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .top-link {
+    transition: none;
+  }
+}
+
 .top-link:focus-visible {
   outline: 3px solid var(--md-sys-color-primary);
   outline-offset: 2px;

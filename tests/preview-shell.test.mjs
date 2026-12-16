@@ -97,6 +97,7 @@ test("existe la capa compartida del shell y preview-shell.js cumple el contrato"
     "M3Preview",
     "data-pv-theme",
     "data-pv-toc",
+    "setAttribute(\"data-toc\"",
     "setMode",
     "aria-pressed",
     "dataset.mode",
@@ -131,6 +132,8 @@ test("preview/*.css no usan colores literales ni propiedades físicas", () => {
       assert.match(reduced, /\.pv-shape/);
       assert.doesNotMatch(reduced, /\.pv-frame\b|\.m3-/);
       assert.match(text, /\.pv-content:focus-visible\s*\{[^}]*outline:/);
+      assert.match(text, /\.pv-grid--flush\s*\{[^}]*padding-inline:\s*0/);
+      assert.match(text, /\.pv-shell\[data-toc="none"\]/);
     }
   }
 });

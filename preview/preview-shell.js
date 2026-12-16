@@ -79,29 +79,26 @@
     var container = document.querySelector("[data-pv-toc]");
     var main = document.querySelector("main");
     if (!container || !main) return;
+    var shell = main.closest(".pv-shell");
 
     var headings = [];
     var seen = Object.create(null);
     var candidates = main.querySelectorAll("h2");
     for (var i = 0; i < candidates.length; i += 1) {
       var candidate = candidates[i];
+      var parent = candidate.parentElement;
+      var section = parent && parent.parentElement;
+      // Solo cabeceras del esqueleto documental: `main > section > h2`. Los
+      // títulos internos de demos, tarjetas, hojas y diálogos no son índice.
+      if (!parent || section !== main || parent.tagName !== "SECTION") continue;
       if (candidate.closest("dialog, [hidden], [aria-hidden='true']")) continue;
-      var ancestor = candidate.parentElement;
-      var insideComponent = false;
-      while (ancestor && ancestor !== main) {
-        var className = ancestor.getAttribute("class") || "";
-        if (/(^|\s)m3-/.test(className)) {
-          insideComponent = true;
-          break;
-        }
-        ancestor = ancestor.parentElement;
-      }
-      if (insideComponent) continue;
       var text = (candidate.textContent || "").trim();
       if (!text || seen[text]) continue;
       seen[text] = true;
       headings.push(candidate);
     }
+
+    if (shell) shell.setAttribute("data-toc", headings.length ? "full" : "none");
 
     if (!headings.length) {
       container.textContent = "";

@@ -8,7 +8,7 @@ test("shell: tema, API, evento y TOC aislado", async ({ page }) => {
         <span class="pv-theme-toggle__icon" aria-hidden="true"></span>
       </button>
       <nav data-pv-toc aria-label="En esta página"></nav>
-      <main id="qa-main"><h2>Uno</h2><h2>Dos</h2></main>`;
+      <main id="qa-main"><section><h2>Uno</h2></section><section><h2>Dos</h2></section></main>`;
   });
   await page.addScriptTag({ url: "/preview/preview-shell.js" });
   const result = await page.evaluate(() => {
@@ -152,19 +152,33 @@ test("shell: la preferencia guardada gana al data-mode declarativo", async ({
 });
 
 test("shell: el TOC solo lista cabeceras de sección visibles", async ({ page }) => {
+  const readToc = () =>
+    page.evaluate(() => ({
+      links: [...document.querySelectorAll("[data-pv-toc] a")].map((link) =>
+        link.textContent.trim(),
+      ),
+      sections: [...document.querySelectorAll("main > section > h2")].map((heading) =>
+        heading.textContent.trim(),
+      ),
+      state: document.querySelector(".pv-shell")?.dataset.toc,
+    }));
+
   await page.goto("/preview/search.html", { waitUntil: "networkidle" });
-  const state = await page.evaluate(() => {
-    const links = [...document.querySelectorAll("[data-pv-toc] a")].map(
-      (link) => link.textContent.trim(),
-    );
-    const sections = [...document.querySelectorAll("main > section > h2")].map(
-      (heading) => heading.textContent.trim(),
-    );
-    return { links, sections };
-  });
-  expect(state.links).toEqual(state.sections);
-  expect(state.links).not.toContain("Sugerencias");
-  expect(state.links).not.toContain("النتائج");
+  const search = await readToc();
+  expect(search.links).toEqual(search.sections);
+  expect(search.links).not.toContain("Sugerencias");
+  expect(search.links).not.toContain("النتائج");
+
+  await page.goto("/preview/menu.html", { waitUntil: "networkidle" });
+  const menu = await readToc();
+  expect(menu.links).toEqual(menu.sections);
+  expect(menu.links).toEqual(["320 px", "Paridad con el kit"]);
+  expect(menu.links).not.toContain("Menú de acciones");
+
+  await page.goto("/preview/schemes.html", { waitUntil: "networkidle" });
+  const schemes = await readToc();
+  expect(schemes.links).toEqual([]);
+  expect(schemes.state).toBe("none");
 });
 
 test("shell: geometría de contenido igual en directo y embebido", async ({

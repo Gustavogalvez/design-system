@@ -193,6 +193,22 @@ body {
   overflow-wrap: break-word;
 }
 
+/* Ritmo del documento: los bloques que no son secciones (notas, rejillas de
+   demos, barras de control) también respiran. Los márgenes colapsan con el
+   `margin-block-end` del encabezado, así que no se suman. */
+.pv-content > * {
+  margin-block-start: var(--space-5);
+}
+
+.pv-content > :first-child {
+  margin-block-start: 0;
+}
+
+/* Rejilla que ya vive dentro del padding del contenido: no lo duplica. */
+.pv-grid--flush {
+  padding-inline: 0;
+}
+
 .pv-content:focus {
   outline: none;
 }
@@ -331,13 +347,8 @@ body {
   border-block-start: 1px solid var(--md-sys-color-outline-variant);
 }
 
-.pv-content h1,
-.pv-content h2,
-.pv-content h3,
-.pv-content p {
-  margin-block-start: 0;
-}
-
+/* El ritmo de hijos directos manda sobre el reset de tipografía de `src/`;
+   dentro de las secciones, `base.css` ya deja los párrafos en cero. */
 .pv-content > section > h2:first-child {
   margin-block-start: 0;
 }
@@ -626,6 +637,12 @@ body {
     justify-content: center;
     align-items: start;
     padding-inline: var(--space-5);
+  }
+
+  /* Sin índice utilizable (o embebido) no se reserva la columna lateral. */
+  .pv-shell[data-toc="none"],
+  html[data-embedded] .pv-shell {
+    grid-template-columns: minmax(0, var(--pv-max-width));
   }
 
   .pv-toc {
