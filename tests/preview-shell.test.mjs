@@ -141,7 +141,7 @@ test("preview/*.css no usan colores literales ni propiedades físicas", () => {
 test("las páginas migradas cumplen el contrato del shell", () => {
   for (const name of migratedPages) {
     const html = preview(name);
-    assert.match(html, /<link rel="stylesheet" href="preview\.css" \/>/, name);
+    assert.match(html, /<link rel="stylesheet" href="preview\.css\?v=[\w-]+" \/>/, name);
     assert.match(html, /<script src="preview-shell\.js"><\/script>/, name);
     assert.match(html, /<link rel="stylesheet" href="reflow\.css" \/>/, name);
     assert.match(html, /class="skip-link" href="#contenido"/, name);
@@ -157,8 +157,8 @@ test("las páginas migradas cumplen el contrato del shell", () => {
 
 test("la portada consume el shell y conserva sus hooks", () => {
   const html = read("preview.html");
-  assert.match(html, /href="\.\/preview\/preview\.css"/);
-  assert.match(html, /href="\.\/preview\/landing\.css"/);
+  assert.match(html, /href="\.\/preview\/preview\.css\?v=[\w-]+"/);
+  assert.match(html, /href="\.\/preview\/landing\.css\?v=[\w-]+"/);
   assert.match(html, /src="\.\/preview\/preview-shell\.js"/);
   assert.match(html, /data-landing-theme data-pv-theme/);
   assert.match(html, /class="top-nav"/);
@@ -191,8 +191,8 @@ test("la lista de migración cubre las 45 previews no-fixture", () => {
 
 test("la galería usa el shell de tema y conserva su contrato", () => {
   const html = read("gallery.html");
-  assert.match(html, /href="\.\/preview\/preview\.css"/);
-  assert.match(html, /href="\.\/preview\/gallery\.css"/);
+  assert.match(html, /href="\.\/preview\/preview\.css\?v=[\w-]+"/);
+  assert.match(html, /href="\.\/preview\/gallery\.css\?v=[\w-]+"/);
   assert.match(html, /src="\.\/preview\/preview-shell\.js"/);
   assert.match(html, /data-gallery-theme data-pv-theme/);
   assert.match(html, /frame\.src = `\.\/preview\/\$\{id\}\.html\?embed=1`/);
