@@ -158,6 +158,67 @@ test("densidad: el layout escala margen y gap a medio paso", async ({
   }
 });
 
+test("densidad: un subárbol escala el layout y puede volver a 0", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <div id="qa-density-sub" data-m3-density="-2">
+        <section class="m3-grid" data-qa="grid"></section>
+        <div class="m3-rail-region" data-qa="rail"></div>
+        <div class="m3-panes" style="inline-size:600px">
+          <div class="m3-pane m3-pane--flexible" style="block-size:20px"></div>
+          <div class="m3-pane-spacer" data-qa="spacer"></div>
+          <button class="m3-pane-resizer" type="button" aria-label="Redimensionar" data-qa="resizer"></button>
+          <div class="m3-pane m3-pane--flexible" style="block-size:20px"></div>
+        </div>
+      </div>`,
+    );
+  });
+  const metrics = (scope) =>
+    page.evaluate((selector) => {
+      const root = document.querySelector(selector);
+      return {
+        grid: parseFloat(
+          getComputedStyle(root.querySelector('[data-qa="grid"]')).paddingInlineStart,
+        ),
+        railPadding: parseFloat(
+          getComputedStyle(root.querySelector('[data-qa="rail"]')).paddingInlineStart,
+        ),
+        railGap: parseFloat(
+          getComputedStyle(root.querySelector('[data-qa="rail"]')).gap,
+        ),
+        spacer: root
+          .querySelector('[data-qa="spacer"]')
+          .getBoundingClientRect().width,
+        resizer: root
+          .querySelector('[data-qa="resizer"]')
+          .getBoundingClientRect().width,
+      };
+    }, scope);
+  expect(await metrics("#qa-density-sub")).toEqual({
+    grid: 20,
+    railPadding: 20,
+    railGap: 20,
+    spacer: 20,
+    resizer: 20,
+  });
+  await page.evaluate(() => {
+    document.querySelector("#qa-density-sub").dataset.m3Density = "0";
+  });
+  expect(await metrics("#qa-density-sub")).toEqual({
+    grid: 24,
+    railPadding: 24,
+    railGap: 24,
+    spacer: 24,
+    resizer: 24,
+  });
+});
+
 test("densidad: con el texto al 200 % el paso sigue siendo 4 px", async ({
   page,
 }) => {

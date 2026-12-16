@@ -84,6 +84,37 @@ test("capa componente: alias --md-comp-* y contrato --m3-* documentados", () => 
   assert.match(readme, /--md-comp-<componente>-<rol>/);
   assert.match(readme, /--md-comp-button-height/);
   assert.match(readme, /contrato estable de la capa de componente/);
+  // Las tallas alimentan el alias, no pisan `--m3-*` (un override de alias
+  // debe funcionar también con .m3-button--sm/--xs/--md/--lg/--xl).
+  const button = component("button");
+  assert.equal((button.match(/--m3-button-height:/g) || []).length, 1);
+  assert.equal((button.match(/--m3-button-padding-inline:/g) || []).length, 1);
+  assert.equal((button.match(/--m3-button-gap:/g) || []).length, 1);
+  assert.equal((button.match(/--m3-button-icon-size:/g) || []).length, 1);
+  for (const value of ["32px", "56px", "96px", "136px"]) {
+    assert.match(button, new RegExp(`--md-comp-button-height:\\s*${value}`));
+  }
+  const iconButton = component("icon-button");
+  assert.equal((iconButton.match(/--m3-icon-button-size:/g) || []).length, 1);
+  for (const value of ["32px", "56px", "96px", "136px"]) {
+    assert.match(
+      iconButton,
+      new RegExp(`--md-comp-icon-button-size:\\s*${value}`),
+    );
+  }
+  const splitButton = component("split-button");
+  assert.match(
+    splitButton,
+    /\.m3-split-button \.m3-split-button__main,[^{]*\{[^}]*--md-comp-button-height:\s*var\(--m3-split-button-height\)[^}]*--md-comp-button-gap:\s*var\(--m3-split-button-main-gap\)/s,
+  );
+});
+
+test("layout: los tokens de densidad se redeclaran en subárboles", () => {
+  const tokens = read("src/tokens.css");
+  assert.match(
+    tokens,
+    /:root,\s*\[data-m3-density\]\s*\{[\s\S]*?--md-sys-layout-margin:\s*max\([\s\S]*?--md-sys-layout-gap:\s*max\([\s\S]*?--m3-density-offset/s,
+  );
 });
 
 test("split button: el toggle en :active usa --state-pressed (10 %)", () => {

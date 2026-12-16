@@ -310,7 +310,7 @@
     .m3-chip--suggestion,
     .m3-chip--assistive
   ):has(> .m3-icon:first-child) {
-  padding-inline-start: calc(var(--space-2) * 2 + 18px); /* 34 */
+  padding-inline-start: calc(var(--space-2) * 2 + var(--space-4-5)); /* 34 */
 }
 
 @keyframes m3-chip-check-fade {

@@ -34,9 +34,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ### Verificación
 
-- `npm test` → 152/152; `npm run test:ci` → 409 pasan, 2 omitidos;
-  `npm run test:visual` → 13 capturas + 185 Chromium; lints, `validate:html`
-  (9 warnings) y `size` (CSS 190,3/200 KiB · JS 80,1/84 KiB · npm 355,7/400 KiB
+- `npm test` → 153/153; `npm run test:ci` → 421 pasan, 2 omitidos;
+  `npm run test:visual` → 15 capturas + 189 Chromium; lints, `validate:html`
+  (9 warnings) y `size` (CSS 190,4/200 KiB · JS 80,2/84 KiB · npm 356,1/400 KiB
   · 104 ficheros) en verde.
 
 ### CI

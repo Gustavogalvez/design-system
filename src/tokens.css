@@ -299,21 +299,7 @@
      el offset es 0 y quedan los valores base del breakpoint. */
   --md-sys-layout-density-factor: 0.5;
   --md-sys-layout-margin-base: 16px; /* compact */
-  --md-sys-layout-margin: max(
-    0px,
-    calc(
-      var(--md-sys-layout-margin-base) +
-        var(--m3-density-offset, 0px) * var(--md-sys-layout-density-factor)
-    )
-  );
   --md-sys-layout-gap-base: 24px;
-  --md-sys-layout-gap: max(
-    0px,
-    calc(
-      var(--md-sys-layout-gap-base) +
-        var(--m3-density-offset, 0px) * var(--md-sys-layout-density-factor)
-    )
-  );
   --md-sys-layout-pane-fixed: 360px;
   --md-sys-layout-side-sheet-max: 400px;
   --md-sys-layout-columns: 4; /* compact; 8 desde medium (ejemplo del corpus) */
@@ -342,6 +328,27 @@
   --md-sys-motion-spring-standard-effects-slow: 330ms linear(0, 0.0351, 0.1165, 0.2184, 0.3253, 0.4282, 0.5221, 0.6052, 0.6768, 0.7374, 0.7881, 0.8299, 0.8641, 0.8919, 0.9144, 0.9324, 0.9467, 0.9582, 0.9672, 0.9744, 0.98, 0.9844, 0.9879, 0.9906, 0.9927, 0.9944, 0.9956, 0.9966, 0.9974, 0.998, 0.9985, 0.9988, 1);
 }
 
+
+/* Los tokens derivados se evalúan donde se usan: la densidad puede declararse
+   en `:root` o en un subárbol `[data-m3-density]`; si solo se resolvieran en
+   `:root`, el subárbol heredaría el valor ya calculado con offset 0. */
+:root,
+[data-m3-density] {
+  --md-sys-layout-margin: max(
+    0px,
+    calc(
+      var(--md-sys-layout-margin-base) +
+        var(--m3-density-offset, 0px) * var(--md-sys-layout-density-factor)
+    )
+  );
+  --md-sys-layout-gap: max(
+    0px,
+    calc(
+      var(--md-sys-layout-gap-base) +
+        var(--m3-density-offset, 0px) * var(--md-sys-layout-density-factor)
+    )
+  );
+}
 
 /* Valores de layout que cambian con el breakpoint. Las media queries de los
    componentes usan los mismos umbrales en literal: `@media` no admite var(). */

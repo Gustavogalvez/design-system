@@ -314,6 +314,7 @@ function initPaneResize(handle, options = {}) {
       pointerId: event.pointerId,
       startX: event.clientX,
       startWidth: current,
+      moved: false,
     };
     try {
       handle.setPointerCapture?.(event.pointerId);
@@ -325,17 +326,19 @@ function initPaneResize(handle, options = {}) {
 
   const onPointerMove = (event) => {
     if (!drag || event.pointerId !== drag.pointerId) return;
+    if (event.clientX !== drag.startX) drag.moved = true;
     const direction = isRtl() ? -1 : 1;
     apply(drag.startWidth + (event.clientX - drag.startX) * direction);
   };
 
   const endDrag = (event, allowSnap = false) => {
     if (!drag || event.pointerId !== drag.pointerId) return;
+    const { moved, startWidth } = drag;
     drag = null;
     if (handle.hasPointerCapture?.(event.pointerId)) {
       handle.releasePointerCapture(event.pointerId);
     }
-    if (allowSnap && snap) {
+    if (allowSnap && snap && moved && current !== startWidth) {
       apply(snapWidth(current));
     }
   };
@@ -360,7 +363,6 @@ function initPaneResize(handle, options = {}) {
       const stored = numberOr(persist.storage.getItem(persist.key), NaN);
       if (Number.isFinite(stored)) {
         current = clamp(stored);
-        initial = current;
         manual = true;
         writeWidth(current);
       }

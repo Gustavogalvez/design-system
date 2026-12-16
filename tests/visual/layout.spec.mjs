@@ -699,6 +699,89 @@ test("pane-resize: snap al soltar a 360, 412 y 50 % centrado", async ({
   expect(await width()).toBe(438);
 });
 
+test("pane-resize: un clic sin arrastre no dispara el snap", async ({
+  page,
+}) => {
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  await page.evaluate(async () => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <div class="m3-panes" style="inline-size:900px; block-size:80px">
+        <aside id="qa-click-pane" class="m3-pane m3-pane--fixed"
+          style="--m3-pane-width:370px; block-size:80px">Lista</aside>
+        <button id="qa-click-handle" class="m3-pane-resizer" type="button" role="separator"
+          aria-orientation="vertical" aria-label="Redimensionar"
+          aria-controls="qa-click-pane" aria-valuemin="240" aria-valuemax="480"
+          data-m3-pane-resizer><span class="m3-drag-handle" aria-hidden="true"></span></button>
+        <section class="m3-pane m3-pane--flexible" style="block-size:80px">Detalle</section>
+      </div>`,
+    );
+    window.__M3_MANUAL_INIT__ = true;
+    const { initPaneResize } = await import(
+      "/src/behaviors/pane-resize.js?clicksnap=1"
+    );
+    window.__clickCtrl = initPaneResize(
+      document.querySelector("#qa-click-handle"),
+      { snap: true },
+    );
+  });
+  const handle = page.locator("#qa-click-handle");
+  await handle.click();
+  expect(
+    await page.evaluate(() => ({
+      width: Math.round(
+        document.querySelector("#qa-click-pane").getBoundingClientRect().width,
+      ),
+      now: document.querySelector("#qa-click-handle").getAttribute("aria-valuenow"),
+      style: document
+        .querySelector("#qa-click-pane")
+        .style.getPropertyValue("--m3-pane-width"),
+    })),
+  ).toEqual({ width: 370, now: "370", style: "370px" });
+});
+
+test("pane-resize: persistencia restaurada en el mínimo todavía expande", async ({
+  page,
+}) => {
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  await page.evaluate(async () => {
+    localStorage.setItem("qa-min", "240");
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <div class="m3-panes" style="inline-size:800px; block-size:80px">
+        <aside id="qa-min-pane" class="m3-pane m3-pane--fixed" style="block-size:80px">Lista</aside>
+        <button id="qa-min-handle" class="m3-pane-resizer" type="button" role="separator"
+          aria-orientation="vertical" aria-label="Redimensionar"
+          aria-controls="qa-min-pane" aria-valuemin="240" aria-valuemax="480"
+          data-m3-pane-resizer><span class="m3-drag-handle" aria-hidden="true"></span></button>
+        <section class="m3-pane m3-pane--flexible" style="block-size:80px">Detalle</section>
+      </div>`,
+    );
+    window.__M3_MANUAL_INIT__ = true;
+    const { initPaneResize } = await import(
+      "/src/behaviors/pane-resize.js?minpersist=1"
+    );
+    window.__minCtrl = initPaneResize(
+      document.querySelector("#qa-min-handle"),
+      { persist: "qa-min" },
+    );
+  });
+  const state = () =>
+    page.evaluate(() => ({
+      style: document
+        .querySelector("#qa-min-pane")
+        .style.getPropertyValue("--m3-pane-width"),
+      now: document.querySelector("#qa-min-handle").getAttribute("aria-valuenow"),
+    }));
+  expect(await state()).toEqual({ style: "240px", now: "240" });
+  await page.locator("#qa-min-handle").focus();
+  await page.keyboard.press("Enter");
+  expect(await state()).toEqual({ style: "360px", now: "360" });
+  await page.evaluate(() => localStorage.removeItem("qa-min"));
+});
+
 test("pane-resize: persistencia opt-in en localStorage", async ({ page }) => {
   await page.goto("/preview.html", { waitUntil: "networkidle" });
   await page.evaluate(async () => {

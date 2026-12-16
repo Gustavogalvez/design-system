@@ -157,7 +157,10 @@ CSS (`--m3-button-height`, `--m3-tabs-indicator-height`, etc.); esa
 nomenclatura es el contrato estable de la capa de componente del paquete
 (equivalente a `md.comp` en M3). Las variables más estables publican además un
 alias `--md-comp-<componente>-<rol>` que alimenta el `--m3-*` correspondiente;
-sobrescribir cualquiera de los dos cambia el componente:
+sobrescribir cualquiera de los dos cambia el componente, también en sus
+variantes de talla. Declara el override en el elemento o selector del
+componente (o inline), no en `:root`: cada componente fija su valor base y
+ganaría la cascada local.
 
 | Alias `--md-comp-*` | Variable `--m3-*` equivalente |
 |---|---|
@@ -263,11 +266,12 @@ Patrón adaptativo (sin JavaScript) para cambiar variantes al cruzar breakpoint:
 }
 ```
 
-Todos los componentes toman `padding`, `margin` y `gap` de la escala `--space-*`
-(o de una variable local derivada); los tests impiden reintroducir literales de
-la escala. `gallery.html` consume `--md-sys-layout-margin`,
-`--md-sys-layout-gap` y `--md-sys-layout-pane-fixed` en vez de duplicar esos
-valores.
+El espaciado de los componentes toma `padding`, `margin` y `gap` de la escala
+`--space-*` cuando el valor pertenece a ella (37 hojas; `fab` e `icon-button`
+sólo usan padding 0 y `drag-handle` conserva su margen propio de 22 px), y los
+tests impiden reintroducir literales de la escala. `gallery.html` consume
+`--md-sys-layout-margin`, `--md-sys-layout-gap` y `--md-sys-layout-pane-fixed`
+en vez de duplicar esos valores.
 
 ## Contrato por componente
 

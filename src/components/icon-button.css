@@ -280,7 +280,7 @@
  * --narrow y --wide funcionen con cualquier talla. */
 
 .m3-icon-button--xs {
-  --m3-icon-button-size: 32px; /* XSmallIconButton ContainerHeight 32.0.dp */
+  --md-comp-icon-button-size: 32px; /* XSmallIconButton ContainerHeight 32.0.dp */
   --m3-icon-button-icon-size: 20px; /* XSmallIconButton IconSize 20.0.dp */
   --m3-icon-button-narrow: 28px; /* Narrow 28x32 */
   --m3-icon-button-wide: 40px; /* Wide 40x32 */
@@ -289,7 +289,7 @@
 }
 
 .m3-icon-button--md {
-  --m3-icon-button-size: 56px; /* MediumIconButton ContainerHeight 56.0.dp */
+  --md-comp-icon-button-size: 56px; /* MediumIconButton ContainerHeight 56.0.dp */
   --m3-icon-button-icon-size: 24px; /* MediumIconButton IconSize 24.0.dp */
   --m3-icon-button-narrow: 48px; /* Narrow 48x56 */
   --m3-icon-button-wide: 72px; /* Wide 72x56 */
@@ -298,7 +298,7 @@
 }
 
 .m3-icon-button--lg {
-  --m3-icon-button-size: 96px; /* LargeIconButton ContainerHeight 96.0.dp */
+  --md-comp-icon-button-size: 96px; /* LargeIconButton ContainerHeight 96.0.dp */
   --m3-icon-button-icon-size: 32px; /* LargeIconButton IconSize 32.0.dp */
   --m3-icon-button-narrow: 64px; /* Narrow 64x96 */
   --m3-icon-button-wide: 128px; /* Wide 128x96 */
@@ -308,7 +308,7 @@
 }
 
 .m3-icon-button--xl {
-  --m3-icon-button-size: 136px; /* XLargeIconButton ContainerHeight 136.0.dp */
+  --md-comp-icon-button-size: 136px; /* XLargeIconButton ContainerHeight 136.0.dp */
   --m3-icon-button-icon-size: 40px; /* XLargeIconButton IconSize 40.0.dp */
   --m3-icon-button-narrow: 104px; /* Narrow 104x136 */
   --m3-icon-button-wide: 184px; /* Wide 184x136 */

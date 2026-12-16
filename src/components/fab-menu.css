@@ -481,7 +481,7 @@
    menos los 16 px de margen. */
 @media (width < 600px) {
   .m3-fab-menu {
-    --m3-fab-menu-edge-guard: 32px;
+    --m3-fab-menu-edge-guard: var(--space-6);
   }
 }
 

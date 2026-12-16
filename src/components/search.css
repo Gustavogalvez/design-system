@@ -56,7 +56,7 @@
      `itemSpacing 4.0.dp`). El texto arranca a 56 del borde, como en los tres
      layouts de la página Search. */
   --m3-search-edge: var(--space-1);
-  --m3-search-leading-target: 48px;
+  --m3-search-leading-target: var(--space-7);
   --m3-search-leading-gap: var(--space-1);
   --m3-search-trailing-space: var(--space-1);
   /* 8 entre cajas de 40: los targets de 48 de dos acciones quedan contiguos. */
@@ -358,7 +358,7 @@
   /* --- Tokens del componente -------------------------------------------- */
   --m3-search-view-header-height: 72px; /* FullScreenHeaderContainerHeight 72.0.dp;
      el layout del kit, con la barra sola, usa 56 (--m3-search-height). */
-  --m3-search-view-edge: 12px; /* margen del docked: 24 → 12 al enfocar */
+  --m3-search-view-edge: var(--space-3); /* margen del docked: 24 → 12 al enfocar */
   --m3-search-view-inline: var(--space-1); /* aire de la cabecera; el kit usa 12
      cuando la barra ocupa el ancho completo del layout activo. */
   --m3-search-view-max-inline-size: 720px; /* Docked container max 720dp */

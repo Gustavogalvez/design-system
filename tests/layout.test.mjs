@@ -144,6 +144,9 @@ test("todos los componentes consumen la escala --space-* sin literales", () => {
   const files = readdirSync(directory).filter((name) => name.endsWith(".css"));
   assert.ok(files.length > 30, "no se encontraron componentes");
   const scale = "(?:2|4|6|8|10|12|14|16|18|24|32|48|64)";
+  // Hojas sin espaciado de escala: fab e icon-button sólo usan padding 0 y
+  // drag-handle conserva el margen propio de 22 px del kit.
+  const sinEscala = new Set(["drag-handle.css", "fab.css", "icon-button.css"]);
   for (const name of files) {
     const css = readFileSync(new URL(name, directory), "utf8").replace(
       /\/\*[\s\S]*?\*\//g,
@@ -151,37 +154,28 @@ test("todos los componentes consumen la escala --space-* sin literales", () => {
     );
     assert.doesNotMatch(
       css,
-      new RegExp(`(?:padding|margin)(?:-[a-z]+)*:\\s*-?${scale}px\\b`),
+      new RegExp(
+        `(?:^|[;{])\\s*(?:padding|margin)(?:-[a-z]+)*\\s*:[^;{}]*\\b${scale}px\\b`,
+      ),
       `${name} conserva padding/margin literal de escala`,
     );
     assert.doesNotMatch(
       css,
-      new RegExp(`(?:row-|column-)?gap:\\s*-?${scale}px\\b`),
+      new RegExp(
+        `(?:^|[;{])\\s*(?:row-|column-)?gap\\s*:[^;{}]*\\b${scale}px\\b`,
+      ),
       `${name} conserva gap literal de escala`,
     );
     assert.doesNotMatch(
       css,
       new RegExp(
-        `--m3-[\\w-]*(?:space|padding|margin|gap|inset)[\\w-]*:\\s*-?${scale}px\\b`,
+        `(?:^|[;{])\\s*--m3-[\\w-]*(?:space|padding|margin|gap|inset|pad|edge|trailing|leading)[\\w-]*\\s*:\\s*-?${scale}px\\b`,
       ),
       `${name} conserva custom property literal de escala`,
     );
-  }
-  for (const name of [
-    "app-bar",
-    "navigation-bar",
-    "navigation-rail",
-    "toolbar",
-    "button",
-    "field",
-    "list",
-    "menu",
-    "chip",
-    "dialog",
-    "time-picker",
-  ]) {
-    const css = readFileSync(new URL(name + ".css", directory), "utf8");
-    assert.match(css, /var\(--space-\d/, `${name} no usa la escala --space-*`);
+    if (!sinEscala.has(name)) {
+      assert.match(css, /var\(--space-\d/, `${name} no usa la escala --space-*`);
+    }
   }
 });
 

@@ -14,7 +14,7 @@
   --m3-extended-fab-icon-optical-size: 24; /* opsz de Material Symbols */
   --m3-extended-fab-gap: var(--space-2); /* IconLabelSpace */
   --m3-extended-fab-leading: var(--space-4); /* LeadingSpace */
-  --m3-extended-fab-trailing: 16px; /* TrailingSpace */
+  --m3-extended-fab-trailing: var(--space-4); /* TrailingSpace */
   --m3-extended-fab-container: var(--md-sys-color-primary-container);
   --m3-extended-fab-content: var(--md-sys-color-on-primary-container);
 

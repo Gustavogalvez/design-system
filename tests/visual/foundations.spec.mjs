@@ -41,6 +41,32 @@ test("button: el target de puntero fino cubre 44 px de alto", async ({
   expect(point.outside).toBe(false);
 });
 
+test("alias --md-comp-* sobrescriben también las variantes de talla", async ({
+  page,
+}) => {
+  await page.goto("/preview/button.html", { waitUntil: "networkidle" });
+  const sizes = await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <button id="qa-alias-button" class="m3-button m3-button--sm"
+        style="--md-comp-button-height: 60px">Alias</button>
+      <button id="qa-alias-icon" class="m3-icon-button m3-icon-button--xs"
+        style="--md-comp-icon-button-size: 60px" aria-label="Alias"></button>`,
+    );
+    const measure = (id) => {
+      const rect = document.querySelector(id).getBoundingClientRect();
+      return { width: Math.round(rect.width), height: Math.round(rect.height) };
+    };
+    return {
+      button: measure("#qa-alias-button"),
+      icon: measure("#qa-alias-icon"),
+    };
+  });
+  expect(sizes.button.height).toBe(60);
+  expect(sizes.icon).toEqual({ width: 60, height: 60 });
+});
+
 test("dialog: a 320 px las acciones siguen el orden del DOM", async ({
   page,
 }) => {
