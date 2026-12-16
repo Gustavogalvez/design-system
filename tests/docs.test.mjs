@@ -35,12 +35,30 @@ function markdownFiles(directory) {
   });
 }
 
-test("la versión de respaldo de la portada coincide con package.json", () => {
+test("las versiones declaradas en los documentos y metadatos coinciden con package.json", () => {
   const pkg = JSON.parse(readFileSync(`${root}package.json`, "utf8"));
   const html = readFileSync(`${root}preview.html`, "utf8");
-  const match = html.match(/data-version[^>]*>\s*([^<]+?)\s*</);
-  assert.ok(match, "no se encontró data-version en preview.html");
-  assert.equal(match[1].trim(), pkg.version);
+  const versionMatch = html.match(/data-version[^>]*>\s*([^<]+?)\s*</);
+  assert.ok(versionMatch, "no se encontró data-version en preview.html");
+  assert.equal(versionMatch[1].trim(), pkg.version);
+
+  const readme = readFileSync(`${root}README.md`, "utf8");
+  const readmeMatch = readme.match(
+    /Versión actual:\s*([0-9]+\.[0-9]+\.[0-9]+)/,
+  );
+  assert.ok(readmeMatch, "no se encontró «Versión actual» en README.md");
+  assert.equal(readmeMatch[1], pkg.version);
+
+  const conformance = readFileSync(`${root}CONFORMANCE.md`, "utf8");
+  const conformanceMatch = conformance.match(
+    /Base:\s*`@gustavogalveza\/design-system@([^`]+)`/,
+  );
+  assert.ok(conformanceMatch, "no se encontró la base en CONFORMANCE.md");
+  assert.equal(conformanceMatch[1], pkg.version);
+
+  const lock = JSON.parse(readFileSync(`${root}package-lock.json`, "utf8"));
+  assert.equal(lock.version, pkg.version);
+  assert.equal(lock.packages[""].version, pkg.version);
 });
 
 test("los .md del repo no exponen rutas absolutas de una máquina", () => {
