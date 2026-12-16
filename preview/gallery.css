@@ -104,6 +104,19 @@ display: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* En compacto (<840px) el panel de detalle está oculto en la vista lista: el
+   tema se cambia desde la cabecera de la lista. En escritorio manda el del
+   panel de detalle para no duplicar el control. */
+.list-theme {
+  display: none;
+  flex: none;
+}
+@media (width < 840px) {
+  .list-theme {
+    display: inline-grid;
+  }
+}
 .list-home {
   display: inline-flex;
   align-items: center;

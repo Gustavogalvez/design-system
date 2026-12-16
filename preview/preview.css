@@ -409,6 +409,15 @@ body {
   tab-size: 2;
 }
 
+/* El código y los literales técnicos se leen siempre en orden lógico LTR,
+   también dentro de un documento o demo RTL (y aislados del texto que los
+   rodea para que el algoritmo bidi no reordene signos ni etiquetas). */
+pre,
+code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 .pv-spec {
   display: grid;
   gap: var(--space-1);

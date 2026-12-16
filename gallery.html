@@ -29,6 +29,9 @@
               <span class="m3-icon" aria-hidden="true">home</span>
               <span class="list-home-text">Inicio</span>
             </a>
+            <button class="pv-theme-toggle m3-icon-button list-theme" type="button" data-gallery-theme data-pv-theme aria-label="Modo oscuro" aria-pressed="true">
+              <span class="pv-theme-toggle__icon" aria-hidden="true"></span>
+            </button>
           </div>
           <p class="list-sub">Material 3 Expressive · demos reales</p>
           <div class="search">
@@ -500,6 +503,12 @@
       function syncFrameMode(mode) {
         if (!frame.contentWindow) return;
         try {
+          /* La demo embebida sigue la dirección del documento anfitrión. */
+          if (frame.contentDocument) {
+            const dir = document.documentElement.dir;
+            if (dir) frame.contentDocument.documentElement.dir = dir;
+            else frame.contentDocument.documentElement.removeAttribute("dir");
+          }
           if (frame.contentWindow.M3Preview) {
             frame.contentWindow.M3Preview.setMode(mode);
           } else if (frame.contentDocument) {
