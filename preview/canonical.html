@@ -131,6 +131,16 @@
         min-inline-size: 0;
       }
 
+      /* Supporting pane: 360 dp fijos en expanded, como pide Foundations. */
+      .demo-supporting {
+        --m3-pane-width: 360px;
+      }
+
+      .pane-back {
+        display: none;
+        justify-self: start;
+      }
+
       .demo-detail {
         overflow-y: auto;
       }
@@ -152,6 +162,7 @@
         color: var(--md-sys-color-on-surface-variant);
       }
 
+      /* Compacto: list-detail usa un solo pane visible (lista o detalle). */
       @media (width < 600px) {
         .demo-panes {
           flex-direction: column;
@@ -166,13 +177,38 @@
           display: none;
         }
 
-        .demo-panes--supporting .m3-pane-spacer {
-          block-size: var(--md-sys-layout-gap);
-          inline-size: auto;
+        .demo-panes[data-canonical="list-detail"] .m3-pane--flexible {
+          flex: 1 1 auto;
+        }
+
+        .demo-panes[data-canonical="list-detail"][data-view="list"] .demo-detail,
+        .demo-panes[data-canonical="list-detail"][data-view="detail"] .m3-pane--fixed {
+          display: none;
+        }
+
+        .demo-panes[data-canonical="list-detail"] .pane-back {
+          display: inline-flex;
         }
 
         .demo-list {
           max-block-size: 240px;
+        }
+      }
+
+      /* Supporting pane: debajo del principal en compact y medium (<840). */
+      @media (width < 840px) {
+        .demo-panes--supporting {
+          flex-direction: column;
+          block-size: auto;
+        }
+
+        .demo-panes--supporting .m3-pane--fixed {
+          inline-size: 100%;
+        }
+
+        .demo-panes--supporting .m3-pane-spacer {
+          block-size: var(--md-sys-layout-gap);
+          inline-size: auto;
         }
       }
     </style>
@@ -190,8 +226,8 @@
         <p class="m3-type-body-large hint">
           Los tres ejemplos canónicos de Foundations —feed, list-detail y supporting pane—
           construidos con las primitivas de <code>layout.css</code>: <code>.m3-scaffold</code>,
-          <code>.m3-panes</code>, <code>.m3-grid</code> y <code>.m3-rail-region</code>. Los
-          márgenes, gaps y anchos de pane salen de los tokens de layout.
+          <code>.m3-panes</code> y <code>.m3-grid</code>. Los márgenes, gaps y anchos de
+          pane salen de los tokens de layout.
         </p>
         <nav class="top-links" aria-label="Enlaces de la página">
           <a class="m3-button m3-button--text" href="../preview.html">Volver</a>
@@ -273,11 +309,18 @@
           Pane fijo de 360 px (412 desde 1200 px) y pane flexible. El asa es un
           <code>&lt;button role="separator"&gt;</code> que el behavior
           <code>pane-resize.js</code> conecta: flechas ±16 px, <kbd>Home</kbd>/<kbd>End</kbd>
-          a los topes y <kbd>Enter</kbd>/<kbd>Espacio</kbd> para alternar. En compacto los
-          panes se apilan y el asa se oculta.
+          a los topes y <kbd>Enter</kbd>/<kbd>Espacio</kbd> para alternar. En compacto
+          (&lt;600 px) se muestra un solo panel —lista o detalle— con un botón para volver;
+          desde 600 px los dos panes conviven y el asa solo aparece cuando hay dos.
         </p>
         <div class="demo">
-          <div class="m3-panes demo-panes" role="group" aria-label="Ejemplo de list-detail">
+          <div
+            class="m3-panes demo-panes"
+            role="group"
+            aria-label="Ejemplo de list-detail"
+            data-canonical="list-detail"
+            data-view="list"
+          >
             <aside class="m3-pane m3-pane--fixed" id="lista-canonica" aria-label="Lista de conversaciones">
               <div class="pane-head">
                 <p class="m3-type-label-medium pane-kicker">Bandeja</p>
@@ -332,6 +375,14 @@
             </button>
             <section class="m3-pane m3-pane--flexible demo-detail" aria-labelledby="detalle-canonico">
               <div class="pane-head">
+                <button
+                  class="m3-button m3-button--text pane-back"
+                  type="button"
+                  data-canonical-back
+                >
+                  <span class="m3-icon m3-icon--directional" aria-hidden="true">arrow_back</span>
+                  <span class="m3-button__label">Volver a la lista</span>
+                </button>
                 <p class="m3-type-label-medium pane-kicker">Equipo de diseño</p>
                 <h3 id="detalle-canonico" class="m3-type-title-medium">Próxima entrega</h3>
               </div>
@@ -358,8 +409,9 @@
         <h2 id="supporting-title" class="m3-type-title-large m3-type--emphasized">Supporting pane</h2>
         <p class="m3-type-body-medium hint">
           Pane principal flexible y pane de apoyo fijo de 360 px separados por
-          <code>.m3-pane-spacer</code>, que reserva el gap de 24 px. El pane de apoyo usa el
-          mismo token que el pane fijo, como recomienda Foundations.
+          <code>.m3-pane-spacer</code>, que reserva el gap de 24 px. En compact y medium
+          (&lt;840 px) el pane de apoyo se coloca debajo del principal; desde expanded
+          (840 px) queda al lado, como indica Foundations.
         </p>
         <div class="demo">
           <div
@@ -378,8 +430,8 @@
                   abiertas bajaron a la mitad tras el último cierre.
                 </p>
                 <p>
-                  La vista principal ocupa el espacio restante y el pane de apoyo se queda
-                  visible a su lado en pantallas medianas y grandes.
+                  La vista principal ocupa el espacio restante. Desde 840 px el pane de
+                  apoyo queda a su lado; en compact y medium se apila debajo.
                 </p>
               </div>
             </section>
@@ -404,6 +456,38 @@
     </main>
     <script type="module">
       import "../src/behaviors/pane-resize.js";
+
+      const listDetail = document.querySelector(
+        '[data-canonical="list-detail"]',
+      );
+      if (listDetail) {
+        const compact = window.matchMedia("(width < 600px)");
+        const links = [...listDetail.querySelectorAll(".demo-list a")];
+        const back = listDetail.querySelector("[data-canonical-back]");
+
+        for (const link of links) {
+          link.addEventListener("click", (event) => {
+            if (!compact.matches) return;
+            event.preventDefault();
+            for (const other of links) other.removeAttribute("aria-current");
+            link.setAttribute("aria-current", "page");
+            listDetail.dataset.view = "detail";
+            back?.focus();
+          });
+        }
+
+        back?.addEventListener("click", () => {
+          listDetail.dataset.view = "list";
+          const current = links.find((link) =>
+            link.hasAttribute("aria-current"),
+          );
+          (current ?? links[0])?.focus();
+        });
+
+        compact.addEventListener("change", () => {
+          listDetail.dataset.view = "list";
+        });
+      }
     </script>
     <script defer src="preview-a11y.js"></script>
   </body>

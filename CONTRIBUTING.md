@@ -65,10 +65,11 @@ npm run test:matrix        # todo: capturas + comportamiento + axe
 npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
 ```
 
-- **Unitarios** (`npm test`, 147 pruebas): roles `fixed`, pares `on-*`, bloque
+- **Unitarios** (`npm test`, 153 pruebas): roles `fixed`, pares `on-*`, bloque
   oscuro frente a `prefers-color-scheme`, contenedores retonados, 16 duraciones,
   curvas spring y fallback, espaciado en `px`, tipografía por rol e idioma,
-  variantes de icono, button group, wavy, formas, ejes variables y time scroll.
+  variantes de icono, button group, wavy, formas, ejes variables, time scroll
+  y las guardas de previews/galería.
 - **`validate:html`**: `html-validate` sobre las 48 páginas. Quedan activas las
   reglas de estructura, referencias y accesibilidad; se desactivan las de estilo
   (`void-style`, `doctype-style`, `no-inline-style`, `no-trailing-whitespace`),
@@ -79,8 +80,8 @@ npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
 - **Playwright**: 15 capturas en `chromium-visual` (320/600/1440, claro/oscuro,
   RTL, 200 %, reduced motion, formas y time picker), comportamiento en
   Chromium/Firefox/WebKit y axe WCAG 2.1 y 2.2 A/AA en Chromium y WebKit.
-  Matriz completa: **411** pruebas (15 capturas + 180 Chromium + 81 Firefox +
-  135 WebKit); `test:visual` 195; `test:ci` 396. Las capturas viven en
+  Matriz completa: **421** pruebas (15 capturas + 189 Chromium + 81 Firefox +
+  136 WebKit); `test:visual` 204; `test:ci` 406. Las capturas viven en
   `tests/visual/__screenshots__/<motor>/`; si cambia un `.woff2` o el motor,
   se regeneran con `test:visual:update`. Las violaciones e `incomplete` de axe
   quedan en `ds-reports/axe-annex/<motor>/<página>.json` (ver `CONFORMANCE.md`).

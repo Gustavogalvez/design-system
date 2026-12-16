@@ -238,13 +238,13 @@ test("los mensajes de snackbar de una línea no terminan en punto", () => {
     "Mensaje marcado como leído",
     "Sincronización pausada",
     "تم حفظ التغييرات في مكتبتك",
-    "Movimiento deshecho",
-    "Primera acción completada",
-    "Segunda acción completada",
   ]) {
-    assert.ok(html.includes(message), `falta el mensaje sin punto final: ${message}`);
     assert.ok(
-      !html.includes(`${message}.`),
+      html.includes(`>${message}<`),
+      `falta el mensaje sin punto final: ${message}`,
+    );
+    assert.ok(
+      !html.includes(`>${message}.<`),
       `mensaje con punto final: ${message}.`,
     );
   }
@@ -252,9 +252,23 @@ test("los mensajes de snackbar de una línea no terminan en punto", () => {
     html.includes(
       '&lt;span class="m3-snackbar__message"&gt;Archivo movido a la papelera&lt;/span&gt;',
     ),
-    "el contrato de snackbar conserva un punto final",
+    "el contrato de snackbar no añade punto final",
   );
-  assert.match(html, /message:\s*"Archivo movido a la papelera"/);
+  for (const message of [
+    "Archivo movido a la papelera",
+    "Movimiento deshecho",
+    "Primera acción completada",
+    "Segunda acción completada",
+  ]) {
+    assert.ok(
+      html.includes(`message: "${message}"`),
+      `falta el mensaje JS sin punto final: ${message}`,
+    );
+    assert.ok(
+      !html.includes(`message: "${message}."`),
+      `mensaje JS con punto final: ${message}.`,
+    );
+  }
   assert.doesNotMatch(html, /message:\s*"[^"]*\."/);
 });
 
@@ -282,10 +296,12 @@ test("la galería consume los tokens de layout y no duplica sus medidas", () => 
 test("la galería permite desactivar el atajo / de una sola tecla", () => {
   assert.match(galleryHtml, /data-gallery-shortcut-toggle/);
   assert.match(galleryHtml, /aria-pressed="true"/);
+  assert.match(galleryHtml, /aria-label="Atajo de teclado \/"/);
   assert.match(galleryHtml, /aria-keyshortcuts="\/"/);
   assert.match(galleryHtml, /gallery-shortcut/);
   assert.match(galleryHtml, /shortcutToggle\?\.addEventListener/);
-  assert.match(galleryHtml, /\[contenteditable='true'\]/);
+  assert.match(galleryHtml, /target\?\.isContentEditable/);
+  assert.match(galleryHtml, /\[role='dialog'\]/);
 });
 
 test("las previews no repiten el rol en las etiquetas de navegación", () => {
@@ -341,10 +357,12 @@ test("la preview de layouts canónicos usa las primitivas y el resizer", () => {
     "m3-pane-resizer",
     "data-m3-pane-resizer",
     "behaviors/pane-resize.js",
+    "data-canonical-back",
   ]) {
     assert.ok(html.includes(token), `falta ${token} en canonical.html`);
   }
   assert.match(html, /aria-label="Enlaces de la página"/);
+  assert.match(html, /@media \(width < 840px\)[\s\S]*?\.demo-panes--supporting/);
 });
 
 test("la portada enlaza los layouts canónicos y cuenta los behaviors reales", () => {

@@ -390,7 +390,7 @@
               type="button"
               data-gallery-shortcut-toggle
               aria-pressed="true"
-              aria-label="Desactivar atajo de teclado /"
+              aria-label="Atajo de teclado /"
               title="Atajo / activado"
             >
               <kbd aria-hidden="true">/</kbd>
@@ -754,40 +754,33 @@
         count.textContent = n === 1 ? "1 componente" : `${n} componentes`;
       }
 
-      let shortcutMemory = true;
-
-      function readShortcut() {
+      function readStoredShortcut() {
         try {
           return localStorage.getItem("gallery-shortcut") !== "off";
         } catch {
-          return shortcutMemory;
+          return true;
         }
       }
 
+      let shortcutEnabled = readStoredShortcut();
+
       function writeShortcut(enabled) {
-        shortcutMemory = enabled;
+        shortcutEnabled = enabled;
         try {
           localStorage.setItem("gallery-shortcut", enabled ? "on" : "off");
         } catch {
-          /* almacenamiento bloqueado: el atajo funciona igual, sin persistir */
+          /* almacenamiento bloqueado: el estado vive en memoria */
         }
       }
 
       function syncShortcut() {
-        const enabled = readShortcut();
-        shortcutToggle?.setAttribute("aria-pressed", String(enabled));
-        shortcutToggle?.setAttribute(
-          "aria-label",
-          enabled
-            ? "Desactivar atajo de teclado /"
-            : "Activar atajo de teclado /",
-        );
+        shortcutToggle?.setAttribute("aria-pressed", String(shortcutEnabled));
         if (shortcutToggle) {
-          shortcutToggle.title = enabled
+          shortcutToggle.title = shortcutEnabled
             ? "Atajo / activado"
             : "Atajo / desactivado";
         }
-        if (enabled) search.setAttribute("aria-keyshortcuts", "/");
+        if (shortcutEnabled) search.setAttribute("aria-keyshortcuts", "/");
         else search.removeAttribute("aria-keyshortcuts");
       }
 
@@ -883,7 +876,7 @@
       search.addEventListener("input", filter);
 
       shortcutToggle?.addEventListener("click", () => {
-        writeShortcut(!readShortcut());
+        writeShortcut(!shortcutEnabled);
         syncShortcut();
       });
 
@@ -904,7 +897,7 @@
 
       document.addEventListener("keydown", (event) => {
         if (
-          !readShortcut() ||
+          !shortcutEnabled ||
           event.key !== "/" ||
           event.ctrlKey ||
           event.metaKey ||
@@ -918,8 +911,9 @@
             ? event.target
             : document.activeElement;
         if (
+          target?.isContentEditable ||
           target?.closest(
-            "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role='textbox'], dialog[open]",
+            "input, textarea, select, [contenteditable]:not([contenteditable='false' i]), [role='textbox'], [role='searchbox'], [role='combobox'], [role='dialog'], [role='alertdialog'], [aria-modal='true'], dialog[open]",
           )
         ) {
           return;
