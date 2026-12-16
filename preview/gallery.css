@@ -81,6 +81,7 @@ display: none;
 }
 .list-pane {
   background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
 }
 .detail-pane {
   background: var(--md-sys-color-surface);
@@ -93,6 +94,7 @@ display: none;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: 20px var(--space-4) var(--space-3);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
 .list-brand {
   display: flex;
@@ -149,8 +151,8 @@ padding: var(--space-2);
   inline-size: 40px;
   block-size: 40px;
   border-radius: 12px;
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
   font: 700 16px/1 var(--md-ref-typeface-brand);
   letter-spacing: 0.02em;
 }
@@ -256,6 +258,7 @@ padding: var(--space-2);
   min-block-size: var(--space-8);
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
   border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
 }
 .detail-titles {
   flex: 1;
@@ -303,6 +306,9 @@ padding: var(--space-2);
   background: var(--md-sys-color-surface);
 }
 .placeholder {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   flex: 1;
   display: grid;
   place-content: center;
@@ -344,27 +350,6 @@ transition: background-color var(--md-sys-motion-effects-fast);
 
 
 /* --- Capa Expressive del shell de galería -------------------------------- */
-.list-pane {
-  border: 1px solid var(--md-sys-color-outline-variant);
-}
-
-.list-head {
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
-}
-
-.list-mark {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-}
-
-.detail-bar {
-  background: var(--md-sys-color-surface-container-low);
-}
-
-.detail-pane {
-  border-color: var(--md-sys-color-outline-variant);
-}
-
 .list-home,
 .search,
 .detail-bar,
@@ -372,12 +357,6 @@ transition: background-color var(--md-sys-motion-effects-fast);
   transition:
     background-color var(--md-sys-motion-effects-fast),
     border-color var(--md-sys-motion-effects-fast);
-}
-
-.placeholder {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
 }
 
 .placeholder .pv-shape {

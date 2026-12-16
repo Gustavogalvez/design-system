@@ -48,6 +48,7 @@ export default defineConfig({
       testMatch: [
         "**/time-scroll.spec.mjs",
         "**/a11y.spec.mjs",
+        "**/a11y-light.spec.mjs",
         "**/a11y-overlays.spec.mjs",
         "**/preview-a11y.spec.mjs",
         "**/preview-m3.spec.mjs",

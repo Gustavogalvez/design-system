@@ -110,6 +110,137 @@ test("galería: iframe de Menu sin chrome y sincroniza tema", async ({ page }) =
     .toBe("light");
 });
 
+test("shell: tema declarativo, un solo clic y persistencia", async ({ page }) => {
+  await page.goto("/preview/navigation-rail.html", { waitUntil: "networkidle" });
+  expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+  const toggle = page.locator("[data-pv-theme]").first();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("dark");
+  await toggle.click();
+  expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+});
+
+test("shell: la preferencia guardada gana al data-mode declarativo", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("gallery-mode", "light");
+  });
+  await page.goto("/preview/button.html", { waitUntil: "networkidle" });
+  expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+});
+
+test("shell: geometría de contenido igual en directo y embebido", async ({
+  page,
+}) => {
+  const measure = async (url, selector) => {
+    await page.goto(url, { waitUntil: "networkidle" });
+    return page.evaluate((selector) => {
+      const main = document.querySelector(".pv-content").getBoundingClientRect();
+      const demo = document.querySelector(selector)?.getBoundingClientRect();
+      return { main: Math.round(main.width), demo: Math.round(demo?.width ?? 0) };
+    }, selector);
+  };
+  for (const width of [600, 1200, 1599, 1600, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const direct = await measure("/preview/button.html", ".pv-content > section");
+    const embedded = await measure(
+      "/preview/button.html?embed=1",
+      ".pv-content > section",
+    );
+    expect(embedded, `button ${width}`).toEqual(direct);
+    const canonicalDirect = await measure(
+      "/preview/canonical.html",
+      ".m3-panes",
+    );
+    const canonicalEmbedded = await measure(
+      "/preview/canonical.html?embed=1",
+      ".m3-panes",
+    );
+    expect(canonicalEmbedded, `canonical ${width}`).toEqual(canonicalDirect);
+  }
+});
+
+test("shell: grids flush y anidados conservan su padding", async ({ page }) => {
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  expect(
+    await page
+      .locator(".pv-grid--flush")
+      .first()
+      .evaluate((element) => getComputedStyle(element).paddingInlineStart),
+  ).toBe("0px");
+  await page.goto("/preview/canonical.html", { waitUntil: "networkidle" });
+  expect(
+    await page
+      .locator(".m3-grid.demo-grid")
+      .first()
+      .evaluate((element) => getComputedStyle(element).paddingInlineStart),
+  ).toBe("24px");
+});
+
+test("shell: RTL, forced-colors, contraste y reduced-motion", async ({
+  page,
+}) => {
+  await page.goto("/gallery.html", { waitUntil: "networkidle" });
+  await page.locator('[data-gallery-item][data-id="menu"]').click();
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+  });
+  expect(
+    await page
+      .locator(".detail-bar .m3-icon--directional")
+      .evaluate((element) => getComputedStyle(element).transform),
+  ).toMatch(/^-?matrix\(-1/);
+
+  await page.goto("/preview/shapes.html", { waitUntil: "networkidle" });
+  await page.emulateMedia({ forcedColors: "active" });
+  if (test.info().project.name === "chromium") {
+    expect(
+      await page
+        .locator(".pv-shape")
+        .first()
+        .evaluate((element) => getComputedStyle(element).forcedColorAdjust),
+    ).toBe("none");
+  }
+  await page.emulateMedia({ forcedColors: "none" });
+
+  await page.goto("/preview/canonical.html", { waitUntil: "networkidle" });
+  if (test.info().project.name === "chromium") {
+    const borderBefore = await page
+      .locator(".pv-topbar")
+      .evaluate((element) => getComputedStyle(element).borderBlockEndColor);
+    await page.emulateMedia({ contrast: "more" });
+    const borderAfter = await page
+      .locator(".pv-topbar")
+      .evaluate((element) => getComputedStyle(element).borderBlockEndColor);
+    expect(borderAfter).not.toBe(borderBefore);
+    await page.emulateMedia({ contrast: "no-preference" });
+  }
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/preview/motion.html", { waitUntil: "networkidle" });
+  expect(
+    await page
+      .locator(".pv-topbar")
+      .evaluate((element) => getComputedStyle(element).transitionProperty),
+  ).toBe("none");
+  expect(
+    await page
+      .locator(".pv-motion-demo .pv-shape")
+      .evaluate((element) => getComputedStyle(element).transitionProperty),
+  ).toBe("none");
+});
+
+test("shell: skip link lleva el foco al contenido", async ({ page }) => {
+  await page.goto("/preview/canonical.html", { waitUntil: "networkidle" });
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".skip-link")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#contenido")).toBeFocused();
+});
+
 test("galería: iframe embebido, tema y reflow", async ({ page }) => {
   await page.goto("/gallery.html", { waitUntil: "networkidle" });
   await page.locator('[data-gallery-item][data-id="menu"]').click();

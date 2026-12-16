@@ -65,7 +65,7 @@ npm run test:matrix        # todo: capturas + comportamiento + axe
 npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
 ```
 
-- **Unitarios** (`npm test`, 153 pruebas): roles `fixed`, pares `on-*`, bloque
+- **Unitarios** (`npm test`, 171 pruebas): roles `fixed`, pares `on-*`, bloque
   oscuro frente a `prefers-color-scheme`, contenedores retonados, 16 duraciones,
   curvas spring y fallback, espaciado en `px`, tipografía por rol e idioma,
   variantes de icono, button group, wavy, formas, ejes variables, time scroll
@@ -74,14 +74,17 @@ npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
   reglas de estructura, referencias y accesibilidad; se desactivan las de estilo
   (`void-style`, `doctype-style`, `no-inline-style`, `no-trailing-whitespace`),
   `prefer-native-element` y `no-redundant-role`. Los 9 avisos de ARIA obsoleta
-  son el tope: uno más rompe la puerta.
+  son el tope: uno más rompe la puerta. Las previews comparten
+  `preview/preview.css` y `preview/preview-shell.js`; `preview/visual.html`
+  queda fuera del shell para conservar el fixture de capturas y axe claro se
+  cubre con `tests/visual/a11y-light.spec.mjs`.
 - **Reflow**: recorre las 48 páginas a 320 px con el texto al 200 % y falla si
   aparece scroll horizontal.
 - **Playwright**: 15 capturas en `chromium-visual` (320/600/1440, claro/oscuro,
   RTL, 200 %, reduced motion, formas y time picker), comportamiento en
   Chromium/Firefox/WebKit y axe WCAG 2.1 y 2.2 A/AA en Chromium y WebKit.
-  Matriz completa: **421** pruebas (15 capturas + 189 Chromium + 81 Firefox +
-  136 WebKit); `test:visual` 204; `test:ci` 406. Las capturas viven en
+  Matriz completa: **548** pruebas (15 capturas + 266 Chromium + 106 Firefox +
+  161 WebKit); `test:visual` 281; `test:ci` 533 (4 omitidos). Las capturas viven en
   `tests/visual/__screenshots__/<motor>/`; si cambia un `.woff2` o el motor,
   se regeneran con `test:visual:update`. Las violaciones e `incomplete` de axe
   quedan en `ds-reports/axe-annex/<motor>/<página>.json` (ver `CONFORMANCE.md`).
