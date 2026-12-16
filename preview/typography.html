@@ -58,6 +58,11 @@
         font-size: var(--md-sys-typescale-label-small-size);
         line-height: var(--md-sys-typescale-label-small-line);
       }
+      /* Las muestras de cuerpo y título respetan la medida de lectura; las
+         display quedan por debajo del límite y no se recortan. */
+      .spec p {
+        max-inline-size: 60ch;
+      }
       .spec__role {
         color: var(--md-sys-color-primary);
       }

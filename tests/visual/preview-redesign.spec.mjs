@@ -275,6 +275,31 @@ test("shell: skip link lleva el foco al contenido", async ({ page }) => {
   await expect(page.locator(".skip-link")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#contenido")).toBeFocused();
+  const ring = await page.locator("#contenido").evaluate((element) => ({
+    focusVisible: element.matches(":focus-visible"),
+    outlineStyle: getComputedStyle(element).outlineStyle,
+    outlineWidth: getComputedStyle(element).outlineWidth,
+  }));
+  expect(ring.focusVisible).toBe(true);
+  expect(ring.outlineStyle).not.toBe("none");
+  expect(ring.outlineWidth).not.toBe("0px");
+});
+
+test("shell: margen de contenido 16/24 según breakpoint", async ({ page }) => {
+  const cases = [
+    [320, "16px"],
+    [599, "16px"],
+    [600, "24px"],
+    [1200, "24px"],
+  ];
+  for (const [width, expected] of cases) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/preview/menu.html", { waitUntil: "networkidle" });
+    const padding = await page
+      .locator(".pv-content")
+      .evaluate((element) => getComputedStyle(element).paddingInlineStart);
+    expect(padding, `ancho ${width}px`).toBe(expected);
+  }
 });
 
 test("galería: iframe embebido, tema y reflow", async ({ page }) => {
@@ -287,6 +312,12 @@ test("galería: iframe embebido, tema y reflow", async ({ page }) => {
     "./preview/menu.html",
   );
   const toggle = page.locator("[data-gallery-theme]");
+  await expect(toggle).toHaveClass(/pv-theme-toggle/);
+  expect(
+    await toggle
+      .locator(".pv-theme-toggle__icon")
+      .evaluate((element) => getComputedStyle(element).maskImage),
+  ).not.toBe("none");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");

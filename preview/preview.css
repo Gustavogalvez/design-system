@@ -197,6 +197,14 @@ body {
   outline: none;
 }
 
+/* El skip link mueve el foco aquí: el anillo dibuja el destino sin salirse del
+   viewport (offset negativo) y solo aparece cuando la activación fue por
+   teclado, para no ensuciar el clic con ratón. */
+.pv-content:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: -3px;
+}
+
 .pv-toc {
   min-inline-size: 0;
   box-sizing: border-box;

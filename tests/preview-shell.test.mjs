@@ -130,6 +130,7 @@ test("preview/*.css no usan colores literales ni propiedades físicas", () => {
       assert.match(reduced, /\.pv-topbar/);
       assert.match(reduced, /\.pv-shape/);
       assert.doesNotMatch(reduced, /\.pv-frame\b|\.m3-/);
+      assert.match(text, /\.pv-content:focus-visible\s*\{[^}]*outline:/);
     }
   }
 });
