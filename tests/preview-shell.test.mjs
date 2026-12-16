@@ -34,6 +34,14 @@ const migratedPages = [
   "radio.html",
   "switch.html",
   "slider.html",
+  "app-bar.html",
+  "tabs.html",
+  "menu.html",
+  "bottom-app-bar.html",
+  "navigation-bar.html",
+  "navigation-drawer.html",
+  "navigation-rail.html",
+  "toolbar.html",
 ];
 
 test("existe la capa compartida del shell y preview-shell.js cumple el contrato", () => {

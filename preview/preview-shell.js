@@ -46,8 +46,6 @@
       toggle.setAttribute("aria-pressed", String(dark));
       toggle.setAttribute("aria-label", "Modo oscuro");
       toggle.title = dark ? "Tema oscuro" : "Tema claro";
-      var icon = toggle.querySelector(".m3-icon");
-      if (icon) icon.textContent = dark ? "light_mode" : "dark_mode";
     }
   }
 

@@ -5,7 +5,7 @@ test("shell: tema, API, evento y TOC aislado", async ({ page }) => {
   await page.evaluate(() => {
     document.body.innerHTML = `
       <button type="button" data-pv-theme aria-label="Modo oscuro" aria-pressed="true">
-        <span class="m3-icon" aria-hidden="true">light_mode</span>
+        <span class="pv-theme-toggle__icon" aria-hidden="true"></span>
       </button>
       <nav data-pv-toc aria-label="En esta página"></nav>
       <main id="qa-main"><h2>Uno</h2><h2>Dos</h2></main>`;
@@ -28,7 +28,6 @@ test("shell: tema, API, evento y TOC aislado", async ({ page }) => {
       after: document.documentElement.dataset.mode,
       events,
       pressed: button.getAttribute("aria-pressed"),
-      icon: button.querySelector(".m3-icon").textContent,
       links,
     };
   });
@@ -36,7 +35,6 @@ test("shell: tema, API, evento y TOC aislado", async ({ page }) => {
   expect(result.after).toBe("light");
   expect(result.events).toEqual([{ mode: "light" }]);
   expect(result.pressed).toBe("false");
-  expect(result.icon).toBe("dark_mode");
   expect(result.links).toEqual([
     { text: "Uno", href: "#pv-seccion-1" },
     { text: "Dos", href: "#pv-seccion-2" },
@@ -55,7 +53,6 @@ test("portada: hero Editorial, tema y reflow", async ({ page }) => {
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await expect(toggle.locator(".m3-icon")).toHaveText("dark_mode");
   expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
   await page.reload({ waitUntil: "networkidle" });
   expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
@@ -81,6 +78,36 @@ test("portada: modo embebido y persistencia de tema", async ({ page }) => {
   expect(await page.evaluate(() => window.M3Preview.getMode())).toBe("dark");
   await page.locator("[data-landing-theme]").click();
   expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+});
+
+test("galería: iframe de Menu sin chrome y sincroniza tema", async ({ page }) => {
+  await page.goto("/gallery.html", { waitUntil: "networkidle" });
+  await page.locator('[data-gallery-item][data-id="menu"]').click();
+  await expect.poll(() =>
+    page.frames().some((frame) => frame.url().includes("/preview/menu.html")),
+  ).toBe(true);
+  const child = page.frames().find((frame) => frame.url().includes("/preview/menu.html"));
+  await child.waitForLoadState("load");
+  const embedded = await child.evaluate(() => ({
+    embedded: document.documentElement.dataset.embedded,
+    topbar: getComputedStyle(document.querySelector(".pv-topbar")).display,
+    footer: getComputedStyle(document.querySelector(".pv-footer")).display,
+    skip: getComputedStyle(document.querySelector(".skip-link")).display,
+    tocLinks: document.querySelectorAll("[data-pv-toc] a").length,
+    api: Boolean(window.M3Preview),
+  }));
+  expect(embedded).toMatchObject({
+    embedded: "true",
+    topbar: "none",
+    footer: "none",
+    skip: "none",
+    tocLinks: 0,
+    api: true,
+  });
+  await page.locator("[data-gallery-theme]").click();
+  await expect
+    .poll(() => child.evaluate(() => document.documentElement.dataset.mode))
+    .toBe("light");
 });
 
 test("galería: iframe embebido, tema y reflow", async ({ page }) => {
