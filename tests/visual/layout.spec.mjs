@@ -140,6 +140,65 @@ test("layout: rulers de bar/content, supporting pane y pane flotante no modal", 
   ).toBe("360px");
 });
 
+test("layout: safe areas RTL en bar-ruler y pane flotante (ancestro y self)", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "Emulation.setSafeAreaInsetsOverride solo existe en Chromium",
+  );
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  const client = await page.context().newCDPSession(page);
+  await client.send("Emulation.setSafeAreaInsetsOverride", {
+    insets: { left: 20, right: 40, top: 10, bottom: 10 },
+  });
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <div id="qa-safe-ltr" class="m3-bar-ruler">LTR</div>
+      <div dir="rtl"><div id="qa-safe-ancestor" class="m3-bar-ruler">Ancestro RTL</div></div>
+      <div id="qa-safe-self" class="m3-bar-ruler" dir="rtl">Self RTL</div>
+      <div id="qa-float-ltr" class="m3-pane m3-pane--floating" role="complementary" aria-label="Flotante LTR"></div>
+      <div dir="rtl"><div id="qa-float-ancestor" class="m3-pane m3-pane--floating" role="complementary" aria-label="Flotante ancestro RTL"></div></div>
+      <div id="qa-float-self" class="m3-pane m3-pane--floating" role="complementary" aria-label="Flotante self RTL" dir="rtl"></div>`,
+    );
+  });
+  const result = await page.evaluate(() => {
+    const bar = (id) => {
+      const cs = getComputedStyle(document.querySelector(id));
+      return [
+        parseFloat(cs.paddingInlineStart),
+        parseFloat(cs.paddingInlineEnd),
+      ];
+    };
+    const floating = (id) =>
+      parseFloat(
+        getComputedStyle(document.querySelector(id)).insetInlineEnd,
+      );
+    return {
+      bars: {
+        ltr: bar("#qa-safe-ltr"),
+        ancestor: bar("#qa-safe-ancestor"),
+        self: bar("#qa-safe-self"),
+      },
+      floats: {
+        ltr: floating("#qa-float-ltr"),
+        ancestor: floating("#qa-float-ancestor"),
+        self: floating("#qa-float-self"),
+      },
+    };
+  });
+  expect(result.bars.ltr).toEqual([44, 64]);
+  expect(result.bars.ancestor).toEqual([64, 44]);
+  expect(result.bars.self).toEqual([64, 44]);
+  expect(result.floats.ltr).toBe(56);
+  expect(result.floats.ancestor).toBe(36);
+  expect(result.floats.self).toBe(36);
+});
+
 test("layout: split compensado por rail mantiene el spacer centrado en la ventana", async ({
   page,
 }) => {

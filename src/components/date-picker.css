@@ -306,6 +306,10 @@
 
 .m3-date-picker__calendar {
   display: grid;
+  /* Holgura vertical de 6 px para el anillo de foco de días extremos; el
+     margen negativo conserva el alto exterior del panel. */
+  padding-block: var(--space-1-5);
+  margin-block: calc(var(--space-1-5) * -1);
   /* Contexto de tamaño: el número del día escala con la columna real cuando
      7 × 48 no caben (320 + 200 %), en vez de desbordar la cápsula. */
   container-type: inline-size;
@@ -327,7 +331,6 @@
      su altura. */
   flex: 1 0 auto;
   min-block-size: 0;
-  padding-block: 0;
   padding-inline: var(--m3-date-picker-padding-inline);
 }
 

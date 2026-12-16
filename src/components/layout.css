@@ -140,7 +140,7 @@
   box-shadow: var(--md-sys-elevation-level-2);
 }
 
-:dir(rtl) .m3-pane--floating {
+.m3-pane--floating:dir(rtl) {
   inset-inline-end: calc(
     env(safe-area-inset-left, 0px) + var(--m3-pane-floating-inset)
   );
@@ -213,7 +213,7 @@
   box-sizing: border-box;
 }
 
-:dir(rtl) .m3-bar-ruler {
+.m3-bar-ruler:dir(rtl) {
   padding-inline-start: calc(
     var(--md-sys-layout-margin) + env(safe-area-inset-right, 0px)
   );

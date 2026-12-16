@@ -47,6 +47,10 @@ test("P3 layout: supporting pane, rail compensado, rulers y pane flotante", () =
     layout,
     /\.m3-pane--floating\s*\{[^}]*position:\s*fixed/s,
   );
+  assert.match(layout, /\.m3-pane--floating:dir\(rtl\)\s*\{/);
+  assert.match(layout, /\.m3-bar-ruler:dir\(rtl\)\s*\{/);
+  assert.doesNotMatch(layout, /:dir\(rtl\) \.m3-pane--floating/);
+  assert.doesNotMatch(layout, /:dir\(rtl\) \.m3-bar-ruler/);
   assert.match(
     read("src/components/side-sheet.css"),
     /--m3-side-sheet-max-width:\s*var\(--md-sys-layout-side-sheet-max\)/,

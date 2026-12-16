@@ -267,35 +267,48 @@ test("teclado: orden de tabulación de página completa con Tab y Shift+Tab", as
 }) => {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto("/preview/canonical.html", { waitUntil: "networkidle" });
-  await page.evaluate(() => document.activeElement?.blur());
-  const focused = () =>
+  const describe = () =>
     page.evaluate(() => {
       const active = document.activeElement;
-      return {
-        tag: active?.tagName ?? null,
-        text: (active?.textContent ?? active?.getAttribute?.("aria-label") ?? "")
-          .trim()
-          .replace(/\s+/g, " ")
-          .slice(0, 32),
-        visible: active ? active.getClientRects().length > 0 : false,
-      };
+      if (!active || active === document.body) return "BODY";
+      return (
+        active.id ||
+        active.getAttribute("aria-label") ||
+        (active.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 48)
+      );
     });
-  const sequence = [];
-  for (let index = 0; index < 5; index += 1) {
+  const stops = await page.evaluate(() => {
+    const selector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return [...document.querySelectorAll(selector)]
+      .filter(
+        (element) =>
+          element.getClientRects().length > 0 &&
+          getComputedStyle(element).visibility !== "hidden" &&
+          !element.closest("dialog:not([open])"),
+      )
+      .map(
+        (element) =>
+          element.id ||
+          element.getAttribute("aria-label") ||
+          (element.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 48),
+      );
+  });
+  expect(stops.length).toBeGreaterThanOrEqual(10);
+  await page.evaluate(() => document.activeElement?.blur());
+  const forward = [];
+  for (let index = 0; index < stops.length; index += 1) {
     await page.keyboard.press("Tab");
-    sequence.push(await focused());
+    forward.push(await describe());
   }
-  expect(sequence).toEqual([
-    { tag: "A", text: "Volver", visible: true },
-    { tag: "A", text: "Galería", visible: true },
-    { tag: "A", text: "Feed", visible: true },
-    { tag: "A", text: "List-detail", visible: true },
-    { tag: "A", text: "Supporting pane", visible: true },
-  ]);
+  expect(forward).toEqual(stops);
+  expect(await describe()).toBe(stops.at(-1));
+  for (let index = stops.length - 2; index >= 0; index -= 1) {
+    await page.keyboard.press("Shift+Tab");
+    expect(await describe()).toBe(stops[index]);
+  }
   await page.keyboard.press("Shift+Tab");
-  expect(await focused()).toMatchObject({ tag: "A", text: "List-detail" });
-  await page.keyboard.press("Tab");
-  expect(await focused()).toMatchObject({ tag: "A", text: "Supporting pane" });
+  expect(await describe()).toBe("BODY");
 });
 
 test("time picker modal: foco, axe, Escape y retorno", async ({ page }, testInfo) => {

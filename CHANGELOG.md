@@ -52,9 +52,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ### Verificación
 
-- `npm test` → 164/164; `npm run test:ci` → 446 pasan, 2 omitidos;
-  `npm run test:visual` → 15 capturas + 205 Chromium; lints, `validate:html`
-  (9 warnings) y `size` (CSS 191,5/200 KiB · JS 81,1/84 KiB · npm 360,2/400 KiB
+- `npm test` → 164/164; `npm run test:ci` → 448 pasan, 4 omitidos;
+  `npm run test:visual` → 15 capturas + 207 Chromium; lints, `validate:html`
+  (9 warnings) y `size` (CSS 191,7/200 KiB · JS 81,2/84 KiB · npm 361,0/400 KiB
   · 106 ficheros) en verde; `verificar-auditoria.py` y
   `verificar-traspaso.py` en 0 errores/ausentes.
 

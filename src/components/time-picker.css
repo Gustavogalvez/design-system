@@ -148,6 +148,11 @@
 /* Si la tarjeta queda por debajo de 220, la esfera mantiene su mínimo y
    scrollea dentro de la vista en vez de encoger los números por debajo de 44. */
 .m3-time-picker__view--dial {
+  /* 6 px de holgura (anillo 3 + offset 2) con margen negativo para que el
+     scrollport no recorte el foco de los números extremos y el layout no
+     cambie. */
+  padding: var(--space-1-5);
+  margin: calc(var(--space-1-5) * -1);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-inline: contain;

@@ -970,7 +970,7 @@ sigue funcionando como fallback.
 
 ### Tipos
 
-El paquete incluye las declaraciones de los veintiún módulos públicos
+El paquete incluye las declaraciones de los veintidós módulos públicos
 (más `_shared.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 
@@ -1108,8 +1108,8 @@ npm run size        # presupuestos de CSS, JS y tarball
 npm run test:ci     # Playwright: Chromium, Firefox y WebKit
 ```
 
-- **147** pruebas unitarias · **411** en la matriz (15 capturas + 180 Chromium
-  + 81 Firefox + 135 WebKit) · **195** en `test:visual` · **396** en `test:ci`.
+- **164** pruebas unitarias · **448** en `test:ci` (4 omitidos) · **207** de
+  comportamiento en Chromium + **15** capturas en `test:visual`.
 - Playwright 1.66; `validate:html`, `lint:css` y la suite visual requieren
   Node 22.22+. El paquete CSS sigue funcionando en Node 18.
 - CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta
