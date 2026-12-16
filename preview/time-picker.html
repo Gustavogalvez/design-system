@@ -179,6 +179,15 @@
               El resto de demos conserva el diálogo baseline.
             </p>
             <div class="m3-time-picker m3-time-picker--docked m3-time-picker--vibrant" id="tp1" role="group" aria-labelledby="tp1-label" data-m3-time-picker data-value="10:10">
+              <div class="m3-time-picker__actions">
+                <button class="m3-time-picker__icon-button" type="button" data-m3-time-picker-toggle aria-label="Cambiar a entrada de texto">
+                  <span class="m3-icon m3-icon--24" aria-hidden="true" data-m3-time-picker-toggle-icon>keyboard</span>
+                </button>
+                <div class="m3-time-picker__actions-group">
+                  <button class="m3-time-picker__action" type="button">Cancelar</button>
+                  <button class="m3-time-picker__action" type="button">OK</button>
+                </div>
+              </div>
               <div class="m3-time-picker__header">
                 <p class="m3-time-picker__label" id="tp1-label">Hora de la alarma</p>
                 <p class="visually-hidden" role="status" data-m3-time-picker-status>10:10 AM</p>
@@ -233,15 +242,6 @@
                 </div>
               </div>
 
-              <div class="m3-time-picker__actions">
-                <button class="m3-time-picker__icon-button" type="button" data-m3-time-picker-toggle aria-label="Cambiar a entrada de texto">
-                  <span class="m3-icon m3-icon--24" aria-hidden="true" data-m3-time-picker-toggle-icon>keyboard</span>
-                </button>
-                <div class="m3-time-picker__actions-group">
-                  <button class="m3-time-picker__action" type="button">Cancelar</button>
-                  <button class="m3-time-picker__action" type="button">OK</button>
-                </div>
-              </div>
               <input type="hidden" name="tp1" data-m3-time-picker-output />
             </div>
           </div>

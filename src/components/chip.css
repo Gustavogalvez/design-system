@@ -25,7 +25,8 @@
  * quedarse siempre en el DOM: sin seleccionar se oculta y no reserva hueco. */
 
 .m3-chip {
-  --m3-chip-height: 32px; /* Chips Height */
+  --md-comp-chip-height: 32px; /* Chips Height */
+  --m3-chip-height: var(--md-comp-chip-height);
   --m3-chip-radius: var(--md-sys-shape-corner-small); /* ContainerShape 8 */
   --m3-chip-pressed-radius: var(--md-sys-shape-corner-small); /* PressedShape 8 */
   /* El borde reduce la caja de padding: el target de `::after` lo descuenta. */
@@ -435,6 +436,15 @@
  * dejaba en el ancho del padding y las etiquetas desaparecían. */
 .m3-chip-group--scroll > .m3-chip {
   flex: none;
+}
+
+/* Puntero fino: 44 px recomendados por M3; (44 − 32) / 2 = 6. */
+@media (pointer: fine) {
+  .m3-chip::after {
+    content: "";
+    position: absolute;
+    inset: calc(-6px - var(--m3-chip-border-width, 0px));
+  }
 }
 
 @media (pointer: coarse) {

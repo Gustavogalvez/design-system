@@ -21,46 +21,51 @@ const STEPS = [
   ["-3", 12],
 ];
 
-test("densidad: los cuatro componentes bajan 4 px por paso, con su altura real", async ({
+test("densidad: field, lista y segmented aplican la escala con suelo de target 48", async ({
   page,
 }) => {
-  // Field outlined.
+  // Field outlined: baja 4 px por paso hasta el suelo de target 48 px.
   await page.goto("/preview/field.html", { waitUntil: "networkidle" });
   const control = page.locator(".m3-field__control").first();
   const controlHeight = () =>
     control.evaluate((element) => element.offsetHeight);
   expect(await controlHeight()).toBe(56);
-  for (const [level, offset] of STEPS) {
+  const fieldHeights = [];
+  for (const [level] of STEPS) {
     await setDensity(page, level);
-    expect(await controlHeight()).toBe(56 - offset);
+    fieldHeights.push(await controlHeight());
   }
+  expect(fieldHeights).toEqual([56, 52, 48, 48]);
 
-  // Lista de una y de tres líneas.
+  // Lista de una y de tres líneas. La fila de una línea se limita a 48 px
+  // en los pasos más densos para conservar el target de 48.
   await page.goto("/preview/list.html", { waitUntil: "networkidle" });
   const oneLine = page.locator(".m3-list__row").first();
-  // La preview ya trae una fila real de tres líneas: su contenido impone el
-  // suelo que la densidad debe bajar, no solo el token.
   const threeRow = page.locator(".m3-list__item--three-line .m3-list__row").first();
   const oneHeight = () => oneLine.evaluate((element) => element.offsetHeight);
   const threeHeight = () => threeRow.evaluate((element) => element.offsetHeight);
   expect(await oneHeight()).toBe(56);
   expect(await threeHeight()).toBe(88);
-  for (const [level, offset] of STEPS) {
+  const oneHeights = [];
+  const threeHeights = [];
+  for (const [level] of STEPS) {
     await setDensity(page, level);
-    expect(await oneHeight()).toBe(56 - offset);
-    expect(await threeHeight()).toBe(88 - offset);
+    oneHeights.push(await oneHeight());
+    threeHeights.push(await threeHeight());
   }
+  expect(oneHeights).toEqual([56, 52, 48, 48]);
+  expect(threeHeights).toEqual([88, 84, 80, 76]);
 
-  // Menú (dentro del top layer, hereda el custom property).
+  // Menú: M3 prohíbe densidad en menús; mantiene 48 px en todos los pasos.
   await page.goto("/preview/menu.html", { waitUntil: "networkidle" });
   await page.locator(".m3-menu-anchor .m3-menu__trigger").first().click();
   const item = page.locator(".m3-menu:popover-open .m3-menu__item").first();
   await expect(item).toBeVisible();
   const itemHeight = () => item.evaluate((element) => element.offsetHeight);
   expect(await itemHeight()).toBe(48);
-  for (const [level, offset] of STEPS) {
+  for (const [level] of STEPS) {
     await setDensity(page, level);
-    expect(await itemHeight()).toBe(48 - offset);
+    expect(await itemHeight()).toBe(48);
   }
 
   // Segmented (el contenedor suma 8 al token).
@@ -99,6 +104,60 @@ test("densidad: el target del segmento mide 48 en todos los pasos", async ({
   }
 });
 
+test("densidad: el layout escala margen y gap a medio paso", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <section id="qa-density-grid" class="m3-grid"></section>
+      <div id="qa-density-rail" class="m3-rail-region"></div>
+      <div class="m3-panes" style="inline-size:600px">
+        <div class="m3-pane m3-pane--flexible" style="block-size:20px"></div>
+        <div id="qa-density-spacer" class="m3-pane-spacer"></div>
+        <button id="qa-density-resizer" class="m3-pane-resizer" type="button" aria-label="Redimensionar"></button>
+        <div class="m3-pane m3-pane--flexible" style="block-size:20px"></div>
+      </div>`,
+    );
+  });
+  const metrics = () =>
+    page.evaluate(() => ({
+      grid: parseFloat(
+        getComputedStyle(document.querySelector("#qa-density-grid")).paddingInlineStart,
+      ),
+      railPadding: parseFloat(
+        getComputedStyle(document.querySelector("#qa-density-rail")).paddingInlineStart,
+      ),
+      railGap: parseFloat(
+        getComputedStyle(document.querySelector("#qa-density-rail")).gap,
+      ),
+      spacer: document
+        .querySelector("#qa-density-spacer")
+        .getBoundingClientRect().width,
+      resizer: document
+        .querySelector("#qa-density-resizer")
+        .getBoundingClientRect().width,
+    }));
+  for (const [level, expected] of [
+    ["0", 24],
+    ["-1", 22],
+    ["-2", 20],
+    ["-3", 18],
+  ]) {
+    await setDensity(page, level);
+    expect(await metrics(), `densidad ${level}`).toEqual({
+      grid: expected,
+      railPadding: expected,
+      railGap: expected,
+      spacer: expected,
+      resizer: expected,
+    });
+  }
+});
+
 test("densidad: con el texto al 200 % el paso sigue siendo 4 px", async ({
   page,
 }) => {
@@ -130,7 +189,7 @@ test("densidad: con el texto al 200 % el paso sigue siendo 4 px", async ({
     await setDensity(page, level);
     menuHeights.push(await item.evaluate((element) => element.offsetHeight));
   }
-  expect(menuHeights).toEqual([64, 60, 56, 52]);
+  expect(menuHeights).toEqual([64, 64, 64, 64]);
 });
 
 test("densidad: un subárbol puede volver a 0", async ({ page }) => {
@@ -140,7 +199,7 @@ test("densidad: un subárbol puede volver a 0", async ({ page }) => {
     control.evaluate((element) => element.offsetHeight);
 
   await setDensity(page, "-3");
-  expect(await box()).toBe(44);
+  expect(await box()).toBe(48);
 
   await setDensity(page, "0", ".m3-field");
   expect(await box()).toBe(56);

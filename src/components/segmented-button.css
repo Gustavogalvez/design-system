@@ -34,7 +34,7 @@
    * imponía su max-content y el grupo desbordaba la página (5 etiquetas a
    * 320 px daban scrollWidth 627). button-group.css ya lo tiene. */
   min-inline-size: 0;
-  padding-block: 4px; /* (Target 48 - ContainerHeight 40) / 2 */
+  padding-block: var(--space-1); /* (Target 48 - ContainerHeight 40) / 2 */
   isolation: isolate;
 }
 
@@ -54,7 +54,7 @@
   gap: var(--space-2); /* Padding between elements 8dp */
   min-inline-size: 48px; /* Target size 48dp */
   min-block-size: var(--m3-segmented-button-height); /* ContainerHeight 40dp (28 con densidad) */
-  padding-inline: 12px; /* Left/right padding, mínimo 12dp */
+  padding-inline: var(--space-3); /* Left/right padding, mínimo 12dp */
   border: 1px solid var(--md-sys-color-outline); /* OutlineWidth 1dp */
   border-start-start-radius: var(--_m3-segmented-button-start-radius);
   border-end-start-radius: var(--_m3-segmented-button-start-radius);

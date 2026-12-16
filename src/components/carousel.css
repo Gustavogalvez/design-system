@@ -20,9 +20,9 @@
      tarjetas miden 204 de alto y solo cambia el ancho (316 hero, 362 16:9,
      271 4:3, 204 1:1, 153 3:4, 116 9:16). El radio es 28 en las seis. */
   --m3-carousel-item-shape: var(--md-sys-shape-corner-extra-large); /* 28dp */
-  --m3-carousel-gap: 8px; /* PaddingBetweenElements 8.0.dp */
-  --m3-carousel-padding-inline: 16px; /* Leading/TrailingPadding 16.0.dp */
-  --m3-carousel-padding-block: 8px; /* Top/BottomPadding 8.0.dp */
+  --m3-carousel-gap: var(--space-2); /* PaddingBetweenElements 8.0.dp */
+  --m3-carousel-padding-inline: var(--space-4); /* Leading/TrailingPadding 16.0.dp */
+  --m3-carousel-padding-block: var(--space-2); /* Top/BottomPadding 8.0.dp */
   --m3-carousel-item-block-size: 204px; /* alto de las tarjetas del kit */
   --m3-carousel-small-size: 56px; /* Small item: 56 × 204 */
 
@@ -47,14 +47,14 @@
 
   /* Zona de texto: 16 por los cuatro lados y 4 entre título y etiqueta, como
      el frame `Content` del kit (padding 16, itemSpacing 4, alineado abajo). */
-  --m3-carousel-content-inset: 16px;
-  --m3-carousel-content-gap: 4px;
+  --m3-carousel-content-inset: var(--space-4);
+  --m3-carousel-content-gap: var(--space-1);
 
   /* Puntos de posición: 8 de marca, 24 la activa y 8 entre cajas. La caja
      táctil mide 48 (target mínimo), así que la marca va centrada en ella.
      Los puntos son una extensión propia: el kit no modela indicadores para el
      carrusel. */
-  --m3-carousel-dot-gap: 8px;
+  --m3-carousel-dot-gap: var(--space-2);
   --m3-carousel-dot-size: 8px;
   --m3-carousel-dot-active-size: 24px;
   --m3-carousel-dot-color: var(--md-sys-color-on-surface-variant);
@@ -495,7 +495,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 /* En puntero fino los controles se revelan al hover o foco (recomendación
@@ -594,7 +594,7 @@
      320 px el carrusel puede quedarse en 270 (medido: con 8 exactos los cinco
      puntos pasan a dos filas por 2 px). Desde 400 px de ventana son 8 exactos.
      Desviación consciente del token para no romper el target de 48 ni la fila. */
-  gap: clamp(4px, 2vw, var(--m3-carousel-dot-gap));
+  gap: clamp(var(--space-1), 2vw, var(--m3-carousel-dot-gap));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -643,7 +643,7 @@
    fuera del carrusel, nunca encima ni al lado, con 4 de separación. */
 
 .m3-carousel__footer {
-  padding-block-start: 4px; /* 4.0.dp entre carrusel y Show all */
+  padding-block-start: var(--space-1); /* 4.0.dp entre carrusel y Show all */
   padding-inline: var(--m3-carousel-padding-inline);
 }
 

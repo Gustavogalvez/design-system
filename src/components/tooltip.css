@@ -42,7 +42,7 @@
   /* --- Tokens del componente -------------------------------------------
      M3 no publica estos valores como token de componente: son decisiones
      propias documentadas en docs/tooltip.md. */
-  --m3-tooltip-gap: 4px; /* distancia con límite visual (8 dp sin él) */
+  --m3-tooltip-gap: var(--space-1); /* distancia con límite visual (8 dp sin él) */
   --m3-tooltip-max-inline-size: 200px; /* ancho máximo del tooltip simple */
   --m3-tooltip-arrow-size: 16px; /* caret 16 × 8; M3 no la tokeniza */
 
@@ -98,8 +98,8 @@
   inset-block-end: calc(100% + var(--m3-tooltip-offset));
   inset-block-start: auto;
   min-block-size: 24px; /* ContainerHeight 24.0.dp */
-  padding-block: 4px; /* derivado: 24 dp − 16 dp de línea */
-  padding-inline: 8px; /* Padding 8.0.dp */
+  padding-block: var(--space-1); /* derivado: 24 dp − 16 dp de línea */
+  padding-inline: var(--space-2); /* Padding 8.0.dp */
   border: 0;
   border-radius: var(--md-sys-shape-corner-extra-small); /* ContainerShape */
   background: var(--md-sys-color-inverse-surface);
@@ -183,7 +183,7 @@
 
 /* Disparador sin límite visual (texto, enlace en línea): M3 pide 8 dp. */
 .m3-tooltip-anchor--loose {
-  --m3-tooltip-gap: 8px;
+  --m3-tooltip-gap: var(--space-2);
 }
 
 /* Abierto forzado: gancho estático para documentación y demos. El
@@ -524,9 +524,9 @@
   display: grid;
   gap: var(--space-1);
   min-block-size: 0;
-  padding-block-start: 12px; /* Top padding 12.0.dp */
-  padding-block-end: 8px; /* Bottom padding 8.0.dp */
-  padding-inline: 16px; /* Left and right padding 16.0.dp */
+  padding-block-start: var(--space-3); /* Top padding 12.0.dp */
+  padding-block-end: var(--space-2); /* Bottom padding 8.0.dp */
+  padding-inline: var(--space-4); /* Left and right padding 16.0.dp */
   border-radius: var(--md-sys-shape-corner-medium); /* ContainerShape */
   background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface-variant);

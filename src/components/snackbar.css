@@ -130,7 +130,7 @@
 .m3-snackbar--stacked {
   justify-content: flex-end;
   row-gap: var(--space-3-5);
-  padding-block-end: 4px;
+  padding-block-end: var(--space-1);
 }
 
 .m3-snackbar--stacked:has(.m3-snackbar__close) {
@@ -295,7 +295,7 @@
    * llega a 48 con el `::after` de abajo. */
   min-inline-size: 48px;
   block-size: 40px;
-  padding: 0 12px; /* Leading/TrailingSpace del text button */
+  padding: 0 var(--space-3); /* Leading/TrailingSpace del text button */
   color: var(--md-sys-color-inverse-primary); /* ActionColor */
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-label-large-size);

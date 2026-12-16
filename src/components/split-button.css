@@ -31,23 +31,24 @@
      XLarge   136      64 / 64           136        50          -6        12            20
 
    BetweenSpace 2, radio exterior = media altura en cada mitad, borde outlined
-   de 1 dp en las cinco tallas. Hover y pulsado cambian solo la esquina
-   interior (la que da al hueco) y la capa al 8 %; Selected — `aria-expanded`
-   mientras el menú está abierto o `aria-pressed` en un uso de alternancia —
-   sube los cuatro radios a la media altura y lleva la capa al 10 %.
+   de 1 dp en las cinco tallas. Hover cambia solo la esquina interior y la
+   capa al 8 %; pulsado sube la capa al 10 % (`--state-pressed`); Selected —
+   `aria-expanded` mientras el menú está abierto o `aria-pressed` en un uso de
+   alternancia — sube los cuatro radios a la media altura y lleva la capa al
+   10 %.
    ========================================================================== */
 
 .m3-split-button {
   /* --- Tokens del componente -------------------------------------------- */
   --m3-split-button-height: 40px; /* Small ContainerHeight 40.0.dp */
-  --m3-split-button-gap: 2px; /* BetweenSpace 2.0.dp */
+  --m3-split-button-gap: var(--space-0-5); /* BetweenSpace 2.0.dp */
   /* Hueco icono-etiqueta de la principal (IconLabelSpace del kit: 4 · 8 · 8 ·
    * 12 · 16). Se declara por talla porque XSmall puede pedirse solo con el
    * atajo `--sm` del contenedor, sin clase en `.m3-button`, y entonces el hueco
    * se quedaba en el 8 de Small. */
   --m3-split-button-main-gap: var(--space-2); /* Small IconLabelSpace 8.0.dp */
-  --m3-split-button-main-pad-start: 16px; /* Small LeadingButtonLeadingSpace 16.0.dp */
-  --m3-split-button-main-pad-end: 12px; /* Small LeadingButtonTrailingSpace 12.0.dp */
+  --m3-split-button-main-pad-start: var(--space-4); /* Small LeadingButtonLeadingSpace 16.0.dp */
+  --m3-split-button-main-pad-end: var(--space-3); /* Small LeadingButtonTrailingSpace 12.0.dp */
   /* XSmall y Small miden 48 de ancho con 32/40 de alto; de Medium en adelante
    * la flecha es un cuadrado de la altura. */
   --m3-split-button-toggle-size: max(48px, var(--m3-split-button-height));
@@ -381,9 +382,9 @@
   opacity: var(--state-focus); /* 10 % */
 }
 
-/* Al pulsar, el kit deja el exterior a media altura y sube solo el interior al
- * valor de hover; la capa es la misma Opacity-08 que el hover (el 10 % es del
- * ripple transitorio). */
+/* Al pulsar, el exterior queda a media altura y solo sube el interior; la capa
+ * usa el token de pulsado (10 %), igual que la parte principal y el resto del
+ * paquete. */
 .m3-split-button__main:active:not(:disabled) {
   --m3-split-button-main-inner-radius: var(
     --m3-split-button-inner-radius-active
@@ -397,7 +398,7 @@
 }
 
 .m3-split-button__toggle:active:not(:disabled)::before {
-  opacity: var(--state-hover); /* 8 % */
+  opacity: var(--state-pressed); /* 10 % */
 }
 
 /* --- Abierto / seleccionado ----------------------------------------------- */

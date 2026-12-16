@@ -11,7 +11,8 @@
 .m3-icon-button {
   /* SmallIconButton. `--m3-icon-button-size` es el alto (search.css lo lee
    * como 40 por defecto); `--m3-icon-button-inline-size` añade el ancho. */
-  --m3-icon-button-size: 40px; /* ContainerHeight 40.0.dp */
+  --md-comp-icon-button-size: 40px; /* ContainerHeight 40.0.dp */
+  --m3-icon-button-size: var(--md-comp-icon-button-size);
   --m3-icon-button-inline-size: var(--m3-icon-button-size);
   --m3-icon-button-icon-size: 24px; /* IconSize 24.0.dp */
   /* Width del kit: cajas no cuadradas, con el icono centrado. */

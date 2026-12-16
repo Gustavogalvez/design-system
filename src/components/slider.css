@@ -749,7 +749,7 @@
   inline-size: var(--_indicator-w);
   block-size: var(--_indicator-h);
   margin-inline-start: calc(var(--_indicator-w) / -2);
-  padding-inline: 16px;
+  padding-inline: var(--space-4);
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-inverse-surface);
   color: var(--md-sys-color-inverse-on-surface);

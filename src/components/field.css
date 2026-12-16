@@ -15,8 +15,15 @@
   /* 56 a 16 de raíz. En rem para que el campo crezca con el tamaño de texto
    * del usuario: a 200 % (raíz 32) mide 112 y la etiqueta flotada no invade el
    * valor. ContainerHeight 56.0.dp a tamaño por defecto. */
-  --m3-field-height: calc(3.5rem + var(--m3-density-offset, 0px));
-  --m3-field-padding: var(--space-4); /* Left/right padding without icons 16dp */
+  /* La densidad resta 4 px por paso pero el target no baja de 48 px: a −2 y −3
+     el campo se queda en 48. */
+  --md-comp-field-height: max(
+    48px,
+    calc(3.5rem + var(--m3-density-offset, 0px))
+  );
+  --m3-field-height: var(--md-comp-field-height);
+  --md-comp-field-padding: var(--space-4); /* Left/right padding without icons 16dp */
+  --m3-field-padding: var(--md-comp-field-padding);
   --m3-field-radius: var(--md-sys-shape-corner-extra-small); /* CornerExtraSmall 4 */
   --m3-field-label-gap: var(--space-1); /* Label populated padding 4dp */
   /* Recorrido vertical de la etiqueta al flotar. Outlined: medio campo, el
@@ -526,11 +533,11 @@
 /* En textarea el icono se alinea con la primera línea, no con el centro. */
 .m3-field--label-above .m3-field__control:has(textarea) :is(.m3-field__leading, .m3-field__trailing) {
   align-self: start;
-  margin-block-start: 4px;
+  margin-block-start: var(--space-1);
 }
 
 .m3-field--filled.m3-field--label-above .m3-field__control:has(textarea) :is(.m3-field__leading, .m3-field__trailing) {
-  margin-block-start: 12px;
+  margin-block-start: var(--space-3);
 }
 
 /* --- Alto contraste -------------------------------------------------------- */
@@ -548,7 +555,7 @@
 
   .m3-field__control > .m3-field__input:focus {
     border-width: 3px; /* mismo grosor que el anillo de foco del kit */
-    padding-inline: calc(var(--m3-field-padding) - 2px);
+    padding-inline: calc(var(--m3-field-padding) - var(--space-0-5));
   }
 
   /* Filled no tiene borde lateral: compensar 2 px movería el texto. */
@@ -570,7 +577,7 @@
   .m3-field--filled .m3-field__input {
     border: 0;
     border-bottom: 1px solid CanvasText;
-    padding-block: 24px 7px;
+    padding-block: var(--space-5) 7px;
   }
 
   .m3-field--filled .m3-field__label {
@@ -579,21 +586,21 @@
 
   .m3-field--filled .m3-field__control > .m3-field__input:focus {
     border-bottom-width: 3px;
-    padding-block: 24px 5px;
+    padding-block: var(--space-5) 5px;
   }
 
   /* Error: borde doble, más grueso que el foco normal. */
   .m3-field--error .m3-field__control > .m3-field__input {
     border-style: double;
     border-width: 3px; /* señal no cromática del error */
-    padding-inline: calc(var(--m3-field-padding) - 2px);
+    padding-inline: calc(var(--m3-field-padding) - var(--space-0-5));
   }
 
   /* Error + foco: el doble se queda y el foco añade un anillo por fuera, para
    * no taparlo. */
   .m3-field--error .m3-field__control > .m3-field__input:focus {
     border-width: 3px;
-    padding-inline: calc(var(--m3-field-padding) - 2px);
+    padding-inline: calc(var(--m3-field-padding) - var(--space-0-5));
     outline: 2px solid Highlight;
     outline-offset: 1px;
   }

@@ -9,10 +9,14 @@
   /* ButtonSmall (component-tokens v0_11_0): ContainerHeight 40,
    * Leading/TrailingSpace 16, IconLabelSpace 8, IconSize 20,
    * PressedContainerShape CornerSmall. El resto de tallas está más abajo. */
-  --m3-button-height: 40px;
-  --m3-button-padding-inline: var(--space-4); /* Leading/TrailingSpace 16dp */
-  --m3-button-gap: var(--space-2); /* IconLabelSpace 8dp */
-  --m3-button-icon-size: 20px;
+  --md-comp-button-height: 40px;
+  --m3-button-height: var(--md-comp-button-height);
+  --md-comp-button-padding-inline: var(--space-4); /* Leading/TrailingSpace 16dp */
+  --m3-button-padding-inline: var(--md-comp-button-padding-inline);
+  --md-comp-button-gap: var(--space-2); /* IconLabelSpace 8dp */
+  --m3-button-gap: var(--md-comp-button-gap);
+  --md-comp-button-icon-size: 20px;
+  --m3-button-icon-size: var(--md-comp-button-icon-size);
   /* CornerFull en una caja de 40 px son 20 de radio. `min()` consume el token
    * y conserva la mitad de la altura: usar 999 directamente haría que el spring
    * espacial (overshoot 1.09) pasara por 0 al pulsar y el botón enseñaría

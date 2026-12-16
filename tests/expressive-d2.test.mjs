@@ -18,7 +18,7 @@ test("search morph mide 360/24 en reposo y 720/12 al enfocar", () => {
   assert.match(search, /\.m3-search--morph\s*\{[^}]*--m3-search-morph-inline:\s*360px/s);
   assert.match(
     search,
-    /\.m3-search--morph\s*\{[^}]*inline-size:\s*min\(\s*var\(--m3-search-morph-inline\),\s*calc\(100% - 2 \* var\(--m3-search-morph-margin, 24px\)\)\s*\)/s,
+    /\.m3-search--morph\s*\{[^}]*inline-size:\s*min\(\s*var\(--m3-search-morph-inline\),\s*calc\(100% - 2 \* var\(--m3-search-morph-margin, var\(--space-5\)\)\)\s*\)/s,
   );
   assert.match(
     search,
@@ -26,11 +26,11 @@ test("search morph mide 360/24 en reposo y 720/12 al enfocar", () => {
   );
   assert.match(
     search,
-    /\.m3-search--morph:focus-within\s*\{[^}]*inline-size:\s*min\(\s*var\(--m3-search-max-inline-size\),\s*calc\(100% - 24px\)\s*\)/s,
+    /\.m3-search--morph:focus-within\s*\{[^}]*inline-size:\s*min\(\s*var\(--m3-search-max-inline-size\),\s*calc\(100% - var\(--space-5\)\)\s*\)/s,
   );
   assert.match(
     search,
-    /\.m3-search--morph:focus-within\s*\{[^}]*margin-inline:\s*12px/s,
+    /\.m3-search--morph:focus-within\s*\{[^}]*margin-inline:\s*var\(--space-3\)/s,
   );
   assert.match(
     search,
@@ -148,11 +148,11 @@ test("label above superpone los iconos dentro de la fila del input", () => {
   );
   assert.match(
     field,
-    /\.m3-field--label-above \.m3-field__control:has\(textarea\)[^{]*\{[^}]*align-self:\s*start[^}]*margin-block-start:\s*4px/s,
+    /\.m3-field--label-above \.m3-field__control:has\(textarea\)[^{]*\{[^}]*align-self:\s*start[^}]*margin-block-start:\s*var\(--space-1\)/s,
   );
   assert.match(
     field,
-    /\.m3-field--filled\.m3-field--label-above \.m3-field__control:has\(textarea\)[^{]*\{[^}]*margin-block-start:\s*12px/s,
+    /\.m3-field--filled\.m3-field--label-above \.m3-field__control:has\(textarea\)[^{]*\{[^}]*margin-block-start:\s*var\(--space-3\)/s,
   );
   assert.doesNotMatch(
     field,

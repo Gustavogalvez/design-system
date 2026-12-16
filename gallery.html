@@ -57,29 +57,16 @@
       }
 
       .gallery {
-        --pane: 360px;
-        --gap: 24px;
-        --pad: 24px;
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--gap);
-        padding: var(--pad);
+        gap: var(--md-sys-layout-gap);
+        padding: var(--md-sys-layout-margin);
         block-size: 100%;
         box-sizing: border-box;
       }
-      @media (max-width: 599px) {
-        .gallery {
-          --pad: 16px;
-        }
-      }
       @media (min-width: 840px) {
         .gallery {
-          grid-template-columns: var(--pane) minmax(0, 1fr);
-        }
-      }
-      @media (min-width: 1200px) {
-        .gallery {
-          --pane: 412px;
+          grid-template-columns: var(--md-sys-layout-pane-fixed) minmax(0, 1fr);
         }
       }
 
