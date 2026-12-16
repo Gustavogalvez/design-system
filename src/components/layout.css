@@ -73,11 +73,83 @@
   flex: 1 1 0;
 }
 
+/* Supporting pane: 360 dp estables en todos los breakpoints, también cuando
+   el pane fijo de list-detail ya sube a 412 en large. */
+.m3-pane--supporting {
+  --m3-pane-width: var(--md-sys-layout-supporting-pane);
+}
+
+/* Split-pane compensado por un rail expandido a su izquierda: el spacer queda
+   centrado en la ventana (no solo en el área de panes). El consumidor puede
+   ajustar --m3-rail-compensation si el rail usa otro ancho. */
+.m3-panes--rail-compensated {
+  --m3-rail-compensation: var(
+    --m3-navigation-rail-expanded-width,
+    260px
+  );
+
+  display: grid;
+  grid-template-columns:
+    minmax(
+      0,
+      calc(
+        (100% - var(--md-sys-layout-gap)) / 2 -
+          var(--m3-rail-compensation) / 2
+      )
+    )
+    var(--md-sys-layout-gap)
+    minmax(0, 1fr);
+}
+
+.m3-panes--rail-compensated > :nth-child(2) {
+  inline-size: var(--md-sys-layout-gap);
+  justify-self: stretch;
+}
+
 /* Hueco de 24 px entre dos panes flexibles: al ser ambos `flex: 1 1 0`, el
    spacer queda visualmente centrado. */
 .m3-pane-spacer {
   flex: none;
   inline-size: var(--md-sys-layout-gap);
+}
+
+/* Pane flotante no modal: se posiciona sobre el contenido sin scrim, sin
+   aria-modal ni trampa de foco; sus controles siguen en el orden de lectura
+   del DOM. El consumidor decide el ancho con --m3-pane-floating-width. */
+.m3-pane--floating {
+  --m3-pane-floating-inset: var(--space-4);
+  --m3-pane-floating-width: 320px;
+
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset-block-start: calc(
+    env(safe-area-inset-top, 0px) + var(--m3-pane-floating-inset)
+  );
+  inset-inline-end: calc(
+    env(safe-area-inset-right, 0px) + var(--m3-pane-floating-inset)
+  );
+  inline-size: min(
+    var(--m3-pane-floating-width),
+    calc(
+      100vw - 2 * var(--m3-pane-floating-inset) -
+        env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+    )
+  );
+  max-block-size: calc(
+    100dvh - 2 * var(--m3-pane-floating-inset) -
+      env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+  );
+  overflow: auto;
+  box-sizing: border-box;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container);
+  box-shadow: var(--md-sys-elevation-level-2);
+}
+
+.m3-pane--floating:dir(rtl) {
+  inset-inline-end: calc(
+    env(safe-area-inset-left, 0px) + var(--m3-pane-floating-inset)
+  );
 }
 
 /* Asa interactiva entre dos panes: botón con role="separator" que el behavior
@@ -130,6 +202,38 @@
 
 .m3-title-ruler {
   padding-inline: var(--md-sys-layout-margin);
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+
+/* Ruler de bar/safety: alinea el contenido de una barra con el margen de
+   página más las áreas seguras laterales del dispositivo. */
+.m3-bar-ruler {
+  padding-inline-start: calc(
+    var(--md-sys-layout-margin) + env(safe-area-inset-left, 0px)
+  );
+  padding-inline-end: calc(
+    var(--md-sys-layout-margin) + env(safe-area-inset-right, 0px)
+  );
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+
+.m3-bar-ruler:dir(rtl) {
+  padding-inline-start: calc(
+    var(--md-sys-layout-margin) + env(safe-area-inset-right, 0px)
+  );
+  padding-inline-end: calc(
+    var(--md-sys-layout-margin) + env(safe-area-inset-left, 0px)
+  );
+}
+
+/* Ruler de contenido: margen de página configurable y tope de lectura
+   centrado, sin imponer columnas. */
+.m3-content-ruler {
+  margin-inline: auto;
+  padding-inline: var(--m3-content-margin, var(--md-sys-layout-margin));
+  max-inline-size: var(--m3-content-max-width, 100%);
   min-inline-size: 0;
   box-sizing: border-box;
 }

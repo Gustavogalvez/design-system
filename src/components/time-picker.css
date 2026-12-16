@@ -145,6 +145,55 @@
   }
 }
 
+/* Si la tarjeta queda por debajo de 220, la esfera mantiene su mínimo y
+   scrollea dentro de la vista en vez de encoger los números por debajo de 44. */
+/* Columnas de holgura reales (6 px = anillo 3 + offset 2): WebKit no suma el
+   padding final al overflow scrolleable, así que los spacers de los extremos
+   son contenido de la rejilla. El margen vertical negativo conserva el layout. */
+.m3-time-picker__view--dial {
+  --m3-time-picker-dial-size: max(
+    220px,
+    min(256px, calc(100% - 2 * var(--space-1-5)))
+  );
+  grid-template-columns:
+    var(--space-1-5) var(--m3-time-picker-dial-size) var(--space-1-5);
+  justify-content: center;
+  justify-content: safe center;
+  column-gap: 0;
+  padding-block: var(--space-1-5);
+  margin-block: calc(var(--space-1-5) * -1);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+}
+
+.m3-time-picker__view--dial > .m3-time-picker__selector {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.m3-time-picker__view--dial > .m3-time-picker__dial {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.m3-time-picker__view--dial::before,
+.m3-time-picker__view--dial::after {
+  content: "";
+  grid-row: 2;
+  inline-size: var(--space-1-5);
+  block-size: 1px;
+  pointer-events: none;
+}
+
+.m3-time-picker__view--dial::before {
+  grid-column: 1;
+}
+
+.m3-time-picker__view--dial::after {
+  grid-column: 3;
+}
+
 .m3-time-picker__selector {
   display: flex;
   align-items: center;
@@ -372,10 +421,13 @@
   --m3-time-picker-dir: 1;
   /* `min()` en vez de `max-inline-size`: en una pista `auto` el máximo no
      aplicaba y la esfera se salía 19 px a 320. */
-  --m3-time-picker-dial-size: min(256px, 100%);
-  /* El handle escala con la esfera (48 en 256). Si no, a 220 los 12 números de
-     48 quedaban a 40 px y se solapaban. */
-  --m3-time-picker-handle-size: calc(var(--m3-time-picker-dial-size) * 0.1875);
+  --m3-time-picker-dial-size: max(220px, min(256px, 100%));
+  /* El handle escala con la esfera (48 en 256) sin bajar de 44: a 220 doce
+     números de 44 caben alrededor de la esfera; por debajo, la vista scrollea. */
+  --m3-time-picker-handle-size: max(
+    44px,
+    calc(var(--m3-time-picker-dial-size) * 0.1875)
+  );
   /* La manecilla usa el mismo radio: sin esto se quedaba 3,4 px corta a 220. */
   --m3-time-picker-radius: calc(
     50% - var(--m3-time-picker-handle-size) / 2 - var(--m3-time-picker-dial-inset)

@@ -171,6 +171,43 @@ ganaría la cascada local.
 | `--md-comp-dialog-padding` | `--m3-dialog-padding` |
 | `--md-comp-tabs-height`, `--md-comp-tabs-indicator-height` | `--m3-tabs-height`, `--m3-tabs-indicator-height` |
 
+#### Generar una paleta tonal
+
+El paquete no ejecuta generación tonal en runtime: sólo distribuye CSS. Para
+partir de un color de marca, usa Material Theme Builder o
+`@material/material-color-utilities` (`argbFromHex` → `themeFromSourceColor` /
+`SchemeExpressive`) y emite:
+
+1. los tonos `--md-ref-palette-<grupo>-<tono>` con valores hexadecimales
+   estáticos en `src/palette.css`;
+2. los alias `--md-sys-color-*` de `src/colors.css` en un bloque
+   `[data-theme="tu-marca"]` para claro y `[data-theme="tu-marca"][data-mode="dark"]`
+   para oscuro;
+3. la verificación de contraste de `npm test` (`tests/tokens.test.mjs`).
+
+Pares mínimos que deben conservar **≥ 4.5:1** en ambos modos:
+
+| Primer plano | Fondo |
+|---|---|
+| `on-primary`, `on-secondary`, `on-tertiary`, `on-error` | su rol `primary`, `secondary`, `tertiary`, `error` |
+| `on-primary-container`, `on-secondary-container`, `on-tertiary-container`, `on-error-container` | su `*-container` |
+| `on-primary-fixed`, `on-primary-fixed-variant` (y equivalentes de secondary/tertiary) | su `*-fixed` |
+| `on-surface`, `on-surface-variant` | `surface` |
+| `on-surface` | `surface-container`, `surface-container-highest`, `surface-variant` |
+
+Los contenedores suaves (`secondary-container`, `surface-container-low`,
+`surface-container-highest` en tracks de switch/slider) quedan por debajo de
+3:1 frente a `surface`, igual que el baseline M3: no sirvan como único límite
+de un clúster de controles. Para grupos que necesiten 3:1 usan variantes
+`filled`/`outlined` o una paleta propia con esos pares verificados;
+`outline-variant` es decorativo cuando la etiqueta visible identifica el
+control. `prefers-contrast: more` sube textos, rellenos y bordes.
+
+**Formato soportado**: el único formato de tokens publicado es CSS
+(`src/palette.css`, `src/tokens.css`, `src/colors.css` y las variables
+`--md-comp-*`/`--m3-*` de cada componente). No hay `tokens.json` ni exportación
+DSP; un consumidor que necesite JSON puede derivarlo de esas hojas.
+
 Estas variables vienen de fuera:
 
 | Variable | Quién la define |
@@ -226,6 +263,40 @@ Primitivas en `src/components/layout.css` (incluidas en `index.css`):
 - `.m3-pane--fixed` mide `--md-sys-layout-pane-fixed` (360 → 412 desde large) y
   admite override `--m3-pane-width`; `.m3-pane--flexible` ocupa el resto
   (`flex: 1 1 0`) y `.m3-pane-spacer` reserva 24 px centrados.
+- `.m3-pane--supporting` mantiene 360 px en todos los breakpoints con
+  `--md-sys-layout-supporting-pane` (supporting pane de Foundations).
+- `.m3-panes--rail-compensated` es un split de dos panes flexibles cuyo spacer
+  queda centrado en la ventana pese al rail expandido; el consumidor puede
+  ajustar `--m3-rail-compensation` (por defecto
+  `--m3-navigation-rail-expanded-width`, 260 px).
+- `.m3-pane--floating` es un pane flotante **no modal**: `position: fixed`, sin
+  scrim ni `aria-modal`, sin trampa de foco y participa del orden de lectura
+  normal. El orden de los panes co-planarios coincide con su orden en el DOM;
+  los modales que atrapan foco son dialog, bottom sheet y side sheet modal.
+- Rulers: `.m3-title-ruler` (margen de página), `.m3-grid` (columnas y gap),
+  `.m3-bar-ruler` (margen + safe areas laterales, con espejado RTL) y
+  `.m3-content-ruler` (margen configurable y tope de lectura opcional con
+  `--m3-content-max-width`).
+- Tres panes con side sheet standard junto al rail:
+
+```html
+<div class="m3-scaffold">
+  <header class="m3-scaffold__bar">…</header>
+  <nav class="m3-scaffold__rail" aria-label="Principal">…</nav>
+  <div class="m3-scaffold__pane">
+    <div class="m3-panes">
+      <aside class="m3-pane m3-pane--fixed">Lista</aside>
+      <div class="m3-pane-spacer" aria-hidden="true"></div>
+      <section class="m3-pane m3-pane--flexible">Detalle</section>
+      <aside class="m3-side-sheet m3-side-sheet--standard"
+             aria-label="Contexto">…</aside>
+    </div>
+  </div>
+</div>
+```
+
+  `.m3-side-sheet` limita su ancho con `--md-sys-layout-side-sheet-max` (400 px
+  por defecto) y admite overrides `--m3-side-sheet-width`/`max-width`.
 - `--md-sys-layout-margin` (16 → 24 desde 600) y `--md-sys-layout-gap` (24)
   escalan con la densidad global mediante `--md-sys-layout-density-factor`
   (0,5): cada paso de `data-m3-density` resta 2 px al margen y al gap (suelo 0).
@@ -258,6 +329,9 @@ Patrón adaptativo (sin JavaScript) para cambiar variantes al cruzar breakpoint:
 /* Compacto: barra inferior y FAB normal. Desde expanded: rail expandido y
    extended FAB. Las clases alternativas las declara el consumidor en el markup
    o se activan con estas reglas sobre sus propios contenedores. */
+.app-nav .m3-navigation-rail--expanded,
+.app-fab .m3-extended-fab { display: none; }
+
 @media (width >= 840px) {
   .app-nav .m3-navigation-bar { display: none; }
   .app-nav .m3-navigation-rail--expanded { display: flex; }
@@ -265,6 +339,9 @@ Patrón adaptativo (sin JavaScript) para cambiar variantes al cruzar breakpoint:
   .app-fab .m3-extended-fab { display: inline-flex; }
 }
 ```
+
+El ejemplo verificado de este patrón está en `preview/canonical.html`
+(`#adaptativa`).
 
 El espaciado de los componentes toma `padding`, `margin` y `gap` de la escala
 `--space-*` cuando el valor pertenece a ella (37 hojas; `fab` e `icon-button`
@@ -312,7 +389,7 @@ y en su preview.
 | Progress | `.m3-progress` | — |
 | Radio | `.m3-radio-group` | nativo |
 | Search | `.m3-search` | `behaviors/search.js` |
-| Segmented button | `.m3-segmented-button` | — |
+| Segmented button | `.m3-segmented-button` | `behaviors/segmented-button.js` (roving y flechas) |
 | Shapes | `.m3-shape` | — |
 | Side sheet | `.m3-side-sheet` | `behaviors/side-sheet.js` |
 | Slider | `.m3-slider` | nativo |
@@ -325,6 +402,23 @@ y en su preview.
 | Time picker | `.m3-time-picker` | `behaviors/time-picker.js` + `time-scroll.js` |
 | Toolbar | `.m3-toolbar` | `behaviors/toolbar.js` |
 | Tooltip | `.m3-tooltip-anchor` | `behaviors/tooltip.js` |
+
+### Datos y gestos
+
+- **Tabla de datos**: el paquete no incluye `data table`. Para una tabla
+  seleccionable compón filas con `.m3-list` y `.m3-list__item`: un
+  `.m3-checkbox` en `.m3-list__leading` para cada fila, cabeceras con
+  `.m3-list__row` y texto `label-large`, y acciones de fila al final; la
+  selección se mantiene en el estado del consumidor y se refleja en
+  `aria-selected`/`aria-checked`.
+- **Swipe y arrastre**: Carousel es la única superficie con desplazamiento
+  horizontal nativo; Tabs se opera con clic y flechas (sin swipe). Los estados
+  arrastrados de Card, List y Chip se aplican con clases `m3-*-dragging`,
+  Slider usa `input:active ~ .m3-slider__state` con `--state-dragged` y los
+  destinos de Card con `m3-card--drop-target`/`--drop-invalid`; el
+  puntero/teclado se documenta en cada behavior especializado
+  (`bottom-sheet.js`, `pane-resize.js`), sin un behavior genérico de
+  orden/arrastre.
 
 ### Módulos transversales
 
@@ -859,7 +953,7 @@ accesible y añade un tooltip con la etiqueta completa:
 
 ## Behaviors
 
-Los módulos de `src/behaviors/` son opcionales. **Dieciocho de ellos se
+Los módulos de `src/behaviors/` son opcionales. **Diecinueve de ellos se
 autoinicializan al importarse** (`tabs`, `menu`, `time-picker` y `time-scroll`
 no). Para inicializar a mano:
 
@@ -877,7 +971,7 @@ sigue funcionando como fallback.
 
 ### Tipos
 
-El paquete incluye las declaraciones de los veintiún módulos públicos
+El paquete incluye las declaraciones de los veintidós módulos públicos
 (más `_shared.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 
@@ -928,17 +1022,20 @@ enlaza `contrast.css` después de ellos.
 
 ### Límites geométricos
 
-Cinco límites son **geométricos**, no defectos de implementación:
+Tres límites son **geométricos**, no defectos de implementación:
 
 | Límite | Por qué |
 |---|---|
-| Target del día de 40–45 px en calendarios de menos de 332 px | 7 columnas × 48 = 336 > 320; el navegador resuelve el solape por orden de pintado |
 | Etiqueta de navigation bar de 65 px en una celda de 64 | 5 destinos en 320 px; se acepta la segunda línea |
 | Tooltip sin volteo en CSS puro | No hay forma de medir el viewport desde una hoja de estilos; el behavior lo resuelve |
 | Menú alineado con el `direction` del documento | `position-area` no refleja el `direction` del propio menú |
-| Dial del time picker con target menor por debajo de 256 px | 12 círculos de 48 no caben en 220 |
 
-Hay además un P2 de guía aceptado (rol de Segmented button). Su detalle está
+El calendario y el dial del time picker ya no son límites: la rejilla mantiene
+328 px mínimos (día de 40 con `::after` de 48) y la esfera 220 px con números de
+al menos 44; si la tarjeta es más estrecha, el panel o la vista scrollean en
+horizontal.
+
+Hay además una decisión de guía aceptada (rol de Segmented button). Su detalle está
 documentado en la guía interna del componente y no afecta al uso.
 
 ### Decisiones y alcance
@@ -960,6 +1057,16 @@ documentado en la guía interna del componente y no afecta al uso.
   ocultación por scroll de Compose (`BottomAppBarScrollBehavior`), que exigiría
   runtime y conocer la dirección del scroll. Tampoco replica el cradle/notch de
   Android; el FAB se coloca dentro de la barra.
+- **Señales de estado**: Button no elevado, Tabs, Menu y Chip comunican el hover
+  con la capa de estado al 8 % (una sola señal); List y Card añaden además un
+  cambio de radio o elevación. Button/Tabs/Split cambian la forma al pulsar;
+  se acepta la capa como señal suficiente en hover para esos cuatro
+  componentes.
+- **Extensiones fuera de M3**: Tabs acepta `disabled`/`aria-disabled` como
+  extensión del paquete (el behavior y el CSS excluyen esos tabs del foco y del
+  hover; M3 no define tabs deshabilitadas) y FAB conserva un fallback visual
+  `:disabled` documentado; M3 pide retirar el FAB cuando la acción no está
+  disponible.
 - **Guías internas y evidencia bruta de auditoría**: no se publican en el
   repositorio; `CONFORMANCE.md` resume las conclusiones públicas y el contrato
   es este README y el `CHANGELOG.md`.
@@ -1002,8 +1109,8 @@ npm run size        # presupuestos de CSS, JS y tarball
 npm run test:ci     # Playwright: Chromium, Firefox y WebKit
 ```
 
-- **147** pruebas unitarias · **411** en la matriz (15 capturas + 180 Chromium
-  + 81 Firefox + 135 WebKit) · **195** en `test:visual` · **396** en `test:ci`.
+- **164** pruebas unitarias · **448** en `test:ci` (4 omitidos) · **207** de
+  comportamiento en Chromium + **15** capturas en `test:visual`.
 - Playwright 1.66; `validate:html`, `lint:css` y la suite visual requieren
   Node 22.22+. El paquete CSS sigue funcionando en Node 18.
 - CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta

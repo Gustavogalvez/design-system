@@ -81,6 +81,254 @@ test("layout: panes split, spacer centrado y rail region", async ({ page }) => {
   ).toBe("24px");
 });
 
+test("layout: rulers de bar/content, supporting pane y pane flotante no modal", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <div id="qa-bar-ruler" class="m3-bar-ruler">Barra</div>
+      <div id="qa-content-ruler" class="m3-content-ruler" style="--m3-content-max-width: 560px">Contenido</div>
+      <aside id="qa-supporting" class="m3-pane m3-pane--fixed m3-pane--supporting"></aside>
+      <div class="m3-panes" style="inline-size:600px; block-size:40px">
+        <aside id="qa-floating" class="m3-pane m3-pane--floating" role="complementary" aria-label="Panel flotante">
+          <button id="qa-floating-button" type="button">Acción flotante</button>
+        </aside>
+        <button id="qa-floating-after" type="button">Después</button>
+      </div>`,
+    );
+  });
+  const metrics = await page.evaluate(() => {
+    const bar = getComputedStyle(document.querySelector("#qa-bar-ruler"));
+    const content = getComputedStyle(
+      document.querySelector("#qa-content-ruler"),
+    );
+    const support = document.querySelector("#qa-supporting");
+    const floating = document.querySelector("#qa-floating");
+    return {
+      barPadding: parseFloat(bar.paddingInlineStart),
+      contentPadding: parseFloat(content.paddingInlineStart),
+      contentMax: parseFloat(content.maxInlineSize),
+      supporting: getComputedStyle(support).inlineSize,
+      floatingPosition: getComputedStyle(floating).position,
+      floatingRole: floating.getAttribute("role"),
+      floatingModal: floating.hasAttribute("aria-modal"),
+    };
+  });
+  expect(metrics).toEqual({
+    barPadding: 24,
+    contentPadding: 24,
+    contentMax: 560,
+    supporting: "360px",
+    floatingPosition: "fixed",
+    floatingRole: "complementary",
+    floatingModal: false,
+  });
+  await page.locator("#qa-floating-button").focus();
+  await page.keyboard.press("Tab");
+  expect(
+    await page.evaluate(() => document.activeElement?.id),
+  ).toBe("qa-floating-after");
+  await page.setViewportSize({ width: 1200, height: 800 });
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.querySelector("#qa-supporting")).inlineSize,
+    ),
+  ).toBe("360px");
+});
+
+test("layout: safe areas RTL en bar-ruler y pane flotante (ancestro y self)", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "Emulation.setSafeAreaInsetsOverride solo existe en Chromium",
+  );
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  const client = await page.context().newCDPSession(page);
+  await client.send("Emulation.setSafeAreaInsetsOverride", {
+    insets: { left: 20, right: 40, top: 10, bottom: 10 },
+  });
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <div id="qa-safe-ltr" class="m3-bar-ruler">LTR</div>
+      <div dir="rtl"><div id="qa-safe-ancestor" class="m3-bar-ruler">Ancestro RTL</div></div>
+      <div id="qa-safe-self" class="m3-bar-ruler" dir="rtl">Self RTL</div>
+      <div id="qa-float-ltr" class="m3-pane m3-pane--floating" role="complementary" aria-label="Flotante LTR"></div>
+      <div dir="rtl"><div id="qa-float-ancestor" class="m3-pane m3-pane--floating" role="complementary" aria-label="Flotante ancestro RTL"></div></div>
+      <div id="qa-float-self" class="m3-pane m3-pane--floating" role="complementary" aria-label="Flotante self RTL" dir="rtl"></div>`,
+    );
+  });
+  const result = await page.evaluate(() => {
+    const bar = (id) => {
+      const cs = getComputedStyle(document.querySelector(id));
+      return [
+        parseFloat(cs.paddingInlineStart),
+        parseFloat(cs.paddingInlineEnd),
+      ];
+    };
+    const floating = (id) => {
+      const element = document.querySelector(id);
+      const rect = element.getBoundingClientRect();
+      return {
+        insetEnd: parseFloat(getComputedStyle(element).insetInlineEnd),
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        width: Math.round(rect.width),
+      };
+    };
+    return {
+      bars: {
+        ltr: bar("#qa-safe-ltr"),
+        ancestor: bar("#qa-safe-ancestor"),
+        self: bar("#qa-safe-self"),
+      },
+      floats: {
+        ltr: floating("#qa-float-ltr"),
+        ancestor: floating("#qa-float-ancestor"),
+        self: floating("#qa-float-self"),
+      },
+    };
+  });
+  expect(result.bars.ltr).toEqual([36, 56]);
+  expect(result.bars.ancestor).toEqual([56, 36]);
+  expect(result.bars.self).toEqual([56, 36]);
+  expect(result.floats.ltr).toEqual({
+    insetEnd: 56,
+    left: 36,
+    right: 304,
+    width: 268,
+  });
+  expect(result.floats.ancestor).toEqual({
+    insetEnd: 36,
+    left: 36,
+    right: 304,
+    width: 268,
+  });
+  expect(result.floats.self).toEqual({
+    insetEnd: 36,
+    left: 36,
+    right: 304,
+    width: 268,
+  });
+});
+
+test("layout: split compensado por rail mantiene el spacer centrado en la ventana", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <div id="qa-rail-wrap" style="display:flex; inline-size:1200px">
+        <div id="qa-rail" style="inline-size:260px; flex:none">Rail</div>
+        <div id="qa-comp-panes" class="m3-panes m3-panes--rail-compensated" style="flex:1; block-size:60px">
+          <section class="m3-pane m3-pane--flexible">A</section>
+          <div class="m3-pane-spacer"></div>
+          <section class="m3-pane m3-pane--flexible">B</section>
+        </div>
+      </div>`,
+    );
+  });
+  const geometry = await page.evaluate(() => {
+    const wrap = document.querySelector("#qa-rail-wrap").getBoundingClientRect();
+    const panes = document.querySelector("#qa-comp-panes");
+    const a = panes.children[0].getBoundingClientRect();
+    const spacer = panes.children[1].getBoundingClientRect();
+    const b = panes.children[2].getBoundingClientRect();
+    return {
+      spacerCenter: spacer.left + spacer.width / 2 - wrap.left,
+      windowCenter: wrap.width / 2,
+      aWidth: Math.round(a.width),
+      bWidth: Math.round(b.width),
+      spacerWidth: Math.round(spacer.width),
+      overflow: panes.scrollWidth > panes.clientWidth,
+    };
+  });
+  expect(geometry.spacerCenter).toBeCloseTo(geometry.windowCenter, 0);
+  expect(geometry.spacerWidth).toBe(24);
+  expect(geometry.bWidth).toBeGreaterThan(geometry.aWidth);
+  expect(geometry.overflow).toBe(false);
+});
+
+test("layout: rail + tres panes con side sheet standard y tope tokenizado", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.goto("/preview.html", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <div id="qa-three" class="m3-scaffold" style="block-size:240px">
+        <header class="m3-scaffold__bar" style="block-size:40px">Barra</header>
+        <nav id="qa-three-rail" class="m3-scaffold__rail m3-navigation-rail m3-navigation-rail--expanded" aria-label="Rail de ejemplo">
+          <a class="m3-navigation-rail__item" href="#qa-three" aria-current="page">
+            <span class="m3-navigation-rail__indicator"><span class="m3-icon" aria-hidden="true">home</span></span>
+            <span class="m3-navigation-rail__label">Inicio</span>
+          </a>
+        </nav>
+        <div class="m3-scaffold__pane">
+          <div class="m3-panes" style="block-size:100%">
+            <aside id="qa-three-list" class="m3-pane m3-pane--fixed" aria-label="Lista">Lista</aside>
+            <div class="m3-pane-spacer" aria-hidden="true"></div>
+            <section id="qa-three-detail" class="m3-pane m3-pane--flexible" aria-label="Detalle">Detalle</section>
+            <aside id="qa-three-sheet" class="m3-side-sheet m3-side-sheet--standard" aria-label="Contexto">
+              <div class="m3-side-sheet__content">Contexto</div>
+            </aside>
+          </div>
+        </div>
+      </div>`,
+    );
+  });
+  const metrics = await page.evaluate(() => {
+    const rail = document.querySelector("#qa-three-rail").getBoundingClientRect();
+    const list = document.querySelector("#qa-three-list").getBoundingClientRect();
+    const detail = document
+      .querySelector("#qa-three-detail")
+      .getBoundingClientRect();
+    const sheet = document.querySelector("#qa-three-sheet");
+    const sheetRect = sheet.getBoundingClientRect();
+    const maxWidth = getComputedStyle(sheet).getPropertyValue(
+      "--m3-side-sheet-max-width",
+    );
+    return {
+      railWidth: Math.round(rail.width),
+      listWidth: Math.round(list.width),
+      detailWidth: Math.round(detail.width),
+      sheetWidth: Math.round(sheetRect.width),
+      sheetMax: maxWidth.trim(),
+      visiblePanes: [list, detail, sheetRect].filter(
+        (rect) => rect.width > 0 && rect.height > 0,
+      ).length,
+    };
+  });
+  expect(metrics).toMatchObject({
+    railWidth: 260,
+    listWidth: 412,
+    sheetWidth: 320,
+    sheetMax: "400px",
+    visiblePanes: 3,
+  });
+  expect(metrics.detailWidth).toBeGreaterThan(100);
+  const clamped = await page.evaluate(() => {
+    const sheet = document.querySelector("#qa-three-sheet");
+    sheet.style.setProperty("--md-sys-layout-side-sheet-max", "300px");
+    sheet.style.setProperty("--m3-side-sheet-width", "500px");
+    return Math.round(sheet.getBoundingClientRect().width);
+  });
+  expect(clamped).toBe(300);
+});
+
 test("layout: scaffold en LTR y RTL sin desbordar a 320", async ({ page }) => {
   await page.goto("/preview.html", { waitUntil: "networkidle" });
   await page.setViewportSize({ width: 320, height: 800 });

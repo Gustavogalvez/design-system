@@ -850,8 +850,11 @@
       </section>
     </main>
 
+    <script type="module">
+      import "../src/behaviors/segmented-button.js";
+    </script>
     <script>
-      /* Solo demo: el componente no incluye runtime. El consumidor real
+      /* Solo demo: la selección no la cambia el behavior; el consumidor real
        * actualiza aria-pressed desde su propio estado. */
       for (const group of document.querySelectorAll("[data-selection]")) {
         group.addEventListener("click", (event) => {

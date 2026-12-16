@@ -238,6 +238,8 @@ test("búsqueda: foco en el campo, axe, Escape y retorno", async ({ page }, test
     )
     .toBe(true);
   await expectNoSeriousViolations(page, testInfo);
+  const input = page.locator("#search-modal input[type='search']");
+  await input.fill("registros de auditoría");
   await page.keyboard.press("Escape");
   await expect
     .poll(() => page.evaluate(() => window.__busqueda.isOpen))
@@ -249,6 +251,64 @@ test("búsqueda: foco en el campo, axe, Escape y retorno", async ({ page }, test
       ),
     )
     .toBe(true);
+  // El texto escrito se conserva en la vista oculta y el foco ya no queda
+  // dentro del diálogo cerrado.
+  expect(await input.inputValue()).toBe("registros de auditoría");
+  expect(
+    await page.evaluate(() => ({
+      closed: document.querySelector("#search-modal").open,
+      focusInView: window.__busqueda.view.contains(document.activeElement),
+    })),
+  ).toEqual({ closed: false, focusInView: false });
+});
+
+test("teclado: orden de tabulación de página completa con Tab y Shift+Tab", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto("/preview/canonical.html", { waitUntil: "networkidle" });
+  const describe = () =>
+    page.evaluate(() => {
+      const active = document.activeElement;
+      if (!active || active === document.body) return "BODY";
+      return (
+        active.id ||
+        active.getAttribute("aria-label") ||
+        (active.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 48)
+      );
+    });
+  const stops = await page.evaluate(() => {
+    const selector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return [...document.querySelectorAll(selector)]
+      .filter(
+        (element) =>
+          element.getClientRects().length > 0 &&
+          getComputedStyle(element).visibility !== "hidden" &&
+          !element.closest("dialog:not([open])"),
+      )
+      .map(
+        (element) =>
+          element.id ||
+          element.getAttribute("aria-label") ||
+          (element.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 48),
+      );
+  });
+  expect(stops.length).toBeGreaterThanOrEqual(10);
+  await page.evaluate(() => document.activeElement?.blur());
+  const forward = [];
+  for (let index = 0; index < stops.length; index += 1) {
+    await page.keyboard.press("Tab");
+    forward.push(await describe());
+  }
+  expect(forward).toEqual(stops);
+  expect(await describe()).toBe(stops.at(-1));
+  for (let index = stops.length - 2; index >= 0; index -= 1) {
+    await page.keyboard.press("Shift+Tab");
+    expect(await describe()).toBe(stops[index]);
+  }
+  await page.keyboard.press("Shift+Tab");
+  expect(await describe()).toBe("BODY");
 });
 
 test("time picker modal: foco, axe, Escape y retorno", async ({ page }, testInfo) => {

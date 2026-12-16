@@ -301,6 +301,7 @@
   --md-sys-layout-margin-base: 16px; /* compact */
   --md-sys-layout-gap-base: 24px;
   --md-sys-layout-pane-fixed: 360px;
+  --md-sys-layout-supporting-pane: 360px;
   --md-sys-layout-side-sheet-max: 400px;
   --md-sys-layout-columns: 4; /* compact; 8 desde medium (ejemplo del corpus) */
 

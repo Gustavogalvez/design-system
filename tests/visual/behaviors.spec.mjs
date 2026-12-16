@@ -328,6 +328,90 @@ test("navigation rail modal: abre con foco y cierra con Escape", async ({
   expect((await estado()).navInert).toBe(true);
 });
 
+test("segmented button: roving tabindex, flechas, Home/End y RTL", async ({
+  page,
+}) => {
+  await page.goto("/preview/segmented-button.html", { waitUntil: "networkidle" });
+  const group = page.locator('[data-selection="single"]').first();
+  const segments = group.locator(".m3-segmented-button__segment");
+  const tabStops = () =>
+    segments.evaluateAll((nodes) => nodes.map((node) => node.tabIndex));
+  expect(await tabStops()).toEqual([0, -1, -1]);
+  await segments.first().focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(segments.nth(1)).toBeFocused();
+  expect(await tabStops()).toEqual([-1, 0, -1]);
+  // La flecha mueve foco y parada de tabulación, no la selección.
+  await expect(segments.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(segments.nth(1)).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("End");
+  await expect(segments.nth(2)).toBeFocused();
+  expect(await tabStops()).toEqual([-1, -1, 0]);
+  await page.keyboard.press("Home");
+  await expect(segments.first()).toBeFocused();
+  expect(await tabStops()).toEqual([0, -1, -1]);
+  await group.evaluate((node) => {
+    node.dir = "rtl";
+  });
+  await segments.first().focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(segments.nth(1)).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(segments.first()).toBeFocused();
+  await segments.nth(2).click();
+  expect(await tabStops()).toEqual([-1, -1, 0]);
+});
+
+test("segmented button: init idempotente, destroy restaura y omite deshabilitados", async ({
+  page,
+}) => {
+  await page.goto("/preview/segmented-button.html", { waitUntil: "networkidle" });
+  const result = await page.evaluate(async () => {
+    window.__M3_MANUAL_INIT__ = true;
+    const mod = await import("/src/behaviors/segmented-button.js?manual=1");
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `
+      <div id="qa-seg-dyn" class="m3-segmented-button" role="group" aria-label="Prueba">
+        <button class="m3-segmented-button__segment" type="button" aria-pressed="true">A</button>
+        <button class="m3-segmented-button__segment" type="button" disabled>B</button>
+        <button class="m3-segmented-button__segment" type="button" aria-disabled="true">C</button>
+        <button class="m3-segmented-button__segment" type="button">D</button>
+      </div>`,
+    );
+    const group = document.querySelector("#qa-seg-dyn");
+    const ctrl = mod.initSegmentedButton(group);
+    const same = mod.initSegmentedButton(group) === ctrl;
+    const buttons = [...group.querySelectorAll("button")];
+    const initialTabs = buttons.map((button) => button.getAttribute("tabindex"));
+    buttons[0].focus();
+    buttons[0].dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowRight",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    const afterArrow = {
+      focus: document.activeElement?.textContent,
+      tabs: buttons.map((button) => button.getAttribute("tabindex")),
+    };
+    ctrl.destroy();
+    const restored = buttons.map((button) => button.getAttribute("tabindex"));
+    const fresh = mod.initSegmentedButton(group);
+    const reinit = fresh !== ctrl;
+    fresh.destroy();
+    return { same, initialTabs, afterArrow, restored, reinit };
+  });
+  expect(result).toEqual({
+    same: true,
+    initialTabs: ["0", "-1", "-1", "-1"],
+    afterArrow: { focus: "D", tabs: ["-1", "-1", "-1", "0"] },
+    restored: [null, null, null, null],
+    reinit: true,
+  });
+});
+
 test("icon-button: FILL 1 por defecto y alterna con aria-pressed", async ({
   page,
 }) => {

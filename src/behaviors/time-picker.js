@@ -479,6 +479,21 @@ export function initTimePicker(root, options = {}) {
     focusNumber(next);
   }
 
+  /* El dial puede ser más ancho que la vista en tarjetas <220 px; al enfocar
+     un número extremo se desplaza la vista para que su anillo quepa. */
+  function ensureNumberVisible(number) {
+    const view = number.closest(".m3-time-picker__view--dial");
+    if (!view) return;
+    const rect = number.getBoundingClientRect();
+    const port = view.getBoundingClientRect();
+    const ring = 6;
+    if (rect.left - ring < port.left) {
+      view.scrollLeft -= port.left - (rect.left - ring);
+    } else if (rect.right + ring > port.right) {
+      view.scrollLeft += rect.right + ring - port.right;
+    }
+  }
+
   function onFocusIn(event) {
     const target = event.target instanceof Element ? event.target : null;
     const number = target?.closest("[data-m3-time-picker-number]");
@@ -491,6 +506,7 @@ export function initTimePicker(root, options = {}) {
     numbers.forEach((button, i) => {
       button.tabIndex = i === index ? 0 : -1;
     });
+    ensureNumberVisible(number);
   }
 
   function onInput(event) {

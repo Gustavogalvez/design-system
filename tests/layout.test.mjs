@@ -34,6 +34,7 @@ test("tokens de breakpoint y layout con los umbrales M3", () => {
     /--md-sys-layout-gap:\s*max\([\s\S]*?--m3-density-offset/,
   );
   assert.match(tokens, /--md-sys-layout-pane-fixed:\s*360px;/);
+  assert.match(tokens, /--md-sys-layout-supporting-pane:\s*360px;/);
   assert.match(tokens, /--md-sys-layout-side-sheet-max:\s*400px;/);
   assert.match(tokens, /--md-sys-layout-columns:\s*4;/);
   assert.match(
@@ -78,9 +79,14 @@ test("layout.css expone scaffold, panes, grid y rail region", () => {
     ".m3-pane",
     ".m3-pane--fixed",
     ".m3-pane--flexible",
+    ".m3-pane--supporting",
+    ".m3-pane--floating",
     ".m3-pane-spacer",
+    ".m3-panes--rail-compensated",
     ".m3-grid",
     ".m3-title-ruler",
+    ".m3-bar-ruler",
+    ".m3-content-ruler",
     ".m3-rail-region",
     ".m3-rail-region--leading",
     ".m3-rail-region--trailing",
@@ -106,6 +112,39 @@ test("layout.css expone scaffold, panes, grid y rail region", () => {
   assert.match(
     layout,
     /\.m3-rail-region\s*\{[^}]*gap:\s*var\(--md-sys-layout-gap\)/s,
+  );
+  assert.match(
+    layout,
+    /\.m3-pane--supporting\s*\{[^}]*--m3-pane-width:\s*var\(--md-sys-layout-supporting-pane\)/s,
+  );
+  assert.match(
+    layout,
+    /\.m3-pane--floating\s*\{[^}]*position:\s*fixed[^}]*z-index:\s*var\(--z-overlay\)/s,
+  );
+  assert.doesNotMatch(layout, /\.m3-pane--floating[^{]*\{[^}]*aria-modal/s);
+  assert.match(
+    layout,
+    /\.m3-panes--rail-compensated\s*\{[^}]*grid-template-columns:[^}]*--m3-rail-compensation/s,
+  );
+  assert.match(
+    layout,
+    /\.m3-bar-ruler\s*\{[^}]*safe-area-inset-left[^}]*safe-area-inset-right/s,
+  );
+  assert.match(
+    layout,
+    /\.m3-bar-ruler\s*\{[^}]*--md-sys-layout-margin/s,
+  );
+  assert.match(
+    layout,
+    /\.m3-content-ruler\s*\{[^}]*--m3-content-margin[^}]*--md-sys-layout-margin/s,
+  );
+  const sideSheet = readFileSync(
+    new URL("../src/components/side-sheet.css", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    sideSheet,
+    /--m3-side-sheet-max-width:\s*var\(--md-sys-layout-side-sheet-max\)/,
   );
 });
 

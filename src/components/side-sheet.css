@@ -23,7 +23,7 @@
   /* --- Tokens del componente -------------------------------------------- */
   --m3-side-sheet-width: 320px; /* ancho del kit; rango M3 256–400 */
   --m3-side-sheet-min-width: 256px; /* mínimo del rango de trabajo: decisión */
-  --m3-side-sheet-max-width: 400px; /* Max-width 400dp */
+  --m3-side-sheet-max-width: var(--md-sys-layout-side-sheet-max); /* Max-width 400dp */
   --m3-side-sheet-padding: var(--space-5); /* Start/end padding 24dp */
   --m3-side-sheet-padding-with-icon: var(--space-1); /* 4 + 48 de target: icono a 16 */
   --m3-side-sheet-header-top: var(--space-3); /* Header padding-top 12dp */
