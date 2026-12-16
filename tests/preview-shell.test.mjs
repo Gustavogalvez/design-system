@@ -50,6 +50,12 @@ const migratedPages = [
   "side-sheet.html",
   "date-picker.html",
   "time-picker.html",
+  "badge.html",
+  "progress.html",
+  "loading-indicator.html",
+  "snackbar.html",
+  "divider.html",
+  "tooltip.html",
 ];
 
 test("existe la capa compartida del shell y preview-shell.js cumple el contrato", () => {
