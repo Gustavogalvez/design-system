@@ -316,6 +316,22 @@ test("shell: margen de contenido 16/24 según breakpoint", async ({ page }) => {
   }
 });
 
+test("shell: el ritmo del contenido no duplica márgenes de base", async ({ page }) => {
+  await page.goto("/preview/menu.html", { waitUntil: "networkidle" });
+  const margins = await page.evaluate(() => {
+    const section = document.querySelector("main > section");
+    const p = section.querySelector("p");
+    const h2 = section.querySelector("h2");
+    return [
+      getComputedStyle(p).marginBlockStart,
+      getComputedStyle(p).marginBlockEnd,
+      getComputedStyle(h2).marginBlockStart,
+      getComputedStyle(h2).marginBlockEnd,
+    ];
+  });
+  expect(margins).toEqual(["0px", "0px", "0px", "0px"]);
+});
+
 test("galería: iframe embebido, tema y reflow", async ({ page }) => {
   await page.goto("/gallery.html", { waitUntil: "networkidle" });
   await page.locator('[data-gallery-item][data-id="menu"]').click();
