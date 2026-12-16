@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const read = (path) =>
@@ -56,6 +56,14 @@ const migratedPages = [
   "snackbar.html",
   "divider.html",
   "tooltip.html",
+  "surface.html",
+  "shapes.html",
+  "drag-handle.html",
+  "typography.html",
+  "motion.html",
+  "schemes.html",
+  "density.html",
+  "canonical.html",
 ];
 
 test("existe la capa compartida del shell y preview-shell.js cumple el contrato", () => {
@@ -176,6 +184,14 @@ test("la portada consume el shell y conserva sus hooks", () => {
   assert.match(html, /m3-type-axis--width-wide/);
   assert.match(html, /class="stats m3-grid pv-grid--flush"/);
   assert.match(html, /class="category-grid m3-grid pv-grid--flush"/);
+});
+
+test("la lista de migración cubre las 45 previews no-fixture", () => {
+  const files = readdirSync(new URL("../preview/", import.meta.url))
+    .filter((file) => file.endsWith(".html") && file !== "visual.html")
+    .sort();
+  assert.equal(files.length, 45);
+  assert.deepEqual([...migratedPages].sort(), files);
 });
 
 test("la galería usa el shell de tema y conserva su contrato", () => {

@@ -283,6 +283,14 @@ body {
   color: var(--md-sys-color-on-surface-variant);
 }
 
+.pv-type-hero {
+  margin: 0;
+  color: var(--md-sys-color-primary);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
 .pv-section,
 .pv-content > section {
   display: grid;
@@ -463,9 +471,12 @@ body {
 
 .pv-motion-demo__fade {
   padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
+  font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
+  cursor: pointer;
   transition: opacity var(--md-sys-motion-effects-default);
 }
 

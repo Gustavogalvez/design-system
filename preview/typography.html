@@ -88,6 +88,8 @@
         color: var(--md-sys-color-on-surface-variant);
       }
     </style>
+    <link rel="stylesheet" href="preview.css" />
+    <script src="preview-shell.js"></script>
       <link rel="stylesheet" href="../src/contrast.css" />
       <link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/icons.woff2" as="font" type="font/woff2" crossorigin />
@@ -95,11 +97,35 @@
     <link rel="stylesheet" href="reflow.css" />
   </head>
   <body>
-    <main class="page">
-      <header>
-        <p class="m3-type-label-large">Material 3 Expressive · Tipografía</p>
-        <h1 class="m3-type-display-small">Escala tipográfica</h1>
-        <p class="m3-type-body-large">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="pv-topbar" data-pv-chrome>
+      <a class="pv-brand" href="../preview.html">
+        <span class="pv-brand__mark" aria-hidden="true">M3</span>
+        <span class="pv-brand__text">Material 3 Expressive</span>
+      </a>
+      <nav class="pv-topnav" aria-label="Sitio de la demo">
+        <a class="pv-topnav__link" href="../gallery.html" aria-label="Galería">
+          <span class="m3-icon" aria-hidden="true">grid_view</span>
+          <span class="pv-topnav__label">Galería</span>
+        </a>
+        <a class="pv-topnav__link" href="../preview.html" aria-label="Inicio">
+          <span class="m3-icon" aria-hidden="true">home</span>
+          <span class="pv-topnav__label">Inicio</span>
+        </a>
+      </nav>
+      <button class="pv-theme-toggle m3-icon-button" type="button" data-pv-theme data-theme-toggle
+        aria-label="Modo oscuro" aria-pressed="true">
+        <span class="pv-theme-toggle__icon" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div class="pv-shell">
+      <nav class="pv-toc" data-pv-toc data-pv-chrome aria-label="En esta página"></nav>
+      <main id="contenido" class="pv-content" tabindex="-1">
+      <header class="pv-page-header">
+        <p class="m3-type-label-large pv-eyebrow">Material 3 Expressive · Tipografía</p>
+        <h1 class="m3-type-display-small pv-title">Escala tipográfica</h1>
+        <p class="m3-type-body-large pv-lead">
           Los 15 estilos baseline y sus 15 variantes emphasized. Las clases
           <code>.m3-type-*</code> publican tamaño, línea, tracking y peso; la
           familia se resuelve por rol con <code>--md-sys-typescale-&lt;rol&gt;-font</code>.
@@ -107,12 +133,9 @@
         <nav class="top-links" aria-label="Enlaces de la página">
           <a class="m3-button m3-button--text" href="../preview.html">Volver</a>
           <a class="m3-button m3-button--text" href="./schemes.html">Ver esquemas por ámbito</a>
-          <button class="m3-button m3-button--outlined" type="button" data-theme-toggle>
-            <span class="pv-theme-toggle__icon" aria-hidden="true"></span>
-            <span class="m3-button__label">Cambiar tema</span>
-          </button>
         </nav>
-      </header>
+              <p class="pv-type-hero m3-type-display-medium m3-type--emphasized m3-type-axis--grade-high m3-type-axis--width-wide" aria-hidden="true">Aa Rr 123</p>
+</header>
 
       <section aria-labelledby="baseline">
         <h2 class="m3-type-headline-small" id="baseline">Baseline</h2>
@@ -335,13 +358,17 @@
         </div>
       </section>
     </main>
+  </div>
+    <footer class="pv-footer" data-pv-chrome>
+      <nav aria-label="Enlaces del proyecto">
+        <a href="../gallery.html">Galería</a>
+        <a href="../preview.html">Inicio</a>
+        <a href="../preview/canonical.html">Layouts canónicos</a>
+      </nav>
+    </footer>
+
 
     <script>
-      const root = document.documentElement;
-      document.querySelector("[data-theme-toggle]").addEventListener("click", () => {
-        root.dataset.mode = root.dataset.mode === "light" ? "dark" : "light";
-      });
-
       for (const card of document.querySelectorAll("[data-lang-sample]")) {
         const sample = card.querySelector(".m3-type-body-large");
         const value = card.querySelector("[data-lang-value]");
