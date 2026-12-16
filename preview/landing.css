@@ -201,7 +201,9 @@
   margin-block-start: var(--space-1);
 }
 
-.stats {
+/* Especificidad sobre `.pv-content > section` (preview.css), que si no
+   impondría una sola columna a esta rejilla de portada. */
+.pv-content > .stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
@@ -231,7 +233,7 @@
 }
 
 @media (width >= 600px) {
-  .stats {
+  .pv-content > .stats {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

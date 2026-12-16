@@ -181,6 +181,32 @@ test("shell: el TOC solo lista cabeceras de sección visibles", async ({ page })
   expect(schemes.state).toBe("none");
 });
 
+test("portada: las cifras conservan su rejilla de 2/4 columnas", async ({ page }) => {
+  for (const [width, cols] of [
+    [320, 2],
+    [600, 4],
+    [840, 4],
+    [1200, 4],
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/preview.html", { waitUntil: "networkidle" });
+    const state = await page.evaluate(() => {
+      const stats = document.querySelector(".stats");
+      return {
+        cols: getComputedStyle(stats).gridTemplateColumns.split(" ").length,
+        gap: getComputedStyle(stats).columnGap,
+        rows: new Set(
+          [...stats.children].map((item) => Math.round(item.getBoundingClientRect().top)),
+        ).size,
+        items: stats.children.length,
+      };
+    });
+    expect(state.cols, `ancho ${width}`).toBe(cols);
+    expect(state.gap, `ancho ${width}`).toBe("12px");
+    expect(state.rows, `ancho ${width}`).toBe(Math.ceil(state.items / cols));
+  }
+});
+
 test("shell: geometría de contenido igual en directo y embebido", async ({
   page,
 }) => {

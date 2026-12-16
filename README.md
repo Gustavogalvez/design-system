@@ -1112,8 +1112,8 @@ npm run size        # presupuestos de CSS, JS y tarball
 npm run test:ci     # Playwright: Chromium, Firefox y WebKit
 ```
 
-- **171** pruebas unitarias · **590** en `test:ci` (4 omitidos) · **269** de
-  comportamiento en Chromium + **15** capturas en `test:visual` (284 en total).
+- **171** pruebas unitarias · **593** en `test:ci` (4 omitidos) · **270** de
+  comportamiento en Chromium + **15** capturas en `test:visual` (285 en total).
 - Playwright 1.66; `validate:html`, `lint:css` y la suite visual requieren
   Node 22.22+. El paquete CSS sigue funcionando en Node 18.
 - CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta
