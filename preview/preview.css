@@ -1,0 +1,772 @@
+/* ==========================================================================
+   Shell de documentación y previews — Material 3 Expressive
+   Capa demo-only: no forma parte del paquete npm (preview/ queda fuera de
+   `files`). Deriva toda su paleta, tipografía, forma y movimiento de los
+   tokens de `src/`; no declara colores literales ni color-scheme.
+   ========================================================================== */
+
+:root {
+  --pv-max-width: 1120px;
+  --pv-topbar-height: 64px;
+  --pv-radius: var(--md-sys-shape-corner-large);
+  --pv-pad: var(--space-4);
+  --pv-gap: var(--md-sys-layout-gap);
+}
+
+html {
+  scroll-padding-block-start: calc(var(--pv-topbar-height) + var(--space-2));
+}
+
+html[data-embedded] {
+  scroll-padding-block-start: 0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-block-size: 100%;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line);
+}
+
+/* --- Top app bar ---------------------------------------------------------- */
+
+.pv-topbar {
+  --pv-safe-start: env(safe-area-inset-left, 0px);
+  --pv-safe-end: env(safe-area-inset-right, 0px);
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--pv-topbar-height);
+  padding-inline: max(var(--space-4), var(--pv-safe-start))
+    max(var(--space-4), var(--pv-safe-end));
+  padding-block-start: env(safe-area-inset-top, 0px);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  box-sizing: border-box;
+  min-inline-size: 0;
+}
+
+[dir="rtl"] .pv-topbar {
+  --pv-safe-start: env(safe-area-inset-right, 0px);
+  --pv-safe-end: env(safe-area-inset-left, 0px);
+}
+
+.pv-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  min-block-size: 48px;
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.pv-brand:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.pv-brand__mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font: 700 1rem/1 var(--md-ref-typeface-brand);
+  letter-spacing: 0.02em;
+}
+
+.pv-brand__text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 1rem/1.5rem var(--md-ref-typeface-brand);
+}
+
+.pv-topnav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+  margin-inline-start: auto;
+  min-inline-size: 0;
+}
+
+.pv-topnav__link {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-inline-size: 48px;
+  min-block-size: 48px;
+  padding-inline: var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--md-sys-shape-corner-full);
+  box-sizing: border-box;
+  color: var(--md-sys-color-on-surface-variant);
+  text-decoration: none;
+  font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast),
+    border-color var(--md-sys-motion-effects-fast);
+}
+
+.pv-topnav__link:hover {
+  background: color-mix(in oklab, var(--md-sys-color-on-surface) 8%, transparent);
+  color: var(--md-sys-color-on-surface);
+}
+
+.pv-topnav__link:active {
+  background: color-mix(in oklab, var(--md-sys-color-on-surface) 10%, transparent);
+}
+
+.pv-topnav__link:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.pv-topnav__label {
+  white-space: nowrap;
+}
+
+.pv-theme-toggle {
+  flex: none;
+  margin: 0;
+}
+
+.pv-theme-toggle__icon {
+  display: block;
+  inline-size: 24px;
+  block-size: 24px;
+  background: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  transition: transform var(--md-sys-motion-spatial-fast);
+}
+
+.pv-theme-toggle[aria-pressed="true"] .pv-theme-toggle__icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4.2' fill='black'/%3E%3Cpath d='M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.pv-theme-toggle[aria-pressed="false"] .pv-theme-toggle__icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 14.2A8.2 8.2 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2Z' fill='black'/%3E%3C/svg%3E");
+  transform: rotate(180deg);
+}
+
+/* --- Shell e índice ------------------------------------------------------- */
+
+.pv-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pv-gap);
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+
+.pv-content {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: var(--pv-max-width);
+  margin-inline: auto;
+  padding-inline: var(--md-sys-layout-margin);
+  padding-block: var(--space-5) var(--space-8);
+  min-inline-size: 0;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+}
+
+/* Ritmo del documento: los bloques que no son secciones (notas, rejillas de
+   demos, barras de control) también respiran. Los márgenes colapsan con el
+   `margin-block-end` del encabezado, así que no se suman. */
+.pv-content > * {
+  margin-block-start: var(--space-5);
+}
+
+.pv-content > :first-child {
+  margin-block-start: 0;
+}
+
+/* Rejilla que ya vive dentro del padding del contenido: no lo duplica. */
+.pv-grid--flush {
+  padding-inline: 0;
+}
+
+.pv-content:focus {
+  outline: none;
+}
+
+/* El skip link mueve el foco aquí: el anillo dibuja el destino sin salirse del
+   viewport (offset negativo) y solo aparece cuando la activación fue por
+   teclado, para no ensuciar el clic con ratón. */
+.pv-content:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: -3px;
+}
+
+.pv-toc {
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+
+.pv-toc:empty {
+  display: none;
+}
+
+.pv-toc__title {
+  margin: 0;
+  color: var(--md-sys-color-primary);
+  font: 500 0.875rem/1.25rem var(--md-ref-typescale-label-large-font, var(--md-ref-typeface-plain));
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+}
+
+.pv-toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-toc li {
+  min-inline-size: 0;
+}
+
+.pv-toc a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface-variant);
+  text-decoration: none;
+  font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast),
+    border-color var(--md-sys-motion-spatial-fast),
+    border-start-start-radius var(--md-sys-motion-spatial-fast);
+}
+
+.pv-toc a:hover {
+  background: color-mix(in oklab, var(--md-sys-color-primary) 8%, transparent);
+  color: var(--md-sys-color-on-surface);
+}
+
+.pv-toc a:active {
+  background: color-mix(in oklab, var(--md-sys-color-primary) 10%, transparent);
+}
+
+.pv-toc a:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+  border-color: var(--md-sys-color-primary);
+  border-start-start-radius: var(--md-sys-shape-corner-medium);
+}
+
+/* --- Cabeceras y secciones ------------------------------------------------ */
+
+.pv-page-header {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-block-end: var(--space-7);
+  min-inline-size: 0;
+}
+
+.pv-page-header > p,
+.pv-page-header > h1,
+.pv-page-header > .pv-lead {
+  margin: 0;
+}
+
+.pv-eyebrow {
+  color: var(--md-sys-color-primary);
+}
+
+.pv-title {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.pv-title--hero {
+  font-size: var(--md-sys-typescale-display-medium-size);
+  line-height: var(--md-sys-typescale-display-medium-line);
+  letter-spacing: var(--md-sys-typescale-display-medium-tracking);
+  font-weight: var(--md-sys-typescale-emphasized-display-medium-weight);
+}
+
+.pv-lead {
+  max-inline-size: 60ch;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.pv-type-hero {
+  max-inline-size: 60ch;
+  margin: 0;
+  color: var(--md-sys-color-primary);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.pv-section,
+.pv-content > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.pv-section + .pv-section,
+.pv-content > section + section {
+  margin-block-start: var(--space-7);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+}
+
+/* El ritmo de hijos directos manda sobre el reset de tipografía de `src/`;
+   dentro de las secciones, `base.css` ya deja los párrafos en cero. */
+.pv-content > section > h2:first-child {
+  margin-block-start: 0;
+}
+
+.pv-section-head {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.pv-section-head > h2,
+.pv-section-head > p {
+  margin: 0;
+}
+
+/* --- Marcos de demo, notas, código y especificaciones --------------------- */
+
+.pv-frame {
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
+  box-sizing: border-box;
+}
+
+.pv-frame__label {
+  margin: 0 0 var(--space-3);
+  color: var(--md-sys-color-on-surface-variant);
+  font: 500 0.75rem/1rem var(--md-ref-typeface-plain);
+  letter-spacing: 0.04em;
+}
+
+.pv-callout {
+  min-inline-size: 0;
+  max-inline-size: 60ch;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--md-sys-color-primary);
+  border-start-end-radius: var(--md-sys-shape-corner-medium);
+  border-end-end-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.pv-codeblock {
+  max-inline-size: 100%;
+  margin: 0;
+  padding: var(--space-4);
+  overflow: auto;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.pv-spec {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  font: 400 0.8125rem/1.25rem var(--md-ref-typeface-mono);
+}
+
+.pv-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+/* --- Utilidades de grid, fila y pila ------------------------------------- */
+
+.pv-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--pv-grid-min, 220px)), 1fr)
+  );
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.pv-layout-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  min-inline-size: 0;
+}
+
+.pv-layout-stack {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.pv-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Formas decorativas y demo de movimiento ------------------------------ */
+
+.pv-shape {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  --m3-shape-color: var(--md-sys-color-primary);
+  opacity: 0.2;
+  transition:
+    transform var(--md-sys-motion-spatial-default),
+    opacity var(--md-sys-motion-effects-fast);
+}
+
+.pv-shape--tertiary {
+  --m3-shape-color: var(--md-sys-color-tertiary);
+}
+
+.pv-motion-demo {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.pv-motion-demo__track {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: 96px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container);
+}
+
+.pv-motion-demo .pv-shape {
+  position: static;
+  opacity: 0.9;
+  --m3-shape-size: 48px;
+}
+
+.pv-motion-demo__fade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast);
+}
+
+.pv-motion-demo:hover .pv-motion-demo__fade,
+.pv-motion-demo__fade:focus-visible {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+/* --- Footer --------------------------------------------------------------- */
+
+.pv-footer {
+  --pv-safe-start: env(safe-area-inset-left, 0px);
+  --pv-safe-end: env(safe-area-inset-right, 0px);
+  margin-block-start: var(--space-8);
+  padding-block: var(--space-5)
+    calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  padding-inline: max(var(--space-4), var(--pv-safe-start))
+    max(var(--space-4), var(--pv-safe-end));
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface-variant);
+  box-sizing: border-box;
+}
+
+[dir="rtl"] .pv-footer {
+  --pv-safe-start: env(safe-area-inset-right, 0px);
+  --pv-safe-end: env(safe-area-inset-left, 0px);
+}
+
+.pv-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  max-inline-size: var(--pv-max-width);
+  margin-inline: auto;
+  padding-inline: var(--md-sys-layout-margin);
+  box-sizing: border-box;
+}
+
+.pv-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
+}
+
+.pv-footer a:hover {
+  background: color-mix(in oklab, var(--md-sys-color-primary) 8%, transparent);
+}
+
+.pv-footer a:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* --- Breakpoints ---------------------------------------------------------- */
+
+@media (width >= 600px) {
+  .pv-toc {
+    max-inline-size: var(--pv-max-width);
+    margin-inline: auto;
+    padding-inline: var(--md-sys-layout-margin);
+    padding-block-start: var(--space-4);
+  }
+}
+
+@media (width < 600px) {
+  .pv-brand__text,
+  .pv-topnav__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pv-topnav__link {
+    padding-inline: 0;
+    inline-size: 48px;
+  }
+
+  .pv-topbar {
+    padding-inline: max(var(--space-5), var(--pv-safe-start))
+      max(var(--space-5), var(--pv-safe-end));
+  }
+
+  .pv-title--hero {
+    font-size: var(--md-sys-typescale-display-small-size);
+    line-height: var(--md-sys-typescale-display-small-line);
+    letter-spacing: var(--md-sys-typescale-display-small-tracking);
+  }
+
+  .pv-toc {
+    padding-inline: var(--md-sys-layout-margin);
+    padding-block-start: var(--space-4);
+  }
+
+  .pv-frame {
+    padding: var(--space-3);
+  }
+}
+
+@media (width >= 1600px) {
+  .pv-shell {
+    grid-template-columns: 260px minmax(0, var(--pv-max-width));
+    justify-content: center;
+    align-items: start;
+    padding-inline: var(--space-5);
+  }
+
+  /* Sin índice utilizable (o embebido) no se reserva la columna lateral. */
+  .pv-shell[data-toc="none"],
+  html[data-embedded] .pv-shell {
+    grid-template-columns: minmax(0, var(--pv-max-width));
+  }
+
+  .pv-toc {
+    position: sticky;
+    inset-block-start: calc(var(--pv-topbar-height) + var(--space-4));
+    margin: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container-low);
+  }
+
+  .pv-toc ul {
+    display: grid;
+    gap: var(--space-1);
+    margin-block-start: var(--space-3);
+  }
+
+  .pv-toc a {
+    display: flex;
+    inline-size: 100%;
+    border-color: transparent;
+    border-start-start-radius: var(--md-sys-shape-corner-full);
+    box-sizing: border-box;
+  }
+
+  .pv-toc a:hover {
+    border-start-start-radius: var(--md-sys-shape-corner-medium);
+  }
+
+  .pv-content {
+    margin: 0;
+  }
+}
+
+/* --- Movimiento expresivo por interacción -------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .pv-hero:hover .pv-shape,
+  .pv-hero:focus-within .pv-shape {
+    transform: rotate(12deg) scale(1.06);
+  }
+
+  .pv-motion-demo:hover .pv-shape,
+  .pv-motion-demo:focus-within .pv-shape {
+    transform: translateX(var(--space-5)) rotate(45deg) scale(1.15);
+  }
+}
+
+/* --- Modo embebido (iframe de la galería) -------------------------------- */
+
+html[data-embedded]  .pv-topbar,
+html[data-embedded]  .pv-toc,
+html[data-embedded]  .pv-footer,
+html[data-embedded]  .skip-link {
+  display: none;
+}
+
+html[data-embedded]  .pv-shell {
+  display: block;
+}
+
+html[data-embedded]  .pv-content {
+  margin-inline: auto;
+}
+
+/* --- Accesibilidad: movimiento, contraste y colores forzados ------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-topbar,
+  .pv-brand,
+  .pv-topnav__link,
+  .pv-theme-toggle,
+  .pv-theme-toggle[aria-pressed] .pv-theme-toggle__icon,
+  .pv-toc,
+  .pv-toc a,
+  .pv-footer,
+  .pv-footer a,
+  .pv-shape,
+  .pv-motion-demo,
+  .pv-motion-demo .pv-motion-demo__fade {
+    transition-property: none;
+    animation: none;
+  }
+
+  .pv-shape,
+  .pv-theme-toggle[aria-pressed] .pv-theme-toggle__icon {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .pv-topbar,
+  .pv-footer,
+  .pv-toc {
+    border-color: CanvasText;
+  }
+
+  .pv-topbar a:focus-visible,
+  .pv-toc a:focus-visible,
+  .pv-footer a:focus-visible,
+  .pv-brand:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .pv-shape {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .pv-topbar {
+    border-block-end-color: var(--md-sys-color-outline);
+  }
+
+  .pv-topnav__link,
+  .pv-toc a {
+    border-color: var(--md-sys-color-outline);
+  }
+
+  .pv-topbar a:focus-visible,
+  .pv-toc a:focus-visible,
+  .pv-footer a:focus-visible {
+    outline-width: 4px;
+  }
+}

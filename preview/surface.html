@@ -81,6 +81,8 @@
         color: var(--md-sys-color-on-surface-variant);
       }
     </style>
+    <link rel="stylesheet" href="preview.css" />
+    <script src="preview-shell.js"></script>
       <link rel="stylesheet" href="../src/contrast.css" />
       <link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/icons.woff2" as="font" type="font/woff2" crossorigin />
@@ -88,13 +90,37 @@
     <link rel="stylesheet" href="reflow.css" />
   </head>
   <body>
-    <main>
-      <header>
-        <p class="m3-type-label-large" style="color: var(--md-sys-color-primary)">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="pv-topbar" data-pv-chrome>
+      <a class="pv-brand" href="../preview.html">
+        <span class="pv-brand__mark" aria-hidden="true">M3</span>
+        <span class="pv-brand__text">Material 3 Expressive</span>
+      </a>
+      <nav class="pv-topnav" aria-label="Sitio de la demo">
+        <a class="pv-topnav__link" href="../gallery.html" aria-label="Galería">
+          <span class="m3-icon" aria-hidden="true">grid_view</span>
+          <span class="pv-topnav__label">Galería</span>
+        </a>
+        <a class="pv-topnav__link" href="../preview.html" aria-label="Inicio">
+          <span class="m3-icon" aria-hidden="true">home</span>
+          <span class="pv-topnav__label">Inicio</span>
+        </a>
+      </nav>
+      <button class="pv-theme-toggle m3-icon-button" type="button" data-pv-theme
+        aria-label="Modo oscuro" aria-pressed="true">
+        <span class="pv-theme-toggle__icon" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div class="pv-shell">
+      <nav class="pv-toc" data-pv-toc data-pv-chrome aria-label="En esta página"></nav>
+      <main id="contenido" class="pv-content" tabindex="-1">
+      <header class="pv-page-header">
+        <p class="m3-type-label-large pv-eyebrow" style="color: var(--md-sys-color-primary)">
           Foundations · Material 3 Expressive
         </p>
-        <h1 class="m3-type-headline-medium m3-type--emphasized">Superficie</h1>
-        <p class="m3-type-body-large">
+        <h1 class="m3-type-headline-medium m3-type--emphasized pv-title">Superficie</h1>
+        <p class="m3-type-body-large pv-lead">
           La primitiva de superficie que usan sheets, diálogos, tarjetas, menús, snackbar y
           navigation drawer: seis niveles tonales con su sombra, seis roles de color, borde y
           forma. El nivel cambia tono y sombra a la vez, así que la jerarquía no depende solo de
@@ -487,6 +513,15 @@
         </p>
       </section>
     </main>
+  </div>
+    <footer class="pv-footer" data-pv-chrome>
+      <nav aria-label="Enlaces del proyecto">
+        <a href="../gallery.html">Galería</a>
+        <a href="../preview.html">Inicio</a>
+        <a href="../preview/canonical.html">Layouts canónicos</a>
+      </nav>
+    </footer>
+
       <script defer src="preview-a11y.js"></script>
   </body>
 </html>

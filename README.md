@@ -44,6 +44,9 @@ con cualquier servidor estático:
 - `gallery.html`: layout **list-detail** con los 40 componentes agrupados por
   categoría, buscador, un único iframe reutilizado y deep links `#c-<id>`.
 - `preview/<componente>.html`: la demo completa de ese componente.
+- Las previews comparten `preview/preview.css` y `preview/preview-shell.js`
+  (tema persistente, índice «En esta página» y modo embebido `?embed=1` para
+  la galería); `preview/visual.html` es el fixture aislado de capturas.
 
 Los previews self-hostean Material Symbols, Roboto Flex y Roboto Mono en
 `preview/fonts/` (subconjunto latin y solo los iconos usados). El paquete **no**
@@ -1109,8 +1112,8 @@ npm run size        # presupuestos de CSS, JS y tarball
 npm run test:ci     # Playwright: Chromium, Firefox y WebKit
 ```
 
-- **164** pruebas unitarias · **448** en `test:ci` (4 omitidos) · **207** de
-  comportamiento en Chromium + **15** capturas en `test:visual`.
+- **171** pruebas unitarias · **590** en `test:ci` (4 omitidos) · **269** de
+  comportamiento en Chromium + **15** capturas en `test:visual` (284 en total).
 - Playwright 1.66; `validate:html`, `lint:css` y la suite visual requieren
   Node 22.22+. El paquete CSS sigue funcionando en Node 18.
 - CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta

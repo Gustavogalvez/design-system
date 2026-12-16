@@ -70,6 +70,12 @@
         min-inline-size: 0;
       }
 
+      @media (width >= 600px) {
+        .pv-content > section .row {
+          padding-inline-start: var(--space-5);
+        }
+      }
+
       .stack {
         display: grid;
         gap: var(--space-3);
@@ -198,6 +204,8 @@
         );
       }
     </style>
+    <link rel="stylesheet" href="preview.css" />
+    <script src="preview-shell.js"></script>
       <link rel="stylesheet" href="../src/contrast.css" />
       <link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/icons.woff2" as="font" type="font/woff2" crossorigin />
@@ -205,11 +213,35 @@
     <link rel="stylesheet" href="reflow.css" />
   </head>
   <body>
-    <main class="page">
-      <header>
-        <p class="m3-type-label-large eyebrow">Acciones · Material 3 Expressive</p>
-        <h1 class="m3-type-headline-medium m3-type--emphasized">Split button</h1>
-        <p class="m3-type-body-large lede">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="pv-topbar" data-pv-chrome>
+      <a class="pv-brand" href="../preview.html">
+        <span class="pv-brand__mark" aria-hidden="true">M3</span>
+        <span class="pv-brand__text">Material 3 Expressive</span>
+      </a>
+      <nav class="pv-topnav" aria-label="Sitio de la demo">
+        <a class="pv-topnav__link" href="../gallery.html" aria-label="Galería">
+          <span class="m3-icon" aria-hidden="true">grid_view</span>
+          <span class="pv-topnav__label">Galería</span>
+        </a>
+        <a class="pv-topnav__link" href="../preview.html" aria-label="Inicio">
+          <span class="m3-icon" aria-hidden="true">home</span>
+          <span class="pv-topnav__label">Inicio</span>
+        </a>
+      </nav>
+      <button class="pv-theme-toggle m3-icon-button" type="button" data-pv-theme
+        aria-label="Modo oscuro" aria-pressed="true">
+        <span class="pv-theme-toggle__icon" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div class="pv-shell">
+      <nav class="pv-toc" data-pv-toc data-pv-chrome aria-label="En esta página"></nav>
+      <main id="contenido" class="pv-content" tabindex="-1">
+      <header class="pv-page-header">
+        <p class="m3-type-label-large eyebrow pv-eyebrow">Acciones · Material 3 Expressive</p>
+        <h1 class="m3-type-headline-medium m3-type--emphasized pv-title">Split button</h1>
+        <p class="m3-type-body-large lede pv-lead">
           Acción principal más un menú de acciones relacionadas. La etiqueta
           reusa <code>.m3-button</code>; la flecha es un botón propio que mide
           48 × 40 en las tallas pequeñas y un cuadrado de la altura en las
@@ -1160,6 +1192,15 @@
         </p>
       </section>
     </main>
+  </div>
+    <footer class="pv-footer" data-pv-chrome>
+      <nav aria-label="Enlaces del proyecto">
+        <a href="../gallery.html">Galería</a>
+        <a href="../preview.html">Inicio</a>
+        <a href="../preview/canonical.html">Layouts canónicos</a>
+      </nav>
+    </footer>
+
 
     <script type="module">
       import { initAllMenus } from "../src/behaviors/menu.js";

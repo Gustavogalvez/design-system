@@ -11,11 +11,7 @@
     <link rel="stylesheet" href="../src/index.css" />
     <style>
       html {
-        color-scheme: dark;
         background: var(--md-sys-color-surface);
-      }
-      [data-mode="light"] {
-        color-scheme: light;
       }
       body {
         margin: 0;
@@ -104,6 +100,8 @@
         gap: var(--space-2);
       }
     </style>
+    <link rel="stylesheet" href="preview.css" />
+    <script src="preview-shell.js"></script>
       <link rel="stylesheet" href="../src/contrast.css" />
       <link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/icons.woff2" as="font" type="font/woff2" crossorigin />
@@ -111,11 +109,35 @@
     <link rel="stylesheet" href="reflow.css" />
   </head>
   <body>
-    <main class="page">
-      <header>
-        <p class="m3-type-label-large">Material 3 Expressive · Movimiento</p>
-        <h1 class="m3-type-display-small">Springs y fallback</h1>
-        <p class="m3-type-body-large">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="pv-topbar" data-pv-chrome>
+      <a class="pv-brand" href="../preview.html">
+        <span class="pv-brand__mark" aria-hidden="true">M3</span>
+        <span class="pv-brand__text">Material 3 Expressive</span>
+      </a>
+      <nav class="pv-topnav" aria-label="Sitio de la demo">
+        <a class="pv-topnav__link" href="../gallery.html" aria-label="Galería">
+          <span class="m3-icon" aria-hidden="true">grid_view</span>
+          <span class="pv-topnav__label">Galería</span>
+        </a>
+        <a class="pv-topnav__link" href="../preview.html" aria-label="Inicio">
+          <span class="m3-icon" aria-hidden="true">home</span>
+          <span class="pv-topnav__label">Inicio</span>
+        </a>
+      </nav>
+      <button class="pv-theme-toggle m3-icon-button" type="button" data-pv-theme
+        aria-label="Modo oscuro" aria-pressed="true">
+        <span class="pv-theme-toggle__icon" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div class="pv-shell">
+      <nav class="pv-toc" data-pv-toc data-pv-chrome aria-label="En esta página"></nav>
+      <main id="contenido" class="pv-content" tabindex="-1">
+      <header class="pv-page-header">
+        <p class="m3-type-label-large pv-eyebrow">Material 3 Expressive · Movimiento</p>
+        <h1 class="m3-type-display-small pv-title">Springs y fallback</h1>
+        <p class="m3-type-body-large pv-lead">
           Las curvas <code>linear()</code> se generan desde damping/stiffness de
           Compose Material3 1.5. Si el navegador no soporta <code>linear()</code>,
           el paquete conserva el fallback <code>cubic-bezier</code>.
@@ -125,7 +147,14 @@
           <a class="m3-button m3-button--text" href="./typography.html">Tipografía</a>
           <a class="m3-button m3-button--text" href="./schemes.html">Esquemas</a>
         </nav>
-      </header>
+              <div class="pv-motion-demo" data-pv-motion-demo>
+          <div class="pv-motion-demo__track">
+            <span class="pv-shape pv-motion-demo__shape m3-shape m3-shape--burst" aria-hidden="true"></span>
+          </div>
+          <p class="m3-type-body-medium">Hover o foco: el motivo usa <code>spatial-default</code>; el enlace compara un cambio de color con <code>effects-fast</code>.</p>
+          <a class="pv-motion-demo__fade" href="#springs">Ver spring espacial</a>
+        </div>
+</header>
 
       <section class="demo" data-motion-demo aria-labelledby="springs">
         <div class="row">
@@ -152,6 +181,15 @@
         </p>
       </section>
     </main>
+  </div>
+    <footer class="pv-footer" data-pv-chrome>
+      <nav aria-label="Enlaces del proyecto">
+        <a href="../gallery.html">Galería</a>
+        <a href="../preview.html">Inicio</a>
+        <a href="../preview/canonical.html">Layouts canónicos</a>
+      </nav>
+    </footer>
+
 
     <script>
       const root = document.documentElement;

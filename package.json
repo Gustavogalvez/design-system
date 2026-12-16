@@ -64,8 +64,8 @@
     "release:check": "npm test && npm run lint:js && npm run lint:css && npm run size && npm run test:ci && publint --strict && npm pack --dry-run",
     "prepublishOnly": "npm run release:check",
     "size": "node scripts/size-budget.mjs",
-    "lint:js": "eslint src scripts",
-    "lint:css": "stylelint \"src/**/*.css\""
+    "lint:js": "eslint src scripts preview/*.js",
+    "lint:css": "stylelint \"src/**/*.css\" \"preview/*.css\""
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

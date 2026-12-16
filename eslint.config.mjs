@@ -15,4 +15,18 @@ export default [
       "no-useless-assignment": "error",
     },
   },
+  {
+    files: ["preview/**/*.js"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "script",
+    },
+    rules: {
+      "no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
+      "no-useless-assignment": "error",
+    },
+  },
 ];

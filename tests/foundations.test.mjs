@@ -286,19 +286,24 @@ const galleryHtml = readFileSync(
   new URL("../gallery.html", import.meta.url),
   "utf8",
 );
+const galleryCss = readFileSync(
+  new URL("../preview/gallery.css", import.meta.url),
+  "utf8",
+);
+const gallerySource = `${galleryHtml}\n${galleryCss}`;
 
 test("la galería consume los tokens de layout y no duplica sus medidas", () => {
-  assert.match(galleryHtml, /gap:\s*var\(--md-sys-layout-gap\)/);
-  assert.match(galleryHtml, /padding:\s*var\(--md-sys-layout-margin\)/);
+  assert.match(gallerySource, /gap:\s*var\(--md-sys-layout-gap\)/);
+  assert.match(gallerySource, /padding:\s*var\(--md-sys-layout-margin\)/);
   assert.match(
-    galleryHtml,
+    gallerySource,
     /var\(--md-sys-layout-pane-fixed\)\s+minmax\(0,\s*1fr\)/,
   );
-  assert.match(galleryHtml, /@media \(width >= 840px\)/);
-  assert.match(galleryHtml, /@media \(width < 840px\)/);
-  assert.doesNotMatch(galleryHtml, /--pane:\s*360px/);
-  assert.doesNotMatch(galleryHtml, /--gap:\s*24px/);
-  assert.doesNotMatch(galleryHtml, /--pad:\s*24px/);
+  assert.match(gallerySource, /@media \(width >= 840px\)/);
+  assert.match(gallerySource, /@media \(width < 840px\)/);
+  assert.doesNotMatch(gallerySource, /--pane:\s*360px/);
+  assert.doesNotMatch(gallerySource, /--gap:\s*24px/);
+  assert.doesNotMatch(gallerySource, /--pad:\s*24px/);
 });
 
 test("la galería permite desactivar el atajo / de una sola tecla", () => {
