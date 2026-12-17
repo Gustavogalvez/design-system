@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Snackbar — M3 Expressive</title>
 
 
@@ -79,7 +79,10 @@
       .demo-grid {
         display: grid;
         gap: var(--space-4);
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        grid-template-columns: repeat(
+          auto-fit,
+          minmax(min(100%, 344px), 1fr)
+        );
       }
 
       .demo-figure {

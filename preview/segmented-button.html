@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Segmented button — M3 Expressive</title>
 
 
@@ -379,7 +379,7 @@
           </div>
 
           <div class="density-row">
-            <span class="m3-type-label-medium note">Densidad −1 · alto 36 · target 44</span>
+            <span class="m3-type-label-medium note">Densidad −1 · alto 36 · target 48</span>
             <div
               class="m3-segmented-button m3-segmented-button--density-1"
               role="group"
@@ -410,7 +410,7 @@
           </div>
 
           <div class="density-row">
-            <span class="m3-type-label-medium note">Densidad −2 · alto 32 · target 40</span>
+            <span class="m3-type-label-medium note">Densidad −2 · alto 32 · target 48</span>
             <div
               class="m3-segmented-button m3-segmented-button--density-2"
               role="group"
@@ -441,7 +441,7 @@
           </div>
 
           <div class="density-row">
-            <span class="m3-type-label-medium note">Densidad −3 · alto 28 · target 36</span>
+            <span class="m3-type-label-medium note">Densidad −3 · alto 28 · target 48</span>
             <div
               class="m3-segmented-button m3-segmented-button--density-3"
               role="group"
@@ -535,12 +535,11 @@
         </div>
         <p class="m3-type-body-medium note">
           El kit publica <code>Density</code> 0 · −1 · −2 · −3: el contenedor baja
-          4 px por paso y el target lo acompaña, porque el hueco de 4 px por
-          arriba y abajo no cambia. El radio de los extremos es la mitad del alto
-          (20 · 18 · 16 · 14) y el texto sigue en <code>label-large</code>. A −3 el
-          target queda en 36: es lo que publica el kit, por debajo de los 48
-          recomendados y por encima de los 24 que exige WCAG 2.2. Por eso es
-          opt-in para interfaces densas.
+          4 px por paso (40 · 36 · 32 · 28) y el <code>::after</code> de cada
+          segmento mantiene el target en 48 en los cuatro pasos, por encima de
+          los 24 que exige WCAG 2.2. El radio de los extremos es la mitad del
+          alto (20 · 18 · 16 · 14) y el texto sigue en
+          <code>label-large</code>.
         </p>
       </section>
 

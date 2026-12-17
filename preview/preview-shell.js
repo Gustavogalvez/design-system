@@ -145,9 +145,27 @@
     syncToggles();
   }
 
+  function syncTopbarHeight() {
+    var bar = document.querySelector(".pv-topbar");
+    if (!bar) return;
+    var apply = function () {
+      var height = Math.ceil(bar.getBoundingClientRect().height);
+      if (height > 0) {
+        root.style.setProperty("--pv-topbar-height", height + "px");
+      }
+    };
+    apply();
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(apply).observe(bar);
+    } else {
+      window.addEventListener("resize", apply);
+    }
+  }
+
   function start() {
     bindToggles();
     buildToc();
+    syncTopbarHeight();
     root.dataset.mode = mode;
   }
 

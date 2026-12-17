@@ -83,6 +83,7 @@
   /* Se dimensiona al texto y se limita en ancho. El máximo no corrige la
      posición: para eso está `src/behaviors/tooltip.js`. */
   inline-size: max-content;
+  min-inline-size: min(40px, calc(100dvw - 2 * var(--space-4)));
   max-inline-size: min(
     var(--m3-tooltip-max-inline-size),
     calc(100dvw - 2 * var(--space-4))

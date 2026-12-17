@@ -3,6 +3,36 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+### Corregido
+
+- Demo `/preview`: revisión de las 48 vistas con correcciones de geometría,
+  estados y contenido M3 Expressive. `canonical` mantiene altura en supporting
+  pane compacto; `motion` conserva las cajas dentro del track en LTR/RTL y
+  reinicia con Repetir/Standard; `drag-handle` redondea la hoja; `density`
+  conecta segmented y acota field/select; `time-picker` refluye a 200 %,
+  revierte al cancelar, expone ARIA del modal y acepta etiquetas localizadas.
+- Shell y demos: TOC alineado y compacto horizontal, topbar medido con
+  `ResizeObserver`, safe areas en contenido y galería, `viewport-fit=cover` en
+  las 48 páginas, portada con rutas accesibles en footer y galería con título
+  sin truncar y targets de 48. `tabs` centra la pestaña inicial, `menu` resuelve
+  Escape por foco y evita el auto-open desalineado, drawer y hojas nacen con
+  foco correcto, y las maquetas estáticas de hojas quedan `inert`.
+- Componentes: foco tonal de field en `primary`, progress wavy lineal animado,
+  tooltip con ancho mínimo 40 y centrado RTL en bordes, carousel full-screen
+  sin gap, toolbar vertical flotante 64×168 y anillo de navigation bar interior.
+- Documentación: CONFORMANCE acota loading indicator indeterminado y la fase
+  estática del wavy circular; demos y guías alineadas con targets, elevaciones y
+  copy vigentes.
+
+### Verificación
+
+- `npm test` → 172/172; `npm run test:ci` → 628 pasan, 4 omitidos (632);
+  `npm run test:visual` → 15 capturas + 283 Chromium (298); `validate:html`
+  (9 warnings) y `size` (CSS 192,4/200 KiB · JS 83,1/84 KiB · npm 364,9/400 KiB
+  · 106 ficheros) en verde; captura `tp-dial-320.png` regenerada.
+
 ## 0.21.0 — 2026-12-16
 
 ### Corregido

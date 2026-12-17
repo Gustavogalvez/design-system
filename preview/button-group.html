@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Button group — M3 Expressive</title>
 
 
@@ -265,8 +265,8 @@
           <code>Button type = Icon</code> en el kit: cuatro icon buttons con la
           misma separación. El hueco lo pone el contenedor, así que cualquier
           hijo de la talla correcta lo hereda; la conexión de
-          <code>.m3-icon-button</code> (radios compartidos) no está cubierta, ver
-          informe.
+          <code>.m3-icon-button</code> (radios compartidos) no está cubierta por
+          el paquete.
         </p>
       </section>
 
@@ -300,10 +300,18 @@
           >
             <span class="m3-button__label">Día</span>
           </button>
-          <button class="m3-button m3-button--filled" type="button">
+          <button
+            class="m3-button m3-button--filled"
+            type="button"
+            aria-pressed="false"
+          >
             <span class="m3-button__label">Semana</span>
           </button>
-          <button class="m3-button m3-button--filled" type="button">
+          <button
+            class="m3-button m3-button--filled"
+            type="button"
+            aria-pressed="false"
+          >
             <span class="m3-button__label">Mes</span>
           </button>
         </div>

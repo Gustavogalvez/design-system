@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Date picker — M3 Expressive</title>
 
 
@@ -922,10 +922,11 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">320 px</h2>
         <p class="m3-type-body-medium muted">
           A 320 px la tarjeta ocupa el ancho disponible sin desbordar: los
-          paddings bajan a 8 y el hueco entre columnas a 4. La cabecera envuelve
+          paddings bajan a 8 y el hueco entre columnas a 8. La cabecera envuelve
           y la fecha conserva <code>headline-large</code>. A 200 % de zoom el
-          ancho efectivo se reduce aún más y el texto envuelve; la rejilla
-          encoge con él en lugar de crear scroll horizontal.
+          ancho efectivo se reduce aún más y el texto envuelve; la rejilla de
+          328 px mantiene su mínimo y scrollea en horizontal dentro de la
+          tarjeta, nunca la página.
         </p>
         <div class="demo-phone">
       <div class="m3-date-picker" id="dp-phone" data-date-picker data-year="2026" data-month="12" data-date="2026-12-17" role="group" aria-labelledby="dp-phone-label" aria-describedby="dp-phone-selected">
@@ -1015,7 +1016,7 @@
         </div>
       </div>
         </div>
-        <p class="caption">caja de 320 px · misma tarjeta · sin scroll horizontal</p>
+        <p class="caption">caja de 320 px · misma tarjeta · scroll horizontal interno de la rejilla</p>
       </section>
 
       <section>

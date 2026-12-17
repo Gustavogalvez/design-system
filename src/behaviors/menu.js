@@ -180,6 +180,7 @@ export function initMenu(root) {
   }
 
   let open = false;
+  let fitFrame = 0;
   let documentListening = false;
 
   function attachDocumentListeners() {
@@ -279,6 +280,13 @@ export function initMenu(root) {
        ventanas de 320 y el alto de 20 ítems se sale por abajo. Los fallbacks
        de CSS solo voltean, no encogen. */
     fitToViewport();
+    /* En el primer popover del documento el anclaje puede asentarse en el
+       siguiente frame; se recalcula una vez antes de darlo por colocado. */
+    if (fitFrame) cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(() => {
+      fitFrame = 0;
+      if (open) fitToViewport();
+    });
 
     if (focus) focusItem(focusLast ? "last" : 0);
   }
@@ -290,12 +298,14 @@ export function initMenu(root) {
      porque quitar el estilo a mitad de la transición cancelaría la entrada. El
      `translate` de colocación ya está retirado cuando se llama. */
   function layoutBox() {
-    const rect = menu.getBoundingClientRect();
+    const style = getComputedStyle(menu);
     const width = menu.offsetWidth;
     const height = menu.offsetHeight;
+    /* Fuerza el cálculo del anclaje antes de medir: en el primer popover del
+       documento la caja podía leerse todavía sin `position-area`. */
+    menu.getBoundingClientRect();
+    const rect = menu.getBoundingClientRect();
     let { left, top } = rect;
-
-    const style = getComputedStyle(menu);
     if (style.transform !== "none") {
       const m = new DOMMatrixReadOnly(style.transform);
       /* La entrada solo escala y desplaza. Con rotación o reflejo el rect ya no
@@ -356,10 +366,15 @@ export function initMenu(root) {
 
     let dy = 0;
     if (room > 0 && !submenu) {
-      const targetTop = useAbove
-        ? triggerRect.top - gap - rect.height
-        : triggerRect.bottom + gap;
-      dy = targetTop - rect.top;
+      /* Con anchor positioning el navegador ya voltea el bloque con
+         `position-try-fallbacks`; recalcular `targetTop` aquí duplicaba el
+         desplazamiento si la primera medición llegaba antes del anclaje. */
+      if (!supportsAnchor) {
+        const targetTop = useAbove
+          ? triggerRect.top - gap - rect.height
+          : triggerRect.bottom + gap;
+        dy = targetTop - rect.top;
+      }
     } else if (submenu) {
       /* En Firefox el popup se mide contra el padre sin su `translate`:
          se alinea al ítem antes de corregir el viewport. */
@@ -407,6 +422,10 @@ export function initMenu(root) {
     closeChildren();
 
     open = false;
+    if (fitFrame) {
+      cancelAnimationFrame(fitFrame);
+      fitFrame = 0;
+    }
     const openIndex = OPEN.indexOf(controller);
     if (openIndex !== -1) OPEN.splice(openIndex, 1);
     trigger.setAttribute("aria-expanded", "false");
@@ -658,21 +677,35 @@ export function initMenu(root) {
   }
 
   function onDocumentKeyDown(event) {
-    if (!open || event.key !== "Escape") return;
-    /* Solo el menú abierto más profundo del documento consume el Escape; el
-       padre queda abierto y el siguiente Escape lo cierra. Filtrar por
-       documento evita que un menú de un iframe robe el Escape del padre. */
+    if (!open || event.key !== "Escape" || event.defaultPrevented) return;
+    /* El Escape pertenece al menú que contiene el foco; si el foco está fuera
+       del top layer, al abierto más profundo. Sin esto, con varios menús
+       abiertos a la vez, cerrar uno ajeno movía el foco a otro disparador. */
     const doc = menu.ownerDocument;
-    const deepest = [...OPEN].reverse().find((entry) => entry.menu.ownerDocument === doc);
-    if (deepest !== controller) return;
+    const openInDoc = [...OPEN].reverse().filter(
+      (entry) => entry.menu.ownerDocument === doc,
+    );
+    const focused = openInDoc.find(
+      (entry) =>
+        entry.menu.contains(doc.activeElement) ||
+        entry.trigger.contains(doc.activeElement),
+    );
+    const owner = focused ?? openInDoc[0];
+    if (owner !== controller) return;
     event.preventDefault();
-    event.stopPropagation();
+    /* Cada menú abierto enlaza su propio keydown en document: stopPropagation
+       no frena a los demás listeners del mismo target. */
+    event.stopImmediatePropagation();
     closeMenu();
   }
 
   // Si el popover se cierra por otra vía (hidePopover externo), sincroniza.
   function onToggle(event) {
     if (event.newState !== "closed" || !open) return;
+    if (fitFrame) {
+      cancelAnimationFrame(fitFrame);
+      fitFrame = 0;
+    }
     closeChildren();
     open = false;
     const openIndex = OPEN.indexOf(controller);
@@ -710,6 +743,10 @@ export function initMenu(root) {
     },
     destroy() {
       if (open) closeMenu({ returnFocus: false });
+      if (fitFrame) {
+        cancelAnimationFrame(fitFrame);
+        fitFrame = 0;
+      }
       clearTimeout(typeTimer);
 
       trigger.removeEventListener("click", onTriggerClick);

@@ -32,9 +32,25 @@ test("el índice de scroll parte del mínimo de la columna", () => {
 });
 
 test("el CSS del scroll usa 100×120, slot 52 y snap centrado", () => {
-  assert.match(css, /\.m3-time-picker__scroll-field\s*\{[^}]*inline-size:\s*100px[^}]*block-size:\s*120px/s);
+  assert.match(
+    css,
+    /\.m3-time-picker__scroll-field\s*\{[^}]*inline-size:\s*100px[^}]*block-size:\s*var\(--m3-time-picker-scroll-height\)/s,
+  );
   assert.match(css, /\.m3-time-picker__scroll-list\s*\{[^}]*scroll-snap-type:\s*y mandatory/s);
-  assert.match(css, /\.m3-time-picker__scroll-option\s*\{[^}]*block-size:\s*52px/s);
+  assert.match(
+    css,
+    /\.m3-time-picker__scroll-option\s*\{[^}]*block-size:\s*var\(--m3-time-picker-scroll-slot\)/s,
+  );
+  assert.match(css, /52px \+ var\(--m3-time-picker-scroll-extra\) \* 5/);
+  assert.match(css, /120px \+ var\(--m3-time-picker-scroll-extra\) \* 7\.5/);
+  assert.match(
+    css,
+    /--m3-time-picker-scroll-extra:\s*max\(0px,\s*1rem - 16px\)/,
+  );
+  assert.match(
+    css,
+    /padding-block:\s*calc\(\s*\(var\(--m3-time-picker-scroll-height\) - var\(--m3-time-picker-scroll-slot\)\) \/\s*2\s*\)/s,
+  );
   assert.match(css, /scroll-snap-align:\s*center/);
   assert.match(
     css,

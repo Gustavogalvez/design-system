@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Tabs — M3 Expressive</title>
 
 
@@ -675,7 +675,7 @@
         <div class="frame" dir="rtl" lang="ar">
           <div class="m3-tabs">
             <div class="m3-tabs__scroller">
-              <div class="m3-tabs__list" role="tablist" aria-label="أقسام الحساب">
+              <div class="m3-tabs__list" role="tablist" data-m3-tabs aria-label="أقسام الحساب">
                 <button type="button" class="m3-tabs__tab" role="tab" aria-selected="false">
                   <span class="m3-tabs__icon">
                     <span class="m3-icon m3-icon--24" aria-hidden="true">home</span>
@@ -759,7 +759,8 @@
       const demo = document.querySelector("#tabs-demo");
       const state = document.querySelector("#tabs-demo-state");
 
-      demo.addEventListener("m3-tab-change", (event) => {
+      document.addEventListener("m3-tab-change", (event) => {
+        const tablist = event.target;
         const { tab, previousTab } = event.detail;
         // El glifo relleno es la tercera señal de selección y el CSS no puede
         // moverlo: en un conjunto real, el autor lo cambia al seleccionar. Sin
@@ -770,8 +771,10 @@
           if (icon) icon.classList.toggle("m3-icon--filled", filled);
         }
 
-        const label = tab.querySelector(".m3-tabs__label");
-        state.textContent = `Seleccionada: ${label ? label.textContent.trim() : tab.id}`;
+        if (tablist instanceof Element && tablist.closest("#tabs-demo")) {
+          const label = tab.querySelector(".m3-tabs__label");
+          state.textContent = `Seleccionada: ${label ? label.textContent.trim() : tab.id}`;
+        }
       });
     </script>
       <script defer src="preview-a11y.js"></script>

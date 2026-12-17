@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark" data-m3-density="0">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Densidad — M3 Expressive</title>
 
     <link rel="icon" href="data:," />
@@ -72,7 +72,7 @@
 
       .control select {
         max-inline-size: 100%;
-        min-block-size: 40px;
+        min-block-size: 3rem;
         padding-inline: var(--space-3);
         border: 1px solid var(--md-sys-color-outline);
         border-radius: var(--md-sys-shape-corner-extra-small);
@@ -85,6 +85,10 @@
         display: grid;
         gap: var(--space-5);
         min-inline-size: 0;
+      }
+
+      .sample .m3-field {
+        max-inline-size: 480px;
       }
 
       .sample {
@@ -244,7 +248,7 @@
           <div class="sample">
             <h3>Segmented button</h3>
             <div
-              class="m3-segmented-button m3-segmented-button--wrap"
+              class="m3-segmented-button m3-segmented-button--wrap m3-segmented-button--density-1"
               role="group"
               aria-label="Ordenar por"
               data-selection="single"
@@ -273,7 +277,8 @@
             </div>
             <p class="m3-type-body-small hint">
               La densidad local de un componente
-              (<code>.m3-segmented-button--density-1</code>) gana a la global.
+              (<code>.m3-segmented-button--density-1</code>) gana a la global;
+              este grupo la aplica y conserva el target de 48.
             </p>
           </div>
         </div>
@@ -291,8 +296,23 @@
 
     <script type="module">
       import { initAllMenus } from "../src/behaviors/menu.js";
+      import { initAllSegmentedButtons } from "../src/behaviors/segmented-button.js";
 
       initAllMenus();
+      initAllSegmentedButtons();
+
+      /* Solo demo: el behavior hace roving; el consumidor mantiene aria-pressed. */
+      for (const group of document.querySelectorAll("[data-selection]")) {
+        group.addEventListener("click", (event) => {
+          const segment = event.target.closest(".m3-segmented-button__segment");
+          if (!segment || segment.disabled || !group.contains(segment)) return;
+          for (const other of group.querySelectorAll(
+            ".m3-segmented-button__segment",
+          )) {
+            other.setAttribute("aria-pressed", String(other === segment));
+          }
+        });
+      }
 
       const select = document.querySelector("#densidad");
       const estado = document.querySelector("#estado");

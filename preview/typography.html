@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Tipografía — M3 Expressive</title>
 
 
@@ -338,6 +338,11 @@
           cirílico, griego, hebreo) quedan en 1; birmano y telugu suben a 1,3 y
           nastaliq (urdu) a 2. El valor se recalcula en cada elemento con
           <code>:lang()</code>, incluso dentro de un documento en otro idioma.
+        </p>
+        <p class="hint m3-type-body-medium">
+          Las muestras no latinas (árabe, birmano y urdu) usan la fuente del
+          sistema cuando el subconjunto local de Roboto Flex no tiene esos
+          glifos; en producción se sirve la fuente elegida por el consumidor.
         </p>
         <div class="lang-grid">
           <article class="lang-card" data-lang-sample="es">

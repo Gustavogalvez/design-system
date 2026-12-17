@@ -162,7 +162,9 @@
 .m3-navigation-bar__destination:focus-visible .m3-navigation-bar__icon {
   border-radius: var(--md-sys-shape-corner-full);
   outline: 3px solid var(--md-sys-color-primary);
-  outline-offset: 1px;
+  /* Dentro del indicador: a 320 con cinco destinos el anillo exterior se
+     recortaba en los dos extremos del marco con overflow: clip. */
+  outline-offset: -3px;
 }
 
 .m3-navigation-bar__destination:active::after {

@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Movimiento — M3 Expressive</title>
 
 
@@ -61,30 +61,32 @@
         background: var(--md-sys-color-primary);
       }
       .box--fast {
-        translate: 0 0;
-        transition: translate var(--md-sys-motion-spatial-fast);
+        inset-inline-start: 16px;
+        transition: inset-inline-start var(--md-sys-motion-spatial-fast);
       }
       .box--default {
         inset-block-start: 24px;
-        inset-inline-start: 40%;
-        translate: 0 0;
-        transition: translate var(--md-sys-motion-spatial-default);
+        inset-inline-start: calc(40% - 20px);
+        transition: inset-inline-start var(--md-sys-motion-spatial-default);
       }
       .box--slow {
         inset-block-start: 24px;
-        inset-inline-start: auto;
-        inset-inline-end: 16px;
-        translate: 0 0;
-        transition: translate var(--md-sys-motion-spatial-slow);
+        inset-inline-start: calc(100% - 56px);
+        transition: inset-inline-start var(--md-sys-motion-spatial-slow);
       }
       .demo.is-running .box--fast {
-        translate: 160px 0;
+        inset-inline-start: calc(100% - 56px);
       }
       .demo.is-running .box--default {
-        translate: 120px 0;
+        inset-inline-start: calc(60% - 20px);
       }
       .demo.is-running .box--slow {
-        translate: -160px 0;
+        inset-inline-start: 16px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .box {
+          transition: none;
+        }
       }
       .meta {
         color: var(--md-sys-color-on-surface-variant);
@@ -163,7 +165,7 @@
             <span class="m3-icon" aria-hidden="true">play_arrow</span>
             <span class="m3-button__label">Repetir</span>
           </button>
-          <button class="m3-button m3-button--tonal" type="button" data-motion-standard>
+          <button class="m3-button m3-button--tonal" type="button" data-motion-standard aria-pressed="false">
             <span class="m3-button__label">Standard</span>
           </button>
         </div>
@@ -196,10 +198,14 @@
       const demo = document.querySelector("[data-motion-demo]");
       const readout = document.querySelector("[data-motion-readout]");
       const replay = () => {
+        const boxes = demo.querySelectorAll(".box");
         demo.classList.remove("is-running");
-        requestAnimationFrame(() => {
-          demo.classList.add("is-running");
-        });
+        /* Reset computed positions without animating, then let the next class
+           change start the spatial transitions again from the initial state. */
+        for (const box of boxes) box.style.transition = "none";
+        void demo.offsetWidth;
+        for (const box of boxes) box.style.removeProperty("transition");
+        demo.classList.add("is-running");
       };
       document.querySelector("[data-motion-replay]").addEventListener("click", replay);
       const renderReadout = () => {
@@ -208,13 +214,17 @@
         const effects = style.getPropertyValue("--md-sys-motion-effects-fast").trim();
         readout.textContent = `spatial-fast: ${spatial} · effects-fast: ${effects}`;
       };
-      document.querySelector("[data-motion-standard]").addEventListener("click", () => {
+      const standard = document.querySelector("[data-motion-standard]");
+      standard.addEventListener("click", () => {
         if (root.dataset.motionScheme === "standard") {
           delete root.dataset.motionScheme;
+          standard.setAttribute("aria-pressed", "false");
         } else {
           root.dataset.motionScheme = "standard";
+          standard.setAttribute("aria-pressed", "true");
         }
         renderReadout();
+        replay();
       });
       renderReadout();
     </script>

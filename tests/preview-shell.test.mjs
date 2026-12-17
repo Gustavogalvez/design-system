@@ -141,6 +141,11 @@ test("preview/*.css no usan colores literales ni propiedades físicas", () => {
 test("las páginas migradas cumplen el contrato del shell", () => {
   for (const name of migratedPages) {
     const html = preview(name);
+    assert.match(
+      html,
+      /<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" \/>/,
+      name,
+    );
     assert.ok(html.includes('<link rel="stylesheet" href="preview.css" />'), name);
     assert.ok(html.includes('<script src="preview-shell.js"></script>'), name);
     assert.doesNotMatch(html, /\?v=/, name);
@@ -164,6 +169,14 @@ test("la portada consume el shell y conserva sus hooks", () => {
   assert.doesNotMatch(html, /\?v=/);
   assert.match(html, /data-landing-theme data-pv-theme/);
   assert.match(html, /class="top-nav"/);
+  for (const href of [
+    "./preview/typography.html",
+    "./preview/density.html",
+    "./preview/schemes.html",
+    "./preview/motion.html",
+  ]) {
+    assert.ok(html.includes(`href="${href}"`), `falta enlace a ${href}`);
+  }
   assert.match(html, /<strong>23<\/strong><span>behaviors<\/span>/);
   for (const hook of [
     "data-landing-hero",
@@ -177,6 +190,7 @@ test("la portada consume el shell y conserva sus hooks", () => {
   ]) {
     assert.ok(html.includes(hook), `falta ${hook} en la portada`);
   }
+  assert.match(html, /content="width=device-width, initial-scale=1, viewport-fit=cover"/);
   assert.match(html, /m3-type-axis--grade-high/);
   assert.match(html, /m3-type-axis--width-wide/);
   assert.match(html, /class="stats m3-grid pv-grid--flush"/);
@@ -207,4 +221,15 @@ test("la galería usa el shell de tema y conserva su contrato", () => {
 test("preview/visual.html sigue siendo el fixture aislado", () => {
   const html = preview("visual.html");
   assert.doesNotMatch(html, /preview\.css|landing\.css|gallery\.css|preview-shell\.js/);
+  assert.match(html, /viewport-fit=cover/);
+});
+
+test("el shell reserva safe areas y el topbar no realimenta su altura mínima", () => {
+  const css = read("preview/preview.css");
+  const gallery = read("preview/gallery.css");
+  assert.match(css, /--pv-safe-start:\s*env\(safe-area-inset-left/);
+  assert.match(css, /\[dir="rtl"\]\s*\.pv-content\s*\{[^}]*safe-area-inset-right/s);
+  assert.match(css, /\.pv-topbar\s*\{[^}]*min-block-size:\s*64px/s);
+  assert.match(gallery, /padding-block:\s*max\(var\(--md-sys-layout-margin\),\s*env\(safe-area-inset-top/s);
+  assert.match(gallery, /padding-block:\s*max\(var\(--md-sys-layout-margin\),\s*env\(safe-area-inset-top[^;]*\)\s*max\(var\(--md-sys-layout-margin\),\s*env\(safe-area-inset-bottom/s);
 });

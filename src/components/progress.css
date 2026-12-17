@@ -245,6 +245,7 @@
 }
 
 .m3-progress--wavy .m3-progress__track {
+  --m3-progress-wave-shift: -40px;
   block-size: 10px;
   border-radius: 0;
   -webkit-mask-image: var(--m3-progress-wave-mask);
@@ -253,11 +254,24 @@
   mask-size: 40px 10px;
   -webkit-mask-repeat: repeat-x;
   mask-repeat: repeat-x;
+  animation: m3-progress-wave 1s linear infinite;
 }
 
 .m3-progress--wavy .m3-progress__track:has(> progress:indeterminate) {
+  --m3-progress-wave-shift: -20px;
   -webkit-mask-size: 20px 10px;
   mask-size: 20px 10px;
+}
+
+@keyframes m3-progress-wave {
+  from {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+  to {
+    -webkit-mask-position: var(--m3-progress-wave-shift) 0;
+    mask-position: var(--m3-progress-wave-shift) 0;
+  }
 }
 
 .m3-progress--wavy .m3-progress__bar {
@@ -431,6 +445,10 @@
     inline-size: 40%;
     animation: m3-progress-pulse calc(var(--m3-progress-cycle) * 1.5) ease-in-out
       infinite !important;
+  }
+
+  .m3-progress--wavy .m3-progress__track {
+    animation: none !important;
   }
 
   .m3-progress--circular:has(> progress:indeterminate) .m3-progress__ring-active {

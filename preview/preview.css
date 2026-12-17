@@ -43,7 +43,7 @@ body {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-block-size: var(--pv-topbar-height);
+  min-block-size: 64px;
   padding-inline: max(var(--space-4), var(--pv-safe-start))
     max(var(--space-4), var(--pv-safe-end));
   padding-block-start: env(safe-area-inset-top, 0px);
@@ -64,7 +64,7 @@ body {
   align-items: center;
   gap: var(--space-3);
   flex: 0 1 auto;
-  min-inline-size: 0;
+  min-inline-size: 48px;
   min-block-size: 48px;
   color: var(--md-sys-color-on-surface);
   text-decoration: none;
@@ -182,15 +182,23 @@ body {
 }
 
 .pv-content {
+  --pv-safe-start: env(safe-area-inset-left, 0px);
+  --pv-safe-end: env(safe-area-inset-right, 0px);
   display: block;
   inline-size: 100%;
   max-inline-size: var(--pv-max-width);
   margin-inline: auto;
-  padding-inline: var(--md-sys-layout-margin);
+  padding-inline: max(var(--md-sys-layout-margin), var(--pv-safe-start))
+    max(var(--md-sys-layout-margin), var(--pv-safe-end));
   padding-block: var(--space-5) var(--space-8);
   min-inline-size: 0;
   box-sizing: border-box;
   overflow-wrap: break-word;
+}
+
+[dir="rtl"] .pv-content {
+  --pv-safe-start: env(safe-area-inset-right, 0px);
+  --pv-safe-end: env(safe-area-inset-left, 0px);
 }
 
 /* Ritmo del documento: los bloques que no son secciones (notas, rejillas de
@@ -222,8 +230,15 @@ body {
 }
 
 .pv-toc {
+  --pv-safe-start: env(safe-area-inset-left, 0px);
+  --pv-safe-end: env(safe-area-inset-right, 0px);
   min-inline-size: 0;
   box-sizing: border-box;
+}
+
+[dir="rtl"] .pv-toc {
+  --pv-safe-start: env(safe-area-inset-right, 0px);
+  --pv-safe-end: env(safe-area-inset-left, 0px);
 }
 
 .pv-toc:empty {
@@ -595,9 +610,11 @@ code {
 
 @media (width >= 600px) {
   .pv-toc {
+    inline-size: 100%;
     max-inline-size: var(--pv-max-width);
     margin-inline: auto;
-    padding-inline: var(--md-sys-layout-margin);
+    padding-inline: max(var(--md-sys-layout-margin), var(--pv-safe-start))
+      max(var(--md-sys-layout-margin), var(--pv-safe-end));
     padding-block-start: var(--space-4);
   }
 }
@@ -631,8 +648,28 @@ code {
   }
 
   .pv-toc {
-    padding-inline: var(--md-sys-layout-margin);
+    padding-inline: max(var(--md-sys-layout-margin), var(--pv-safe-start))
+      max(var(--md-sys-layout-margin), var(--pv-safe-end));
     padding-block-start: var(--space-4);
+  }
+
+  /* En compacto el índice es una sola fila horizontal: con texto al 200 % un
+     bloque envolvente de 894 px dejaba el título de la página fuera del primer
+     viewport. El padding del scrollport deja respirar el anillo de foco. */
+  .pv-toc ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-block: calc(var(--space-2) - var(--space-1-5))
+      calc(var(--space-1-5) * -1);
+    margin-inline: calc(var(--space-1-5) * -1);
+    padding-block: var(--space-1-5);
+    padding-inline: var(--space-1-5);
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+
+  .pv-toc li {
+    flex: none;
   }
 
   .pv-frame {
@@ -658,7 +695,9 @@ code {
     position: sticky;
     inset-block-start: calc(var(--pv-topbar-height) + var(--space-4));
     margin: 0;
-    padding: var(--space-4);
+    padding-block: var(--space-4);
+    padding-inline: max(var(--space-4), var(--pv-safe-start))
+      max(var(--space-4), var(--pv-safe-end));
     border: 1px solid var(--md-sys-color-outline-variant);
     border-radius: var(--md-sys-shape-corner-large);
     background: var(--md-sys-color-surface-container-low);

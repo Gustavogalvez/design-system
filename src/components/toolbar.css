@@ -4,7 +4,7 @@
 
    - Docked: ocupa todo el ancho, esquinas rectas, alto 64. Va al fondo de la
      ventana y agrupa acciones globales que se repiten entre páginas.
-   - Floating: píldora de alto 64, CornerFull y elevación 3. Agrupa acciones
+   - Floating: píldora de alto 64, CornerFull y elevación 2. Agrupa acciones
      contextuales y flota sobre el contenido donde el consumidor la coloque.
 
    El contenedor no tiene interacción propia: los estados viven en los
@@ -113,7 +113,7 @@
      extremo.
      `100dvw` incluye el grosor de una barra de scroll clásica: si está visible,
      el hueco útil es ~15 menor y el margen baja de 16 a 8,5 (la sombra de nivel
-     3 pierde 2,5 por lado). No desborda: `100%` manda antes. Medido con
+     2 pierde 2,5 por lado). No desborda: `100%` manda antes. Medido con
      `scrollbar-gutter: stable` a 320 (305 útiles). */
   max-inline-size: min(
     100%,
@@ -127,6 +127,11 @@
      fondo en claro y 1,06:1 en oscuro, así que la elevación es el separador.
      Sobrescribible por el consumidor (`--m3-toolbar-elevation: level-0`). */
   --m3-toolbar-elevation: var(--md-sys-elevation-level-2);
+}
+
+/* La vertical flotante es la píldora del kit: 64 × 168 con tres acciones. */
+.m3-toolbar--floating.m3-toolbar--vertical {
+  padding-block: var(--m3-toolbar-floating-inset);
 }
 
 /* --- Variante vibrant (color) --------------------------------------------

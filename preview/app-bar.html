@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>App bar — M3 Expressive</title>
 
 
@@ -359,16 +359,17 @@
           <div class="notes m3-type-body-medium">
             <p>
               En reposo el contenedor es <code>surface</code>; al desplazar pasa a
-              <code>surface-container</code>, sin sombra: es la variante
-              <em>On-scroll</em> del kit. La transición es
+              <code>surface-container</code>. La variante <em>On-scroll</em> del
+              kit ya aplica elevación nivel 2 por defecto
+              (<code>--m3-app-bar-scrolled-elevation</code>); la transición es
               <code>effects default</code> (200 ms) sobre color y sombra, sin
               <code>all</code>: la altura no se anima.
             </p>
             <p>
-              Quien venga de la tabla de Compose
-              (<code>OnScrollContainerElevation</code> = Level2) sube la sombra
-              con <code>--m3-app-bar-scrolled-elevation:
-              var(--md-sys-elevation-level-2)</code>; el color no cambia.
+              El override de <code>--m3-app-bar-scrolled-elevation</code> sirve
+              para cambiar el nivel por defecto; en esta demo es no-op porque
+              nivel 2 ya es el valor de <code>--scrolled</code>. El color no
+              cambia.
             </p>
           </div>
         </div>

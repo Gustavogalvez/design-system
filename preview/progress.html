@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Progress indicator — Material 3 Expressive</title>
 
 
@@ -14,17 +14,10 @@
       body {
         padding: clamp(1.5rem, 5vw, 3rem);
       }
-      .pv-page {
-        display: grid;
-        gap: clamp(2rem, 5vw, 3rem);
-        max-width: 960px;
-        margin-inline: auto;
-      }
-      .pv-page > section {
-        display: grid;
-        gap: var(--space-4);
-        padding-top: var(--space-6);
-        border-top: 1px solid var(--md-sys-color-outline-variant);
+      .pv-content > section {
+        margin-block-start: var(--space-7);
+        padding-block-start: var(--space-6);
+        border-block-start: 1px solid var(--md-sys-color-outline-variant);
       }
       .pv-intro {
         display: grid;

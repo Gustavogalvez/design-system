@@ -2,7 +2,7 @@
 <html lang="es" data-mode="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>FAB — M3 Expressive</title>
 
 
@@ -481,10 +481,16 @@
           </div>
         </div>
 
-        <pre class="demo-code"><code>.mi-fab-dock {
+        <pre class="demo-code"><code>:root {
+  --mi-fab-safe-inline: env(safe-area-inset-right, 0px);
+}
+[dir="rtl"] {
+  --mi-fab-safe-inline: env(safe-area-inset-left, 0px);
+}
+.mi-fab-dock {
   position: fixed;
   inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
-  inset-inline-end: calc(16px + env(safe-area-inset-right, 0px));
+  inset-inline-end: calc(16px + var(--mi-fab-safe-inline));
   z-index: var(--z-overlay);
 }
 
@@ -575,13 +581,14 @@
           </div>
         </div>
 
-        <div class="demo-panel" dir="rtl" lang="ar">
+        <div class="demo-panel" dir="rtl">
           <p class="m3-type-body-medium muted">
             RTL: la caja y el icono están centrados; el dock usa
-            <code>inset-inline-end</code> y cae a la izquierda. El icono
-            direccional se espeja con <code>m3-fab__icon--mirror</code>.
+            <code>inset-inline-end</code> con safe area intercambiada y cae a la
+            izquierda. El icono direccional se espeja con
+            <code>m3-fab__icon--mirror</code>.
           </p>
-          <div class="stage stage--tight" style="background: var(--md-sys-color-surface-container-low)">
+          <div class="stage stage--tight" lang="ar" style="background: var(--md-sys-color-surface-container-low)">
             <div class="cell">
               <button class="m3-fab m3-fab--small" type="button" aria-label="إضافة عنصر">
                 <span class="m3-icon" aria-hidden="true">add</span>
@@ -593,7 +600,7 @@
               <button class="m3-fab" type="button" aria-label="كتابة رسالة">
                 <span class="m3-icon" aria-hidden="true">edit</span>
               </button>
-              <span class="caption"><strong>medium</strong><br />56</span>
+              <span class="caption"><strong>default</strong><br />56</span>
             </div>
 
             <div class="cell">
