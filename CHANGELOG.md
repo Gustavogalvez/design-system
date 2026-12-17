@@ -15,6 +15,11 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ### Corregido
 
+- Progress indicator lineal: con `attr()` tipado el lineal determinado (plano y
+  wavy) separa activo y pista con el hueco de 4 dp y dibuja la pista con remates
+  redondeados; la pista acompaña la transición de valor en Chromium/WebKit y se
+  refleja en RTL. Sin `attr()` el lineal plano mantiene el fallback nativo sin
+  hueco y el wavy la máscara sobre la pista completa.
 - Progress indicator wavy: la pista lineal queda recta y el anillo circular liso;
   solo el indicador activo se ondula. El wavy lineal crece a 10/14 px según el
   grosor, el stop vuelve a mostrarse en determinado (oculto en indeterminado) y

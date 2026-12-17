@@ -834,15 +834,16 @@ dirección de la máscara/degradado si no se usa `dir`). El
 stop es un círculo de 4 px visible en el lineal determinado (también wavy) y
 oculto en indeterminado y circular. La variante `--wavy` es Expressive:
 
-- Lineal: no cambia el marcado. La pista es recta y solo el activo se ondula,
-  con una onda de 40 px (20 px en indeterminado), 3 dp de amplitud y el grosor
-  configurado; el alto total suma `2 × amplitud` (10 dp con 4 dp de grosor,
-  14 dp con 8 dp). En determinado, `attr()` tipado lee `value`/`max` y dibuja
-  la pista recta después del activo con el hueco de 4 dp; sin `attr()` cae a
-  una máscara sobre la pista completa. En indeterminado la pista se parte
-  alrededor del segmento activo con huecos de 4 dp. En RTL la máscara y el
-  degradado de la pista invierten su dirección; con `attr()` los extremos de la
-  pista recta son rectos (no `CornerFull`).
+- Lineal: no cambia el marcado. En determinado, `attr()` tipado lee
+  `value`/`max` y dibuja la pista tras el activo con el hueco de 4 dp y remates
+  redondeados, tanto en plano como en wavy; sin `attr()` el lineal plano
+  mantiene el relleno nativo sobre la pista continua sin hueco y el wavy cae a
+  una máscara sobre la pista completa. En la variante wavy la pista es recta y
+  solo el activo se ondula, con una onda de 40 px (20 px en indeterminado),
+  3 dp de amplitud y el grosor configurado; el alto total suma `2 × amplitud`
+  (10 dp con 4 dp de grosor, 14 dp con 8 dp). En indeterminado la pista se
+  parte alrededor del segmento activo con huecos de 4 dp. En RTL la máscara, el
+  degradado de la pista y los centros de sus remates redondeados se invierten.
 - Circular: la pista es un `<circle>` liso de radio 22 y el activo exige un
   `<path>` con la silueta ondulada en el `d` y `pathLength="100"` (el `d` no se
   puede definir en CSS con soporte fiable). La caja pasa a 48 dp, con 1,6 dp de
@@ -851,13 +852,13 @@ oculto en indeterminado y circular. La variante `--wavy` es Expressive:
 
 El contrato circular sigue siendo `--m3-progress-value` sincronizado con
 `value`/`max`. En Chromium/WebKit el lineal determinado entra desde 0 al pasar
-de indeterminado y, en wavy con `attr()`, la pista anima con la misma curva;
-Firefox no interpola el ancho del pseudo nativo y el cambio de valor salta. En
-circular indeterminado la pista complementa al arco con los huecos y gira con
-él. Sin `@property` el indeterminado lineal cae a un segmento fijo que pulsa, con la
-pista partida en el mismo tramo. Sin `mask-image` el wavy lineal pierde la onda
-y queda una barra plana; el hueco de 4 dp del lineal plano sigue siendo una
-limitación de `<progress>` nativo.
+de indeterminado y, en lineal con `attr()` (plano y wavy), la pista anima con
+la misma curva; Firefox no interpola el ancho del pseudo nativo y el cambio de
+valor salta. En circular indeterminado la pista complementa al arco con los
+huecos y gira con él. Sin `@property` el indeterminado lineal cae a un segmento
+fijo que pulsa, con la pista partida en el mismo tramo. Sin `mask-image` el
+wavy lineal pierde la onda y queda una barra plana; sin `attr()` tipado el
+lineal plano pierde el hueco de 4 dp.
 
 #### Formas
 
@@ -1131,7 +1132,7 @@ npm run size        # presupuestos de CSS, JS y tarball
 npm run test:ci     # Playwright: Chromium, Firefox y WebKit
 ```
 
-- **174** pruebas unitarias · **635** en `test:ci` (4 omitidos) · **284** de
+- **175** pruebas unitarias · **635** en `test:ci` (4 omitidos) · **284** de
   comportamiento en Chromium + **15** capturas en `test:visual` (299 en total).
 - Playwright 1.66; `validate:html`, `lint:css` y la suite visual requieren
   Node 22.22+. El paquete CSS sigue funcionando en Node 18.
