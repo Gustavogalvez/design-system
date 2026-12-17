@@ -234,6 +234,69 @@ test("el stop mide 4 px, el lineal tiene inset 4 px y las variables de color est
   );
 });
 
+test("el lineal determinado dibuja la pista tras el hueco con remates redondeados usando attr()", () => {
+  assert.match(
+    css,
+    /@supports \(width:\s*calc\(attr\(value type\(<number>\)\) \* 1%\)\)\s*\{\s*\.m3-progress--linear \.m3-progress__bar:not\(:indeterminate\)\s*\{[^}]*--m3-progress-linear-ratio:/s,
+    "las variables de valor deben aplicarse a todo lineal determinado, no solo al wavy",
+  );
+  assert.match(
+    css,
+    /--m3-progress-linear-track-radius:\s*calc\(var\(--m3-progress-thickness\) \/ 2\)/,
+  );
+  assert.match(
+    css,
+    /--m3-progress-linear-track-start:\s*calc\(\s*var\(--m3-progress-linear-p\)\s*\+\s*var\(--m3-progress-linear-gap\)\s*\)/s,
+  );
+  assert.match(
+    css,
+    /--m3-progress-linear-cap-start-x:\s*calc\(\s*var\(--m3-progress-linear-track-start\)\s*\+\s*var\(--m3-progress-linear-track-radius\)\s*\)/s,
+  );
+  assert.match(
+    css,
+    /--m3-progress-linear-cap-end-x:\s*calc\(\s*100% - var\(--m3-progress-linear-track-radius\)\s*\)/s,
+  );
+  const rules = css.match(
+    /\.m3-progress--linear \.m3-progress__bar:not\(:indeterminate\)\s*\{[^}]*\}/gs,
+  );
+  assert.ok(rules && rules.length > 0, "falta la regla de pista lineal determinada");
+  const body = rules.join("\n");
+  assert.match(body, /background-image:/);
+  assert.match(
+    body,
+    /radial-gradient\(\s*circle at var\(--m3-progress-linear-cap-start-x\) 50%,/s,
+  );
+  assert.match(
+    body,
+    /radial-gradient\(\s*circle at var\(--m3-progress-linear-cap-end-x\) 50%,/s,
+  );
+  assert.match(
+    body,
+    /linear-gradient\(\s*var\(--m3-progress-gradient-direction\),\s*transparent 0\s*calc\(\s*var\(--m3-progress-linear-track-start\)\s*\+\s*var\(--m3-progress-linear-track-radius\)\s*\),\s*var\(--m3-progress-track-color\)\s*calc\(\s*var\(--m3-progress-linear-track-start\)\s*\+\s*var\(--m3-progress-linear-track-radius\)\s*\)\s*calc\(100% - var\(--m3-progress-linear-track-radius\)\),\s*transparent calc\(100% - var\(--m3-progress-linear-track-radius\)\) 100%\s*\)/s,
+  );
+  assert.match(
+    css,
+    /\.m3-progress--linear:dir\(rtl\) \.m3-progress__bar:not\(:indeterminate\)\s*\{[^}]*--m3-progress-linear-cap-start-x:\s*calc\(\s*100% - var\(--m3-progress-linear-track-start\)\s*-\s*var\(--m3-progress-linear-track-radius\)\s*\)[^}]*--m3-progress-linear-cap-end-x:\s*var\(--m3-progress-linear-track-radius\)/s,
+  );
+  assert.match(
+    css,
+    /@supports selector\(::-webkit-progress-value\)\s*\{[^}]*\.m3-progress--linear \.m3-progress__bar:not\(:indeterminate\)\s*\{[^}]*transition:\s*--m3-progress-linear-ratio var\(--md-sys-motion-spatial-default\)/s,
+  );
+  assert.match(
+    css,
+    /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.m3-progress--linear \.m3-progress__bar\s*\{\s*transition:\s*none !important;/,
+  );
+  assert.match(
+    css,
+    /@media \(forced-colors: active\)[\s\S]*?\.m3-progress--linear \.m3-progress__bar:not\(:indeterminate\)\s*\{\s*background:\s*Canvas;/,
+  );
+  assert.doesNotMatch(
+    css,
+    /\.m3-progress--linear\.m3-progress--wavy \.m3-progress__bar:not\(:indeterminate\)\s*\{[^}]*--m3-progress-linear-p:/s,
+    "la geometría de pista determina no puede quedar limitada al wavy",
+  );
+});
+
 test("el wavy circular tiene pista lisa y activo de 240 puntos, 9 ondas y 1,6 px de amplitud", () => {
   const activePaths = [
     ...html.matchAll(

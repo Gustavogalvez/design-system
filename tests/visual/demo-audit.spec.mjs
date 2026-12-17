@@ -778,6 +778,68 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
     };
   });
   expect(progress.attrSupport).toBe(true);
+  const flatGeometry = await page.evaluate(async () => {
+    const bar = document.querySelector("#pv-linear-25");
+    const root = bar.closest(".m3-progress");
+    root.style.setProperty("--m3-progress-thickness", "8px");
+    bar
+      .closest(".m3-progress__track")
+      .querySelector(".m3-progress__stop").style.visibility = "hidden";
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+    const style = getComputedStyle(bar);
+    return {
+      active: style.color,
+      track: style.backgroundImage
+        .match(/rgba?\([^)]+\)/g)
+        .find((color) => !/^rgba?\(0,\s*0,\s*0,\s*0\)$/.test(color)),
+      height: bar.getBoundingClientRect().height,
+    };
+  });
+  expect(flatGeometry.height).toBe(8);
+  const flatLinearImage = decodePng(
+    await page.locator("#pv-linear-25").screenshot(),
+  );
+  const flatLinearActive = columnRange(
+    flatLinearImage,
+    parseRgb(flatGeometry.active),
+  );
+  const flatLinearTrack = columnRange(
+    flatLinearImage,
+    parseRgb(flatGeometry.track),
+  );
+  expect(flatLinearActive.min).toBeLessThanOrEqual(1);
+  expect(flatLinearActive.max).toBeGreaterThan(flatLinearImage.width * 0.18);
+  expect(flatLinearActive.max).toBeLessThan(flatLinearImage.width * 0.32);
+  const flatLinearGap =
+    flatLinearTrack.min - flatLinearActive.max - 1;
+  expect(flatLinearGap).toBeGreaterThanOrEqual(2);
+  expect(flatLinearGap).toBeLessThanOrEqual(6);
+  const flatLinearTrackRgb = parseRgb(flatGeometry.track);
+  const flatLinearColumnHeight = (x) => {
+    let count = 0;
+    for (let y = 0; y < flatLinearImage.height; y++) {
+      if (matchesColor(flatLinearImage.at(x, y), flatLinearTrackRgb, 30)) {
+        count += 1;
+      }
+    }
+    return count;
+  };
+  const flatLinearTrackMiddle = flatLinearColumnHeight(
+    Math.min(flatLinearImage.width - 1, flatLinearTrack.min + 12),
+  );
+  const flatLinearTrackCap = flatLinearColumnHeight(flatLinearTrack.min + 1);
+  expect(flatLinearTrackMiddle).toBeGreaterThanOrEqual(7);
+  expect(flatLinearTrackCap).toBeLessThanOrEqual(flatLinearTrackMiddle - 1);
+  await page.evaluate(() => {
+    const bar = document.querySelector("#pv-linear-25");
+    bar.closest(".m3-progress").style.removeProperty("--m3-progress-thickness");
+    const stop = bar
+      .closest(".m3-progress__track")
+      .querySelector(".m3-progress__stop");
+    stop.style.visibility = "";
+  });
   expect(progress.inset).toBe("4px");
   expect(progress.wavyTrackHeight).toBe(10);
   expect(progress.wavyBarHeight).toBe(10);
@@ -953,14 +1015,18 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
       ".m3-progress--linear.m3-progress--wavy .m3-progress__bar",
     );
     const indTrack = document.querySelector("#pv-linear-ind").closest(".m3-progress__track");
+    const flatBar = document.querySelector("#pv-linear-25");
     const result = {
       wavyBar: getComputedStyle(wavyBar).backgroundImage,
+      flatBar: getComputedStyle(flatBar).backgroundImage,
       indMask: getComputedStyle(indTrack, "::before").maskImage,
     };
     document.documentElement.dir = "ltr";
     return result;
   });
   expect(rtl.wavyBar).toContain("to left");
+  expect(rtl.flatBar).toContain("to left");
+  expect(rtl.flatBar).toContain("calc(100%");
   expect(rtl.indMask).toContain("to left");
   const rtlColors = await page.evaluate(() => {
     document.documentElement.dir = "rtl";
@@ -970,8 +1036,10 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
     track.querySelector(".m3-progress__stop").style.visibility = "hidden";
     const bar = document.querySelector("#pv-wavy-60");
     const style = getComputedStyle(bar);
-    const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
-    return { active: style.color, track: colors[colors.length - 1] };
+    return {
+      active: style.color,
+      track: style.backgroundImage.match(/rgba?\([^)]+\)/g).find((color) => !/^rgba?\(0,\s*0,\s*0,\s*0\)$/.test(color)),
+    };
   });
   const rtlBar = decodePng(
     await page.locator("#pv-wavy-60").screenshot(),
@@ -1062,8 +1130,7 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
   });
   const zeroColors = await page.evaluate(() => {
     const style = getComputedStyle(document.querySelector("#pv-wavy-60"));
-    const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
-    return colors[colors.length - 1];
+    return style.backgroundImage.match(/rgba?\([^)]+\)/g).find((color) => !/^rgba?\(0,\s*0,\s*0,\s*0\)$/.test(color));
   });
   const zeroBar = decodePng(await page.locator("#pv-wavy-60").screenshot());
   const zeroPixel = zeroBar.at(1, Math.floor(zeroBar.height / 2));
@@ -1128,15 +1195,20 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
   await page.setViewportSize({ width: 600, height: 900 });
   const transition = await page.evaluate(() => {
     const style = getComputedStyle(document.querySelector("#pv-wavy-60"));
+    const flatStyle = getComputedStyle(document.querySelector("#pv-linear-25"));
     return {
       webkitProgress: CSS.supports("selector(::-webkit-progress-value)"),
       property: style.transitionProperty,
       duration: style.transitionDuration,
+      flatProperty: flatStyle.transitionProperty,
+      flatDuration: flatStyle.transitionDuration,
     };
   });
   if (transition.webkitProgress) {
     expect(transition.property).toContain("--m3-progress-linear-ratio");
     expect(parseFloat(transition.duration)).toBeGreaterThan(0);
+    expect(transition.flatProperty).toContain("--m3-progress-linear-ratio");
+    expect(parseFloat(transition.flatDuration)).toBeGreaterThan(0);
     const smoothStyle = await page.addStyleTag({
       content: `
         #pv-wavy-60 { transition: none !important; }
@@ -1177,8 +1249,10 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
       const midColors = await page.evaluate(() => {
         const bar = document.querySelector("#pv-wavy-60");
         const style = getComputedStyle(bar);
-        const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
-        return { active: style.color, track: colors[colors.length - 1] };
+        return {
+          active: style.color,
+          track: style.backgroundImage.match(/rgba?\([^)]+\)/g).find((color) => !/^rgba?\(0,\s*0,\s*0,\s*0\)$/.test(color)),
+        };
       });
       const midBar = decodePng(
         await page.locator("#pv-wavy-60").screenshot(),
@@ -1195,6 +1269,8 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
   } else {
     expect(transition.property).not.toContain("--m3-progress-linear-ratio");
     expect(parseFloat(transition.duration)).toBe(0);
+    expect(transition.flatProperty).not.toContain("--m3-progress-linear-ratio");
+    expect(parseFloat(transition.flatDuration)).toBe(0);
     await page.evaluate(async () => {
       const bar = document.querySelector("#pv-wavy-60");
       const track = bar.closest(".m3-progress__track");
@@ -1206,8 +1282,10 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
     const jumpedColors = await page.evaluate(() => {
       const bar = document.querySelector("#pv-wavy-60");
       const style = getComputedStyle(bar);
-      const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
-      return { active: style.color, track: colors[colors.length - 1] };
+      return {
+        active: style.color,
+        track: style.backgroundImage.match(/rgba?\([^)]+\)/g).find((color) => !/^rgba?\(0,\s*0,\s*0,\s*0\)$/.test(color)),
+      };
     });
     const jumpedBar = decodePng(
       await page.locator("#pv-wavy-60").screenshot(),
@@ -1230,11 +1308,10 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
       requestAnimationFrame(() => requestAnimationFrame(resolve)),
     );
     const style = getComputedStyle(bar);
-    const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
     return {
       ratio: parseFloat(style.getPropertyValue("--m3-progress-linear-ratio")),
       active: style.color,
-      track: colors[colors.length - 1],
+      track: style.backgroundImage.match(/rgba?\([^)]+\)/g).find((color) => !/^rgba?\(0,\s*0,\s*0,\s*0\)$/.test(color)),
     };
   });
   expect(smallMax.ratio).toBeCloseTo(0.5, 2);
@@ -1312,8 +1389,10 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
       const stateColors = await page.evaluate(() => {
         const bar = document.querySelector("#pv-wavy-ind");
         const style = getComputedStyle(bar);
-        const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
-        return { active: style.color, track: colors[colors.length - 1] };
+        return {
+          active: style.color,
+          track: style.backgroundImage.match(/rgba?\([^)]+\)/g).find((color) => !/^rgba?\(0,\s*0,\s*0,\s*0\)$/.test(color)),
+        };
       });
       const stateBar = decodePng(
         await page.locator("#pv-wavy-ind").screenshot(),
@@ -1366,8 +1445,10 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
     const jumpedStateColors = await page.evaluate(() => {
       const bar = document.querySelector("#pv-wavy-ind");
       const style = getComputedStyle(bar);
-      const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
-      return { active: style.color, track: colors[colors.length - 1] };
+      return {
+        active: style.color,
+        track: style.backgroundImage.match(/rgba?\([^)]+\)/g).find((color) => !/^rgba?\(0,\s*0,\s*0,\s*0\)$/.test(color)),
+      };
     });
     const jumpedStateBar = decodePng(
       await page.locator("#pv-wavy-ind").screenshot(),
