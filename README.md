@@ -4,7 +4,7 @@
 [![npm](https://img.shields.io/npm/v/@gustavogalveza/design-system.svg)](https://www.npmjs.com/package/@gustavogalveza/design-system)
 [![Licencia](https://img.shields.io/badge/licencia-MIT%20%2B%20Apache--2.0-blue.svg)](#licencia)
 
-**Versión actual: 0.21.0.** Implementación independiente y **no oficial** de
+**Versión actual: 0.22.0.** Implementación independiente y **no oficial** de
 Material 3 Expressive en CSS, HTML nativo y behaviors ESM opcionales. Sin
 runtime obligatorio, sin framework y sin dependencias.
 
