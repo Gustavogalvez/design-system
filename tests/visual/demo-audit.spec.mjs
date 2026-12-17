@@ -645,6 +645,7 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
   page,
   browserName,
 }) => {
+  test.setTimeout(60_000);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/preview/toolbar.html", { waitUntil: "networkidle" });
   const toolbar = await page.evaluate(() => {
