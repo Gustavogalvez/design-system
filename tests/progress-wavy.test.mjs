@@ -226,7 +226,11 @@ test("el stop mide 4 px, el lineal tiene inset 4 px y las variables de color est
   );
   assert.match(
     css,
-    /--m3-progress-linear-p:\s*calc\(var\(--m3-progress-linear-ratio\) \* 100%\)/,
+    /--m3-progress-linear-p:\s*calc\(\s*var\(--m3-progress-linear-ratio\) \* 100cqw\s*\)/s,
+  );
+  assert.match(
+    css,
+    /\.m3-progress__track\s*\{[^}]*container-type:\s*inline-size/s,
   );
   assert.match(
     css,
@@ -250,11 +254,19 @@ test("el lineal determinado dibuja la pista tras el hueco con remates redondeado
   );
   assert.match(
     css,
-    /--m3-progress-linear-cap-start-x:\s*calc\(\s*var\(--m3-progress-linear-track-start\)\s*\+\s*var\(--m3-progress-linear-track-radius\)\s*\)/s,
+    /--m3-progress-linear-track-length:\s*max\(\s*0px,\s*calc\(\s*100cqw - var\(--m3-progress-linear-track-start\)\s*\)\s*\)/s,
   );
   assert.match(
     css,
-    /--m3-progress-linear-cap-end-x:\s*calc\(\s*100% - var\(--m3-progress-linear-track-radius\)\s*\)/s,
+    /--m3-progress-linear-cap-rx:\s*min\(\s*var\(--m3-progress-linear-track-radius\),\s*calc\(\s*var\(--m3-progress-linear-track-length\)\s*\/\s*2\s*\)\s*\)/s,
+  );
+  assert.match(
+    css,
+    /--m3-progress-linear-cap-start-x:\s*calc\(\s*var\(--m3-progress-linear-track-start\)\s*\+\s*var\(--m3-progress-linear-cap-rx\)\s*\)/s,
+  );
+  assert.match(
+    css,
+    /--m3-progress-linear-cap-end-x:\s*calc\(\s*100cqw - var\(--m3-progress-linear-cap-rx\)\s*\)/s,
   );
   const rules = css.match(
     /\.m3-progress--linear \.m3-progress__bar:not\(:indeterminate\)\s*\{[^}]*\}/gs,
@@ -264,19 +276,19 @@ test("el lineal determinado dibuja la pista tras el hueco con remates redondeado
   assert.match(body, /background-image:/);
   assert.match(
     body,
-    /radial-gradient\(\s*circle at var\(--m3-progress-linear-cap-start-x\) 50%,/s,
+    /radial-gradient\(\s*ellipse var\(--m3-progress-linear-cap-rx\)\s*var\(--m3-progress-linear-track-radius\)\s*at var\(--m3-progress-linear-cap-start-x\) 50%,/s,
   );
   assert.match(
     body,
-    /radial-gradient\(\s*circle at var\(--m3-progress-linear-cap-end-x\) 50%,/s,
+    /radial-gradient\(\s*ellipse var\(--m3-progress-linear-cap-rx\)\s*var\(--m3-progress-linear-track-radius\)\s*at var\(--m3-progress-linear-cap-end-x\) 50%,/s,
   );
   assert.match(
     body,
-    /linear-gradient\(\s*var\(--m3-progress-gradient-direction\),\s*transparent 0\s*calc\(\s*var\(--m3-progress-linear-track-start\)\s*\+\s*var\(--m3-progress-linear-track-radius\)\s*\),\s*var\(--m3-progress-track-color\)\s*calc\(\s*var\(--m3-progress-linear-track-start\)\s*\+\s*var\(--m3-progress-linear-track-radius\)\s*\)\s*calc\(100% - var\(--m3-progress-linear-track-radius\)\),\s*transparent calc\(100% - var\(--m3-progress-linear-track-radius\)\) 100%\s*\)/s,
+    /linear-gradient\(\s*var\(--m3-progress-gradient-direction\),\s*transparent 0\s*calc\(\s*var\(--m3-progress-linear-track-start\)\s*\+\s*var\(--m3-progress-linear-cap-rx\)\s*\),\s*var\(--m3-progress-track-color\)\s*calc\(\s*var\(--m3-progress-linear-track-start\)\s*\+\s*var\(--m3-progress-linear-cap-rx\)\s*\)\s*calc\(100cqw - var\(--m3-progress-linear-cap-rx\)\),\s*transparent calc\(100cqw - var\(--m3-progress-linear-cap-rx\)\) 100%\s*\)/s,
   );
   assert.match(
     css,
-    /\.m3-progress--linear:dir\(rtl\) \.m3-progress__bar:not\(:indeterminate\)\s*\{[^}]*--m3-progress-linear-cap-start-x:\s*calc\(\s*100% - var\(--m3-progress-linear-track-start\)\s*-\s*var\(--m3-progress-linear-track-radius\)\s*\)[^}]*--m3-progress-linear-cap-end-x:\s*var\(--m3-progress-linear-track-radius\)/s,
+    /\.m3-progress--linear:dir\(rtl\) \.m3-progress__bar:not\(:indeterminate\)\s*\{[^}]*--m3-progress-linear-cap-start-x:\s*calc\(\s*100cqw - var\(--m3-progress-linear-track-start\)\s*-\s*var\(--m3-progress-linear-cap-rx\)\s*\)[^}]*--m3-progress-linear-cap-end-x:\s*var\(--m3-progress-linear-cap-rx\)/s,
   );
   assert.match(
     css,

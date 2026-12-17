@@ -190,6 +190,9 @@
   align-items: center;
   block-size: var(--m3-progress-height);
   border-radius: var(--md-sys-shape-corner-full);
+  /* La pista es el contenedor de consulta para expresar en `cqw` la geometría
+     de sus capas (`attr()` no puede leer el ancho). */
+  container-type: inline-size;
 }
 
 .m3-progress__bar {
@@ -493,7 +496,9 @@
       ),
       1
     );
-    --m3-progress-linear-p: calc(var(--m3-progress-linear-ratio) * 100%);
+    --m3-progress-linear-p: calc(
+      var(--m3-progress-linear-ratio) * 100cqw
+    );
     /* A 0 % no hay activo: el hueco desaparece para que la pista empiece en
        el borde inicial. */
     --m3-progress-linear-gap: min(
@@ -504,44 +509,55 @@
     --m3-progress-linear-track-start: calc(
       var(--m3-progress-linear-p) + var(--m3-progress-linear-gap)
     );
+    /* Longitud restante de pista y semieje horizontal acotado: cuando queda
+       menos que el grosor el remate se comprime para no invadir el hueco. */
+    --m3-progress-linear-track-length: max(
+      0px,
+      calc(100cqw - var(--m3-progress-linear-track-start))
+    );
+    --m3-progress-linear-cap-rx: min(
+      var(--m3-progress-linear-track-radius),
+      calc(var(--m3-progress-linear-track-length) / 2)
+    );
     /* Centros de los remates redondeados de la pista en el eje físico. */
     --m3-progress-linear-cap-start-x: calc(
-      var(--m3-progress-linear-track-start) +
-        var(--m3-progress-linear-track-radius)
+      var(--m3-progress-linear-track-start) + var(--m3-progress-linear-cap-rx)
     );
     --m3-progress-linear-cap-end-x: calc(
-      100% - var(--m3-progress-linear-track-radius)
+      100cqw - var(--m3-progress-linear-cap-rx)
     );
     -webkit-mask-image: none;
     mask-image: none;
     background-color: transparent;
     background-image:
       radial-gradient(
-        circle at var(--m3-progress-linear-cap-start-x) 50%,
-        var(--m3-progress-track-color) 0
-          calc(var(--m3-progress-linear-track-radius) - 0.5px),
-        transparent var(--m3-progress-linear-track-radius)
+        ellipse var(--m3-progress-linear-cap-rx)
+          var(--m3-progress-linear-track-radius)
+          at var(--m3-progress-linear-cap-start-x) 50%,
+        var(--m3-progress-track-color) 0 calc(100% - 0.5px),
+        transparent 100%
       ),
       radial-gradient(
-        circle at var(--m3-progress-linear-cap-end-x) 50%,
-        var(--m3-progress-track-color) 0
-          calc(var(--m3-progress-linear-track-radius) - 0.5px),
-        transparent var(--m3-progress-linear-track-radius)
+        ellipse var(--m3-progress-linear-cap-rx)
+          var(--m3-progress-linear-track-radius)
+          at var(--m3-progress-linear-cap-end-x) 50%,
+        var(--m3-progress-track-color) 0 calc(100% - 0.5px),
+        transparent 100%
       ),
       linear-gradient(
         var(--m3-progress-gradient-direction),
         transparent 0
           calc(
             var(--m3-progress-linear-track-start) +
-              var(--m3-progress-linear-track-radius)
+              var(--m3-progress-linear-cap-rx)
           ),
         var(--m3-progress-track-color)
           calc(
             var(--m3-progress-linear-track-start) +
-              var(--m3-progress-linear-track-radius)
+              var(--m3-progress-linear-cap-rx)
           )
-          calc(100% - var(--m3-progress-linear-track-radius)),
-        transparent calc(100% - var(--m3-progress-linear-track-radius)) 100%
+          calc(100cqw - var(--m3-progress-linear-cap-rx)),
+        transparent calc(100cqw - var(--m3-progress-linear-cap-rx)) 100%
       );
     background-size: 100% 100%, 100% 100%, 100% var(--m3-progress-thickness);
     background-position: 0 0, 0 0, 0 50%;
@@ -550,10 +566,10 @@
 
   .m3-progress--linear:dir(rtl) .m3-progress__bar:not(:indeterminate) {
     --m3-progress-linear-cap-start-x: calc(
-      100% - var(--m3-progress-linear-track-start) -
-        var(--m3-progress-linear-track-radius)
+      100cqw - var(--m3-progress-linear-track-start) -
+        var(--m3-progress-linear-cap-rx)
     );
-    --m3-progress-linear-cap-end-x: var(--m3-progress-linear-track-radius);
+    --m3-progress-linear-cap-end-x: var(--m3-progress-linear-cap-rx);
   }
 
   .m3-progress--linear.m3-progress--wavy

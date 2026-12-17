@@ -778,10 +778,19 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
     };
   });
   expect(progress.attrSupport).toBe(true);
+  const geometryStyle = await page.addStyleTag({
+    content: `
+      #pv-linear-25,
+      #pv-linear-25::-webkit-progress-value,
+      #pv-wavy-thick-60,
+      #pv-wavy-thick-60::-webkit-progress-value { transition: none !important; }
+      #pv-linear-25::-moz-progress-bar,
+      #pv-wavy-thick-60::-moz-progress-bar { transition: none !important; }
+    `,
+  });
   const flatGeometry = await page.evaluate(async () => {
     const bar = document.querySelector("#pv-linear-25");
-    const root = bar.closest(".m3-progress");
-    root.style.setProperty("--m3-progress-thickness", "8px");
+    bar.closest(".m3-progress").style.setProperty("--m3-progress-thickness", "8px");
     bar
       .closest(".m3-progress__track")
       .querySelector(".m3-progress__stop").style.visibility = "hidden";
@@ -798,48 +807,141 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
     };
   });
   expect(flatGeometry.height).toBe(8);
-  const flatLinearImage = decodePng(
-    await page.locator("#pv-linear-25").screenshot(),
-  );
-  const flatLinearActive = columnRange(
-    flatLinearImage,
-    parseRgb(flatGeometry.active),
-  );
-  const flatLinearTrack = columnRange(
-    flatLinearImage,
-    parseRgb(flatGeometry.track),
-  );
-  expect(flatLinearActive.min).toBeLessThanOrEqual(1);
-  expect(flatLinearActive.max).toBeGreaterThan(flatLinearImage.width * 0.18);
-  expect(flatLinearActive.max).toBeLessThan(flatLinearImage.width * 0.32);
-  const flatLinearGap =
-    flatLinearTrack.min - flatLinearActive.max - 1;
-  expect(flatLinearGap).toBeGreaterThanOrEqual(2);
-  expect(flatLinearGap).toBeLessThanOrEqual(6);
-  const flatLinearTrackRgb = parseRgb(flatGeometry.track);
-  const flatLinearColumnHeight = (x) => {
-    let count = 0;
-    for (let y = 0; y < flatLinearImage.height; y++) {
-      if (matchesColor(flatLinearImage.at(x, y), flatLinearTrackRgb, 30)) {
-        count += 1;
+  const flatActiveRgb = parseRgb(flatGeometry.active);
+  const flatTrackRgb = parseRgb(flatGeometry.track);
+  const flatAt = async (value, dir = "ltr") => {
+    await page.evaluate(
+      async ({ value, dir }) => {
+        document.documentElement.dir = dir;
+        const bar = document.querySelector("#pv-linear-25");
+        bar.setAttribute("value", value);
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        );
+      },
+      { value, dir },
+    );
+    return decodePng(await page.locator("#pv-linear-25").screenshot());
+  };
+  const measureFlat = (image) => {
+    const active = columnRange(image, flatActiveRgb);
+    const track = columnRange(image, flatTrackRgb);
+    const columnHeight = (rgb, x) => {
+      let count = 0;
+      for (let y = 0; y < image.height; y++) {
+        if (matchesColor(image.at(x, y), rgb, 30)) count += 1;
+      }
+      return count;
+    };
+    let trackPixels = 0;
+    for (let y = 0; y < image.height; y++) {
+      for (let x = 0; x < image.width; x++) {
+        if (matchesColor(image.at(x, y), flatTrackRgb, 30)) trackPixels += 1;
       }
     }
-    return count;
+    return {
+      width: image.width,
+      active,
+      track,
+      trackPixels,
+      trackHeight: (x) => columnHeight(flatTrackRgb, x),
+    };
   };
-  const flatLinearTrackMiddle = flatLinearColumnHeight(
-    Math.min(flatLinearImage.width - 1, flatLinearTrack.min + 12),
+  const flat25 = measureFlat(await flatAt("25"));
+  expect(flat25.active.min).toBeLessThanOrEqual(1);
+  expect(flat25.active.max).toBeGreaterThan(flat25.width * 0.18);
+  expect(flat25.active.max).toBeLessThan(flat25.width * 0.32);
+  const flat25Gap = flat25.track.min - flat25.active.max - 1;
+  expect(flat25Gap).toBeGreaterThanOrEqual(2);
+  expect(flat25Gap).toBeLessThanOrEqual(6);
+  const flat25Middle = flat25.trackHeight(
+    Math.min(flat25.width - 1, flat25.track.min + 12),
   );
-  const flatLinearTrackCap = flatLinearColumnHeight(flatLinearTrack.min + 1);
-  expect(flatLinearTrackMiddle).toBeGreaterThanOrEqual(7);
-  expect(flatLinearTrackCap).toBeLessThanOrEqual(flatLinearTrackMiddle - 1);
-  await page.evaluate(() => {
+  expect(flat25Middle).toBeGreaterThanOrEqual(7);
+  expect(flat25.trackHeight(flat25.track.min + 1)).toBeLessThanOrEqual(
+    flat25Middle - 1,
+  );
+  expect(flat25.trackHeight(flat25.track.max - 1)).toBeLessThanOrEqual(
+    flat25Middle - 1,
+  );
+  const flatZero = measureFlat(await flatAt("0"));
+  expect(flatZero.track.min).toBeLessThanOrEqual(1);
+  expect(flatZero.track.max).toBeGreaterThanOrEqual(flatZero.width - 2);
+  const flatZeroMiddle = flatZero.trackHeight(
+    Math.min(flatZero.width - 1, flatZero.track.min + 12),
+  );
+  expect(flatZeroMiddle).toBeGreaterThanOrEqual(7);
+  const flatNearFull = measureFlat(await flatAt("97"));
+  expect(flatNearFull.active.max).toBeGreaterThan(flatNearFull.width * 0.9);
+  const flatNearFullGap =
+    flatNearFull.track.min - flatNearFull.active.max - 1;
+  expect(flatNearFullGap).toBeGreaterThanOrEqual(2);
+  expect(flatNearFullGap).toBeLessThanOrEqual(6);
+  const flatFull = measureFlat(await flatAt("100"));
+  expect(flatFull.trackPixels).toBe(0);
+  const flatRtlGeometry = measureFlat(await flatAt("25", "rtl"));
+  expect(flatRtlGeometry.active.max).toBeGreaterThanOrEqual(
+    flatRtlGeometry.width - 2,
+  );
+  expect(flatRtlGeometry.active.min).toBeGreaterThan(
+    flatRtlGeometry.width * 0.68,
+  );
+  expect(flatRtlGeometry.track.min).toBeLessThanOrEqual(1);
+  expect(flatRtlGeometry.track.max).toBeLessThan(flatRtlGeometry.active.min);
+  const flatRtlGeometryGap =
+    flatRtlGeometry.active.min - flatRtlGeometry.track.max - 1;
+  expect(flatRtlGeometryGap).toBeGreaterThanOrEqual(2);
+  expect(flatRtlGeometryGap).toBeLessThanOrEqual(6);
+  const flatRtlGeometryMiddle = flatRtlGeometry.trackHeight(
+    Math.min(flatRtlGeometry.width - 1, flatRtlGeometry.track.min + 12),
+  );
+  expect(flatRtlGeometryMiddle).toBeGreaterThanOrEqual(7);
+  expect(
+    flatRtlGeometry.trackHeight(flatRtlGeometry.track.min + 1),
+  ).toBeLessThanOrEqual(flatRtlGeometryMiddle - 1);
+  expect(
+    flatRtlGeometry.trackHeight(flatRtlGeometry.track.max - 1),
+  ).toBeLessThanOrEqual(flatRtlGeometryMiddle - 1);
+  const wavyFull = await page.evaluate(async () => {
+    document.documentElement.dir = "ltr";
+    const bar = document.querySelector("#pv-wavy-thick-60");
+    bar.setAttribute("value", "100");
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+    const style = getComputedStyle(bar);
+    return style.backgroundImage
+      .match(/rgba?\([^)]+\)/g)
+      .find((color) => !/^rgba?\(0,\s*0,\s*0,\s*0\)$/.test(color));
+  });
+  const wavyFullImage = decodePng(
+    await page.locator("#pv-wavy-thick-60").screenshot(),
+  );
+  const wavyFullRgb = parseRgb(wavyFull);
+  let wavyFullTrackPixels = 0;
+  for (let y = 0; y < wavyFullImage.height; y++) {
+    for (let x = 0; x < wavyFullImage.width; x++) {
+      if (matchesColor(wavyFullImage.at(x, y), wavyFullRgb, 14)) {
+        wavyFullTrackPixels += 1;
+      }
+    }
+  }
+  expect(wavyFullTrackPixels).toBe(0);
+  await page.evaluate(async () => {
+    document.documentElement.dir = "ltr";
     const bar = document.querySelector("#pv-linear-25");
+    bar.setAttribute("value", "25");
     bar.closest(".m3-progress").style.removeProperty("--m3-progress-thickness");
     const stop = bar
       .closest(".m3-progress__track")
       .querySelector(".m3-progress__stop");
     stop.style.visibility = "";
+    document.querySelector("#pv-wavy-thick-60").setAttribute("value", "60");
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
   });
+  await geometryStyle.evaluate((element) => element.remove());
   expect(progress.inset).toBe("4px");
   expect(progress.wavyTrackHeight).toBe(10);
   expect(progress.wavyBarHeight).toBe(10);
@@ -1026,7 +1128,6 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
   });
   expect(rtl.wavyBar).toContain("to left");
   expect(rtl.flatBar).toContain("to left");
-  expect(rtl.flatBar).toContain("calc(100%");
   expect(rtl.indMask).toContain("to left");
   const rtlColors = await page.evaluate(() => {
     document.documentElement.dir = "rtl";
