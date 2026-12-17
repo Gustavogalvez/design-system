@@ -829,8 +829,8 @@ nombre y valor) más un anillo SVG decorativo. Roles y medidas configurables con
 `--m3-progress-active-color`, `--m3-progress-track-color`,
 `--m3-progress-stop-color`, `--m3-progress-inset` (4 px en el lineal),
 `--m3-progress-height`, `--m3-progress-size`, `--m3-progress-thickness`,
-`--m3-progress-value` y `--m3-progress-gradient-direction` (para forzar la
-dirección de la máscara/degradado si no se usa `dir`). El
+`--m3-progress-value` y `--m3-progress-gradient-direction` (dirección derivada
+de `dir`; para RTL usa `dir="rtl"`, no la sobrescribas a mano). El
 stop es un círculo de 4 px visible en el lineal determinado (también wavy) y
 oculto en indeterminado y circular. La variante `--wavy` es Expressive:
 
@@ -1023,7 +1023,7 @@ se degrada en silencio, así que conviene saber qué se pierde.
 | `text-wrap: balance` | 13 archivos | Títulos sin balanceo |
 | `position-area` | 3 archivos | Menús y desplegables centrados por el navegador |
 | `mask-image` con SVG | Wavy progress | La onda del activo desaparece y queda una barra plana |
-| `attr()` tipado | Wavy lineal determinado | Sin pista recta ni hueco de 4 dp; cae a la máscara sobre la pista completa |
+| `attr()` tipado | Lineal determinado (plano y wavy) | Sin hueco de 4 dp ni remates redondeados: el plano conserva el relleno nativo sobre la pista continua y el wavy cae a la máscara sobre la pista completa |
 | `@property` | Animación indeterminada y fase wavy | Los segmentos y la fase de onda no interpolan |
 | `:modal`, `container-type`, `interpolate-size` | 3 / 1 / 1 | Sin bloqueo de fondo, sin escalado por columna, sin animación de ancho |
 

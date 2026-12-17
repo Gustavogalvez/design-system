@@ -65,7 +65,7 @@ npm run test:matrix        # todo: capturas + comportamiento + axe
 npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
 ```
 
-- **Unitarios** (`npm test`, 174 pruebas): roles `fixed`, pares `on-*`, bloque
+- **Unitarios** (`npm test`, 175 pruebas): roles `fixed`, pares `on-*`, bloque
   oscuro frente a `prefers-color-scheme`, contenedores retonados, 16 duraciones,
   curvas spring y fallback, espaciado en `px`, tipografía por rol e idioma,
   variantes de icono, button group, wavy, formas, ejes variables, time scroll

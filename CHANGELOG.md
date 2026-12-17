@@ -21,6 +21,11 @@ y versionado [SemVer](https://semver.org/lang/es/).
   no queda pista visible); la pista acompaña la transición de valor en
   Chromium/WebKit y se refleja en RTL. Sin `attr()` el lineal plano mantiene el
   fallback nativo sin hueco y el wavy la máscara sobre la pista completa.
+  `--m3-progress-height` gobierna también el alto de la pista plana con
+  `attr()`, la dirección del degradado determinado se deriva de `dir` (la
+  variable pública de dirección solo afecta la máscara), el bucle circular
+  indeterminado cierra sin salto de fase y el `<progress>` embebido en un botón
+  va decorativo para no duplicar su nombre accesible.
 - Progress indicator wavy: la pista lineal queda recta y el anillo circular liso;
   solo el indicador activo se ondula. El wavy lineal crece a 10/14 px según el
   grosor, el stop vuelve a mostrarse en determinado (oculto en indeterminado) y
