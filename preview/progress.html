@@ -620,11 +620,13 @@
         <div class="pv-rule">
           <p class="m3-type-body-medium pv-note">
             El hueco de 4dp entre el activo y la pista (<code>TrackActiveSpace</code>) se
-            aplica en el circular y en el wavy lineal, donde el CSS lee
-            <code>value</code>/<code>max</code> con <code>attr()</code> tipado y deja la
-            pista recta después del activo. En el lineal plano el relleno y la pista son
-            el mismo pseudo-elemento del motor y el hueco queda pendiente; en navegadores
-            sin <code>attr()</code> el wavy cae a la máscara sobre la pista completa.
+            aplica en el circular y en el lineal determinado (plano y wavy), donde el CSS
+            lee <code>value</code>/<code>max</code> con <code>attr()</code> tipado y
+            dibuja la pista tras el hueco con remates redondeados; si queda menos pista
+            que el grosor, los remates se comprimen para no invadir el hueco y al 100 %
+            no queda pista visible. En navegadores sin <code>attr()</code> el lineal
+            plano mantiene el relleno nativo sobre la pista continua sin hueco y el wavy
+            cae a la máscara sobre la pista completa.
           </p>
           <p class="m3-type-body-medium pv-note">
             Con <code>prefers-reduced-motion: reduce</code> el indeterminado no se desplaza

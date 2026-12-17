@@ -836,7 +836,9 @@ oculto en indeterminado y circular. La variante `--wavy` es Expressive:
 
 - Lineal: no cambia el marcado. En determinado, `attr()` tipado lee
   `value`/`max` y dibuja la pista tras el activo con el hueco de 4 dp y remates
-  redondeados, tanto en plano como en wavy; sin `attr()` el lineal plano
+  redondeados, tanto en plano como en wavy; si queda menos pista que el grosor
+  los remates se comprimen para conservar el hueco y al 100 % no queda pista
+  visible. Sin `attr()` el lineal plano
   mantiene el relleno nativo sobre la pista continua sin hueco y el wavy cae a
   una máscara sobre la pista completa. En la variante wavy la pista es recta y
   solo el activo se ondula, con una onda de 40 px (20 px en indeterminado),
