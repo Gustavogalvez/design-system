@@ -3,6 +3,16 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+### Corregido
+
+- Demo móvil: las cáscaras con navigation drawer o rail apilan su contenido
+  sin que el panel o el cuerpo con `block-size: 100%` se estiren sobre la
+  otra línea; el rail expandido mantiene el cuerpo dentro de la cáscara entre
+  481 y 640 px. `tests/visual/demo-audit.spec.mjs` cubre de 320 a 640 px,
+  incluidos los bordes 480/481 y el siguiente bloque sin superponerse.
+
 ## 0.22.0 — 2026-12-17
 
 ### Añadido
