@@ -14,22 +14,30 @@
  *   CircularProgressIndicator TrackActiveSpace = 4dp (hueco a cada lado del arco)
  *   ProgressIndicator ActiveShape/StopShape/TrackShape = CornerFull
  *
- * Wavy (Expressive): la variante lineal se dibuja sin cambiar el marcado con
- *   una banda de 10dp enmascarada por una onda de 40dp que se repite
- *   horizontalmente (20dp en indeterminado; amplitud 3dp y grosor 4dp). La
- *   circular exige un `d` ondulado en el SVG —el `d` no se
- *   puede poner en CSS con soporte fiable—, así que solo se activa con el
- *   marcado de `<path>` que documenta la preview; usa 48dp de caja (Size del
- *   kit wavy), 1.6dp de amplitud y 9 ondas (longitud ≈ 14,2dp).
+ * Wavy (Expressive):
+ *   - Lineal: no cambia el marcado. La pista es recta y el activo se enmascara
+ *     con una onda SVG de 40dp (20dp en indeterminado) repetida en capas
+ *     horizontales para cubrir el grosor configurado; amplitud fija de 3dp y
+ *     alto = grosor + 2 × amplitud (10dp con 4dp, 14dp con 8dp). Con `attr()`
+ *     tipado la pista se dibuja como degradado recto tras el activo con un
+ *     hueco de 4dp; sin soporte cae a la máscara sobre la pista completa. La
+ *     fase de la onda anima con `@property` y keyframes literales (Firefox no
+ *     interpola si el extremo usa otra var()).
+ *   - Circular: la pista es un `<circle>` liso de radio 22 en viewBox 48 y el
+ *     activo exige un `<path>` ondulado con `d` propio y `pathLength="100"` (el
+ *     `d` no se puede definir en CSS con soporte fiable). Caja de 48dp,
+ *     1,6dp de amplitud y 9 ondas (longitud ≈ 14,2dp).
  *
  * No implementado (decisiones):
  *   - Buffer: <progress> en web no expone un rol de buffer (solo valor
  *     determinado o indeterminado). La pista secundaria hace de resto.
- *   - Hueco de 4dp entre el indicador activo y el resto de la pista en el
- *     lineal: el relleno y la pista son el mismo pseudo-elemento del motor y
- *     CSS no puede leer el atributo `value` para recortar 4dp el relleno. En
- *     el circular sí se hace, porque el arco se dibuja con
+ *   - Hueco de 4dp entre activo y pista en el lineal plano: sin `attr()` el
+ *     relleno y la pista son el mismo pseudo-elemento del motor; en el wavy
+ *     lineal sí se aplica porque usa `attr()` tipado. En el circular sale de
  *     `--m3-progress-value`.
+ *   - Extremos de la pista en el wavy lineal con `attr()`: al dibujarse como
+ *     degradado sobre el <progress> son rectos, no CornerFull; el activo
+ *     conserva la silueta ondulada.
  *   - El trazo del anillo escala con `--m3-progress-size` (4 unidades sobre un
  *     viewBox de 40): a 40dp mide exactamente 4dp y a 24/48dp mantiene la
  *     proporción. Fijarlo en 4px a cualquier tamaño exigiría
@@ -40,20 +48,84 @@
  * debe ir sincronizado con el atributo `value` del <progress>. De ahí salen el
  * arco y el hueco de la pista. */
 
+@property --m3-progress-seg-start {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 30%;
+}
+
+@property --m3-progress-seg-width {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 40%;
+}
+
+@property --m3-progress-linear-ratio {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --m3-progress-wave-phase {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* Detección de `@property` en CSS: si está soportado, estos custom-ident
+ * resuelven a su initial-value (animación de geometría normal y ninguna en el
+ * activo). Si no, `var(..., fallback)` devuelve el fallback: el track no
+ * anima custom properties y el activo pulsa sobre la reserva estática. */
+@property --m3-progress-track-anim {
+  syntax: "<custom-ident>";
+  inherits: true;
+  initial-value: m3-progress-linear-indeterminate;
+}
+
+@property --m3-progress-active-anim {
+  syntax: "<custom-ident>";
+  inherits: true;
+  initial-value: none;
+}
+
+@property --m3-progress-wave-det-anim {
+  syntax: "<custom-ident>";
+  inherits: true;
+  initial-value: m3-progress-wave;
+}
+
+@property --m3-progress-wave-indet-anim {
+  syntax: "<custom-ident>";
+  inherits: true;
+  initial-value: m3-progress-wave-indeterminate;
+}
+
 .m3-progress {
   --m3-progress-size: 40px; /* CircularProgressIndicator Size */
   --m3-progress-thickness: 4px; /* ActiveThickness / TrackThickness */
   --m3-progress-value: 0;
+  --m3-progress-inset: var(--space-1); /* LinearProgressIndicator horizontal inset */
+  --m3-progress-active-color: var(--md-sys-color-primary);
+  --m3-progress-track-color: var(--md-sys-color-secondary-container);
+  --m3-progress-stop-color: var(--m3-progress-active-color);
+  --m3-progress-gradient-direction: to right;
+  --m3-progress-height: var(--m3-progress-thickness);
+  /* El grosor del anillo se expresa en unidades del viewBox 40; en wavy el
+     viewBox pasa a 48 con pista r=22 (factor 44/48 ≈ 0,916667). */
+  --m3-progress-ring-factor: 0.9;
+  --m3-progress-ring-thickness: calc(
+    var(--m3-progress-thickness) * var(--m3-progress-size) / 40px
+  );
   /* Valor acotado: el dash de la pista y su hueco salen de aquí. */
   --m3-progress-p: clamp(0, var(--m3-progress-value), 100);
   /* Hueco de la pista circular, en porcentaje del pathLength: TrackActiveSpace
-     (4dp) + el trazo, sobre la circunferencia real (2π · 18/40 del tamaño; el
-     pathLength vale 100, no el diámetro). A 40dp son 8dp de 113,1dp = 7,07; a
-     8dp de trazo, 12dp = 10,61. El trazo escala con el tamaño, así que entra en
-     la cuenta: el hueco visible entre remates queda en 4dp a cualquier escala. */
+     (4dp) + el trazo, sobre la circunferencia real (2π · radio del viewBox; el
+     pathLength vale 100, no el diámetro). El trazo escala con el tamaño, así
+     que entra en la cuenta: el hueco visible entre remates queda en 4dp a
+     cualquier escala. */
   --m3-progress-gap: calc(
-    (var(--space-1) + var(--m3-progress-thickness) * var(--m3-progress-size) / 40px)
-      / (3.1416 * 0.9 * var(--m3-progress-size)) * 100
+    (var(--space-1) + var(--m3-progress-ring-thickness))
+      / (3.1416 * var(--m3-progress-ring-factor) * var(--m3-progress-size)) * 100
   );
   /* Hueco efectivo: desaparece a 0 % (pista entera) y no pasa de media vuelta. */
   --m3-progress-gap-2: min(var(--m3-progress-gap), calc(var(--m3-progress-p) / 2));
@@ -62,7 +134,6 @@
   --m3-progress-cycle: calc(var(--md-sys-motion-duration-long) * 4);
   display: inline-grid;
   gap: var(--space-2);
-  color: var(--md-sys-color-on-surface);
 }
 
 /* --- Lineal --------------------------------------------------------------- */
@@ -70,6 +141,14 @@
 .m3-progress--linear {
   display: grid;
   inline-size: 100%;
+  /* Inset mínimo de 4dp a cada extremo del lineal (M3). El contenedor puede
+     sobrescribirlo a 0 si ya aporta el margen. */
+  padding-inline: var(--m3-progress-inset);
+  box-sizing: border-box;
+}
+
+.m3-progress:dir(rtl) {
+  --m3-progress-gradient-direction: to left;
 }
 
 .m3-progress__meta {
@@ -108,7 +187,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  block-size: var(--m3-progress-thickness);
+  block-size: var(--m3-progress-height);
   border-radius: var(--md-sys-shape-corner-full);
 }
 
@@ -116,12 +195,12 @@
   box-sizing: border-box;
   flex: 1 1 auto;
   inline-size: 100%;
-  block-size: var(--m3-progress-thickness);
+  block-size: var(--m3-progress-height);
   margin: 0;
   border: 0;
   border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-primary);
+  background: var(--m3-progress-track-color);
+  color: var(--m3-progress-active-color);
   overflow: hidden;
   appearance: none;
   -webkit-appearance: none;
@@ -142,13 +221,13 @@
  * `spatial-default` porque el valor es geometría (440 ms, curva con rebote). */
 .m3-progress__bar::-webkit-progress-value {
   border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-primary);
+  background: var(--m3-progress-active-color);
   transition: width var(--md-sys-motion-spatial-default);
 }
 
 .m3-progress__bar::-moz-progress-bar {
   border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-primary);
+  background: var(--m3-progress-active-color);
   transition: width var(--md-sys-motion-spatial-default);
 }
 
@@ -166,46 +245,117 @@
     calc((var(--m3-progress-thickness) - 4px) / 2),
     6px
   );
-  inline-size: min(4px, var(--m3-progress-thickness)); /* StopSize */
-  block-size: min(4px, var(--m3-progress-thickness));
+  inline-size: 4px; /* StopSize */
+  block-size: 4px;
   translate: 0 -50%;
   border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-primary);
+  background: var(--m3-progress-stop-color);
   pointer-events: none;
 }
 
 /* Indeterminado: el valor nativo no pinta nada; la barra la dibuja el ::after.
  * Selectores separados: agrupar un pseudo de WebKit con uno de Firefox invalida
  * la regla entera en el motor que no reconoce el otro. */
+/* El pseudo nativo del valor arranca en 0 mientras es indeterminado para que
+ * al pasar a determinado anime desde 0 (Chromium/WebKit) en vez de saltar y
+ * desincronizarse de la pista wavy con `attr()`. */
 .m3-progress__bar:indeterminate::-webkit-progress-value {
+  width: 0 !important;
   background: transparent;
 }
 
 .m3-progress__bar:indeterminate::-moz-progress-bar {
+  width: 0 !important;
   background: transparent;
 }
 
 .m3-progress__track:has(> progress:indeterminate) {
+  /* Reserva estática visible si la animación no corre (o el motor no anima
+     custom properties); los keyframes la sobrescriben cuando anima. */
+  --m3-progress-seg-start: 30%;
+  --m3-progress-seg-width: 40%;
+  --m3-progress-seg-end: calc(
+    var(--m3-progress-seg-start) + var(--m3-progress-seg-width)
+  );
+  /* El hueco de 4dp solo se come pista mientras el segmento está dentro; al
+     entrar/salir por los bordes se cierra y en los extremos no deja muesca. */
+  --m3-progress-seg-hole-start: clamp(
+    0%,
+    calc(
+      var(--m3-progress-seg-start) -
+        clamp(0px, calc(100% - var(--m3-progress-seg-start)), var(--space-1))
+    ),
+    100%
+  );
+  --m3-progress-seg-hole-end: clamp(
+    0%,
+    calc(
+      var(--m3-progress-seg-end) +
+        clamp(0px, var(--m3-progress-seg-end), var(--space-1))
+    ),
+    100%
+  );
   overflow: hidden;
+  /* La pista y el segmento activo se dibujan con los pseudos: el <progress>
+     nativo solo aporta el estado :indeterminate. Sin @property el nombre de
+     animación cae a `none` y el activo pulsa sobre la reserva estática. */
+  animation: var(--m3-progress-track-anim, none) var(--m3-progress-cycle)
+    var(--md-sys-motion-easing-standard) infinite;
+}
+
+.m3-progress__track:has(> progress:indeterminate) > .m3-progress__bar {
+  background: transparent;
 }
 
 .m3-progress__track:has(> progress:indeterminate) > .m3-progress__stop {
   display: none;
 }
 
+/* Pista recta partida alrededor del activo con el hueco TrackActiveSpace. La
+ * máscara horizontal deja transparente el tramo del segmento activo. */
+.m3-progress__track:has(> progress:indeterminate)::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: var(--m3-progress-thickness);
+  translate: 0 -50%;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--m3-progress-track-color);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    var(--m3-progress-gradient-direction),
+    black 0 var(--m3-progress-seg-hole-start),
+    transparent var(--m3-progress-seg-hole-start)
+      var(--m3-progress-seg-hole-end),
+    black var(--m3-progress-seg-hole-end) 100%
+  );
+  mask-image: linear-gradient(
+    var(--m3-progress-gradient-direction),
+    black 0 var(--m3-progress-seg-hole-start),
+    transparent var(--m3-progress-seg-hole-start)
+      var(--m3-progress-seg-hole-end),
+    black var(--m3-progress-seg-hole-end) 100%
+  );
+}
+
 .m3-progress__track:has(> progress:indeterminate)::after {
   content: "";
   position: absolute;
-  inset-block: 0;
-  /* Reserva estática: si la animación no corre (o está desactivada por el
-   * motor), queda un segmento visible en lugar de una pista vacía. */
-  inset-inline-start: 30%;
-  inline-size: 30%;
+  inset-block-start: 50%;
+  /* Reserva estática: si la animación no corre (o el motor no anima
+   * custom properties), queda un segmento visible en lugar de una pista vacía. */
+  inset-inline-start: var(--m3-progress-seg-start);
+  inline-size: var(--m3-progress-seg-width);
+  block-size: var(--m3-progress-thickness);
+  translate: 0 -50%;
   border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-primary);
+  background: var(--m3-progress-active-color);
   pointer-events: none;
-  animation: m3-progress-linear-indeterminate var(--m3-progress-cycle)
-    var(--md-sys-motion-easing-standard) infinite;
+  animation-name: var(--m3-progress-active-anim, m3-progress-pulse);
+  animation-duration: calc(var(--m3-progress-cycle) * 1.5);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
 
 /* Geometría tomada del storyboard del kit (Linear-indeterminate, Step 0/1/2):
@@ -218,69 +368,186 @@
  * reinicio ocurre cuando no se ve nada (el barrido visible es ~90 % del ciclo). */
 @keyframes m3-progress-linear-indeterminate {
   0% {
-    inset-inline-start: -30%;
-    inline-size: 30%;
+    --m3-progress-seg-start: -30%;
+    --m3-progress-seg-width: 30%;
   }
   50% {
-    inset-inline-start: 20%;
-    inline-size: 60%;
+    --m3-progress-seg-start: 20%;
+    --m3-progress-seg-width: 60%;
   }
   100% {
-    inset-inline-start: 100%;
-    inline-size: 30%;
+    --m3-progress-seg-start: 100%;
+    --m3-progress-seg-width: 30%;
   }
 }
 
 
 /* --- Wavy lineal ---------------------------------------------------------
- * Aproximación CSS de LinearWavyProgressIndicator sin cambiar el marcado. La
- * pista se enmascara con una onda de 40dp (20dp en indeterminado), amplitud
- * 3dp y grosor 4dp sobre una banda de 10dp; el relleno nativo y el segmento
- * indeterminado se recortan con la misma máscara. Sin `mask-image` se pierde
- * la onda y queda una barra plana de 10dp. */
+ * Aproximación CSS de LinearWavyProgressIndicator sin cambiar el marcado: la
+ * pista es recta y solo el activo se recorta con una onda SVG de 40dp (20dp
+ * en indeterminado) y amplitud fija de 3dp. La máscara se repite en capas
+ * verticales para cubrir grosores de 4/8/12/16dp. Sin `mask-image` se pierde
+ * la onda y queda una barra plana del alto configurado. */
 .m3-progress--linear.m3-progress--wavy {
-  /* La banda wavy mide 10dp fijos; el grosor de 4dp ya lo dibuja la máscara. */
-  --m3-progress-thickness: 10px;
+  /* La onda vive en el activo; la pista conserva el grosor configurado. El
+     alto total añade 2 × amplitud alrededor del centro. */
+  --m3-progress-height: calc(var(--m3-progress-thickness) + 6px);
+  --m3-progress-wave-tile: 40px;
+  /* La máscara de 4dp se repite en capas desplazadas cada 2px hasta cubrir el
+     grosor pedido (4dp = 1 banda; 8dp = 3 capas solapadas; 12dp = 5; 16dp =
+     7). El solapamiento evita una costura tenue en el borde de cada banda. */
+  --m3-progress-wave-shift-y: max(
+    0px,
+    calc(var(--m3-progress-thickness) - 4px)
+  );
+  --m3-progress-wave-mask-stack: var(--m3-progress-wave-mask),
+    var(--m3-progress-wave-mask), var(--m3-progress-wave-mask),
+    var(--m3-progress-wave-mask), var(--m3-progress-wave-mask),
+    var(--m3-progress-wave-mask), var(--m3-progress-wave-mask);
   --m3-progress-wave-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2010%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0.00%203.00%20L0.50%202.76%20L1.00%202.53%20L1.50%202.30%20L2.00%202.07%20L2.50%201.85%20L3.00%201.64%20L3.50%201.43%20L4.00%201.24%20L4.50%201.05%20L5.00%200.88%20L5.50%200.72%20L6.00%200.57%20L6.50%200.44%20L7.00%200.33%20L7.50%200.23%20L8.00%200.15%20L8.50%200.08%20L9.00%200.04%20L9.50%200.01%20L10.00%200.00%20L10.50%200.01%20L11.00%200.04%20L11.50%200.08%20L12.00%200.15%20L12.50%200.23%20L13.00%200.33%20L13.50%200.44%20L14.00%200.57%20L14.50%200.72%20L15.00%200.88%20L15.50%201.05%20L16.00%201.24%20L16.50%201.43%20L17.00%201.64%20L17.50%201.85%20L18.00%202.07%20L18.50%202.30%20L19.00%202.53%20L19.50%202.76%20L20.00%203.00%20L20.50%203.24%20L21.00%203.47%20L21.50%203.70%20L22.00%203.93%20L22.50%204.15%20L23.00%204.36%20L23.50%204.57%20L24.00%204.76%20L24.50%204.95%20L25.00%205.12%20L25.50%205.28%20L26.00%205.43%20L26.50%205.56%20L27.00%205.67%20L27.50%205.77%20L28.00%205.85%20L28.50%205.92%20L29.00%205.96%20L29.50%205.99%20L30.00%206.00%20L30.50%205.99%20L31.00%205.96%20L31.50%205.92%20L32.00%205.85%20L32.50%205.77%20L33.00%205.67%20L33.50%205.56%20L34.00%205.43%20L34.50%205.28%20L35.00%205.12%20L35.50%204.95%20L36.00%204.76%20L36.50%204.57%20L37.00%204.36%20L37.50%204.15%20L38.00%203.93%20L38.50%203.70%20L39.00%203.47%20L39.50%203.24%20L40.00%203.00%20L40.00%207.00%20L40.00%207.00%20L39.50%207.24%20L39.00%207.47%20L38.50%207.70%20L38.00%207.93%20L37.50%208.15%20L37.00%208.36%20L36.50%208.57%20L36.00%208.76%20L35.50%208.95%20L35.00%209.12%20L34.50%209.28%20L34.00%209.43%20L33.50%209.56%20L33.00%209.67%20L32.50%209.77%20L32.00%209.85%20L31.50%209.92%20L31.00%209.96%20L30.50%209.99%20L30.00%2010.00%20L29.50%209.99%20L29.00%209.96%20L28.50%209.92%20L28.00%209.85%20L27.50%209.77%20L27.00%209.67%20L26.50%209.56%20L26.00%209.43%20L25.50%209.28%20L25.00%209.12%20L24.50%208.95%20L24.00%208.76%20L23.50%208.57%20L23.00%208.36%20L22.50%208.15%20L22.00%207.93%20L21.50%207.70%20L21.00%207.47%20L20.50%207.24%20L20.00%207.00%20L19.50%206.76%20L19.00%206.53%20L18.50%206.30%20L18.00%206.07%20L17.50%205.85%20L17.00%205.64%20L16.50%205.43%20L16.00%205.24%20L15.50%205.05%20L15.00%204.88%20L14.50%204.72%20L14.00%204.57%20L13.50%204.44%20L13.00%204.33%20L12.50%204.23%20L12.00%204.15%20L11.50%204.08%20L11.00%204.04%20L10.50%204.01%20L10.00%204.00%20L9.50%204.01%20L9.00%204.04%20L8.50%204.08%20L8.00%204.15%20L7.50%204.23%20L7.00%204.33%20L6.50%204.44%20L6.00%204.57%20L5.50%204.72%20L5.00%204.88%20L4.50%205.05%20L4.00%205.24%20L3.50%205.43%20L3.00%205.64%20L2.50%205.85%20L2.00%206.07%20L1.50%206.30%20L1.00%206.53%20L0.50%206.76%20L0.00%207.00%20Z%22%2F%3E%3C%2Fsvg%3E");
 }
 
 .m3-progress--wavy .m3-progress__track {
-  --m3-progress-wave-shift: -40px;
-  block-size: 10px;
-  border-radius: 0;
-  -webkit-mask-image: var(--m3-progress-wave-mask);
-  mask-image: var(--m3-progress-wave-mask);
-  -webkit-mask-size: 40px 10px;
-  mask-size: 40px 10px;
-  -webkit-mask-repeat: repeat-x;
-  mask-repeat: repeat-x;
-  animation: m3-progress-wave 1s linear infinite;
+  --m3-progress-wave-mask-position:
+    var(--m3-progress-wave-phase, 0px) 0,
+    var(--m3-progress-wave-phase, 0px) min(2px, var(--m3-progress-wave-shift-y)),
+    var(--m3-progress-wave-phase, 0px) min(4px, var(--m3-progress-wave-shift-y)),
+    var(--m3-progress-wave-phase, 0px) min(6px, var(--m3-progress-wave-shift-y)),
+    var(--m3-progress-wave-phase, 0px) min(8px, var(--m3-progress-wave-shift-y)),
+    var(--m3-progress-wave-phase, 0px) min(10px, var(--m3-progress-wave-shift-y)),
+    var(--m3-progress-wave-phase, 0px) min(12px, var(--m3-progress-wave-shift-y));
+  animation: var(--m3-progress-wave-det-anim, none) 1s linear infinite;
 }
 
 .m3-progress--wavy .m3-progress__track:has(> progress:indeterminate) {
-  --m3-progress-wave-shift: -20px;
-  -webkit-mask-size: 20px 10px;
-  mask-size: 20px 10px;
+  --m3-progress-wave-tile: 20px;
+  animation:
+    var(--m3-progress-track-anim, none) var(--m3-progress-cycle)
+      var(--md-sys-motion-easing-standard) infinite,
+    var(--m3-progress-wave-indet-anim, none) 1s linear infinite;
 }
 
+/* Valores literales en los keyframes: Firefox no interpola custom properties
+ * cuando el extremo `to` contiene otra var(). */
 @keyframes m3-progress-wave {
   from {
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
+    --m3-progress-wave-phase: 0px;
   }
   to {
-    -webkit-mask-position: var(--m3-progress-wave-shift) 0;
-    mask-position: var(--m3-progress-wave-shift) 0;
+    --m3-progress-wave-phase: -40px;
   }
+}
+
+@keyframes m3-progress-wave-indeterminate {
+  from {
+    --m3-progress-wave-phase: 0px;
+  }
+  to {
+    --m3-progress-wave-phase: -20px;
+  }
+}
+
+/* Fallback sin `attr()` tipado: la máscara ondulada cubre pista y activo. Con
+ * attr() (abajo) la pista queda recta y la onda se aplica solo al activo. */
+.m3-progress--wavy .m3-progress__bar,
+.m3-progress--wavy .m3-progress__track:has(> progress:indeterminate)::after {
+  -webkit-mask-image: var(--m3-progress-wave-mask-stack);
+  mask-image: var(--m3-progress-wave-mask-stack);
+  -webkit-mask-size: var(--m3-progress-wave-tile) 10px;
+  mask-size: var(--m3-progress-wave-tile) 10px;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-position: var(--m3-progress-wave-mask-position);
+  mask-position: var(--m3-progress-wave-mask-position);
 }
 
 .m3-progress--wavy .m3-progress__bar {
-  block-size: 10px;
   border-radius: 0;
 }
 
-.m3-progress--wavy .m3-progress__stop {
-  display: none;
+.m3-progress--wavy .m3-progress__track:has(> progress:indeterminate)::after {
+  inset-block: 0;
+  block-size: 100%;
+  translate: 0;
+  border-radius: 0;
+}
+
+/* `attr()` tipado: lee value/max del <progress> para dibujar la pista recta
+ * después del activo, con el hueco de 4dp. La máscara ondulada se mueve al
+ * pseudo del activo. */
+@supports (width: calc(attr(value type(<number>)) * 1%)) {
+  .m3-progress--linear.m3-progress--wavy .m3-progress__bar:not(:indeterminate) {
+    --m3-progress-linear-max: attr(max type(<number>), 1);
+    /* `max` de <progress> es válido en (0, 1); solo si es <=0 (o inválido, que
+       ya cae al fallback 1) se usa 1, igual que el elemento nativo. */
+    --m3-progress-linear-denom: calc(
+      max(var(--m3-progress-linear-max), 0) + 1 -
+        sign(max(var(--m3-progress-linear-max), 0))
+    );
+    --m3-progress-linear-ratio: clamp(
+      0,
+      calc(
+        attr(value type(<number>), 0) /
+          var(--m3-progress-linear-denom)
+      ),
+      1
+    );
+    --m3-progress-linear-p: calc(var(--m3-progress-linear-ratio) * 100%);
+    /* A 0 % no hay activo: el hueco desaparece para que la pista empiece en
+       el borde inicial. */
+    --m3-progress-linear-gap: min(
+      var(--space-1),
+      calc(var(--m3-progress-linear-ratio) * 1000px)
+    );
+    -webkit-mask-image: none;
+    mask-image: none;
+    background-color: transparent;
+    background-image: linear-gradient(
+      var(--m3-progress-gradient-direction),
+      transparent 0
+        calc(var(--m3-progress-linear-p) + var(--m3-progress-linear-gap)),
+      var(--m3-progress-track-color)
+        calc(var(--m3-progress-linear-p) + var(--m3-progress-linear-gap)) 100%
+    );
+    background-size: 100% var(--m3-progress-thickness);
+    background-position: 0 50%;
+    background-repeat: no-repeat;
+  }
+
+  .m3-progress--linear.m3-progress--wavy
+    .m3-progress__bar:not(:indeterminate)::-webkit-progress-value {
+    -webkit-mask-image: var(--m3-progress-wave-mask-stack);
+    mask-image: var(--m3-progress-wave-mask-stack);
+    -webkit-mask-size: var(--m3-progress-wave-tile) 10px;
+    mask-size: var(--m3-progress-wave-tile) 10px;
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-position: var(--m3-progress-wave-mask-position);
+    mask-position: var(--m3-progress-wave-mask-position);
+  }
+
+  .m3-progress--linear.m3-progress--wavy
+    .m3-progress__bar:not(:indeterminate)::-moz-progress-bar {
+    -webkit-mask-image: var(--m3-progress-wave-mask-stack);
+    mask-image: var(--m3-progress-wave-mask-stack);
+    -webkit-mask-size: var(--m3-progress-wave-tile) 10px;
+    mask-size: var(--m3-progress-wave-tile) 10px;
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-position: var(--m3-progress-wave-mask-position);
+    mask-position: var(--m3-progress-wave-mask-position);
+  }
+}
+
+/* En Chromium/WebKit el pseudo del valor anima `width`; la pista con attr()
+ * debe animar el mismo porcentaje con el mismo token para no abrir un hueco
+ * durante la transición. Firefox no anima el ancho de ::-moz-progress-bar,
+ * así que allí ambos saltan a la vez y se omite esta transición. */
+@supports selector(::-webkit-progress-value) {
+  .m3-progress--linear.m3-progress--wavy
+    .m3-progress__bar:not(:indeterminate) {
+    transition: --m3-progress-linear-ratio var(--md-sys-motion-spatial-default);
+  }
 }
 
 /* --- Wavy circular --------------------------------------------------------
@@ -289,6 +556,15 @@
  * sin cambios. El resto del contrato es idéntico al circular plano. */
 .m3-progress--circular.m3-progress--wavy {
   --m3-progress-size: 48px;
+  /* Circunferencia media de la pista r=22 en viewBox 48: 2π·22/48 = π·0.9167. */
+  --m3-progress-ring-factor: 0.916667;
+  --m3-progress-ring-thickness: calc(
+    var(--m3-progress-thickness) * var(--m3-progress-size) / 48px
+  );
+}
+
+.m3-progress--circular .m3-progress__stop {
+  display: none;
 }
 
 /* --- Circular ------------------------------------------------------------- */
@@ -327,11 +603,15 @@
  * tapa por dentro: quedan `hueco` visibles a cada extremo. A 0 % el hueco
  * efectivo se anula y la pista vuelve a ser el círculo completo. */
 .m3-progress__ring .m3-progress__ring-track {
-  stroke: var(--md-sys-color-secondary-container);
+  stroke: var(--m3-progress-track-color);
+  /* Firefox descarta `stroke-dasharray` si la expresión no lleva unidad; las
+     longitudes en px se escalan con pathLength="100". */
   stroke-dasharray:
-    max(0, calc(100 - var(--m3-progress-p) - 2 * var(--m3-progress-gap-2)))
-    calc(var(--m3-progress-p) + 2 * var(--m3-progress-gap-2));
-  stroke-dashoffset: calc(-1 * (var(--m3-progress-p) + var(--m3-progress-gap-2)));
+    max(0px, calc((100 - var(--m3-progress-p) - 2 * var(--m3-progress-gap-2)) * 1px))
+    calc((var(--m3-progress-p) + 2 * var(--m3-progress-gap-2)) * 1px);
+  stroke-dashoffset: calc(
+    -1 * (var(--m3-progress-p) + var(--m3-progress-gap-2)) * 1px
+  );
   /* Con el arco casi completo el complemento mide 0 y un dash de longitud 0
    * con remate redondo pintaría un punto suelto junto al arranque. Se apaga
    * cuando no queda pista que dibujar (el kit tampoco la dibuja). */
@@ -349,13 +629,15 @@
 }
 
 .m3-progress__ring .m3-progress__ring-active {
-  stroke: var(--md-sys-color-primary);
+  stroke: var(--m3-progress-active-color);
   /* pathLength="100" en el SVG: el valor 0–100 se lee como porcentaje. */
-  stroke-dasharray: var(--m3-progress-p) 100;
+  stroke-dasharray: calc(var(--m3-progress-p) * 1px) 100px;
   transform: rotate(-90deg);
   transform-box: view-box;
   transform-origin: 50% 50%;
-  transition: stroke-dasharray var(--md-sys-motion-spatial-default);
+  transition:
+    stroke-dasharray var(--md-sys-motion-spatial-default),
+    opacity var(--md-sys-motion-spatial-default);
   /* Un dash de longitud 0 con remate redondo pinta un punto que el kit no
    * tiene (su variante 0 % solo dibuja la pista): se apaga en 0 exacto y
    * cualquier valor mayor lo enciende. */
@@ -383,19 +665,19 @@
 
 @keyframes m3-progress-circular-arc {
   0% {
-    stroke-dasharray: 2 100;
-    stroke-dashoffset: 0;
+    stroke-dasharray: 2px 100px;
+    stroke-dashoffset: 0px;
   }
   50% {
-    stroke-dasharray: 60 100;
-    stroke-dashoffset: -20;
+    stroke-dasharray: 60px 100px;
+    stroke-dashoffset: -20px;
   }
   100% {
-    stroke-dasharray: 2 100;
+    stroke-dasharray: 2px 100px;
     /* −102 y no −100: con −100 el arco cerraba justo encima de su punto de
      * partida y el remate redondo se recortaba en la costura (−28 % de área
      * pintada). Una vuelta exacta del patrón deja el punto completo. */
-    stroke-dashoffset: -102;
+    stroke-dashoffset: -102px;
   }
 }
 
@@ -440,9 +722,17 @@
     transition: none !important;
   }
 
+  .m3-progress--linear.m3-progress--wavy .m3-progress__bar {
+    transition: none !important;
+  }
+
+  .m3-progress__track:has(> progress:indeterminate) {
+    animation: none !important;
+    --m3-progress-seg-start: 30% !important;
+    --m3-progress-seg-width: 40% !important;
+  }
+
   .m3-progress__track:has(> progress:indeterminate)::after {
-    inset-inline-start: 30%;
-    inline-size: 40%;
     animation: m3-progress-pulse calc(var(--m3-progress-cycle) * 1.5) ease-in-out
       infinite !important;
   }
@@ -452,8 +742,8 @@
   }
 
   .m3-progress--circular:has(> progress:indeterminate) .m3-progress__ring-active {
-    stroke-dasharray: 30 100;
-    stroke-dashoffset: 0;
+    stroke-dasharray: 30px 100px;
+    stroke-dashoffset: 0px;
     transform: rotate(-90deg);
     animation: m3-progress-pulse calc(var(--m3-progress-cycle) * 1.5) ease-in-out
       infinite !important;
@@ -475,8 +765,18 @@
 
 /* Sin esto el lineal queda una barra uniforme y el avance desaparece. */
 @media (forced-colors: active) {
+  .m3-progress {
+    /* El botón embebido sobrescribe con inline `transparent` y conserva su
+     * pista ausente; el resto usa el gris del sistema. */
+    --m3-progress-track-color: GrayText;
+  }
+
   .m3-progress__bar {
     border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .m3-progress--linear.m3-progress--wavy .m3-progress__bar:not(:indeterminate) {
     background: Canvas;
   }
 
@@ -494,12 +794,16 @@
     background: Highlight;
   }
 
+  .m3-progress__track:has(> progress:indeterminate)::before {
+    background: GrayText;
+  }
+
   .m3-progress__track:has(> progress:indeterminate)::after {
     background: Highlight;
   }
 
   .m3-progress__ring .m3-progress__ring-track {
-    stroke: GrayText;
+    stroke: var(--m3-progress-track-color);
   }
 
   .m3-progress__ring .m3-progress__ring-active {

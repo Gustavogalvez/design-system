@@ -63,36 +63,183 @@ test("la máscara wavy es una onda de 40 px con 3 px de amplitud y 4 px de groso
     );
   }
 
-  assert.match(css, /(?<!-)mask-image:\s*var\(--m3-progress-wave-mask\)/);
-  assert.match(css, /-webkit-mask-image:\s*var\(--m3-progress-wave-mask\)/);
-  assert.match(css, /(?<!-)mask-size:\s*40px 10px/);
-  assert.match(css, /-webkit-mask-size:\s*40px 10px/);
+  assert.match(css, /--m3-progress-wave-mask-stack:\s*var\(--m3-progress-wave-mask\),\s*var\(--m3-progress-wave-mask\),\s*var\(--m3-progress-wave-mask\),\s*var\(--m3-progress-wave-mask\),\s*var\(--m3-progress-wave-mask\),\s*var\(--m3-progress-wave-mask\),\s*var\(--m3-progress-wave-mask\)/);
+  assert.match(css, /(?<!-)mask-image:\s*var\(--m3-progress-wave-mask-stack\)/);
+  assert.match(css, /-webkit-mask-image:\s*var\(--m3-progress-wave-mask-stack\)/);
+  assert.match(css, /--m3-progress-wave-tile:\s*40px/);
+  assert.match(css, /(?<!-)mask-size:\s*var\(--m3-progress-wave-tile\) 10px/);
+  assert.match(css, /-webkit-mask-size:\s*var\(--m3-progress-wave-tile\) 10px/);
   assert.match(css, /(?<!-)mask-repeat:\s*repeat-x/);
   assert.match(css, /-webkit-mask-repeat:\s*repeat-x/);
   assert.match(
     css,
-    /\.m3-progress--wavy \.m3-progress__track:has\(> progress:indeterminate\)\s*\{[^}]*mask-size:\s*20px 10px/s,
+    /\.m3-progress--wavy \.m3-progress__track:has\(> progress:indeterminate\)\s*\{[^}]*--m3-progress-wave-tile:\s*20px/s,
+  );
+  assert.doesNotMatch(
+    css,
+    /--m3-progress-wave-amplitude:/,
+    "la amplitud es fija de 3 px, como en M3",
   );
   assert.match(
     css,
+    /--m3-progress-height:\s*calc\(var\(--m3-progress-thickness\) \+ 6px\)/,
+  );
+  assert.match(css, /--m3-progress-ring-factor:\s*0\.916667/);
+  assert.match(
+    css,
+    /\.m3-progress:dir\(rtl\)\s*\{[^}]*--m3-progress-gradient-direction:\s*to left/s,
+  );
+  assert.doesNotMatch(css, /--m3-progress-wave-shift\s*:/);
+  assert.match(
+    css,
+    /@keyframes m3-progress-wave\s*\{[\s\S]*?to\s*\{\s*--m3-progress-wave-phase:\s*-40px;/,
+  );
+  assert.match(
+    css,
+    /@keyframes m3-progress-wave-indeterminate\s*\{[\s\S]*?to\s*\{\s*--m3-progress-wave-phase:\s*-20px;/,
+  );
+  assert.match(
+    css,
+    /@property --m3-progress-linear-ratio\s*\{[^}]*syntax:\s*"<number>"/s,
+  );
+  assert.match(
+    css,
+    /\.m3-progress__track:has\(> progress:indeterminate\)\s*\{[^}]*--m3-progress-seg-start:\s*30%;[^}]*--m3-progress-seg-width:\s*40%/s,
+  );
+  assert.match(css, /--m3-progress-seg-hole-start:\s*clamp\(/);
+  assert.match(css, /--m3-progress-seg-hole-end:\s*clamp\(/);
+  assert.match(
+    css,
+    /stroke-dasharray:\s*calc\(var\(--m3-progress-p\) \* 1px\) 100px/,
+  );
+  assert.match(
+    css,
+    /max\(0px, calc\(\(100 - var\(--m3-progress-p\) - 2 \* var\(--m3-progress-gap-2\)\) \* 1px\)\)/,
+  );
+  assert.match(
+    css,
+    /@keyframes m3-progress-circular-arc\s*\{[\s\S]*?stroke-dasharray:\s*2px 100px;[\s\S]*?stroke-dasharray:\s*60px 100px;[\s\S]*?stroke-dashoffset:\s*-102px;/,
+  );
+  assert.match(
+    css,
+    /@supports selector\(::-webkit-progress-value\)\s*\{[^}]*transition:\s*--m3-progress-linear-ratio var\(--md-sys-motion-spatial-default\)/s,
+  );
+  assert.doesNotMatch(
+    css,
     /\.m3-progress--wavy \.m3-progress__stop\s*\{[^}]*display:\s*none/s,
+  );
+  assert.match(
+    css,
+    /\.m3-progress__bar::-webkit-progress-value\s*\{[^}]*transition:\s*width var\(--md-sys-motion-spatial-default\)/s,
   );
 });
 
-test("el wavy circular tiene 240 puntos, 9 ondas y 1,6 px de amplitud", () => {
-  const paths = [
+test("el stop mide 4 px, el lineal tiene inset 4 px y las variables de color están expuestas", () => {
+  assert.match(css, /--m3-progress-active-color:\s*var\(--md-sys-color-primary\)/);
+  assert.match(
+    css,
+    /--m3-progress-track-color:\s*var\(--md-sys-color-secondary-container\)/,
+  );
+  assert.match(
+    css,
+    /--m3-progress-stop-color:\s*var\(--m3-progress-active-color\)/,
+  );
+  assert.match(css, /--m3-progress-inset:\s*var\(--space-1\)/);
+  assert.match(
+    css,
+    /\.m3-progress--linear\s*\{[^}]*padding-inline:\s*var\(--m3-progress-inset\)/s,
+  );
+  assert.match(
+    css,
+    /\.m3-progress__stop\s*\{[^}]*inline-size:\s*4px;[^}]*block-size:\s*4px;/s,
+  );
+  assert.match(css, /background:\s*var\(--m3-progress-stop-color\)/);
+  assert.match(
+    css,
+    /@supports \(width:\s*calc\(attr\(value type\(<number>\)\) \* 1%\)\)/,
+  );
+  assert.match(
+    css,
+    /--m3-progress-linear-max:\s*attr\(max type\(<number>\), 1\)/,
+  );
+  assert.match(
+    css,
+    /--m3-progress-linear-denom:\s*calc\(\s*max\(var\(--m3-progress-linear-max\), 0\) \+ 1 -\s*sign\(max\(var\(--m3-progress-linear-max\), 0\)\)\s*\)/s,
+  );
+  assert.match(
+    css,
+    /--m3-progress-linear-ratio:\s*clamp\(\s*0,\s*calc\(\s*attr\(value type\(<number>\), 0\)\s*\/\s*var\(--m3-progress-linear-denom\)\s*\),\s*1\s*\)/s,
+  );
+  assert.match(
+    css,
+    /@property --m3-progress-track-anim\s*\{[^}]*syntax:\s*"<custom-ident>";[^}]*initial-value:\s*m3-progress-linear-indeterminate/s,
+  );
+  assert.match(
+    css,
+    /@property --m3-progress-active-anim\s*\{[^}]*syntax:\s*"<custom-ident>";[^}]*initial-value:\s*none/s,
+  );
+  assert.match(
+    css,
+    /@property --m3-progress-wave-det-anim\s*\{[^}]*initial-value:\s*m3-progress-wave;/,
+  );
+  assert.match(
+    css,
+    /@property --m3-progress-wave-indet-anim\s*\{[^}]*initial-value:\s*m3-progress-wave-indeterminate;/,
+  );
+  assert.match(
+    css,
+    /animation:\s*var\(--m3-progress-wave-det-anim, none\) 1s linear infinite/,
+  );
+  assert.doesNotMatch(css, /animation:\s*m3-progress-wave 1s linear infinite/);
+  assert.match(
+    css,
+    /\.m3-progress__ring \.m3-progress__ring-active\s*\{[^}]*transition:\s*stroke-dasharray var\(--md-sys-motion-spatial-default\),\s*opacity var\(--md-sys-motion-spatial-default\)/s,
+  );
+  assert.match(
+    css,
+    /animation-name:\s*var\(--m3-progress-active-anim, m3-progress-pulse\)/,
+  );
+  assert.match(
+    css,
+    /\.m3-progress__ring \.m3-progress__ring-track\s*\{[^}]*stroke:\s*var\(--m3-progress-track-color\)/s,
+  );
+  assert.equal(
+    (css.match(/::-webkit-progress-bar\s*\{/g) ?? []).length,
+    1,
+    "la regla base de ::-webkit-progress-bar no debe duplicarse",
+  );
+  assert.match(
+    css,
+    /--m3-progress-linear-p:\s*calc\(var\(--m3-progress-linear-ratio\) \* 100%\)/,
+  );
+  assert.match(
+    css,
+    /--m3-progress-linear-gap:\s*min\(\s*var\(--space-1\),\s*calc\(var\(--m3-progress-linear-ratio\) \* 1000px\)\s*\)/s,
+  );
+});
+
+test("el wavy circular tiene pista lisa y activo de 240 puntos, 9 ondas y 1,6 px de amplitud", () => {
+  const activePaths = [
     ...html.matchAll(
-      /<path class="m3-progress__ring-(track|active)" d="([^"]+)" pathLength="100"><\/path>/g,
+      /<path class="m3-progress__ring-active" d="([^"]+)" pathLength="100"><\/path>/g,
     ),
   ];
-  assert.equal(paths.length, 4, "faltan los paths de las dos demos wavy");
-  assert.equal(new Set(paths.map((path) => path[2])).size, 1);
-  assert.deepEqual(
-    paths.map((path) => path[1]),
-    ["track", "active", "track", "active"],
+  assert.equal(activePaths.length, 2, "faltan los activos wavy de las dos demos");
+  assert.equal(new Set(activePaths.map((path) => path[1])).size, 1);
+
+  const trackCircles = [
+    ...html.matchAll(
+      /<circle class="m3-progress__ring-track" cx="24" cy="24" r="22" pathLength="100"><\/circle>/g,
+    ),
+  ];
+  assert.equal(trackCircles.length, 2, "la pista wavy debe ser un círculo liso de r=22");
+  assert.equal(
+    [...html.matchAll(/<path class="m3-progress__ring-track"/g)].length,
+    0,
+    "la pista wavy no debe ser un path ondulado",
   );
 
-  const vertices = points(paths[0][2]);
+  const vertices = points(activePaths[0][1]);
   assert.equal(vertices.length, 240);
 
   const radii = vertices.map(([x, y]) => Math.hypot(x - 24, y - 24));
@@ -142,4 +289,21 @@ test("la preview demuestra wavy determinado e indeterminado", () => {
   assert.match(html, /m3-progress--linear m3-progress--wavy/);
   assert.match(html, /pv-wavy-60/);
   assert.match(html, /pv-wavy-ind/);
+});
+
+test("la preview muestra wavy lineal de 8 dp y un botón con progreso embebido sin pista", () => {
+  assert.match(html, /id="pv-wavy-thick-60"/);
+  assert.match(
+    html,
+    /class="m3-progress m3-progress--linear m3-progress--wavy" style="--m3-progress-thickness: 8px"/,
+  );
+  assert.match(html, /id="pv-embedded"/);
+  assert.match(
+    html,
+    /--m3-progress-active-color:\s*currentColor;\s*--m3-progress-track-color:\s*transparent/,
+  );
+  assert.match(
+    html,
+    /<progress class="visually-hidden" max="100" aria-label="Guardando">/,
+  );
 });

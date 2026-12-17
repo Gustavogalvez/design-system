@@ -5,8 +5,38 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## Unreleased
 
+### Añadido
+
+- Progress indicator: variables de color `--m3-progress-active-color`,
+  `--m3-progress-track-color` y `--m3-progress-stop-color`, inset lineal
+  `--m3-progress-inset` (4 px) y alto `--m3-progress-height`; el stop mide
+  siempre 4 px. Preview con botón que embebe un circular sin pista y wavy
+  lineal de 8 dp.
+
 ### Corregido
 
+- Progress indicator wavy: la pista lineal queda recta y el anillo circular liso;
+  solo el indicador activo se ondula. El wavy lineal crece a 10/14 px según el
+  grosor, el stop vuelve a mostrarse en determinado (oculto en indeterminado) y
+  la pista se parte alrededor del segmento activo con huecos de 4 px. En
+  navegadores con `attr()` tipado el lineal determinado dibuja la pista recta
+  tras el activo con el hueco de 4 px; sin soporte mantiene el fallback de
+  máscara. El circular wavy usa `<circle>` liso en la pista y `<path>` ondulado
+  en el activo, con el hueco calculado sobre el viewBox de 48. La máscara
+  indeterminada y la pista wavy se reflejan en RTL, la fase de onda interpola
+  en Firefox con keyframes literales, el hueco circular parte del radio real
+  r=22 y la amplitud wavy queda fija en 3 px (sin variable). El arco circular
+  usa longitudes en px para no perderse en Firefox; en wavy lineal con `attr()`
+  la pista acompaña la transición del activo en Chromium/WebKit; el
+  indeterminado mantiene un segmento estático visible sin `@property` o sin
+  animación y no deja muesca al entrar/salir del borde; sin `@property` el
+  segmento pulsa sobre la reserva estática. El wavy lineal respeta `max` en
+  `(0,1)` y el paso indeterminado→determinado anima activo y pista desde 0 en
+  Chromium/WebKit (Firefox salta al valor); en `forced-colors` el botón
+  embebido conserva la pista transparente. El arco circular se desvanece al
+  retroceder a 0 y sin `@property` las ondas wavy quedan estáticas (el
+  indeterminado pulsa sobre la pista partida). Firefox no interpola el ancho de
+  `::-moz-progress-bar` (limitación documentada).
 - Demo móvil: las cáscaras con navigation drawer o rail apilan su contenido
   sin que el panel o el cuerpo con `block-size: 100%` se estiren sobre la
   otra línea; el rail expandido mantiene el cuerpo dentro de la cáscara entre

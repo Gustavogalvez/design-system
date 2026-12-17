@@ -1,4 +1,101 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import {
+  columnRange,
+  countDifferentPixels,
+  decodePng,
+  matchesColor,
+  parseRgb,
+} from "./png.mjs";
+
+function progressCssWithout(marker) {
+  let css = readFileSync(
+    new URL("../../src/components/progress.css", import.meta.url),
+    "utf8",
+  );
+  while (true) {
+    const start = css.indexOf(marker);
+    if (start < 0) break;
+    let depth = 0;
+    let end = -1;
+    for (let index = css.indexOf("{", start); index < css.length; index++) {
+      if (css[index] === "{") depth += 1;
+      else if (css[index] === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          end = index + 1;
+          break;
+        }
+      }
+    }
+    if (end < 0) throw new Error(`bloque sin cerrar para ${marker}`);
+    css = css.slice(0, start) + css.slice(end);
+  }
+  return css;
+}
+
+function ringCoverage(image, radius, activeRgb, trackRgb) {
+  const total = 720;
+  const cx = image.width / 2;
+  const cy = image.height / 2;
+  let active = 0;
+  let track = 0;
+  let other = 0;
+  for (let index = 0; index < total; index++) {
+    const angle = (index / total) * 2 * Math.PI - Math.PI / 2;
+    const x = Math.min(
+      image.width - 1,
+      Math.max(0, Math.round(cx + radius * Math.cos(angle))),
+    );
+    const y = Math.min(
+      image.height - 1,
+      Math.max(0, Math.round(cy + radius * Math.sin(angle))),
+    );
+    const pixel = image.at(x, y);
+    if (matchesColor(pixel, activeRgb)) active += 1;
+    else if (matchesColor(pixel, trackRgb)) track += 1;
+    else other += 1;
+  }
+  return {
+    activeDeg: active / 2,
+    trackDeg: track / 2,
+    otherDeg: other / 2,
+  };
+}
+
+function wavyRingCoverage(image, activeRgb, trackRgb) {
+  const total = 720;
+  const cx = image.width / 2;
+  const cy = image.height / 2;
+  let active = 0;
+  let track = 0;
+  for (let index = 0; index < total; index++) {
+    const angle = (index / total) * 2 * Math.PI - Math.PI / 2;
+    let hasActive = false;
+    for (let radius = 16.5; radius <= 24.5; radius += 0.5) {
+      const x = Math.round(cx + radius * Math.cos(angle));
+      const y = Math.round(cy + radius * Math.sin(angle));
+      if (x < 0 || y < 0 || x >= image.width || y >= image.height) continue;
+      if (matchesColor(image.at(x, y), activeRgb)) {
+        hasActive = true;
+        break;
+      }
+    }
+    if (hasActive) active += 1;
+    let hasTrack = false;
+    for (let radius = 20.5; radius <= 23.5; radius += 0.5) {
+      const x = Math.round(cx + radius * Math.cos(angle));
+      const y = Math.round(cy + radius * Math.sin(angle));
+      if (x < 0 || y < 0 || x >= image.width || y >= image.height) continue;
+      if (matchesColor(image.at(x, y), trackRgb)) {
+        hasTrack = true;
+        break;
+      }
+    }
+    if (hasTrack) track += 1;
+  }
+  return { activeDeg: active / 2, trackDeg: track / 2 };
+}
 
 test("canonical: supporting pane conserva altura y no solapa en compacto", async ({
   page,
@@ -515,6 +612,7 @@ test("formularios: Search cabe a 320 y field tonal enfoca en primario", async ({
 
 test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
   page,
+  browserName,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/preview/toolbar.html", { waitUntil: "networkidle" });
@@ -579,6 +677,350 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
       .first()
       .evaluate((element) => getComputedStyle(element).animationName),
   ).toContain("m3-progress-wave");
+  const progress = await page.evaluate(() => {
+    const rect = (element) => {
+      const box = element.getBoundingClientRect();
+      return { width: box.width, height: box.height };
+    };
+    const style = (element, pseudo) => getComputedStyle(element, pseudo);
+    const firstLinear = document.querySelector(".m3-progress--linear");
+    const wavy = document.querySelector(".m3-progress--linear.m3-progress--wavy");
+    const wavyTrack = wavy.querySelector(".m3-progress__track");
+    const wavyBar = wavy.querySelector(".m3-progress__bar");
+    const wavyStop = wavy.querySelector(".m3-progress__stop");
+    const wavyInd = document
+      .querySelector("#pv-wavy-ind")
+      .closest(".m3-progress");
+    const wavyThick = document
+      .querySelector("#pv-wavy-thick-60")
+      .closest(".m3-progress");
+    const flatInd = document
+      .querySelector("#pv-linear-ind")
+      .closest(".m3-progress");
+    const flatIndTrack = flatInd.querySelector(".m3-progress__track");
+    const circularWavy = document.querySelector(
+      ".m3-progress--circular.m3-progress--wavy",
+    );
+    const embedded = document.querySelector("#pv-embedded .m3-progress--circular");
+    const embeddedButton = embedded.closest("button");
+    const embeddedTrack = embedded.querySelector(".m3-progress__ring-track");
+    const embeddedActive = embedded.querySelector(".m3-progress__ring-active");
+    return {
+      attrSupport: CSS.supports(
+        "width",
+        "calc(attr(value type(<number>)) * 1%)",
+      ),
+      inset: style(firstLinear).paddingInlineStart,
+      wavyTrackHeight: rect(wavyTrack).height,
+      wavyBarHeight: rect(wavyBar).height,
+      wavyTrackMask: style(wavyTrack).maskImage,
+      wavyBarMask: style(wavyBar).maskImage,
+      wavyBarBackground: style(wavyBar).backgroundImage,
+      wavyP: style(wavyBar).getPropertyValue("--m3-progress-linear-p"),
+      wavyStopDisplay: style(wavyStop).display,
+      wavyStop: rect(wavyStop),
+      wavyIndStopDisplay: style(
+        wavyInd.querySelector(".m3-progress__stop"),
+      ).display,
+      wavyThickHeight: rect(
+        wavyThick.querySelector(".m3-progress__track"),
+      ).height,
+      wavyThickStop: rect(wavyThick.querySelector(".m3-progress__stop")),
+      wavyCircularTrackTag: circularWavy
+        .querySelector(".m3-progress__ring-track")
+        .tagName.toLowerCase(),
+      wavyCircularTrackRadius: circularWavy
+        .querySelector(".m3-progress__ring-track")
+        .getAttribute("r"),
+      wavyCircularActiveTag: circularWavy
+        .querySelector(".m3-progress__ring-active")
+        .tagName.toLowerCase(),
+      wavyRingFactor: parseFloat(
+        style(circularWavy).getPropertyValue("--m3-progress-ring-factor"),
+      ),
+      flatIndBeforeMask: style(flatIndTrack, "::before").maskImage,
+      flatIndTrackAnimation: style(flatIndTrack).animationName,
+      flatIndActiveAnimation: style(flatIndTrack, "::after").animationName,
+      embeddedButtonColor: style(embeddedButton).color,
+      embeddedTrackStroke: style(embeddedTrack).stroke,
+      embeddedActiveStroke: style(embeddedActive).stroke,
+    };
+  });
+  expect(progress.attrSupport).toBe(true);
+  expect(progress.inset).toBe("4px");
+  expect(progress.wavyTrackHeight).toBe(10);
+  expect(progress.wavyBarHeight).toBe(10);
+  expect(progress.wavyTrackMask).toBe("none");
+  expect(progress.wavyBarMask).toBe("none");
+  expect(progress.wavyBarBackground).toContain("linear-gradient");
+  expect(progress.wavyP).toMatch(/60|0\.6/);
+  expect(progress.wavyStopDisplay).not.toBe("none");
+  expect(progress.wavyStop).toEqual({ width: 4, height: 4 });
+  expect(progress.wavyIndStopDisplay).toBe("none");
+  expect(progress.wavyThickHeight).toBe(14);
+  expect(progress.wavyThickStop).toEqual({ width: 4, height: 4 });
+  expect(progress.wavyCircularTrackTag).toBe("circle");
+  expect(progress.wavyCircularTrackRadius).toBe("22");
+  expect(progress.wavyCircularActiveTag).toBe("path");
+  expect(progress.wavyRingFactor).toBeCloseTo((22 * 2) / 48, 5);
+  const ringGap = await page.evaluate(() => {
+    const root = document.querySelector(
+      ".m3-progress--circular.m3-progress--wavy",
+    );
+    const track = root.querySelector(".m3-progress__ring-track");
+    const svg = track.ownerSVGElement;
+    const style = getComputedStyle(root);
+    const box = svg.getBoundingClientRect();
+    const viewBox = svg.viewBox.baseVal;
+    const scale = box.width / viewBox.width;
+    const radius = Number(track.getAttribute("r")) * scale;
+    const size = parseFloat(style.getPropertyValue("--m3-progress-size"));
+    const thickness = parseFloat(
+      getComputedStyle(track).getPropertyValue("--m3-progress-thickness"),
+    );
+    const factor = parseFloat(
+      style.getPropertyValue("--m3-progress-ring-factor"),
+    );
+    const ringThickness = (thickness * size) / 48;
+    const gapUnits = ((4 + ringThickness) / (3.1416 * factor * size)) * 100;
+    const circumference = 2 * Math.PI * radius;
+    return {
+      circumference,
+      visibleGap: (gapUnits / 100) * circumference - ringThickness * scale,
+    };
+  });
+  expect(ringGap.circumference).toBeCloseTo(2 * Math.PI * 22, 1);
+  expect(ringGap.visibleGap).toBeCloseTo(4, 1);
+  const flatRoot = page.locator(".m3-progress--circular").first();
+  const flatColors = await flatRoot.evaluate((root) => ({
+    active: getComputedStyle(root.querySelector(".m3-progress__ring-active")).stroke,
+    track: getComputedStyle(root.querySelector(".m3-progress__ring-track")).stroke,
+  }));
+  const flatImage = decodePng(await flatRoot.screenshot());
+  const flatMeasured = ringCoverage(
+    flatImage,
+    18,
+    parseRgb(flatColors.active),
+    parseRgb(flatColors.track),
+  );
+  expect(flatMeasured.activeDeg).toBeGreaterThan(85);
+  expect(flatMeasured.activeDeg).toBeLessThan(115);
+  expect(flatMeasured.trackDeg).toBeGreaterThan(200);
+  expect(flatMeasured.trackDeg).toBeLessThan(260);
+  const flatGapPx =
+    ((flatMeasured.otherDeg / 360) * 2 * Math.PI * 18) / 2;
+  expect(flatGapPx).toBeGreaterThan(3);
+  expect(flatGapPx).toBeLessThan(6.5);
+  const wavyRoot = page.locator(
+    ".m3-progress--circular.m3-progress--wavy",
+  ).first();
+  const wavyColors = await wavyRoot.evaluate((root) => ({
+    active: getComputedStyle(root.querySelector(".m3-progress__ring-active")).stroke,
+    track: getComputedStyle(root.querySelector(".m3-progress__ring-track")).stroke,
+  }));
+  const wavyRingImage = decodePng(await wavyRoot.screenshot());
+  const wavyRing = wavyRingCoverage(
+    wavyRingImage,
+    parseRgb(wavyColors.active),
+    parseRgb(wavyColors.track),
+  );
+  expect(wavyRing.activeDeg).toBeGreaterThan(115);
+  expect(wavyRing.activeDeg).toBeLessThan(160);
+  expect(wavyRing.trackDeg).toBeGreaterThan(180);
+  expect(wavyRing.trackDeg).toBeLessThan(240);
+  const phase = await page.evaluate(() => {
+    const read = (selector, name) => {
+      const track = document.querySelector(selector).closest(".m3-progress__track");
+      const animation = track
+        .getAnimations()
+        .find((item) => item.animationName === name);
+      animation.pause();
+      animation.currentTime = 500;
+      const value = parseFloat(
+        getComputedStyle(track).getPropertyValue("--m3-progress-wave-phase"),
+      );
+      animation.play();
+      return value;
+    };
+    return {
+      determinate: read(".m3-progress--wavy .m3-progress__track", "m3-progress-wave"),
+      indeterminate: read("#pv-wavy-ind", "m3-progress-wave-indeterminate"),
+    };
+  });
+  expect(phase.determinate).toBeCloseTo(-20, 0);
+  expect(phase.indeterminate).toBeCloseTo(-10, 0);
+  const phaseAt = async (time) => {
+    await page.evaluate((currentTime) => {
+      const track = document.querySelector(
+        ".m3-progress--wavy .m3-progress__track",
+      );
+      const animation = track
+        .getAnimations()
+        .find((item) => item.animationName === "m3-progress-wave");
+      animation.pause();
+      animation.currentTime = currentTime;
+    }, time);
+    return decodePng(
+      await page
+        .locator(".m3-progress--wavy .m3-progress__bar")
+        .first()
+        .screenshot(),
+    );
+  };
+  const phaseStart = await phaseAt(0);
+  const phaseHalf = await phaseAt(500);
+  await page.evaluate(() => {
+    const track = document.querySelector(".m3-progress--wavy .m3-progress__track");
+    track
+      .getAnimations()
+      .find((item) => item.animationName === "m3-progress-wave")
+      .play();
+  });
+  expect(countDifferentPixels(phaseStart, phaseHalf)).toBeGreaterThan(80);
+  const rtl = await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+    const wavyBar = document.querySelector(
+      ".m3-progress--linear.m3-progress--wavy .m3-progress__bar",
+    );
+    const indTrack = document.querySelector("#pv-linear-ind").closest(".m3-progress__track");
+    const result = {
+      wavyBar: getComputedStyle(wavyBar).backgroundImage,
+      indMask: getComputedStyle(indTrack, "::before").maskImage,
+    };
+    document.documentElement.dir = "ltr";
+    return result;
+  });
+  expect(rtl.wavyBar).toContain("to left");
+  expect(rtl.indMask).toContain("to left");
+  const rtlColors = await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+    const track = document
+      .querySelector("#pv-wavy-60")
+      .closest(".m3-progress__track");
+    track.querySelector(".m3-progress__stop").style.visibility = "hidden";
+    const bar = document.querySelector("#pv-wavy-60");
+    const style = getComputedStyle(bar);
+    const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
+    return { active: style.color, track: colors[colors.length - 1] };
+  });
+  const rtlBar = decodePng(
+    await page.locator("#pv-wavy-60").screenshot(),
+  );
+  const rtlActive = columnRange(rtlBar, parseRgb(rtlColors.active));
+  const rtlTrack = columnRange(rtlBar, parseRgb(rtlColors.track));
+  expect(rtlTrack.min).toBeLessThanOrEqual(2);
+  expect(rtlTrack.max).toBeLessThan(rtlBar.width * 0.45);
+  expect(rtlActive.min).toBeGreaterThan(rtlBar.width * 0.35);
+  expect(rtlActive.max).toBeGreaterThanOrEqual(rtlBar.width - 2);
+  const rtlGap = rtlActive.min - rtlTrack.max - 1;
+  expect(rtlGap).toBeGreaterThanOrEqual(2);
+  expect(rtlGap).toBeLessThanOrEqual(6);
+  const flatRtl = await page.evaluate(() => {
+    const track = document
+      .querySelector("#pv-linear-ind")
+      .closest(".m3-progress__track");
+    const animation = track
+      .getAnimations()
+      .find((item) => item.animationName === "m3-progress-linear-indeterminate");
+    animation.pause();
+    animation.currentTime = 0;
+    return {
+      active: getComputedStyle(track, "::after").backgroundColor,
+      track: getComputedStyle(track, "::before").backgroundColor,
+    };
+  });
+  const flatTrackLocator = page.locator(".m3-progress__track:has(#pv-linear-ind)");
+  const flatStartImage = decodePng(await flatTrackLocator.screenshot());
+  const flatStartTrack = columnRange(flatStartImage, parseRgb(flatRtl.track));
+  expect(flatStartTrack.min).toBeLessThanOrEqual(2);
+  expect(flatStartTrack.max).toBeGreaterThanOrEqual(flatStartImage.width - 2);
+  await page.evaluate(() => {
+    const track = document
+      .querySelector("#pv-linear-ind")
+      .closest(".m3-progress__track");
+    track
+      .getAnimations()
+      .find((item) => item.animationName === "m3-progress-linear-indeterminate")
+      .currentTime = 1500;
+  });
+  const flatRtlImage = decodePng(await flatTrackLocator.screenshot());
+  const flatRtlActive = columnRange(flatRtlImage, parseRgb(flatRtl.active));
+  const flatRtlTrack = columnRange(flatRtlImage, parseRgb(flatRtl.track));
+  expect(flatRtlActive.min).toBeLessThanOrEqual(2);
+  expect(flatRtlActive.max).toBeLessThan(flatRtlTrack.min);
+  expect(flatRtlTrack.max).toBeGreaterThanOrEqual(flatRtlImage.width - 3);
+  const flatRtlGap = flatRtlTrack.min - flatRtlActive.max - 1;
+  expect(flatRtlGap).toBeGreaterThanOrEqual(2);
+  expect(flatRtlGap).toBeLessThanOrEqual(6);
+  await page.evaluate(() => {
+    const track = document
+      .querySelector("#pv-linear-ind")
+      .closest(".m3-progress__track");
+    track
+      .getAnimations()
+      .find((item) => item.animationName === "m3-progress-linear-indeterminate")
+      .play();
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(async () => {
+    document.documentElement.dir = "ltr";
+    const wavyTrack = document
+      .querySelector("#pv-wavy-60")
+      .closest(".m3-progress__track");
+    wavyTrack.querySelector(".m3-progress__stop").style.visibility = "";
+    document.querySelector("#pv-wavy-60").setAttribute("value", "0");
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+  });
+  const zeroColors = await page.evaluate(() => {
+    const style = getComputedStyle(document.querySelector("#pv-wavy-60"));
+    const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
+    return colors[colors.length - 1];
+  });
+  const zeroBar = decodePng(await page.locator("#pv-wavy-60").screenshot());
+  const zeroPixel = zeroBar.at(1, Math.floor(zeroBar.height / 2));
+  const zeroTrack = parseRgb(zeroColors);
+  expect(
+    zeroTrack.every(
+      (channel, index) => Math.abs(zeroPixel[index] - channel) <= 14,
+    ),
+  ).toBe(true);
+  await page.evaluate(() => {
+    document.querySelector("#pv-wavy-60").setAttribute("value", "60");
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  expect(progress.flatIndBeforeMask).toContain("linear-gradient");
+  expect(progress.flatIndTrackAnimation).toContain(
+    "m3-progress-linear-indeterminate",
+  );
+  expect(progress.flatIndActiveAnimation).toBe("none");
+  expect(progress.embeddedTrackStroke).toBe("rgba(0, 0, 0, 0)");
+  expect(progress.embeddedActiveStroke).toBe(progress.embeddedButtonColor);
+  await page.emulateMedia({ forcedColors: "active" });
+  const forcedEmbedded = await page.evaluate(() => {
+    const embedded = document.querySelector(
+      "#pv-embedded .m3-progress--circular",
+    );
+    const regular = document.querySelector(
+      ".m3-progress--circular",
+    );
+    return {
+      embeddedTrack: getComputedStyle(
+        embedded.querySelector(".m3-progress__ring-track"),
+      ).stroke,
+      regularTrack: getComputedStyle(
+        regular.querySelector(".m3-progress__ring-track"),
+      ).stroke,
+    };
+  });
+  expect(forcedEmbedded.embeddedTrack).toMatch(
+    /rgba?\(0, 0, 0, 0\)|transparent/,
+  );
+  expect(forcedEmbedded.regularTrack).not.toMatch(
+    /rgba?\(0, 0, 0, 0\)|transparent/,
+  );
+  await page.emulateMedia({ forcedColors: "none" });
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(
     await page
@@ -586,6 +1028,436 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
       .first()
       .evaluate((element) => getComputedStyle(element).animationName),
   ).toBe("none");
+  expect(
+    await page.evaluate(() => {
+      const track = document.querySelector("#pv-linear-ind").closest(".m3-progress__track");
+      return {
+        track: getComputedStyle(track).animationName,
+        active: getComputedStyle(track, "::after").animationName,
+      };
+    }),
+  ).toEqual({ track: "none", active: "m3-progress-pulse" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 600, height: 900 });
+  const transition = await page.evaluate(() => {
+    const style = getComputedStyle(document.querySelector("#pv-wavy-60"));
+    return {
+      webkitProgress: CSS.supports("selector(::-webkit-progress-value)"),
+      property: style.transitionProperty,
+      duration: style.transitionDuration,
+    };
+  });
+  if (transition.webkitProgress) {
+    expect(transition.property).toContain("--m3-progress-linear-ratio");
+    expect(parseFloat(transition.duration)).toBeGreaterThan(0);
+    const smoothStyle = await page.addStyleTag({
+      content: `
+        #pv-wavy-60 { transition: none !important; }
+        #pv-wavy-60::-webkit-progress-value { transition: none !important; }
+      `,
+    });
+    await page.evaluate(async () => {
+      document.querySelector("#pv-wavy-60").setAttribute("value", "20");
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+    });
+    await smoothStyle.evaluate((element) => {
+      element.textContent = `
+        #pv-wavy-60 { transition-property: --m3-progress-linear-ratio !important; transition-duration: 30s !important; transition-timing-function: linear !important; transition-delay: 0s !important; }
+        #pv-wavy-60::-webkit-progress-value { transition-property: width !important; transition-duration: 30s !important; transition-timing-function: linear !important; transition-delay: 0s !important; }
+      `;
+    });
+    const midRatio = await page.evaluate(async () => {
+      const bar = document.querySelector("#pv-wavy-60");
+      bar.setAttribute("value", "80");
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return parseFloat(
+        getComputedStyle(bar).getPropertyValue("--m3-progress-linear-ratio"),
+      );
+    });
+    expect(midRatio).toBeGreaterThan(0.2005);
+    expect(midRatio).toBeLessThan(0.45);
+    if (browserName === "chromium") {
+      // En WebKit la sincronización de estilos de Playwright al capturar
+      // termina la transición del elemento; el píxel real se mide en Chromium.
+      await page.evaluate(() => {
+        const track = document
+          .querySelector("#pv-wavy-60")
+          .closest(".m3-progress__track");
+        track.querySelector(".m3-progress__stop").style.visibility = "hidden";
+      });
+      const midColors = await page.evaluate(() => {
+        const bar = document.querySelector("#pv-wavy-60");
+        const style = getComputedStyle(bar);
+        const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
+        return { active: style.color, track: colors[colors.length - 1] };
+      });
+      const midBar = decodePng(
+        await page.locator("#pv-wavy-60").screenshot(),
+      );
+      const midActive = columnRange(midBar, parseRgb(midColors.active));
+      const midTrack = columnRange(midBar, parseRgb(midColors.track));
+      expect(midActive.max).toBeGreaterThan(midBar.width * 0.15);
+      expect(midActive.max).toBeLessThan(midBar.width * 0.75);
+      const midGap = midTrack.min - midActive.max - 1;
+      expect(midGap).toBeGreaterThanOrEqual(1);
+      expect(midGap).toBeLessThanOrEqual(7);
+    }
+    await smoothStyle.evaluate((element) => element.remove());
+  } else {
+    expect(transition.property).not.toContain("--m3-progress-linear-ratio");
+    expect(parseFloat(transition.duration)).toBe(0);
+    await page.evaluate(async () => {
+      const bar = document.querySelector("#pv-wavy-60");
+      const track = bar.closest(".m3-progress__track");
+      track.querySelector(".m3-progress__stop").style.visibility = "hidden";
+      bar.setAttribute("value", "20");
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      bar.setAttribute("value", "80");
+    });
+    const jumpedColors = await page.evaluate(() => {
+      const bar = document.querySelector("#pv-wavy-60");
+      const style = getComputedStyle(bar);
+      const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
+      return { active: style.color, track: colors[colors.length - 1] };
+    });
+    const jumpedBar = decodePng(
+      await page.locator("#pv-wavy-60").screenshot(),
+    );
+    const jumpedActive = columnRange(jumpedBar, parseRgb(jumpedColors.active));
+    const jumpedTrack = columnRange(jumpedBar, parseRgb(jumpedColors.track));
+    expect(jumpedActive.max).toBeGreaterThan(jumpedBar.width * 0.7);
+    const jumpedGap = jumpedTrack.min - jumpedActive.max - 1;
+    expect(jumpedGap).toBeGreaterThanOrEqual(2);
+    expect(jumpedGap).toBeLessThanOrEqual(6);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const smallMax = await page.evaluate(async () => {
+    const bar = document.querySelector("#pv-wavy-60");
+    const track = bar.closest(".m3-progress__track");
+    track.querySelector(".m3-progress__stop").style.visibility = "hidden";
+    bar.setAttribute("max", "0.5");
+    bar.setAttribute("value", "0.25");
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+    const style = getComputedStyle(bar);
+    const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
+    return {
+      ratio: parseFloat(style.getPropertyValue("--m3-progress-linear-ratio")),
+      active: style.color,
+      track: colors[colors.length - 1],
+    };
+  });
+  expect(smallMax.ratio).toBeCloseTo(0.5, 2);
+  const smallBar = decodePng(await page.locator("#pv-wavy-60").screenshot());
+  const smallActive = columnRange(smallBar, parseRgb(smallMax.active));
+  const smallTrack = columnRange(smallBar, parseRgb(smallMax.track));
+  expect(smallActive.max).toBeLessThan(smallBar.width * 0.55);
+  expect(smallTrack.min).toBeGreaterThan(smallActive.max);
+  const smallGap = smallTrack.min - smallActive.max - 1;
+  expect(smallGap).toBeGreaterThanOrEqual(2);
+  expect(smallGap).toBeLessThanOrEqual(6);
+  const maxCases = await page.evaluate(async () => {
+    const bar = document.querySelector("#pv-wavy-60");
+    const cases = [
+      { max: "0.5", value: "0.25" },
+      { max: "0.25", value: "0.5" },
+      { max: "0", value: "0.5" },
+      { max: "-2", value: "0.5" },
+      { max: null, value: "0.5" },
+      { max: "abc", value: "0.5" },
+      { max: "7", value: "3.5" },
+    ];
+    const results = [];
+    for (const item of cases) {
+      if (item.max === null) bar.removeAttribute("max");
+      else bar.setAttribute("max", item.max);
+      bar.setAttribute("value", item.value);
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      results.push({
+        max: item.max,
+        value: item.value,
+        ratio: parseFloat(
+          getComputedStyle(bar).getPropertyValue("--m3-progress-linear-ratio"),
+        ),
+        native: bar.position,
+      });
+    }
+    bar.setAttribute("max", "100");
+    bar.setAttribute("value", "60");
+    return results;
+  });
+  for (const item of maxCases) {
+    expect(item.ratio, JSON.stringify(item)).toBeCloseTo(item.native, 2);
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  if (transition.webkitProgress) {
+    await page.addStyleTag({
+      content: `
+        #pv-wavy-ind { transition-property: --m3-progress-linear-ratio !important; transition-duration: 10s !important; transition-timing-function: linear !important; transition-delay: 0s !important; }
+        #pv-wavy-ind::-webkit-progress-value { transition-property: width !important; transition-duration: 10s !important; transition-timing-function: linear !important; transition-delay: 0s !important; }
+      `,
+    });
+  }
+  await page.evaluate(() => {
+    document.querySelector("#pv-wavy-ind").setAttribute("value", "60");
+    const track = document
+      .querySelector("#pv-wavy-ind")
+      .closest(".m3-progress__track");
+    track.querySelector(".m3-progress__stop").style.visibility = "hidden";
+  });
+  if (transition.webkitProgress) {
+    const stateRatio = await page.evaluate(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return parseFloat(
+        getComputedStyle(
+          document.querySelector("#pv-wavy-ind"),
+        ).getPropertyValue("--m3-progress-linear-ratio"),
+      );
+    });
+    expect(stateRatio).toBeGreaterThan(0.002);
+    expect(stateRatio).toBeLessThan(0.35);
+    if (browserName === "chromium") {
+      const stateColors = await page.evaluate(() => {
+        const bar = document.querySelector("#pv-wavy-ind");
+        const style = getComputedStyle(bar);
+        const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
+        return { active: style.color, track: colors[colors.length - 1] };
+      });
+      const stateBar = decodePng(
+        await page.locator("#pv-wavy-ind").screenshot(),
+      );
+      const stateActive = columnRange(stateBar, parseRgb(stateColors.active));
+      const stateTrack = columnRange(stateBar, parseRgb(stateColors.track));
+      expect(stateActive.max).toBeLessThan(stateBar.width * 0.4);
+      const stateGap = stateTrack.min - stateActive.max - 1;
+      expect(stateGap).toBeGreaterThanOrEqual(1);
+      expect(stateGap).toBeLessThanOrEqual(7);
+    }
+    if (browserName === "webkit") {
+      await page.addStyleTag({
+        content: `
+          #pv-linear-ind { transition: none !important; }
+          #pv-linear-ind::-webkit-progress-value { transition-property: width !important; transition-duration: 10s !important; transition-timing-function: linear !important; transition-delay: 0s !important; }
+        `,
+      });
+      const flatActiveColor = await page.evaluate(() => {
+        const bar = document.querySelector("#pv-linear-ind");
+        bar
+          .closest(".m3-progress__track")
+          .querySelector(".m3-progress__stop").style.visibility = "hidden";
+        bar.setAttribute("value", "60");
+        return getComputedStyle(bar).color;
+      });
+      await page.evaluate(
+        () => new Promise((resolve) => setTimeout(resolve, 300)),
+      );
+      const flatStateBar = decodePng(
+        await page.locator("#pv-linear-ind").screenshot(),
+      );
+      const flatStateActive = columnRange(
+        flatStateBar,
+        parseRgb(flatActiveColor),
+      );
+      expect(flatStateActive.max).toBeGreaterThan(0);
+      expect(flatStateActive.max).toBeLessThan(flatStateBar.width * 0.4);
+    }
+  } else {
+    expect(
+      await page.evaluate(() =>
+        parseFloat(
+          getComputedStyle(
+            document.querySelector("#pv-wavy-ind"),
+          ).getPropertyValue("--m3-progress-linear-ratio"),
+        ),
+      ),
+    ).toBeCloseTo(0.6, 2);
+    const jumpedStateColors = await page.evaluate(() => {
+      const bar = document.querySelector("#pv-wavy-ind");
+      const style = getComputedStyle(bar);
+      const colors = style.backgroundImage.match(/rgba?\([^)]+\)/g);
+      return { active: style.color, track: colors[colors.length - 1] };
+    });
+    const jumpedStateBar = decodePng(
+      await page.locator("#pv-wavy-ind").screenshot(),
+    );
+    const jumpedStateActive = columnRange(
+      jumpedStateBar,
+      parseRgb(jumpedStateColors.active),
+    );
+    const jumpedStateTrack = columnRange(
+      jumpedStateBar,
+      parseRgb(jumpedStateColors.track),
+    );
+    expect(jumpedStateActive.max).toBeGreaterThan(jumpedStateBar.width * 0.5);
+    const jumpedStateGap =
+      jumpedStateTrack.min - jumpedStateActive.max - 1;
+    expect(jumpedStateGap).toBeGreaterThanOrEqual(2);
+    expect(jumpedStateGap).toBeLessThanOrEqual(6);
+  }
+  const circularActiveColor = await page.evaluate(() => {
+    const root = document.querySelector(".m3-progress--circular");
+    root.style.setProperty("--m3-progress-value", "20");
+    return getComputedStyle(root.querySelector(".m3-progress__ring-active"))
+      .stroke;
+  });
+  await page.waitForTimeout(600);
+  await page.addStyleTag({
+    content: `
+      .m3-progress--circular .m3-progress__ring-active { transition-duration: 10s !important; transition-timing-function: linear !important; }
+    `,
+  });
+  await page.evaluate(() => {
+    document
+      .querySelector(".m3-progress--circular")
+      .style.setProperty("--m3-progress-value", "0");
+  });
+  await page.evaluate(
+    () => new Promise((resolve) => setTimeout(resolve, 200)),
+  );
+  const circularMid = await page.evaluate(() => {
+    const root = document.querySelector(".m3-progress--circular");
+    const active = root.querySelector(".m3-progress__ring-active");
+    return {
+      opacity: parseFloat(getComputedStyle(active).opacity),
+      dash: getComputedStyle(active).strokeDasharray,
+    };
+  });
+  expect(circularMid.opacity).toBeGreaterThan(0.1);
+  expect(circularMid.opacity).toBeLessThan(0.99);
+  expect(circularMid.dash).not.toBe("0px, 100px");
+  if (browserName === "chromium") {
+    const circularImage = decodePng(
+      await page.locator(".m3-progress--circular").first().screenshot(),
+    );
+    const circularPixels = columnRange(
+      circularImage,
+      parseRgb(circularActiveColor),
+      50,
+    );
+    expect(circularPixels.max).toBeGreaterThanOrEqual(0);
+  }
+  await page.route("**/progress.css", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "text/css",
+      body: progressCssWithout("\n@supports (width: calc(attr(value"),
+    }),
+  );
+  await page.reload({ waitUntil: "networkidle" });
+  const fallback = await page.evaluate(() => {
+    const bar = document.querySelector("#pv-wavy-60");
+    const track = bar.closest(".m3-progress__track");
+    for (const animation of track.getAnimations()) {
+      animation.pause();
+      animation.currentTime = 0;
+    }
+    return {
+      mask: getComputedStyle(bar).maskImage,
+      height: track.getBoundingClientRect().height,
+      stop: getComputedStyle(track.querySelector(".m3-progress__stop")).display,
+      active: getComputedStyle(bar).color,
+      overflow:
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    };
+  });
+  expect(fallback.mask).toContain("url(");
+  expect(fallback.height).toBe(10);
+  expect(fallback.stop).not.toBe("none");
+  expect(fallback.overflow).toBeLessThanOrEqual(0);
+  const fallbackBar = decodePng(
+    await page.locator("#pv-wavy-60").screenshot(),
+  );
+  const fallbackActive = parseRgb(fallback.active);
+  const fallbackTops = [];
+  for (let x = 5; x < Math.min(45, fallbackBar.width); x++) {
+    for (let y = 0; y < fallbackBar.height; y++) {
+      if (matchesColor(fallbackBar.at(x, y), fallbackActive, 14)) {
+        fallbackTops.push(y);
+        break;
+      }
+    }
+  }
+  expect(fallbackTops.length).toBeGreaterThan(20);
+  expect(Math.max(...fallbackTops) - Math.min(...fallbackTops)).toBeGreaterThanOrEqual(2);
+  await page.unroute("**/progress.css");
+  await page.route("**/progress.css", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "text/css",
+      body: progressCssWithout("\n@property "),
+    }),
+  );
+  await page.reload({ waitUntil: "networkidle" });
+  const noProperty = await page.evaluate(() => {
+    const track = document
+      .querySelector("#pv-linear-ind")
+      .closest(".m3-progress__track");
+    const wavyDet = document.querySelector(
+      ".m3-progress--linear.m3-progress--wavy .m3-progress__track",
+    );
+    const wavyInd = document
+      .querySelector("#pv-wavy-ind")
+      .closest(".m3-progress__track");
+    return {
+      active: getComputedStyle(track, "::after").backgroundColor,
+      track: getComputedStyle(track, "::before").backgroundColor,
+      trackAnimation: getComputedStyle(track).animationName,
+      activeAnimation: getComputedStyle(track, "::after").animationName,
+      wavyDetAnimation: getComputedStyle(wavyDet).animationName,
+      wavyIndAnimation: getComputedStyle(wavyInd).animationName,
+      wavyIndActiveAnimation: getComputedStyle(wavyInd, "::after").animationName,
+    };
+  });
+  expect(noProperty.trackAnimation).toBe("none");
+  expect(noProperty.activeAnimation).toBe("m3-progress-pulse");
+  expect(noProperty.wavyDetAnimation).toBe("none");
+  expect(noProperty.wavyIndAnimation).not.toMatch(
+    /m3-progress-(linear-indeterminate|wave)/,
+  );
+  expect(noProperty.wavyIndActiveAnimation).toBe("m3-progress-pulse");
+  const noPropertyTrack = parseRgb(noProperty.track);
+  const noPropertyActiveRgb = parseRgb(noProperty.active);
+  for (const wait of [0, 1500]) {
+    if (wait) await page.waitForTimeout(wait);
+    const noPropertyImage = decodePng(
+      await page.locator(".m3-progress__track:has(#pv-linear-ind)").screenshot(),
+    );
+    const noPropertyActive = columnRange(
+      noPropertyImage,
+      noPropertyActiveRgb,
+      65,
+    );
+    expect(noPropertyActive.min).toBeGreaterThanOrEqual(
+      noPropertyImage.width * 0.25,
+    );
+    expect(noPropertyActive.max).toBeLessThanOrEqual(
+      noPropertyImage.width * 0.75,
+    );
+    expect(noPropertyActive.max - noPropertyActive.min).toBeGreaterThan(
+      noPropertyImage.width * 0.3,
+    );
+    const noPropertyRow = Math.floor(noPropertyImage.height / 2);
+    expect(
+      matchesColor(
+        noPropertyImage.at(3, noPropertyRow),
+        noPropertyTrack,
+        14,
+      ),
+    ).toBe(true);
+    expect(
+      matchesColor(
+        noPropertyImage.at(noPropertyImage.width - 4, noPropertyRow),
+        noPropertyTrack,
+        14,
+      ),
+    ).toBe(true);
+  }
 });
 
 test("hojas: maquetas estáticas inertes, standard anclada y viva interactiva", async ({
