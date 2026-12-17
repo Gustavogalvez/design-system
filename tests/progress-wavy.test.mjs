@@ -87,7 +87,7 @@ test("la máscara wavy es una onda de 40 px con 3 px de amplitud y 4 px de groso
   assert.match(css, /--m3-progress-ring-factor:\s*0\.916667/);
   assert.match(
     css,
-    /\.m3-progress:dir\(rtl\)\s*\{[^}]*--m3-progress-gradient-direction:\s*to left/s,
+    /\.m3-progress:dir\(rtl\)\s*\{[^}]*--m3-progress-gradient-direction:\s*to left;[^}]*--m3-progress-linear-direction:\s*to left/s,
   );
   assert.doesNotMatch(css, /--m3-progress-wave-shift\s*:/);
   assert.match(
@@ -213,7 +213,27 @@ test("el stop mide 4 px, el lineal tiene inset 4 px y las variables de color est
   );
   assert.match(
     css,
-    /@keyframes m3-progress-circular-track-arc\s*\{[\s\S]*?calc\(\(-104 - var\(--m3-progress-gap\)\) \* 1px\)/,
+    /@keyframes m3-progress-circular-track-arc\s*\{[\s\S]*?calc\(\(-102 - var\(--m3-progress-gap\)\) \* 1px\)/,
+  );
+  assert.match(
+    css,
+    /@media \(forced-colors: active\)[\s\S]*?\.m3-progress__stop\s*\{\s*background:\s*Highlight;/,
+  );
+  assert.match(
+    css,
+    /@media \(forced-colors: active\)[\s\S]*?\.m3-progress__bar::-webkit-progress-value\s*\{\s*background:\s*Highlight;/,
+  );
+  assert.match(
+    css,
+    /@media \(forced-colors: active\)[\s\S]*?\.m3-progress__bar::-moz-progress-bar\s*\{\s*background:\s*Highlight;/,
+  );
+  assert.match(
+    css,
+    /@media \(forced-colors: active\)[\s\S]*?progress:indeterminate\)::before\s*\{\s*background:\s*GrayText;/,
+  );
+  assert.match(
+    css,
+    /@media \(forced-colors: active\)[\s\S]*?progress:indeterminate\)::after\s*\{\s*background:\s*Highlight;/,
   );
   assert.match(
     css,
@@ -246,7 +266,11 @@ test("el lineal determinado dibuja la pista tras el hueco con remates redondeado
   );
   assert.match(
     css,
-    /--m3-progress-linear-track-radius:\s*calc\(var\(--m3-progress-thickness\) \/ 2\)/,
+    /--m3-progress-linear-track-height:\s*var\(--m3-progress-height\)/,
+  );
+  assert.match(
+    css,
+    /--m3-progress-linear-track-radius:\s*calc\(\s*var\(--m3-progress-linear-track-height\) \/ 2\s*\)/s,
   );
   assert.match(
     css,
@@ -284,7 +308,15 @@ test("el lineal determinado dibuja la pista tras el hueco con remates redondeado
   );
   assert.match(
     body,
-    /linear-gradient\(\s*var\(--m3-progress-gradient-direction\),\s*transparent 0\s*calc\(\s*var\(--m3-progress-linear-track-start\)\s*\+\s*var\(--m3-progress-linear-cap-rx\)\s*\),\s*var\(--m3-progress-track-color\)\s*calc\(\s*var\(--m3-progress-linear-track-start\)\s*\+\s*var\(--m3-progress-linear-cap-rx\)\s*\)\s*calc\(100cqw - var\(--m3-progress-linear-cap-rx\)\),\s*transparent calc\(100cqw - var\(--m3-progress-linear-cap-rx\)\) 100%\s*\)/s,
+    /linear-gradient\(\s*var\(--m3-progress-linear-direction\),\s*transparent 0\s*calc\(\s*var\(--m3-progress-linear-track-start\)\s*\+\s*var\(--m3-progress-linear-cap-rx\)\s*\),\s*var\(--m3-progress-track-color\)\s*calc\(\s*var\(--m3-progress-linear-track-start\)\s*\+\s*var\(--m3-progress-linear-cap-rx\)\s*\)\s*calc\(100cqw - var\(--m3-progress-linear-cap-rx\)\),\s*transparent calc\(100cqw - var\(--m3-progress-linear-cap-rx\)\) 100%\s*\)/s,
+  );
+  assert.match(
+    body,
+    /background-size:\s*100% 100%,\s*100% 100%,\s*100%\s*var\(--m3-progress-linear-track-height\)/s,
+  );
+  assert.match(
+    css,
+    /\.m3-progress--linear\.m3-progress--wavy\s+\.m3-progress__bar:not\(:indeterminate\)\s*\{\s*--m3-progress-linear-track-height:\s*var\(--m3-progress-thickness\);/s,
   );
   assert.match(
     css,
@@ -395,6 +427,6 @@ test("la preview muestra wavy lineal de 8 dp y un botón con progreso embebido s
   );
   assert.match(
     html,
-    /<progress class="visually-hidden" max="100" aria-label="Guardando">/,
+    /<progress class="visually-hidden" max="100" aria-hidden="true">Guardando<\/progress>/,
   );
 });

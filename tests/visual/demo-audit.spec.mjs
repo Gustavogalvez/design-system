@@ -702,6 +702,14 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
   expect(Math.abs(center.center - center.viewport)).toBeLessThanOrEqual(2);
 
   await page.goto("/preview/progress.html", { waitUntil: "networkidle" });
+  await expect(page.locator("#pv-embedded")).toHaveAttribute("aria-busy", "true");
+  await expect(page.locator("#pv-embedded progress")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+  await expect(
+    page.getByRole("button", { name: "Guardando…", exact: true }),
+  ).toHaveCount(1);
   expect(
     await page
       .locator(".m3-progress--wavy .m3-progress__track")
@@ -930,8 +938,76 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
   await page.evaluate(async () => {
     document.documentElement.dir = "ltr";
     const bar = document.querySelector("#pv-linear-25");
+    const root = bar.closest(".m3-progress");
+    root.style.removeProperty("--m3-progress-thickness");
+    root.style.setProperty("--m3-progress-height", "8px");
     bar.setAttribute("value", "25");
-    bar.closest(".m3-progress").style.removeProperty("--m3-progress-thickness");
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+  });
+  const flatHeightImage = decodePng(
+    await page.locator("#pv-linear-25").screenshot(),
+  );
+  expect(Math.abs(flatHeightImage.height - 8)).toBeLessThanOrEqual(1);
+  const flatHeightMeasure = measureFlat(flatHeightImage);
+  const flatHeightMiddle = flatHeightMeasure.trackHeight(
+    Math.min(flatHeightImage.width - 1, flatHeightMeasure.track.min + 12),
+  );
+  expect(flatHeightMiddle).toBeGreaterThanOrEqual(7);
+  let flatHeightActive = 0;
+  const flatHeightActiveColumn = flatHeightMeasure.active.max - 4;
+  for (let y = 0; y < flatHeightImage.height; y++) {
+    if (
+      matchesColor(
+        flatHeightImage.at(flatHeightActiveColumn, y),
+        flatActiveRgb,
+        30,
+      )
+    ) {
+      flatHeightActive += 1;
+    }
+  }
+  expect(flatHeightActive).toBeGreaterThanOrEqual(7);
+  const flatHeightGap =
+    flatHeightMeasure.track.min - flatHeightMeasure.active.max - 1;
+  expect(flatHeightGap).toBeGreaterThanOrEqual(2);
+  expect(flatHeightGap).toBeLessThanOrEqual(6);
+  await page.evaluate(async () => {
+    const bar = document.querySelector("#pv-linear-25");
+    const root = bar.closest(".m3-progress");
+    root.style.removeProperty("--m3-progress-height");
+    root.style.setProperty("--m3-progress-gradient-direction", "to left");
+    bar.setAttribute("value", "25");
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+  });
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.querySelector("#pv-linear-25")).backgroundImage,
+    ),
+  ).toContain("to right");
+  const forcedDirectionImage = decodePng(
+    await page.locator("#pv-linear-25").screenshot(),
+  );
+  const forcedDirectionMeasure = measureFlat(forcedDirectionImage);
+  expect(forcedDirectionMeasure.active.min).toBeLessThanOrEqual(1);
+  expect(forcedDirectionMeasure.track.max).toBeGreaterThanOrEqual(
+    forcedDirectionMeasure.width - 2,
+  );
+  const forcedDirectionGap =
+    forcedDirectionMeasure.track.min - forcedDirectionMeasure.active.max - 1;
+  expect(forcedDirectionGap).toBeGreaterThanOrEqual(2);
+  expect(forcedDirectionGap).toBeLessThanOrEqual(6);
+  await page.evaluate(async () => {
+    document.documentElement.dir = "ltr";
+    const bar = document.querySelector("#pv-linear-25");
+    bar.setAttribute("value", "25");
+    const root = bar.closest(".m3-progress");
+    root.style.removeProperty("--m3-progress-thickness");
+    root.style.removeProperty("--m3-progress-height");
+    root.style.removeProperty("--m3-progress-gradient-direction");
     const stop = bar
       .closest(".m3-progress__track")
       .querySelector(".m3-progress__stop");
@@ -1051,6 +1127,27 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
   expect(indeterminateOccupancy.track).toBeLessThan(180);
   expect(indeterminateOccupancy.overlap).toBeLessThanOrEqual(2);
   expect(indeterminateOccupancy.gap).toBeGreaterThanOrEqual(20);
+  const setIndeterminateTime = (currentTime) =>
+    wavyIndeterminateRoot.evaluate(
+      (root, time) => {
+        root
+          .querySelectorAll(
+            ".m3-progress__ring-active, .m3-progress__ring-track",
+          )
+          .forEach((element) =>
+            element.getAnimations().forEach((animation) => {
+              animation.pause();
+              animation.currentTime = time;
+            }),
+          );
+      },
+      currentTime,
+    );
+  await setIndeterminateTime(0);
+  const seamStart = decodePng(await wavyIndeterminateRoot.screenshot());
+  await setIndeterminateTime(2000);
+  const seamEnd = decodePng(await wavyIndeterminateRoot.screenshot());
+  expect(countDifferentPixels(seamStart, seamEnd)).toBe(0);
   await wavyIndeterminateRoot.evaluate((root) => {
     root
       .querySelectorAll(
@@ -1252,6 +1349,15 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
   expect(progress.flatIndActiveAnimation).toBe("none");
   expect(progress.embeddedTrackStroke).toBe("rgba(0, 0, 0, 0)");
   expect(progress.embeddedActiveStroke).toBe(progress.embeddedButtonColor);
+  const normalStopBackground = await page.evaluate(
+    () =>
+      getComputedStyle(
+        document
+          .querySelector("#pv-linear-25")
+          .closest(".m3-progress__track")
+          .querySelector(".m3-progress__stop"),
+      ).backgroundColor,
+  );
   await page.emulateMedia({ forcedColors: "active" });
   const forcedEmbedded = await page.evaluate(() => {
     const embedded = document.querySelector(
@@ -1260,13 +1366,36 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
     const regular = document.querySelector(
       ".m3-progress--circular",
     );
+    const bar = document.querySelector("#pv-linear-25");
+    const wavy = document.querySelector("#pv-wavy-60");
+    const indTrack = document
+      .querySelector("#pv-linear-ind")
+      .closest(".m3-progress__track");
+    const stop = bar
+      .closest(".m3-progress__track")
+      .querySelector(".m3-progress__stop");
     return {
       embeddedTrack: getComputedStyle(
         embedded.querySelector(".m3-progress__ring-track"),
       ).stroke,
+      embeddedActive: getComputedStyle(
+        embedded.querySelector(".m3-progress__ring-active"),
+      ).stroke,
       regularTrack: getComputedStyle(
         regular.querySelector(".m3-progress__ring-track"),
       ).stroke,
+      regularActive: getComputedStyle(
+        regular.querySelector(".m3-progress__ring-active"),
+      ).stroke,
+      stopBg: getComputedStyle(stop).backgroundColor,
+      barBg: getComputedStyle(bar).backgroundColor,
+      barImg: getComputedStyle(bar).backgroundImage,
+      barBorder: getComputedStyle(bar).borderTopColor,
+      wavyBg: getComputedStyle(wavy).backgroundColor,
+      wavyImg: getComputedStyle(wavy).backgroundImage,
+      indBefore: getComputedStyle(indTrack, "::before").backgroundColor,
+      indAfter: getComputedStyle(indTrack, "::after").backgroundColor,
+      mozActive: getComputedStyle(bar, "::-moz-progress-bar").backgroundColor,
     };
   });
   expect(forcedEmbedded.embeddedTrack).toMatch(
@@ -1275,6 +1404,64 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
   expect(forcedEmbedded.regularTrack).not.toMatch(
     /rgba?\(0, 0, 0, 0\)|transparent/,
   );
+  expect(forcedEmbedded.regularActive).not.toMatch(
+    /rgba?\(0, 0, 0, 0\)|transparent/,
+  );
+  expect(forcedEmbedded.regularActive).not.toBe(forcedEmbedded.regularTrack);
+  expect(forcedEmbedded.embeddedActive).not.toMatch(
+    /rgba?\(0, 0, 0, 0\)|transparent/,
+  );
+  expect(forcedEmbedded.stopBg).not.toBe(normalStopBackground);
+  expect(forcedEmbedded.stopBg).not.toMatch(
+    /rgba?\(0, 0, 0, 0\)|transparent/,
+  );
+  expect(forcedEmbedded.barImg).toBe("none");
+  expect(forcedEmbedded.wavyImg).toBe("none");
+  expect(forcedEmbedded.barBg).not.toMatch(
+    /rgba?\(0, 0, 0, 0\)|transparent/,
+  );
+  expect(forcedEmbedded.wavyBg).not.toMatch(
+    /rgba?\(0, 0, 0, 0\)|transparent/,
+  );
+  expect(forcedEmbedded.barBorder).not.toBe(forcedEmbedded.barBg);
+  expect(forcedEmbedded.indBefore).not.toMatch(
+    /rgba?\(0, 0, 0, 0\)|transparent/,
+  );
+  expect(forcedEmbedded.indAfter).not.toMatch(
+    /rgba?\(0, 0, 0, 0\)|transparent/,
+  );
+  expect(forcedEmbedded.indBefore).not.toBe(forcedEmbedded.indAfter);
+  const forcedStopRgb = parseRgb(forcedEmbedded.stopBg);
+  if (browserName === "firefox") {
+    expect(parseRgb(forcedEmbedded.mozActive)).toEqual(forcedStopRgb);
+  }
+  const forcedBarImage = decodePng(
+    await page.locator("#pv-linear-25").screenshot(),
+  );
+  const forcedBarBgRgb = parseRgb(forcedEmbedded.barBg);
+  const forcedStopAlpha = Number(
+    forcedEmbedded.stopBg.match(/^rgba\([^)]*,\s*([\d.]+)\)$/)?.[1] ?? 1,
+  );
+  const forcedActiveRgb = forcedStopRgb.map((value, index) =>
+    Math.round(
+      value * forcedStopAlpha + forcedBarBgRgb[index] * (1 - forcedStopAlpha),
+    ),
+  );
+  const forcedMidRow = Math.floor(forcedBarImage.height / 2);
+  expect(
+    matchesColor(
+      forcedBarImage.at(Math.floor(forcedBarImage.width * 0.1), forcedMidRow),
+      forcedActiveRgb,
+      30,
+    ),
+  ).toBe(true);
+  expect(
+    matchesColor(
+      forcedBarImage.at(Math.floor(forcedBarImage.width * 0.8), forcedMidRow),
+      forcedBarBgRgb,
+      30,
+    ),
+  ).toBe(true);
   await page.emulateMedia({ forcedColors: "none" });
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(

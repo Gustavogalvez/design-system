@@ -110,6 +110,7 @@
   --m3-progress-track-color: var(--md-sys-color-secondary-container);
   --m3-progress-stop-color: var(--m3-progress-active-color);
   --m3-progress-gradient-direction: to right;
+  --m3-progress-linear-direction: to right;
   --m3-progress-height: var(--m3-progress-thickness);
   /* El grosor del anillo se expresa en unidades del viewBox 40; en wavy el
      viewBox pasa a 48 con pista r=22 (factor 44/48 ≈ 0,916667). */
@@ -150,6 +151,7 @@
 
 .m3-progress:dir(rtl) {
   --m3-progress-gradient-direction: to left;
+  --m3-progress-linear-direction: to left;
 }
 
 .m3-progress__meta {
@@ -505,7 +507,12 @@
       var(--space-1),
       calc(var(--m3-progress-linear-ratio) * 1000px)
     );
-    --m3-progress-linear-track-radius: calc(var(--m3-progress-thickness) / 2);
+    /* El plano usa el alto visible de la barra; el wavy lo sobreescribe con
+       el grosor de la línea para que la caja de 10/14 px no engrose la pista. */
+    --m3-progress-linear-track-height: var(--m3-progress-height);
+    --m3-progress-linear-track-radius: calc(
+      var(--m3-progress-linear-track-height) / 2
+    );
     --m3-progress-linear-track-start: calc(
       var(--m3-progress-linear-p) + var(--m3-progress-linear-gap)
     );
@@ -545,7 +552,7 @@
         transparent 100%
       ),
       linear-gradient(
-        var(--m3-progress-gradient-direction),
+        var(--m3-progress-linear-direction),
         transparent 0
           calc(
             var(--m3-progress-linear-track-start) +
@@ -559,9 +566,15 @@
           calc(100cqw - var(--m3-progress-linear-cap-rx)),
         transparent calc(100cqw - var(--m3-progress-linear-cap-rx)) 100%
       );
-    background-size: 100% 100%, 100% 100%, 100% var(--m3-progress-thickness);
+    background-size: 100% 100%, 100% 100%, 100%
+      var(--m3-progress-linear-track-height);
     background-position: 0 0, 0 0, 0 50%;
     background-repeat: no-repeat;
+  }
+
+  .m3-progress--linear.m3-progress--wavy
+    .m3-progress__bar:not(:indeterminate) {
+    --m3-progress-linear-track-height: var(--m3-progress-thickness);
   }
 
   .m3-progress--linear:dir(rtl) .m3-progress__bar:not(:indeterminate) {
@@ -768,7 +781,9 @@
     stroke-dasharray:
       calc((100 - 2 - 2 * var(--m3-progress-gap)) * 1px)
       calc((2 + 2 * var(--m3-progress-gap)) * 1px);
-    stroke-dashoffset: calc((-104 - var(--m3-progress-gap)) * 1px);
+    /* −102 y no −104: el patrón de la pista tiene periodo 100, así que −102
+     * cierra la vuelta con la misma fase que 0 % y conserva los huecos. */
+    stroke-dashoffset: calc((-102 - var(--m3-progress-gap)) * 1px);
   }
 }
 
