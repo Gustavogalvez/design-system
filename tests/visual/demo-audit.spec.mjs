@@ -629,3 +629,100 @@ test("hojas: maquetas estáticas inertes, standard anclada y viva interactiva", 
     await expect(element).toHaveAttribute("aria-hidden", "true");
   }
 });
+
+test("mobile: shells con drawer o rail contienen sus hijos apilados sin solapes", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  for (const width of [320, 360, 390, 430, 480, 481, 600, 640]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const file of [
+      "/preview/navigation-drawer.html",
+      "/preview/navigation-rail.html",
+    ]) {
+      await page.goto(file, { waitUntil: "networkidle" });
+      const failures = await page.evaluate(() => {
+        const shells = [
+          ...document.querySelectorAll(
+            ".shell:has(> .m3-navigation-drawer), .shell:has(> .m3-navigation-rail)",
+          ),
+        ];
+        const visible = (element) => {
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return (
+            style.display !== "none" &&
+            style.visibility !== "hidden" &&
+            rect.width > 0 &&
+            rect.height > 0
+          );
+        };
+        const result = [];
+        for (const shell of shells) {
+          if (!visible(shell)) continue;
+          const shellRect = shell.getBoundingClientRect();
+          const children = [...shell.children].filter(visible);
+          const rects = children.map((child) => ({
+            tag: child.tagName.toLowerCase(),
+            class: String(child.className || ""),
+            rect: child.getBoundingClientRect(),
+          }));
+          for (const item of rects) {
+            const { rect } = item;
+            if (
+              rect.top < shellRect.top - 2 ||
+              rect.bottom > shellRect.bottom + 2 ||
+              rect.left < shellRect.left - 2 ||
+              rect.right > shellRect.right + 2
+            ) {
+              result.push({
+                shell: String(shell.className),
+                error: "hijo fuera de la cáscara",
+                child: `${item.tag}.${item.class}`,
+                shellRect: shellRect.toJSON(),
+                childRect: rect.toJSON(),
+              });
+            }
+          }
+          for (const next of [
+            shell.nextElementSibling,
+            shell.parentElement?.nextElementSibling,
+          ]) {
+            if (!next || !visible(next)) continue;
+            const nextRect = next.getBoundingClientRect();
+            const overlapX =
+              Math.min(shellRect.right, nextRect.right) -
+              Math.max(shellRect.left, nextRect.left);
+            if (overlapX > 1 && nextRect.top < shellRect.bottom - 2) {
+              result.push({
+                shell: String(shell.className),
+                error: "contenido siguiente solapado",
+                next: `${next.tagName.toLowerCase()}.${String(next.className || "")}`,
+                shellRect: shellRect.toJSON(),
+                nextRect: nextRect.toJSON(),
+              });
+            }
+          }
+          for (let i = 0; i < rects.length; i += 1) {
+            for (let j = i + 1; j < rects.length; j += 1) {
+              const a = rects[i].rect;
+              const b = rects[j].rect;
+              const dx = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+              const dy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+              if (dx > 1 && dy > 1) {
+                result.push({
+                  shell: String(shell.className),
+                  error: "hijos solapados",
+                  a: `${rects[i].tag}.${rects[i].class}`,
+                  b: `${rects[j].tag}.${rects[j].class}`,
+                });
+              }
+            }
+          }
+        }
+        return result;
+      });
+      expect(failures, `${file} a ${width}px`).toEqual([]);
+    }
+  }
+});
