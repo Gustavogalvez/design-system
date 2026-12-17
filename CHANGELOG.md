@@ -3,7 +3,15 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
-## Unreleased
+## 0.22.0 — 2026-12-17
+
+### Añadido
+
+- Time picker: etiquetas accesibles configurables mediante la opción
+  `labels` (tipo exportado `TimePickerLabels`, con alias kebab-case en
+  runtime) y atributos `data-label-*` por raíz; `initTimeScroll` acepta
+  `labels` para hora y minuto y conserva las etiquetas existentes cuando no
+  se sobrescriben.
 
 ### Corregido
 

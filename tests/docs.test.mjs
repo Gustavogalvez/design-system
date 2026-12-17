@@ -56,6 +56,28 @@ test("las versiones declaradas en los documentos y metadatos coinciden con packa
   assert.ok(conformanceMatch, "no se encontró la base en CONFORMANCE.md");
   assert.equal(conformanceMatch[1], pkg.version);
 
+  const conformanceDate = conformance.match(
+    /Fecha:\s*\*\*(\d{4}-\d{2}-\d{2})\*\*/,
+  );
+  assert.ok(conformanceDate, "no se encontró la fecha en CONFORMANCE.md");
+
+  const changelog = readFileSync(`${root}CHANGELOG.md`, "utf8");
+  const releaseHeading = changelog
+    .split("\n")
+    .find((line) => line.startsWith(`## ${pkg.version} — `));
+  assert.ok(
+    releaseHeading,
+    `no se encontró la sección «## ${pkg.version} — …» en CHANGELOG.md`,
+  );
+  const releaseDate = releaseHeading.match(
+    /^## .+ — (\d{4}-\d{2}-\d{2})$/,
+  )?.[1];
+  assert.ok(
+    releaseDate,
+    `la sección de ${pkg.version} en CHANGELOG.md no tiene fecha YYYY-MM-DD`,
+  );
+  assert.equal(conformanceDate[1], releaseDate);
+
   const lock = JSON.parse(readFileSync(`${root}package-lock.json`, "utf8"));
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[""].version, pkg.version);
