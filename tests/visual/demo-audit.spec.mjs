@@ -97,6 +97,37 @@ function wavyRingCoverage(image, activeRgb, trackRgb) {
   return { activeDeg: active / 2, trackDeg: track / 2 };
 }
 
+function ringArcOccupancy(image, activeRgb, trackRgb, tolerance = 14) {
+  const cx = image.width / 2;
+  const cy = image.height / 2;
+  const active = new Set();
+  const track = new Set();
+  for (let y = 0; y < image.height; y++) {
+    for (let x = 0; x < image.width; x++) {
+      const dx = x - cx;
+      const dy = y - cy;
+      const radius = Math.hypot(dx, dy);
+      if (radius < image.width * 0.16 || radius > image.width * 0.56) {
+        continue;
+      }
+      const pixel = image.at(x, y);
+      const angle = Math.floor(
+        ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360,
+      );
+      if (matchesColor(pixel, activeRgb, tolerance)) active.add(angle);
+      else if (matchesColor(pixel, trackRgb, tolerance)) track.add(angle);
+    }
+  }
+  let overlap = 0;
+  for (const angle of active) if (track.has(angle)) overlap += 1;
+  return {
+    active: active.size,
+    track: track.size,
+    overlap,
+    gap: 360 - new Set([...active, ...track]).size,
+  };
+}
+
 test("canonical: supporting pane conserva altura y no solapa en compacto", async ({
   page,
 }) => {
@@ -828,6 +859,45 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
   expect(wavyRing.activeDeg).toBeLessThan(160);
   expect(wavyRing.trackDeg).toBeGreaterThan(180);
   expect(wavyRing.trackDeg).toBeLessThan(240);
+  const wavyIndeterminateRoot = page
+    .locator(".m3-progress--circular.m3-progress--wavy")
+    .nth(1);
+  const indeterminateRingColors = await wavyIndeterminateRoot.evaluate((root) => {
+    const active = root.querySelector(".m3-progress__ring-active");
+    const track = root.querySelector(".m3-progress__ring-track");
+    [...active.getAnimations(), ...track.getAnimations()].forEach((animation) => {
+      animation.pause();
+      animation.currentTime = 1000;
+    });
+    return {
+      active: getComputedStyle(active).stroke,
+      track: getComputedStyle(track).stroke,
+    };
+  });
+  const indeterminateRingImage = decodePng(
+    await wavyIndeterminateRoot.screenshot(),
+  );
+  const indeterminateOccupancy = ringArcOccupancy(
+    indeterminateRingImage,
+    parseRgb(indeterminateRingColors.active),
+    parseRgb(indeterminateRingColors.track),
+  );
+  expect(indeterminateOccupancy.active).toBeGreaterThan(150);
+  expect(indeterminateOccupancy.track).toBeGreaterThan(60);
+  expect(indeterminateOccupancy.track).toBeLessThan(180);
+  expect(indeterminateOccupancy.overlap).toBeLessThanOrEqual(2);
+  expect(indeterminateOccupancy.gap).toBeGreaterThanOrEqual(20);
+  await wavyIndeterminateRoot.evaluate((root) => {
+    root
+      .querySelectorAll(
+        ".m3-progress__ring-active, .m3-progress__ring-track",
+      )
+      .forEach((element) =>
+        element
+          .getAnimations()
+          .forEach((animation) => animation.play()),
+      );
+  });
   const phase = await page.evaluate(() => {
     const read = (selector, name) => {
       const track = document.querySelector(selector).closest(".m3-progress__track");
@@ -962,6 +1032,23 @@ test("toolbar, nav bar, tooltip y progress: geometría y movimiento", async ({
       .play();
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
+  const reducedCircular = await page.evaluate(() => {
+    const root = document.querySelector(
+      ".m3-progress--circular:has(> progress:indeterminate)",
+    );
+    return {
+      track: getComputedStyle(
+        root.querySelector(".m3-progress__ring-track"),
+      ).animationName,
+      active: getComputedStyle(
+        root.querySelector(".m3-progress__ring-active"),
+      ).animationName,
+    };
+  });
+  expect(reducedCircular).toEqual({
+    track: "none",
+    active: "m3-progress-pulse",
+  });
   await page.evaluate(async () => {
     document.documentElement.dir = "ltr";
     const wavyTrack = document

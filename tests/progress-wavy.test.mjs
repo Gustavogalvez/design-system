@@ -203,6 +203,22 @@ test("el stop mide 4 px, el lineal tiene inset 4 px y las variables de color est
     css,
     /\.m3-progress__ring \.m3-progress__ring-track\s*\{[^}]*stroke:\s*var\(--m3-progress-track-color\)/s,
   );
+  assert.match(
+    css,
+    /stroke-linecap:\s*round;\s*stroke-linejoin:\s*round;/s,
+  );
+  assert.match(
+    css,
+    /\.m3-progress--circular:has\(> progress:indeterminate\) \.m3-progress__ring-track\s*\{[^}]*animation:\s*m3-progress-circular-spin/s,
+  );
+  assert.match(
+    css,
+    /@keyframes m3-progress-circular-track-arc\s*\{[\s\S]*?calc\(\(-104 - var\(--m3-progress-gap\)\) \* 1px\)/,
+  );
+  assert.match(
+    css,
+    /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.m3-progress--circular:has\(> progress:indeterminate\) \.m3-progress__ring-track\s*\{[^}]*stroke-dasharray:[\s\S]*?-30 - var\(--m3-progress-gap\)/,
+  );
   assert.equal(
     (css.match(/::-webkit-progress-bar\s*\{/g) ?? []).length,
     1,

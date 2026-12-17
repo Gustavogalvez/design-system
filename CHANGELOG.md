@@ -36,7 +36,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
   embebido conserva la pista transparente. El arco circular se desvanece al
   retroceder a 0 y sin `@property` las ondas wavy quedan estáticas (el
   indeterminado pulsa sobre la pista partida). Firefox no interpola el ancho de
-  `::-moz-progress-bar` (limitación documentada).
+  `::-moz-progress-bar` (limitación documentada). En circular indeterminado la
+  pista lisa complementa al arco con los huecos y gira con él, sin quedar debajo
+  de la onda.
 - Demo móvil: las cáscaras con navigation drawer o rail apilan su contenido
   sin que el panel o el cuerpo con `block-size: 100%` se estiren sobre la
   otra línea; el rail expandido mantiene el cuerpo dentro de la cáscara entre

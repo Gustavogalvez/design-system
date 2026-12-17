@@ -593,6 +593,7 @@
   stroke-width: var(--m3-progress-thickness);
   /* El kit dibuja pista y arco con el mismo remate redondo. */
   stroke-linecap: round;
+  stroke-linejoin: round;
   /* Sin `non-scaling-stroke`: en Chromium rompe `pathLength` y el arco miente
      en tamaños distintos de 40. El grosor escala con el tamaño (decisión). */
 }
@@ -654,6 +655,15 @@
       var(--md-sys-motion-easing-standard) infinite;
 }
 
+/* La pista complementa al arco activo y gira con él: sus huecos quedan a
+ * ambos lados del activo y la pista nunca se pinta por debajo de la onda. */
+.m3-progress--circular:has(> progress:indeterminate) .m3-progress__ring-track {
+  animation:
+    m3-progress-circular-spin var(--m3-progress-cycle) linear infinite,
+    m3-progress-circular-track-arc var(--m3-progress-cycle)
+      var(--md-sys-motion-easing-standard) infinite;
+}
+
 @keyframes m3-progress-circular-spin {
   from {
     transform: rotate(-90deg);
@@ -678,6 +688,30 @@
      * partida y el remate redondo se recortaba en la costura (−28 % de área
      * pintada). Una vuelta exacta del patrón deja el punto completo. */
     stroke-dashoffset: -102px;
+  }
+}
+
+/* Complemento exacto de `m3-progress-circular-arc` con el hueco de
+ * TrackActiveSpace+trazo (`--m3-progress-gap`) a ambos lados: si el activo
+ * ocupa [S, S+A], la pista ocupa [S+A+hueco, S+100−hueco]. */
+@keyframes m3-progress-circular-track-arc {
+  0% {
+    stroke-dasharray:
+      calc((100 - 2 - 2 * var(--m3-progress-gap)) * 1px)
+      calc((2 + 2 * var(--m3-progress-gap)) * 1px);
+    stroke-dashoffset: calc((-2 - var(--m3-progress-gap)) * 1px);
+  }
+  50% {
+    stroke-dasharray:
+      calc((100 - 60 - 2 * var(--m3-progress-gap)) * 1px)
+      calc((60 + 2 * var(--m3-progress-gap)) * 1px);
+    stroke-dashoffset: calc((-80 - var(--m3-progress-gap)) * 1px);
+  }
+  100% {
+    stroke-dasharray:
+      calc((100 - 2 - 2 * var(--m3-progress-gap)) * 1px)
+      calc((2 + 2 * var(--m3-progress-gap)) * 1px);
+    stroke-dashoffset: calc((-104 - var(--m3-progress-gap)) * 1px);
   }
 }
 
@@ -738,6 +772,15 @@
   }
 
   .m3-progress--wavy .m3-progress__track {
+    animation: none !important;
+  }
+
+  .m3-progress--circular:has(> progress:indeterminate) .m3-progress__ring-track {
+    stroke-dasharray:
+      max(0px, calc((100 - 30 - 2 * var(--m3-progress-gap)) * 1px))
+      calc((30 + 2 * var(--m3-progress-gap)) * 1px);
+    stroke-dashoffset: calc((-30 - var(--m3-progress-gap)) * 1px);
+    transform: rotate(-90deg);
     animation: none !important;
   }
 

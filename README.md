@@ -852,8 +852,9 @@ oculto en indeterminado y circular. La variante `--wavy` es Expressive:
 El contrato circular sigue siendo `--m3-progress-value` sincronizado con
 `value`/`max`. En Chromium/WebKit el lineal determinado entra desde 0 al pasar
 de indeterminado y, en wavy con `attr()`, la pista anima con la misma curva;
-Firefox no interpola el ancho del pseudo nativo y el cambio de valor salta. Sin
-`@property` el indeterminado lineal cae a un segmento fijo que pulsa, con la
+Firefox no interpola el ancho del pseudo nativo y el cambio de valor salta. En
+circular indeterminado la pista complementa al arco con los huecos y gira con
+él. Sin `@property` el indeterminado lineal cae a un segmento fijo que pulsa, con la
 pista partida en el mismo tramo. Sin `mask-image` el wavy lineal pierde la onda
 y queda una barra plana; el hueco de 4 dp del lineal plano sigue siendo una
 limitación de `<progress>` nativo.
