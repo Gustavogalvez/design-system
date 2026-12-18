@@ -1,1324 +1,1655 @@
-/** Date picker M3 Expressive (docked y modal). API: date-picker.d.ts. */
+/**
+ * Date picker — comportamiento M3 Expressive para una fecha (docked y modal).
+ *
+ * El CSS dibuja la tarjeta; este módulo resuelve la lógica del DOM:
+ * generación del mes y días de semana según locale, navegación por teclado,
+ * selección, menús de mes/año, entrada de fecha manual y modal nativo.
+ *
+ * Contrato de datos: `data-date`, `data-year`, `data-month` y atributos
+ * `data-date-picker-*` (ver `src/behaviors/date-picker.d.ts`). Emite en el
+ * root, con burbujeo: `date-picker:open`, `close`, `confirm`, `change` y
+ * `month`. Sin dependencias, ESM.
+ */
+
 import {
-cancelFocusFrame,
-closeOthers,
-focusWhenReady,
-lockScroll,
-syncToggles,
-trapTab,
-unlockScroll,
+  cancelFocusFrame,
+  closeOthers,
+  focusWhenReady,
+  lockScroll,
+  syncToggles,
+  trapTab,
+  unlockScroll,
 } from "./_shared.js";
-const K = new Map();
-const O = "m3-date-picker-modal--open";
-const C = "m3-date-picker--month-change";
-const B = new Date(2024, 0, 1, 12);
-const Q = new Set(["dmy", "mdy", "ymd"]);
-const T = {
-es: {
-month: "Mes",
-year: "Año",
-format: "Formato",
-date: "Fecha",
-edit: "Introducir fecha",
-calendar: "Mostrar calendario",
-invalid: "Fecha no válida. Usa el formato",
-noDate: "Sin fecha",
-},
-en: {
-month: "Month",
-year: "Year",
-format: "Format",
-date: "Date",
-edit: "Enter date",
-calendar: "Show calendar",
-invalid: "Invalid date. Use the format",
-noDate: "No date",
-},
-ar: {
-month: "الشهر",
-year: "السنة",
-format: "التنسيق",
-date: "التاريخ",
-edit: "إدخال التاريخ",
-calendar: "عرض التقويم",
-invalid: "تاريخ غير صالح. استخدم التنسيق",
-noDate: "بلا تاريخ",
-},
+
+/** Instancias vivas por root para idempotencia y cierre de otros modales. */
+const REGISTRY = new Map();
+const OPEN_CLASS = "m3-date-picker-modal--open";
+const MONTH_CHANGE_CLASS = "m3-date-picker--month-change";
+/** Lunes de referencia para resolver el primer día de semana del locale. */
+const MONDAY_BASE = new Date(2024, 0, 1, 12);
+const ORDER_KEYS = new Set(["dmy", "mdy", "ymd"]);
+
+/** Textos de interfaz resueltos por idioma base del locale. */
+const STRINGS = {
+  es: {
+    month: "Mes",
+    year: "Año",
+    format: "Formato",
+    date: "Fecha",
+    edit: "Introducir fecha",
+    calendar: "Mostrar calendario",
+    invalid: "Fecha no válida. Usa el formato",
+    noDate: "Sin fecha",
+  },
+  en: {
+    month: "Month",
+    year: "Year",
+    format: "Format",
+    date: "Date",
+    edit: "Enter date",
+    calendar: "Show calendar",
+    invalid: "Invalid date. Use the format",
+    noDate: "No date",
+  },
+  ar: {
+    month: "الشهر",
+    year: "السنة",
+    format: "التنسيق",
+    date: "التاريخ",
+    edit: "إدخال التاريخ",
+    calendar: "عرض التقويم",
+    invalid: "تاريخ غير صالح. استخدم التنسيق",
+    noDate: "بلا تاريخ",
+  },
 };
-export function datePickerStrings(a = "es") {
-const b = String(a || "es").toLowerCase().split("-")[0];
-return T[b] || T.es;
+
+/**
+ * Devuelve los textos de interfaz del idioma base del locale (`es` por defecto).
+ * @param {string} [locale]
+ */
+export function datePickerStrings(locale = "es") {
+  const base = String(locale || "es").toLowerCase().split("-")[0];
+  return STRINGS[base] || STRINGS.es;
 }
+
+/**
+ * Patrón visible para la entrada manual según locale y orden de campos.
+ * @param {string} [locale]
+ * @param {"dmy"|"mdy"|"ymd"} [order]
+ */
 export function dateInputPattern(
-a = "es",
-b = dateOrderForLocale(a),
+  locale = "es",
+  order = dateOrderForLocale(locale),
 ) {
-const c = String(a || "es").toLowerCase().startsWith("es");
-const d = { d: "dd", m: "mm", y: c ? "aaaa" : "yyyy" };
-return [...b].map((e) => d[e]).join("/");
+  const spanish = String(locale || "es").toLowerCase().startsWith("es");
+  const tokens = { d: "dd", m: "mm", y: spanish ? "aaaa" : "yyyy" };
+  return [...order].map((key) => tokens[key]).join("/");
 }
-export function msUntilNextDay(a = new Date()) {
-const b = new Date(
-a.getFullYear(),
-a.getMonth(),
-a.getDate() + 1,
-0,
-0,
-1,
-);
-return Math.max(1, b.getTime() - a.getTime());
-}
-export function dateOrderForLocale(a = "es") {
-try {
-const b = new Intl.DateTimeFormat(a, {
-day: "numeric",
-month: "numeric",
-year: "numeric",
-calendar: "gregory",
-})
-.formatToParts(new Date(2026, 10, 23, 12))
-.filter((p) => p.type === "day" || p.type === "month" || p.type === "year")
-.map((p) => p.type[0])
-.join("");
-if (Q.has(b)) return b;
-} catch {
 
+/**
+ * Milisegundos hasta la medianoche local siguiente (con 1 s de margen).
+ * @param {Date} [now]
+ */
+export function msUntilNextDay(now = new Date()) {
+  const next = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+    0,
+    0,
+    1,
+  );
+  return Math.max(1, next.getTime() - now.getTime());
 }
-return "dmy";
-}
-export function formatDateInput(a, b = "es", c = null) {
-const d = Q.has(c) ? c : dateOrderForLocale(b);
-const e = {
-d: p(a.getDate()),
-m: p(a.getMonth() + 1),
-y: String(a.getFullYear()).padStart(4, "0"),
-};
-return [...d].map((f) => e[f]).join("/");
-}
-export function parseDateInput(a, b = "es", c = null) {
-if (typeof a !== "string") return null;
-const d = a.trim().split(/[/.\-\s]+/).filter(Boolean);
-if (d.length !== 3 || d.some((p) => !/^\d+$/.test(p))) return null;
-const e = Q.has(c) ? c : dateOrderForLocale(b);
-let f;
-let g;
-let h;
-if (d[0].length === 4) {
-[f, g, h] = d.map(Number);
-if (d[1].length > 2 || d[2].length > 2) return null;
-} else {
-if (e === "ymd" || d[2].length !== 4) return null;
-if (d[0].length > 2 || d[1].length > 2) return null;
-[g, h, f] = e === "mdy" ? d.map(Number) : [d[1], d[0], d[2]].map(Number);
-}
-if (
-!Number.isInteger(f) ||
-f < 1000 ||
-f > 9999 ||
-g < 1 ||
-g > 12 ||
-h < 1 ||
-h > M(f, g - 1)
-) {
-return null;
-}
-return new Date(f, g - 1, h, 12);
-}
-export function weekStartForLocale(a = "es") {
-try {
-const b = new Intl.Locale(a);
-const c = typeof b.getWeekInfo === "function" ? b.getWeekInfo() : b.weekInfo;
-if (c && Number.isInteger(c.firstDay)) return c.firstDay % 7;
-} catch {
 
+/**
+ * Orden de día/mes/año del locale (`dmy` para es, `mdy` para en-US…).
+ * Se fija el calendario gregoriano para no depender del calendario por defecto.
+ */
+export function dateOrderForLocale(locale = "es") {
+  try {
+    const order = new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+      calendar: "gregory",
+    })
+      .formatToParts(new Date(2026, 10, 23, 12))
+      .filter(
+        (part) =>
+          part.type === "day" ||
+          part.type === "month" ||
+          part.type === "year",
+      )
+      .map((part) => part.type[0])
+      .join("");
+    if (ORDER_KEYS.has(order)) return order;
+  } catch {
+    /* locale inválido: cae al orden español. */
+  }
+  return "dmy";
 }
-return 1;
+
+/**
+ * Formatea una fecha como texto numérico localizado (`17/12/2026`).
+ * @param {Date} date
+ * @param {string} [locale]
+ * @param {"dmy"|"mdy"|"ymd"|null} [order]
+ */
+export function formatDateInput(date, locale = "es", order = null) {
+  const sequence = ORDER_KEYS.has(order) ? order : dateOrderForLocale(locale);
+  const values = {
+    d: pad2(date.getDate()),
+    m: pad2(date.getMonth() + 1),
+    y: String(date.getFullYear()).padStart(4, "0"),
+  };
+  return [...sequence].map((key) => values[key]).join("/");
 }
-let U = 0;
-function p(a) {
-return String(a).padStart(2, "0");
+
+/**
+ * Parsea una fecha escrita a mano aceptando `/`, `-`, `.` y espacios, con
+ * mes/día de uno o dos dígitos y año de cuatro. No aplica máscaras al escribir:
+ * la normalización ocurre al confirmar o salir del campo.
+ * @param {string} text
+ * @param {string} [locale]
+ * @param {"dmy"|"mdy"|"ymd"|null} [order]
+ * @returns {Date|null}
+ */
+export function parseDateInput(text, locale = "es", order = null) {
+  if (typeof text !== "string") return null;
+  const parts = text.trim().split(/[/.\-\s]+/).filter(Boolean);
+  if (parts.length !== 3 || parts.some((part) => !/^\d+$/.test(part))) {
+    return null;
+  }
+  const sequence = ORDER_KEYS.has(order) ? order : dateOrderForLocale(locale);
+  let year;
+  let month;
+  let day;
+  if (parts[0].length === 4) {
+    // ISO o año primero: YYYY-MM-DD / YYYY/MM/DD.
+    [year, month, day] = parts.map(Number);
+    if (parts[1].length > 2 || parts[2].length > 2) return null;
+  } else {
+    // El año debe ir al final con cuatro dígitos.
+    if (sequence === "ymd" || parts[2].length !== 4) return null;
+    if (parts[0].length > 2 || parts[1].length > 2) return null;
+    const [first, second, third] = parts.map(Number);
+    if (sequence === "mdy") {
+      month = first;
+      day = second;
+    } else {
+      day = first;
+      month = second;
+    }
+    year = third;
+  }
+  if (
+    !Number.isInteger(year) ||
+    year < 1000 ||
+    year > 9999 ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > daysInMonth(year, month - 1)
+  ) {
+    return null;
+  }
+  return new Date(year, month - 1, day, 12);
 }
-function N(a) {
-return new Date(
-a.getFullYear(),
-a.getMonth(),
-a.getDate(),
-12,
-0,
-0,
-0,
-);
+
+/**
+ * Primer día de la semana del locale como índice de `Date.getDay()`
+ * (0 = domingo … 6 = sábado). Sin información válida, lunes.
+ */
+export function weekStartForLocale(locale = "es") {
+  try {
+    const intlLocale = new Intl.Locale(locale);
+    const info =
+      typeof intlLocale.getWeekInfo === "function"
+        ? intlLocale.getWeekInfo()
+        : intlLocale.weekInfo;
+    if (info && Number.isInteger(info.firstDay)) return info.firstDay % 7;
+  } catch {
+    /* locale inválido: lunes por defecto. */
+  }
+  return 1;
 }
-function I(a) {
-return `${a.getFullYear()}-${p(a.getMonth() + 1)}-${p(
-a.getDate(),
-)}`;
+
+let instanceCount = 0;
+
+/** Rellena con cero a la izquierda. */
+function pad2(value) {
+  return String(value).padStart(2, "0");
 }
-function P(a) {
-if (typeof a !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(a)) {
-return null;
+
+/** Fecha local a mediodía: evita saltos de día por DST. */
+function atNoon(date) {
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+    12,
+    0,
+    0,
+    0,
+  );
 }
-const [b, c, d] = a.split("-").map(Number);
-const e = new Date(b, c - 1, d, 12);
-if (
-e.getFullYear() !== b ||
-e.getMonth() !== c - 1 ||
-e.getDate() !== d
-) {
-return null;
+
+function toISO(date) {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(
+    date.getDate(),
+  )}`;
 }
-return e;
+
+/** Parseo estricto ISO `YYYY-MM-DD`; rechaza fechas inexistentes. */
+function parseISO(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return null;
+  }
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day, 12);
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
+  return date;
 }
-function D(a, b) {
-const c = new Date(a);
-c.setDate(c.getDate() + b);
-return N(c);
+
+function addDays(date, amount) {
+  const next = new Date(date);
+  next.setDate(next.getDate() + amount);
+  return atNoon(next);
 }
-function M(a, b) {
-return new Date(a, b + 1, 0).getDate();
+
+function daysInMonth(year, month) {
+  return new Date(year, month + 1, 0).getDate();
 }
-function A(a, b) {
-const c = a.getFullYear();
-const d = a.getMonth();
-const e = new Date(c, d + b, 1, 12);
-e.setDate(
-Math.min(a.getDate(), M(e.getFullYear(), e.getMonth())),
-);
-return N(e);
+
+/** Suma meses conservando el día, acotado al último día del mes destino. */
+function addMonths(date, amount) {
+  const year = date.getFullYear();
+  const month = date.getMonth();
+  const target = new Date(year, month + amount, 1, 12);
+  target.setDate(
+    Math.min(
+      date.getDate(),
+      daysInMonth(target.getFullYear(), target.getMonth()),
+    ),
+  );
+  return atNoon(target);
 }
-function R(a) {
-return getComputedStyle(a).direction === "rtl";
+
+function isRTL(element) {
+  return getComputedStyle(element).direction === "rtl";
 }
-function L(a) {
-const b = a.ownerDocument;
-return (
-a.closest("[lang]")?.getAttribute("lang") ||
-b?.documentElement.lang ||
-"es"
-);
+
+/** Locale del ancestro `[lang]` más cercano, o del documento, o `es`. */
+function localeOf(root) {
+  const doc = root.ownerDocument;
+  return (
+    root.closest("[lang]")?.getAttribute("lang") ||
+    doc?.documentElement.lang ||
+    "es"
+  );
 }
-function F(a, b) {
-try {
-return new Intl.DateTimeFormat(a, b);
-} catch {
-return new Intl.DateTimeFormat("es", b);
+
+function formatter(locale, options) {
+  try {
+    return new Intl.DateTimeFormat(locale, options);
+  } catch {
+    return new Intl.DateTimeFormat("es", options);
+  }
 }
+
+/** Crea un formateador gregoriano con el locale dado. */
+function formatFor(locale, extra) {
+  return formatter(locale, { calendar: "gregory", ...extra });
 }
-function S(a, b) {
-if (!a) return;
-for (const c in b) {
-const d = b[c];
-if (d && !a.hasAttribute(c)) a.setAttribute(c, d);
+
+/** Define atributos ARIA solo si el consumidor no los trajo ya. */
+function setAttrs(el, values) {
+  if (!el) return;
+  for (const key in values) {
+    const value = values[key];
+    if (value && !el.hasAttribute(key)) el.setAttribute(key, value);
+  }
 }
-}
-const E = (a) =>
-String(a).replace(/[&<>"]/g, (b) => ({
-"&": "&amp;",
-"<": "&lt;",
-">": "&gt;",
-'"': "&quot;",
-})[b]);
+
+/** Escapa texto para los `innerHTML` de días y cabeceras de semana. */
+const escapeHtml = (value) =>
+  String(value).replace(/[&<>"]/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+  })[char]);
+
+/**
+ * Controlador del calendario M3 Expressive. Instancia única por root; aplica
+ * docked o modal según el ancestro `[data-date-picker-modal]`.
+ */
 export class DatePicker {
-constructor(a, b = {}) {
-if (!(a instanceof HTMLElement)) {
-throw new TypeError("DatePicker necesita un elemento raíz.");
-}
-const c = K.get(a);
-if (c) return c;
-this.grid = a.querySelector(
-"[data-date-picker-grid], [role='grid']",
-);
-if (!this.grid) {
-throw new Error(
-"DatePicker: falta la rejilla [data-date-picker-grid] dentro del root.",
-);
-}
-this.root = a;
-this.modal = a.closest("[data-date-picker-modal]");
-this.isModal = Boolean(this.modal);
-this.nativeDialog = Boolean(
-this.modal &&
-typeof HTMLDialogElement !== "undefined" &&
-this.modal instanceof HTMLDialogElement,
-);
-this.scrim =
-this.modal?.querySelector("[data-date-picker-scrim]") || null;
-this.periodEl = a.querySelector(
-"[data-date-picker-period], .m3-date-picker__period",
-);
-this.selectedEl = a.querySelector(
-"[data-date-picker-selected], .m3-date-picker__selected",
-);
-this.labelEl = a.querySelector(
-"[data-date-picker-label], .m3-date-picker__label",
-);
-this.prevButton = a.querySelector("[data-date-picker-prev]");
-this.nextButton = a.querySelector("[data-date-picker-next]");
-this.confirmButton = a.querySelector("[data-date-picker-confirm]");
-this.editButton = a.querySelector("[data-date-picker-edit]");
-this.inputView = a.querySelector("[data-date-picker-input-view]");
-this.inputEl = a.querySelector("[data-date-picker-input]");
-this.inputError = a.querySelector("[data-date-picker-input-error]");
-this.menuEl = null;
-this._0 = null;
-this._1 = null;
-if (!a.id) a.id = `m3-date-picker-${++U}`;
-this.id = a.id;
-for (const [j, k] of [
-[this.labelEl, "label"],
-[this.selectedEl, "selected"],
-[this.periodEl, "period"],
-]) {
-if (j && !j.id) j.id = `${this.id}-${k}`;
-}
-const d = {
-"aria-labelledby": this.labelEl?.id,
-"aria-describedby": this.selectedEl?.id,
-};
-if (this.isModal && this.nativeDialog) {
-S(this.modal, d);
-} else if (this.isModal) {
-a.setAttribute("role", "dialog");
-a.setAttribute("aria-modal", "true");
-S(a, { tabindex: "-1", ...d });
-} else {
-S(a, { role: "group", ...d });
-}
-S(this.grid, {
-role: "grid",
-"aria-labelledby": this.periodEl?.id,
-});
-this.options = {
-returnFocus: true,
-lockScroll: true,
-closeOnSelect: false,
-initialFocus: null,
-...b,
-};
-if (a.dataset.datePickerReturnFocus === "false") {
-this.options.returnFocus = false;
-}
-if (a.dataset.datePickerLockScroll === "false") {
-this.options.lockScroll = false;
-}
-if (a.dataset.datePickerCloseOnSelect === "true") {
-this.options.closeOnSelect = true;
-}
-this.locale = L(a);
-const e = (j) =>
-F(this.locale, { calendar: "gregory", ...j });
-this.fullFormatter = e({
-weekday: "long",
-day: "numeric",
-month: "long",
-year: "numeric",
-});
-this.longFormatter = e({
-day: "numeric",
-month: "long",
-year: "numeric",
-});
-this.periodFormatter = e({ month: "long", year: "numeric" });
-this.shortWeekdayFormatter = e({ weekday: "short" });
-this.longWeekdayFormatter = e({ weekday: "long" });
-this.monthFormatter = e({ month: "long" });
-this.numberFormatter = G(this.locale);
-this.strings = datePickerStrings(this.locale);
-this.dateOrder = Q.has(a.dataset.datePickerInputFormat)
-? a.dataset.datePickerInputFormat
-: dateOrderForLocale(this.locale);
-this.weekStart = weekStartForLocale(this.locale);
-this.today = N(new Date());
-this._2 = null;
-const f =
-a.dataset.date ||
-a.querySelector('[aria-selected="true"][data-date]')?.dataset.date ||
-a.querySelector(`[data-date="${I(this.today)}"]`)?.dataset.date ||
-null;
-this.value = P(f);
-this.committed = this.value ? new Date(this.value) : null;
-const g = this.value || this.today;
-const h = Number.parseInt(a.dataset.year, 10);
-const i = Number.parseInt(a.dataset.month, 10);
-this.viewYear = Number.isInteger(h)
-? h
-: g.getFullYear();
-this.viewMonth = Number.isInteger(i)
-? Math.min(11, Math.max(0, i - 1))
-: g.getMonth();
-this.viewMode = "day";
-this.inputMode = false;
-this.isOpen = this.isModal
-? this.nativeDialog
-? this.modal.hasAttribute("open")
-: this.modal.classList.contains(O)
-: true;
-this._3 = null;
-this._4 = false;
-this._5 = null;
-this._6 = false;
-this._7 = null;
-for (const j of Object.getOwnPropertyNames(DatePicker.prototype)) {
-if (j.startsWith("_") && typeof this[j] === "function") {
-this[j] = this[j].bind(this);
-}
-}
-this.grid.addEventListener("click", this._8);
-this.grid.addEventListener("focusin", this._9);
-this.grid.addEventListener("keydown", this._a);
-a.addEventListener("keydown", this._b);
-a.addEventListener("focusout", this._c);
-a.addEventListener("input", this._d);
-a.addEventListener("focusin", this._e);
-document.addEventListener("click", this._f);
-document.addEventListener("keydown", this._g);
-document.addEventListener("visibilitychange", this._e);
-a.ownerDocument.defaultView?.addEventListener(
-"focus",
-this._e,
-);
-this.prevButton?.addEventListener("click", this._h);
-this.nextButton?.addEventListener("click", this._i);
-this.scrim?.addEventListener("click", this._j);
-this.modal?.addEventListener("click", this._k);
-if (this.nativeDialog) {
-this.modal.addEventListener("cancel", this._l);
-this.modal.addEventListener("close", this._onDialogClose);
-}
-this._m();
-this._n();
-this._o();
-this._p();
-this._q();
-if (this.isModal) {
-this._r();
-if (this.isOpen) {
-this.committed = this.value ? new Date(this.value) : null;
-this._s();
-this._t(this._u());
-}
-}
-K.set(a, this);
-}
-/** Abre el modal; opener recupera el foco. */
-open(a = document.activeElement) {
-if (!this.isModal || this._4 || this.isOpen) return this;
-closeOthers(K, this, (c) => c.isModal && c.isOpen);
-this._v();
-this._3 = a instanceof HTMLElement ? a : null;
-this.isOpen = true;
-if (this.inputMode) this._w(false, { focus: false });
-if (this.viewMode !== "day") this._x("day", { focus: false });
-const b = this.value || this.today;
-this.viewYear = b.getFullYear();
-this.viewMonth = b.getMonth();
-this._o();
-this.modal.classList.add(O);
-if (this.nativeDialog && !this.modal.open) {
-this.modal.showModal();
-}
-this._r();
-this._p();
-this._s();
-this._t(this._u());
-this._y("date-picker:open");
-return this;
-}
-/** Cierra el modal; opcionalmente revierte y devuelve el foco. */
-close({ a = this.options.returnFocus, b = false } = {}) {
-if (!this.isModal || this._4 || !this.isOpen) return this;
-if (b) this._z();
-this.isOpen = false;
-this.modal.classList.remove(O);
-if (this.nativeDialog && this.modal.open) this.modal.close();
-this._p();
-this._10();
-this._11(a);
-return this;
-}
-_11(a) {
-const b = this._3;
-this._3 = null;
-if (a && b?.isConnected) {
-b.focus({ preventScroll: true });
-} else if (this.root.contains(document.activeElement)) {
-document.activeElement.blur();
-}
-this._r();
-this._y("date-picker:close");
-}
-toggle(a = document.activeElement) {
-return this.isOpen ? this.close() : this.open(a);
-}
-/** Confirma el borrador y emite date-picker:confirm. */
-confirm() {
-if (this._4) return this;
-if (this.inputMode && this.inputEl) {
-const a = this._12();
-if (!a) {
-this.inputEl.focus({ preventScroll: true });
-return this;
-}
-}
-if (!this.value) return this;
-this.committed = new Date(this.value);
-if (this.confirmButton) this.confirmButton.disabled = false;
-this._y("date-picker:confirm");
-if (this.isModal && this.isOpen) {
-this.close({ revert: false });
-}
-return this;
-}
-/** Descarta el borrador y vuelve al último valor confirmado. */
-cancel({ restoreFocus = this.options.returnFocus } = {}) {
-if (this._4) return this;
-this._z();
-if (this.isModal && this.isOpen) {
-this.close({ restoreFocus, revert: false });
-}
-return this;
-}
-/** Selecciona una fecha sin confirmar. */
-select(a, { focus = false, b = true, source = "api" } = {}) {
-if (this._4) return this;
-const c = typeof a === "string" ? P(a) : N(a);
-if (!c || Number.isNaN(c.getTime())) return this;
-const d = this.value ? new Date(this.value) : null;
-const e = I(c);
-if (d && I(d) === e) {
-if (focus) this._t(e);
-return this;
-}
-this.value = c;
-this.root.dataset.date = e;
-const f =
-c.getFullYear() !== this.viewYear ||
-c.getMonth() !== this.viewMonth;
-if (f) {
-this._13(c);
-this._o({ focusIso: e, focus });
-} else {
-this._14();
-if (focus) this._t(e);
-}
-if (b) {
-this._y("date-picker:change", {
-previousDate: d,
-previousIso: d ? I(d) : null,
-source,
-});
-}
-if (this.isModal && this.isOpen && this.options.closeOnSelect) {
-this.confirm();
-}
-return this;
-}
-get selectedDate() {
-return this.value ? new Date(this.value) : null;
-}
-get confirmedDate() {
-return this.committed ? new Date(this.committed) : null;
-}
-/** Retira listeners y DOM generado; idempotente. */
-destroy() {
-if (this._4) return;
-this._4 = true;
-clearTimeout(this._15);
-clearTimeout(this._2);
-this._16 = false;
-this.root.classList.remove(C);
-const a = this._3;
-const b = this.isOpen;
-this.grid.removeEventListener("click", this._8);
-this.grid.removeEventListener("focusin", this._9);
-this.grid.removeEventListener("keydown", this._a);
-this.root.removeEventListener("keydown", this._b);
-this.root.removeEventListener("focusout", this._c);
-this.root.removeEventListener("input", this._d);
-this.root.removeEventListener("focusin", this._e);
-document.removeEventListener("click", this._f);
-document.removeEventListener("keydown", this._g);
-document.removeEventListener("visibilitychange", this._e);
-this.root.ownerDocument.defaultView?.removeEventListener(
-"focus",
-this._e,
-);
-this.prevButton?.removeEventListener("click", this._h);
-this.nextButton?.removeEventListener("click", this._i);
-this.scrim?.removeEventListener("click", this._j);
-this.modal?.removeEventListener("click", this._k);
-if (this.nativeDialog) {
-this.modal.removeEventListener("cancel", this._l);
-this.modal.removeEventListener("close", this._onDialogClose);
-if (this.modal.open) this.modal.close();
-}
-cancelFocusFrame(this);
-this._10();
-this.modal?.classList.remove(O);
-this.modal?.removeAttribute("inert");
-this.modal?.removeAttribute("aria-hidden");
-if (this.menuEl) {
-this.menuEl.remove();
-this.menuEl = null;
-}
-this._1?.remove();
-this._1 = null;
-this.monthButton = null;
-this.yearButton = null;
-this._0 = null;
-this.periodEl?.classList.remove("m3-date-picker__period--live-only");
-const c = this.root.querySelector(".m3-date-picker__toolbar");
-if (c) c.hidden = false;
-const d = this.root.querySelector(".m3-date-picker__calendar");
-if (d) d.hidden = false;
-if (this.inputView) this.inputView.hidden = true;
-if (this.editButton) {
-const e = this.editButton.querySelector(".m3-icon");
-if (e) e.textContent = "edit";
-this.editButton.setAttribute("aria-label", this.strings.edit);
-this.editButton.title = this.strings.edit;
-}
-this.prevButton?.removeAttribute("aria-keyshortcuts");
-this.nextButton?.removeAttribute("aria-keyshortcuts");
-for (const e of document.querySelectorAll("[data-date-picker-open]")) {
-if (e.getAttribute("data-date-picker-open") !== this.id) continue;
-e.removeAttribute("aria-expanded");
-e.removeAttribute("aria-controls");
-e.removeAttribute("aria-haspopup");
-}
-if (b && a?.isConnected) {
-a.focus({ preventScroll: true });
-}
-this.isOpen = false;
-this._3 = null;
-K.delete(this.root);
-}
-_13(a) {
-this.viewYear = a.getFullYear();
-this.viewMonth = a.getMonth();
-this.root.dataset.year = String(this.viewYear);
-this.root.dataset.month = String(this.viewMonth + 1);
-}
-_z() {
-const a = this.value ? new Date(this.value) : null;
-this.value = this.committed ? new Date(this.committed) : null;
-const previousIso = a ? I(a) : null;
-const b = this.value ? I(this.value) : null;
-if (previousIso === b) return;
-if (b) {
-this.root.dataset.date = b;
-} else {
-delete this.root.dataset.date;
-}
-if (this.value) {
-this._13(this.value);
-this._o({ focusIso: b });
-} else {
-this._o();
-}
-this._y("date-picker:change", {
-previousDate: a,
-previousIso,
-source: "cancel",
-});
-}
-_14() {
-const a = this.value ? I(this.value) : null;
-for (const b of this.grid.querySelectorAll("[data-date]")) {
-const c = b.dataset.date === a;
-b.classList.toggle("m3-date-picker__day--selected", c);
-b.setAttribute("aria-selected", c ? "true" : "false");
-}
-if (this.selectedEl) {
-this.selectedEl.textContent = this.value
-? this.longFormatter.format(this.value)
-: this.strings.noDate;
-}
-if (this.inputMode && this.inputEl) {
-this.inputEl.value = this.value
-? formatDateInput(this.value, this.locale, this.dateOrder)
-: "";
-}
-if (this.confirmButton) this.confirmButton.disabled = !this.value;
-}
-_p() {
-const a = syncToggles(
-"data-date-picker-open",
-this.id,
-this.isOpen,
-this.root.ownerDocument,
-);
-if (this.isOpen && !this._3) this._3 = a[0] || null;
-}
-_r() {
-if (!this.modal || !this.options || this.nativeDialog) return;
-if (this.isOpen) {
-this.modal.removeAttribute("inert");
-this.modal.removeAttribute("aria-hidden");
-} else {
-this.modal.setAttribute("inert", "");
-this.modal.setAttribute("aria-hidden", "true");
-}
-}
-_s() {
-if (!this.options.lockScroll || this._6) return;
-lockScroll(this.root.ownerDocument);
-this._6 = true;
-}
-_10() {
-if (!this._6) return;
-unlockScroll(this.root.ownerDocument);
-this._6 = false;
-}
-_o({ a = null, b = false } = {}) {
-this.root.dataset.year = String(this.viewYear);
-this.root.dataset.month = String(this.viewMonth + 1);
-if (this.periodEl) {
-this.periodEl.textContent = this.periodFormatter.format(
-new Date(this.viewYear, this.viewMonth, 1, 12),
-);
-}
-if (this.selectedEl) {
-this.selectedEl.textContent = this.value
-? this.longFormatter.format(this.value)
-: this.strings.noDate;
-}
-this._17();
-this._18();
-this._19();
-const c =
-a ||
-(this._5 && this._1a(this._5)
-? this._5
-: this._u());
-this._1b(c);
-this._14();
-if (b && c) {
-this._t(c);
-}
-}
-_18() {
-const a = this.grid.querySelector(
-"[data-date-picker-weekdays], [role='row']",
-);
-if (!a) return;
-a.setAttribute("role", "row");
-a.dataset.datePickerWeekdays = "";
-a.classList.add("m3-date-picker__weekdays");
-const b = D(B, this.weekStart - 1);
-let c = "";
-for (let d = 0; d < 7; d += 1) {
-const e = D(b, d);
-const f = E(this.longWeekdayFormatter.format(e));
-const g = E(this.shortWeekdayFormatter.format(e));
-c += `<span class="m3-date-picker__weekday" role="columnheader" aria-label="${f}"><abbr title="${f}">${g}</abbr></span>`;
-}
-a.innerHTML = c;
-}
-_19() {
-const a = this.grid.querySelector(
-"[data-date-picker-weekdays], [role='row']",
-);
-for (const i of [...this.grid.children]) {
-if (i !== a) i.remove();
-}
-const b = new Date(this.viewYear, this.viewMonth, 1, 12);
-const c = (b.getDay() - this.weekStart + 7) % 7;
-const d = D(b, -c);
-const e = Math.ceil(
-(c + M(this.viewYear, this.viewMonth)) / 7,
-);
-const f = I(this.today);
-const g = this.value ? I(this.value) : null;
-let h = "";
-for (let i = 0; i < e; i += 1) {
-h += '<div class="m3-date-picker__row" role="row">';
-for (let j = 0; j < 7; j += 1) {
-const k = D(d, i * 7 + j);
-const l = I(k);
-const m = ["m3-date-picker__day"];
-if (l === f) m.push("m3-date-picker__day--today");
-if (l === g) m.push("m3-date-picker__day--selected");
-if (k.getMonth() !== this.viewMonth) {
-m.push("m3-date-picker__day--outside");
-}
-h += `<button class="${m.join(" ")}" type="button" role="gridcell" data-date="${l}" aria-label="${E(this.fullFormatter.format(k))}" aria-selected="${l === g}"${l === f ? ' aria-current="date"' : ""} tabindex="-1">${this.numberFormatter.format(k.getDate())}</button>`;
-}
-h += "</div>";
-}
-this.grid.insertAdjacentHTML("beforeend", h);
-}
-_1a(a) {
-const b = P(a);
-if (!b) return false;
-return (
-b.getFullYear() === this.viewYear &&
-b.getMonth() === this.viewMonth
-);
-}
-_u() {
-if (this.value && this._1a(I(this.value))) {
-return I(this.value);
-}
-if (this._1a(I(this.today))) {
-return I(this.today);
-}
-return I(new Date(this.viewYear, this.viewMonth, 1, 12));
-}
-_1b(a) {
-if (!a) return;
-const b = this.grid.querySelectorAll("[data-date]");
-let c = null;
-for (const d of b) {
-const e = d.dataset.date === a;
-d.tabIndex = e ? 0 : -1;
-if (e) c = d;
-}
-if (c) this._5 = a;
-}
-_t(a) {
-const b = this.grid.querySelector(`[data-date="${a}"]`);
-if (!b) return;
-this._1b(a);
-focusWhenReady(this, b);
-}
-_8(a) {
-const b = a.target;
-if (!(b instanceof Element)) return;
-const c = b.closest("[data-date]");
-if (!c || !this.grid.contains(c)) return;
-const d = P(c.dataset.date);
-if (!d) return;
-this.select(d, { focus: true, source: "pointer" });
-}
-_9(a) {
-const b = a.target;
-if (!(b instanceof Element)) return;
-const c = b.closest("[data-date]");
-if (!c) return;
-for (const d of this.grid.querySelectorAll("[data-date]")) {
-d.tabIndex = d === c ? 0 : -1;
-}
-this._5 = c.dataset.date;
-}
-_a(a) {
-if (a.defaultPrevented || a.altKey || a.ctrlKey || a.metaKey) return;
-const b = a.target;
-if (!(b instanceof Element)) return;
-const c = b.closest("[data-date]");
-const d = c ? P(c.dataset.date) : null;
-if (!d) return;
-const e = a.key;
-if (e === "Enter" || e === " ") {
-a.preventDefault();
-this.select(d, { focus: true, source: "keyboard" });
-if (e === "Enter" && this.isModal && this.isOpen) this.confirm();
-return;
-}
-const f = R(this.grid);
-const g = (d.getDay() - this.weekStart + 7) % 7;
-let h;
-if (e === "ArrowLeft") h = D(d, f ? 1 : -1);
-else if (e === "ArrowRight") h = D(d, f ? -1 : 1);
-else if (e === "ArrowUp") h = D(d, -7);
-else if (e === "ArrowDown") h = D(d, 7);
-else if (e === "Home") h = D(d, -g);
-else if (e === "End") h = D(d, 6 - g);
-else if (e === "PageUp" || e === "PageDown") {
-h = A(d, (e === "PageUp" ? -1 : 1) * (a.shiftKey ? 12 : 1));
-} else return;
-a.preventDefault();
-this._1c(h);
-}
-_1c(a) {
-const b = I(a);
-if (a.getFullYear() !== this.viewYear || a.getMonth() !== this.viewMonth) {
-this._13(a);
-this._o({ focusIso: b, focus: true });
-} else this._t(b);
-}
-_h(a) {
-this._1d(a.shiftKey ? -12 : -1);
-}
-_i(a) {
-this._1d(a.shiftKey ? 12 : 1);
-}
-_1d(a) {
-const b = A(new Date(this.viewYear, this.viewMonth, 1, 12), a);
-if (this._16) this.root.classList.remove(C);
-else {
-this.root.classList.add(C);
-this._16 = true;
-}
-clearTimeout(this._15);
-this._15 = setTimeout(() => {
-this.root.classList.remove(C);
-this._16 = false;
-}, 420);
-this._13(b);
-const c = { year: this.viewYear, month: this.viewMonth + 1 };
-if (this.viewMode !== "day") {
-this._o();
-this._1e(this.viewMode);
-this._y("date-picker:month", c);
-return;
-}
-const d =
-P(this._5 || "") ||
-this.value ||
-new Date(this.viewYear, this.viewMonth, 1, 12);
-const e = Math.min(d.getDate(), M(this.viewYear, this.viewMonth));
-const f = new Date(this.viewYear, this.viewMonth, e, 12);
-this._o({ focusIso: I(f), focus: false });
-this._y("date-picker:month", c);
+  constructor(root, options = {}) {
+    if (!(root instanceof HTMLElement)) {
+      throw new TypeError("DatePicker necesita un elemento raíz.");
+    }
+    // Reinstanciar el mismo calendario devuelve el existente.
+    const previous = REGISTRY.get(root);
+    if (previous) return previous;
+
+    this.grid = root.querySelector("[data-date-picker-grid], [role='grid']");
+    if (!this.grid) {
+      throw new Error(
+        "DatePicker: falta la rejilla [data-date-picker-grid] dentro del root.",
+      );
+    }
+
+    this.root = root;
+    // `closest` incluye al propio root: soporta <dialog> o fallback <div>.
+    this.modal = root.closest("[data-date-picker-modal]");
+    this.isModal = Boolean(this.modal);
+    this.nativeDialog = Boolean(
+      this.modal &&
+        typeof HTMLDialogElement !== "undefined" &&
+        this.modal instanceof HTMLDialogElement,
+    );
+    this.scrim =
+      this.modal?.querySelector("[data-date-picker-scrim]") || null;
+
+    this.periodEl = root.querySelector(
+      "[data-date-picker-period], .m3-date-picker__period",
+    );
+    this.selectedEl = root.querySelector(
+      "[data-date-picker-selected], .m3-date-picker__selected",
+    );
+    this.labelEl = root.querySelector(
+      "[data-date-picker-label], .m3-date-picker__label",
+    );
+    this.prevButton = root.querySelector("[data-date-picker-prev]");
+    this.nextButton = root.querySelector("[data-date-picker-next]");
+    this.confirmButton = root.querySelector("[data-date-picker-confirm]");
+    this.editButton = root.querySelector("[data-date-picker-edit]");
+    this.inputView = root.querySelector("[data-date-picker-input-view]");
+    this.inputEl = root.querySelector("[data-date-picker-input]");
+    this.inputError = root.querySelector("[data-date-picker-input-error]");
+    this.menuEl = null;
+    this._menuOpener = null;
+    this._selectorBox = null;
+
+    if (!root.id) root.id = `m3-date-picker-${++instanceCount}`;
+    this.id = root.id;
+    for (const [el, suffix] of [
+      [this.labelEl, "label"],
+      [this.selectedEl, "selected"],
+      [this.periodEl, "period"],
+    ]) {
+      if (el && !el.id) el.id = `${this.id}-${suffix}`;
+    }
+
+    const labels = {
+      "aria-labelledby": this.labelEl?.id,
+      "aria-describedby": this.selectedEl?.id,
+    };
+    if (this.isModal && this.nativeDialog) {
+      setAttrs(this.modal, labels);
+    } else if (this.isModal) {
+      root.setAttribute("role", "dialog");
+      root.setAttribute("aria-modal", "true");
+      setAttrs(root, { tabindex: "-1", ...labels });
+    } else {
+      setAttrs(root, { role: "group", ...labels });
+    }
+    setAttrs(this.grid, {
+      role: "grid",
+      "aria-labelledby": this.periodEl?.id,
+    });
+
+    this.options = {
+      returnFocus: true,
+      lockScroll: true,
+      closeOnSelect: false,
+      initialFocus: null,
+      ...options,
+    };
+    if (root.dataset.datePickerReturnFocus === "false") {
+      this.options.returnFocus = false;
+    }
+    if (root.dataset.datePickerLockScroll === "false") {
+      this.options.lockScroll = false;
+    }
+    if (root.dataset.datePickerCloseOnSelect === "true") {
+      this.options.closeOnSelect = true;
+    }
+
+    this.locale = localeOf(root);
+    // Todos los formateadores comparten primero el locale y el calendario gregoriano.
+    const makeFormatter = (extra) => formatFor(this.locale, extra);
+    this.fullFormatter = makeFormatter({
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    this.longFormatter = makeFormatter({
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    this.periodFormatter = makeFormatter({ month: "long", year: "numeric" });
+    this.shortWeekdayFormatter = makeFormatter({ weekday: "short" });
+    this.longWeekdayFormatter = makeFormatter({ weekday: "long" });
+    this.monthFormatter = makeFormatter({ month: "long" });
+    this.numberFormatter = formatterNumber(this.locale);
+    this.strings = datePickerStrings(this.locale);
+    // El orden de entrada se puede fijar con data-date-picker-input-format.
+    this.dateOrder = ORDER_KEYS.has(root.dataset.datePickerInputFormat)
+      ? root.dataset.datePickerInputFormat
+      : dateOrderForLocale(this.locale);
+    this.weekStart = weekStartForLocale(this.locale);
+
+    this.today = atNoon(new Date());
+    this._todayTimer = null;
+
+    // Valor inicial: data-date > celda seleccionada > celda de hoy > null.
+    const initialIso =
+      root.dataset.date ||
+      root.querySelector('[aria-selected="true"][data-date]')?.dataset.date ||
+      root.querySelector(`[data-date="${toISO(this.today)}"]`)?.dataset.date ||
+      null;
+    this.value = parseISO(initialIso);
+    this.committed = this.value ? new Date(this.value) : null;
+
+    const viewDate = this.value || this.today;
+    const yearValue = Number.parseInt(root.dataset.year, 10);
+    const monthValue = Number.parseInt(root.dataset.month, 10);
+    this.viewYear = Number.isInteger(yearValue)
+      ? yearValue
+      : viewDate.getFullYear();
+    this.viewMonth = Number.isInteger(monthValue)
+      ? Math.min(11, Math.max(0, monthValue - 1))
+      : viewDate.getMonth();
+
+    this.viewMode = "day";
+    this.inputMode = false;
+    this.isOpen = this.isModal
+      ? this.nativeDialog
+        ? this.modal.hasAttribute("open")
+        : this.modal.classList.contains(OPEN_CLASS)
+      : true;
+    this._opener = null;
+    this._destroyed = false;
+    this._rovingIso = null;
+    this._scrollLocked = false;
+    this._focusFrame = null;
+
+    // Enlaza todos los handlers privados una sola vez por instancia.
+    for (const name of Object.getOwnPropertyNames(DatePicker.prototype)) {
+      if (name.startsWith("_") && typeof this[name] === "function") {
+        this[name] = this[name].bind(this);
+      }
+    }
+
+    this.grid.addEventListener("click", this._onGridClick);
+    this.grid.addEventListener("focusin", this._onGridFocusIn);
+    this.grid.addEventListener("keydown", this._onGridKeyDown);
+    root.addEventListener("keydown", this._onRootKeyDown);
+    root.addEventListener("focusout", this._onRootFocusOut);
+    root.addEventListener("input", this._onRootInput);
+    root.addEventListener("focusin", this._onTodayChange);
+    document.addEventListener("click", this._onDocumentClick);
+    document.addEventListener("keydown", this._onDocumentKeyDown);
+    document.addEventListener("visibilitychange", this._onTodayChange);
+    root.ownerDocument.defaultView?.addEventListener(
+      "focus",
+      this._onTodayChange,
+    );
+    this.prevButton?.addEventListener("click", this._onPrevClick);
+    this.nextButton?.addEventListener("click", this._onNextClick);
+    this.scrim?.addEventListener("click", this._onScrimClick);
+    this.modal?.addEventListener("click", this._onModalClick);
+    if (this.nativeDialog) {
+      this.modal.addEventListener("cancel", this._onDialogCancel);
+      this.modal.addEventListener("close", this._onDialogClose);
+    }
+
+    this._enhanceSelectors();
+    this._initInput();
+    this._render();
+    this._syncToggles();
+    this._scheduleTodayRefresh();
+
+    if (this.isModal) {
+      this._syncModalState();
+      if (this.isOpen) {
+        this.committed = this.value ? new Date(this.value) : null;
+        this._lockScroll();
+        this._focusCell(this._initialFocusIso());
+      }
+    }
+
+    REGISTRY.set(root, this);
+  }
+
+  /**
+   * Abre el modal (solo modal). `opener` recupera el foco al cerrar y la vista
+   * arranca en el mes del valor elegido o de hoy.
+   */
+  open(opener = document.activeElement) {
+    if (!this.isModal || this._destroyed || this.isOpen) return this;
+
+    closeOthers(REGISTRY, this, (other) => other.isModal && other.isOpen);
+
+    this._refreshToday();
+    this._opener = opener instanceof HTMLElement ? opener : null;
+    this.isOpen = true;
+
+    if (this.inputMode) this._setInputMode(false, { focus: false });
+    if (this.viewMode !== "day") this._setViewMode("day", { focus: false });
+
+    const viewDate = this.value || this.today;
+    this.viewYear = viewDate.getFullYear();
+    this.viewMonth = viewDate.getMonth();
+    this._render();
+
+    this.modal.classList.add(OPEN_CLASS);
+    if (this.nativeDialog && !this.modal.open) {
+      this.modal.showModal();
+    }
+    this._syncModalState();
+    this._syncToggles();
+    this._lockScroll();
+    this._focusCell(this._initialFocusIso());
+    this._emit("date-picker:open");
+    return this;
+  }
+
+  /**
+   * Cierra el modal; `revert` descarta el borrador y `restoreFocus` devuelve
+   * el foco al disparador. Comparte la limpieza con `_onDialogClose`.
+   */
+  close({ restoreFocus = this.options.returnFocus, revert = false } = {}) {
+    if (!this.isModal || this._destroyed || !this.isOpen) return this;
+    if (revert) this._revert();
+    this.isOpen = false;
+    this.modal.classList.remove(OPEN_CLASS);
+    if (this.nativeDialog && this.modal.open) this.modal.close();
+    this._syncToggles();
+    this._unlockScroll();
+    this._finishClose(restoreFocus);
+    return this;
+  }
+
+  _finishClose(restoreFocus) {
+    const opener = this._opener;
+    this._opener = null;
+    if (restoreFocus && opener?.isConnected) {
+      opener.focus({ preventScroll: true });
+    } else if (this.root.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    this._syncModalState();
+    this._emit("date-picker:close");
+  }
+
+  /** Alterna apertura del modal. */
+  toggle(opener = document.activeElement) {
+    return this.isOpen ? this.close() : this.open(opener);
+  }
+
+  /** Confirma el borrador, emite `date-picker:confirm` y cierra el modal. */
+  confirm() {
+    if (this._destroyed) return this;
+    if (this.inputMode && this.inputEl) {
+      const valid = this._commitInput();
+      if (!valid) {
+        this.inputEl.focus({ preventScroll: true });
+        return this;
+      }
+    }
+    if (!this.value) return this;
+
+    this.committed = new Date(this.value);
+    if (this.confirmButton) this.confirmButton.disabled = false;
+    this._emit("date-picker:confirm");
+
+    if (this.isModal && this.isOpen) {
+      this.close({ revert: false });
+    }
+    return this;
+  }
+
+  /** Descarta el borrador y vuelve a la última fecha confirmada. */
+  cancel({ restoreFocus = this.options.returnFocus } = {}) {
+    if (this._destroyed) return this;
+
+    this._revert();
+
+    if (this.isModal && this.isOpen) {
+      this.close({ restoreFocus, revert: false });
+    }
+    return this;
+  }
+
+  /** Selecciona una fecha (borrador) sin confirmar. */
+  select(date, { focus = false, emit = true, source = "api" } = {}) {
+    if (this._destroyed) return this;
+
+    const next = typeof date === "string" ? parseISO(date) : atNoon(date);
+    if (!next || Number.isNaN(next.getTime())) return this;
+
+    const previous = this.value ? new Date(this.value) : null;
+    const nextIso = toISO(next);
+    if (previous && toISO(previous) === nextIso) {
+      if (focus) this._focusCell(nextIso);
+      return this;
+    }
+
+    this.value = next;
+    this.root.dataset.date = nextIso;
+    const viewChanged =
+      next.getFullYear() !== this.viewYear ||
+      next.getMonth() !== this.viewMonth;
+
+    if (viewChanged) {
+      this._setView(next);
+      this._render({ focusIso: nextIso, focus });
+    } else {
+      this._syncSelection();
+      if (focus) this._focusCell(nextIso);
+    }
+
+    if (emit) {
+      this._emit("date-picker:change", {
+        previousDate: previous,
+        previousIso: previous ? toISO(previous) : null,
+        source,
+      });
+    }
+
+    if (this.isModal && this.isOpen && this.options.closeOnSelect) {
+      this.confirm();
+    }
+    return this;
+  }
+
+  get selectedDate() {
+    return this.value ? new Date(this.value) : null;
+  }
+
+  get confirmedDate() {
+    return this.committed ? new Date(this.committed) : null;
+  }
+
+  /** @returns {Date|null} Fecha seleccionada (borrador). */
+  get selectedDate() {
+    return this.value ? new Date(this.value) : null;
+  }
+
+  /** @returns {Date|null} Fecha confirmada con Aceptar. */
+  get confirmedDate() {
+    return this.committed ? new Date(this.committed) : null;
+  }
+
+  /**
+   * Retira listeners, cancela timers, elimina selectores/menú generados,
+   * restaura el periodo y libera scroll/foco. Idempotente.
+   */
+  destroy() {
+    if (this._destroyed) return;
+    this._destroyed = true;
+    clearTimeout(this._monthTimer);
+    clearTimeout(this._todayTimer);
+    this._monthBurst = false;
+    this.root.classList.remove(MONTH_CHANGE_CLASS);
+
+    const opener = this._opener;
+    const wasOpen = this.isOpen;
+
+    this.grid.removeEventListener("click", this._onGridClick);
+    this.grid.removeEventListener("focusin", this._onGridFocusIn);
+    this.grid.removeEventListener("keydown", this._onGridKeyDown);
+    this.root.removeEventListener("keydown", this._onRootKeyDown);
+    this.root.removeEventListener("focusout", this._onRootFocusOut);
+    this.root.removeEventListener("input", this._onRootInput);
+    this.root.removeEventListener("focusin", this._onTodayChange);
+    document.removeEventListener("click", this._onDocumentClick);
+    document.removeEventListener("keydown", this._onDocumentKeyDown);
+    document.removeEventListener("visibilitychange", this._onTodayChange);
+    this.root.ownerDocument.defaultView?.removeEventListener(
+      "focus",
+      this._onTodayChange,
+    );
+    this.prevButton?.removeEventListener("click", this._onPrevClick);
+    this.nextButton?.removeEventListener("click", this._onNextClick);
+    this.scrim?.removeEventListener("click", this._onScrimClick);
+    this.modal?.removeEventListener("click", this._onModalClick);
+    if (this.nativeDialog) {
+      this.modal.removeEventListener("cancel", this._onDialogCancel);
+      this.modal.removeEventListener("close", this._onDialogClose);
+      if (this.modal.open) this.modal.close();
+    }
+
+    cancelFocusFrame(this);
+    this._unlockScroll();
+
+    this.modal?.classList.remove(OPEN_CLASS);
+    this.modal?.removeAttribute("inert");
+    this.modal?.removeAttribute("aria-hidden");
+
+    if (this.menuEl) {
+      this.menuEl.remove();
+      this.menuEl = null;
+    }
+    this._selectorBox?.remove();
+    this._selectorBox = null;
+    this.monthButton = null;
+    this.yearButton = null;
+    this._menuOpener = null;
+    this.periodEl?.classList.remove("m3-date-picker__period--live-only");
+    const toolbar = this.root.querySelector(".m3-date-picker__toolbar");
+    if (toolbar) toolbar.hidden = false;
+    const calendar = this.root.querySelector(".m3-date-picker__calendar");
+    if (calendar) calendar.hidden = false;
+    if (this.inputView) this.inputView.hidden = true;
+    if (this.editButton) {
+      const icon = this.editButton.querySelector(".m3-icon");
+      if (icon) icon.textContent = "edit";
+      this.editButton.setAttribute("aria-label", this.strings.edit);
+      this.editButton.title = this.strings.edit;
+    }
+    this.prevButton?.removeAttribute("aria-keyshortcuts");
+    this.nextButton?.removeAttribute("aria-keyshortcuts");
+
+    for (const toggle of document.querySelectorAll("[data-date-picker-open]")) {
+      if (toggle.getAttribute("data-date-picker-open") !== this.id) continue;
+      toggle.removeAttribute("aria-expanded");
+      toggle.removeAttribute("aria-controls");
+      toggle.removeAttribute("aria-haspopup");
+    }
+
+    if (wasOpen && opener?.isConnected) {
+      opener.focus({ preventScroll: true });
+    }
+
+    this.isOpen = false;
+    this._opener = null;
+    REGISTRY.delete(this.root);
+  }
+
+  /** Vuelve la vista al mes/año de una fecha y lo persiste en data-*. */
+  _setView(date) {
+    this.viewYear = date.getFullYear();
+    this.viewMonth = date.getMonth();
+    this.root.dataset.year = String(this.viewYear);
+    this.root.dataset.month = String(this.viewMonth + 1);
+  }
+
+  /** Restaura el borrador a la última fecha confirmada y emite change. */
+  _revert() {
+    const previous = this.value ? new Date(this.value) : null;
+    this.value = this.committed ? new Date(this.committed) : null;
+
+    const previousIso = previous ? toISO(previous) : null;
+    const nextIso = this.value ? toISO(this.value) : null;
+    if (previousIso === nextIso) return;
+
+    if (nextIso) {
+      this.root.dataset.date = nextIso;
+    } else {
+      delete this.root.dataset.date;
+    }
+
+    if (this.value) {
+      this._setView(this.value);
+      this._render({ focusIso: nextIso });
+    } else {
+      this._render();
+    }
+    this._emit("date-picker:change", {
+      previousDate: previous,
+      previousIso,
+      source: "cancel",
+    });
+  }
+
+  _syncSelection() {
+    const iso = this.value ? toISO(this.value) : null;
+    for (const cell of this.grid.querySelectorAll("[data-date]")) {
+      const selected = cell.dataset.date === iso;
+      cell.classList.toggle("m3-date-picker__day--selected", selected);
+      cell.setAttribute("aria-selected", selected ? "true" : "false");
+    }
+    if (this.selectedEl) {
+      this.selectedEl.textContent = this.value
+        ? this.longFormatter.format(this.value)
+        : this.strings.noDate;
+    }
+    if (this.inputMode && this.inputEl) {
+      this.inputEl.value = this.value
+        ? formatDateInput(this.value, this.locale, this.dateOrder)
+        : "";
+    }
+    if (this.confirmButton) this.confirmButton.disabled = !this.value;
+  }
+
+  _syncToggles() {
+    const toggles = syncToggles(
+      "data-date-picker-open",
+      this.id,
+      this.isOpen,
+      this.root.ownerDocument,
+    );
+    if (this.isOpen && !this._opener) this._opener = toggles[0] || null;
+  }
+
+  _syncModalState() {
+    if (!this.modal || !this.options || this.nativeDialog) return;
+    if (this.isOpen) {
+      this.modal.removeAttribute("inert");
+      this.modal.removeAttribute("aria-hidden");
+    } else {
+      this.modal.setAttribute("inert", "");
+      this.modal.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  _lockScroll() {
+    if (!this.options.lockScroll || this._scrollLocked) return;
+    lockScroll(this.root.ownerDocument);
+    this._scrollLocked = true;
+  }
+
+  _unlockScroll() {
+    if (!this._scrollLocked) return;
+    unlockScroll(this.root.ownerDocument);
+    this._scrollLocked = false;
+  }
+
+  /**
+   * Render completo de cabecera, periodo, semana, mes y selección.
+   * `focusIso` fija la celda de roving tabindex; `focus` mueve el foco real.
+   */
+  _render({ focusIso = null, focus = false } = {}) {
+    this.root.dataset.year = String(this.viewYear);
+    this.root.dataset.month = String(this.viewMonth + 1);
+
+    if (this.periodEl) {
+      this.periodEl.textContent = this.periodFormatter.format(
+        new Date(this.viewYear, this.viewMonth, 1, 12),
+      );
+    }
+    if (this.selectedEl) {
+      this.selectedEl.textContent = this.value
+        ? this.longFormatter.format(this.value)
+        : this.strings.noDate;
+    }
+
+    this._syncSelectors();
+    this._renderWeekdays();
+    this._buildMonth();
+
+    const targetIso =
+      focusIso ||
+      (this._rovingIso && this._isoInView(this._rovingIso)
+        ? this._rovingIso
+        : this._initialFocusIso());
+    this._setRoving(targetIso);
+
+    this._syncSelection();
+
+    if (focus && targetIso) {
+      this._focusCell(targetIso);
+    }
+  }
+
+  /** Cabeceras de día columna a columna según el primer día del locale. */
+  _renderWeekdays() {
+    const row = this.grid.querySelector(
+      "[data-date-picker-weekdays], [role='row']",
+    );
+    if (!row) return;
+    row.setAttribute("role", "row");
+    row.dataset.datePickerWeekdays = "";
+    row.classList.add("m3-date-picker__weekdays");
+    const start = addDays(MONDAY_BASE, this.weekStart - 1);
+    let html = "";
+    for (let index = 0; index < 7; index += 1) {
+      const date = addDays(start, index);
+      const long = escapeHtml(this.longWeekdayFormatter.format(date));
+      const short = escapeHtml(this.shortWeekdayFormatter.format(date));
+      html += `<span class="m3-date-picker__weekday" role="columnheader" aria-label="${long}"><abbr title="${long}">${short}</abbr></span>`;
+    }
+    row.innerHTML = html;
+  }
+
+  /**
+   * Reconstruye la retícula del mes visible. V1 (alto dinámico): pinta solo
+   * las semanas necesarias (4, 5 o 6) respetando el primer día del locale.
+   */
+  _buildMonth() {
+    const weekdayRow = this.grid.querySelector(
+      "[data-date-picker-weekdays], [role='row']",
+    );
+    for (const child of [...this.grid.children]) {
+      if (child !== weekdayRow) child.remove();
+    }
+    const first = new Date(this.viewYear, this.viewMonth, 1, 12);
+    const offset = (first.getDay() - this.weekStart + 7) % 7;
+    const start = addDays(first, -offset);
+    const weeks = Math.ceil(
+      (offset + daysInMonth(this.viewYear, this.viewMonth)) / 7,
+    );
+    const todayIso = toISO(this.today);
+    const valueIso = this.value ? toISO(this.value) : null;
+    let html = "";
+    for (let week = 0; week < weeks; week += 1) {
+      html += '<div class="m3-date-picker__row" role="row">';
+      for (let day = 0; day < 7; day += 1) {
+        const date = addDays(start, week * 7 + day);
+        const iso = toISO(date);
+        const classes = ["m3-date-picker__day"];
+        if (iso === todayIso) classes.push("m3-date-picker__day--today");
+        if (iso === valueIso) classes.push("m3-date-picker__day--selected");
+        if (date.getMonth() !== this.viewMonth) {
+          classes.push("m3-date-picker__day--outside");
+        }
+        html += `<button class="${classes.join(" ")}" type="button" role="gridcell" data-date="${iso}" aria-label="${escapeHtml(this.fullFormatter.format(date))}" aria-selected="${iso === valueIso}"${iso === todayIso ? ' aria-current="date"' : ""} tabindex="-1">${this.numberFormatter.format(date.getDate())}</button>`;
+      }
+      html += "</div>";
+    }
+    this.grid.insertAdjacentHTML("beforeend", html);
+  }
+
+  _isoInView(iso) {
+    const date = parseISO(iso);
+    if (!date) return false;
+    return (
+      date.getFullYear() === this.viewYear &&
+      date.getMonth() === this.viewMonth
+    );
+  }
+
+  _initialFocusIso() {
+    if (this.value && this._isoInView(toISO(this.value))) {
+      return toISO(this.value);
+    }
+    if (this._isoInView(toISO(this.today))) {
+      return toISO(this.today);
+    }
+    return toISO(new Date(this.viewYear, this.viewMonth, 1, 12));
+  }
+
+  _setRoving(iso) {
+    if (!iso) return;
+    const cells = this.grid.querySelectorAll("[data-date]");
+    let target = null;
+    for (const cell of cells) {
+      const active = cell.dataset.date === iso;
+      cell.tabIndex = active ? 0 : -1;
+      if (active) target = cell;
+    }
+    if (target) this._rovingIso = iso;
+  }
+
+  _focusCell(iso) {
+    const cell = this.grid.querySelector(`[data-date="${iso}"]`);
+    if (!cell) return;
+    this._setRoving(iso);
+    focusWhenReady(this, cell);
+  }
+
+  _onGridClick(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const cell = target.closest("[data-date]");
+    if (!cell || !this.grid.contains(cell)) return;
+
+    const date = parseISO(cell.dataset.date);
+    if (!date) return;
+    this.select(date, { focus: true, source: "pointer" });
+  }
+
+  _onGridFocusIn(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const cell = target.closest("[data-date]");
+    if (!cell) return;
+
+    for (const item of this.grid.querySelectorAll("[data-date]")) {
+      item.tabIndex = item === cell ? 0 : -1;
+    }
+    this._rovingIso = cell.dataset.date;
+  }
+
+  /**
+   * Teclado de la rejilla: flechas por día/semana (invertidas en RTL),
+   * Inicio/Fin a extremos de semana, Re/Av Pág por mes y Mayús+Año,
+   * Enter/Espacio seleccionan; Enter además confirma y cierra en modal.
+   */
+  _onGridKeyDown(event) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const cell = target.closest("[data-date]");
+    const date = cell ? parseISO(cell.dataset.date) : null;
+    if (!date) return;
+    const key = event.key;
+    if (key === "Enter" || key === " ") {
+      event.preventDefault();
+      this.select(date, { focus: true, source: "keyboard" });
+      if (key === "Enter" && this.isModal && this.isOpen) this.confirm();
+      return;
+    }
+    const rtl = isRTL(this.grid);
+    const offset = (date.getDay() - this.weekStart + 7) % 7;
+    let next;
+    if (key === "ArrowLeft") next = addDays(date, rtl ? 1 : -1);
+    else if (key === "ArrowRight") next = addDays(date, rtl ? -1 : 1);
+    else if (key === "ArrowUp") next = addDays(date, -7);
+    else if (key === "ArrowDown") next = addDays(date, 7);
+    else if (key === "Home") next = addDays(date, -offset);
+    else if (key === "End") next = addDays(date, 6 - offset);
+    else if (key === "PageUp" || key === "PageDown") {
+      next = addMonths(date, (key === "PageUp" ? -1 : 1) * (event.shiftKey ? 12 : 1));
+    } else return;
+    event.preventDefault();
+    this._focusDate(next);
+  }
+
+  _focusDate(date) {
+    const iso = toISO(date);
+    if (date.getFullYear() !== this.viewYear || date.getMonth() !== this.viewMonth) {
+      this._setView(date);
+      this._render({ focusIso: iso, focus: true });
+    } else this._focusCell(iso);
+  }
+
+  _onPrevClick(event) {
+    this._goToMonth(event.shiftKey ? -12 : -1);
+  }
+
+  _onNextClick(event) {
+    this._goToMonth(event.shiftKey ? 12 : 1);
+  }
+
+  /**
+   * Navega cuatro o doce meses y anima la entrada de filas solo si no hay
+   * una ráfaga en curso (la clase se retira a los 420 ms).
+   */
+  _goToMonth(offset) {
+    const next = addMonths(new Date(this.viewYear, this.viewMonth, 1, 12), offset);
+    if (this._monthBurst) this.root.classList.remove(MONTH_CHANGE_CLASS);
+    else {
+      this.root.classList.add(MONTH_CHANGE_CLASS);
+      this._monthBurst = true;
+    }
+    clearTimeout(this._monthTimer);
+    this._monthTimer = setTimeout(() => {
+      this.root.classList.remove(MONTH_CHANGE_CLASS);
+      this._monthBurst = false;
+    }, 420);
+    this._setView(next);
+    const month = { year: this.viewYear, month: this.viewMonth + 1 };
+    if (this.viewMode !== "day") {
+      this._render();
+      this._renderMenu(this.viewMode);
+      this._emit("date-picker:month", month);
+      return;
+    }
+    const preferred =
+      parseISO(this._rovingIso || "") ||
+      this.value ||
+      new Date(this.viewYear, this.viewMonth, 1, 12);
+    const day = Math.min(preferred.getDate(), daysInMonth(this.viewYear, this.viewMonth));
+    const target = new Date(this.viewYear, this.viewMonth, day, 12);
+    this._render({ focusIso: toISO(target), focus: false });
+    this._emit("date-picker:month", month);
+  }
+
+  /* --- Selectores de mes/año, listas y gestos ----------------------------- */
+
+  /**
+   * Convierte el periodo estático en dos menu buttons (mes/año) con sus
+   * atajos y menú asociado; deja el periodo original como región viva oculta.
+   */
+  _enhanceSelectors() {
+    const toolbar = this.root.querySelector(".m3-date-picker__toolbar");
+    if (!toolbar) return;
+    const button = (kind, key) =>
+      `<button type="button" class="m3-date-picker__selector" data-date-picker-${kind} aria-haspopup="menu" aria-controls="${this.id}-menu" aria-keyshortcuts="${key}"><span class="m3-date-picker__selector-label"></span><span class="m3-icon m3-date-picker__caret" aria-hidden="true">arrow_drop_down</span></button>`;
+    if (!this.monthButton || !this.yearButton) {
+      const box = this.root.ownerDocument.createElement("div");
+      box.className = "m3-date-picker__selectors";
+      box.innerHTML = button("month", "Shift+M") + button("year", "Shift+Y");
+      toolbar.insertBefore(box, this.periodEl || toolbar.firstChild);
+      this._selectorBox = box;
+      this.monthButton = box.querySelector("[data-date-picker-month]");
+      this.yearButton = box.querySelector("[data-date-picker-year]");
+    }
+    this.periodEl?.classList.add("m3-date-picker__period--live-only");
+    this._ensureMenu();
+    this.prevButton?.setAttribute("aria-keyshortcuts", "Shift+PageUp");
+    this.nextButton?.setAttribute("aria-keyshortcuts", "Shift+PageDown");
+    this._syncSelectors();
+  }
+
+  /** Etiqueta, nombre accesible y estado expandido/deshabilitado de ambos. */
+  _syncSelectors() {
+    if (!this.monthButton || !this.yearButton) return;
+    const month = this.monthFormatter.format(
+      new Date(this.viewYear, this.viewMonth, 1, 12),
+    );
+    const year = this.numberFormatter.format(this.viewYear);
+    for (const [button, text, name] of [
+      [this.monthButton, month, this.strings.month],
+      [this.yearButton, year, this.strings.year],
+    ]) {
+      button.firstElementChild.textContent = text;
+      button.setAttribute("aria-label", `${name}: ${text}`);
+    }
+    const monthOpen = this.viewMode === "month";
+    const yearOpen = this.viewMode === "year";
+    this.monthButton.setAttribute("aria-expanded", String(monthOpen));
+    this.yearButton.setAttribute("aria-expanded", String(yearOpen));
+    this.monthButton.disabled = yearOpen;
+    this.yearButton.disabled = monthOpen;
+  }
+
+  /** Menú reemplazable dentro de la tarjeta; se crea una vez y se reutiliza. */
+  _ensureMenu() {
+    if (this.menuEl) return this.menuEl;
+    const menu = this.root.ownerDocument.createElement("div");
+    menu.className = "m3-date-picker__menu";
+    menu.id = `${this.id}-menu`;
+    menu.setAttribute("role", "menu");
+    menu.hidden = true;
+    const footer = this.root.querySelector(".m3-date-picker__footer");
+    if (footer) this.root.insertBefore(menu, footer);
+    else this.root.append(menu);
+    this.menuEl = menu;
+    return menu;
+  }
+
+  /**
+   * Cambia la vista del cuerpo entre calendario, lista de meses y lista/rejilla
+   * de años. El menú abierto deshabilita el selector contrario en la cabecera.
+   */
+  _setViewMode(mode, { focus = true } = {}) {
+    if (!["day", "month", "year"].includes(mode) || this.inputMode) return;
+    if (mode !== "day") this._ensureMenu();
+    this.viewMode = mode;
+    this.root.querySelector(".m3-date-picker__calendar").hidden = mode !== "day";
+    if (this.menuEl) this.menuEl.hidden = mode === "day";
+    if (mode === "day") {
+      this._syncSelectors();
+      if (focus) this._focusCell(this._rovingIso || this._initialFocusIso());
+      return;
+    }
+    this._menuOpener = mode === "month" ? this.monthButton : this.yearButton;
+    this._renderMenu(mode);
+    this._syncSelectors();
+    if (focus) {
+      const target =
+        this.menuEl.querySelector('.m3-date-picker__menu-item[tabindex="0"]') ||
+        this.menuEl.querySelector(".m3-date-picker__menu-item");
+      target?.focus({ preventScroll: true });
+    }
+  }
+
+  _closeMenu({ focus = true } = {}) {
+    const opener = this._menuOpener;
+    this._menuOpener = null;
+    this._setViewMode("day", { focus: false });
+    if (focus && opener && !opener.disabled) {
+      opener.focus({ preventScroll: true });
+    }
+  }
+
+  /**
+   * Pinta meses o años. En modal los años usan rejilla 3×5 de píldoras; en
+   * docked, lista vertical. Desplaza el elemento activo a la vista.
+   */
+  _renderMenu(mode) {
+    const menu = this._ensureMenu();
+    const month = mode === "month";
+    menu.hidden = false;
+    menu.classList.toggle("m3-date-picker__menu--years", !month && this.isModal);
+    menu.setAttribute("aria-label", month ? this.strings.month : this.strings.year);
+    const items = [];
+    const start = month ? 0 : Math.min(1900, this.viewYear - 100);
+    const end = month ? 11 : Math.max(2100, this.viewYear + 100);
+    const selected = month ? this.viewMonth : this.viewYear;
+    for (let value = start; value <= end; value += 1) {
+      const label = month
+        ? this.monthFormatter.format(new Date(this.viewYear, value, 1, 12))
+        : this.numberFormatter.format(value);
+      items.push(this._menuItem(mode, String(value), label, value === selected));
+    }
+    menu.replaceChildren(...items);
+    const active =
+      items.find((item) => item.getAttribute("aria-checked") === "true") || items[0];
+    for (const item of items) item.tabIndex = item === active ? 0 : -1;
+    if (active && menu.scrollHeight > menu.clientHeight) {
+      menu.scrollTop = Math.max(0, active.offsetTop - menu.clientHeight / 2 + active.offsetHeight / 2);
+    }
+  }
+
+  /**
+   * Opción `menuitemradio`; el check solo aparece en lista (en la rejilla de
+   * años del modal la selección se marca con la píldora rellena).
+   */
+  _menuItem(kind, value, label, selected) {
+    const item = this.root.ownerDocument.createElement("button");
+    item.type = "button";
+    item.className = "m3-date-picker__menu-item";
+    item.setAttribute("role", "menuitemradio");
+    item.setAttribute("aria-checked", selected ? "true" : "false");
+    item.dataset.datePickerMenuKind = kind;
+    item.dataset.datePickerMenuValue = value;
+    item.innerHTML = `<span class="m3-date-picker__menu-label"></span>${
+      selected && !(kind === "year" && this.isModal)
+        ? '<span class="m3-icon m3-date-picker__check" aria-hidden="true">check</span>'
+        : ""
+    }`;
+    item.firstChild.textContent = label;
+    return item;
+  }
+
+  /** Aplica la opción elegida, vuelve al calendario y conserva el día. */
+  _selectMenuValue(kind, value) {
+    const numeric = Number(value);
+    if (kind === "month") {
+      this._setView(new Date(this.viewYear, Math.min(11, Math.max(0, numeric)), 1, 12));
+    } else this._setView(new Date(numeric, this.viewMonth, 1, 12));
+    const preferred = parseISO(this._rovingIso || "") || this.value;
+    const day = preferred
+      ? Math.min(preferred.getDate(), daysInMonth(this.viewYear, this.viewMonth))
+      : 1;
+    this._render({
+      focusIso: toISO(new Date(this.viewYear, this.viewMonth, day, 12)),
+      focus: false,
+    });
+    this._setViewMode("day");
+    this._emit("date-picker:month", { year: this.viewYear, month: this.viewMonth + 1 });
+  }
+
+  /**
+   * Navegación de menú: flechas (↓/↑ saltan 3 en la rejilla de años), Inicio/
+   * Fin, Escape cierra y devuelve foco, Tab cierra sin robar foco.
+   */
+  _onMenuKeyDown(event, target) {
+    const menu = this.menuEl;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      this._closeMenu();
+      return;
+    }
+    if (event.key === "Tab") {
+      this._closeMenu({ focus: false });
+      return;
+    }
+    const items = [...menu.querySelectorAll(".m3-date-picker__menu-item")];
+    const index = items.indexOf(target.closest(".m3-date-picker__menu-item"));
+    const grid = menu.classList.contains("m3-date-picker__menu--years");
+    const last = items.length - 1;
+    const delta = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: grid ? -3 : -1,
+      ArrowDown: grid ? 3 : 1,
+      Home: -Infinity,
+      End: Infinity,
+    }[event.key];
+    if (index < 0 || delta === undefined) return;
+    event.preventDefault();
+    const raw = index + delta;
+    const next = items[Math.min(last, Math.max(0, raw))];
+    for (const item of items) item.tabIndex = item === next ? 0 : -1;
+    next.focus({ preventScroll: true });
+    next.scrollIntoView?.({ block: "nearest" });
+  }
+
+  /* --- Modal date input --------------------------------------------------- */
+
+  /**
+   * Prepara la entrada manual: placeholder/hint/etiqueta según locale y
+   * atributos de accesibilidad (inputmode numérico, sin autocompletar).
+   */
+  _initInput() {
+    if (this.editButton) {
+      const label = this.inputMode ? this.strings.calendar : this.strings.edit;
+      this.editButton.setAttribute("aria-label", label);
+      this.editButton.title = label;
+    }
+    if (!this.inputView || !this.inputEl) return;
+    const pattern = dateInputPattern(this.locale, this.dateOrder);
+    this.inputEl.placeholder = this.root.dataset.datePickerPlaceholder || pattern;
+    if (!this.inputEl.id) this.inputEl.id = `${this.id}-input`;
+    this.inputEl.setAttribute("inputmode", "numeric");
+    this.inputEl.setAttribute("autocomplete", "off");
+    const hint = this.root.querySelector("[data-date-picker-input-hint]");
+    if (hint) hint.textContent = `${this.strings.format}: ${pattern}`;
+    const label = this.root.querySelector("[data-date-picker-input-label]");
+    if (label) label.textContent = this.strings.date;
+  }
+
+  /**
+   * Alterna entre calendario y entrada de fecha; intercambia icono y etiqueta
+   * del botón de edición y mantiene toolbar/calendario ocultos al entrar.
+   */
+  _setInputMode(enabled, { focus = true } = {}) {
+    if (!this.inputView || !this.inputEl || this.inputMode === enabled) return;
+    if (enabled && this.viewMode !== "day") {
+      this._setViewMode("day", { focus: false });
+    }
+    this.inputMode = enabled;
+    const toolbar = this.root.querySelector(".m3-date-picker__toolbar");
+    const calendar = this.root.querySelector(".m3-date-picker__calendar");
+    if (toolbar) toolbar.hidden = enabled;
+    if (calendar) calendar.hidden = enabled || this.viewMode !== "day";
+    if (this.menuEl) this.menuEl.hidden = true;
+    this.inputView.hidden = !enabled;
+    if (this.editButton) {
+      const icon = this.editButton.querySelector(".m3-icon");
+      if (icon) icon.textContent = enabled ? "calendar_month" : "edit";
+      const label = enabled ? this.strings.calendar : this.strings.edit;
+      this.editButton.setAttribute("aria-label", label);
+      this.editButton.title = label;
+    }
+    if (enabled) {
+      this.inputEl.value = this.value
+        ? formatDateInput(this.value, this.locale, this.dateOrder)
+        : "";
+      this._setInputError(null);
+      if (focus) this.inputEl.focus({ preventScroll: true });
+    } else {
+      this._setInputError(null);
+      if (focus) this._focusCell(this._rovingIso || this._initialFocusIso());
+    }
+  }
+
+  /** Muestra/limpia error y `aria-invalid` del campo de fecha. */
+  _setInputError(message) {
+    this.inputError?.replaceChildren(message || "");
+    this.inputEl?.classList.toggle(
+      "m3-date-picker__input--invalid",
+      Boolean(message),
+    );
+    if (message) this.inputEl?.setAttribute("aria-invalid", "true");
+    else this.inputEl?.removeAttribute("aria-invalid");
+  }
+
+  /**
+   * Normaliza lo tecleado en Enter/blur: acepta separadores flexibles,
+   * formatea el campo y selecciona la fecha; si no es válida, muestra error.
+   */
+  _commitInput() {
+    if (!this.inputEl) return true;
+    const parsed = parseDateInput(
+      this.inputEl.value.trim(),
+      this.locale,
+      this.dateOrder,
+    );
+    if (!parsed) {
+      this._setInputError(
+        `${this.strings.invalid} ${dateInputPattern(this.locale, this.dateOrder)}.`,
+      );
+      return false;
+    }
+    this._setInputError(null);
+    this.inputEl.value = formatDateInput(parsed, this.locale, this.dateOrder);
+    if (!this.value || toISO(this.value) !== toISO(parsed)) {
+      this.select(parsed, { focus: false, source: "input" });
+    }
+    return true;
+  }
+
+  /** Limpia el error en cuanto lo escrito vuelve a ser una fecha válida. */
+  _onRootInput(event) {
+    if (this._destroyed || event.target !== this.inputEl) return;
+    if (this.inputEl.getAttribute("aria-invalid") !== "true") return;
+    if (parseDateInput(this.inputEl.value.trim(), this.locale, this.dateOrder)) {
+      this._setInputError(null);
+    }
+  }
+
+  _onRootFocusOut(event) {
+    if (this._destroyed || event.target !== this.inputEl) return;
+    this._commitInput();
+  }
+
+  /**
+   * Atajos globales del componente: Shift+M/Y abren/cierran listas; Escape
+   * cierra el menú antes que el diálogo; Enter en el campo confirma.
+   */
+  _onRootKeyDown(event) {
+    if (this._destroyed) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (target === this.inputEl) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        this._commitInput();
+      }
+      return;
+    }
+    if (target?.closest(".m3-date-picker__menu")) {
+      this._onMenuKeyDown(event, target);
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const key = event.key.toLowerCase();
+    if (event.shiftKey && !this.inputMode && (key === "m" || key === "y")) {
+      event.preventDefault();
+      const mode = key === "m" ? "month" : "year";
+      this.viewMode === mode ? this._closeMenu() : this._setViewMode(mode);
+      return;
+    }
+    if (event.key === "Escape" && this.viewMode !== "day") {
+      event.preventDefault();
+      event.stopPropagation();
+      this._closeMenu();
+    }
+  }
+
+  /** Programa el refresco de “hoy” en la próxima medianoche local. */
+  _scheduleTodayRefresh() {
+    clearTimeout(this._todayTimer);
+    this._todayTimer = setTimeout(() => {
+      this._refreshToday();
+      this._scheduleTodayRefresh();
+    }, msUntilNextDay(new Date()));
+  }
+
+  /**
+   * Si cambió el día local, actualiza `today` y repinta conservando foco;
+   * en modal cerrado solo actualiza el estado para la próxima apertura.
+   */
+  _refreshToday() {
+    const next = atNoon(new Date());
+    if (toISO(next) === toISO(this.today)) return;
+    this.today = next;
+    if (this.isModal && !this.isOpen) return;
+    const active = this.root.ownerDocument.activeElement;
+    const focusInside =
+      active instanceof HTMLElement && this.root.contains(active);
+    const focusIso =
+      active instanceof Element
+        ? active.closest("[data-date]")?.dataset.date || null
+        : null;
+    this._render({
+      focusIso: focusIso || this._rovingIso,
+      focus: focusInside,
+    });
+  }
+
+  /** Disparado por timer, visibilitychange, focus de ventana y focusin. */
+  _onTodayChange() {
+    if (!this._destroyed) this._refreshToday();
+  }
+
+  _onScrimClick() {
+    if (this.isOpen) this.cancel();
+  }
+
+  _onDialogCancel(event) {
+    event.preventDefault();
+    if (this.isModal && this.isOpen) this.cancel();
+  }
+
+  _onDialogClose() {
+    if (this._destroyed || !this.isModal || !this.isOpen) return;
+    this.isOpen = false;
+    this.modal.classList.remove(OPEN_CLASS);
+    this._syncToggles();
+    this._unlockScroll();
+    this._finishClose(this.options.returnFocus);
+  }
+
+  _onModalClick(event) {
+    if (!this.isOpen) return;
+    if (event.target === this.modal || event.target === this.scrim) {
+      this.cancel();
+    }
+  }
+
+  /**
+   * Delegación en document: disparadores del modal, selectores, opciones de
+   * menú, editar/cerrar, cancelar y confirmar. Un click fuera cierra la lista.
+   */
+  _onDocumentClick(event) {
+    if (this._destroyed) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const toggle = target.closest("[data-date-picker-open]");
+    if (toggle && toggle.getAttribute("data-date-picker-open") === this.id) {
+      this.open(toggle);
+      return;
+    }
+
+    if (this.viewMode !== "day" && !this.root.contains(target)) {
+      this._closeMenu({ focus: false });
+      return;
+    }
+
+    if (!this.root.contains(target)) return;
+
+    if (target.closest("[data-date-picker-month]")) {
+      this.viewMode === "month" ? this._closeMenu() : this._setViewMode("month");
+      return;
+    }
+    if (target.closest("[data-date-picker-year]")) {
+      this.viewMode === "year" ? this._closeMenu() : this._setViewMode("year");
+      return;
+    }
+    const menuItem = target.closest("[data-date-picker-menu-value]");
+    if (menuItem) {
+      this._selectMenuValue(
+        menuItem.dataset.datePickerMenuKind,
+        menuItem.dataset.datePickerMenuValue,
+      );
+      return;
+    }
+    if (target.closest("[data-date-picker-edit]")) {
+      this._setInputMode(!this.inputMode);
+      return;
+    }
+    if (target.closest("[data-date-picker-close]")) {
+      this.cancel();
+      return;
+    }
+    if (target.closest("[data-date-picker-cancel]")) {
+      this.cancel();
+      return;
+    }
+    if (target.closest("[data-date-picker-confirm]")) {
+      this.confirm();
+    }
+  }
+
+  _onDocumentKeyDown(event) {
+    if (this._destroyed || !this.isModal || !this.isOpen) return;
+
+    if (event.key === "Escape") {
+      if (this.viewMode !== "day") {
+        this._closeMenu({ focus: true });
+      } else {
+        this.cancel();
+      }
+      event.preventDefault();
+      return;
+    }
+
+    if (event.key === "Tab") {
+      trapTab(this.root, event, { scrollIntoView: true });
+    }
+  }
+
+  /** Emite un CustomEvent burbujeante en el root con fecha e ISO actuales. */
+  _emit(name, detail = {}) {
+    this.root.dispatchEvent(
+      new CustomEvent(name, {
+        bubbles: true,
+        detail: {
+          picker: this,
+          date: this.value ? new Date(this.value) : null,
+          iso: this.value ? toISO(this.value) : null,
+          ...detail,
+        },
+      }),
+    );
+  }
 }
 
-_m() {
-const a = this.root.querySelector(".m3-date-picker__toolbar");
-if (!a) return;
-const b = (c, d) =>
-`<button type="button" class="m3-date-picker__selector" data-date-picker-${c} aria-haspopup="menu" aria-controls="${this.id}-menu" aria-keyshortcuts="${d}"><span class="m3-date-picker__selector-label"></span><span class="m3-icon m3-date-picker__caret" aria-hidden="true">arrow_drop_down</span></button>`;
-if (!this.monthButton || !this.yearButton) {
-const c = this.root.ownerDocument.createElement("div");
-c.className = "m3-date-picker__selectors";
-c.innerHTML = b("month", "Shift+M") + b("year", "Shift+Y");
-a.insertBefore(c, this.periodEl || a.firstChild);
-this._1 = c;
-this.monthButton = c.querySelector("[data-date-picker-month]");
-this.yearButton = c.querySelector("[data-date-picker-year]");
-}
-this.periodEl?.classList.add("m3-date-picker__period--live-only");
-this._1f();
-this.prevButton?.setAttribute("aria-keyshortcuts", "Shift+PageUp");
-this.nextButton?.setAttribute("aria-keyshortcuts", "Shift+PageDown");
-this._17();
-}
-_17() {
-if (!this.monthButton || !this.yearButton) return;
-const a = this.monthFormatter.format(
-new Date(this.viewYear, this.viewMonth, 1, 12),
-);
-const b = this.numberFormatter.format(this.viewYear);
-for (const [e, f, g] of [
-[this.monthButton, a, this.strings.month],
-[this.yearButton, b, this.strings.year],
-]) {
-e.firstElementChild.textContent = f;
-e.setAttribute("aria-label", `${g}: ${f}`);
-}
-const c = this.viewMode === "month";
-const d = this.viewMode === "year";
-this.monthButton.setAttribute("aria-expanded", String(c));
-this.yearButton.setAttribute("aria-expanded", String(d));
-this.monthButton.disabled = d;
-this.yearButton.disabled = c;
-}
-_1f() {
-if (this.menuEl) return this.menuEl;
-const a = this.root.ownerDocument.createElement("div");
-a.className = "m3-date-picker__menu";
-a.id = `${this.id}-menu`;
-a.setAttribute("role", "menu");
-a.hidden = true;
-const b = this.root.querySelector(".m3-date-picker__footer");
-if (b) this.root.insertBefore(a, b);
-else this.root.append(a);
-this.menuEl = a;
-return a;
-}
-_x(a, { b = true } = {}) {
-if (!["day", "month", "year"].includes(a) || this.inputMode) return;
-if (a !== "day") this._1f();
-this.viewMode = a;
-this.root.querySelector(".m3-date-picker__calendar").hidden = a !== "day";
-if (this.menuEl) this.menuEl.hidden = a === "day";
-if (a === "day") {
-this._17();
-if (b) this._t(this._5 || this._u());
-return;
-}
-this._0 = a === "month" ? this.monthButton : this.yearButton;
-this._1e(a);
-this._17();
-if (b) {
-const c =
-this.menuEl.querySelector('.m3-date-picker__menu-item[tabindex="0"]') ||
-this.menuEl.querySelector(".m3-date-picker__menu-item");
-c?.focus({ preventScroll: true });
-}
-}
-_1g({ a = true } = {}) {
-const b = this._0;
-this._0 = null;
-this._x("day", { focus: false });
-if (a && b && !b.disabled) {
-b.focus({ preventScroll: true });
-}
-}
-_1e(a) {
-const b = this._1f();
-const c = a === "month";
-b.hidden = false;
-b.classList.toggle("m3-date-picker__menu--years", !c && this.isModal);
-b.setAttribute("aria-label", c ? this.strings.month : this.strings.year);
-const d = [];
-const e = c ? 0 : Math.min(1900, this.viewYear - 100);
-const f = c ? 11 : Math.max(2100, this.viewYear + 100);
-const g = c ? this.viewMonth : this.viewYear;
-for (let i = e; i <= f; i += 1) {
-const j = c
-? this.monthFormatter.format(new Date(this.viewYear, i, 1, 12))
-: this.numberFormatter.format(i);
-d.push(this._1h(a, String(i), j, i === g));
-}
-b.replaceChildren(...d);
-const h =
-d.find((i) => i.getAttribute("aria-checked") === "true") || d[0];
-for (const i of d) i.tabIndex = i === h ? 0 : -1;
-if (h && b.scrollHeight > b.clientHeight) {
-b.scrollTop = Math.max(0, h.offsetTop - b.clientHeight / 2 + h.offsetHeight / 2);
-}
-}
-_1h(a, b, c, d) {
-const e = this.root.ownerDocument.createElement("button");
-e.type = "button";
-e.className = "m3-date-picker__menu-item";
-e.setAttribute("role", "menuitemradio");
-e.setAttribute("aria-checked", d ? "true" : "false");
-e.dataset.datePickerMenuKind = a;
-e.dataset.datePickerMenuValue = b;
-e.innerHTML = `<span class="m3-date-picker__menu-label"></span>${
-d && !(a === "year" && this.isModal)
-? '<span class="m3-icon m3-date-picker__check" aria-hidden="true">check</span>'
-: ""
-}`;
-e.firstChild.textContent = c;
-return e;
-}
-_1i(a, b) {
-const c = Number(b);
-if (a === "month") {
-this._13(new Date(this.viewYear, Math.min(11, Math.max(0, c)), 1, 12));
-} else this._13(new Date(c, this.viewMonth, 1, 12));
-const d = P(this._5 || "") || this.value;
-const e = d
-? Math.min(d.getDate(), M(this.viewYear, this.viewMonth))
-: 1;
-this._o({
-focusIso: I(new Date(this.viewYear, this.viewMonth, e, 12)),
-focus: false,
-});
-this._x("day");
-this._y("date-picker:month", { year: this.viewYear, month: this.viewMonth + 1 });
-}
-_1j(a, b) {
-const c = this.menuEl;
-if (a.key === "Escape") {
-a.preventDefault();
-a.stopPropagation();
-this._1g();
-return;
-}
-if (a.key === "Tab") {
-this._1g({ focus: false });
-return;
-}
-const d = [...c.querySelectorAll(".m3-date-picker__menu-item")];
-const e = d.indexOf(b.closest(".m3-date-picker__menu-item"));
-const f = c.classList.contains("m3-date-picker__menu--years");
-const g = d.length - 1;
-const h = {
-ArrowLeft: -1,
-ArrowRight: 1,
-ArrowUp: f ? -3 : -1,
-ArrowDown: f ? 3 : 1,
-Home: -Infinity,
-End: Infinity,
-}[a.key];
-if (e < 0 || h === undefined) return;
-a.preventDefault();
-const i = e + h;
-const j = d[Math.min(g, Math.max(0, i))];
-for (const k of d) k.tabIndex = k === j ? 0 : -1;
-j.focus({ preventScroll: true });
-j.scrollIntoView?.({ block: "nearest" });
+function formatterNumber(locale) {
+  try {
+    return new Intl.NumberFormat(locale, { useGrouping: false });
+  } catch {
+    return new Intl.NumberFormat("es", { useGrouping: false });
+  }
 }
 
-_n() {
-if (this.editButton) {
-const d = this.inputMode ? this.strings.calendar : this.strings.edit;
-this.editButton.setAttribute("aria-label", d);
-this.editButton.title = d;
+/** Inicializa (o devuelve) el picker de un root; `null` si no hay root. */
+export function initDatePicker(root, options) {
+  if (!root) return null;
+  const existing = REGISTRY.get(root);
+  if (existing) return existing;
+
+  const picker = new DatePicker(root, options);
+  REGISTRY.set(root, picker);
+  return picker;
 }
-if (!this.inputView || !this.inputEl) return;
-const a = dateInputPattern(this.locale, this.dateOrder);
-this.inputEl.placeholder = this.root.dataset.datePickerPlaceholder || a;
-if (!this.inputEl.id) this.inputEl.id = `${this.id}-input`;
-this.inputEl.setAttribute("inputmode", "numeric");
-this.inputEl.setAttribute("autocomplete", "off");
-const b = this.root.querySelector("[data-date-picker-input-hint]");
-if (b) b.textContent = `${this.strings.format}: ${a}`;
-const c = this.root.querySelector("[data-date-picker-input-label]");
-if (c) c.textContent = this.strings.date;
+
+/** Inicializa todos los `[data-date-picker]` del ámbito. */
+export function initDatePickers(scope = document) {
+  const roots = [];
+  if (scope instanceof Element && scope.hasAttribute("data-date-picker")) {
+    roots.push(scope);
+  }
+  roots.push(...scope.querySelectorAll("[data-date-picker]"));
+
+  return roots
+    .map((root) => {
+      try {
+        return initDatePicker(root);
+      } catch (error) {
+
+        console.error("[date-picker]", error);
+        return null;
+      }
+    })
+    .filter(Boolean);
 }
-_w(a, { b = true } = {}) {
-if (!this.inputView || !this.inputEl || this.inputMode === a) return;
-if (a && this.viewMode !== "day") {
-this._x("day", { focus: false });
-}
-this.inputMode = a;
-const c = this.root.querySelector(".m3-date-picker__toolbar");
-const d = this.root.querySelector(".m3-date-picker__calendar");
-if (c) c.hidden = a;
-if (d) d.hidden = a || this.viewMode !== "day";
-if (this.menuEl) this.menuEl.hidden = true;
-this.inputView.hidden = !a;
-if (this.editButton) {
-const e = this.editButton.querySelector(".m3-icon");
-if (e) e.textContent = a ? "calendar_month" : "edit";
-const f = a ? this.strings.calendar : this.strings.edit;
-this.editButton.setAttribute("aria-label", f);
-this.editButton.title = f;
-}
-if (a) {
-this.inputEl.value = this.value
-? formatDateInput(this.value, this.locale, this.dateOrder)
-: "";
-this._1k(null);
-if (b) this.inputEl.focus({ preventScroll: true });
-} else {
-this._1k(null);
-if (b) this._t(this._5 || this._u());
-}
-}
-_1k(a) {
-this.inputError?.replaceChildren(a || "");
-this.inputEl?.classList.toggle(
-"m3-date-picker__input--invalid",
-Boolean(a),
-);
-if (a) this.inputEl?.setAttribute("aria-invalid", "true");
-else this.inputEl?.removeAttribute("aria-invalid");
-}
-_12() {
-if (!this.inputEl) return true;
-const a = parseDateInput(
-this.inputEl.value.trim(),
-this.locale,
-this.dateOrder,
-);
-if (!a) {
-this._1k(
-`${this.strings.invalid} ${dateInputPattern(this.locale, this.dateOrder)}.`,
-);
-return false;
-}
-this._1k(null);
-this.inputEl.value = formatDateInput(a, this.locale, this.dateOrder);
-if (!this.value || I(this.value) !== I(a)) {
-this.select(a, { focus: false, source: "input" });
-}
-return true;
-}
-_d(a) {
-if (this._4 || a.target !== this.inputEl) return;
-if (this.inputEl.getAttribute("aria-invalid") !== "true") return;
-if (parseDateInput(this.inputEl.value.trim(), this.locale, this.dateOrder)) {
-this._1k(null);
-}
-}
-_c(a) {
-if (this._4 || a.target !== this.inputEl) return;
-this._12();
-}
-_b(a) {
-if (this._4) return;
-const b = a.target instanceof Element ? a.target : null;
-if (b === this.inputEl) {
-if (a.key === "Enter") {
-a.preventDefault();
-this._12();
-}
-return;
-}
-if (b?.closest(".m3-date-picker__menu")) {
-this._1j(a, b);
-return;
-}
-if (a.altKey || a.ctrlKey || a.metaKey) return;
-const c = a.key.toLowerCase();
-if (a.shiftKey && !this.inputMode && (c === "m" || c === "y")) {
-a.preventDefault();
-const d = c === "m" ? "month" : "year";
-this.viewMode === d ? this._1g() : this._x(d);
-return;
-}
-if (a.key === "Escape" && this.viewMode !== "day") {
-a.preventDefault();
-a.stopPropagation();
-this._1g();
-}
-}
-_q() {
-clearTimeout(this._2);
-this._2 = setTimeout(() => {
-this._v();
-this._q();
-}, msUntilNextDay(new Date()));
-}
-_v() {
-const a = N(new Date());
-if (I(a) === I(this.today)) return;
-this.today = a;
-if (this.isModal && !this.isOpen) return;
-const b = this.root.ownerDocument.activeElement;
-const c =
-b instanceof HTMLElement && this.root.contains(b);
-const d =
-b instanceof Element
-? b.closest("[data-date]")?.dataset.date || null
-: null;
-this._o({
-focusIso: d || this._5,
-focus: c,
-});
-}
-_e() {
-if (!this._4) this._v();
-}
-_j() {
-if (this.isOpen) this.cancel();
-}
-_l(a) {
-a.preventDefault();
-if (this.isModal && this.isOpen) this.cancel();
-}
-_onDialogClose() {
-if (this._4 || !this.isModal || !this.isOpen) return;
-this.isOpen = false;
-this.modal.classList.remove(O);
-this._p();
-this._10();
-this._11(this.options.returnFocus);
-}
-_k(a) {
-if (!this.isOpen) return;
-if (a.target === this.modal || a.target === this.scrim) {
-this.cancel();
-}
-}
-_f(a) {
-if (this._4) return;
-const b = a.target;
-if (!(b instanceof Element)) return;
-const c = b.closest("[data-date-picker-open]");
-if (c && c.getAttribute("data-date-picker-open") === this.id) {
-this.open(c);
-return;
-}
-if (this.viewMode !== "day" && !this.root.contains(b)) {
-this._1g({ focus: false });
-return;
-}
-if (!this.root.contains(b)) return;
-if (b.closest("[data-date-picker-month]")) {
-this.viewMode === "month" ? this._1g() : this._x("month");
-return;
-}
-if (b.closest("[data-date-picker-year]")) {
-this.viewMode === "year" ? this._1g() : this._x("year");
-return;
-}
-const d = b.closest("[data-date-picker-menu-value]");
-if (d) {
-this._1i(
-d.dataset.datePickerMenuKind,
-d.dataset.datePickerMenuValue,
-);
-return;
-}
-if (b.closest("[data-date-picker-edit]")) {
-this._w(!this.inputMode);
-return;
-}
-if (b.closest("[data-date-picker-close]")) {
-this.cancel();
-return;
-}
-if (b.closest("[data-date-picker-cancel]")) {
-this.cancel();
-return;
-}
-if (b.closest("[data-date-picker-confirm]")) {
-this.confirm();
-}
-}
-_g(a) {
-if (this._4 || !this.isModal || !this.isOpen) return;
-if (a.key === "Escape") {
-if (this.viewMode !== "day") {
-this._1g({ focus: true });
-} else {
-this.cancel();
-}
-a.preventDefault();
-return;
-}
-if (a.key === "Tab") {
-trapTab(this.root, a, { scrollIntoView: true });
-}
-}
-_y(a, b = {}) {
-this.root.dispatchEvent(
-new CustomEvent(a, {
-bubbles: true,
-detail: {
-picker: this,
-date: this.value ? new Date(this.value) : null,
-iso: this.value ? I(this.value) : null,
-...b,
-},
-}),
-);
-}
-}
-function G(a) {
-try {
-return new Intl.NumberFormat(a, { useGrouping: false });
-} catch {
-return new Intl.NumberFormat("es", { useGrouping: false });
-}
-}
-export function initDatePicker(a, b) {
-if (!a) return null;
-const c = K.get(a);
-if (c) return c;
-const d = new DatePicker(a, b);
-K.set(a, d);
-return d;
-}
-export function initDatePickers(a = document) {
-const b = [];
-if (a instanceof Element && a.hasAttribute("data-date-picker")) {
-b.push(a);
-}
-b.push(...a.querySelectorAll("[data-date-picker]"));
-return b
-.map((c) => {
-try {
-return initDatePicker(c);
-} catch (d) {
-console.error("[date-picker]", d);
-return null;
-}
-})
-.filter(Boolean);
-}
+
 if (typeof document !== "undefined" && !globalThis.__M3_MANUAL_INIT__) {
-const a = () => initDatePickers();
-if (document.readyState === "loading") {
-document.addEventListener("DOMContentLoaded", a, { once: true });
-} else {
-a();
-}
+  const boot = () => initDatePickers();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
+  } else {
+    boot();
+  }
 }
