@@ -118,6 +118,14 @@ test("DOM Tabs: geometría, indicador mínimo y badge en línea", async (t) => {
       </div>
     </div>
 
+    <div class="m3-tabs m3-tabs--scrollable" id="short-rtl" dir="rtl">
+      <div class="m3-tabs__scroller">
+        <div class="m3-tabs__list" role="tablist" aria-label="Corta RTL">
+          ${tab({ label: "A", selected: true })}
+        </div>
+      </div>
+    </div>
+
     <div class="m3-tabs" id="badge">
       <div class="m3-tabs__scroller">
         <div class="m3-tabs__list" role="tablist" aria-label="Badges">
@@ -181,7 +189,11 @@ test("DOM Tabs: geometría, indicador mínimo y badge en línea", async (t) => {
         label: rect(document.querySelector("#plain .m3-tabs__label")),
         indicator: rect(document.querySelector("#plain .m3-tabs__indicator")),
       },
+      shortLabel: rect(shortTabs[0].querySelector(".m3-tabs__label")),
       shortLabelIndicator: rect(shortTabs[0].querySelector(".m3-tabs__indicator")),
+      shortRtlLabel: rect(document.querySelector("#short-rtl .m3-tabs__label")),
+      shortRtlIndicator: rect(document.querySelector("#short-rtl .m3-tabs__indicator")),
+      shortIcon: rect(shortTabs[1].querySelector(".m3-tabs__icon")),
       iconOnlyIndicator: rect(shortTabs[1].querySelector(".m3-tabs__indicator")),
       inlineBadge: {
         label: rect(badgeTabs[0].querySelector(".m3-tabs__label")),
@@ -224,6 +236,11 @@ test("DOM Tabs: geometría, indicador mínimo y badge en línea", async (t) => {
   assert.equal(metrics.shortLabelIndicator.width, 24);
   assert.equal(metrics.iconOnlyIndicator.width, 24);
   assert.equal(metrics.iconOnlyIndicator.height, 3);
+  // El indicador mínimo queda centrado sobre su etiqueta/icono, también en RTL.
+  const center = (box) => box.left + box.width / 2;
+  close(center(metrics.shortLabelIndicator), center(metrics.shortLabel), "centro etiqueta corta");
+  close(center(metrics.shortRtlIndicator), center(metrics.shortRtlLabel), "centro etiqueta corta RTL");
+  close(center(metrics.iconOnlyIndicator), center(metrics.shortIcon), "centro icono solo");
 
   // Badge en línea: el indicador abarca etiqueta + badge con sangría de 2.
   close(metrics.inlineBadge.indicator.left, metrics.inlineBadge.label.left + 2, "borde inicial del indicador con badge");
@@ -659,6 +676,12 @@ test("DOM Tabs behavior: swipe opt-in de paneles con dirección y RTL", async (t
     fire(panel1, "pointerdown", 300, 200, "mouse");
     fire(panel1, "pointerup", 180, 200, "mouse");
     const afterMouse = controller.selected?.id;
+    // Empieza horizontal pero termina dominado por el eje vertical: no cambia.
+    fire(panel1, "pointerdown", 300, 200);
+    fire(panel1, "pointermove", 260, 210);
+    fire(panel1, "pointermove", 200, 350);
+    fire(panel1, "pointerup", 180, 380);
+    const afterDiagonal = controller.selected?.id;
 
     // Swipe a la izquierda (LTR) → siguiente.
     swipe(panel1, 300, 180);
@@ -696,6 +719,7 @@ test("DOM Tabs behavior: swipe opt-in de paneles con dirección y RTL", async (t
       afterShort,
       afterInteractive,
       afterMouse,
+      afterDiagonal,
       afterLeft,
       afterRight,
       afterEdge,
@@ -713,6 +737,7 @@ test("DOM Tabs behavior: swipe opt-in de paneles con dirección y RTL", async (t
   assert.equal(result.afterShort, "w1");
   assert.equal(result.afterInteractive, "w1");
   assert.equal(result.afterMouse, "w1");
+  assert.equal(result.afterDiagonal, "w1");
   assert.equal(result.afterLeft, "w2");
   assert.equal(result.afterRight, "w1");
   assert.equal(result.afterEdge, "w1");
@@ -721,4 +746,143 @@ test("DOM Tabs behavior: swipe opt-in de paneles con dirección y RTL", async (t
   assert.equal(result.plainSelected, "q1");
   assert.equal(result.classAfterDestroy, false);
   assert.equal(result.selectedAfterDestroy, "w1");
+});
+
+test("DOM Tabs behavior: swipe y touch-action solo en paneles propios del tablist", async (t) => {
+  const page = await openFixture(
+    t,
+    `
+    <div class="m3-tabs" id="outer-solo">
+      <div class="m3-tabs__scroller">
+        <div class="m3-tabs__list" role="tablist" id="outer-solo-list" aria-label="Exterior solo">
+          <button type="button" class="m3-tabs__tab" role="tab" id="os1" aria-controls="os-p1" aria-selected="true">
+            <span class="m3-tabs__label">Ext 1</span><span class="m3-tabs__indicator" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="m3-tabs__tab" role="tab" id="os2" aria-controls="os-p2" aria-selected="false">
+            <span class="m3-tabs__label">Ext 2</span><span class="m3-tabs__indicator" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <div class="m3-tabs__panel" role="tabpanel" id="os-p1" aria-labelledby="os1" tabindex="0">
+        <p id="outer-a-text">Panel exterior</p>
+        <div class="m3-tabs" id="inner-plain">
+          <div class="m3-tabs__scroller">
+            <div class="m3-tabs__list" role="tablist" id="inner-plain-list" aria-label="Interior sin swipe">
+              <button type="button" class="m3-tabs__tab" role="tab" id="ip-1" aria-controls="ipa-1" aria-selected="true">
+                <span class="m3-tabs__label">Int 1</span><span class="m3-tabs__indicator" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="m3-tabs__tab" role="tab" id="ip-2" aria-controls="ipa-2" aria-selected="false">
+                <span class="m3-tabs__label">Int 2</span><span class="m3-tabs__indicator" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+          <div class="m3-tabs__panel" role="tabpanel" id="ipa-1" aria-labelledby="ip-1" tabindex="0">Interior uno</div>
+          <div class="m3-tabs__panel" role="tabpanel" id="ipa-2" aria-labelledby="ip-2" tabindex="0" hidden>Interior dos</div>
+        </div>
+      </div>
+      <div class="m3-tabs__panel" role="tabpanel" id="os-p2" aria-labelledby="os2" tabindex="0" hidden>Exterior dos</div>
+    </div>
+
+    <div class="m3-tabs" id="outer-swipe">
+      <div class="m3-tabs__scroller">
+        <div class="m3-tabs__list" role="tablist" id="outer-swipe-list" aria-label="Exterior con swipe">
+          <button type="button" class="m3-tabs__tab" role="tab" id="ows1" aria-controls="ows-p1" aria-selected="true">
+            <span class="m3-tabs__label">Ext A</span><span class="m3-tabs__indicator" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="m3-tabs__tab" role="tab" id="ows2" aria-controls="ows-p2" aria-selected="false">
+            <span class="m3-tabs__label">Ext B</span><span class="m3-tabs__indicator" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <div class="m3-tabs__panel" role="tabpanel" id="ows-p1" aria-labelledby="ows1" tabindex="0">
+        <p id="outer-b-text">Panel exterior</p>
+        <div class="m3-tabs" id="inner-swipe">
+          <div class="m3-tabs__scroller">
+            <div class="m3-tabs__list" role="tablist" id="inner-swipe-list" aria-label="Interior con swipe">
+              <button type="button" class="m3-tabs__tab" role="tab" id="is1" aria-controls="is-p1" aria-selected="true">
+                <span class="m3-tabs__label">Int A</span><span class="m3-tabs__indicator" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="m3-tabs__tab" role="tab" id="is2" aria-controls="is-p2" aria-selected="false">
+                <span class="m3-tabs__label">Int B</span><span class="m3-tabs__indicator" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+          <div class="m3-tabs__panel" role="tabpanel" id="is-p1" aria-labelledby="is1" tabindex="0">Interior A</div>
+          <div class="m3-tabs__panel" role="tabpanel" id="is-p2" aria-labelledby="is2" tabindex="0" hidden>Interior B</div>
+        </div>
+      </div>
+      <div class="m3-tabs__panel" role="tabpanel" id="ows-p2" aria-labelledby="ows2" tabindex="0" hidden>Exterior B</div>
+    </div>
+    `,
+  );
+
+  const result = await page.evaluate(async () => {
+    const { initTabs } = await import("/src/behaviors/tabs.js");
+    const outerSolo = initTabs(document.querySelector("#outer-solo-list"), { swipe: true });
+    const outerSwipe = initTabs(document.querySelector("#outer-swipe-list"), { swipe: true });
+    const innerSwipe = initTabs(document.querySelector("#inner-swipe-list"), { swipe: true });
+
+    const fire = (target, type, x, y) =>
+      target.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          pointerType: "touch",
+          isPrimary: true,
+          clientX: x,
+          clientY: y,
+        }),
+      );
+    const swipeLeft = (target) => {
+      fire(target, "pointerdown", 300, 200);
+      fire(target, "pointermove", 240, 200);
+      fire(target, "pointerup", 180, 200);
+    };
+    const touchAction = {
+      outerSoloPanel: getComputedStyle(document.querySelector("#os-p1")).touchAction,
+      innerPlainPanel: getComputedStyle(document.querySelector("#ipa-1")).touchAction,
+      outerSwipePanel: getComputedStyle(document.querySelector("#ows-p1")).touchAction,
+      innerSwipePanel: getComputedStyle(document.querySelector("#is-p1")).touchAction,
+    };
+
+    // Solo exterior con swipe: gesto en el panel interior no cambia el exterior.
+    swipeLeft(document.querySelector("#ipa-1"));
+    const afterInnerPlainSwipe = outerSolo.selected?.id;
+
+    // Gesto en el panel propio del exterior sí cambia el exterior.
+    swipeLeft(document.querySelector("#outer-a-text"));
+    const afterOuterSoloSwipe = outerSolo.selected?.id;
+
+    // Ambos con swipe: el gesto interior cambia solo el conjunto interior.
+    swipeLeft(document.querySelector("#is-p1"));
+    const afterInnerSwipe = {
+      inner: innerSwipe.selected?.id,
+      outer: outerSwipe.selected?.id,
+    };
+
+    // Gesto en el panel exterior cambia solo el exterior.
+    swipeLeft(document.querySelector("#outer-b-text"));
+    const afterOuterSwipe = {
+      inner: innerSwipe.selected?.id,
+      outer: outerSwipe.selected?.id,
+    };
+
+    return {
+      touchAction,
+      afterInnerPlainSwipe,
+      afterOuterSoloSwipe,
+      afterInnerSwipe,
+      afterOuterSwipe,
+    };
+  });
+
+  assert.equal(result.touchAction.outerSoloPanel, "pan-y");
+  assert.equal(result.touchAction.innerPlainPanel, "auto");
+  assert.equal(result.touchAction.outerSwipePanel, "pan-y");
+  assert.equal(result.touchAction.innerSwipePanel, "pan-y");
+  assert.equal(result.afterInnerPlainSwipe, "os1");
+  assert.equal(result.afterOuterSoloSwipe, "os2");
+  assert.deepEqual(result.afterInnerSwipe, { inner: "is2", outer: "ows1" });
+  assert.deepEqual(result.afterOuterSwipe, { inner: "is2", outer: "ows2" });
 });

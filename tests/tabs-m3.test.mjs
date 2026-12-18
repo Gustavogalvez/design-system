@@ -11,14 +11,15 @@ const types = read("src/behaviors/tabs.d.ts");
 
 test("Tabs: indicador primario con longitud mínima de 24 dp", () => {
   assert.match(tabs, /--m3-tabs-indicator-min-size:\s*24px/);
+  const baseRule =
+    tabs.match(/(?:^|\n)\.m3-tabs__indicator\s*\{([^}]*)\}/s)?.[1] ?? "";
   assert.match(
-    tabs,
-    /\.m3-tabs__indicator\s*\{[^}]*inline-size:\s*max\(\s*var\(--m3-tabs-indicator-min-size\),\s*calc\(100% - var\(--m3-tabs-indicator-inset\) - var\(--m3-tabs-indicator-inset\)\)\s*\)/s,
+    baseRule,
+    /inline-size:\s*max\(\s*var\(--m3-tabs-indicator-min-size\),\s*calc\(100% - var\(--m3-tabs-indicator-inset\) - var\(--m3-tabs-indicator-inset\)\)\s*\)/s,
   );
-  assert.match(
-    tabs,
-    /\.m3-tabs__indicator\s*\{[^}]*inset-inline:\s*0;[^}]*margin-inline:\s*auto;/s,
-  );
+  // Centrado real con justify-self (no insets con márgenes automáticos).
+  assert.match(baseRule, /justify-self:\s*center;/);
+  assert.doesNotMatch(baseRule, /inset-inline:\s*0;/);
 });
 
 test("Tabs: indicador primario incluye el badge en línea", () => {
@@ -140,4 +141,8 @@ test("Tabs behavior: swipe de paneles opt-in documentado en tipos", () => {
   assert.match(types, /swipe\?: boolean/);
   assert.match(behavior, /swipe\s*=\s*false/);
   assert.match(behavior, /m3-tabs--swipe/);
+  assert.match(
+    tabs,
+    /\.m3-tabs--swipe\s*>\s*\.m3-tabs__panel\s*\{[^}]*touch-action:\s*pan-y/s,
+  );
 });

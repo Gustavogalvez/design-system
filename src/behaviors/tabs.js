@@ -67,6 +67,11 @@ function enabledTabs(tablist) {
   );
 }
 
+/** Un panel pertenece a este tablist si es el `aria-controls` de una de sus pestañas. */
+function ownsPanel(tablist, panel) {
+  return ownedTabs(tablist).some((tab) => panelFor(tab) === panel);
+}
+
 function isOwnedTab(tablist, tab) {
   return (
     tab instanceof Element &&
@@ -340,7 +345,7 @@ export function initTabs(
     const target = event.target;
     if (!(target instanceof Element)) return;
     const panel = target.closest('[role="tabpanel"]');
-    if (!panel || !swipeRoot?.contains(panel)) return;
+    if (!panel || !swipeRoot || !ownsPanel(tablist, panel)) return;
     if (isSwipeIgnored(target, panel)) return;
     gesture = {
       pointerId: event.pointerId,
@@ -368,10 +373,14 @@ export function initTabs(
 
   function onPointerEnd(event) {
     if (!gesture || event.pointerId !== gesture.pointerId) return;
-    const { startX, cancelled, horizontal } = gesture;
+    const { startX, startY, cancelled, horizontal } = gesture;
     gesture = null;
     if (cancelled || !horizontal || event.type === "pointercancel") return;
     const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+    /* Revalida la intención al soltar: un gesto que acabó dominado por el eje
+       vertical no debe cambiar de pestaña aunque empezara en horizontal. */
+    if (Math.abs(dx) <= Math.abs(dy)) return;
     const rtl = isRTL(tablist);
     const forward = rtl ? dx : -dx;
     if (Math.abs(forward) < SWIPE_DISTANCE) return;

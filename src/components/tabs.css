@@ -359,15 +359,15 @@
      la etiqueta (o del icono) sin JS. Sin fila, el eje de bloque es el borde
      de la pestaña, así el indicador cae siempre sobre el divisor. */
   grid-column: 1 / 2;
-  /* Centrada en la columna del contenido: ancho = contenido − 4, con suelo
-     de 24 dp (M3). `margin-inline: auto` con `inset-inline: 0` mantiene el
-     centrado cuando el mínimo supera el ancho del contenido. */
-  inset-inline: 0;
+  /* Centrada de verdad en la columna del contenido: ancho = contenido − 4,
+     con suelo de 24 dp (M3). `justify-self: center` centra la caja aunque el
+     mínimo de 24 supere el ancho de la etiqueta (sin insets que la peguen al
+     borde inicial en LTR/RTL). */
+  justify-self: center;
   inline-size: max(
     var(--m3-tabs-indicator-min-size),
     calc(100% - var(--m3-tabs-indicator-inset) - var(--m3-tabs-indicator-inset))
   );
-  margin-inline: auto;
   inset-block-end: var(--m3-tabs-divider);
   block-size: var(--m3-tabs-indicator-height);
   /* ActiveIndicatorShape: 3, 3, 0, 0 (navigation.md, Measurements). Es un
@@ -446,6 +446,7 @@
      padding, así que cubre de borde a borde aunque el contenido no la llene. */
   inset-inline: 0;
   inline-size: auto;
+  justify-self: auto;
   margin-inline: 0;
   inset-block-end: var(--m3-tabs-divider);
   block-size: var(--m3-tabs-indicator-height-secondary);
@@ -601,8 +602,9 @@
 
 /* Swipe opt-in de paneles (lo activa `initTabs(..., { swipe: true })`): el
    eje vertical sigue siendo del documento y el horizontal lo captura el
-   behavior. */
-.m3-tabs--swipe .m3-tabs__panel {
+   behavior. Solo los paneles directos del contenedor con swipe; los de un
+   `.m3-tabs` anidado conservan su propio ajuste. */
+.m3-tabs--swipe > .m3-tabs__panel {
   touch-action: pan-y;
 }
 
