@@ -26,6 +26,9 @@
   --m3-toolbar-floating-inset: var(--space-2); /* FloatingToolbar ContainerLeading/TrailingSpace 8.0.dp */
   --m3-toolbar-external-margin: var(--space-4); /* FloatingToolbar ContainerExternalPadding 16.0.dp */
   --m3-toolbar-elevation: var(--md-sys-elevation-level-0);
+  /* DockedToolbar ContainerShape CornerNone; el consumidor puede redondearla
+     en web/pantallas grandes sobrescribiendo el token. */
+  --m3-toolbar-radius: var(--md-sys-shape-corner-none);
 
   /* --- Color: esquema estándar ------------------------------------------ */
   /* M3: contenedor = Surface container; título = On surface. Los icon buttons
@@ -33,6 +36,9 @@
      (abajo) cambia los dos roles del contenedor y el color de las acciones. */
   --m3-toolbar-container: var(--md-sys-color-surface-container);
   --m3-toolbar-content: var(--md-sys-color-on-surface);
+  /* Toggle tonal seleccionado (M3): secondary-container / on-secondary-container. */
+  --m3-toolbar-selected-container: var(--md-sys-color-secondary-container);
+  --m3-toolbar-selected-content: var(--md-sys-color-on-secondary-container);
 
   position: relative;
   display: flex;
@@ -45,7 +51,7 @@
   /* min-block-size, no block-size: si el texto crece (zoom de texto, 200 %),
      la barra crece en vez de recortar los targets de 48. */
   min-block-size: var(--m3-toolbar-height);
-  border-radius: var(--md-sys-shape-corner-none); /* DockedToolbar ContainerShape CornerNone */
+  border-radius: var(--m3-toolbar-radius);
   background: var(--m3-toolbar-container);
   box-shadow: var(--m3-toolbar-elevation);
   color: var(--m3-toolbar-content);
@@ -121,7 +127,8 @@
   );
   padding-inline: var(--m3-toolbar-floating-inset);
   padding-block: 0;
-  border-radius: var(--md-sys-shape-corner-full); /* FloatingToolbar ContainerShape CornerFull */
+  /* FloatingToolbar ContainerShape CornerFull */
+  --m3-toolbar-radius: var(--md-sys-shape-corner-full);
   /* M3: la toolbar flotante eleva por defecto (bars.md). La tabla de tokens
      de FloatingToolbar fija Level2; sin sombra la píldora queda a 1,03:1 del
      fondo en claro y 1,06:1 en oscuro, así que la elevación es el separador.
@@ -144,6 +151,9 @@
 .m3-toolbar--vibrant {
   --m3-toolbar-container: var(--md-sys-color-primary-container);
   --m3-toolbar-content: var(--md-sys-color-on-primary-container);
+  /* Toggle tonal seleccionado en vibrant: Surface container / On surface. */
+  --m3-toolbar-selected-container: var(--md-sys-color-surface-container);
+  --m3-toolbar-selected-content: var(--md-sys-color-on-surface);
 }
 
 /* Anillo de foco. El global de base.css pinta `primary`; sobre
@@ -166,6 +176,9 @@
 
 .m3-toolbar__overflow {
   flex: none;
+  /* Mismo margen que una acción: la caja de 40 separa su target de 48 del
+     target contiguo (4) y del borde de la píldora (8). */
+  margin: var(--space-1);
 }
 
 /* El atributo `hidden` no basta: `.m3-icon-button` fija `display`. */
@@ -254,6 +267,13 @@
   margin: var(--space-1) var(--space-2);
 }
 
+/* Narrow (caja 32) prolonga el target 8 por lado igual que --xs: el margen
+ * lateral de 8 deja 48 exactos entre dos acciones contiguas (4 + gap 4 +
+ * margen 8) y evita que los targets de 48 se solapen 4 px. */
+.m3-toolbar__action.m3-icon-button--narrow {
+  margin: var(--space-1) var(--space-2);
+}
+
 /* El relleno de las acciones estándar ya lo declara `.m3-icon-button` en su
  * componente base (buttons.md §Icon button), así que aquí no se duplica: una
  * sola fuente de verdad para toolbar, app bar y cualquier contenedor. */
@@ -265,6 +285,29 @@
 .m3-toolbar--vibrant
   .m3-toolbar__action.m3-icon-button:not(:disabled):not(.m3-icon-button--filled):not(.m3-icon-button--tonal):not(.m3-icon-button--outlined) {
   color: var(--md-sys-color-on-primary-container);
+}
+
+/* Selección tonal (M3): el toggle seleccionado de la toolbar pinta contenedor
+ * e icono propios (standard secondary-container / on-secondary-container;
+ * vibrant surface-container / on-surface), además de la forma 12 y el glifo
+ * relleno que ya aporta `icon-button.css`. Las variantes filled/tonal/outlined
+ * conservan sus roles. El selector supera en especificidad a la regla vibrant
+ * anterior para que el color seleccionado manda sobre el general. */
+.m3-toolbar
+  .m3-toolbar__action.m3-icon-button[aria-pressed="true"]:not(:disabled):not(.m3-icon-button--filled):not(.m3-icon-button--tonal):not(.m3-icon-button--outlined) {
+  background-color: var(--m3-toolbar-selected-container);
+  color: var(--m3-toolbar-selected-content);
+}
+
+/* Seleccionado deshabilitado: contenedor al 10 % (DisabledContainerOpacity)
+ * y el contenido al 38 % que ya fija `.m3-icon-button:disabled`. */
+.m3-toolbar
+  .m3-toolbar__action.m3-icon-button[aria-pressed="true"]:disabled:not(.m3-icon-button--filled):not(.m3-icon-button--tonal):not(.m3-icon-button--outlined) {
+  background-color: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 10%,
+    transparent
+  );
 }
 
 /* --- Separador vertical --------------------------------------------------
