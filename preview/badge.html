@@ -454,9 +454,10 @@
           las mismas distancias de 12 y 4. El ancho crece hacia el borde de
           cierre, como la instancia del kit (<code>constraints</code> LEFT/TOP),
           para que un contador largo no se coma el icono. El máximo publicado es
-          34 dp para cuatro caracteres y el CSS lo limita con
-          <code>max-inline-size: 34px</code> como red de seguridad; trunca el
-          dato antes de pintarlo.
+          34 dp para cuatro caracteres, pero el paquete no impone
+          <code>max-width</code> ni recorte CSS: un dato más largo ensancha el
+          badge en vez de cortar cifras al 200 %. Trunca el dato antes de
+          pintarlo.
         </p>
       </section>
 

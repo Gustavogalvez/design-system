@@ -104,7 +104,7 @@
       }
 
       .demo-focus {
-        outline: 3px solid var(--md-sys-color-primary);
+        outline: 3px solid var(--md-sys-color-secondary);
         outline-offset: 2px;
       }
 
@@ -362,7 +362,9 @@
           M3 pide dos objetivos de 48 × 48 dp, ancho mínimo de 88 dp y que el
           chip no anide botones. <code>.m3-chip-multi</code> envuelve el
           <code>.m3-chip</code> principal y un botón hermano
-          <code>.m3-chip__action</code> superpuesto al extremo final.
+          <code>.m3-chip__action</code> superpuesto al extremo final. El padding
+          final del chip reserva 30 px (4 + icono 18 + 8 al borde) y el botón de
+          acción mide 34 px.
         </p>
         <div
           class="m3-chip-group"
@@ -429,9 +431,34 @@
         <p class="m3-type-body-medium note" id="multi-filtro-estado" role="status" aria-live="polite">
           El objetivo izquierdo selecciona; el derecho abre el menú.
         </p>
+
+        <div
+          class="m3-chip-group"
+          role="group"
+          aria-label="Multiacción deshabilitada"
+        >
+          <div class="m3-chip-multi">
+            <button class="m3-chip m3-chip--input" type="button" disabled>
+              <span class="m3-chip__avatar" data-initial="D" aria-hidden="true"></span>
+              <span class="m3-chip__label">Dani</span>
+            </button>
+            <button
+              class="m3-chip__action"
+              type="button"
+              aria-label="Quitar Dani"
+              disabled
+            >
+              <span class="m3-icon m3-icon--18" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
         <p class="m3-type-body-medium note">
-          En ventanas compactas M3 indica que el chip completo abra el menú; ese
-          comportamiento de menú no forma parte del CSS y queda fuera de alcance.
+          Si el chip principal está <code>disabled</code>, la acción hermana
+          queda bloqueada por CSS (<code>pointer-events: none</code>, sin capa
+          de estado) y en el marcado conviene deshabilitarla también para
+          sacarla del orden de tabulación. En ventanas compactas M3 indica que
+          el chip completo abra el menú; ese comportamiento de menú no forma
+          parte del CSS y queda fuera de alcance.
         </p>
       </section>
 

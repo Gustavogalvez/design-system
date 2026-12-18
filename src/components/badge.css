@@ -18,11 +18,10 @@
   box-sizing: border-box;
   min-block-size: 16px; /* LargeSize */
   min-inline-size: 16px; /* LargeSize */
-  /* Máximo publicado: 16 × 34 dp para cuatro caracteres incluido «+». Es una
-   * red de seguridad: el dato se trunca antes de pintarlo. */
-  max-inline-size: 34px; /* MaxSize */
+  /* Sin max-width ni recorte CSS: el ancho crece con la etiqueta para no
+   * cortar cifras al 200 % (WCAG 1.4.4). Limitar a cuatro caracteres incluido
+   * «+» y truncar el dato antes de pintarlo es regla de contenido. */
   padding-inline: var(--space-1); /* LargeBadge: 4 dp entre etiqueta y contenedor */
-  overflow: clip;
   border: 0;
   /* LargeShape = 8 dp; en 16 de alto equivale a la píldora anterior, pero el
    * token es el literal publicado. */
