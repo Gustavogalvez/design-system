@@ -524,8 +524,13 @@ export function initTooltip(root) {
      burbuja se abre con un toque corto en el anclaje y se cierra al tocar
      fuera o con `Esc`. El umbral evita abrirla al terminar un scroll. */
   let touchStart = null;
+  /* Marca el último pointerdown dentro del anclaje: al pulsar texto no
+     enfocable de un rich persistente, `focusout` llega con relatedTarget nulo
+     y no debe cerrarlo. */
+  let lastInternalPointer = 0;
 
   function onPointerDown(event) {
+    lastInternalPointer = performance.now();
     if (event.pointerType !== "touch") return;
     if (event.target instanceof Node && tooltip.contains(event.target)) return;
     touchStart = { x: event.clientX, y: event.clientY };
@@ -596,6 +601,10 @@ export function initTooltip(root) {
     const next = event.relatedTarget;
     if (next instanceof Node && anchor.contains(next)) return;
     if (persistent) {
+      if (next === null) {
+        const pointerRecentlyInside = performance.now() - lastInternalPointer < 500;
+        if (anchor.matches(":hover") || pointerRecentlyInside) return;
+      }
       instance.hide();
       return;
     }

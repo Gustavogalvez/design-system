@@ -208,6 +208,14 @@ test("DOM tooltip: plain 320/56, rich 12, acciones interactivas y aria-disabled 
       <span class="m3-tooltip m3-tooltip--open" role="tooltip" id="tt-long">${longText}</span>
     </span>
     <span class="m3-tooltip-anchor" style="margin-inline-start: 80px">
+      <button type="button" aria-label="Largo con flecha" aria-describedby="tt-long-arrow">Largo flecha</button>
+      <span class="m3-tooltip m3-tooltip--open m3-tooltip--arrow" role="tooltip" id="tt-long-arrow">${longText}</span>
+    </span>
+    <span class="m3-tooltip-anchor" style="margin-inline-start: 80px">
+      <button type="button" aria-label="Oculto" aria-describedby="tt-hidden">Oculto</button>
+      <span class="m3-tooltip" role="tooltip" id="tt-hidden" hidden>No ocupa layout</span>
+    </span>
+    <span class="m3-tooltip-anchor" style="margin-inline-start: 80px">
       <button type="button" aria-label="Rico" aria-describedby="tt-rich">Rico</button>
       <span class="m3-tooltip m3-tooltip--rich m3-tooltip--open" role="tooltip" id="tt-rich">
         <span class="m3-tooltip__subhead">Atajos</span>
@@ -247,6 +255,7 @@ test("DOM tooltip: plain 320/56, rich 12, acciones interactivas y aria-disabled 
         paddingRight: style.paddingRight,
         pointerEvents: style.pointerEvents,
         visibility: style.visibility,
+        display: style.display,
       };
     };
     const action = document.getElementById("rich-action");
@@ -257,9 +266,21 @@ test("DOM tooltip: plain 320/56, rich 12, acciones interactivas y aria-disabled 
     document.body.append(probe);
     const primary = getComputedStyle(probe).color;
     probe.remove();
+    const arrowBefore = getComputedStyle(
+      document.getElementById("tt-long-arrow"),
+      "::before",
+    );
     return {
       plain: read("tt-plain"),
       long: read("tt-long"),
+      longArrow: read("tt-long-arrow"),
+      arrowContent: arrowBefore.content,
+      arrowBorder: arrowBefore.borderTopColor,
+      hidden: read("tt-hidden"),
+      hiddenRect: (() => {
+        const rect = document.getElementById("tt-hidden").getBoundingClientRect();
+        return { width: rect.width, height: rect.height };
+      })(),
       rich: read("tt-rich"),
       interactive: read("tt-interactive"),
       action: {
@@ -277,9 +298,22 @@ test("DOM tooltip: plain 320/56, rich 12, acciones interactivas y aria-disabled 
   assert.equal(geometry.plain.maxInlineSize, "320px");
   assert.ok(geometry.plain.width <= 320, `plain width ${geometry.plain.width}`);
   assert.equal(geometry.long.webkitLineClamp, "3");
-  assert.equal(geometry.long.overflow, "hidden");
+  assert.equal(geometry.long.overflow, "visible");
   assert.ok(geometry.long.height <= 56.5, `plain long height ${geometry.long.height}`);
   assert.ok(geometry.long.width <= 320.5);
+  assert.equal(geometry.longArrow.webkitLineClamp, "3");
+  assert.ok(
+    geometry.longArrow.height <= 56.5,
+    `plain arrow long height ${geometry.longArrow.height}`,
+  );
+  assert.ok(geometry.longArrow.width <= 320.5);
+  assert.notEqual(geometry.arrowContent, "none");
+  assert.notEqual(geometry.arrowBorder, "rgba(0, 0, 0, 0)");
+  assert.equal(geometry.hidden.display, "none");
+  assert.equal(geometry.hidden.width, 0);
+  assert.equal(geometry.hidden.height, 0);
+  assert.equal(geometry.hiddenRect.width, 0);
+  assert.equal(geometry.hiddenRect.height, 0);
   assert.equal(geometry.rich.borderRadius, "12px");
   assert.equal(geometry.rich.paddingTop, "12px");
   assert.equal(geometry.rich.paddingBottom, "8px");
@@ -454,6 +488,16 @@ test("DOM tooltip behavior: rich persistente por clic y rich interactivo con acc
   await page.click("#persist-trigger");
   await page.waitForFunction(
     () => getComputedStyle(document.getElementById("tt-persist")).visibility === "visible",
+  );
+  // Pulsar el texto no enfocable de dentro provoca focusout con relatedTarget
+  // nulo; no debe cerrar la burbuja persistente.
+  await page.click("#tt-persist .m3-tooltip__text");
+  await page.waitForTimeout(100);
+  assert.equal(
+    await page
+      .locator("#tt-persist")
+      .evaluate((element) => getComputedStyle(element).visibility),
+    "visible",
   );
   await page.click("#persist-action");
   assert.equal(await page.evaluate(() => window.__persistClicks), 1);
@@ -641,6 +685,92 @@ test("DOM snackbar behavior: Escape con foco, Alt+G, retorno de foco y replace",
   assert.equal(replacedWhileExiting.isOpen, true);
 });
 
+test("DOM snackbar: replace respeta pausa por foco y puntero dentro", async (t) => {
+  const page = await openFixture(
+    t,
+    `
+    <button id="trigger" type="button">Abrir</button>
+    <button id="other" type="button" style="margin-inline-start: 24px">Otro</button>
+    <div class="m3-snackbar-region" id="region">
+      <div class="m3-snackbar" role="status" aria-live="polite" aria-atomic="true" hidden>
+        <p class="m3-snackbar__text"><span class="m3-snackbar__message"></span></p>
+        <button class="m3-snackbar__action" type="button" hidden>
+          <span class="m3-snackbar__action-label"></span>
+        </button>
+        <button class="m3-snackbar__close" type="button" aria-label="Cerrar" hidden>
+          <span class="m3-icon m3-snackbar__icon" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </div>
+    `,
+    { styles: "body { padding: 24px; }" },
+  );
+
+  await page.evaluate(async () => {
+    const { initSnackbar } = await import("/src/behaviors/snackbar.js");
+    window.__snackbar = initSnackbar(document.getElementById("region"));
+  });
+  const bar = page.locator("#region .m3-snackbar");
+
+  // Foco dentro: replace() no arranca el temporizador; vuelve a correr al salir.
+  await page.focus("#trigger");
+  await page.evaluate(() => {
+    window.__snackbar.show({
+      message: "Base",
+      actionLabel: "Acción",
+      timeout: 0,
+    });
+  });
+  await bar.waitFor({ state: "visible" });
+  await page.locator("#region .m3-snackbar__action").focus();
+  await page.evaluate(() => {
+    window.__snackbar.replace({
+      message: "Con foco",
+      actionLabel: "Acción 2",
+      timeout: 150,
+    });
+  });
+  await page.waitForTimeout(350);
+  assert.equal(await bar.isVisible(), true);
+  assert.equal(
+    await page.locator("#region .m3-snackbar__message").textContent(),
+    "Con foco",
+  );
+  await page.focus("#other");
+  await page.waitForFunction(
+    () => document.querySelector("#region .m3-snackbar").hidden === true,
+    undefined,
+    { timeout: 2000 },
+  );
+
+  // Puntero dentro: replace() espera al pointerleave para descontar el tiempo.
+  await page.focus("#trigger");
+  await page.evaluate(() => {
+    window.__snackbar.show({
+      message: "Base 2",
+      actionLabel: "Acción",
+      timeout: 0,
+    });
+  });
+  await bar.waitFor({ state: "visible" });
+  await bar.dispatchEvent("pointerenter");
+  await page.evaluate(() => {
+    window.__snackbar.replace({
+      message: "Con puntero",
+      actionLabel: "Acción 3",
+      timeout: 150,
+    });
+  });
+  await page.waitForTimeout(350);
+  assert.equal(await bar.isVisible(), true);
+  await bar.dispatchEvent("pointerleave");
+  await page.waitForFunction(
+    () => document.querySelector("#region .m3-snackbar").hidden === true,
+    undefined,
+    { timeout: 2000 },
+  );
+});
+
 test("DOM snackbar: prefers-contrast mantiene el anillo inverso legible", async (t) => {
   const page = await openFixture(
     t,
@@ -653,6 +783,11 @@ test("DOM snackbar: prefers-contrast mantiene el anillo inverso legible", async 
           <span class="m3-icon m3-snackbar__icon" aria-hidden="true">close</span>
         </button>
       </div>
+    </div>
+    <div class="m3-snackbar" style="display: none">
+      <button class="m3-snackbar__action" type="button" id="disabled-action" disabled>
+        <span class="m3-snackbar__action-label">No disponible</span>
+      </button>
     </div>
     `,
     {
@@ -674,6 +809,13 @@ test("DOM snackbar: prefers-contrast mantiene el anillo inverso legible", async 
       p.remove();
       return value;
     };
+    const disabled = document.getElementById("disabled-action");
+    const mix = document.createElement("span");
+    mix.style.color =
+      "color-mix(in oklab, var(--md-sys-color-inverse-primary) 38%, transparent)";
+    document.body.append(mix);
+    const expectedDisabled = getComputedStyle(mix).color;
+    mix.remove();
     return {
       focused: document.activeElement === action,
       outlineColor: style.outlineColor,
@@ -682,6 +824,8 @@ test("DOM snackbar: prefers-contrast mantiene el anillo inverso legible", async 
       inversePrimary: probeColor("--md-sys-color-inverse-primary"),
       closeInverse: probeColor("--md-sys-color-inverse-on-surface"),
       closeOutline: getComputedStyle(close).outlineColor,
+      disabledAction: getComputedStyle(disabled).color,
+      expectedDisabled,
     };
   });
 
@@ -689,6 +833,8 @@ test("DOM snackbar: prefers-contrast mantiene el anillo inverso legible", async 
   assert.equal(contrast.outlineWidth, "4px");
   assert.equal(contrast.outlineColor, contrast.inversePrimary);
   assert.equal(contrast.outlineOffset, "-1px");
+  assert.equal(contrast.disabledAction, contrast.expectedDisabled);
+  assert.notEqual(contrast.disabledAction, contrast.inversePrimary);
 
   await page.emulateMedia({ contrast: "no-preference", forcedColors: "active" });
   // El botón transiciona `color` (150 ms) al cambiar el modo de color.

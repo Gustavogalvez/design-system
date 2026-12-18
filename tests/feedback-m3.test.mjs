@@ -27,6 +27,14 @@ test("snackbar: safe areas laterales, foco en prefers-contrast y comentario de m
     snackbar,
     /\.m3-snackbar__close:focus-visible\s*\{[^}]*outline:\s*4px solid var\(--md-sys-color-inverse-on-surface\)\s*!important/s,
   );
+  assert.match(
+    snackbar,
+    /\.m3-snackbar__action:disabled\s*\{[^}]*color:\s*color-mix\(\s*in oklab,\s*var\(--md-sys-color-inverse-primary\)\s*38%,\s*transparent\s*\)\s*!important/s,
+  );
+  assert.match(
+    snackbar,
+    /\.m3-snackbar__close:disabled\s*\{[^}]*color:\s*color-mix\(\s*in oklab,\s*var\(--md-sys-color-inverse-on-surface\)\s*38%,\s*transparent\s*\)\s*!important/s,
+  );
   assert.doesNotMatch(snackbar, /spatial-default/);
 });
 
@@ -42,8 +50,9 @@ test("tooltip plain: ancho 320 px, recorte a 3 líneas y supresión de aria-disa
   assert.match(tooltip, /--m3-tooltip-max-inline-size:\s*320px/);
   assert.match(
     tooltip,
-    /\.m3-tooltip:not\(\.m3-tooltip--rich\):not\(\.m3-tooltip--arrow\)\s*\{[^}]*-webkit-line-clamp:\s*3/s,
+    /\.m3-tooltip:not\(\.m3-tooltip--rich\):not\(\[hidden\]\)\s*\{[^}]*-webkit-line-clamp:\s*3/s,
   );
+  assert.doesNotMatch(tooltip, /:not\(\.m3-tooltip--arrow\)/);
   assert.match(tooltip, /:has\(>\s*\[aria-disabled="true"\]\)/);
 });
 

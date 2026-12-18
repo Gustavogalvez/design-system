@@ -307,6 +307,12 @@ export function initSnackbar(root, options = {}) {
     _startTimer(ms) {
       instance._clearTimer();
       if (!instance.isOpen || ms <= 0) return;
+      /* Con el puntero o el foco dentro (p. ej. un `replace()` en curso) el
+         tiempo queda guardado pero no corre; `_resume()` lo arranca al salir. */
+      if (instance.pointerInside || instance.focusInside) {
+        instance.remaining = ms;
+        return;
+      }
       instance.startedAt = performance.now();
       instance.timer = setTimeout(() => {
         instance.timer = null;

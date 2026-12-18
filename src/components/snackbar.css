@@ -430,9 +430,22 @@
     outline-offset: -4px !important;
   }
 
-  .m3-snackbar__action:disabled,
+  /* Conserva la atenuación del 38 %: un deshabilitado opaco parecería
+     habilitado en modo de más contraste. */
+  .m3-snackbar__action:disabled {
+    color: color-mix(
+      in oklab,
+      var(--md-sys-color-inverse-primary) 38%,
+      transparent
+    ) !important;
+  }
+
   .m3-snackbar__close:disabled {
-    color: var(--md-sys-color-inverse-on-surface) !important;
+    color: color-mix(
+      in oklab,
+      var(--md-sys-color-inverse-on-surface) 38%,
+      transparent
+    ) !important;
   }
 }
 
@@ -459,6 +472,13 @@
   .m3-snackbar__close {
     color: ButtonText;
     forced-color-adjust: none;
+  }
+
+  /* Si coinciden más contraste y colores forzados, el deshabilitado usa el
+     rol de sistema en vez de la mezcla con transparencia. */
+  .m3-snackbar__action:disabled,
+  .m3-snackbar__close:disabled {
+    color: GrayText !important;
   }
 
   .m3-snackbar__action:focus-visible,

@@ -146,11 +146,12 @@
   transition: var(--m3-tooltip-exit);
 }
 
-/* Plain sin flecha: la tabla de specs fija 320 × 56 dp (3 líneas de 16 dp más
-   8 de padding). El recorte vive en la propia burbuja; la flecha opt-in
-   necesita `overflow: visible` para que el caret no se recorte, así que ese
-   caso conserva el alto flexible. El texto completo sigue en el DOM. */
-.m3-tooltip:not(.m3-tooltip--rich):not(.m3-tooltip--arrow) {
+/* Plain (también con flecha): la tabla de specs fija 320 × 56 dp (3 líneas de
+   16 dp más 8 de padding). `line-clamp` trunca el texto sin `overflow: hidden`,
+   así el caret de `--arrow` no se recorta y el límite se mantiene en ambas
+   variantes. Se excluye `[hidden]` para que el guard `display: none` siga
+   ganando a este `display: -webkit-box`. El texto completo sigue en el DOM. */
+.m3-tooltip:not(.m3-tooltip--rich):not([hidden]) {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -159,7 +160,7 @@
     var(--m3-tooltip-max-block-size),
     calc(100dvh - 2 * var(--space-4))
   );
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* --- Visibilidad ---------------------------------------------------------
