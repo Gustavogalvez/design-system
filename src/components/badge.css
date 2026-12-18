@@ -7,17 +7,28 @@
    ========================================================================== */
 
 .m3-badge {
+  /* Roles por defecto de M3: Error / On error (contraste ≥ 3:1). Se pueden
+   * sobrescribir con estos tokens manteniendo el 3:1 que exige la guía. */
+  --m3-badge-container-color: var(--md-sys-color-error);
+  --m3-badge-label-color: var(--md-sys-color-on-error);
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   min-block-size: 16px; /* LargeSize */
   min-inline-size: 16px; /* LargeSize */
+  /* Máximo publicado: 16 × 34 dp para cuatro caracteres incluido «+». Es una
+   * red de seguridad: el dato se trunca antes de pintarlo. */
+  max-inline-size: 34px; /* MaxSize */
   padding-inline: var(--space-1); /* LargeBadge: 4 dp entre etiqueta y contenedor */
+  overflow: clip;
   border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-error);
-  color: var(--md-sys-color-on-error);
+  /* LargeShape = 8 dp; en 16 de alto equivale a la píldora anterior, pero el
+   * token es el literal publicado. */
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--m3-badge-container-color);
+  color: var(--m3-badge-label-color);
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-label-small-size);
   line-height: var(--md-sys-typescale-label-small-line);
@@ -87,7 +98,10 @@
   block-size: 6px; /* Size */
   min-inline-size: 6px; /* Size */
   min-block-size: 6px; /* Size */
+  max-inline-size: 6px; /* Size */
   padding: 0;
+  /* SmallShape = 3 dp (círculo exacto en 6 × 6). */
+  border-radius: 3px;
   overflow: clip;
 }
 
@@ -110,12 +124,12 @@
    para iconos de 20 o 32. El destino que la contiene aporta el target 48.
 
    Medidas del kit (`COMPONENT_SET` «Badges», 51592:4768, sobre iconos de 24):
-   el borde de inicio del badge cae en el centro del icono (12) y su borde
+   el borde de inicio del badge cae a 12 dp del borde de cierre y su borde
    inferior queda 14 por debajo del borde superior, de modo que solapa la caja
    del icono 12 × 14, asoma 4 por el borde de cierre y 2 por arriba. Son las
-   distancias 12 y 14 que publica M3 contadas desde la esquina del icono hacia
-   dentro: el badge cubre la esquina del glifo, como en el kit. El punto de 6
-   se ancla a la esquina sin sobresalir (6 × 6 de solape).
+   distancias 12 y 14 que publica M3; `calc(100% - 12px)` las conserva en
+   iconos de cualquier tamaño en vez de depender de un 50 % fijo. El punto de
+   6 se ancla a la esquina sin sobresalir (6 × 6 de solape).
 
    El ancho crece hacia el borde de cierre, no hacia el icono: en el kit la
    instancia del badge es `layoutPositioning: ABSOLUTE` con `constraints`
@@ -125,9 +139,9 @@
    un `128` (28,44) lo tapaba entero y un `999+` (35) invadía además 7 por el
    lado contrario.
 
-   `inset-inline-start` es lógico: en RTL el badge salta al borde derecho y
-   crece hacia la izquierda sin reglas extra, sin `translate` y sin depender
-   de `:dir()`, que no sigue una `direction` puesta por CSS. */
+   `inset-inline-start` es lógico: en RTL se espeja a la esquina superior
+   izquierda y crece hacia la izquierda sin reglas extra, sin `translate` y
+   sin depender de `:dir()`, que no sigue una `direction` puesta por CSS. */
 
 .m3-badge-anchor {
   position: relative;
@@ -140,7 +154,10 @@
 .m3-badge-anchor > .m3-badge {
   position: absolute;
   inset-block-start: -2px;
-  inset-inline-start: 50%;
+  /* 12 dp medidos desde el borde de cierre: en un icono de 24 cae en el
+   * centro (50 %) y en iconos de 20/32 mantiene el mismo solape de 12 dp y
+   * la misma salida de 4 dp por el borde de cierre. */
+  inset-inline-start: calc(100% - 12px);
   z-index: 1;
 }
 

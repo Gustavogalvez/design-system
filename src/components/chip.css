@@ -8,39 +8,49 @@
  * Grupo: .m3-chip-group y .m3-chip-group--scroll (Chip groups 57376:5501, 8).
  * Estilo: --elevated; el chip de entrada siempre es outlined, como en el kit.
  * Selección: clase --selected o el atributo accesible aria-pressed /
- * aria-selected. El filtro añade el check; la sugerencia y la entrada conservan
- * su icono, que es lo que dibujan sus variantes Selected=True.
+ * aria-selected. El filtro añade el check; la entrada conserva su radio
+ * Expressive y la sugerencia/asistencia son de acción única, sin selección.
  *
- * Medidas comunes a las 240 variantes: alto 32, radio 8, borde outline-variant
- * de 1, icono 18, avatar 24, gap 8 y label-large 14/20/0,1. Padding lateral:
- * 16/16 sin icono, 8/16 con icono líder y 16/8 con icono final. El chip de
- * entrada usa 12 y, con avatar, 4/12 y forma de píldora.
+ * Medidas comunes: alto 32, borde outline-variant de 1, icono 18, avatar 24,
+ * media 24, gap 4 en filtro/entrada (Expressive) y 8 en assist/suggestion
+ * (baseline), label-large 14/20/0,1. Padding lateral: 16/16 sin icono,
+ * 8/16 con icono líder y 16/8 con icono final. El chip de entrada usa 12 y,
+ * con avatar, 4/8 y forma de píldora; sin avatar aplica por defecto la forma
+ * Expressive 12 → píldora → 8 al pulsar.
  * Seleccionado: secondary-container + on-secondary-container y borde
- * transparente. El chip base conserva el radio 8 en todos los estados, como el
- * kit; el modificador --morph activa ChipShapes de Compose 1.5 (12 sin
- * seleccionar, 8 al pulsar y píldora al seleccionar). Elevado:
+ * transparente. El chip de filtro base conserva el radio 8 en todos los
+ * estados, como el kit; el modificador --morph activa ChipShapes de Compose
+ * 1.5 (12 sin seleccionar, 8 al pulsar y píldora al seleccionar). Elevado:
  * surface-container-low + level1.
- * El check del filtro va en posición absoluta con el hueco de 34 reservado por
- * padding: la etiqueta se desplaza con el spring espacial al mostrarlo. Puede
- * quedarse siempre en el DOM: sin seleccionar se oculta y no reserva hueco. */
+ * Icono y etiqueta sin seleccionar usan on-surface-variant (actualización
+ * Expressive); el check y el icono final heredan la tinta.
+ * El check del filtro va en posición absoluta con el hueco de 30 reservado por
+ * padding (8 + 18 + 4): la etiqueta se desplaza con el spring espacial al
+ * mostrarlo. Puede quedarse siempre en el DOM: sin seleccionar se oculta y no
+ * reserva hueco.
+ * Multiacción: `.m3-chip-multi` envuelve el chip principal y un botón hermano
+ * `.m3-chip__action` para el objetivo secundario, sin anidar botones. */
 
 .m3-chip {
   --md-comp-chip-height: 32px; /* Chips Height */
   --m3-chip-height: var(--md-comp-chip-height);
+  /* IconLabelSpace Expressive: 4 dp en filtro y entrada. Las variantes
+   * baseline (assist/suggestion) lo suben a 8 más abajo. */
+  --m3-chip-gap: var(--space-1);
   --m3-chip-radius: var(--md-sys-shape-corner-small); /* ContainerShape 8 */
   --m3-chip-pressed-radius: var(--md-sys-shape-corner-small); /* PressedShape 8 */
   /* El borde reduce la caja de padding: el target de `::after` lo descuenta. */
   --m3-chip-border-width: 1px;
   /* Elevación del estilo Elevated; el hover sube un nivel como el kit. */
   --m3-chip-elevation: var(--md-sys-elevation-level-1);
-  /* Color de la capa de estado: la tinta del chip salvo en assistive, que
-   * escribe on-surface y pinta la capa con on-surface-variant. */
+  /* Color de la capa de estado: la tinta del chip (on-surface-variant sin
+   * seleccionar y on-secondary-container al seleccionar). */
   --m3-chip-state-color: currentColor;
 
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2); /* IconLabelSpace 8dp */
+  gap: var(--m3-chip-gap);
   min-height: var(--m3-chip-height);
   /* 16 en los dos lados sin icono; con icono, 8 en el lado del icono. El
    * padding vertical es 0: el `min-height` de 32 centra la línea de 20. Sin
@@ -67,10 +77,9 @@
   /* Contiene la capa de estado en z-index negativo. */
   isolation: isolate;
   /* Color con el spring de efectos y padding con el espacial: el hueco del
-   * check se abre y se cierra sin saltos. El radio se queda en 8 en todos los
-   * estados (el kit no hace morph), pero sigue en la lista para que un
-   * consumidor que cambie `--m3-chip-pressed-radius` lo vea animado. Sin
-   * `all`: el chip está en Level0 o Level1 y nada más debe interpolar. */
+   * check se abre y se cierra sin saltos. El radio se anima para el morph
+   * opt-in del filtro y para la forma Expressive del input. Sin `all`: el chip
+   * está en Level0 o Level1 y nada más debe interpolar. */
   transition:
     background-color var(--md-sys-motion-effects-fast),
     border-color var(--md-sys-motion-effects-fast),
@@ -113,6 +122,13 @@
   opacity: var(--state-focus); /* 10 % */
 }
 
+/* Anillo de foco M3 del módulo Chips: secondary (≈ #625B71 en claro),
+ * 3 px y offset 2 del anillo global. contrast.css lo refuerza con !important
+ * en `prefers-contrast: more` y forced-colors lo cambia a Highlight. */
+.m3-chip:focus-visible {
+  outline-color: var(--md-sys-color-secondary);
+}
+
 /* Pulsado: capa al 10 %; la forma no cambia (PressedShape = 8 en el kit). */
 .m3-chip:active:not(:disabled)::before {
   opacity: var(--state-pressed); /* 10 % */
@@ -132,10 +148,13 @@
 
 /* --- Tipos --------------------------------------------------------------- */
 
-/* Assistive: etiqueta en on-surface (acción, no filtro). Su capa sigue siendo
- * on-surface-variant, como la variante Hovered del kit. */
-.m3-chip--assistive {
-  color: var(--md-sys-color-on-surface);
+/* Assist y suggestion (baseline): M3 Expressive los sustituye por botón XS.
+ * Conservan el gap de 8 dp del baseline y no tienen estado de selección; su
+ * tinta es on-surface-variant como la base (actualización Expressive). La capa
+ * de estado usa on-surface-variant. */
+.m3-chip--assistive,
+.m3-chip--suggestion {
+  --m3-chip-gap: var(--space-2);
   --m3-chip-state-color: var(--md-sys-color-on-surface-variant);
 }
 
@@ -147,12 +166,14 @@
 /* --- Iconos, avatar y padding por configuración -------------------------- */
 
 /* IconSize 18dp: `flex: none` evita que el glifo se comprima cuando la
- * etiqueta recorta. El color es primary (el kit pinta el icono líder así en
- * los cuatro tipos); los iconos finales heredan la tinta. */
+ * etiqueta recorta. En Expressive el icono líder de filtro, assist y
+ * suggestion usa on-surface-variant (la tinta heredada) en vez de primary; al
+ * seleccionar hereda on-secondary-container. Los iconos finales también
+ * heredan. */
 .m3-chip > .m3-icon {
   flex: none;
   font-size: 18px;
-  color: var(--md-sys-color-primary);
+  color: inherit;
 }
 
 .m3-chip > :is(.m3-chip__close, .m3-chip__trailing) {
@@ -160,23 +181,25 @@
 }
 
 /* Con icono líder, 8 al inicio y 16 al final: no es simétrico, el lado del
- * texto conserva el padding completo del kit. El favicon y el logo de
- * Assistive ocupan el mismo hueco de 18. El check queda fuera: su hueco lo
- * pone la regla de selección (34) y, sin seleccionar, no debe encoger el
- * padding del chip. */
+ * texto conserva el padding completo del kit. La media (favicon/logo de
+ * Assistive) ocupa 24 px. El check queda fuera: su hueco lo pone la regla de
+ * selección (30) y, sin seleccionar, no debe encoger el padding del chip. */
 .m3-chip:has(> :is(.m3-icon, .m3-chip__media):first-child):not(
     :has(> .m3-chip__check:first-child)
   ) {
   padding-inline-start: var(--space-2);
 }
 
-/* Con icono final (cierre del input o desplegable del filtro), 8 al final. */
+/* Con icono final (cierre del input o desplegable del filtro), 8 al final y
+ * ancho mínimo de 88 dp del chip multiacción (M3). */
 .m3-chip:has(> :is(.m3-chip__close, .m3-chip__trailing)) {
   padding-inline-end: var(--space-2);
+  min-inline-size: 88px;
 }
 
-/* Avatar 24 del chip de entrada: 4 al inicio, 12 al final y forma de píldora
- * (el kit publica cornerRadius 30 sobre 32 de alto). */
+/* Avatar 24 del chip de entrada: 4 al inicio y 8 al final si lleva cierre (12
+ * sin cierre), con forma de píldora (el kit publica cornerRadius 30 sobre 32
+ * de alto). */
 .m3-chip__avatar {
   flex: none;
   display: grid;
@@ -219,12 +242,12 @@
   border-radius: var(--md-sys-shape-corner-full);
 }
 
-/* Favicon y logo de Assistive: 18 × 18, redondos, sin color propio para que
- * cualquier imagen del consumidor entre tal cual. */
+/* Imagen/favicon circular de 24 dp, como el avatar de M3 (el icono de sistema
+ * sigue midiendo 18). */
 .m3-chip__media {
   flex: none;
-  inline-size: 18px;
-  block-size: 18px;
+  inline-size: 24px;
+  block-size: 24px;
   border-radius: var(--md-sys-shape-corner-full);
   object-fit: cover;
 }
@@ -252,23 +275,28 @@
 /* SelectedShape = ContainerShape: mismo radio 8, secondary-container y borde
  * transparente (SelectedOutlineWidth 0). El borde se pinta transparente en vez
  * de a 0 px para no desplazar el contenido 1 px. El dibujo sigue al estado
- * accesible: la clase y los atributos aria valen igual. */
-.m3-chip:is(.m3-chip--selected, [aria-pressed="true"], [aria-selected="true"]) {
+ * accesible: la clase y los atributos aria valen igual. Assist y suggestion
+ * son de acción única (sin estado de selección) y quedan fuera. */
+.m3-chip:is(.m3-chip--selected, [aria-pressed="true"], [aria-selected="true"]):not(
+    .m3-chip--assistive,
+    .m3-chip--suggestion
+  ) {
   background: var(--md-sys-color-secondary-container);
   border-color: transparent;
   color: var(--md-sys-color-on-secondary-container);
   --m3-chip-state-color: var(--md-sys-color-on-secondary-container);
 }
 
-/* El check del filtro no participa del flujo: absoluto y con el hueco de 34
- * reservado por padding (8 + 18 + 8). La caja mide 18 × 18 como el icono del
+/* El check del filtro no participa del flujo: absoluto y con el hueco de 30
+ * reservado por padding (8 + 18 + 4). La caja mide 18 × 18 como el icono del
  * kit; sin tamaño explícito la ligadura medía 10,8 y el hueco real no era 8.
  * `direction: inherit` es obligatorio: `.m3-icon` fija `ltr` para la ligadura y
  * `inset-inline-start` se resuelve con el `direction` del propio icono, así que
  * en RTL el check caía en el lado equivocado. El glifo es latino y el bidi no
  * lo reordena. Entra con la familia de movimiento de Checkbox y Segmented
  * button: opacidad con el spring de effects y escala con el espacial. */
-.m3-chip > .m3-chip__check,
+.m3-chip:not(.m3-chip--input, .m3-chip--assistive, .m3-chip--suggestion)
+  > .m3-chip__check,
 .m3-chip:is(.m3-chip--selected, [aria-pressed="true"], [aria-selected="true"]):not(
     .m3-chip--input,
     .m3-chip--suggestion,
@@ -295,22 +323,34 @@
  * si no, el span absoluto caía encima de la etiqueta con el padding de 8 del
  * icono líder. La animación se reinicia al volver a seleccionar porque esta
  * regla deja de aplicar. */
-.m3-chip:not(.m3-chip--selected, [aria-pressed="true"], [aria-selected="true"])
-  > .m3-chip__check {
+.m3-chip:not(
+    .m3-chip--selected,
+    [aria-pressed="true"],
+    [aria-selected="true"]
+  )
+  > .m3-chip__check,
+.m3-chip--assistive > .m3-chip__check,
+.m3-chip--suggestion > .m3-chip__check {
   visibility: hidden;
   opacity: 0;
   animation: none;
 }
 
-.m3-chip:is(.m3-chip--selected, [aria-pressed="true"], [aria-selected="true"]):has(
+.m3-chip:is(
+    .m3-chip--selected,
+    [aria-pressed="true"],
+    [aria-selected="true"]
+  ):not(.m3-chip--input, .m3-chip--assistive, .m3-chip--suggestion):has(
     > .m3-chip__check
   ),
-.m3-chip:is(.m3-chip--selected, [aria-pressed="true"], [aria-selected="true"]):not(
-    .m3-chip--input,
-    .m3-chip--suggestion,
-    .m3-chip--assistive
-  ):has(> .m3-icon:first-child) {
-  padding-inline-start: calc(var(--space-2) * 2 + var(--space-4-5)); /* 34 */
+.m3-chip:is(
+    .m3-chip--selected,
+    [aria-pressed="true"],
+    [aria-selected="true"]
+  ):not(.m3-chip--input, .m3-chip--suggestion, .m3-chip--assistive):has(
+    > .m3-icon:first-child
+  ) {
+  padding-inline-start: calc(var(--space-2) + var(--space-4-5) + var(--space-1)); /* 30 = 8 + 18 + 4 */
 }
 
 @keyframes m3-chip-check-fade {
@@ -339,11 +379,9 @@
  * (16 px): mismo dibujo, interpolación monótona. Es la misma decisión que ya
  * documentan button.css y segmented-button.css.
  *
- * El overload `shapes` de InputChip también existe en Compose 1.5, pero este
- * modificador deja fuera el chip de entrada: el kit base lo dibuja a 8 y su
- * avatar ya lo lleva a píldora. Activarlo exigiría una variante propia con
- * marcado de entrada; se documenta como límite, no como consecuencia de los
- * tokens. */
+ * El overload `shapes` de InputChip también existe en Compose 1.5; el input
+ * sin avatar ya aplica esas formas por defecto más abajo, así que este
+ * modificador excluye `--input` para no duplicar reglas. */
 .m3-chip--morph:not(.m3-chip--input) {
   --m3-chip-radius: var(--md-sys-shape-corner-medium);
   --m3-chip-pressed-radius: var(--md-sys-shape-corner-small);
@@ -363,6 +401,29 @@
   border-radius: var(--m3-chip-pressed-radius);
 }
 
+/* --- Input Expressive por defecto ----------------------------------------
+ * Compose 1.5 aplica ChipShapes también a InputChip: 12 sin seleccionar,
+ * píldora al seleccionar y 8 al pulsar. El chip de entrada sin avatar lo
+ * adopta por defecto para cerrar el límite del input base; el people chip con
+ * avatar ya es píldora en ambos estados y conserva su radio completo. */
+.m3-chip--input:not(:has(> .m3-chip__avatar)) {
+  --m3-chip-radius: var(--md-sys-shape-corner-medium);
+  --m3-chip-pressed-radius: var(--md-sys-shape-corner-small);
+  --m3-chip-selected-radius: calc(var(--m3-chip-height) / 2);
+}
+
+.m3-chip--input:not(:has(> .m3-chip__avatar)):is(
+    .m3-chip--selected,
+    [aria-pressed="true"],
+    [aria-selected="true"]
+  ) {
+  border-radius: var(--m3-chip-selected-radius);
+}
+
+.m3-chip--input:not(:has(> .m3-chip__avatar)):active:not(:disabled) {
+  border-radius: var(--m3-chip-pressed-radius);
+}
+
 /* --- Deshabilitado -------------------------------------------------------- */
 
 /* Texto al 38 % de on-surface y borde al 10 % de on-surface
@@ -379,6 +440,13 @@
   color: inherit;
 }
 
+/* El avatar y la media también bajan al 38 % en deshabilitado (M3 Disabled
+ * Avatar opacity 0.38). */
+.m3-chip:disabled > .m3-chip__avatar,
+.m3-chip:disabled > .m3-chip__media {
+  opacity: 0.38;
+}
+
 /* SelectedDisabledContainer: on-surface-variant al 10 %, sin borde ni sombra,
  * igual en outlined y elevated (el kit no conserva secondary-container). */
 .m3-chip--elevated:disabled {
@@ -391,7 +459,11 @@
   box-shadow: none;
 }
 
-.m3-chip:is(.m3-chip--selected, [aria-pressed="true"], [aria-selected="true"]):disabled {
+.m3-chip:is(
+    .m3-chip--selected,
+    [aria-pressed="true"],
+    [aria-selected="true"]
+  ):not(.m3-chip--assistive, .m3-chip--suggestion):disabled {
   background: color-mix(
     in oklab,
     var(--md-sys-color-on-surface-variant) 10%,
@@ -399,6 +471,144 @@
   );
   border-color: transparent;
   box-shadow: none;
+}
+
+/* --- Multiacción ---------------------------------------------------------
+ * M3 publica dos objetivos de 48 × 48 dp (izquierdo selecciona/edita, derecho
+ * quita o abre el menú) y un ancho mínimo de 88 dp para el chip multiacción.
+ * No se anidan botones: `.m3-chip-multi` envuelve el `.m3-chip` principal y un
+ * botón hermano `.m3-chip__action` superpuesto al extremo final. El padding
+ * final del chip reserva los 34 px visuales del cierre (8 + 18 + 8). */
+.m3-chip-multi {
+  --m3-chip-action-width: 34px;
+  --m3-chip-height: 32px;
+  --m3-chip-radius: var(--md-sys-shape-corner-small);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  min-inline-size: 88px;
+  vertical-align: middle;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-chip-multi:has(> .m3-chip--input:not(:has(> .m3-chip__avatar))) {
+  --m3-chip-radius: var(--md-sys-shape-corner-medium);
+}
+
+.m3-chip-multi:has(> .m3-chip--input:is(
+      .m3-chip--selected,
+      [aria-pressed="true"],
+      [aria-selected="true"]
+    )),
+.m3-chip-multi:has(> .m3-chip--input:has(> .m3-chip__avatar)),
+.m3-chip-multi:has(> .m3-chip--morph:is(
+      .m3-chip--selected,
+      [aria-pressed="true"],
+      [aria-selected="true"]
+    )) {
+  --m3-chip-radius: calc(var(--m3-chip-height) / 2);
+}
+
+.m3-chip-multi:has(> .m3-chip--morph:not(.m3-chip--input)) {
+  --m3-chip-radius: var(--md-sys-shape-corner-medium);
+}
+
+.m3-chip-multi:has(
+    > .m3-chip:is(
+        .m3-chip--selected,
+        [aria-pressed="true"],
+        [aria-selected="true"]
+      )
+  ) {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-chip-multi > .m3-chip {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding-inline-end: var(--m3-chip-action-width);
+}
+
+/* El objetivo principal no invade con su ::after el botón hermano. */
+.m3-chip-multi > .m3-chip::after {
+  inset-inline-end: 0;
+}
+
+.m3-chip-multi > .m3-chip__action {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--m3-chip-action-width);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-start-end-radius: var(--m3-chip-radius);
+  border-end-end-radius: var(--m3-chip-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
+}
+
+.m3-chip-multi > .m3-chip__action .m3-icon {
+  flex: none;
+  font-size: 18px;
+  color: inherit;
+}
+
+.m3-chip-multi > .m3-chip__action::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+@media (hover: hover) {
+  .m3-chip-multi > .m3-chip__action:where(:hover):not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-chip-multi > .m3-chip__action:focus-visible {
+  outline-color: var(--md-sys-color-secondary);
+}
+
+.m3-chip-multi > .m3-chip__action:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
+.m3-chip-multi > .m3-chip__action:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-chip-multi > .m3-chip__action:disabled,
+.m3-chip-multi:has(> .m3-chip:disabled) > .m3-chip__action {
+  cursor: not-allowed;
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+}
+
+.m3-chip-multi > .m3-chip__action:disabled::before {
+  opacity: 0;
+}
+
+/* Objetivo de 48 × 48: 32 + 8 arriba/abajo, 34 + 7 a cada lado. */
+.m3-chip-multi > .m3-chip__action::after {
+  content: "";
+  position: absolute;
+  inset-block: -8px;
+  inset-inline: -7px;
 }
 
 .m3-chip__label {
@@ -438,12 +648,23 @@
   flex: none;
 }
 
-/* Puntero fino: 44 px recomendados por M3; (44 − 32) / 2 = 6. */
+/* Puntero fino: 44 px recomendados por M3; (44 − 32) / 2 = 6. Un chip
+ * multiacción con icono final necesita 48 px (8 por lado) y el ancho mínimo de
+ * 88 dp que publica M3. */
 @media (pointer: fine) {
   .m3-chip::after {
     content: "";
     position: absolute;
     inset: calc(-6px - var(--m3-chip-border-width, 0px));
+  }
+
+  .m3-chip:has(> :is(.m3-chip__close, .m3-chip__trailing))::after {
+    /* (48 − 32) / 2 = 8 desde el border box; el borde lo descuenta. */
+    inset: calc(-8px - var(--m3-chip-border-width, 0px));
+  }
+
+  .m3-chip-multi > .m3-chip::after {
+    inset-inline-end: 0;
   }
 }
 
@@ -453,6 +674,10 @@
     position: absolute;
     /* (48 - 32) / 2 = 8 desde el border box; el borde lo descuenta. */
     inset: calc(-8px - var(--m3-chip-border-width, 0px));
+  }
+
+  .m3-chip-multi > .m3-chip::after {
+    inset-inline-end: 0;
   }
 }
 
@@ -479,17 +704,27 @@
     box-shadow: none;
   }
 
-  /* El icono líder y el check usan primary fuera de este modo; aquí tienen que
-   * seguir a la tinta del sistema. */
+  /* El icono líder y el check heredan la tinta, también aquí. */
   .m3-chip > .m3-icon {
     color: inherit;
+  }
+
+  /* El avatar usa los colores del sistema y no se atenúa dos veces. */
+  .m3-chip__avatar {
+    background: CanvasText;
+    color: Canvas;
+    opacity: 1;
   }
 
   .m3-chip::before {
     background: currentColor;
   }
 
-  .m3-chip:is(.m3-chip--selected, [aria-pressed="true"], [aria-selected="true"]) {
+  .m3-chip:is(
+      .m3-chip--selected,
+      [aria-pressed="true"],
+      [aria-selected="true"]
+    ):not(.m3-chip--assistive, .m3-chip--suggestion) {
     border-color: Highlight;
     background: Highlight;
     color: HighlightText;
@@ -501,13 +736,45 @@
     color: GrayText;
   }
 
-  .m3-chip:is(.m3-chip--selected, [aria-pressed="true"], [aria-selected="true"]):disabled {
+  .m3-chip:disabled > .m3-chip__avatar {
+    background: GrayText;
+    color: Canvas;
+  }
+
+  .m3-chip:is(
+      .m3-chip--selected,
+      [aria-pressed="true"],
+      [aria-selected="true"]
+    ):not(.m3-chip--assistive, .m3-chip--suggestion):disabled {
     border-color: GrayText;
     background: GrayText;
     color: Canvas;
   }
 
   .m3-chip:focus-visible {
+    outline-color: Highlight;
+  }
+
+  /* Multiacción: el color de la acción sigue al chip principal. */
+  .m3-chip-multi {
+    color: CanvasText;
+  }
+
+  .m3-chip-multi:has(
+      > .m3-chip:is(
+          .m3-chip--selected,
+          [aria-pressed="true"],
+          [aria-selected="true"]
+        ):not(.m3-chip--assistive, .m3-chip--suggestion)
+    ) {
+    color: HighlightText;
+  }
+
+  .m3-chip-multi > .m3-chip__action {
+    color: inherit;
+  }
+
+  .m3-chip-multi > .m3-chip__action:focus-visible {
     outline-color: Highlight;
   }
 }
@@ -521,7 +788,9 @@
 @media (prefers-reduced-motion: reduce) {
   .m3-chip,
   .m3-chip::before,
-  .m3-chip > .m3-icon:first-child {
+  .m3-chip > .m3-icon:first-child,
+  .m3-chip-multi > .m3-chip__action,
+  .m3-chip-multi > .m3-chip__action::before {
     transition: none;
     animation: none;
   }
