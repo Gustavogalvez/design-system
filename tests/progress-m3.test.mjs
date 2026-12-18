@@ -11,6 +11,15 @@ const html = readFileSync(
   "utf8",
 );
 
+function points(d) {
+  const values = d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  const result = [];
+  for (let index = 0; index < values.length; index += 2) {
+    result.push([values[index], values[index + 1]]);
+  }
+  return result;
+}
+
 test("el lineal se encoge en contenedores estrechos sin desbordar", () => {
   assert.match(
     css,
@@ -36,10 +45,10 @@ test("la preview demuestra RTL en lineal y circular y conserva el papel de cada 
   assert.match(html, /El lineal se refleja con propiedades lógicas/);
 });
 
-test("la preview muestra el wavy circular de 8 dp con caja de 48 dp y 9 ondas", () => {
+test("el wavy circular de 8 dp conserva caja de 48 dp y una onda de 9 picos", () => {
   assert.match(
-    html,
-    /id="pv-wavy-thick-circular"[\s\S]*?class="m3-progress m3-progress--circular m3-progress--wavy"/,
+    css,
+    /\.m3-progress--circular\.m3-progress--wavy\s*\{[^}]*--m3-progress-size:\s*48px/s,
   );
   assert.match(
     html,
@@ -47,6 +56,39 @@ test("la preview muestra el wavy circular de 8 dp con caja de 48 dp y 9 ondas", 
   );
   assert.match(html, /id="pv-wavy-thick-circular-progress"/);
   assert.match(html, /Ondulado de 8 dp/);
+
+  const start = html.indexOf('id="pv-wavy-thick-circular"');
+  const label = html.indexOf("Ondulado de 8 dp", start);
+  const block = html.slice(html.lastIndexOf("<div", start), label);
+  assert.match(block, /<svg class="m3-progress__ring" viewBox="0 0 48 48" aria-hidden="true" focusable="false">/);
+  assert.match(
+    block,
+    /<circle class="m3-progress__ring-track" cx="24" cy="24" r="22" pathLength="100"><\/circle>/,
+  );
+  const d = block.match(
+    /<path class="m3-progress__ring-active" d="([^"]+)" pathLength="100"><\/path>/,
+  )?.[1];
+  assert.ok(d, "falta el path ondulado del demo de 8 dp");
+  const vertices = points(d);
+  assert.equal(vertices.length, 240);
+  const radii = vertices.map(([x, y]) => Math.hypot(x - 24, y - 24));
+  assert.ok(Math.abs(Math.min(...radii) - 18.8) < 0.01);
+  assert.ok(Math.abs(Math.max(...radii) - 22) < 0.01);
+  const peaks = radii.filter(
+    (radius, index) =>
+      radius > radii[(index - 1 + radii.length) % radii.length] &&
+      radius > radii[(index + 1) % radii.length],
+  );
+  assert.equal(peaks.length, 9);
+});
+
+test("el nuevo demo wavy circular va después de los demos existentes", () => {
+  const first = html.indexOf('id="pv-wavy-circular-35"');
+  const second = html.indexOf('id="pv-wavy-circular-ind"');
+  const third = html.indexOf('id="pv-wavy-thick-circular"');
+  assert.ok(first > -1, "falta el demo wavy determinado existente");
+  assert.ok(second > first, "el indeterminado debe ir después del determinado");
+  assert.ok(third > second, "el demo nuevo no puede adelantar a los existentes");
 });
 
 test("variables, estados y geometría siguen la guía sin romper el contrato", () => {

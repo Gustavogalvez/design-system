@@ -376,8 +376,9 @@
           consumidor compone el marcado y ajusta tamaño y color con las
           variables (<code>24px</code> y <code>currentColor</code> para heredar
           el color del botón y conservar 3:1). El botón mantiene su nombre
-          accesible y <code>aria-busy</code>; el indicador interno sigue siendo
-          un <code>progressbar</code> indeterminado.
+          accesible y <code>aria-busy</code>; el indicador interno va
+          <code>aria-hidden="true"</code> para no duplicar el nombre ni quedar
+          expuesto aparte.
         </p>
         <div class="pv-row">
           <button
@@ -388,8 +389,7 @@
           >
             <span
               class="m3-loading-indicator"
-              role="progressbar"
-              aria-label="Guardando cambios"
+              aria-hidden="true"
               style="--m3-loading-indicator-size: 24px; --m3-loading-indicator-color: currentColor"
             >
               <span class="m3-loading-indicator__shape" aria-hidden="true">

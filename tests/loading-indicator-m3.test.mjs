@@ -100,8 +100,9 @@ test("el preview demuestra usos embebidos, hidden y cifras de contraste correcta
   assert.match(html, /id="pv-loading-button"/);
   assert.match(
     html,
-    /class="m3-loading-indicator"\s+role="progressbar"\s+aria-label="Guardando cambios"\s+style="--m3-loading-indicator-size:\s*24px;\s*--m3-loading-indicator-color:\s*currentColor"/,
+    /class="m3-loading-indicator"\s+aria-hidden="true"\s+style="--m3-loading-indicator-size:\s*24px;\s*--m3-loading-indicator-color:\s*currentColor"/,
   );
+  assert.match(html, /aria-hidden="true"<\/code>\s+para no duplicar el nombre/);
   assert.match(html, /id="pv-loading-hidden"/);
   assert.match(html, /id="pv-loading-hidden"[\s\S]*?hidden/);
   assert.match(html, /13,1:1 en oscuro y 6,1:1 en claro/);
@@ -122,6 +123,12 @@ test("todo el marcado del preview conserva el contrato accesible y decorativo", 
         attributes,
         /role="progressbar"/,
         `panel con rol duplicado: ${tag}`,
+      );
+    } else if (/aria-hidden="true"/.test(attributes)) {
+      assert.doesNotMatch(
+        attributes,
+        /role="progressbar"|aria-label=/,
+        `indicador decorativo expuesto aparte: ${tag}`,
       );
     } else {
       assert.match(

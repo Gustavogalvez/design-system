@@ -332,6 +332,9 @@ test("progress: geometría, stop, indeterminado, RTL y reduced motion", async (t
         ).maskImage,
         circularActiveName: getComputedStyle(circularIndActive).animationName,
       },
+      wavyCircularOrder: [
+        ...document.querySelectorAll(".m3-progress--circular.m3-progress--wavy"),
+      ].map((root) => root.querySelector("progress")?.id),
       rtl: {
         direction: getComputedStyle(rtlRoot).direction,
         gradient: getComputedStyle(rtlRoot)
@@ -368,6 +371,11 @@ test("progress: geometría, stop, indeterminado, RTL y reduced motion", async (t
   assert.notEqual(geometry.indeterminate.linearBeforeMask, "none");
   assert.match(geometry.indeterminate.circularActiveName, /m3-progress-circular-spin/);
   assert.match(geometry.indeterminate.circularActiveName, /m3-progress-circular-arc/);
+  assert.deepEqual(geometry.wavyCircularOrder, [
+    "pv-wavy-circular-35",
+    "pv-wavy-circular-ind",
+    "pv-wavy-thick-circular-progress",
+  ]);
   assert.equal(geometry.rtl.direction, "rtl");
   assert.equal(geometry.rtl.gradient, "to left");
   assert.equal(geometry.rtl.linearDirection, "to left");
