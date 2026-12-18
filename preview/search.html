@@ -432,7 +432,9 @@
         <p class="hint m3-type-body-medium">
           Estructura de <code>AppBarWithSearch</code> (Experimental en Compose
           1.5): navegación, barra centrada con 360–720 en escritorio (el mínimo se libera a 320) y acciones. La barra mide
-          56 y la superior 64, con 8 de aire alrededor de la búsqueda.
+          56 y la superior 64, con 8 de aire alrededor de la búsqueda. El
+          contenedor llena el hueco hasta 312 y después crece a la mitad (hasta
+          720); al pulsar la barra abre la vista de búsqueda.
         </p>
         <div class="frame" style="block-size: auto; padding: 0">
           <header class="m3-app-bar m3-app-bar--with-search">
@@ -446,7 +448,13 @@
               </button>
             </div>
             <div class="m3-app-bar__search">
-              <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda de la app" onsubmit="return false">
+              <form
+                class="m3-search m3-search--docked"
+                role="search"
+                aria-label="Búsqueda de la app"
+                data-m3-search-open="search-modal"
+                onsubmit="return false"
+              >
                 <span class="m3-search__leading" aria-hidden="true">
                   <span class="m3-icon">search</span>
                 </span>
@@ -882,6 +890,72 @@
             </div>
           </section>
         </div>
+        <p class="demo__title m3-type-label-medium">
+          Contained docked · dos formas con gap 2
+        </p>
+        <div class="frame frame--docked">
+          <section
+            class="m3-search-view m3-search-view--docked m3-search-view--contained"
+            aria-label="Vista de búsqueda contained docked"
+          >
+            <header class="m3-search-view__header">
+              <button
+                class="m3-icon-button m3-icon-button--directional"
+                type="button"
+                data-m3-search-close
+                aria-label="Volver"
+              >
+                <span class="m3-icon" aria-hidden="true">arrow_back</span>
+              </button>
+              <form class="m3-search m3-search--docked" role="search" aria-label="Búsqueda contained docked" onsubmit="return false">
+                <span class="m3-search__leading" aria-hidden="true">
+                  <span class="m3-icon">search</span>
+                </span>
+                <input
+                  class="m3-search__input m3-field__input"
+                  type="search"
+                  placeholder="Buscar"
+                  aria-label="Buscar"
+                />
+                <button type="submit" hidden>Enviar</button>
+              </form>
+              <button
+                class="m3-icon-button"
+                type="button"
+                data-m3-search-close
+                aria-label="Cerrar búsqueda"
+              >
+                <span class="m3-icon" aria-hidden="true">close</span>
+              </button>
+            </header>
+            <div class="m3-search-view__content">
+              <div class="m3-search-view__section">
+                <h2 class="m3-search-view__heading">Resultados</h2>
+                <ul class="m3-list m3-list--truncate">
+                  <li class="m3-list__item">
+                    <button
+                      class="m3-list__row"
+                      type="button"
+                      data-m3-search-item
+                    >
+                      <span class="m3-list__leading">
+                        <span class="m3-icon" aria-hidden="true">history</span>
+                      </span>
+                      <span class="m3-list__text">
+                        <span class="m3-list__label">registros del servidor</span>
+                      </span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </div>
+        <p class="demo__state">
+          En docked contained la barra y los resultados son dos tarjetas
+          independientes con 4 de margen exterior y 2 de gap; el fondo del marco
+          asoma entre ellas.
+        </p>
       </section>
 
       <section id="vacio">
@@ -1212,8 +1286,9 @@
         <p class="hint m3-type-body-medium">
           La vista es un <code>&lt;dialog&gt;</code>: el navegador aporta top
           layer, scrim, trampa de foco y Esc. El behavior añade
-          <code>aria-expanded</code>, devuelve el foco, navega con flechas y
-          emite <code>search:submit</code>.
+          <code>aria-expanded</code>, devuelve el foco, navega con flechas,
+          emite <code>search:submit</code> y anuncia los resultados en una
+          región <code>role="status"</code> oculta.
         </p>
         <div class="modal-demo">
           <button
@@ -1353,10 +1428,10 @@
           <span>Padding 4 · lupa de 24 en un target de 48</span>
           <span>Texto a 56 · body-large 16/24 · on-surface (placeholder on-surface-variant)</span>
           <span>Acciones de 40 con target de 48 · 8 entre cajas · 4 al borde</span>
-          <span>Contenedor surface-container-high · hover 8 % · pulsado 10 %</span>
-          <span>Avatar 30 · deshabilitado 38 %</span>
+          <span>Contenedor surface-container-high · hover 8 % · pulsado 10 % · sin sombra por defecto</span>
+          <span>Avatar 30 · deshabilitado 38 % · foco 3 px secondary</span>
           <span>Máximo 720 · mínimo 360 (docked lo libera)</span>
-          <span>Vista: cabecera 72 · 56 con la barra sola · barra sin sombra</span>
+          <span>Vista: cabecera 72 · 56 en contained/docked · barra sin sombra</span>
         </div>
       </section>
     </main>

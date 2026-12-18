@@ -1,54 +1,21 @@
 /**
- * Search — comportamiento de la barra y la vista de Material 3 Expressive.
+ * Search — comportamiento de barra y vista (M3 Expressive).
  *
- * El CSS describe la superficie; este módulo resuelve lo que el HTML nativo no
- * cubre: abrir y cerrar la vista, `Esc`, devolver el foco al disparador,
- * `ArrowDown`/`ArrowUp` por sugerencias y resultados, `aria-expanded` en los
- * disparadores y el evento `search:submit`. No inyecta estilos ni depende de
- * librerías. También mantiene `data-m3-search-filled` en cada formulario para
- * que el limpiar del CSS funcione aunque el campo no declare `placeholder`.
+ * Resuelve abrir/cerrar la vista, `Esc`, retorno de foco, flechas por
+ * sugerencias/resultados, `aria-expanded`, `search:submit` y el anuncio de
+ * resultados en una región `role="status"` (opcional con `announce: false` o
+ * `data-m3-search-announce="false"`). No inyecta estilos ni depende de
+ * librerías; mantiene `data-m3-search-filled` para el limpiar del CSS.
  *
- * Contrato de markup (ver docs/search.md):
+ * Contrato: `<div data-m3-search>` con disparadores
+ * `[data-m3-search-open="id"]` y `<form class="m3-search">`; la vista es un
+ * `<dialog>` (showModal: top layer, trampa de foco y backdrop) o un
+ * `<section class="m3-search-view">` con `role="dialog"`/`aria-modal`.
  *
- *   <div data-m3-search>
- *     <button type="button" data-m3-search-open="search-1"
- *             aria-label="Abrir búsqueda">…</button>
- *     <form class="m3-search" role="search">
- *       <input class="m3-search__input m3-field__input" type="search" … />
- *     </form>
+ * Eventos (burbujean): `search:open`/`search:close` en la vista y
+ * `search:submit`/`search:clear` en el formulario.
  *
- *     <div class="m3-search-view" id="search-1" data-m3-search-view
- *          role="dialog" aria-modal="true" aria-label="Buscar">
- *       <header class="m3-search-view__header">
- *         <button class="m3-icon-button" type="button"
- *                 data-m3-search-close aria-label="Volver">…</button>
- *         <form class="m3-search m3-search--docked" role="search">…</form>
- *         <button class="m3-icon-button" type="button"
- *                 data-m3-search-close aria-label="Cerrar">…</button>
- *       </header>
- *       <div class="m3-search-view__content">
- *         <ul class="m3-list">…</ul>
- *       </div>
- *     </div>
- *   </div>
- *
- * La vista puede ser un `<div>` o un `<dialog>`. Con `<dialog>` se usa
- * `showModal()`: el navegador aporta trampa de foco, `inert` del fondo, top
- * layer y `::backdrop`. Con un `<div role="dialog" aria-modal="true">` el
- * módulo bloquea el scroll y resuelve `Esc` y el foco, pero la trampa de Tab
- * queda en manos del consumidor (o de un `<dialog>`).
- *
- * API:
- *   initSearch(root, options)  → controlador o null si solo había formularios
- *   initAllSearches(scope)     → controladores de las vistas del ámbito
- *
- * Eventos (burbujean):
- *   search:open    en la vista → { view, trigger }
- *   search:close   en la vista → { view, trigger }
- *   search:submit  en el form  → { value, query, form, view }
- *   search:clear   en el form  → { form, value: "" }
- *
- * Sin dependencias, ESM. El CSS no importa este archivo.
+ * API: `initSearch(root, options)`, `initAllSearches(scope)`.
  */
 
 import {
@@ -72,6 +39,14 @@ const VIEWS = new WeakMap();
 const FORMS = new WeakMap();
 
 let uid = 0;
+
+/** Mensaje por defecto de la región viva de resultados. */
+export function searchStatusMessage(count) {
+  const total = Math.max(0, Math.round(Number(count) || 0));
+  if (total === 0) return "Sin resultados";
+  if (total === 1) return "1 resultado disponible";
+  return `${total} resultados disponibles`;
+}
 
 function isElement(value) {
   return typeof Element !== "undefined" && value instanceof Element;
@@ -203,7 +178,12 @@ class SearchController {
    */
   constructor(view, options = {}) {
     this.view = view;
-    this.options = { modal: undefined, ...options };
+    this.options = {
+      modal: undefined,
+      announce: undefined,
+      statusMessage: undefined,
+      ...options,
+    };
 
     if (!view.id) view.id = `m3-search-${++uid}`;
 
@@ -218,6 +198,12 @@ class SearchController {
     this._scrollLocked = false;
     this._focusFrame = null;
     this._destroyed = false;
+    this._status = null;
+    this._ownsStatus = false;
+    this._statusObserver = null;
+    this._announceTimer = 0;
+    this._lastAnnounced = null;
+    this._setupStatus();
     /* Un <dialog> nace cerrado salvo que tenga `open`. Una vista de bloque que
        ya está visible se considera abierta: sus botones de cierre y Esc
        funcionan desde el primer render (previews y HTML estático). */
@@ -240,6 +226,70 @@ class SearchController {
         this._wireForm(form);
       }
     }
+  }
+
+  /* --- Anuncio de resultados ---------------------------------------------- */
+
+  /* Región `role="status"` que anuncia cambios de sugerencias/resultados. */
+  _setupStatus() {
+    if (
+      this.options.announce === false ||
+      this.view.dataset.m3SearchAnnounce === "false"
+    ) {
+      return;
+    }
+    let status = this.view.querySelector("[data-m3-search-status]");
+    if (!status) {
+      status = this.view.ownerDocument.createElement("p");
+      status.className = "visually-hidden m3-search-view__status";
+      status.setAttribute("data-m3-search-status", "");
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      status.setAttribute("aria-atomic", "true");
+      this.view.append(status);
+      this._ownsStatus = true;
+    }
+    this._status = status;
+    if (typeof MutationObserver === "function") {
+      this._statusObserver = new MutationObserver((records) => {
+        if (this._destroyed || !this.isOpen) return;
+        const onlyStatus = records.every((record) => {
+          const target = record.target;
+          return (
+            target === status ||
+            (target instanceof Node && status.contains(target))
+          );
+        });
+        if (!onlyStatus) this._queueAnnounce();
+      });
+      this._statusObserver.observe(this.view, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+    }
+  }
+
+  _queueAnnounce() {
+    if (this._destroyed || !this._status) return;
+    clearTimeout(this._announceTimer);
+    this._announceTimer = setTimeout(() => {
+      this._announceTimer = 0;
+      this._announceResults();
+    }, 0);
+  }
+
+  _announceResults(initial = false) {
+    if (this._destroyed || !this._status || !this.isOpen) return;
+    const count = this._items().length;
+    if (initial && count === 0) return;
+    if (count === this._lastAnnounced) return;
+    this._lastAnnounced = count;
+    const message =
+      typeof this.options.statusMessage === "function"
+        ? this.options.statusMessage(count)
+        : searchStatusMessage(count);
+    this._status.textContent = message;
   }
 
   /**
@@ -324,6 +374,8 @@ class SearchController {
     }
 
     this._focusInitial();
+    this._lastAnnounced = null;
+    this._announceResults(true);
     this._emit("search:open");
     return this;
   }
@@ -335,6 +387,9 @@ class SearchController {
   close({ restoreFocus = true } = {}) {
     if (this._destroyed || !this.isOpen) return this;
     this.isOpen = false;
+    this._lastAnnounced = null;
+    clearTimeout(this._announceTimer);
+    this._announceTimer = 0;
 
     if (this.view.tagName === "DIALOG") {
       if (this.view.hasAttribute("open")) {
@@ -387,6 +442,12 @@ class SearchController {
     this.view.removeEventListener("close", this._onDialogClose);
 
     cancelFocusFrame(this);
+    clearTimeout(this._announceTimer);
+    this._announceTimer = 0;
+    this._statusObserver?.disconnect();
+    this._statusObserver = null;
+    if (this._ownsStatus) this._status?.remove();
+    this._status = null;
 
     for (const [trigger, meta] of this._triggers) {
       trigger.removeEventListener("click", meta.click);
@@ -614,6 +675,9 @@ class SearchController {
     if (!this.isOpen) return;
     // Cierre externo (p. ej. `view.close()` desde el consumidor).
     this.isOpen = false;
+    this._lastAnnounced = null;
+    clearTimeout(this._announceTimer);
+    this._announceTimer = 0;
     this._unlockScroll();
     this._syncTriggers();
     this._emit("search:close");
