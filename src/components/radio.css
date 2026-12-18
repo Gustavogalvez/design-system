@@ -1,13 +1,15 @@
-/* Radio button â€” M3 Expressive. Markup nativo: input radio + label, sin JavaScript.
+/* Radio button — M3 Expressive. Markup nativo: input radio + label, sin JavaScript.
  * Cifras del Material 3 Design Kit (Radio buttons, 51739:4608): target 48,
  * capa de estado 40, icono 20 con anillo de 2 y punto interior de 10.
  * Sin seleccionar el anillo es on-surface-variant, y en hover, foco y pulsado
  * sube a on-surface; seleccionado, anillo y punto van en primary. La capa de
  * estado lleva su propio color: on-surface sin seleccionar y primary al marcar;
  * al pulsar se intercambian (primary / on-surface), como en el kit y Checkbox.
+ * Foco: secondary a 3 px con offset 2 px (token M3).
  * Movimiento: color y opacidad con effects (nunca rebotan); el punto interior
  * entra con spatial fast y sale con effects fast, para que el rebote no lo
- * haga reaparecer al deseleccionar. Grupo: fieldset + legend. */
+ * haga reaparecer al deseleccionar. Al pulsar, la capa hace un ripple CSS.
+ * Grupo: fieldset + legend. */
 
 /* --- Grupo ---------------------------------------------------------------- */
 
@@ -126,7 +128,7 @@
   background: var(--_m3-radio-state-color);
   opacity: 0;
   pointer-events: none;
-  /* El color cambia al marcar (on-surface â†’ primary) y al pulsar (swap); se
+  /* El color cambia al marcar (on-surface → primary) y al pulsar (swap); se
    * interpola para que el intercambio no salte. */
   transition:
     background-color var(--md-sys-motion-effects-fast),
@@ -153,8 +155,8 @@
   inset: 0;
   margin: auto;
   z-index: 1;
-  inline-size: 10px; /* Selected dot: 20 dp âˆ’ 2 Ã— 5 dp */
-  block-size: 10px; /* Selected dot: 20 dp âˆ’ 2 Ã— 5 dp */
+  inline-size: 10px; /* Selected dot: 20 dp − 2 × 5 dp */
+  block-size: 10px; /* Selected dot: 20 dp − 2 × 5 dp */
   border-radius: var(--md-sys-shape-corner-full);
   background: currentColor;
   opacity: 0;
@@ -209,10 +211,11 @@
 }
 
 /* Foco: anillo de teclado + 10 % de capa de estado. El outline no ocupa
- * espacio, así que el icono no cambia de tamaño al enfocar. */
+ * espacio, así que el icono no cambia de tamaño al enfocar. Token M3
+ * `secondary`, el mismo anillo que Checkbox y Switch. */
 .m3-radio__input:not(:disabled):focus-visible ~ .m3-radio__label .m3-radio__control::after {
-  outline: 3px solid var(--md-sys-color-primary);
-  outline-offset: 2px; /* mismo anillo que base.css, Checkbox y Switch */
+  outline: 3px solid var(--md-sys-color-secondary);
+  outline-offset: 2px; /* mismo anillo de 3 px a 2 px de distancia */
 }
 
 .m3-radio__input:not(:disabled):focus-visible ~ .m3-radio__label .m3-radio__control::before {
@@ -226,9 +229,15 @@
   color: var(--md-sys-color-on-surface);
 }
 
-/* Pressed: capa sólida al 10 %, sin cambiar el tamaño del icono. */
-.m3-radio__input:not(:disabled) ~ .m3-radio__label:active .m3-radio__control::before {
+/* Pressed: capa sólida al 10 %, sin cambiar el tamaño del icono. Cubre el
+ * puntero (label :active) y el teclado (input nativo :active con Espacio).
+ * La capa hace un ripple CSS de 0.8 → 1 con el spring espacial fast. */
+.m3-radio__input:not(:disabled) ~ .m3-radio__label:active .m3-radio__control::before,
+.m3-radio:has(.m3-radio__input:not(:disabled):active)
+  .m3-radio__label
+  .m3-radio__control::before {
   opacity: var(--state-pressed);
+  animation: m3-radio-ripple var(--md-sys-motion-spatial-fast);
 }
 
 /* Swap del pulsado (md.comp.radio-button.*.pressed.state-layer.color): sin
@@ -242,11 +251,39 @@
   color: var(--md-sys-color-on-surface);
 }
 
+.m3-radio:where(:not(.m3-radio-group--error, .m3-radio-group--error *)):has(
+    .m3-radio__input:not(:disabled, :checked):active
+  )
+  .m3-radio__label
+  .m3-radio__control {
+  --_m3-radio-state-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-surface);
+}
+
 .m3-radio:where(:not(.m3-radio-group--error, .m3-radio-group--error *))
   .m3-radio__input:not(:disabled):checked
   ~ .m3-radio__label:active
   .m3-radio__control {
   --_m3-radio-state-color: var(--md-sys-color-on-surface);
+}
+
+.m3-radio:where(:not(.m3-radio-group--error, .m3-radio-group--error *)):has(
+    .m3-radio__input:not(:disabled):checked:active
+  )
+  .m3-radio__label
+  .m3-radio__control {
+  --_m3-radio-state-color: var(--md-sys-color-on-surface);
+}
+
+/* Ripple de pulsado: la capa de 40 dp nace al 80 % y crece hasta el 100 %. */
+@keyframes m3-radio-ripple {
+  from {
+    transform: scale(0.8);
+  }
+
+  to {
+    transform: scale(1);
+  }
 }
 
 /* --- Deshabilitado -------------------------------------------------------- */
@@ -276,11 +313,27 @@
   color: var(--md-sys-color-error);
 }
 
+/* --- Preferencias de contraste ------------------------------------------- */
+
+@media (prefers-contrast: more) {
+  .m3-radio__input:not(:disabled):focus-visible
+    ~ .m3-radio__label
+    .m3-radio__control::after {
+    outline: 4px solid var(--md-sys-color-on-surface);
+  }
+}
+
 /* --- Alto contraste ------------------------------------------------------- */
 
 @media (forced-colors: active) {
   .m3-radio__control::after {
     border-color: CanvasText;
+  }
+
+  .m3-radio__input:not(:disabled):focus-visible
+    ~ .m3-radio__label
+    .m3-radio__control::after {
+    outline-color: CanvasText;
   }
 
   .m3-radio__input:checked ~ .m3-radio__label .m3-radio__control::after {
@@ -326,7 +379,14 @@
   .m3-radio__control::before,
   .m3-radio__control::after,
   .m3-radio__dot,
-  .m3-radio__input:checked ~ .m3-radio__label .m3-radio__dot {
+  .m3-radio__input:checked ~ .m3-radio__label .m3-radio__dot,
+  .m3-radio__input:not(:disabled)
+    ~ .m3-radio__label:active
+    .m3-radio__control::before,
+  .m3-radio:has(.m3-radio__input:not(:disabled):active)
+    .m3-radio__label
+    .m3-radio__control::before {
     transition: none;
+    animation: none;
   }
 }
