@@ -24,7 +24,9 @@
   --m3-carousel-padding-inline: var(--space-4); /* Leading/TrailingPadding 16.0.dp */
   --m3-carousel-padding-block: var(--space-2); /* Top/BottomPadding 8.0.dp */
   --m3-carousel-item-block-size: 204px; /* alto de las tarjetas del kit */
-  --m3-carousel-small-size: 56px; /* Small item: 56 × 204 */
+  /* Small item dinámico (M3: 40–56 dp): 56 en la fila de 412 y 48 como
+     mínimo accesible en compacto. El 14,74 % coincide con el asomo de hero. */
+  --m3-carousel-small-size: clamp(48px, 14.74%, 56px);
 
   /* Anchos por variante. Cada uno reproduce la fila móvil del kit (412 de
      ancho = 380 de contenido) y se queda en el ancho del kit cuando el
@@ -37,6 +39,9 @@
   --m3-carousel-uncontained-max: 163px; /* 154 en móvil, 163 en tableta */
   --m3-carousel-item-size: 83.16%; /* 316 sobre 380: hero con asomo de 56 */
   --m3-carousel-item-max: var(--m3-carousel-hero-max);
+  /* Tipo de snap del scroller: las variantes libres lo anulan y full-screen
+     pasa al eje vertical. El consumidor puede sobrescribirlo con `x proximity`. */
+  --m3-carousel-snap-type: x mandatory;
   --m3-carousel-center-peek: min(var(--m3-carousel-small-size), 14.74%);
   --m3-carousel-item-ratio: 1; /* solo multi-relación de aspecto */
   /* Alto de la pantalla completa: `100vh` de respaldo y `100dvh` cuando el
@@ -104,7 +109,7 @@
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-inline: contain;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: var(--m3-carousel-snap-type);
   scroll-padding-inline: var(--m3-carousel-padding-inline);
   scrollbar-width: none;
   scroll-behavior: smooth;
@@ -296,6 +301,19 @@
   }
 }
 
+/* Anuncio de posición («1 de N») que inserta `behaviors/carousel.js` como
+   descripción del enlace. Visualmente recortado, sigue en el árbol accesible. */
+.m3-carousel__position {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* --- Multi-browse ---------------------------------------------------------
    Grande, mediano y pequeño a la vez. La fila móvil del kit es 188 + 120 + 56
    con dos huecos de 8: 380, el contenido de un carrusel de 412. El pequeño es
@@ -366,11 +384,13 @@
     120px,
     min(38.9%, var(--m3-carousel-uncontained-max))
   );
+  /* M3 describe desplazamiento libre y parada en cualquier punto; el snap de
+     proximidad queda disponible sobrescribiendo el token. */
+  --m3-carousel-snap-type: none;
 }
 
 .m3-carousel--uncontained .m3-carousel__scroller {
   padding-inline-end: 0;
-  scroll-snap-type: x proximity;
 }
 
 /* --- Multi-relación de aspecto -------------------------------------------
@@ -379,6 +399,12 @@
    items" del kit. El alto se fija en el elemento (no en el enlace) porque es
    el que resuelve el ancho; el consumidor puede ajustarlo con
    `--m3-carousel-item-block-size` en el carrusel o en cada elemento. */
+
+/* Multi-aspecto es un uncontained con anchos variados: M3 describe aquí
+   desplazamiento libre, sin snap obligatorio. */
+.m3-carousel--multi-aspect {
+  --m3-carousel-snap-type: none;
+}
 
 .m3-carousel--multi-aspect .m3-carousel__item {
   flex: 0 0 calc(var(--m3-carousel-item-block-size) * var(--m3-carousel-item-ratio));
@@ -413,26 +439,37 @@
 }
 
 /* --- Pantalla completa ----------------------------------------------------
-   Una tarjeta por vista, a sangre: el kit la dibuja de 412 × 892, sin padding
-   del scroller y con el mismo radio 28. El alto lo pone el consumidor
+   Una tarjeta por vista, a sangre y en vertical, como describe M3: el gesto
+   recorre las tarjetas hacia arriba/abajo, el snap es obligatorio, el padding
+   es 0 y la separación entre tarjetas de 16. El kit la dibuja de 412 × 892,
+   con radio 28; el alto lo pone el consumidor
    (`--m3-carousel-full-screen-block-size`, por defecto la ventana). */
 
 .m3-carousel--full-screen {
+  --m3-carousel-snap-type: y mandatory;
+  --m3-carousel-gap: var(--space-4); /* separación de 16 dp entre tarjetas */
   block-size: var(--m3-carousel-full-screen-block-size);
 }
 
 .m3-carousel--full-screen .m3-carousel__scroller {
-  gap: 0;
+  flex-direction: column;
+  align-items: stretch;
   block-size: 100%;
   padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-block: contain;
+  scroll-padding-block: 0;
   scroll-padding-inline: 0;
 }
 
 .m3-carousel--full-screen .m3-carousel__item {
   flex: 0 0 100%;
+  inline-size: 100%;
   max-inline-size: none;
   min-inline-size: 0;
   block-size: 100%;
+  scroll-snap-align: start;
   scroll-snap-stop: always;
 }
 
@@ -483,7 +520,8 @@
 }
 
 .m3-carousel__link[aria-disabled="true"]:active,
-.m3-carousel__link:disabled:active {
+.m3-carousel__link:disabled:active,
+.m3-carousel__item[aria-disabled="true"] .m3-carousel__link:active {
   transform: none;
 }
 
@@ -575,9 +613,11 @@
   opacity: var(--state-pressed);
 }
 
-.m3-carousel__control[aria-disabled="true"] {
+.m3-carousel__control[aria-disabled="true"],
+.m3-carousel__control:disabled {
   opacity: 0.38;
   pointer-events: none;
+  cursor: default;
 }
 
 /* --- Puntos de posición (opcional) ----------------------------------------
@@ -612,6 +652,13 @@
   transition: color var(--md-sys-motion-effects-fast);
 }
 
+/* Mismo anillo interior que los controles y las tarjetas: el recorte del
+   carrusel no lo corta y cumple el indicador de foco de 3 px. */
+.m3-carousel__dot:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: -3px;
+}
+
 /* La marca cuelga de `currentColor`, así que el color ya lo anima la caja:
    una transición propia de `background-color` no tendría efecto. El tamaño
    es geometría y sí lleva spring. */
@@ -641,11 +688,25 @@
 
 /* --- Pie ------------------------------------------------------------------
    M3 pide que el botón «Ver todo» (o la flecha junto al encabezado) vaya
-   fuera del carrusel, nunca encima ni al lado, con 4 de separación. */
+   fuera del carrusel, nunca encima ni al lado, con 4 de separación y alineado
+   al borde final con 4 dp. `--start` recupera la alineación inicial de 16 dp
+   para el patrón de flecha junto al encabezado. */
 
 .m3-carousel__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2);
   padding-block-start: var(--space-1); /* 4.0.dp entre carrusel y Show all */
-  padding-inline: var(--m3-carousel-padding-inline);
+  /* El pie es hermano del carrusel en el contrato: si el consumidor no define
+     el token en un ancestro, se usa el padding de 16 del carrusel. */
+  padding-inline: var(--m3-carousel-padding-inline, var(--space-4)) var(--space-1);
+}
+
+.m3-carousel__footer--start {
+  justify-content: flex-start;
+  padding-inline: var(--m3-carousel-padding-inline, var(--space-4));
 }
 
 /* --- Parallax -------------------------------------------------------------
@@ -681,11 +742,15 @@
 
 /* --- Movimiento reducido --------------------------------------------------
    Sin scroll suave y sin la pulsación que encoge. El snap se queda: no es una
-   animación, es la alineación del reposo. */
+   animación, es la alineación del reposo. M3 pide además que el carrusel llegue
+   a los bordes de la ventana: se anula el padding lateral del scroller y su
+   `scroll-padding-inline` para que el primer y último elemento no se recorten. */
 
 @media (prefers-reduced-motion: reduce) {
   .m3-carousel__scroller {
     scroll-behavior: auto;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
   }
 
   /* La marca activa declara su propio spring y tiene más especificidad que
@@ -703,6 +768,28 @@
 
   .m3-carousel__link:active {
     transform: none;
+  }
+}
+
+/* --- Contraste aumentado ---------------------------------------------------
+   Refuerza el límite de la tarjeta y el anillo de foco sin quitar el velo ni
+   los roles de color normal. */
+@media (prefers-contrast: more) {
+  .m3-carousel__item {
+    outline: 2px solid var(--md-sys-color-outline);
+    outline-offset: -2px;
+  }
+
+  .m3-carousel__link:focus-visible,
+  .m3-carousel__control:focus-visible,
+  .m3-carousel__dot:focus-visible,
+  .m3-carousel__scroller:focus-visible {
+    outline-width: 4px;
+    outline-offset: -4px;
+  }
+
+  .m3-carousel__dot {
+    color: var(--md-sys-color-on-surface);
   }
 }
 
@@ -735,7 +822,8 @@
   }
 
   .m3-carousel__link:focus-visible,
-  .m3-carousel__control:focus-visible {
+  .m3-carousel__control:focus-visible,
+  .m3-carousel__dot:focus-visible {
     outline-color: Highlight;
   }
 
