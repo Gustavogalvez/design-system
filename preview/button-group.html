@@ -147,12 +147,16 @@
 
       /* El shorthand de arriba no basta en el conectado: los radios por esquina
          del componente (0,2,0) ganan al shorthand (0,1,0) y el extremo seguía
-         midiendo 20. Se repite el par de esquinas exteriores con el radio
-         pulsado real de la talla (12 en Small). El interior no se toca: es lo
-         que evita la muesca contra el vecino. */
+         midiendo 20. El par exterior baja al radio pulsado de la talla (12 en
+         Small) y el interior al pressed inner corner size (4 en Small), igual
+         que el :active real. */
       .m3-button-group--connected > .demo-pressed {
         border-start-start-radius: var(--m3-button-group-pressed-radius);
         border-end-start-radius: var(--m3-button-group-pressed-radius);
+        border-start-end-radius: var(
+          --m3-button-group-pressed-inner-radius
+        );
+        border-end-end-radius: var(--m3-button-group-pressed-inner-radius);
       }
     </style>
     <link rel="stylesheet" href="preview.css" />
@@ -629,9 +633,10 @@
           </div>
         </div>
         <p class="m3-type-body-medium note">
-          Los estados son los del botón. Al pulsar un botón connected los radios
-          interiores conservan el valor de su talla y solo el extremo exterior
-          baja al radio pulsado de esa talla (12 en Small, 32 en XLarge): el
+          Los estados son los del botón. Al pulsar un botón connected el extremo
+          exterior baja al radio pulsado de la talla (12 en Small, 32 en
+          XLarge) y las esquinas interiores al
+          <code>pressed inner corner size</code> (4 en Small, 16 en XLarge): el
           morph no abre muescas ni mueve al vecino. Los tres últimos son una
           simulación con los valores del CSS; tabulá para ver el foco real.
         </p>

@@ -434,3 +434,203 @@ test("DOM: split elevated sube de elevación en hover", async (t) => {
   assert.notEqual(toggleHover.toggle, before.toggle);
   assert.notEqual(toggleHover.toggle, "none");
 });
+
+test("DOM: overflow sincroniza aria-checked sin data-select y ante cambios externos", async (t) => {
+  const page = await openFixture(
+    t,
+    `<div style="inline-size: 230px">
+      <div id="group" class="m3-button-group m3-button-group--connected"
+           role="group" aria-label="Acciones" data-m3-button-group
+           data-overflow="auto">
+        <button class="m3-button m3-button--tonal" type="button" aria-pressed="false"><span class="m3-button__label">Compartir</span></button>
+        <button class="m3-button m3-button--tonal" type="button" aria-pressed="false"><span class="m3-button__label">Editar</span></button>
+        <button class="m3-button m3-button--tonal" type="button" aria-pressed="false"><span class="m3-button__label">Mover</span></button>
+        <button class="m3-button m3-button--tonal" type="button" aria-pressed="false"><span class="m3-button__label">Copiar</span></button>
+        <button class="m3-button m3-button--tonal" type="button" aria-pressed="false"><span class="m3-button__label">Archivar</span></button>
+      </div>
+    </div>`,
+  );
+  const initial = await page.evaluate(async () => {
+    const mod = await import("/src/behaviors/button-group.js?m3dom=4");
+    const root = document.getElementById("group");
+    const source = [...root.querySelectorAll(":scope > .m3-button")].at(-1);
+    /* Consumidor sin data-select: mantiene aria-pressed en su click. */
+    source.addEventListener("click", () => {
+      source.setAttribute(
+        "aria-pressed",
+        source.getAttribute("aria-pressed") === "true" ? "false" : "true",
+      );
+    });
+    window.__bg = mod.initButtonGroup(root);
+    return source.getAttribute("aria-pressed");
+  });
+  assert.equal(initial, "false");
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll("#group .m3-button-group__item--overflowed")
+        .length > 0,
+  );
+  const state = await page.evaluate(() => {
+    const item = [...document.querySelectorAll("#group .m3-menu .m3-menu__item")].find(
+      (candidate) => candidate.textContent.includes("Archivar"),
+    );
+    const source = [...document.querySelectorAll("#group > .m3-button")].at(-1);
+    const before = {
+      role: item.getAttribute("role"),
+      checked: item.getAttribute("aria-checked"),
+    };
+    item.click();
+    const afterClick = {
+      pressed: source.getAttribute("aria-pressed"),
+      checked: item.getAttribute("aria-checked"),
+    };
+    source.setAttribute("aria-pressed", "false");
+    return { before, afterClick };
+  });
+  assert.deepEqual(state.before, {
+    role: "menuitemcheckbox",
+    checked: "false",
+  });
+  assert.deepEqual(state.afterClick, { pressed: "true", checked: "true" });
+  await page.waitForFunction(() => {
+    const item = [...document.querySelectorAll("#group .m3-menu .m3-menu__item")].find(
+      (candidate) => candidate.textContent.includes("Archivar"),
+    );
+    return item?.getAttribute("aria-checked") === "false";
+  });
+  await page.evaluate(() => window.__bg.destroy());
+});
+
+test("DOM: roving mantiene una parada de Tab si el activo se deshabilita o se añade", async (t) => {
+  const page = await openFixture(
+    t,
+    `<button id="before" type="button">Antes</button>
+    <div id="group" class="m3-button-group" role="group" aria-label="Dinámico" data-m3-button-group>
+      <button class="m3-button m3-button--tonal" type="button"><span class="m3-button__label">A</span></button>
+      <button class="m3-button m3-button--tonal" type="button"><span class="m3-button__label">B</span></button>
+      <button class="m3-button m3-button--tonal" type="button"><span class="m3-button__label">C</span></button>
+      <button class="m3-button m3-button--tonal" type="button"><span class="m3-button__label">D</span></button>
+    </div>
+    <button id="after" type="button">Después</button>`,
+  );
+  await page.evaluate(async () => {
+    const mod = await import("/src/behaviors/button-group.js?m3dom=5");
+    window.__bg = mod.initButtonGroup(document.getElementById("group"));
+  });
+  const tabs = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("#group > .m3-button")].map(
+        (button) => button.getAttribute("tabindex"),
+      ),
+    );
+  assert.deepEqual(await tabs(), ["0", "-1", "-1", "-1"]);
+
+  await page.evaluate(() => {
+    document.querySelector("#group > .m3-button").disabled = true;
+  });
+  await page.waitForFunction(
+    () => document.querySelectorAll("#group > .m3-button")[1]?.tabIndex === 0,
+  );
+  assert.deepEqual(await tabs(), ["-1", "0", "-1", "-1"]);
+
+  await page.locator("#before").focus();
+  await page.keyboard.press("Tab");
+  assert.equal(
+    await page.evaluate(
+      () =>
+        document.activeElement ===
+        document.querySelectorAll("#group > .m3-button")[1],
+    ),
+    true,
+  );
+
+  await page.evaluate(() => {
+    document
+      .querySelectorAll("#group > .m3-button")[1]
+      .setAttribute("aria-disabled", "true");
+  });
+  await page.waitForFunction(
+    () => document.querySelectorAll("#group > .m3-button")[2]?.tabIndex === 0,
+  );
+  await page.evaluate(() => {
+    document.querySelectorAll("#group > .m3-button")[2].hidden = true;
+  });
+  await page.waitForFunction(
+    () => document.querySelectorAll("#group > .m3-button")[3]?.tabIndex === 0,
+  );
+  await page.evaluate(() => {
+    const group = document.getElementById("group");
+    group.insertAdjacentHTML(
+      "beforeend",
+      `<button class="m3-button m3-button--tonal" type="button"><span class="m3-button__label">E</span></button>`,
+    );
+    const items = group.querySelectorAll(":scope > .m3-button");
+    items[3].disabled = true;
+  });
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll("#group > .m3-button")[4]?.tabIndex === 0,
+  );
+  assert.deepEqual(await tabs(), ["-1", "-1", "-1", "-1", "0"]);
+
+  const restored = await page.evaluate(() => {
+    window.__bg.destroy();
+    return [...document.querySelectorAll("#group > .m3-button")].map(
+      (button) => button.getAttribute("tabindex"),
+    );
+  });
+  assert.deepEqual(restored, [null, null, null, null, null]);
+});
+
+test("DOM: segmented foco secondary y estilos computados de aria-disabled", async (t) => {
+  const page = await openFixture(
+    t,
+    `<div id="group" class="m3-segmented-button" role="group" aria-label="Estilos">
+      <button class="m3-segmented-button__segment" type="button" aria-pressed="true">Sel</button>
+      <button class="m3-segmented-button__segment" type="button" disabled aria-pressed="false">Dis</button>
+      <button class="m3-segmented-button__segment" type="button" aria-disabled="true" aria-pressed="false">Aria</button>
+      <button class="m3-segmented-button__segment" type="button" disabled aria-pressed="true">SelDis</button>
+      <button class="m3-segmented-button__segment" type="button" aria-disabled="true" aria-pressed="true">SelAria</button>
+    </div>`,
+  );
+  await page.keyboard.press("Tab");
+  const result = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--md-sys-color-secondary)";
+    document.body.append(probe);
+    const secondary = getComputedStyle(probe).color;
+    probe.remove();
+    const segments = [
+      ...document.querySelectorAll(".m3-segmented-button__segment"),
+    ];
+    const style = (index) => {
+      const computed = getComputedStyle(segments[index]);
+      return {
+        color: computed.color,
+        background: computed.backgroundColor,
+        border: computed.borderColor,
+        cursor: computed.cursor,
+      };
+    };
+    const focused = getComputedStyle(segments[0]);
+    return {
+      focused: segments[0] === document.activeElement,
+      outlineColor: focused.outlineColor,
+      outlineWidth: focused.outlineWidth,
+      outlineOffset: focused.outlineOffset,
+      secondary,
+      disabled: style(1),
+      ariaDisabled: style(2),
+      selectedDisabled: style(3),
+      selectedAriaDisabled: style(4),
+    };
+  });
+  assert.equal(result.focused, true);
+  assert.equal(result.outlineColor, result.secondary);
+  assert.equal(result.outlineWidth, "3px");
+  assert.equal(result.outlineOffset, "2px");
+  assert.deepEqual(result.ariaDisabled, result.disabled);
+  assert.deepEqual(result.selectedAriaDisabled, result.selectedDisabled);
+  assert.equal(result.disabled.cursor, "not-allowed");
+  assert.equal(result.ariaDisabled.cursor, "not-allowed");
+});

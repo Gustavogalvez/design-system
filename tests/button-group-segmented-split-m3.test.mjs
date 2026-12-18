@@ -106,6 +106,18 @@ test("segmented: foco inicial M3, aria-disabled y anillo secondary", () => {
   assert.match(segmentedCss, /:not\(\s*\[aria-disabled="true"\]\s*\)/);
 });
 
+test("previews: pressed connected usa el interior pulsado y segmented foco secondary", () => {
+  assert.match(
+    buttonGroupPreview,
+    /\.m3-button-group--connected > \.demo-pressed\s*\{[^}]*--m3-button-group-pressed-inner-radius/s,
+  );
+  assert.match(buttonGroupPreview, /pressed inner corner size<\/code> \(4 en Small/);
+  assert.match(
+    segmentedPreview,
+    /\.m3-segmented-button__segment\.demo-focus\s*\{[^}]*outline:\s*3px solid var\(--md-sys-color-secondary\)/s,
+  );
+});
+
 test("split: foco participa en el morph, elevación hover y target principal", () => {
   assert.match(
     splitCss,

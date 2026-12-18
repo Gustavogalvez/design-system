@@ -308,8 +308,24 @@ class OverflowController {
     this.overflowRoot.append(trigger, this.menu);
     this.root.append(this.overflowRoot);
     this.root.classList.add(ACTIVE);
+    this.menuTrigger = trigger;
     this.root.addEventListener("m3-button-group-change", this.syncSelection);
+    trigger.addEventListener("click", this.syncSelection);
     this.menuController = initMenu(trigger);
+
+    /* La selección puede mantenerla el consumidor sin `data-select` o cambiar
+     * fuera de un click; el observer mantiene el menú sincronizado. */
+    this.attributeObserver = new MutationObserver((mutations) => {
+      if (mutations.some((mutation) => this.buttons.includes(mutation.target))) {
+        this.syncSelection();
+      }
+    });
+    for (const button of this.buttons) {
+      this.attributeObserver.observe(button, {
+        attributes: true,
+        attributeFilter: ["aria-pressed", "disabled", "aria-disabled"],
+      });
+    }
 
     if (typeof ResizeObserver !== "undefined") {
       this.resizeObserver = new ResizeObserver(this.scheduleMeasure);
@@ -386,14 +402,10 @@ class OverflowController {
       label.className = "m3-button__label";
       label.textContent = buttonLabel(button);
       item.append(label);
-      const disabled = isDisabled(button);
-      item.disabled = button.disabled;
-      if (button.getAttribute("aria-disabled") === "true") {
-        item.setAttribute("aria-disabled", "true");
-      }
       item.addEventListener("click", () => {
-        if (disabled) return;
+        if (isDisabled(button)) return;
         button.click();
+        this.syncSelection();
         this.menuController?.close();
       });
       this.menuEntries.push([item, button]);
@@ -402,9 +414,15 @@ class OverflowController {
     this.syncSelection();
   }
 
-  /** Refleja el estado de alternancia de los ítems ocultos en el menú. */
+  /** Refleja el estado de alternancia y deshabilitado de los ítems ocultos. */
   syncSelection() {
     for (const [item, button] of this.menuEntries) {
+      item.disabled = button.disabled;
+      if (button.getAttribute("aria-disabled") === "true") {
+        item.setAttribute("aria-disabled", "true");
+      } else {
+        item.removeAttribute("aria-disabled");
+      }
       if (!button.hasAttribute("aria-pressed")) {
         item.setAttribute("role", "menuitem");
         item.removeAttribute("aria-checked");
@@ -421,6 +439,8 @@ class OverflowController {
   destroy() {
     window.removeEventListener("resize", this.scheduleMeasure);
     this.root.removeEventListener("m3-button-group-change", this.syncSelection);
+    this.menuTrigger?.removeEventListener("click", this.syncSelection);
+    this.attributeObserver?.disconnect();
     this.resizeObserver?.disconnect();
     if (this.frame !== null) cancelAnimationFrame(this.frame);
     for (const button of this.buttons) {
@@ -439,18 +459,20 @@ class RovingController {
   constructor(root) {
     this.root = root;
     this.previousTabIndex = new Map();
+    this.observedButtons = new WeakSet();
     this.tabStop = null;
     this.onKeyDown = this.onKeyDown.bind(this);
     this.onFocusIn = this.onFocusIn.bind(this);
     this.onClick = this.onClick.bind(this);
     this.onOverflow = this.onOverflow.bind(this);
+    this.onMutations = this.onMutations.bind(this);
     this.init();
   }
 
   init() {
-    for (const button of directItems(this.root)) {
-      this.previousTabIndex.set(button, button.getAttribute("tabindex"));
-    }
+    this.mutations = new MutationObserver(this.onMutations);
+    this.mutations.observe(this.root, { childList: true });
+    this.syncButtons();
     this.setTabStop(this.available()[0] ?? null);
     this.root.addEventListener("keydown", this.onKeyDown);
     this.root.addEventListener("focusin", this.onFocusIn);
@@ -458,19 +480,53 @@ class RovingController {
     this.root.addEventListener("m3-button-group-overflow", this.onOverflow);
   }
 
+  /** Registra los botones directos presentes y los que se añadan después. */
+  syncButtons() {
+    for (const button of directItems(this.root)) {
+      if (this.observedButtons.has(button)) continue;
+      this.observedButtons.add(button);
+      this.previousTabIndex.set(button, button.getAttribute("tabindex"));
+      this.mutations.observe(button, {
+        attributes: true,
+        attributeFilter: ["disabled", "aria-disabled", "hidden"],
+      });
+    }
+  }
+
+  isUnavailable(button) {
+    return (
+      isDisabled(button) ||
+      button.hidden ||
+      button.classList.contains(OVERFLOWED) ||
+      button.parentElement !== this.root
+    );
+  }
+
   available() {
     return directItems(this.root).filter(
-      (button) => !isDisabled(button) && !button.classList.contains(OVERFLOWED),
+      (button) => !this.isUnavailable(button),
     );
   }
 
   setTabStop(target) {
     this.tabStop = target;
     for (const button of directItems(this.root)) {
-      const unavailable =
-        isDisabled(button) || button.classList.contains(OVERFLOWED);
+      const unavailable = this.isUnavailable(button);
       button.tabIndex = button === target && !unavailable ? 0 : -1;
     }
+  }
+
+  ensureTabStop() {
+    if (this.tabStop && !this.isUnavailable(this.tabStop)) {
+      this.setTabStop(this.tabStop);
+      return;
+    }
+    this.setTabStop(this.available()[0] ?? null);
+  }
+
+  onMutations() {
+    this.syncButtons();
+    this.ensureTabStop();
   }
 
   focusButton(target) {
@@ -484,12 +540,7 @@ class RovingController {
       event.target instanceof Element
         ? event.target.closest(".m3-button, .m3-icon-button")
         : null;
-    if (
-      !button ||
-      button.parentElement !== this.root ||
-      isDisabled(button) ||
-      button.classList.contains(OVERFLOWED)
-    ) {
+    if (!button || this.isUnavailable(button)) {
       return null;
     }
     return button;
@@ -541,13 +592,7 @@ class RovingController {
   }
 
   onOverflow() {
-    if (
-      !this.tabStop ||
-      isDisabled(this.tabStop) ||
-      this.tabStop.classList.contains(OVERFLOWED)
-    ) {
-      this.setTabStop(this.available()[0] ?? null);
-    }
+    this.ensureTabStop();
   }
 
   destroy() {
@@ -555,6 +600,7 @@ class RovingController {
     this.root.removeEventListener("focusin", this.onFocusIn);
     this.root.removeEventListener("click", this.onClick);
     this.root.removeEventListener("m3-button-group-overflow", this.onOverflow);
+    this.mutations?.disconnect();
     for (const [button, value] of this.previousTabIndex) {
       if (value === null) button.removeAttribute("tabindex");
       else button.setAttribute("tabindex", value);
