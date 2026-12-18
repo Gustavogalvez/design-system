@@ -645,8 +645,10 @@
    listener o módulo de comportamiento añade `--scrolled`, porque el CSS no
    puede detectarlo. La transición es effects default (230 ms spring; 200 ms de fallback): color y sombra
    sin rebote, y sin `all`, para no arrastrar la altura.
-   El kit (variante On-scroll) cambia color y sombra; el nivel por defecto es 2
-   (OnScrollContainerElevation), sobrescribible por token. */
+   El kit (variante On-scroll) publica sombra y nivel 2
+   (OnScrollContainerElevation); la guía Expressive pide separar solo con color,
+   así que el nivel por defecto es 0 y el consumidor puede sobrescribirlo con
+   `--m3-app-bar-scrolled-elevation: var(--md-sys-elevation-level-2)`. */
 
 .m3-app-bar--scrolled {
   background-color: var(--md-sys-color-surface-container);

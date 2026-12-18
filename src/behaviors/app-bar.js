@@ -213,7 +213,7 @@ export function initAppBar(root, options = {}) {
       element,
       destroy() {
         source.removeEventListener("scroll", syncScrolled);
-        if (!initialScrolled) element.classList.remove("m3-app-bar--scrolled");
+        element.classList.toggle("m3-app-bar--scrolled", initialScrolled);
         INSTANCES.delete(element);
       },
     };

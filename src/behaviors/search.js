@@ -266,6 +266,8 @@ class SearchController {
         childList: true,
         subtree: true,
         characterData: true,
+        attributes: true,
+        attributeFilter: ["hidden", "style", "class", "aria-hidden", "disabled"],
       });
     }
   }
@@ -277,6 +279,15 @@ class SearchController {
       this._announceTimer = 0;
       this._announceResults();
     }, 0);
+  }
+
+  _clearStatus() {
+    clearTimeout(this._announceTimer);
+    this._announceTimer = 0;
+    this._lastAnnounced = null;
+    if (this._status && this._status.textContent !== "") {
+      this._status.textContent = "";
+    }
   }
 
   _announceResults(initial = false) {
@@ -335,6 +346,7 @@ class SearchController {
 
     this._opener = opener instanceof HTMLElement ? opener : null;
     this.isOpen = true;
+    this._clearStatus();
 
     if (this.view.tagName === "DIALOG") {
       if (!this.view.hasAttribute("open")) {
@@ -374,7 +386,6 @@ class SearchController {
     }
 
     this._focusInitial();
-    this._lastAnnounced = null;
     this._announceResults(true);
     this._emit("search:open");
     return this;
@@ -387,9 +398,7 @@ class SearchController {
   close({ restoreFocus = true } = {}) {
     if (this._destroyed || !this.isOpen) return this;
     this.isOpen = false;
-    this._lastAnnounced = null;
-    clearTimeout(this._announceTimer);
-    this._announceTimer = 0;
+    this._clearStatus();
 
     if (this.view.tagName === "DIALOG") {
       if (this.view.hasAttribute("open")) {
@@ -442,8 +451,7 @@ class SearchController {
     this.view.removeEventListener("close", this._onDialogClose);
 
     cancelFocusFrame(this);
-    clearTimeout(this._announceTimer);
-    this._announceTimer = 0;
+    this._clearStatus();
     this._statusObserver?.disconnect();
     this._statusObserver = null;
     if (this._ownsStatus) this._status?.remove();
@@ -675,9 +683,7 @@ class SearchController {
     if (!this.isOpen) return;
     // Cierre externo (p. ej. `view.close()` desde el consumidor).
     this.isOpen = false;
-    this._lastAnnounced = null;
-    clearTimeout(this._announceTimer);
-    this._announceTimer = 0;
+    this._clearStatus();
     this._unlockScroll();
     this._syncTriggers();
     this._emit("search:close");

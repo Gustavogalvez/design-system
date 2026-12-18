@@ -1,8 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { nextCollapseState } from "../src/behaviors/app-bar.js";
-import { searchStatusMessage } from "../src/behaviors/search.js";
+import {
+  initAppBar,
+  nextCollapseState,
+} from "../src/behaviors/app-bar.js";
+import {
+  initSearch,
+  searchStatusMessage,
+} from "../src/behaviors/search.js";
 
 const component = (name) =>
   readFileSync(new URL(`../src/components/${name}.css`, import.meta.url), "utf8");
@@ -250,4 +256,451 @@ test("bottom app bar conserva su geometría y safe areas", () => {
   );
   assert.match(bottomAppBar, /grid-template-columns:\s*minmax\(0, 1fr\) auto minmax\(0, 1fr\)/);
   assert.match(types("app-bar"), /nextCollapseState/);
+});
+
+/* --- Stubs mínimos para probar los behaviors sin dependencias DOM --------- */
+
+class FakeElement extends EventTarget {
+  constructor(tag = "DIV", classes = []) {
+    super();
+    this.tagName = tag;
+    this._classes = new Set(classes);
+    this._attrs = new Map();
+    this._children = [];
+    this._styles = new Map();
+    this._text = "";
+    this._visible = true;
+    this._input = null;
+    this.items = [];
+    this.dataset = {};
+    this.ownerDocument = null;
+    this.hidden = false;
+    this.tabIndex = 0;
+    this.isConnected = true;
+    this.value = "";
+    const set = this._classes;
+    this.classList = {
+      contains: (name) => set.has(name),
+      add: (name) => set.add(name),
+      remove: (name) => set.delete(name),
+      toggle: (name, force) => {
+        const next = force === undefined ? !set.has(name) : Boolean(force);
+        if (next) set.add(name);
+        else set.delete(name);
+        return next;
+      },
+    };
+    this.style = {
+      setProperty: (name, value) => this._styles.set(name, String(value)),
+      removeProperty: (name) => this._styles.delete(name),
+    };
+  }
+  get textContent() {
+    return this._text;
+  }
+  set textContent(value) {
+    this._text = String(value);
+  }
+  hasAttribute(name) {
+    return this._attrs.has(name);
+  }
+  getAttribute(name) {
+    return this._attrs.get(name) ?? null;
+  }
+  setAttribute(name, value) {
+    this._attrs.set(name, String(value));
+  }
+  removeAttribute(name) {
+    this._attrs.delete(name);
+  }
+  toggleAttribute(name, force) {
+    const next = force === undefined ? !this.hasAttribute(name) : Boolean(force);
+    if (next) this.setAttribute(name, "");
+    else this.removeAttribute(name);
+    return next;
+  }
+  matches(selector) {
+    if (selector.includes(".m3-search-view")) return this._classes.has("m3-search-view");
+    if (selector.includes("button")) return this.tagName === "BUTTON";
+    return false;
+  }
+  querySelector(selector) {
+    if (selector.includes("data-m3-search-status")) {
+      return this._children.find((child) => child.hasAttribute("data-m3-search-status")) ?? null;
+    }
+    if (
+      selector.includes("m3-search__input") ||
+      selector.includes("m3-search-input") ||
+      selector.includes("input[type='search']")
+    ) {
+      return this._input;
+    }
+    return null;
+  }
+  querySelectorAll(selector) {
+    if (selector.includes("m3-list__row")) return this.items;
+    if (selector.includes("a[href]")) return this._input ? [this._input] : [];
+    return [];
+  }
+  closest() {
+    return null;
+  }
+  append(...nodes) {
+    for (const node of nodes) {
+      node._parent = this;
+      this._children.push(node);
+    }
+  }
+  remove() {
+    const parent = this._parent;
+    if (!parent) return;
+    parent._children = parent._children.filter((child) => child !== this);
+    this._parent = null;
+  }
+  contains(node) {
+    if (!node) return false;
+    if (node === this) return true;
+    return this._children.some((child) => child === node || child.contains(node));
+  }
+  getClientRects() {
+    return this._visible ? [{}] : [];
+  }
+  focus() {
+    if (this.ownerDocument) this.ownerDocument.activeElement = this;
+  }
+  blur() {
+    if (this.ownerDocument?.activeElement === this) {
+      this.ownerDocument.activeElement = null;
+    }
+  }
+  select() {}
+  show() {
+    this.setAttribute("open", "");
+  }
+  close() {
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  }
+}
+
+class FakeInput extends FakeElement {
+  constructor() {
+    super("INPUT");
+  }
+}
+
+class FakeForm extends FakeElement {
+  constructor() {
+    super("FORM");
+  }
+}
+
+class FakeDocument {
+  constructor() {
+    this.activeElement = null;
+  }
+  createElement() {
+    const element = new FakeElement("P");
+    element.ownerDocument = this;
+    return element;
+  }
+  querySelectorAll() {
+    return [];
+  }
+  querySelector() {
+    return null;
+  }
+  getElementById() {
+    return null;
+  }
+}
+
+async function withSearchDom(run) {
+  const saved = {
+    Node: globalThis.Node,
+    Element: globalThis.Element,
+    HTMLElement: globalThis.HTMLElement,
+    HTMLInputElement: globalThis.HTMLInputElement,
+    HTMLFormElement: globalThis.HTMLFormElement,
+    MutationObserver: globalThis.MutationObserver,
+  };
+  const observers = [];
+  globalThis.Node = FakeElement;
+  globalThis.Element = FakeElement;
+  globalThis.HTMLElement = FakeElement;
+  globalThis.HTMLInputElement = FakeInput;
+  globalThis.HTMLFormElement = FakeForm;
+  globalThis.MutationObserver = class {
+    constructor(callback) {
+      this.callback = callback;
+      this.options = null;
+      this.disconnected = false;
+      observers.push(this);
+    }
+    observe(_target, options) {
+      this.options = options;
+    }
+    disconnect() {
+      this.disconnected = true;
+    }
+  };
+  try {
+    return await run(observers, saved);
+  } finally {
+    for (const [name, value] of Object.entries(saved)) {
+      if (value === undefined) delete globalThis[name];
+      else globalThis[name] = value;
+    }
+  }
+}
+
+function makeRow(doc) {
+  const row = new FakeElement("BUTTON", ["m3-list__row"]);
+  row.ownerDocument = doc;
+  return row;
+}
+
+test("behavior search: el status se limpia al cerrar, reabrir y con 0 resultados", async () => {
+  await withSearchDom(async (observers, saved) => {
+    const doc = new FakeDocument();
+    const view = new FakeElement("DIALOG", ["m3-search-view", "m3-search-view--block"]);
+    view.ownerDocument = doc;
+    const input = new FakeInput();
+    input.ownerDocument = doc;
+    view._input = input;
+    view.append(input);
+    const rows = [makeRow(doc), makeRow(doc), makeRow(doc)];
+    view.items = rows;
+
+    const controller = initSearch(view, { modal: false });
+    const status = view.querySelector("[data-m3-search-status]");
+    assert.ok(status, "debe crear la región status");
+    assert.equal(status.getAttribute("role"), "status");
+    assert.equal(status.getAttribute("aria-live"), "polite");
+    assert.equal(observers.length, 1);
+    assert.equal(observers[0].options.attributes, true);
+    for (const attr of ["hidden", "style", "class", "aria-hidden", "disabled"]) {
+      assert.ok(
+        observers[0].options.attributeFilter.includes(attr),
+        `falta observar ${attr}`,
+      );
+    }
+
+    controller.open(null);
+    assert.equal(status.textContent, "3 resultados disponibles");
+    controller.close();
+    assert.equal(status.textContent, "", "al cerrar no debe quedar texto");
+
+    // Reabrir con 0 resultados no conserva el mensaje de la sesión anterior.
+    view.items = [];
+    controller.open(null);
+    assert.equal(status.textContent, "");
+    // Las mutaciones del propio status no se reanuncian ni cambian el texto.
+    observers[0].callback([{ target: status }]);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.equal(status.textContent, "");
+
+    // Mutación observada en la lista: anuncia 1 y luego sin resultados.
+    view.items = [rows[0]];
+    controller.close();
+    controller.open(null);
+    assert.equal(status.textContent, "1 resultado disponible");
+    observers[0].callback([{ target: view }]);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.equal(status.textContent, "1 resultado disponible");
+    view.items = [];
+    observers[0].callback([{ target: view }]);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.equal(status.textContent, "Sin resultados");
+
+    // Cierre externo del <dialog>: también limpia.
+    view.items = [rows[0], rows[1]];
+    controller.close();
+    controller.open(null);
+    assert.equal(status.textContent, "2 resultados disponibles");
+    view.removeAttribute("open");
+    view.dispatchEvent(new Event("close"));
+    assert.equal(controller.isOpen, false);
+    assert.equal(status.textContent, "");
+
+    controller.destroy();
+    assert.equal(view.querySelector("[data-m3-search-status]"), null);
+    assert.equal(observers[0].disconnected, true);
+    assert.equal(saved.Node === undefined || typeof saved.Node === "function", true);
+  });
+});
+
+function makeClassList(initial = []) {
+  const set = new Set(initial);
+  return {
+    contains: (name) => set.has(name),
+    add: (name) => set.add(name),
+    remove: (name) => set.delete(name),
+    toggle: (name, force) => {
+      const next = force === undefined ? !set.has(name) : Boolean(force);
+      if (next) set.add(name);
+      else set.delete(name);
+      return next;
+    },
+  };
+}
+
+function makeScroller() {
+  const listeners = new Map();
+  return {
+    scrollTop: 0,
+    style: {},
+    addEventListener(type, callback) {
+      listeners.set(type, callback);
+    },
+    removeEventListener(type, callback) {
+      if (listeners.get(type) === callback) listeners.delete(type);
+    },
+    emit(type) {
+      listeners.get(type)?.();
+    },
+    hasListener(type) {
+      return listeners.has(type);
+    },
+  };
+}
+
+test("behavior app-bar: --scrolled automático y destroy restaura el estado inicial", () => {
+  const scroller = makeScroller();
+  const bar = {
+    classList: makeClassList(["m3-app-bar", "m3-app-bar--sticky", "m3-app-bar--scrolled"]),
+    getAttribute: () => null,
+    matches: () => true,
+  };
+  const controller = initAppBar(bar, { scrollContainer: scroller });
+  assert.equal(scroller.hasListener("scroll"), true);
+  assert.equal(bar.classList.contains("m3-app-bar--scrolled"), false);
+  scroller.scrollTop = 40;
+  scroller.emit("scroll");
+  assert.equal(bar.classList.contains("m3-app-bar--scrolled"), true);
+  scroller.scrollTop = 0;
+  scroller.emit("scroll");
+  assert.equal(bar.classList.contains("m3-app-bar--scrolled"), false);
+  controller.destroy();
+  assert.equal(scroller.hasListener("scroll"), false);
+  assert.equal(bar.classList.contains("m3-app-bar--scrolled"), true);
+
+  const scroller2 = makeScroller();
+  const bar2 = {
+    classList: makeClassList(["m3-app-bar", "m3-app-bar--sticky"]),
+    getAttribute: () => null,
+    matches: () => true,
+  };
+  const controller2 = initAppBar(bar2, { scrollContainer: scroller2 });
+  scroller2.scrollTop = 10;
+  scroller2.emit("scroll");
+  assert.equal(bar2.classList.contains("m3-app-bar--scrolled"), true);
+  controller2.destroy();
+  assert.equal(bar2.classList.contains("m3-app-bar--scrolled"), false);
+});
+
+test("behavior app-bar: el pestillo real permanece colapsado al subir y expande en 0", () => {
+  const previousWindow = globalThis.window;
+  const previousGetComputedStyle = globalThis.getComputedStyle;
+  globalThis.window = {
+    setTimeout: (callback, delay) => setTimeout(callback, delay),
+    scrollY: 0,
+  };
+  globalThis.getComputedStyle = () => ({
+    getPropertyValue: (name) => (name === "--m3-app-bar-height" ? "136px" : ""),
+  });
+  try {
+    const scroller = makeScroller();
+    const attrs = new Map();
+    const styles = new Map();
+    const classes = new Set(["m3-app-bar", "m3-app-bar--medium-flexible", "m3-app-bar--collapse"]);
+    const group = () => ({
+      attributes: new Map(),
+      setAttribute(name, value) {
+        this.attributes.set(name, String(value));
+      },
+      removeAttribute(name) {
+        this.attributes.delete(name);
+      },
+      getAttribute(name) {
+        return this.attributes.get(name) ?? null;
+      },
+    });
+    const expanded = group();
+    const collapsed = group();
+    const bar = {
+      classList: {
+        contains: (name) => classes.has(name),
+        add: (name) => classes.add(name),
+        remove: (name) => classes.delete(name),
+        toggle: (name, force) => {
+          const next = force === undefined ? !classes.has(name) : Boolean(force);
+          if (next) classes.add(name);
+          else classes.delete(name);
+          return next;
+        },
+      },
+      style: {
+        setProperty: (name, value) => styles.set(name, String(value)),
+        removeProperty: (name) => styles.delete(name),
+      },
+      getAttribute: (name) => attrs.get(name) ?? null,
+      setAttribute: (name, value) => attrs.set(name, String(value)),
+      removeAttribute: (name) => attrs.delete(name),
+      hasAttribute: (name) => attrs.has(name),
+      toggleAttribute(name, force) {
+        const next = force === undefined ? !attrs.has(name) : Boolean(force);
+        if (next) attrs.set(name, "");
+        else attrs.delete(name);
+        return next;
+      },
+      matches: () => true,
+      querySelector(selector) {
+        if (selector.includes("--expanded")) return expanded;
+        if (selector.includes("--collapsed")) return collapsed;
+        return null;
+      },
+      getBoundingClientRect: () => ({ height: 136 }),
+      parentElement: null,
+    };
+    const controller = initAppBar(bar, { scrollContainer: scroller });
+    assert.equal(bar.hasAttribute("data-m3-app-bar-collapsed"), false);
+    assert.equal(styles.get("--m3-app-bar-collapse"), "0");
+    assert.equal(expanded.getAttribute("aria-hidden"), "false");
+    assert.equal(collapsed.getAttribute("aria-hidden"), "true");
+
+    scroller.scrollTop = 136;
+    scroller.emit("scroll");
+    assert.equal(bar.hasAttribute("data-m3-app-bar-collapsed"), true);
+    assert.equal(styles.get("--m3-app-bar-collapse"), "1");
+    assert.equal(expanded.getAttribute("aria-hidden"), "true");
+    assert.equal(collapsed.getAttribute("aria-hidden"), "false");
+
+    scroller.scrollTop = 30;
+    scroller.emit("scroll");
+    assert.equal(bar.hasAttribute("data-m3-app-bar-collapsed"), true);
+    assert.equal(styles.get("--m3-app-bar-collapse"), "1");
+    assert.equal(expanded.getAttribute("aria-hidden"), "true");
+    assert.equal(collapsed.getAttribute("aria-hidden"), "false");
+
+    scroller.scrollTop = 0;
+    scroller.emit("scroll");
+    assert.equal(bar.hasAttribute("data-m3-app-bar-collapsed"), false);
+    assert.equal(styles.get("--m3-app-bar-collapse"), "0");
+    assert.equal(expanded.getAttribute("aria-hidden"), "false");
+    assert.equal(collapsed.getAttribute("aria-hidden"), "true");
+
+    controller.destroy();
+    assert.equal(scroller.hasListener("scroll"), false);
+    assert.equal(attrs.has("data-m3-app-bar-collapsed"), false);
+    assert.equal(styles.has("--m3-app-bar-collapse"), false);
+  } finally {
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+    if (previousGetComputedStyle === undefined) {
+      delete globalThis.getComputedStyle;
+    } else {
+      globalThis.getComputedStyle = previousGetComputedStyle;
+    }
+  }
 });
