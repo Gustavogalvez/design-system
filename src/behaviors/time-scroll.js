@@ -92,10 +92,18 @@ function buildField(doc, baseId, field, labels = {}) {
     labels?.[kind] ??
     field.getAttribute("data-label") ??
     (kind === "hour" ? "Hora" : "Minuto");
+  const disabled =
+    field.getAttribute("aria-disabled") === "true" ||
+    field.hasAttribute("data-disabled") ||
+    list.getAttribute("aria-disabled") === "true";
   list.replaceChildren();
   list.setAttribute("role", "listbox");
   list.setAttribute("aria-label", label);
-  list.tabIndex = 0;
+  list.tabIndex = disabled ? -1 : 0;
+  if (disabled) {
+    field.setAttribute("aria-disabled", "true");
+    list.setAttribute("aria-disabled", "true");
+  }
 
   const options = [];
   for (let value = min; value <= max; value += 1) {
@@ -110,6 +118,7 @@ function buildField(doc, baseId, field, labels = {}) {
     option.setAttribute("aria-label", `${label} ${text}`);
     option.setAttribute("aria-selected", "false");
     option.tabIndex = -1;
+    option.disabled = disabled;
     list.append(option);
     options.push(option);
   }
@@ -121,6 +130,7 @@ function buildField(doc, baseId, field, labels = {}) {
     max,
     list,
     options,
+    disabled,
     value: min,
     timer: 0,
     syncing: false,
@@ -222,6 +232,7 @@ export function initTimeScroll(root, options = {}) {
   }
 
   function select(field, value) {
+    if (field.disabled) return;
     clearTimeout(field.timer);
     // La columna activa no se "asienta": su animación la reemplaza la nueva.
     for (const other of fields) {
@@ -237,6 +248,7 @@ export function initTimeScroll(root, options = {}) {
   }
 
   function onScroll(field) {
+    if (field.disabled) return;
     if (field.syncing) {
       if (Math.abs(field.list.scrollTop - field.targetTop) <= 2) {
         release(field);
@@ -259,6 +271,7 @@ export function initTimeScroll(root, options = {}) {
     add("wheel", interrupt, { passive: true });
     add("touchstart", interrupt, { passive: true });
     add("click", (event) => {
+      if (field.disabled) return;
       const option =
         event.target instanceof Element
           ? event.target.closest('[role="option"]')
@@ -270,7 +283,13 @@ export function initTimeScroll(root, options = {}) {
       field.list.focus({ preventScroll: true });
     });
     add("keydown", (event) => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+      if (
+        field.disabled ||
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      ) {
         return;
       }
       // Si el usuario acaba de desplazar con la rueda y aún no ha asentado,
@@ -282,6 +301,12 @@ export function initTimeScroll(root, options = {}) {
       const index = scrollIndex(field.value, field.min);
       let next;
       switch (event.key) {
+        case "Enter":
+        case " ":
+          // M3: Espacio o Enter activa el campo y confirma la opción activa.
+          event.preventDefault();
+          select(field, field.value);
+          return;
         case "ArrowDown":
         case "ArrowRight":
           next = index + 1;
@@ -338,9 +363,10 @@ export function initTimeScroll(root, options = {}) {
       return minuteField.value;
     },
     setTime(hours, minutes, config = {}) {
-      const hour12 = hours % 12 || 12;
-      if (hourField.value !== hour12) {
-        setSelected(hourField, hour12, { smooth: config.smooth });
+      const hourValue =
+        hourField.min === 0 ? hours : hours % 12 || 12;
+      if (hourField.value !== hourValue) {
+        setSelected(hourField, hourValue, { smooth: config.smooth });
       }
       if (minuteField.value !== minutes) {
         setSelected(minuteField, minutes, { smooth: config.smooth });
@@ -362,13 +388,19 @@ export function initTimeScroll(root, options = {}) {
         field.list.removeAttribute("role");
         field.list.removeAttribute("aria-label");
         field.list.removeAttribute("aria-activedescendant");
+        field.list.removeAttribute("aria-disabled");
         field.list.removeAttribute("tabindex");
+        field.field.removeAttribute("aria-disabled");
       }
       REGISTRY.delete(root);
     },
   };
 
-  setSelected(hourField, (options.hours ?? 0) % 12 || 12);
+  const initialHour =
+    hourField.min === 0
+      ? (options.hours ?? 0) % 24
+      : (options.hours ?? 0) % 12 || 12;
+  setSelected(hourField, initialHour);
   setSelected(minuteField, options.minutes ?? 0);
   REGISTRY.set(root, controller);
   return controller;

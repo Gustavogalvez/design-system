@@ -23,11 +23,13 @@ export interface TimePickerLabels {
   dialMinute?: string;
   toggleText?: string;
   toggleDial?: string;
+  toggleScroll?: string;
   /** Alias kebab-case aceptados por la opción en runtime. */
   "dial-hour"?: string;
   "dial-minute"?: string;
   "toggle-text"?: string;
   "toggle-dial"?: string;
+  "toggle-scroll"?: string;
 }
 
 export interface TimePickerOptions {

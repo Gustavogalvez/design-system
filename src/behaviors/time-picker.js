@@ -64,6 +64,7 @@ import { initTimeScroll } from "./time-scroll.js";
 
 const REGISTRY = new WeakMap();
 const MINUTE_STEP = 5;
+let uid = 0;
 
 const pad2 = (value) => String(value).padStart(2, "0");
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -161,6 +162,14 @@ export function initTimePicker(root, options = {}) {
   const output = root.querySelector("input[data-m3-time-picker-output]");
   const scrollRoot = root.querySelector("[data-m3-time-scroll]");
   const hasScroll = Boolean(scrollRoot);
+  const errorElement =
+    root.querySelector("[data-m3-time-picker-error]") ??
+    (root.nextElementSibling?.matches?.("[data-m3-time-picker-error]")
+      ? root.nextElementSibling
+      : null);
+  if (errorElement && !errorElement.id) {
+    errorElement.id = `m3-time-picker-error-${++uid}`;
+  }
 
   const initialValue =
     options.value ??
@@ -175,7 +184,9 @@ export function initTimePicker(root, options = {}) {
       ? "minute"
       : "hour";
   let view = hasScroll
-    ? "scroll"
+    ? (options.view ?? root.getAttribute("data-view")) === "input"
+      ? "input"
+      : "scroll"
     : (options.view ?? root.getAttribute("data-view")) === "input"
       ? "input"
       : "dial";
@@ -208,6 +219,7 @@ export function initTimePicker(root, options = {}) {
     "dial-minute": "dialMinute",
     "toggle-text": "toggleText",
     "toggle-dial": "toggleDial",
+    "toggle-scroll": "toggleScroll",
   };
   const configuredLabel = (key) =>
     options.labels?.[key] ??
@@ -222,6 +234,10 @@ export function initTimePicker(root, options = {}) {
     dialMinute: readLabel("dial-minute", "Esfera de minutos"),
     toggleText: readLabel("toggle-text", "Cambiar a entrada de texto"),
     toggleDial: readLabel("toggle-dial", "Cambiar a esfera de reloj"),
+    toggleScroll: readLabel(
+      "toggle-scroll",
+      "Cambiar a campos de desplazamiento",
+    ),
   };
   const explicit = {
     hour: Boolean(configuredLabel("hour")),
@@ -231,6 +247,7 @@ export function initTimePicker(root, options = {}) {
     dialMinute: Boolean(configuredLabel("dial-minute")),
     toggleText: Boolean(configuredLabel("toggle-text")),
     toggleDial: Boolean(configuredLabel("toggle-dial")),
+    toggleScroll: Boolean(configuredLabel("toggle-scroll")),
   };
   const initialText = (element) =>
     element?.getAttribute("aria-label")?.trim() ?? "";
@@ -257,14 +274,23 @@ export function initTimePicker(root, options = {}) {
   const defaultToggle = [
     "Cambiar a entrada de texto",
     "Cambiar a esfera de reloj",
+    "Cambiar a campos de desplazamiento",
   ];
   const customToggle =
     !explicit.toggleText &&
     !explicit.toggleDial &&
+    !explicit.toggleScroll &&
     initialToggle &&
     !defaultToggle.includes(initialToggle)
       ? initialToggle
       : null;
+  /* M3 etiqueta los números como «Hora 7 de 12» / «Minuto 30 de 60»; el
+     sufijo solo se añade con los prefijos por defecto en español para no
+     mezclar idiomas con etiquetas personalizadas. */
+  const hourSuffix =
+    !explicit.hour && hourPrefix === "Hora" ? " de 12" : "";
+  const minuteSuffix =
+    !explicit.minute && minutePrefix === "Minuto" ? " de 60" : "";
   const scrollLabels = {};
   if (configuredLabel("hour")) scrollLabels.hour = labels.hour;
   if (configuredLabel("minute")) scrollLabels.minute = labels.minute;
@@ -312,7 +338,10 @@ export function initTimePicker(root, options = {}) {
     if (hourButton) {
       hourButton.textContent = h;
       hourButton.setAttribute("aria-pressed", field === "hour" ? "true" : "false");
-      hourButton.setAttribute("aria-label", `${hourPrefix} ${h}`);
+      hourButton.setAttribute(
+        "aria-label",
+        `${hourPrefix} ${h}${hourSuffix}`,
+      );
     }
 
     if (minuteButton) {
@@ -321,7 +350,10 @@ export function initTimePicker(root, options = {}) {
         "aria-pressed",
         field === "minute" ? "true" : "false",
       );
-      minuteButton.setAttribute("aria-label", `${minutePrefix} ${m}`);
+      minuteButton.setAttribute(
+        "aria-label",
+        `${minutePrefix} ${m}${minuteSuffix}`,
+      );
     }
 
     if (hourInput && syncInputs && doc.activeElement !== hourInput) {
@@ -342,8 +374,8 @@ export function initTimePicker(root, options = {}) {
           ? 12
           : index;
       const label = isMinute
-        ? `${minutePrefix} ${pad2(value)}`
-        : `${hourPrefix} ${value}`;
+        ? `${minutePrefix} ${pad2(value)}${minuteSuffix}`
+        : `${hourPrefix} ${value}${hourSuffix}`;
       const text = isMinute ? pad2(value) : String(value);
 
       if (button.textContent !== text) button.textContent = text;
@@ -453,7 +485,9 @@ export function initTimePicker(root, options = {}) {
 
   function setView(next, { focus = true } = {}) {
     const value = hasScroll
-      ? "scroll"
+      ? next === "input"
+        ? "input"
+        : "scroll"
       : next === "input"
         ? "input"
         : "dial";
@@ -468,33 +502,42 @@ export function initTimePicker(root, options = {}) {
     root.setAttribute("data-view", value);
 
     if (toggle) {
-      toggle.setAttribute(
-        "aria-label",
-        customToggle ??
-          (value === "dial" ? labels.toggleText : labels.toggleDial),
-      );
+      let label;
+      if (hasScroll) {
+        label = value === "input" ? labels.toggleScroll : labels.toggleText;
+      } else {
+        label = value === "dial" ? labels.toggleText : labels.toggleDial;
+      }
+      toggle.setAttribute("aria-label", customToggle ?? label);
     }
 
     if (toggleIcon) {
-      toggleIcon.textContent = value === "dial" ? "keyboard" : "schedule";
+      let icon;
+      if (hasScroll) {
+        icon = value === "input" ? "touch_app" : "keyboard";
+      } else {
+        icon = value === "dial" ? "keyboard" : "schedule";
+      }
+      toggleIcon.textContent = icon;
     }
 
-    if (hasScroll) scrollController?.refresh();
+    if (hasScroll && value === "scroll") scrollController?.refresh();
 
     if (!focus) return;
 
-    if (hasScroll) {
-      scrollRoot
-      .querySelector("[data-m3-time-scroll-list]")
-      ?.focus({ preventScroll: true });
+    if (value === "input") {
+      (field === "minute" ? minuteInput : hourInput)?.focus();
       return;
     }
 
-    if (value === "input") {
-      (field === "minute" ? minuteInput : hourInput)?.focus();
-    } else {
-      focusNumber(activeIndex());
+    if (hasScroll) {
+      scrollRoot
+        .querySelector("[data-m3-time-scroll-list]")
+        ?.focus({ preventScroll: true });
+      return;
     }
+
+    focusNumber(activeIndex());
   }
 
   function readInput(input) {
@@ -533,7 +576,15 @@ export function initTimePicker(root, options = {}) {
     }
 
     if (target.closest("[data-m3-time-picker-toggle]")) {
-      setView(view === "dial" ? "input" : "dial");
+      setView(
+        hasScroll
+          ? view === "scroll"
+            ? "input"
+            : "scroll"
+          : view === "dial"
+            ? "input"
+            : "dial",
+      );
     }
   }
 
@@ -609,6 +660,32 @@ export function initTimePicker(root, options = {}) {
     ensureNumberVisible(number);
   }
 
+  function describedByWith(input, add) {
+    const current = (input.getAttribute("aria-describedby") ?? "")
+      .split(/\s+/)
+      .filter(Boolean);
+    const next = current.filter((token) => token !== errorElement?.id);
+    if (add && errorElement?.id) next.push(errorElement.id);
+    if (next.length) input.setAttribute("aria-describedby", next.join(" "));
+    else input.removeAttribute("aria-describedby");
+  }
+
+  /* Muestra el mensaje de error si algún campo está inválido y lo asocia al
+     campo con aria-describedby (M3: error debajo del picker). */
+  function syncError() {
+    const invalidInputs = [hourInput, minuteInput].filter(
+      (input) => input?.getAttribute("aria-invalid") === "true",
+    );
+    if (errorElement) errorElement.hidden = invalidInputs.length === 0;
+    for (const input of [hourInput, minuteInput]) {
+      if (!input) continue;
+      describedByWith(
+        input,
+        errorElement ? invalidInputs.includes(input) : false,
+      );
+    }
+  }
+
   function onInput(event) {
     const input = event.target;
     if (input !== hourInput && input !== minuteInput) return;
@@ -619,15 +696,18 @@ export function initTimePicker(root, options = {}) {
 
     if (value === null) {
       input.removeAttribute("aria-invalid");
+      syncError();
       return;
     }
 
     if (value < 0 || value > max) {
       input.setAttribute("aria-invalid", "true");
+      syncError();
       return;
     }
 
     input.removeAttribute("aria-invalid");
+    syncError();
 
     if (isHour) {
       if (state.hours === value) return;
@@ -653,6 +733,7 @@ export function initTimePicker(root, options = {}) {
 
     input.value = pad2(value);
     input.removeAttribute("aria-invalid");
+    syncError();
 
     if (isHour) {
       if (state.hours === value) {
@@ -751,6 +832,7 @@ export function initTimePicker(root, options = {}) {
 
   // Estado inicial sin evento: el consumidor aún no ha podido suscribirse.
   render({ emit: false, source: "init" });
+  syncError();
   setView(view, { focus: false });
 
   REGISTRY.set(root, controller);

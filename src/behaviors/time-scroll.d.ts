@@ -19,6 +19,7 @@ export function initTimeScroll(
   options?: {
     hours?: number;
     minutes?: number;
+    labels?: { hour?: string; minute?: string };
     onChange?: (detail: { hour: number; minute: number }) => void;
   },
 ): TimeScrollController;
