@@ -1,55 +1,72 @@
-/* Slider — M3 Expressive. Markup nativo: <input type="range">, sin JavaScript.
+/* Slider — M3 Expressive. Markup nativo: <input type="range">, sin JavaScript
+ * obligatorio (behavior opt-in en `src/behaviors/slider.js`).
  *
  * Geometría (tokens de componente del kit, `### Slider`, 55141:14255):
- *   talla   pista  asa        capa  target  icono
- *   XS       16    4 × 44      40    48      —
- *   S        24    4 × 44      40    48      —
- *   M        40    4 × 52      40    52      24
- *   L        56    4 × 68      40    68      24
- *   XL       96    4 × 108     40    108     32
+ *   talla   pista  radio  asa        capa  target  icono@padding
+ *   XS       16     8      4 × 44      40    48      —
+ *   S        24     8      4 × 44      40    48      —
+ *   M        40     12     4 × 52      40    52      24@6
+ *   L        56     16     4 × 68      40    68      24@6
+ *   XL       96     28     4 × 108     40    108     32@8
  *
  * El asa es una píldora de 4 dp de ancho (2 al pulsar), no un pomo de 20: el
  * kit no contiene ningún nodo de 20 en el set `Standard slider` (58008:10356).
  * Los 4 dp que sí aparecen son el ancho del asa, el stop de extremo y cada una
- * de las 11 marcas de `Show stops` (4 × 4). La pista tampoco mide 4: mide 16 en
- * XS, 24 en S, 40 en M, 56 en L y 96 en XL. La pista de 4 dp con pomo de 20 es
- * la del slider web anterior y rompería la familia de pistas (Progress usa los
- * mismos papeles secondary-container / primary).
+ * de las marcas de `Show stops` (4 × 4). La pista tampoco mide 4: mide 16 en
+ * XS, 24 en S, 40 en M, 56 en L y 96 en XL, con el radio M3 de cada talla.
+ * La pista de 4 dp con pomo de 20 es la del slider web anterior y rompería la
+ * familia de pistas (Progress usa los mismos papeles secondary-container /
+ * primary).
  *
  * Extras del kit que este archivo reproduce:
  *   - Indicador de valor de 48 × 44, radio full, `inverse-surface` /
  *     `inverse-on-surface`, 4 dp por encima del asa. Solo aparece al pulsar
  *     (el kit lo instancia en `State=Pressed`); aquí también con foco de
  *     teclado para no perder el valor al ajustarlo con flechas.
- *   - Marcas (`Show stops`, por defecto apagadas): 11 puntos de 4 × 4 a cada
- *     10 %, separados 4 dp de los extremos de la pista. Sobre la pista activa
- *     usan `on-primary`; sobre la inactiva, `on-secondary-container`.
+ *   - Marcas (`Show stops`, por defecto apagadas): 11 puntos de 4 × 4 cada
+ *     10 %, configurables con `--m3-slider-stops`, a 6 dp de los extremos.
+ *     Sobre la pista activa usan `on-primary`; sobre la inactiva,
+ *     `on-secondary-container`.
+ *   - Icono insertado en M/L/XL a 6/8 dp del inicio de la pista: el color
+ *     sigue al relleno con container queries (degradado recortado al glifo) y
+ *     no se pinta en centrada ni rango.
  *   - Variante centrada: el relleno nace en el 50 % y crece hacia el asa.
  *   - Variante de rango: dos `<input type="range">` superpuestos, pista activa
- *     entre ambos asas y topes en los dos extremos.
+ *     entre ambos asas y topes en los dos extremos; los rails no interceptan
+ *     el puntero y cada hueco se reduce solo al pulsar su asa.
  *
- * Movimiento: el ancho del handle es geometría y se declara con el spring
- * espacial fast (360 ms); su color, la opacidad de capa, anillo e indicador son
- * efectos fast (150 ms, sin rebote), igual que Switch, Checkbox y Radio.
- * Ninguna transición usa `all`. La pista no transiciona: el relleno sigue al
- * valor nativo y un fundido lo separaría del pomo durante el arrastre.
+ * Movimiento: el estrechado del asa es geometría y usa el spring espacial fast
+ * (360 ms) mediante `transform: scaleX` (Blink no interpola `width` en el
+ * pseudo-thumb); el ripple de la capa al pulsar también es geometría. Color,
+ * opacidad de capa, anillo e indicador son efectos fast (150 ms, sin rebote),
+ * igual que Switch, Checkbox y Radio. Ninguna transición usa `all`. La pista no
+ * transiciona: el relleno sigue al valor nativo y un fundido lo separaría del
+ * pomo durante el arrastre.
  *
  * El relleno activo, el asa dibujada y la posición de capa, anillo, indicador y
  * marcas se dibujan con --m3-slider-value (0–100, sin unidad), que el
  * consumidor sincroniza con `value`: CSS no puede leer el valor vivo de un
- * range. En el rango se usan --m3-slider-start y --m3-slider-end. Ver
- * docs/slider.md. */
+ * range. En el rango se usan --m3-slider-start y --m3-slider-end. El behavior
+ * opt-in sincroniza esas salidas, acota el cruce de asas, añade clic/arrastre
+ * en la pista del rango y `Space` + flechas. Contrato en `preview/slider.html`
+ * y en `src/behaviors/slider.js`. */
 
 .m3-slider {
   /* Escala de talla. Las propiedades derivadas se recalculan solas. */
   --_track: 16px; /* ActiveTrackHeight / InactiveTrackHeight, XS */
-  --_handle-w: 4px; /* HandleWidth */
+  /* Track shape M3: 8 en XS/S, 12 en M, 16 en L y 28 en XL (no píldora fija). */
+  --_track-radius: var(--md-sys-shape-corner-small);
+  --_handle-w: 4px; /* HandleWidth (caja nativa, base del recorrido) */
   --_handle-w-pressed: 2px; /* PressedHandleWidth */
+  --_handle-scale: 1; /* 0,5 al pulsar: el asa se estrecha sin mover el centro */
   --_handle-h: 44px; /* HandleHeight, XS */
   --_state-size: 40px; /* StateLayerSize */
   --_stop-size: 4px; /* StopIndicatorSize */
   --_icon-size: 0px; /* IconSize: el kit no dibuja icono en XS/S */
+  --_icon-padding: 0px; /* 6 en M/L y 8 en XL desde el inicio de la pista */
   --_gap: var(--space-1-5); /* ActiveHandleLeadingSpace / TrailingSpace */
+  /* Número de marcas de `Show stops`, repartidas por igual en la pista. */
+  --m3-slider-stops: 11;
   /* 18 = StateLayerSize / 2 − StopIndicatorSize / 2: la capa de 40 dp cabe
      entera dentro del target de 48 sin tocar el stop de 4. */
   --_padding: calc(var(--_state-size) / 2 - var(--_stop-size) / 2);
@@ -88,36 +105,45 @@
   color: var(--_on-text);
 }
 
-/* Tallas del kit. Solo cambian pista, alto del asa y tamaño del icono. */
+/* Tallas del kit. Cambian pista (alto y radio), alto del asa y tamaño/padding
+ * del icono; el ancho del asa y la capa de estado son comunes. */
 .m3-slider--small {
   --_track: 24px;
 }
 
 .m3-slider--medium {
   --_track: 40px;
+  --_track-radius: var(--md-sys-shape-corner-medium);
   --_handle-h: 52px;
   --_icon-size: 24px;
+  --_icon-padding: var(--space-1-5);
 }
 
 .m3-slider--large {
   --_track: 56px;
+  --_track-radius: var(--md-sys-shape-corner-large);
   --_handle-h: 68px;
   --_icon-size: 24px;
+  --_icon-padding: var(--space-1-5);
 }
 
 .m3-slider--xlarge {
   --_track: 96px;
+  --_track-radius: var(--md-sys-shape-corner-extra-large);
   --_handle-h: 108px;
   --_icon-size: 32px;
+  --_icon-padding: var(--space-2);
 }
 
 /* --- Etiqueta y valor visible --------------------------------------------- */
 
 .m3-slider__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
+  row-gap: var(--space-1);
 }
 
 .m3-slider__label,
@@ -134,6 +160,7 @@
 }
 
 .m3-slider__value {
+  margin-inline-start: auto;
   color: var(--_muted);
   font-variant-numeric: tabular-nums;
   text-align: end;
@@ -162,25 +189,43 @@
   color: var(--_icon-color, var(--_stop));
 }
 
-/* Variante del kit: icono de 24/32 dp dentro de la pista, a 8 dp del inicio y
- * centrado. El color pasa de on-secondary-container a on-primary cuando el
- * relleno activo lo alcanza (el kit lo cambia en cada variante de `Value`). */
+/* Variante del kit: icono de 24/32 dp dentro de la pista, a 6 dp del inicio en
+ * M/L y 8 dp en XL (tras el sangrado de 18 dp), centrado en la pista. El color
+ * pasa de on-secondary-container a on-primary cuando el relleno activo alcanza
+ * el icono. El umbral de respaldo (4–14 %) no conoce el ancho del rail; con
+ * container queries se calcula la posición real del final del relleno. */
 .m3-slider__icon--inset {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: calc(var(--_padding) + 8px);
+  inset-inline-start: calc(var(--_padding) + var(--_icon-padding));
   inline-size: var(--_icon-size);
   block-size: var(--_icon-size);
   margin-block-start: calc(var(--_icon-size) / -2);
   font-size: var(--_icon-size);
   overflow: hidden;
   pointer-events: none;
+  --_icon-active-start: 4;
+  --_icon-active-band: 10;
+  --_icon-fill: clamp(
+    0%,
+    calc(
+      (var(--m3-slider-value, 50) - var(--_icon-active-start)) * 100% /
+        var(--_icon-active-band)
+    ),
+    100%
+  );
   color: color-mix(
     in oklab,
-    var(--md-sys-color-on-primary)
-      clamp(0%, calc((var(--m3-slider-value, 50) - 4) * 10%), 100%),
+    var(--md-sys-color-on-primary) var(--_icon-fill),
     var(--_stop)
   );
+}
+
+/* El icono insertado es exclusivo del slider estándar en M/L/XL. En centrada
+ * y rango haría ambiguo dónde empieza la escala, así que no se pinta. */
+.m3-slider--centered .m3-slider__icon--inset,
+.m3-slider--range .m3-slider__icon--inset {
+  display: none;
 }
 
 /* --- Pista y control ------------------------------------------------------ */
@@ -189,6 +234,8 @@
   position: relative;
   flex: 1;
   min-inline-size: 0;
+  /* Las unidades cqw del umbral del icono se resuelven contra el rail. */
+  container-type: inline-size;
 
   /* Valor del control en el sistema de la fila (incluye el padding de 18). */
   --_value: var(--m3-slider-value, 50);
@@ -218,16 +265,56 @@
   initial-value: 100;
 }
 
+@property --m3-slider-stops {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 11;
+}
+
+/* Con contenedores de consulta el cambio de color sigue la geometría real del
+ * relleno: el límite se calcula en píxeles dentro del icono (ancho del rail
+ * menos sangrado y asa, por el valor), y el glifo se pinta con un degradado
+ * recortado a su texto. Sin división de longitudes (no fiable en todos los
+ * motores) y sin color-mix dependiente de cqw; si no hay soporte queda la
+ * mezcla de respaldo 4–14 %. */
+@supports (width: 1cqw) {
+  .m3-slider__icon--inset {
+    --_icon-fill-end: calc(
+      (100cqw - 2 * var(--_padding) - var(--_handle-w)) *
+        var(--m3-slider-value, 50) / 100 -
+        var(--_gap) - var(--_icon-padding)
+    );
+    color: transparent;
+    background-image: linear-gradient(
+      to right,
+      var(--md-sys-color-on-primary) var(--_icon-fill-end),
+      var(--_stop) var(--_icon-fill-end)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .m3-slider__icon--inset:dir(rtl) {
+    background-image: linear-gradient(
+      to left,
+      var(--md-sys-color-on-primary) var(--_icon-fill-end),
+      var(--_stop) var(--_icon-fill-end)
+    );
+  }
+}
+
 .m3-slider__input {
   /* Sistema de la pista (el 100 % es el ancho de la pista, no el del rail).
-     Se define en el input para que :active pueda cambiar el ancho del asa sin
-     tocar la capa de estado, que se centra con --_center en el rail. */
+     Se define en el input para que el asa pulsada reduzca solo su ancho
+     pintado sin mover el centro que comparten relleno, capa e indicador. */
+  --_handle-visual-w: calc(var(--_handle-w) * var(--_handle-scale, 1));
   --_track-center: calc(
     var(--_handle-w) / 2 +
       (100% - var(--_handle-w)) * var(--m3-slider-value, 50) / 100
   );
-  /* Mitad del asa + hueco de 6. Al pulsar el asa mide 2 y el hueco sigue en 6. */
-  --_gap-current: calc(var(--_gap) + var(--_handle-w) / 2);
+  /* Mitad del asa pintada + hueco de 6. Al pulsar el asa mide 2 y el hueco
+   * total baja de 16 a 14 dp como publican los tokens. */
+  --_gap-current: calc(var(--_gap) + var(--_handle-visual-w) / 2);
   /* Relleno activo y pista inactiva. En la variante centrada se reescriben. */
   --_fill-start: 0px;
   --_fill-end: clamp(
@@ -272,11 +359,11 @@
   cursor: pointer;
 }
 
-/* Al pulsar, el asa baja a 2 dp (PressedHandleWidth). El ancho lo leen el pomo
- * y el hueco del relleno, así que el hueco total pasa de 16 a 14 dp como
- * publican los tokens, sin reglas paralelas. */
+/* Al pulsar, el asa baja a 2 dp (PressedHandleWidth). El ancho nativo queda en
+ * 4 para que el centro óptico no salte; el asa pintada se escala a scaleX(0,5)
+ * y el hueco del relleno lee --_handle-visual-w (16 → 14 dp). */
 .m3-slider__input:not(:disabled):active {
-  --_handle-w: var(--_handle-w-pressed);
+  --_handle-scale: 0.5;
 }
 
 /* FocusHandleWidth (2 dp) no se aplica en web: el anillo ya comunica el foco y
@@ -290,7 +377,7 @@
    centrada). El hueco entre activo e inactivo deja ver el fondo. */
 .m3-slider__input::-webkit-slider-runnable-track {
   block-size: var(--_track);
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--_track-radius);
   background-color: transparent;
   background-image:
     linear-gradient(
@@ -324,13 +411,12 @@
   border: 0;
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--_handle);
-  /* El ancho es geometría → spring espacial fast; el color es un efecto →
-   * effects fast, a la velocidad de los demás controles pequeños. Blink no
-   * ejecuta transiciones en este pseudo UA (medido: 4→2 en el primer
-   * fotograma, sin eventos de transición), así que allí el morph es
-   * instantáneo; la declaración queda para los motores que sí interpolan. */
+  /* El estrechado es geometría → spring espacial fast; el color es un efecto
+   * → effects fast. Se anima transform (no width): Blink no interpola el
+   * ancho de este pseudo UA, pero sí scaleX, y el centro no se desplaza. */
+  transform: scaleX(var(--_handle-scale, 1));
   transition:
-    width var(--md-sys-motion-spatial-fast),
+    transform var(--md-sys-motion-spatial-fast),
     background-color var(--md-sys-motion-effects-fast);
 }
 
@@ -358,29 +444,55 @@
 
 /* Firefox: la pista y el progreso son elementos separados; el progreso
    sigue al valor solo, así que allí no hace falta --m3-slider-value. La
-   variante centrada y el rango no usan ::-moz-range-progress. */
+   pista inactiva arranca tras el hueco del asa (--_rest-b-start) y el
+   progreso recorta su final con --_gap-current: así el hueco de 6 dp a cada
+   lado del asa se reproduce también en este motor. */
 .m3-slider__input::-moz-range-track {
   block-size: var(--_track);
-  border-radius: var(--md-sys-shape-corner-full);
-  background-color: var(--_track-inactive);
-  background-image: radial-gradient(
-    circle,
-    var(--_stop-color) 0 2px,
-    transparent 2px
-  );
+  border-radius: var(--_track-radius);
+  background-color: transparent;
+  background-image:
+    radial-gradient(circle, var(--_stop-color) 0 2px, transparent 2px),
+    linear-gradient(
+      to right,
+      transparent 0 var(--_rest-b-start),
+      var(--_track-inactive) var(--_rest-b-start)
+    );
   background-repeat: no-repeat;
-  background-size: 4px 4px;
-  background-position: calc(100% - 4px) 50%;
+  background-size: 4px 4px, 100% 100%;
+  background-position: calc(100% - 4px) 50%, 0 0;
 }
 
 .m3-slider__input:dir(rtl)::-moz-range-track {
-  background-position: 4px 50%;
+  background-image:
+    radial-gradient(circle, var(--_stop-color) 0 2px, transparent 2px),
+    linear-gradient(
+      to left,
+      transparent 0 var(--_rest-b-start),
+      var(--_track-inactive) var(--_rest-b-start)
+    );
+  background-position: 4px 50%, 0 0;
 }
 
 .m3-slider__input::-moz-range-progress {
   block-size: var(--_track);
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--_track-active);
+  /* Solo las esquinas exteriores del inicio lógico siguen el radio de pista;
+   * el corte junto al hueco del asa es recto, como en WebKit. */
+  border-radius: var(--_track-radius) 0 0 var(--_track-radius);
+  background: linear-gradient(
+    to right,
+    var(--_track-active) 0 calc(100% - var(--_gap-current)),
+    transparent calc(100% - var(--_gap-current))
+  );
+}
+
+.m3-slider__input:dir(rtl)::-moz-range-progress {
+  border-radius: 0 var(--_track-radius) var(--_track-radius) 0;
+  background: linear-gradient(
+    to left,
+    var(--_track-active) 0 calc(100% - var(--_gap-current)),
+    transparent calc(100% - var(--_gap-current))
+  );
 }
 
 .m3-slider__input::-moz-range-thumb {
@@ -389,10 +501,11 @@
   border: 0;
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--_handle);
-  /* Mismo par de springs que WebKit: el handle se estrecha al pulsar y el
-   * color no rebota. */
+  /* Mismo par de springs que WebKit: el asa se estrecha al pulsar con
+   * scaleX y el color no rebota. */
+  transform: scaleX(var(--_handle-scale, 1));
   transition:
-    width var(--md-sys-motion-spatial-fast),
+    transform var(--md-sys-motion-spatial-fast),
     background-color var(--md-sys-motion-effects-fast);
 }
 
@@ -496,8 +609,13 @@
   grid-area: 1 / 1;
 }
 
+/* Los rails del rango se superponen en la misma celda: si el de arriba
+ * capturase el puntero, el asa de abajo no se podría arrastrar. Con
+ * `pointer-events: none` en el rail (y sus capas) solo responden los thumbs
+ * nativos (`pointer-events: auto`) y el contenedor para el clic en pista. */
 .m3-slider__range .m3-slider__rail {
   position: relative;
+  pointer-events: none;
 }
 
 .m3-slider__rail--start {
@@ -517,7 +635,7 @@
   z-index: 0;
   block-size: var(--_track);
   margin-block-start: calc(var(--_track) / -2);
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--_track-radius);
   overflow: hidden;
   pointer-events: none;
 
@@ -529,11 +647,13 @@
     var(--_handle-w) / 2 +
       (100% - var(--_handle-w)) * var(--m3-slider-end, 100) / 100
   );
-  --_gap-current: calc(var(--_gap) + var(--_handle-w) / 2);
-  --_in-a-end: clamp(0px, calc(var(--_start) - var(--_gap-current)), 100%);
-  --_fill-a: clamp(0px, calc(var(--_start) + var(--_gap-current)), 100%);
-  --_fill-b: clamp(0px, calc(var(--_end) - var(--_gap-current)), 100%);
-  --_in-b-start: clamp(0px, calc(var(--_end) + var(--_gap-current)), 100%);
+  /* Cada asa tiene su hueco: al pulsar solo el de esa asa baja a 2 dp. */
+  --_gap-start: calc(var(--_gap) + var(--_handle-w) / 2);
+  --_gap-end: calc(var(--_gap) + var(--_handle-w) / 2);
+  --_in-a-end: clamp(0px, calc(var(--_start) - var(--_gap-start)), 100%);
+  --_fill-a: clamp(0px, calc(var(--_start) + var(--_gap-start)), 100%);
+  --_fill-b: clamp(0px, calc(var(--_end) - var(--_gap-end)), 100%);
+  --_in-b-start: clamp(0px, calc(var(--_end) + var(--_gap-end)), 100%);
   --_stop-left-alpha: clamp(
     0,
     calc(var(--m3-slider-start, 0) / 5),
@@ -586,6 +706,16 @@
   background-position: 0 0, calc(100% - 4px) 50%, 4px 50%;
 }
 
+/* Pulsado en rango: el asa activa mide 2 dp y solo su hueco baja a 7 px de
+ * radio (6 de gap + 1 de media asa), igual que el slider simple. */
+.m3-slider--range:has(.m3-slider__input--start:not(:disabled):active) .m3-slider__track {
+  --_gap-start: calc(var(--_gap) + var(--_handle-w-pressed) / 2);
+}
+
+.m3-slider--range:has(.m3-slider__input--end:not(:disabled):active) .m3-slider__track {
+  --_gap-end: calc(var(--_gap) + var(--_handle-w-pressed) / 2);
+}
+
 /* Los inputs del rango no pintan pista: la combinada está encima. */
 .m3-slider--range .m3-slider__input {
   pointer-events: none;
@@ -614,22 +744,25 @@
 
 /* --- Marcas (Show stops) -------------------------------------------------- */
 
-/* 11 puntos de 4 dp cada 10 %, a 6 dp de cada extremo de la pista. La capa de
- * abajo los pinta todos en `on-secondary-container`; la de arriba repinta en
- * `on-primary` el tramo activo. El punto bajo el asa queda tapado por el asa. */
+/* Marcas de `Show stops` (11 por defecto, repartidas por igual entre 6 dp de
+ * cada extremo con --m3-slider-stops). La capa de abajo las pinta todas en
+ * `on-secondary-container`; la de arriba repinta en `on-primary` el tramo
+ * activo. El hueco bajo cada asa mide el ancho del asa, no el gap entero. */
 .m3-slider__ticks {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
 
+  --_stops-intervals: max(1, var(--m3-slider-stops, 11) - 1);
   --_ticks-active-start: 0px;
   --_ticks-active-end: calc(var(--_center, 100%) - var(--_handle-w) / 2);
   /* Dos huecos (uno por asa) que la capa inactiva no debe pintar: si un punto
    * cae bajo el asa, se vería por encima porque las marcas van después del
    * input. El rango usa los dos; el slider simple, solo el primero. */
-  --_hole-a-start: calc(var(--_center, 100%) - var(--_gap));
-  --_hole-a-end: calc(var(--_center, 100%) + var(--_gap));
+  --_hole-half: calc(var(--_handle-w) / 2 + 0.5px);
+  --_hole-a-start: calc(var(--_center, 100%) - var(--_hole-half));
+  --_hole-a-end: calc(var(--_center, 100%) + var(--_hole-half));
   --_hole-b-start: 100%;
   --_hole-b-end: 100%;
 }
@@ -644,9 +777,9 @@
     var(--_stop) 0 2px,
     transparent 2px
   );
-  /* 10 huecos entre 11 puntos; el primero arranca a 22 px (18 de padding +
-     4 de margen) y el último termina a 22 del borde. */
-  background-size: calc((100% - 48px) / 10) 4px;
+  /* Huecos entre marcas; el primero arranca a 22 px (18 de padding + 4 de
+     margen) y el último termina a 22 del borde. */
+  background-size: calc((100% - 48px) / var(--_stops-intervals)) 4px;
   background-position: 22px 50%;
   background-repeat: repeat-x;
   -webkit-mask-image: linear-gradient(
@@ -721,10 +854,10 @@
   --_ticks-active-end: calc(
     var(--_end-center) - var(--_handle-w) / 2
   );
-  --_hole-a-start: calc(var(--_start-center) - var(--_gap));
-  --_hole-a-end: calc(var(--_start-center) + var(--_gap));
-  --_hole-b-start: calc(var(--_end-center) - var(--_gap));
-  --_hole-b-end: calc(var(--_end-center) + var(--_gap));
+  --_hole-a-start: calc(var(--_start-center) - var(--_hole-half));
+  --_hole-a-end: calc(var(--_start-center) + var(--_hole-half));
+  --_hole-b-start: calc(var(--_end-center) - var(--_hole-half));
+  --_hole-b-end: calc(var(--_end-center) + var(--_hole-half));
 }
 
 /* --- Indicador de valor --------------------------------------------------- */
@@ -837,6 +970,19 @@
 
 .m3-slider__input:not(:disabled):active ~ .m3-slider__state {
   opacity: var(--state-dragged);
+  /* Ripple de pulsado: la capa de 40 dp nace al 50 % y se expande con el
+   * spring espacial fast; al soltar se desvanece con effects-fast. */
+  animation: m3-slider-ripple var(--md-sys-motion-spatial-fast);
+}
+
+@keyframes m3-slider-ripple {
+  from {
+    scale: 0.5;
+  }
+
+  to {
+    scale: 1;
+  }
 }
 
 .m3-slider__rail:has(.m3-slider__input:not(:disabled):focus-visible)::after {
@@ -898,6 +1044,7 @@
 
 .m3-slider:has(.m3-slider__input:disabled) .m3-slider__icon--inset {
   color: var(--_disabled-38);
+  background-image: none;
 }
 
 .m3-slider--range:has(.m3-slider__input:disabled) .m3-slider__track {
@@ -926,11 +1073,14 @@
    * 18/20 px; el pomo nativo, sin padding, recorre todo el ancho. Se apagan y
    * el foco lo dibuja el sistema sobre el control completo. En el rango se
    * apaga también la pista combinada y cada input recupera la suya. */
-  .m3-slider__state,
-  .m3-slider__bubble,
-  .m3-slider__ticks,
-  .m3-slider__icon,
-  .m3-slider__rail::after {
+  /* Selector con suficiente especificidad para ganar a utilidades de fuente
+   * externas (p. ej. `.material-symbols-outlined { display: inline-block }`)
+   * que se cargan después del componente. */
+  .m3-slider .m3-slider__state,
+  .m3-slider .m3-slider__bubble,
+  .m3-slider .m3-slider__ticks,
+  .m3-slider .m3-slider__icon,
+  .m3-slider .m3-slider__rail::after {
     display: none;
   }
 
@@ -975,8 +1125,8 @@
 
 /* base.css recorta `*::before/::after`, pero no alcanza los pseudoelementos
  * del motor (::-webkit-slider-thumb, ::-moz-range-thumb): sin esto el handle
- * seguía declarando 350 ms. La capa, el anillo, el indicador y las marcas se
- * apagan también para que el cambio de estado sea instantáneo. */
+ * seguía declarando 350 ms. La capa, el anillo y el indicador quedan sin
+ * transición, y el ripple de pulsado sin animación. */
 @media (prefers-reduced-motion: reduce) {
   /* En reglas separadas: un selector de otro motor invalida todo el grupo y
    * el bloque entero se descartaba, así que el handle seguía con 350 ms. */
@@ -992,5 +1142,9 @@
   .m3-slider__bubble,
   .m3-slider__rail::after {
     transition: none;
+  }
+
+  .m3-slider__input:not(:disabled):active ~ .m3-slider__state {
+    animation: none;
   }
 }
