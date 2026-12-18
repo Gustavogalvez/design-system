@@ -431,14 +431,26 @@ test("DOM Tabs: estados, foco, contraste y reduced-motion", async (t) => {
 
   // prefers-reduced-motion: también el spring del indicador se apaga.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const motion = await page.evaluate(() => {
+  const motion = await page.evaluate(async () => {
     const indicator = document.querySelector(".m3-tabs__indicator");
     const scroller = document.querySelector(".m3-tabs__scroller");
-    return {
+    const read = () => ({
       indicator: getComputedStyle(indicator, "::before").transitionProperty,
       label: getComputedStyle(document.querySelector(".m3-tabs__label")).transitionProperty,
       scroll: getComputedStyle(scroller).scrollBehavior,
-    };
+    });
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      const value = read();
+      if (
+        value.indicator === "none" &&
+        value.label === "none" &&
+        value.scroll === "auto"
+      ) {
+        return value;
+      }
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    return read();
   });
   assert.equal(motion.indicator, "none");
   assert.equal(motion.label, "none");
@@ -446,16 +458,31 @@ test("DOM Tabs: estados, foco, contraste y reduced-motion", async (t) => {
 
   // forced-colors: el divisor no suma altura (48/64) y el foco queda dentro.
   await page.emulateMedia({ reducedMotion: "no-preference", forcedColors: "active" });
-  const forced = await page.evaluate(() => {
+  const forced = await page.evaluate(async () => {
     const scroller = document.querySelector("#primary .m3-tabs__scroller");
     const tabEl = document.querySelector("#primary .m3-tabs__tab");
-    const style = getComputedStyle(scroller);
-    return {
-      scrollerHeight: scroller.getBoundingClientRect().height,
-      tabHeight: tabEl.getBoundingClientRect().height,
-      shadow: style.boxShadow,
-      focusOffset: getComputedStyle(document.querySelector("#p-active")).outlineOffset,
+    const read = () => {
+      const style = getComputedStyle(scroller);
+      return {
+        scrollerHeight: scroller.getBoundingClientRect().height,
+        tabHeight: tabEl.getBoundingClientRect().height,
+        shadow: style.boxShadow,
+        focusOffset: getComputedStyle(document.querySelector("#p-active")).outlineOffset,
+      };
     };
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      const value = read();
+      if (
+        value.scrollerHeight === 48 &&
+        value.tabHeight === 48 &&
+        /inset/.test(value.shadow) &&
+        value.focusOffset === "-3px"
+      ) {
+        return value;
+      }
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    return read();
   });
   assert.equal(forced.scrollerHeight, 48);
   assert.equal(forced.tabHeight, 48);

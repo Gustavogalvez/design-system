@@ -271,6 +271,10 @@ export function initSnackbar(root, options = {}) {
       instance.isExiting = false;
       instance.remaining = item.timeout;
       instance.returnFocus = item.returnFocus ?? null;
+      /* Recalibra el foco real: una pausa anterior (o un focusin sintético)
+         no debe impedir que arranque el temporizador de esta snackbar. */
+      const focused = doc.activeElement;
+      instance.focusInside = Boolean(focused && bar.contains(focused));
 
       /* Fuerza una mutación aunque el texto se repita: algunos lectores no
          vuelven a anunciar un cambio que no altera el DOM. */
