@@ -216,7 +216,7 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **485/485**; Playwright → **650** en Chromium/Firefox/WebKit (15 capturas + 284 + 124 + 227); `test:ci` 635 (4 omitidos) y `test:visual` 299. Tamaño: CSS 224,1/240 KiB · JS 111,8/116 KiB · npm 436,7/450 KiB · 1693,6/1792 KiB (113 ficheros).
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **485/485**; Playwright → **650** en Chromium/Firefox/WebKit (15 capturas + 284 + 124 + 227); `test:ci` 635 (4 omitidos) y `test:visual` 299. Tamaño: CSS 224,1/240 KiB · JS 111,8/116 KiB · npm 436,8/450 KiB · 1693,8/1792 KiB (113 ficheros).
 - CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (635: comportamiento, axe y overlays en Chromium; axe y móvil en WebKit; comportamiento y scroll/drag en Firefox y WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.

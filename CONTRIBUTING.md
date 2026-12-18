@@ -69,7 +69,9 @@ npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
   oscuro frente a `prefers-color-scheme`, contenedores retonados, 16 duraciones,
   curvas spring y fallback, espaciado en `px`, tipografía por rol e idioma,
   variantes de icono, button group, wavy, formas, ejes variables, time scroll
-  y las guardas de previews/galería.
+  y las guardas de previews/galería. Incluye pruebas DOM que lanzan Chromium de
+  Playwright: se omiten si no hay ejecutable local (`npx playwright install
+  chromium`) y el job unitario de CI instala Chromium para ejecutarlas.
 - **`validate:html`**: `html-validate` sobre las 48 páginas. Quedan activas las
   reglas de estructura, referencias y accesibilidad; se desactivan las de estilo
   (`void-style`, `doctype-style`, `no-inline-style`, `no-trailing-whitespace`),

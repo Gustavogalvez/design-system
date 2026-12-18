@@ -97,6 +97,9 @@ y versionado [SemVer](https://semver.org/lang/es/).
 - Snapshots `chromium-visual` regenerados para los cambios de CSS/previews.
 - `tests/visual/tooltip-touch.spec.mjs` espera a que el scroll suave termine
   antes de calcular el objetivo del toque.
+- Las pruebas DOM de `npm test` omiten sus casos con Chromium si Playwright no
+  tiene navegador instalado (`tests/_chromium-test.mjs`); el job unitario de CI
+  instala Chromium para ejecutarlas.
 
 ### Corregido
 
@@ -151,7 +154,7 @@ y versionado [SemVer](https://semver.org/lang/es/).
 - `npm test` → 485/485; `npm run test:ci` → 631 pasan, 4 omitidos (635);
   `npm run test:visual` → 15 capturas + 284 Chromium (299); `lint:js`,
   `lint:css`, `validate:html` (9 warnings) y `size` (CSS 224,1/240 KiB ·
-  JS 111,8/116 KiB · npm 436,7/450 KiB · 1693,6/1792 KiB · 113 ficheros) en
+  JS 111,8/116 KiB · npm 436,8/450 KiB · 1693,8/1792 KiB · 113 ficheros) en
   verde; guías de `design-system-docs/components/` sincronizadas.
 
 ## 0.23.0 — 2026-12-17

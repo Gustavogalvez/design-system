@@ -5,6 +5,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
 import { chromium } from "@playwright/test";
+import { createBrowserTest, hasChromium } from "./_chromium-test.mjs";
+
+const browserTest = createBrowserTest(test);
 
 const read = (file) =>
   readFileSyncCompat(file);
@@ -188,7 +191,7 @@ before(async () => {
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   base = `http://127.0.0.1:${server.address().port}`;
-  browser = await chromium.launch();
+  if (hasChromium()) browser = await chromium.launch();
 });
 
 after(async () => {
@@ -247,7 +250,7 @@ const BOTTOM_FIXTURE = `
   </div>
 `;
 
-test("bottom sheet: el arrastre abajo desde la replegada cierra y devuelve foco", async (t) => {
+browserTest("bottom sheet: el arrastre abajo desde la replegada cierra y devuelve foco", async (t) => {
   const page = await openFixture(t, BOTTOM_FIXTURE);
   await page.evaluate(async () => {
     const { initBottomSheet } = await import("/src/behaviors/bottom-sheet.js");
@@ -356,7 +359,7 @@ test("bottom sheet: el arrastre abajo desde la replegada cierra y devuelve foco"
   );
 });
 
-test("bottom sheet: desde expandida un arrastre abajo colapsa primero, no cierra", async (t) => {
+browserTest("bottom sheet: desde expandida un arrastre abajo colapsa primero, no cierra", async (t) => {
   const page = await openFixture(t, BOTTOM_FIXTURE);
   await page.evaluate(async () => {
     const { initBottomSheet } = await import("/src/behaviors/bottom-sheet.js");
@@ -434,7 +437,7 @@ const SIDE_FIXTURE = `
   </div>
 `;
 
-test("side sheet: detached mide 16 px de margen, radio 16 e inertiza el fondo", async (t) => {
+browserTest("side sheet: detached mide 16 px de margen, radio 16 e inertiza el fondo", async (t) => {
   const page = await openFixture(t, SIDE_FIXTURE);
   await page.evaluate(async () => {
     const { initSideSheet } = await import("/src/behaviors/side-sheet.js");
@@ -557,7 +560,7 @@ const RTL_SIDE_FIXTURE = `
   </div>
 `;
 
-test("side sheet: detached RTL conserva contorno completo y sale fuera del viewport", async (t) => {
+browserTest("side sheet: detached RTL conserva contorno completo y sale fuera del viewport", async (t) => {
   const page = await openFixture(t, RTL_SIDE_FIXTURE);
   const standard = await page.evaluate(() => {
     const sheet = document.querySelector("#rtl-shell .m3-side-sheet--standard");
@@ -683,7 +686,7 @@ const STACK_FIXTURE = `
   </div>
 `;
 
-test("overlays apilados: bottom + side comparten el contador de inert del fondo", async (t) => {
+browserTest("overlays apilados: bottom + side comparten el contador de inert del fondo", async (t) => {
   const page = await openFixture(t, STACK_FIXTURE);
   const opened = await page.evaluate(async () => {
     const [{ initBottomSheet }, { initSideSheet }] = await Promise.all([
@@ -745,7 +748,7 @@ test("overlays apilados: bottom + side comparten el contador de inert del fondo"
   });
 });
 
-test("overlays apilados: Escape y Tab atienden solo a la capa superior", async (t) => {
+browserTest("overlays apilados: Escape y Tab atienden solo a la capa superior", async (t) => {
   const page = await openFixture(t, STACK_FIXTURE);
   await page.evaluate(async () => {
     const [{ initBottomSheet }, { initSideSheet }] = await Promise.all([
@@ -809,7 +812,7 @@ test("overlays apilados: Escape y Tab atienden solo a la capa superior", async (
   );
 });
 
-test("inert del fondo no alcanza un dialog modal ni la región de snackbar", async (t) => {
+browserTest("inert del fondo no alcanza un dialog modal ni la región de snackbar", async (t) => {
   const page = await openFixture(
     t,
     `${BOTTOM_FIXTURE}
@@ -914,7 +917,7 @@ test("inert del fondo no alcanza un dialog modal ni la región de snackbar", asy
   assert.deepEqual(afterSnackbarEscape, { visible: false, sheetOpen: true });
 });
 
-test("bottom sheet nacida abierta reclama el foco y el scope raíz se inicializa", async (t) => {
+browserTest("bottom sheet nacida abierta reclama el foco y el scope raíz se inicializa", async (t) => {
   const fixture = BOTTOM_FIXTURE.replace(
     'class="m3-bottom-sheet-container" id="sheet"',
     'class="m3-bottom-sheet-container m3-bottom-sheet-container--open" id="sheet-open"',

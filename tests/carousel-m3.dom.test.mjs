@@ -3,8 +3,11 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { after, before, test } from "node:test";
+import { after, before, test as nodeTest } from "node:test";
 import { chromium } from "@playwright/test";
+import { createBrowserTest, hasChromium } from "./_chromium-test.mjs";
+
+const test = createBrowserTest(nodeTest);
 
 const rootDir = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const fixtures = new Map();
@@ -47,7 +50,7 @@ before(async () => {
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   base = `http://127.0.0.1:${server.address().port}`;
-  browser = await chromium.launch();
+  if (hasChromium()) browser = await chromium.launch();
 });
 
 after(async () => {
