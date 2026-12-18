@@ -390,6 +390,273 @@
       </section>
 
       <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Expresivo M3 (2026)</h2>
+        <p class="m3-type-body-medium muted">
+          <code>--expressive</code> es un preset opt-in con radio 16 en las
+          cuatro esquinas, filled en <code>surface-container</code> sin
+          indicador activo, etiqueta de foco en
+          <code>on-surface-variant</code>, capas de estado (hover 8 %, foco
+          10 %), apoyo a 2 y filled en error con
+          <code>error-container</code>.
+        </p>
+        <div class="fields">
+          <div class="m3-field m3-field--expressive">
+            <div class="m3-field__control">
+              <input type="text" class="m3-field__input" id="exp-m3-outline" placeholder=" " />
+              <label class="m3-field__label" for="exp-m3-outline">Nombre</label>
+            </div>
+          </div>
+
+          <div class="m3-field m3-field--expressive">
+            <div class="m3-field__control">
+              <input
+                type="text"
+                class="m3-field__input"
+                id="exp-m3-outline-valor"
+                placeholder=" "
+                value="Gustavo Gálvez"
+                aria-describedby="exp-m3-outline-valor-support"
+              />
+              <label class="m3-field__label" for="exp-m3-outline-valor">Nombre</label>
+            </div>
+            <p class="m3-field__support" id="exp-m3-outline-valor-support">
+              Outlined expresivo con radio 16.
+            </p>
+          </div>
+
+          <div class="m3-field m3-field--filled m3-field--expressive">
+            <div class="m3-field__control">
+              <input type="email" class="m3-field__input" id="exp-m3-filled" placeholder=" " />
+              <label class="m3-field__label" for="exp-m3-filled">Correo</label>
+            </div>
+          </div>
+
+          <div class="m3-field m3-field--filled m3-field--expressive">
+            <div class="m3-field__control">
+              <input
+                type="email"
+                class="m3-field__input"
+                id="exp-m3-filled-valor"
+                placeholder=" "
+                value="ejemplo@dominio.test"
+                aria-describedby="exp-m3-filled-valor-support"
+              />
+              <label class="m3-field__label" for="exp-m3-filled-valor">Correo</label>
+            </div>
+            <p class="m3-field__support" id="exp-m3-filled-valor-support">
+              Filled expresivo en surface-container.
+            </p>
+          </div>
+
+          <div class="m3-field m3-field--expressive m3-field--error">
+            <div class="m3-field__control">
+              <input
+                type="email"
+                class="m3-field__input"
+                id="exp-m3-outline-error"
+                placeholder=" "
+                value="sin-arroba"
+                aria-invalid="true"
+                aria-describedby="exp-m3-outline-error-support"
+              />
+              <label class="m3-field__label" for="exp-m3-outline-error">Correo</label>
+            </div>
+            <p class="m3-field__support" id="exp-m3-outline-error-support">
+              Falta el arroba en la dirección.
+            </p>
+          </div>
+
+          <div class="m3-field m3-field--filled m3-field--expressive m3-field--error">
+            <div class="m3-field__control">
+              <input
+                type="email"
+                class="m3-field__input"
+                id="exp-m3-filled-error"
+                placeholder=" "
+                value="sin-arroba"
+                aria-invalid="true"
+                aria-describedby="exp-m3-filled-error-support"
+              />
+              <label class="m3-field__label" for="exp-m3-filled-error">Correo</label>
+            </div>
+            <p class="m3-field__support" id="exp-m3-filled-error-support">
+              Error filled con contenedor error-container.
+            </p>
+          </div>
+
+          <div class="m3-field m3-field--filled m3-field--expressive">
+            <div class="m3-field__control">
+              <input
+                type="text"
+                class="m3-field__input"
+                id="exp-m3-disabled"
+                placeholder=" "
+                value="No editable"
+                disabled
+              />
+              <label class="m3-field__label" for="exp-m3-disabled">Deshabilitado</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Prefijo, sufijo y error</h2>
+        <div class="fields">
+          <div class="m3-field">
+            <div class="m3-field__control">
+              <span class="m3-field__prefix" aria-hidden="true">$</span>
+              <input
+                type="text"
+                class="m3-field__input"
+                id="prefix-monto"
+                placeholder=" "
+                inputmode="decimal"
+                value="12500"
+                aria-describedby="prefix-monto-support"
+              />
+              <label class="m3-field__label" for="prefix-monto">Monto</label>
+            </div>
+            <p class="m3-field__support" id="prefix-monto-support">
+              Prefijo fijo antes de la entrada, en pesos chilenos.
+            </p>
+          </div>
+
+          <div class="m3-field m3-field--filled">
+            <div class="m3-field__control">
+              <span class="m3-field__leading">
+                <span class="m3-icon" aria-hidden="true">payments</span>
+              </span>
+              <span class="m3-field__prefix" aria-hidden="true">$</span>
+              <input
+                type="text"
+                class="m3-field__input"
+                id="prefix-leading"
+                placeholder=" "
+                inputmode="decimal"
+                aria-describedby="prefix-leading-support"
+              />
+              <label class="m3-field__label" for="prefix-leading">Monto</label>
+            </div>
+            <p class="m3-field__support" id="prefix-leading-support">
+              Icono leading y prefijo; el texto arranca tras ambos.
+            </p>
+          </div>
+
+          <div class="m3-field">
+            <div class="m3-field__control">
+              <input
+                type="text"
+                class="m3-field__input"
+                id="suffix-peso"
+                placeholder=" "
+                inputmode="decimal"
+                value="12.5"
+                aria-describedby="suffix-peso-support"
+              />
+              <label class="m3-field__label" for="suffix-peso">Peso</label>
+              <span class="m3-field__suffix" aria-hidden="true">kg</span>
+            </div>
+            <p class="m3-field__support" id="suffix-peso-support">
+              Sufijo fijo después de la entrada.
+            </p>
+          </div>
+
+          <div class="m3-field m3-field--filled" style="--m3-field-suffix-inline: 3rem">
+            <div class="m3-field__control">
+              <input
+                type="text"
+                class="m3-field__input"
+                id="suffix-clp"
+                placeholder=" "
+                value="12500"
+                aria-describedby="suffix-clp-support"
+              />
+              <label class="m3-field__label" for="suffix-clp">Total</label>
+              <span class="m3-field__suffix" aria-hidden="true">CLP</span>
+              <span class="m3-field__trailing">
+                <button class="m3-icon-button" type="button" data-clear-total aria-label="Limpiar total">
+                  <span class="m3-icon" aria-hidden="true">close</span>
+                </button>
+              </span>
+            </div>
+            <p class="m3-field__support" id="suffix-clp-support">
+              Sufijo y botón trailing; se reserva el ancho de ambos.
+            </p>
+          </div>
+
+          <div class="m3-field m3-field--filled m3-field--error">
+            <div class="m3-field__control">
+              <input
+                type="email"
+                class="m3-field__input"
+                id="error-icono"
+                placeholder=" "
+                value="sin-arroba"
+                aria-invalid="true"
+                aria-describedby="error-icono-support"
+              />
+              <label class="m3-field__label" for="error-icono">Correo</label>
+              <span class="m3-field__trailing" role="img" aria-label="Error">
+                <span class="m3-icon" aria-hidden="true">error</span>
+              </span>
+            </div>
+            <p class="m3-field__support" id="error-icono-support">
+              Falta el arroba en la dirección.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Solo lectura y multilínea</h2>
+        <div class="fields">
+          <div class="m3-field m3-field--filled">
+            <div class="m3-field__control">
+              <input
+                type="text"
+                class="m3-field__input"
+                id="readonly-nombre"
+                placeholder=" "
+                value="Ping's favorite videos"
+                readonly
+                aria-describedby="readonly-nombre-support"
+              />
+              <label class="m3-field__label" for="readonly-nombre">Nombre del archivo</label>
+            </div>
+            <p class="m3-field__support" id="readonly-nombre-support">
+              El nombre del archivo no se puede editar.
+            </p>
+          </div>
+
+          <div class="m3-field m3-field--auto-grow">
+            <div class="m3-field__control">
+              <textarea class="m3-field__input" id="autogrow" placeholder=" " rows="1" aria-describedby="autogrow-support"></textarea>
+              <label class="m3-field__label" for="autogrow">Descripción</label>
+            </div>
+            <p class="m3-field__support" id="autogrow-support">Crece con el contenido (field-sizing: content).</p>
+          </div>
+
+          <div class="m3-field m3-field--filled m3-field--fixed-height">
+            <div class="m3-field__control">
+              <textarea
+                class="m3-field__input"
+                id="alto-fijo"
+                placeholder=" "
+                rows="4"
+                maxlength="120"
+                aria-describedby="alto-fijo-support"
+              ></textarea>
+              <label class="m3-field__label" for="alto-fijo">Notas</label>
+            </div>
+            <p class="m3-field__support" id="alto-fijo-support">
+              Alto fijo con scroll interno y sin tirador.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Medidas</h2>
         <div class="states m3-type-body-medium">
           <span>Alto 56 · etiqueta 16 en reposo</span>
@@ -399,6 +666,9 @@
           <span>Filled: texto de 24 a 48 · etiqueta flotada a 8</span>
           <span>Apoyo 12/16 a 4 · iconos de 48 (texto a 52)</span>
           <span>Hover 8 % solo en filled · error 3 en foco</span>
+          <span>Expresivo 2026: radio 16 · surface-container · sin indicador</span>
+          <span>Expresivo: apoyo 2 · foco 10 % / hover 8 % · error-container</span>
+          <span>Prefix/suffix lógicos · auto-grow con field-sizing</span>
         </div>
       </section>
     </main>
@@ -417,6 +687,13 @@
       clearEmail?.addEventListener("click", () => {
         emailInput.value = "";
         emailInput.focus();
+      });
+
+      const clearTotal = document.querySelector("[data-clear-total]");
+      const totalInput = document.querySelector("#suffix-clp");
+      clearTotal?.addEventListener("click", () => {
+        totalInput.value = "";
+        totalInput.focus();
       });
 
       for (const field of [
