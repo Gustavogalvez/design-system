@@ -297,6 +297,14 @@ export class FabMenu {
     const useBelow = !fitsAbove && (fitsBelow || spaceBelow > spaceAbove);
     const available = useBelow ? spaceBelow : spaceAbove;
 
+    /* Sin caja (ancestro `display: none`, p. ej.) no hay medidas fiables: se
+       dejan los valores por defecto del CSS en vez de congelar 0 px o forzar
+       un volteo falso. Al mostrarse, la lista retoma su tope normal. */
+    if (triggerRect.height === 0 || rect.height === 0 || available <= 0) {
+      void this.root.offsetWidth;
+      return;
+    }
+
     if (useBelow) {
       this.root.classList.add(BELOW_CLASS);
     }
@@ -346,11 +354,29 @@ export class FabMenu {
     }
 
     const active = document.activeElement;
+    const items = this._items();
+    if (!items.length) return;
+
+    /* Con `initialFocus: "trigger"` el foco permanece en el botón de cierre al
+       abrir; las flechas y Home/End lo llevan al primer o último ítem
+       habilitado para que el recorrido 1 cierre → 2..N ítems sea alcanzable. */
+    if (active === this.trigger) {
+      const edge =
+        key === "ArrowDown" || key === "Home"
+          ? 0
+          : key === "ArrowUp" || key === "End"
+            ? items.length - 1
+            : -1;
+      if (edge === -1) return;
+      event.preventDefault();
+      items[edge]?.focus();
+      return;
+    }
+
     if (!(active instanceof HTMLElement) || !this.list.contains(active)) {
       return;
     }
 
-    const items = this._items();
     const index = items.indexOf(active);
     if (index === -1) return;
 
@@ -418,6 +444,21 @@ export class FabMenu {
        queda `inert` al cerrar y, sin el ancla, el navegador enfocaba un ítem
        que dejaba de verse y terminaba devolviendo el foco a `body`. */
     if (event.key === "Tab" && this.isOpen) {
+      /* En modo M3 el foco nace en el botón de cierre: Tab (sin Mayús) entra
+         en el primer ítem habilitado en vez de cerrar el menú, para que la
+         secuencia cierre → ítems se recorra también con Tab. */
+      if (
+        !event.shiftKey &&
+        this.options.initialFocus === "trigger" &&
+        document.activeElement === this.trigger
+      ) {
+        const first = this._items()[0];
+        if (first) {
+          event.preventDefault();
+          first.focus();
+          return;
+        }
+      }
       this.trigger.focus({ preventScroll: true });
       this.close({ restoreFocus: false });
       return;

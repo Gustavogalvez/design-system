@@ -3,7 +3,8 @@
    Acción principal flotante. Caja cuadrada, icono centrado y elevación 3.
    Tamaños: 40 (small), 56 (Default del kit), 80 (medium) y 96 (large).
    El componente no impone posición: ver «Colocación» en
-   docs/floating-action-button.md y la maqueta de preview/fab.html.
+   design-system-docs/components/floating-action-button.md y la maqueta de
+   preview/fab.html.
    ========================================================================== */
 
 .m3-fab {

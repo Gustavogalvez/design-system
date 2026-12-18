@@ -537,6 +537,28 @@ test("FAB menu: ítems Title Medium, icono 20 y aria-disabled", async (t) => {
   });
   assert.equal(hovered.state, "0");
   assert.equal(hovered.shadow, "none");
+
+  await page.emulateMedia({ forcedColors: "active" });
+  const forced = await page.evaluate(() => {
+    const item = getComputedStyle(document.getElementById("item-aria"));
+    const trigger = getComputedStyle(document.getElementById("trigger-aria"));
+    const probe = document.createElement("span");
+    probe.style.color = "GrayText";
+    document.body.append(probe);
+    const grayText = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      itemColor: item.color,
+      itemBorder: item.borderTopColor,
+      triggerColor: trigger.color,
+      triggerBorder: trigger.borderTopColor,
+      grayText,
+    };
+  });
+  assert.equal(forced.itemColor, forced.grayText);
+  assert.equal(forced.itemBorder, forced.grayText);
+  assert.equal(forced.triggerColor, forced.grayText);
+  assert.equal(forced.triggerBorder, forced.grayText);
 });
 
 test("FAB menu behavior: foco inicial, flechas, selección, Escape y Tab", async (t) => {
@@ -689,6 +711,150 @@ test("FAB menu behavior: initialFocus trigger y disparador aria-disabled", async
   await page.click("#disabled-trigger");
   assert.equal(await page.evaluate(() => window.__menus[1].isOpen), true);
   assert.equal(await page.evaluate(() => document.activeElement.id), "d-item");
+});
+
+test("FAB menu behavior: initialFocus trigger alcanza y activa ítems con teclado", async (t) => {
+  const page = await openFixture(
+    t,
+    `
+    <div class="m3-fab-menu" data-fab-menu data-fab-menu-initial-focus="trigger" id="menu">
+      <div class="m3-fab-menu__list" role="menu">
+        <button class="m3-fab-menu__item" type="button" role="menuitem" data-value="a" id="item-a">${icon("link", "m3-icon m3-fab-menu__item-icon")}<span class="m3-fab-menu__label">A</span></button>
+        <button class="m3-fab-menu__item" type="button" role="menuitem" data-value="b" aria-disabled="true" id="item-b">${icon("mail", "m3-icon m3-fab-menu__item-icon")}<span class="m3-fab-menu__label">B</span></button>
+        <button class="m3-fab-menu__item" type="button" role="menuitem" data-value="c" id="item-c">${icon("send", "m3-icon m3-fab-menu__item-icon")}<span class="m3-fab-menu__label">C</span></button>
+      </div>
+      <button class="m3-fab-menu__trigger" type="button" id="trigger" aria-label="Acciones" aria-haspopup="menu" aria-expanded="false">${icon("add", "m3-icon m3-fab-menu__trigger-icon")}</button>
+    </div>
+    <button id="outside" type="button">Fuera</button>
+    `,
+    { width: 900, height: 700, bodyStyle: "margin: 120px;" },
+  );
+
+  await page.evaluate(async () => {
+    const { initFabMenus } = await import("/src/behaviors/fab-menu.js");
+    const [menu] = initFabMenus();
+    window.__menu = menu;
+    window.__events = [];
+    menu.root.addEventListener("fab-menu:open", () =>
+      window.__events.push("open"),
+    );
+    menu.root.addEventListener("fab-menu:close", () =>
+      window.__events.push("close"),
+    );
+    menu.root.addEventListener("fab-menu:select", (event) =>
+      window.__events.push(`select:${event.detail.value}`),
+    );
+  });
+
+  const activeId = () => page.evaluate(() => document.activeElement.id);
+  const isOpen = () => page.evaluate(() => window.__menu.isOpen);
+
+  await page.click("#trigger");
+  assert.equal(await activeId(), "trigger");
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await activeId(), "item-a");
+  assert.equal(await isOpen(), true);
+  await page.keyboard.press("ArrowUp");
+  assert.equal(await activeId(), "item-c");
+  await page.keyboard.press("Escape");
+  assert.equal(await activeId(), "trigger");
+
+  await page.click("#trigger");
+  await page.keyboard.press("ArrowUp");
+  assert.equal(await activeId(), "item-c");
+  await page.keyboard.press("Escape");
+
+  await page.click("#trigger");
+  await page.keyboard.press("Home");
+  assert.equal(await activeId(), "item-a");
+  await page.keyboard.press("End");
+  assert.equal(await activeId(), "item-c");
+  await page.keyboard.press("Enter");
+  assert.equal(await isOpen(), false);
+  assert.equal(await activeId(), "trigger");
+  assert.deepEqual(await page.evaluate(() => window.__events.slice(-3)), [
+    "open",
+    "close",
+    "select:c",
+  ]);
+
+  await page.click("#trigger");
+  await page.keyboard.press("End");
+  assert.equal(await activeId(), "item-c");
+  await page.keyboard.press("Escape");
+
+  await page.click("#trigger");
+  await page.keyboard.press("Tab");
+  assert.equal(await activeId(), "item-a");
+  assert.equal(await isOpen(), true);
+  await page.keyboard.press("Tab");
+  assert.equal(await isOpen(), false);
+  assert.equal(await activeId(), "outside");
+});
+
+test("FAB menu behavior: abrir dentro de un ancestro oculto no fija tope 0", async (t) => {
+  const page = await openFixture(
+    t,
+    `
+    <div id="wrap" style="display: none">
+      <div class="m3-fab-menu" data-fab-menu id="menu" style="position: fixed; inset-block-start: 40px; inset-inline-end: 16px">
+        <div class="m3-fab-menu__list" role="menu" aria-label="Compartir">
+          <button class="m3-fab-menu__item" type="button" role="menuitem" id="item-a">${icon("link", "m3-icon m3-fab-menu__item-icon")}<span class="m3-fab-menu__label">Copiar enlace</span></button>
+          <button class="m3-fab-menu__item" type="button" role="menuitem" id="item-b">${icon("mail", "m3-icon m3-fab-menu__item-icon")}<span class="m3-fab-menu__label">Correo</span></button>
+        </div>
+        <button id="trigger" class="m3-fab-menu__trigger" type="button" aria-label="Compartir" aria-haspopup="menu" aria-expanded="false">${icon("add", "m3-icon m3-fab-menu__trigger-icon")}</button>
+      </div>
+    </div>
+    <button id="show" type="button">Mostrar</button>
+    `,
+    { width: 600, height: 400, bodyStyle: "margin: 0;" },
+  );
+
+  const hidden = await page.evaluate(async () => {
+    const { initFabMenus } = await import("/src/behaviors/fab-menu.js");
+    const [menu] = initFabMenus();
+    window.__menu = menu;
+    menu.open();
+    const root = document.getElementById("menu");
+    return {
+      isOpen: menu.isOpen,
+      below: root.classList.contains("m3-fab-menu--below"),
+      available: root.style.getPropertyValue(
+        "--m3-fab-menu-available-block-size",
+      ),
+      expanded: document
+        .getElementById("trigger")
+        .getAttribute("aria-expanded"),
+    };
+  });
+  assert.deepEqual(hidden, {
+    isOpen: true,
+    below: false,
+    available: "",
+    expanded: "true",
+  });
+
+  const shown = await page.evaluate(() => {
+    document.getElementById("wrap").style.display = "block";
+    const root = document.getElementById("menu");
+    const list = document.querySelector(".m3-fab-menu__list");
+    const rect = list.getBoundingClientRect();
+    const style = getComputedStyle(list);
+    return {
+      below: root.classList.contains("m3-fab-menu--below"),
+      available: root.style.getPropertyValue(
+        "--m3-fab-menu-available-block-size",
+      ),
+      height: rect.height,
+      maxBlockSize: style.maxBlockSize,
+      visibility: style.visibility,
+    };
+  });
+  assert.equal(shown.below, false);
+  assert.equal(shown.available, "");
+  assert.ok(shown.height > 100, `altura inesperada: ${shown.height}`);
+  assert.notEqual(shown.maxBlockSize, "0px");
+  assert.equal(shown.visibility, "visible");
 });
 
 test("FAB menu: anclaje fijo con FAB mediano/grande y márgenes 16/24", async (t) => {

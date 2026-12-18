@@ -23,7 +23,10 @@ const cssBlock = (css, selector) => {
 };
 
 test("FAB: comentario vigente, forced-colors explícito y disabled sin fundido", () => {
-  assert.match(fabRaw, /floating-action-button\.md/);
+  assert.match(
+    fabRaw,
+    /design-system-docs\/components\/floating-action-button\.md/,
+  );
   assert.doesNotMatch(fabRaw, /docs\/fab\.md/);
 
   const forced = fab.match(
@@ -139,6 +142,19 @@ test("FAB menu: aria-disabled espeja el estilo de disabled en ítem y disparador
   assert.match(triggerAriaDisabled, /elevation-level-0/);
   assert.match(triggerAriaDisabled, /12%/);
   assert.match(triggerAriaDisabled, /38%/);
+
+  const forced = fabMenu.match(
+    /@media \(forced-colors: active\)\s*\{([\s\S]*)\}\s*$/,
+  )?.[1];
+  assert.ok(forced, "falta el bloque forced-colors del FAB menu");
+  assert.match(
+    forced,
+    /\.m3-fab-menu__item\[aria-disabled="true"\]\s*\{[^}]*border-color:\s*GrayText[^}]*color:\s*GrayText/s,
+  );
+  assert.match(
+    forced,
+    /\.m3-fab-menu__trigger\[aria-disabled="true"\]\s*\{[^}]*border-color:\s*GrayText[^}]*color:\s*GrayText/s,
+  );
 });
 
 test("FAB menu: anclaje con FAB mediano/grande, safe area y alto disponible", () => {

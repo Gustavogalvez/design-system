@@ -625,6 +625,19 @@
   }
 
   .m3-fab-menu__trigger:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  /* `aria-disabled` no es `:disabled`: replica el mismo tratamiento para que
+     ambos contratos se distingan con los colores del sistema. */
+  .m3-fab-menu__item[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .m3-fab-menu__trigger[aria-disabled="true"] {
+    border-color: GrayText;
     color: GrayText;
   }
 
