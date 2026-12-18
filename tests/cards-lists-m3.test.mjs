@@ -44,9 +44,19 @@ test("card: ripple CSS opt-in con origen configurable, reduced-motion y forced-c
   )?.[1];
   assert.ok(ripple, "falta el pseudo-elemento de ripple");
   assert.match(ripple, /--m3-card-ripple-origin/);
-  assert.match(ripple, /radial-gradient\(/);
-  assert.match(ripple, /transform:\s*scale\(/);
-  assert.match(cardCss, /\.m3-card--interactive:active:not\([\s\S]*?::after\s*\{[^}]*opacity:\s*var\(--state-pressed\)/);
+  assert.match(ripple, /background:\s*currentColor/);
+  assert.match(ripple, /clip-path:\s*circle\(0% at var\(--m3-card-ripple-origin\)\)/);
+  const pressedBefore = cardCss.match(
+    /\.m3-card--interactive:active:not\([\s\S]*?::before\s*\{([^}]*)\}/,
+  )?.[1];
+  assert.ok(pressedBefore, "falta el pulsado de ::before");
+  assert.match(pressedBefore, /opacity:\s*0/);
+  const pressedAfter = cardCss.match(
+    /\.m3-card--interactive:active:not\([\s\S]*?::after\s*\{([^}]*)\}/,
+  )?.[1];
+  assert.ok(pressedAfter, "falta el pulsado de ::after");
+  assert.match(pressedAfter, /opacity:\s*var\(--state-pressed\)/);
+  assert.match(pressedAfter, /clip-path:\s*circle\(150% at var\(--m3-card-ripple-origin\)\)/);
   assert.match(
     cardCss,
     /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?\.m3-card--interactive::after[\s\S]*?transition:\s*none/,
@@ -173,11 +183,23 @@ test("list: variante baseline con esquinas rectas y columna vertical 8/12", () =
     listCss,
     /\.m3-list--baseline \.m3-list__item--three-line > \.m3-list__row\s*\{[^}]*padding-block:\s*calc\(var\(--space-3\) \+ var\(--m3-density-offset, 0px\) \/ 2\)/s,
   );
+  assert.match(
+    listCss,
+    /\.m3-list--baseline\s*\.m3-list__item:has\([\s\S]*?:checked\s*\)\s*>\s*\.m3-list__row\s*\{[^}]*--m3-list-shape:\s*var\(--md-sys-shape-corner-none\)/,
+  );
+  assert.match(
+    listCss,
+    /\.m3-list--baseline \.m3-list__expand\[open\]\s*\{[^}]*border-radius:\s*var\(--md-sys-shape-corner-none\)/s,
+  );
   assert.match(listPreview, /m3-list--baseline/);
 });
 
 test("list: expandir/colapsar nativo con tokens List - Expand y movimiento", () => {
   assert.match(
+    listCss,
+    /--m3-list-expand-icon-container-expanded:\s*var\(--md-sys-color-surface-container\)/,
+  );
+  assert.doesNotMatch(
     listCss,
     /--m3-list-expand-icon-container-expanded:\s*var\(--md-sys-color-surface-container-high\)/,
   );
@@ -211,11 +233,32 @@ test("list: arrastre con elevación/forma, ripple CSS y reduced-motion propio", 
   )?.[1];
   assert.ok(ripple, "falta el ripple de la fila");
   assert.match(ripple, /--m3-list-ripple-origin/);
-  assert.match(ripple, /radial-gradient\(/);
+  assert.match(ripple, /background:\s*currentColor/);
+  assert.match(ripple, /clip-path:\s*circle\(0% at var\(--m3-list-ripple-origin\)\)/);
   assert.match(
     listCss,
-    /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?\.m3-list__expand__indicator[\s\S]*?transition:\s*none/,
+    /:is\(a, button, summary\)\.m3-list__row:active:not\([\s\S]*?::after\s*\{[^}]*clip-path:\s*circle\(150% at var\(--m3-list-ripple-origin\)\)/,
   );
+
+  const reducedIndex = listCss.indexOf("@media (prefers-reduced-motion: reduce)");
+  assert.ok(reducedIndex > listCss.indexOf("@keyframes m3-list-expand-in"));
+  assert.ok(reducedIndex > listCss.indexOf(".m3-list--segmented .m3-list__leading .m3-icon"));
+  assert.equal(
+    reducedIndex,
+    listCss.lastIndexOf("@media (prefers-reduced-motion: reduce)"),
+  );
+  const reduced = blockOf(listCss, "@media (prefers-reduced-motion: reduce)");
+  assert.match(reduced, /\.m3-list__expand__indicator/);
+  assert.match(
+    reduced,
+    /\.m3-list__expand\[open\] > summary \.m3-list__expand__indicator \.m3-icon/,
+  );
+  assert.match(
+    reduced,
+    /\.m3-list__expand\[open\] > \.m3-list__expand__content/,
+  );
+  assert.match(reduced, /transition:\s*none/);
+  assert.match(reduced, /animation:\s*none/);
   const forced = blockOf(listCss, "@media (forced-colors: active)");
   assert.match(forced, /summary\.m3-list__row::after|\.m3-list__row::after/);
 });
@@ -242,4 +285,165 @@ test("behavior: roving opt-in para listas estándar de acción única", () => {
   assert.match(listTypes, /interface RovingListController/);
   assert.match(listTypes, /export function initRovingList/);
   assert.match(listTypes, /export function initRovingLists/);
+});
+
+test("behavior real: roving excluye deshabilitados propios/del ítem, envuelve y restaura", async (t) => {
+  const previous = {
+    HTMLElement: globalThis.HTMLElement,
+    document: globalThis.document,
+    getComputedStyle: globalThis.getComputedStyle,
+    manual: globalThis.__M3_MANUAL_INIT__,
+  };
+  t.after(() => {
+    globalThis.HTMLElement = previous.HTMLElement;
+    globalThis.document = previous.document;
+    globalThis.getComputedStyle = previous.getComputedStyle;
+    if (previous.manual === undefined) delete globalThis.__M3_MANUAL_INIT__;
+    else globalThis.__M3_MANUAL_INIT__ = previous.manual;
+  });
+
+  class FakeHTMLElement {}
+  class FakeClassList {
+    constructor(names = []) {
+      this.names = new Set(names);
+    }
+    contains(name) {
+      return this.names.has(name);
+    }
+  }
+  class FakeItem {
+    constructor({ classes = [], attrs = {} } = {}) {
+      this.classList = new FakeClassList(classes);
+      this.attrs = new Map(Object.entries(attrs));
+    }
+    getAttribute(name) {
+      return this.attrs.has(name) ? this.attrs.get(name) : null;
+    }
+  }
+  class FakeRow extends FakeHTMLElement {
+    constructor({ item, attrs = {}, disabled = false } = {}) {
+      super();
+      this.item = item;
+      this.attrs = new Map(Object.entries(attrs));
+      this.disabled = disabled;
+      this.classList = new FakeClassList();
+    }
+    getAttribute(name) {
+      return this.attrs.has(name) ? this.attrs.get(name) : null;
+    }
+    hasAttribute(name) {
+      return this.attrs.has(name);
+    }
+    setAttribute(name, value) {
+      this.attrs.set(name, String(value));
+    }
+    removeAttribute(name) {
+      this.attrs.delete(name);
+    }
+    get tabIndex() {
+      const value = this.getAttribute("tabindex");
+      return value === null ? -1 : Number(value);
+    }
+    set tabIndex(value) {
+      this.setAttribute("tabindex", value);
+    }
+    closest(selector) {
+      return selector === ".m3-list__item" ? this.item : null;
+    }
+    focus() {
+      globalThis.document.activeElement = this;
+    }
+  }
+  class FakeList extends FakeHTMLElement {
+    constructor(rows) {
+      super();
+      this.rows = rows;
+      this.listeners = new Map();
+    }
+    querySelectorAll() {
+      return this.rows;
+    }
+    addEventListener(type, handler) {
+      this.listeners.set(type, [...(this.listeners.get(type) ?? []), handler]);
+    }
+    removeEventListener(type, handler) {
+      this.listeners.set(
+        type,
+        (this.listeners.get(type) ?? []).filter((fn) => fn !== handler),
+      );
+    }
+    emit(type, event) {
+      for (const handler of this.listeners.get(type) ?? []) handler(event);
+    }
+  }
+
+  const normalItem = new FakeItem({ classes: ["m3-list__item"] });
+  const classDisabledItem = new FakeItem({
+    classes: ["m3-list__item", "m3-list__item--disabled"],
+  });
+  const ariaDisabledItem = new FakeItem({
+    classes: ["m3-list__item"],
+    attrs: { "aria-disabled": "true" },
+  });
+  const row0 = new FakeRow({ item: normalItem });
+  const row1 = new FakeRow({
+    item: classDisabledItem,
+    attrs: { tabindex: "0" },
+  });
+  const row2 = new FakeRow({ item: ariaDisabledItem });
+  const row3 = new FakeRow({
+    item: normalItem,
+    attrs: { "aria-disabled": "true" },
+  });
+  const row4 = new FakeRow({ item: normalItem, disabled: true });
+  const row5 = new FakeRow({ item: normalItem });
+  const rows = [row0, row1, row2, row3, row4, row5];
+  const list = new FakeList(rows);
+
+  globalThis.HTMLElement = FakeHTMLElement;
+  globalThis.document = { activeElement: null };
+  globalThis.getComputedStyle = () => ({ direction: "ltr" });
+  globalThis.__M3_MANUAL_INIT__ = true;
+  const { initRovingList } = await import("../src/behaviors/list.js");
+
+  const controller = initRovingList(list);
+  assert.deepEqual(
+    rows.map((row) => row.tabIndex),
+    [0, -1, -1, -1, -1, -1],
+  );
+
+  globalThis.document.activeElement = row0;
+  const press = (key) => {
+    let prevented = false;
+    list.emit("keydown", {
+      key,
+      defaultPrevented: false,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      preventDefault() {
+        prevented = true;
+      },
+    });
+    return prevented;
+  };
+
+  assert.equal(press("ArrowDown"), true);
+  assert.equal(globalThis.document.activeElement, row5);
+  assert.deepEqual(
+    rows.map((row) => row.tabIndex),
+    [-1, -1, -1, -1, -1, 0],
+  );
+  assert.equal(press("ArrowDown"), true);
+  assert.equal(globalThis.document.activeElement, row0);
+  assert.equal(press("ArrowUp"), true);
+  assert.equal(globalThis.document.activeElement, row5);
+  assert.equal(press("Home"), true);
+  assert.equal(globalThis.document.activeElement, row0);
+
+  controller.destroy();
+  assert.equal(row0.getAttribute("tabindex"), null);
+  assert.equal(row1.getAttribute("tabindex"), "0");
+  assert.equal(row5.getAttribute("tabindex"), null);
+  assert.equal(list.listeners.get("keydown").length, 0);
 });

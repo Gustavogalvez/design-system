@@ -333,18 +333,12 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: radial-gradient(
-    circle at var(--m3-card-ripple-origin),
-    currentColor 0%,
-    currentColor 58%,
-    transparent 59%
-  );
+  background: currentColor;
+  clip-path: circle(0% at var(--m3-card-ripple-origin));
   opacity: 0;
-  transform: scale(0.25);
-  transform-origin: var(--m3-card-ripple-origin);
   pointer-events: none;
   transition:
-    transform var(--md-sys-motion-spatial-fast),
+    clip-path var(--md-sys-motion-spatial-fast),
     opacity var(--md-sys-motion-effects-fast);
 }
 
@@ -371,13 +365,15 @@
   opacity: var(--state-focus);
 }
 
+/* En pulsado el ripple reemplaza a la capa de estado (una sola capa al 10 %);
+ * el círculo al 150 % cubre toda la superficie desde cualquier origen. */
 .m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging)::before {
-  opacity: var(--state-pressed);
+  opacity: 0;
 }
 
 .m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging)::after {
   opacity: var(--state-pressed);
-  transform: scale(1);
+  clip-path: circle(150% at var(--m3-card-ripple-origin));
 }
 
 /* El foco y el pulsado conservan el nivel del kit: la elevada se queda en 1 y la
@@ -509,6 +505,10 @@
     content: none;
   }
 
+  .m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging)::before {
+    opacity: var(--state-pressed);
+  }
+
   .m3-card--disabled,
   .m3-card[aria-disabled="true"],
   .m3-card:disabled {
@@ -530,7 +530,7 @@
   }
 
   .m3-card--interactive::after {
-    transform: none;
+    clip-path: none;
   }
 }
 

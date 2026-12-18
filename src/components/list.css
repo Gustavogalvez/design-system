@@ -44,7 +44,7 @@
   /* List - Expand: contenedor y trailing icon con contraste tonal al abrir. */
   --m3-list-expand-container: var(--md-sys-color-surface);
   --m3-list-expand-icon-container: var(--md-sys-color-surface);
-  --m3-list-expand-icon-container-expanded: var(--md-sys-color-surface-container-high);
+  --m3-list-expand-icon-container-expanded: var(--md-sys-color-surface-container);
   --m3-list-expand-icon-color: var(--md-sys-color-on-surface);
   --m3-list-expand-shape: var(--md-sys-shape-corner-large);
   --m3-list-expand-icon-shape: var(--md-sys-shape-corner-full);
@@ -394,24 +394,18 @@ summary.m3-list__row::before {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: radial-gradient(
-    circle at var(--m3-list-ripple-origin),
-    currentColor 0%,
-    currentColor 58%,
-    transparent 59%
-  );
+  background: currentColor;
+  clip-path: circle(0% at var(--m3-list-ripple-origin));
   opacity: 0;
-  transform: scale(0.25);
-  transform-origin: var(--m3-list-ripple-origin);
   pointer-events: none;
   transition:
-    transform var(--md-sys-motion-spatial-fast),
+    clip-path var(--md-sys-motion-spatial-fast),
     opacity var(--md-sys-motion-effects-fast);
 }
 
 :is(a, button, summary).m3-list__row:active:not([aria-disabled="true"]):not(:disabled)::after {
   opacity: var(--state-pressed);
-  transform: scale(1);
+  clip-path: circle(150% at var(--m3-list-ripple-origin));
 }
 
 @media (hover: hover) {
@@ -459,8 +453,9 @@ summary.m3-list__row:focus-visible::before {
   border-radius: var(--m3-list-shape-active);
 }
 
+/* En pulsado el ripple reemplaza a la capa de estado (una sola capa al 10 %). */
 :is(a, button).m3-list__row:active:not([aria-disabled="true"]):not(:disabled)::before {
-  opacity: var(--state-pressed);
+  opacity: 0;
 }
 
 summary.m3-list__row:active:not([aria-disabled="true"]) {
@@ -468,7 +463,7 @@ summary.m3-list__row:active:not([aria-disabled="true"]) {
 }
 
 summary.m3-list__row:active:not([aria-disabled="true"])::before {
-  opacity: var(--state-pressed);
+  opacity: 0;
 }
 
 /* Arrastre: capa del 16 % que gana a hover/active mientras se arrastra.
@@ -654,24 +649,6 @@ summary.m3-list__row:active:not([aria-disabled="true"])::before {
   display: none;
 }
 
-/* Movimiento reducido: la forma, la capa, el ripple y el despliegue cambian de
- * estado sin animar (además de la regla global de base.css). */
-@media (prefers-reduced-motion: reduce) {
-  .m3-list__row,
-  :is(a, button, summary).m3-list__row::before,
-  :is(a, button, summary).m3-list__row::after,
-  .m3-list__expand__indicator,
-  .m3-list__expand__indicator .m3-icon,
-  .m3-list__expand[open] > .m3-list__expand__content {
-    transition: none;
-    animation: none;
-  }
-
-  :is(a, button, summary).m3-list__row::after {
-    transform: none;
-  }
-}
-
 /* --- Variante baseline ---------------------------------------------------
  * M3 la mantiene disponible pero no recomendada para diseños nuevos: esquinas
  * rectas y colchón 8/8 (12/12 a tres líneas), con la misma funcionalidad. */
@@ -706,6 +683,23 @@ summary.m3-list__row:active:not([aria-disabled="true"])::before {
   --m3-list-shape-hover: var(--md-sys-shape-corner-none);
 }
 
+/* En baseline la selección por control marcado conserva las esquinas rectas. */
+.m3-list--baseline
+  .m3-list__item:has(
+    > .m3-list__row
+      :is(.m3-list__leading, .m3-list__trailing)
+      :is(.m3-checkbox__input, .m3-radio__input):checked
+  )
+  > .m3-list__row {
+  --m3-list-shape: var(--md-sys-shape-corner-none);
+  --m3-list-shape-hover: var(--md-sys-shape-corner-none);
+}
+
+.m3-list--baseline .m3-list__expand,
+.m3-list--baseline .m3-list__expand[open] {
+  border-radius: var(--md-sys-shape-corner-none);
+}
+
 .m3-list--baseline :is(a, button).m3-list__row:hover:not([aria-disabled="true"]):not(:disabled),
 .m3-list--baseline :is(a, button).m3-list__row:focus-visible,
 .m3-list--baseline :is(a, button).m3-list__row:active:not([aria-disabled="true"]):not(:disabled),
@@ -719,7 +713,8 @@ summary.m3-list__row:active:not([aria-disabled="true"])::before {
  * Ítem con hijos sobre <details>/<summary> nativos: el teclado y el estado
  * expandido/colapsado los aporta la plataforma. Tokens List - Expand: el
  * contenedor abierto es surface y el icono trailing cambia a
- * surface-container-high; el glifo gira 180° con la curva espacial. */
+ * surface-container (#F3EDF7 en la guía); el glifo gira 180° con la curva
+ * espacial. */
 
 .m3-list__item--expandable {
   list-style: none;
@@ -877,4 +872,20 @@ summary.m3-list__row:active:not([aria-disabled="true"])::before {
   > .m3-list__row
   .m3-list__label {
   font-weight: var(--md-sys-typescale-emphasized-body-large-weight);
+}
+
+/* Movimiento reducido al final: así pisa las transiciones y animaciones de
+ * Expand y de las variantes cuando `list.css` se carga en solitario. */
+@media (prefers-reduced-motion: reduce) {
+  .m3-list__row,
+  :is(a, button, summary).m3-list__row::before,
+  :is(a, button, summary).m3-list__row::after,
+  .m3-list__expand__indicator,
+  .m3-list__expand__indicator .m3-icon,
+  .m3-list__expand[open] > summary .m3-list__expand__indicator,
+  .m3-list__expand[open] > summary .m3-list__expand__indicator .m3-icon,
+  .m3-list__expand[open] > .m3-list__expand__content {
+    transition: none;
+    animation: none;
+  }
 }

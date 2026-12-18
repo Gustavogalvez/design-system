@@ -234,11 +234,23 @@ function initLists(scope = document) {
   return groups.map((group) => initList(group));
 }
 
-function rovingItems(group) {
-  return [...group.querySelectorAll(ROVING_ITEM_SELECTOR)].filter(
-    (item) =>
-      !item.disabled && item.getAttribute("aria-disabled") !== "true",
+function rovingListItems(group) {
+  return [...group.querySelectorAll(ROVING_ITEM_SELECTOR)];
+}
+
+function isRovingExcluded(item) {
+  const listItem = item.closest(".m3-list__item");
+  return (
+    item.disabled === true ||
+    item.hasAttribute("disabled") ||
+    item.getAttribute("aria-disabled") === "true" ||
+    listItem?.classList.contains("m3-list__item--disabled") === true ||
+    listItem?.getAttribute("aria-disabled") === "true"
   );
+}
+
+function rovingItems(group) {
+  return rovingListItems(group).filter((item) => !isRovingExcluded(item));
 }
 
 function isSelectedRow(item) {
@@ -252,9 +264,12 @@ function isSelectedRow(item) {
   );
 }
 
+/* Un solo tab-stop entre las filas habilitadas; las deshabilitadas (propias o
+ * por el `.m3-list__item` que las contiene) siempre quedan en -1. */
 function roveRow(group, active) {
-  for (const item of rovingItems(group)) {
-    item.tabIndex = item === active ? 0 : -1;
+  for (const item of rovingListItems(group)) {
+    item.tabIndex =
+      item === active && !isRovingExcluded(item) ? 0 : -1;
   }
 }
 
@@ -273,15 +288,15 @@ export function initRovingList(group, { rtl = null } = {}) {
   if (rovingViews.has(group)) return rovingViews.get(group);
 
   const initial = new Map(
-    [...group.querySelectorAll(ROVING_ITEM_SELECTOR)].map((item) => [
+    rovingListItems(group).map((item) => [
       item,
       item.getAttribute("tabindex"),
     ]),
   );
   const list = rovingItems(group);
   const selectedIndex = initialIndex(list.map(isSelectedRow));
-  const first = list[selectedIndex];
-  if (first) roveRow(group, first);
+  const first = list[selectedIndex] ?? null;
+  roveRow(group, first);
 
   const isRtl = () =>
     rtl ?? getComputedStyle(group).direction === "rtl";
