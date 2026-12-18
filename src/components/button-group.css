@@ -243,8 +243,8 @@
  * por esquina: el interior conserva el suyo para no abrir muescas y el exterior
  * baja al radio pulsado de la talla. La especificidad (4) supera a
  * .m3-button:active:not(:disabled) (3).
- * La curva es la del botón (--md-sys-motion-spatial-fast), así que el morph
- * dura lo mismo que en un botón suelto y se apaga con prefers-reduced-motion. */
+ * La curva es la del botón (--m3-button-shape-motion, 0,9/1400), así que el
+ * morph dura lo mismo que en un botón suelto y se apaga con prefers-reduced-motion. */
 .m3-button-group--connected > .m3-button:active:not(:disabled) {
   border-start-start-radius: var(--_m3-bg-radius-pressed-start);
   border-end-start-radius: var(--_m3-bg-radius-pressed-start);
@@ -258,14 +258,15 @@
 }
 
 /* El target de 48 de cada botón crece en vertical (40 + 5 arriba y abajo, 32 +
- * 8). En horizontal solo se come el hueco de 2 dp: 2 px por lado desde la caja
- * de padding = 1 px desde el borde, la mitad exacta del hueco. Así el hueco deja
- * de ser una zona muerta y ningún target pisa el del vecino; con los segmentos
- * pegados, 4 px de más hacían que tocar dentro de uno activara el siguiente. El
- * borde del botón se descuenta igual que en la base. */
+ * 8). En horizontal solo se come el hueco de 2 dp: 1 px por lado desde la caja
+ * de borde (2 px desde la caja de padding con borde 1). El borde de la talla se
+ * descuenta igual que en vertical para conservar ese 1 px también en outlined
+ * L/XL (borde 2/3 px): así el hueco deja de ser una zona muerta y ningún target
+ * pisa el del vecino; con los segmentos pegados, 4 px de más hacían que tocar
+ * dentro de uno activara el siguiente. */
 .m3-button-group--connected > .m3-button::after {
   inset-block: calc(-4px - var(--m3-button-border-width, 0px));
-  inset-inline: -2px;
+  inset-inline: calc(-1px - var(--m3-button-border-width, 0px));
 }
 
 .m3-button-group--connected > .m3-button--sm::after,

@@ -15,12 +15,19 @@
   --m3-icon-button-size: var(--md-comp-icon-button-size);
   --m3-icon-button-inline-size: var(--m3-icon-button-size);
   --m3-icon-button-icon-size: 24px; /* IconSize 24.0.dp */
+  /* Roles de color: los estilos fijan los tokens y una sobrescritura en el
+   * botón permite otros roles con 3:1 (p. ej. tertiary / on-tertiary). */
+  --m3-icon-button-container-color: transparent;
+  --m3-icon-button-content-color: var(--md-sys-color-on-surface-variant);
+  /* Morph de forma con el spring de los tokens de talla: damping 0,9 y
+   * stiffness 1400 (equivale a standard-spatial-fast en tokens.css). */
+  --m3-icon-button-shape-motion: var(--md-sys-motion-standard-spatial-fast);
   /* Width del kit: cajas no cuadradas, con el icono centrado. */
   --m3-icon-button-narrow: 32px; /* Width=Narrow 32x40 */
   --m3-icon-button-wide: 52px; /* Width=Wide 52x40 */
   /* Borde propio de la variante; el target lo descuenta más abajo. */
   --m3-icon-button-border-width: 0px;
-  /* El outlined pinta 1 en XS/S/M y 2 en L/XL. */
+  /* El outlined pinta 1 en XS/S/M, 2 en L y 3 en XL. */
   --m3-icon-button-outline-width: 1px;
   /* CornerFull en una caja no cuadrada: la mitad del alto. Un radio de 999 px
    * se interpola como valor y el spring lo haría pasar por 0 al pulsar. */
@@ -50,8 +57,8 @@
   padding: 0;
   border: 0;
   border-radius: var(--m3-icon-button-shape);
-  background: transparent;
-  color: var(--md-sys-color-on-surface-variant);
+  background: var(--m3-icon-button-container-color);
+  color: var(--m3-icon-button-content-color);
   font: inherit;
   line-height: 1;
   text-decoration: none;
@@ -62,7 +69,7 @@
   transition:
     background-color var(--md-sys-motion-effects-fast),
     border-color var(--md-sys-motion-effects-fast),
-    border-radius var(--md-sys-motion-spatial-fast),
+    border-radius var(--m3-icon-button-shape-motion),
     color var(--md-sys-motion-effects-fast);
 }
 
@@ -100,7 +107,7 @@
 /* --- Estados ------------------------------------------------------------- */
 
 @media (hover: hover) {
-  .m3-icon-button:hover:not(:disabled)::before {
+  .m3-icon-button:where(:hover):not(:disabled)::before {
     opacity: var(--state-hover); /* 8 % */
   }
 }
@@ -136,38 +143,42 @@
   pointer-events: none;
   /* El relleno del glifo también es estado (buttons.md §5: contorno sin
    * seleccionar, relleno al seleccionar), así que se interpola como el resto
-   * del contenido con el spring de effects: 150 ms, por debajo de los 360 ms
-   * de la forma. Sin esto el FILL saltaba de 0 a 1 de golpe mientras el
-   * contenedor todavía se estaba cuadrando. */
+   * del contenido con el spring de effects: 150 ms, por debajo del morph de
+   * forma. Sin esto el FILL saltaba de 0 a 1 de golpe mientras el contenedor
+   * todavía se estaba cuadrando. */
   transition: font-variation-settings var(--md-sys-motion-effects-fast);
   /* buttons.md §2: las acciones por defecto van con el icono relleno; solo
      los toggles alternan contorno → relleno. */
-  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" var(--m3-icon-grade, 0);
+  font-variation-settings:
+    "FILL" 1,
+    "wght" var(--m3-icon-weight, 400),
+    "GRAD" var(--m3-icon-grade, 0);
 }
 
 /* --- Variantes ----------------------------------------------------------- */
 
 /* Standard: sin contenedor, tinta on-surface-variant. Es el valor base, pero
  * el kit la publica como variante propia; la clase permite explicitarla. */
+
 .m3-icon-button--standard {
-  background: transparent;
-  color: var(--md-sys-color-on-surface-variant);
+  --m3-icon-button-container-color: transparent;
+  --m3-icon-button-content-color: var(--md-sys-color-on-surface-variant);
 }
 
 .m3-icon-button--filled {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
+  --m3-icon-button-container-color: var(--md-sys-color-primary);
+  --m3-icon-button-content-color: var(--md-sys-color-on-primary);
 }
 
 .m3-icon-button--tonal {
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
+  --m3-icon-button-container-color: var(--md-sys-color-secondary-container);
+  --m3-icon-button-content-color: var(--md-sys-color-on-secondary-container);
 }
 
 .m3-icon-button--outlined {
   --m3-icon-button-border-width: var(--m3-icon-button-outline-width);
+  --m3-icon-button-content-color: var(--md-sys-color-on-surface-variant);
   border: var(--m3-icon-button-border-width) solid var(--md-sys-color-outline);
-  color: var(--md-sys-color-on-surface-variant);
 }
 
 /* --- Forma cuadrada ------------------------------------------------------ */
@@ -199,30 +210,30 @@
 
 .m3-icon-button[aria-pressed="true"] {
   --m3-icon-button-shape: var(--m3-icon-button-selected-shape);
-  color: var(--md-sys-color-primary); /* standard, seleccionado */
+  --m3-icon-button-content-color: var(--md-sys-color-primary); /* standard, seleccionado */
 }
 
 .m3-icon-button--filled[aria-pressed="false"] {
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface-variant);
+  --m3-icon-button-container-color: var(--md-sys-color-surface-container);
+  --m3-icon-button-content-color: var(--md-sys-color-on-surface-variant);
 }
 
 .m3-icon-button--filled[aria-pressed="true"] {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
+  --m3-icon-button-container-color: var(--md-sys-color-primary);
+  --m3-icon-button-content-color: var(--md-sys-color-on-primary);
 }
 
 .m3-icon-button--tonal[aria-pressed="true"] {
-  background: var(--md-sys-color-secondary);
-  color: var(--md-sys-color-on-secondary);
+  --m3-icon-button-container-color: var(--md-sys-color-secondary);
+  --m3-icon-button-content-color: var(--md-sys-color-on-secondary);
 }
 
 .m3-icon-button--outlined[aria-pressed="true"] {
-  background: var(--md-sys-color-inverse-surface);
+  --m3-icon-button-container-color: var(--md-sys-color-inverse-surface);
+  --m3-icon-button-content-color: var(--md-sys-color-inverse-on-surface);
   /* El kit quita el trazo al seleccionar: sin borde, no un borde
    * transparente, para que el estado y el target midan lo mismo. */
   --m3-icon-button-border-width: 0px;
-  color: var(--md-sys-color-inverse-on-surface);
 }
 
 /* Outlined cuando no está seleccionado, filled cuando sí. Si el icono es un
@@ -233,11 +244,41 @@
  * trazo óptico de 24 y perdía la ventaja del eje variable que icons.css deja
  * en `auto`. */
 .m3-icon-button[aria-pressed] .m3-icon {
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" var(--m3-icon-grade, 0);
+  font-variation-settings:
+    "FILL" 0,
+    "wght" var(--m3-icon-weight, 400),
+    "GRAD" var(--m3-icon-grade, 0);
 }
 
 .m3-icon-button[aria-pressed="true"] .m3-icon {
-  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" var(--m3-icon-grade, 0);
+  font-variation-settings:
+    "FILL" 1,
+    "wght" var(--m3-icon-weight, 400),
+    "GRAD" var(--m3-icon-grade, 0);
+}
+
+/* Iconos sin glifo relleno: en lugar de FILL 1, el seleccionado sube a
+ * semibold (600) y conserva FILL 0, como pide M3; sin seleccionar queda en
+ * 400. Es opt-in porque el CSS no sabe si el glifo tiene variante rellena. */
+.m3-icon-button--no-fill .m3-icon {
+  font-variation-settings:
+    "FILL" 0,
+    "wght" var(--m3-icon-weight, 400),
+    "GRAD" var(--m3-icon-grade, 0);
+}
+
+.m3-icon-button--no-fill[aria-pressed="false"] .m3-icon {
+  font-variation-settings:
+    "FILL" 0,
+    "wght" var(--m3-icon-weight, 400),
+    "GRAD" var(--m3-icon-grade, 0);
+}
+
+.m3-icon-button--no-fill[aria-pressed="true"] .m3-icon {
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 600,
+    "GRAD" var(--m3-icon-grade, 0);
 }
 
 /* --- Deshabilitado ------------------------------------------------------- */
@@ -314,7 +355,7 @@
   --m3-icon-button-wide: 184px; /* Wide 184x136 */
   --m3-icon-button-square-radius: 28px;
   --m3-icon-button-pressed-shape: 16px;
-  --m3-icon-button-outline-width: 2px;
+  --m3-icon-button-outline-width: 3px; /* OutlinedOutlineWidth 3dp en XL */
 }
 
 /* --- RTL ----------------------------------------------------------------- */
