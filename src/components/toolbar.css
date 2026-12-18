@@ -81,8 +81,9 @@
 /* --- Variante docked -----------------------------------------------------
    A todo el ancho y con el relleno lateral mínimo de 16. En web puede llevar
    separador (borde superior) para despegarla del contenido. En pantallas
-   grandes M3 permite redondearla; aquí se deja recta por defecto y el
-   consumidor puede hacerlo con su propio CSS (no hay token de radio). */
+   grandes M3 permite redondearla; por defecto queda recta
+   (`--m3-toolbar-radius: var(--md-sys-shape-corner-none)`) y el consumidor
+   puede redondearla con ese token sin CSS propio. */
 
 .m3-toolbar--docked {
   inline-size: 100%;
@@ -261,17 +262,20 @@
   margin: var(--space-1); /* (target 48 - caja 40) / 2 */
 }
 
-/* Con el tamaño extra pequeño (32) los targets de 48 de dos acciones contiguas
- * se solapaban: el margen lateral sube a 8 para dejar 48 exactos. */
+/* Con el tamaño extra pequeño (32 × 32) los targets de 48 sobresalen 8 px por
+ * lado en ambos ejes: el margen lateral y de bloque sube a 8 para que dos
+ * acciones contiguas (o apiladas) queden con el hueco de 4 del gap. */
 .m3-toolbar__action.m3-icon-button--xs {
-  margin: var(--space-1) var(--space-2);
+  margin: var(--space-2);
 }
 
-/* Narrow (caja 32) prolonga el target 8 por lado igual que --xs: el margen
- * lateral de 8 deja 48 exactos entre dos acciones contiguas (4 + gap 4 +
- * margen 8) y evita que los targets de 48 se solapen 4 px. */
+/* Narrow cambia el ancho de la caja según la talla (28, 32, 48, 64 o 104).
+ * El margen lateral replica el vuelo real del target (el valor negativo de
+ * `--m3-icon-button-target-inset-inline` en icon-button.css): así el target de
+ * 48 queda a 8 px del borde de la píldora y con 4 px respecto al contiguo en
+ * todas las tallas, sin solape en --xs ni hueco extra en --md/--lg/--xl. */
 .m3-toolbar__action.m3-icon-button--narrow {
-  margin: var(--space-1) var(--space-2);
+  margin-inline: calc(-1 * var(--m3-icon-button-target-inset-inline));
 }
 
 /* El relleno de las acciones estándar ya lo declara `.m3-icon-button` en su

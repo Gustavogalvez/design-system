@@ -602,9 +602,11 @@
         </h2>
         <p class="m3-type-body-medium muted">
           La barra hereda las tallas y anchos de <code>.m3-icon-button</code>.
-          <code>--narrow</code> (caja 32) y <code>--xs</code> (alto 32) amplían
-          el margen lateral de la acción a 8 px: el hueco entre targets de 48
-          sigue siendo de 4 px y no se solapan.
+          <code>--narrow</code> calcula su margen lateral desde el inset real
+          del target de cada talla (10 px en <code>--xs</code>, 8 en la
+          talla S, 0 en <code>--md</code>/<code>--lg</code>/<code>--xl</code>)
+          y <code>--xs</code> amplía el margen a 8 px en ambos ejes: el hueco
+          entre targets de 48 sigue siendo de 4 px y no se solapan.
         </p>
         <div class="stage">
           <figure class="demo-figure">

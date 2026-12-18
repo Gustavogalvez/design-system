@@ -7,8 +7,29 @@ const read = (path) =>
 const strip = (source) =>
   source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
 
+function blockOf(source, selector) {
+  const start = source.indexOf(selector);
+  assert.notEqual(start, -1, `falta ${selector}`);
+  const open = source.indexOf("{", start);
+  let depth = 0;
+  for (let i = open; i < source.length; i += 1) {
+    if (source[i] === "{") depth += 1;
+    if (source[i] === "}") depth -= 1;
+    if (depth === 0) return source.slice(open + 1, i);
+  }
+  throw new Error(`bloque sin cierre: ${selector}`);
+}
+
+function pxVar(block, name) {
+  const match = block.match(new RegExp(`${name}:\\s*([0-9.]+)px`));
+  assert.ok(match, `falta ${name}`);
+  return Number(match[1]);
+}
+
 const toolbar = read("src/components/toolbar.css");
 const css = strip(toolbar);
+const iconButton = strip(read("src/components/icon-button.css"));
+const tokens = strip(read("src/tokens.css"));
 const preview = read("preview/toolbar.html");
 const behavior = strip(read("src/behaviors/toolbar.js"));
 
@@ -49,13 +70,65 @@ test("toolbar permite redondear la docked con --m3-toolbar-radius", () => {
     css,
     /\.m3-toolbar--floating\s*\{[^}]*--m3-toolbar-radius:\s*var\(--md-sys-shape-corner-full\)/s,
   );
+  assert.doesNotMatch(
+    toolbar,
+    /no hay token de radio/,
+    "el comentario de la docked debe reflejar --m3-toolbar-radius",
+  );
 });
 
-test("las acciones --narrow amplían el margen lateral para conservar el hueco de 48", () => {
+test("--narrow deriva el margen del inset real y deja 4 px entre targets en todas las tallas", () => {
+  const rule = blockOf(css, ".m3-toolbar__action.m3-icon-button--narrow");
   assert.match(
-    css,
-    /\.m3-toolbar__action\.m3-icon-button--narrow\s*\{[^}]*margin:\s*var\(--space-1\)\s+var\(--space-2\)/s,
+    rule,
+    /margin-inline:\s*calc\(\s*-1\s*\*\s*var\(--m3-icon-button-target-inset-inline\)\s*\)/,
   );
+  assert.doesNotMatch(rule, /--space-2/);
+
+  const base = blockOf(iconButton, ".m3-icon-button {");
+  const target = pxVar(base, "--m3-icon-button-target-size");
+  const gap = pxVar(tokens, "--space-1");
+  const variants = {
+    sm: base,
+    xs: blockOf(iconButton, ".m3-icon-button--xs {"),
+    md: blockOf(iconButton, ".m3-icon-button--md {"),
+    lg: blockOf(iconButton, ".m3-icon-button--lg {"),
+    xl: blockOf(iconButton, ".m3-icon-button--xl {"),
+  };
+
+  const margins = {};
+  for (const [name, block] of Object.entries(variants)) {
+    const narrow = pxVar(block, "--m3-icon-button-narrow");
+    const inset = (narrow - Math.max(target, narrow)) / 2;
+    const marginInline = -inset || 0;
+    const overhang = Math.max(0, -inset);
+    const targetGap = 2 * marginInline + gap - 2 * overhang;
+    margins[name] = marginInline;
+    assert.equal(
+      targetGap,
+      gap,
+      `--${name} --narrow deforma el hueco entre targets: ${targetGap}`,
+    );
+    assert.ok(
+      marginInline >= 0,
+      `--${name} --narrow no puede tener margen negativo`,
+    );
+  }
+  assert.deepEqual(margins, { sm: 8, xs: 10, md: 0, lg: 0, xl: 0 });
+});
+
+test("--xs amplía el margen en ambos ejes para conservar targets de 48", () => {
+  const rule = blockOf(css, ".m3-toolbar__action.m3-icon-button--xs");
+  assert.match(rule, /margin:\s*var\(--space-2\)/);
+  const base = blockOf(iconButton, ".m3-icon-button {");
+  const xs = blockOf(iconButton, ".m3-icon-button--xs {");
+  const target = pxVar(base, "--m3-icon-button-target-size");
+  const box = pxVar(xs, "--md-comp-icon-button-size");
+  const margin = pxVar(tokens, "--space-2");
+  const gap = pxVar(tokens, "--space-1");
+  const overhang = Math.max(0, (target - box) / 2);
+  const targetGap = 2 * margin + gap - 2 * overhang;
+  assert.equal(targetGap, gap);
 });
 
 test("el ancla de overflow lleva el mismo margen que una acción y reserva 48", () => {
@@ -63,10 +136,7 @@ test("el ancla de overflow lleva el mismo margen que una acción y reserva 48", 
     css,
     /\.m3-toolbar__overflow\s*\{[^}]*flex:\s*none[^}]*margin:\s*var\(--space-1\)/s,
   );
-  assert.match(
-    behavior,
-    /const OVERFLOW_BOX = 40;/,
-  );
+  assert.match(behavior, /const OVERFLOW_BOX = 40;/);
   assert.match(behavior, /const ACTION_MARGIN = 4;/);
   assert.match(
     behavior,
@@ -80,6 +150,10 @@ test("el ancla de overflow lleva el mismo margen que una acción y reserva 48", 
     behavior,
     /const available = availableWidth\(\s*toolbarWidth,/,
   );
+  assert.doesNotMatch(behavior, /parentContent/);
+  assert.match(behavior, /item\.hidden = state\.hidden/);
+  assert.match(behavior, /item\.classList\.remove\(OVERFLOWED\)/);
+  assert.match(behavior, /item\.setAttribute\("tabindex", state\.tabIndex\)/);
 });
 
 test("la preview demuestra selección tonal, docked redondeada y anchos", () => {
@@ -88,4 +162,5 @@ test("la preview demuestra selección tonal, docked redondeada y anchos", () => 
   assert.match(preview, /m3-icon-button--xs m3-toolbar__action/);
   assert.match(preview, /secondary-container/);
   assert.match(preview, /surface-container/);
+  assert.match(preview, /inset real\s+del target/);
 });
