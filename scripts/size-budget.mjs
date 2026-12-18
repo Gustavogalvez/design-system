@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-/* Presupuestos revisados (Unreleased) tras el refinamiento M3 Expressive de los
+/* Presupuestos revisados en 0.24.0 tras el refinamiento M3 Expressive de los
  * 37 componentes: margen de ~3–7 % sobre el tamaño medido tras la revisión. */
 export const BUDGETS = {
   cssGzip: 240 * 1024,
