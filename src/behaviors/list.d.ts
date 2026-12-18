@@ -2,6 +2,10 @@ export interface ListController {
   destroy(): void;
 }
 
+export interface RovingListController {
+  destroy(): void;
+}
+
 export function initialIndex(checked: boolean[]): number;
 
 export function selectionChanges(
@@ -22,3 +26,12 @@ export function initList(
 ): ListController;
 
 export function initLists(scope?: Document | Element): ListController[];
+
+export function initRovingList(
+  group: Element,
+  options?: { rtl?: boolean | null },
+): RovingListController;
+
+export function initRovingLists(
+  scope?: Document | Element,
+): RovingListController[];

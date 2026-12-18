@@ -18,7 +18,9 @@
  * se queda en el nivel de reposo y en la de contorno no la sube.
  * La capa de estado (hover 8 %, focus 10 %, pressed 10 %, arrastrada 16 %;
  * interaction.md) toma el color del contenido y va en un ::before bajo el
- * contenido, para que funcione en cualquier variante y elemento.
+ * contenido, para que funcione en cualquier variante y elemento. El ::after es
+ * el ripple de pulsación (origen sobrescribible con --m3-card-ripple-origin).
+ * Incluye divisores opt-in y una horizontal adaptable opt-in (--responsive).
  */
 
 .m3-card {
@@ -48,6 +50,13 @@
   /* M3 pide translucidez en el elemento arrastrado sin fijar cifra: 0.85 es
    * la adaptación web del paquete, sobrescribible. */
   --m3-card-dragged-opacity: 0.85;
+  /* Divider: 1 dp outline-variant (Cards I26/I27). */
+  --m3-card-divider-color: var(--md-sys-color-outline-variant);
+  /* Origen del ripple CSS; el consumidor puede fijarlo al punto de toque con
+   * `--m3-card-ripple-origin: Xpx Ypx` sin JavaScript obligatorio. */
+  --m3-card-ripple-origin: 50% 50%;
+  /* En modo adaptable la media apilada recupera una altura de demostración. */
+  --m3-card-responsive-media-block-size: 120px;
 
   position: relative;
   isolation: isolate;
@@ -74,6 +83,9 @@
    * padding y el radio no animan nunca. */
   transition:
     box-shadow var(--md-sys-motion-effects-default),
+    background-color var(--md-sys-motion-effects-fast),
+    border-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast),
     opacity var(--md-sys-motion-effects-fast);
 }
 
@@ -174,6 +186,36 @@
   padding: var(--space-4);
 }
 
+/* --- Divisores ------------------------------------------------------------
+   Cards I26/I27: a todo el ancho para contenido desplegable e inset para
+   separar contenido relacionado. Como hijo directo de la tarjeta el divisor
+   completo cancela el relleno de 16; dentro de `.m3-card__content` cancela el
+   relleno del bloque. */
+
+.m3-card__divider {
+  display: block;
+  inline-size: calc(100% + var(--m3-card-padding) * 2);
+  margin-block: 0;
+  margin-inline: calc(var(--m3-card-padding) * -1);
+  border: 0;
+  border-block-start: 1px solid var(--m3-card-divider-color);
+}
+
+.m3-card__divider--inset {
+  inline-size: auto;
+  margin-inline: calc(var(--space-4) - var(--m3-card-padding));
+}
+
+.m3-card__content > .m3-card__divider {
+  inline-size: calc(100% + var(--space-4) * 2);
+  margin-inline: calc(var(--space-4) * -1);
+}
+
+.m3-card__content > .m3-card__divider--inset {
+  inline-size: auto;
+  margin-inline: 0;
+}
+
 /* --- Media ----------------------------------------------------------------
    A sangre: cancela el relleno de la tarjeta y la esquina la recorta el
    contenedor. Con slots el relleno vale 0 y no hay nada que cancelar. */
@@ -227,6 +269,23 @@
   margin: 0;
 }
 
+/* Opt-in adaptable (Cards I43–I47): en pantalla compacta la horizontal pasa a
+ * vertical y la media sube arriba; en ámbitos más anchos conserva la fila. */
+@media (max-width: 480px) {
+  .m3-card--horizontal.m3-card--responsive:has(> .m3-card__content) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .m3-card--horizontal.m3-card--responsive:has(> .m3-card__content)
+    > .m3-card__media {
+    order: -1;
+    flex: none;
+    inline-size: 100%;
+    block-size: var(--m3-card-responsive-media-block-size);
+  }
+}
+
 /* --- Variantes ------------------------------------------------------------ */
 
 .m3-card--elevated {
@@ -265,6 +324,30 @@
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
+/* Ripple de pulsación (I5/I8/I11, vídeos V16/V18): crece desde el punto de
+ * toque cuando el consumidor actualiza `--m3-card-ripple-origin`; sin él nace
+ * en el centro. Va bajo el contenido igual que la capa de estado. */
+.m3-card--interactive::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--m3-card-ripple-origin),
+    currentColor 0%,
+    currentColor 58%,
+    transparent 59%
+  );
+  opacity: 0;
+  transform: scale(0.25);
+  transform-origin: var(--m3-card-ripple-origin);
+  pointer-events: none;
+  transition:
+    transform var(--md-sys-motion-spatial-fast),
+    opacity var(--md-sys-motion-effects-fast);
+}
+
 /* Hover solo con puntero fino: en táctil `:hover` se queda pegado tras el
  * toque y ni la capa ni la sombra bajan. Misma guarda que el resto del
  * paquete (navigation-drawer, snackbar); las tarjetas deshabilitadas no
@@ -292,6 +375,11 @@
   opacity: var(--state-pressed);
 }
 
+.m3-card--interactive:active:not(.m3-card--disabled):not([aria-disabled="true"]):not(:disabled):not(.m3-card--dragging)::after {
+  opacity: var(--state-pressed);
+  transform: scale(1);
+}
+
 /* El foco y el pulsado conservan el nivel del kit: la elevada se queda en 1 y la
  * rellena sube a 1 (no vuelve a 0). Va después del hover con la misma
  * especificidad: con ratón `:active` y `:focus-visible` coinciden con `:hover`. */
@@ -317,6 +405,12 @@
 .m3-card--interactive:focus-visible {
   outline: 3px solid var(--md-sys-color-primary);
   outline-offset: 2px;
+}
+
+/* En outlined el borde enfocado pasa a on-surface (M3 `#1D1B20`), mientras
+ * que pulsado y arrastrado conservan outline-variant. */
+.m3-card--outlined.m3-card--interactive:focus-visible:not(.m3-card--dragging) {
+  border-color: var(--md-sys-color-on-surface);
 }
 
 /* --- Arrastrada -----------------------------------------------------------
@@ -411,6 +505,10 @@
     background: CanvasText;
   }
 
+  .m3-card--interactive::after {
+    content: none;
+  }
+
   .m3-card--disabled,
   .m3-card[aria-disabled="true"],
   .m3-card:disabled {
@@ -426,8 +524,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .m3-card,
-  .m3-card--interactive::before {
+  .m3-card--interactive::before,
+  .m3-card--interactive::after {
     transition: none;
+  }
+
+  .m3-card--interactive::after {
+    transform: none;
   }
 }
 

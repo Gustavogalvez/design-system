@@ -5,8 +5,8 @@
    final (checkbox, radio, switch) es estática: el control es el único target y
    toma su nombre de la etiqueta de la fila.
    Alturas: 56 (una línea), 72 (dos) y 88 (tres). Las tres son mínimos: el
-   contenido puede crecer con el zoom de texto. 16 de sangría y 16 de hueco
-   entre slots; el colchón vertical es 4 y 12 a tres líneas (el kit dibuja 8
+   contenido puede crecer con el zoom de texto. 16 de sangría y 12 de hueco
+   entre slots (Between space expresivo); el colchón vertical es 4 y 12 a tres líneas (el kit dibuja 8
    en una caja de contenido fija de 40: su frame cuenta el overline oculto, así
    que el número no es trasplantable). El colchón de 4 sale de `--space-1`
    (0,25rem): con la raíz al 200 % mide 8 y la fila de una línea pasa a 64,
@@ -15,7 +15,9 @@
    seleccionado. Solo cambia el radio: la caja no se mueve ni el texto se
    recompone (0 px de layout). El morph va por `motion-spatial-fast`; color y
    capa, por `motion-effects-fast`.
-   Los estados usan una capa `currentColor` bajo el contenido.
+   Los estados usan una capa `currentColor` y un ripple CSS bajo el contenido.
+   Variantes adicionales: `.m3-list--baseline` (esquinas rectas, 8/12) y
+   `.m3-list__expand` (details/summary nativos con tokens List - Expand).
    ========================================================================== */
 
 .m3-list {
@@ -25,11 +27,29 @@
    * borde. El diagrama baseline de lists pide 24dp a la derecha, pero el token
    * v29 lo baja a 16 y el divisor ya va a 16; se sigue el token. */
   --m3-list-trailing-padding: var(--space-4);
-  --m3-list-gap: var(--space-4); /* hueco leading/contenido/trailing: no publicado (decisión) */
+  /* Between space 12.0.dp (set común expresivo, medido en I21). */
+  --m3-list-gap: var(--space-3);
   --m3-list-divider-inset: var(--space-4); /* DividerLeadingSpace / DividerTrailingSpace 16.0.dp */
   --m3-list-shape: var(--md-sys-shape-corner-extra-small); /* ItemContainerExpressiveShape: CornerExtraSmall (4) */
   --m3-list-shape-hover: var(--md-sys-shape-corner-medium); /* ItemHoveredContainerExpressiveShape: CornerMedium (12) */
   --m3-list-shape-active: var(--md-sys-shape-corner-large); /* focused / pressed / selected: CornerLarge (16) */
+  /* Formas de media líderes, sobrescribibles para variantes expresivas. */
+  --m3-list-avatar-shape: var(--md-sys-shape-corner-full);
+  --m3-list-media-shape: var(--md-sys-shape-corner-none);
+  /* Vídeo líder (List - Leading video): pequeño 100 × 56 y grande 114 × 64. */
+  --m3-list-video-width: 100px;
+  --m3-list-video-height: 56px;
+  --m3-list-video-large-width: 114px;
+  --m3-list-video-large-height: 64px;
+  /* List - Expand: contenedor y trailing icon con contraste tonal al abrir. */
+  --m3-list-expand-container: var(--md-sys-color-surface);
+  --m3-list-expand-icon-container: var(--md-sys-color-surface);
+  --m3-list-expand-icon-container-expanded: var(--md-sys-color-surface-container-high);
+  --m3-list-expand-icon-color: var(--md-sys-color-on-surface);
+  --m3-list-expand-shape: var(--md-sys-shape-corner-large);
+  --m3-list-expand-icon-shape: var(--md-sys-shape-corner-full);
+  /* Origen del ripple CSS; el consumidor puede fijarlo al punto de toque. */
+  --m3-list-ripple-origin: 50% 50%;
 
   display: block;
   margin: 0;
@@ -141,7 +161,7 @@
  * `padding-block: 12px` de su regla (0,2,0), que esta pisaría por
  * especificidad. */
 .m3-list__item:not(.m3-list__item--three-line, .m3-list__item--two-line)
-  > .m3-list__row:has(> .m3-list__leading .m3-list__media) {
+  > .m3-list__row:has(> .m3-list__leading :is(.m3-list__media, .m3-list__video)) {
   padding-block: 0;
 }
 
@@ -162,6 +182,21 @@
   justify-content: center;
   flex: none;
   color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Un control de selección en leading conserva su target de 48 y alinea el
+ * glifo visible con la sangría de 16 (el padding interno del control compensa
+ * la mitad del target). */
+.m3-list__leading > .m3-checkbox {
+  margin-inline: calc(-1 * var(--space-4) + 1px);
+}
+
+.m3-list__leading > .m3-radio {
+  margin-inline: calc(-1 * (var(--space-3) + var(--space-0-5)));
+}
+
+.m3-list__leading:has(> :is(.m3-checkbox, .m3-radio, .m3-switch)) {
+  overflow: visible;
 }
 
 /* El glifo de Material Symbols mide 1em, igual que su caja. Sin este límite,
@@ -230,12 +265,14 @@
   block-size: 40px;
   flex: none;
   overflow: clip;
-  border-radius: var(--md-sys-shape-corner-full); /* ItemLeadingAvatarShape: CornerFull */
+  border-radius: var(--m3-list-avatar-shape); /* por defecto CornerFull */
   object-fit: cover;
   font-family: var(--md-ref-typeface-plain);
-  font-size: var(--md-sys-typescale-label-large-size);
-  line-height: var(--md-sys-typescale-label-large-line);
-  font-weight: var(--md-sys-typescale-label-large-weight);
+  /* Leading avatar label: Roboto 16/24 · 500 · 0,15 (title-medium). */
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
 }
 
 /* Imagen o miniatura 56 × 56, esquinas rectas (ItemLeadingImageShape: None). */
@@ -244,8 +281,23 @@
   inline-size: 56px; /* ItemLeadingImageWidth 56.0.dp */
   block-size: 56px; /* ItemLeadingImageHeight 56.0.dp */
   flex: none;
-  border-radius: var(--md-sys-shape-corner-none);
+  border-radius: var(--m3-list-media-shape);
   object-fit: cover;
+}
+
+/* Vídeo o miniatura líder: 100 × 56 pequeño (114 × 64 grande en --large). */
+.m3-list__video {
+  display: block;
+  inline-size: var(--m3-list-video-width);
+  block-size: var(--m3-list-video-height);
+  flex: none;
+  border-radius: var(--m3-list-media-shape);
+  object-fit: cover;
+}
+
+.m3-list__video--large {
+  inline-size: var(--m3-list-video-large-width);
+  block-size: var(--m3-list-video-large-height);
 }
 
 /* --- Texto --------------------------------------------------------------- */
@@ -299,13 +351,30 @@
   cursor: pointer;
 }
 
+/* El resumen nativo de un ítem desplegable es el target de la fila. */
+summary.m3-list__row {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  list-style: none;
+}
+
+summary.m3-list__row::-webkit-details-marker {
+  display: none;
+}
+
+summary.m3-list__row::marker {
+  content: "";
+}
+
 button.m3-list__row {
   inline-size: 100%;
   appearance: none;
 }
 
 /* Capa de estado: mismo color que el contenido, bajo el texto. */
-:is(a, button).m3-list__row::before {
+:is(a, button).m3-list__row::before,
+summary.m3-list__row::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -317,6 +386,34 @@ button.m3-list__row {
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
+/* Ripple de pulsación (V10): círculo que crece desde el punto de toque
+ * (`--m3-list-ripple-origin`) y queda bajo el contenido. */
+:is(a, button, summary).m3-list__row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--m3-list-ripple-origin),
+    currentColor 0%,
+    currentColor 58%,
+    transparent 59%
+  );
+  opacity: 0;
+  transform: scale(0.25);
+  transform-origin: var(--m3-list-ripple-origin);
+  pointer-events: none;
+  transition:
+    transform var(--md-sys-motion-spatial-fast),
+    opacity var(--md-sys-motion-effects-fast);
+}
+
+:is(a, button, summary).m3-list__row:active:not([aria-disabled="true"]):not(:disabled)::after {
+  opacity: var(--state-pressed);
+  transform: scale(1);
+}
+
 @media (hover: hover) {
   /* Solo con puntero que puede posarse: en táctil el hover se queda pegado
    * tras el toque. Las dos señales del hover (forma y capa) van en el mismo
@@ -326,6 +423,14 @@ button.m3-list__row {
   }
 
   :is(a, button).m3-list__row:hover:not([aria-disabled="true"]):not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+
+  summary.m3-list__row:hover:not([aria-disabled="true"]) {
+    border-radius: var(--m3-list-shape-hover);
+  }
+
+  summary.m3-list__row:hover:not([aria-disabled="true"])::before {
     opacity: var(--state-hover);
   }
 }
@@ -340,11 +445,29 @@ button.m3-list__row {
   opacity: var(--state-focus);
 }
 
+summary.m3-list__row:focus-visible {
+  border-radius: var(--m3-list-shape-active);
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+summary.m3-list__row:focus-visible::before {
+  opacity: var(--state-focus);
+}
+
 :is(a, button).m3-list__row:active:not([aria-disabled="true"]):not(:disabled) {
   border-radius: var(--m3-list-shape-active);
 }
 
 :is(a, button).m3-list__row:active:not([aria-disabled="true"]):not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+summary.m3-list__row:active:not([aria-disabled="true"]) {
+  border-radius: var(--m3-list-shape-active);
+}
+
+summary.m3-list__row:active:not([aria-disabled="true"])::before {
   opacity: var(--state-pressed);
 }
 
@@ -355,6 +478,23 @@ button.m3-list__row {
   > :is(a, button).m3-list__row:not([aria-disabled="true"]):not(:disabled)::before,
 :is(a, button).m3-list__row.m3-list__row--dragging:not([aria-disabled="true"]):not(:disabled)::before {
   opacity: var(--state-dragged);
+}
+
+/* Arrastre visual: el ítem se separa con elevación 2 y forma activa, como en
+ * la imagen de estado arrastrado. Mover/reordenar sigue siendo del producto. */
+.m3-list__item--dragging {
+  z-index: 2;
+  border-radius: var(--m3-list-shape-active);
+  box-shadow: var(--md-sys-elevation-level-2);
+}
+
+.m3-list__item--dragging > .m3-list__row,
+.m3-list__row.m3-list__row--dragging {
+  border-radius: var(--m3-list-shape-active);
+}
+
+.m3-list__item--dragging > :is(a, button, summary).m3-list__row {
+  cursor: grabbing;
 }
 
 /* --- Selección ----------------------------------------------------------- */
@@ -389,6 +529,41 @@ button.m3-list__row {
 
 .m3-list__row[aria-current]:not([aria-current="false"]) .m3-list__label,
 .m3-list__item--selected .m3-list__row .m3-list__label {
+  font-weight: var(--md-sys-typescale-emphasized-body-large-weight);
+}
+
+/* El control marcado (checkbox o radio) también pinta el estado seleccionado
+ * de toda la fila, como pide M3 para listas de selección; el control sigue
+ * siendo el único target. */
+.m3-list__item:has(
+    > .m3-list__row
+      :is(.m3-list__leading, .m3-list__trailing)
+      :is(.m3-checkbox__input, .m3-radio__input):checked
+  )
+  > .m3-list__row {
+  --m3-list-shape: var(--md-sys-shape-corner-large);
+  --m3-list-shape-hover: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-list__item:has(
+    > .m3-list__row
+      :is(.m3-list__leading, .m3-list__trailing)
+      :is(.m3-checkbox__input, .m3-radio__input):checked
+  )
+  > .m3-list__row
+  :is(.m3-list__overline, .m3-list__supporting, .m3-list__trailing, .m3-list__leading) {
+  color: inherit;
+}
+
+.m3-list__item:has(
+    > .m3-list__row
+      :is(.m3-list__leading, .m3-list__trailing)
+      :is(.m3-checkbox__input, .m3-radio__input):checked
+  )
+  > .m3-list__row
+  .m3-list__label {
   font-weight: var(--md-sys-typescale-emphasized-body-large-weight);
 }
 
@@ -443,14 +618,25 @@ button.m3-list__row {
 /* --- Alto contraste ------------------------------------------------------ */
 
 @media (forced-colors: active) {
-  /* La capa de estado no aporta nada cuando los colores se fuerzan. */
-  :is(a, button).m3-list__row::before {
+  /* La capa de estado y el ripple no aportan nada cuando los colores se fuerzan. */
+  :is(a, button).m3-list__row::before,
+  summary.m3-list__row::before,
+  :is(a, button, summary).m3-list__row::after {
     content: none;
   }
 
   /* La selección conserva un borde de sistema (además del peso de etiqueta). */
   .m3-list__row[aria-current]:not([aria-current="false"]),
-  .m3-list__item--selected .m3-list__row {
+  .m3-list__item--selected .m3-list__row,
+  .m3-list__item:has(
+      > .m3-list__row
+        :is(.m3-list__leading, .m3-list__trailing)
+        :is(.m3-checkbox__input, .m3-radio__input):checked
+    )
+    > .m3-list__row,
+  .m3-list--segmented > .m3-list__item > .m3-list__row[aria-checked="true"],
+  .m3-list--segmented > .m3-list__item > .m3-list__row[aria-selected="true"],
+  .m3-list--segmented > .m3-list__item > .m3-list__row[aria-pressed="true"] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
@@ -468,9 +654,143 @@ button.m3-list__row {
   display: none;
 }
 
-/* Sin movimiento propio: base.css ya deja `transition-duration: 1ms` en todo
- * con `prefers-reduced-motion: reduce`, así que el morph de forma y la capa
- * cambian de estado sin animar. Medido: 0.001s en la fila y en `::before`. */
+/* Movimiento reducido: la forma, la capa, el ripple y el despliegue cambian de
+ * estado sin animar (además de la regla global de base.css). */
+@media (prefers-reduced-motion: reduce) {
+  .m3-list__row,
+  :is(a, button, summary).m3-list__row::before,
+  :is(a, button, summary).m3-list__row::after,
+  .m3-list__expand__indicator,
+  .m3-list__expand__indicator .m3-icon,
+  .m3-list__expand[open] > .m3-list__expand__content {
+    transition: none;
+    animation: none;
+  }
+
+  :is(a, button, summary).m3-list__row::after {
+    transform: none;
+  }
+}
+
+/* --- Variante baseline ---------------------------------------------------
+ * M3 la mantiene disponible pero no recomendada para diseños nuevos: esquinas
+ * rectas y colchón 8/8 (12/12 a tres líneas), con la misma funcionalidad. */
+
+.m3-list--baseline {
+  --m3-list-shape: var(--md-sys-shape-corner-none);
+  --m3-list-shape-hover: var(--md-sys-shape-corner-none);
+  --m3-list-shape-active: var(--md-sys-shape-corner-none);
+}
+
+.m3-list--baseline .m3-list__row {
+  padding-block: var(--space-2);
+}
+
+.m3-list--baseline .m3-list__item--three-line > .m3-list__row {
+  padding-block: calc(var(--space-3) + var(--m3-density-offset, 0px) / 2);
+}
+
+/* En una línea, un control de 48 con 4 px de colchón conserva la fila de 56. */
+.m3-list--baseline
+  .m3-list__item:not(.m3-list__item--two-line, .m3-list__item--three-line)
+  > .m3-list__row:has(
+    > :is(.m3-list__leading, .m3-list__trailing)
+      :is(.m3-checkbox, .m3-radio, .m3-switch)
+  ) {
+  padding-block: var(--space-1);
+}
+
+.m3-list--baseline .m3-list__item--selected,
+.m3-list--baseline .m3-list__row[aria-current]:not([aria-current="false"]) {
+  --m3-list-shape: var(--md-sys-shape-corner-none);
+  --m3-list-shape-hover: var(--md-sys-shape-corner-none);
+}
+
+.m3-list--baseline :is(a, button).m3-list__row:hover:not([aria-disabled="true"]):not(:disabled),
+.m3-list--baseline :is(a, button).m3-list__row:focus-visible,
+.m3-list--baseline :is(a, button).m3-list__row:active:not([aria-disabled="true"]):not(:disabled),
+.m3-list--baseline summary.m3-list__row:hover:not([aria-disabled="true"]),
+.m3-list--baseline summary.m3-list__row:focus-visible,
+.m3-list--baseline summary.m3-list__row:active:not([aria-disabled="true"]) {
+  border-radius: var(--md-sys-shape-corner-none);
+}
+
+/* --- List - Expand -------------------------------------------------------
+ * Ítem con hijos sobre <details>/<summary> nativos: el teclado y el estado
+ * expandido/colapsado los aporta la plataforma. Tokens List - Expand: el
+ * contenedor abierto es surface y el icono trailing cambia a
+ * surface-container-high; el glifo gira 180° con la curva espacial. */
+
+.m3-list__item--expandable {
+  list-style: none;
+}
+
+.m3-list__expand {
+  display: block;
+  border-radius: var(--m3-list-expand-shape);
+}
+
+.m3-list__expand[open] {
+  background: var(--m3-list-expand-container);
+  border-radius: var(--m3-list-expand-shape);
+}
+
+.m3-list__expand[open] > summary.m3-list__row {
+  border-radius: var(--m3-list-shape-active);
+}
+
+.m3-list__expand__indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  max-inline-size: none;
+  border-radius: var(--m3-list-expand-icon-shape);
+  background: var(--m3-list-expand-icon-container);
+  color: var(--m3-list-expand-icon-color);
+  overflow: visible;
+  white-space: normal;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast);
+}
+
+.m3-list__expand__indicator .m3-icon {
+  font-size: 20px;
+  transition: transform var(--md-sys-motion-spatial-fast);
+}
+
+.m3-list__expand[open] > summary .m3-list__expand__indicator {
+  background: var(--m3-list-expand-icon-container-expanded);
+  color: var(--m3-list-expand-icon-color);
+}
+
+.m3-list__expand[open] > summary .m3-list__expand__indicator .m3-icon {
+  transform: rotate(180deg);
+}
+
+.m3-list__expand__content {
+  padding-block: 0 var(--space-2);
+  padding-inline: var(--space-4);
+}
+
+.m3-list__expand[open] > .m3-list__expand__content {
+  animation: m3-list-expand-in var(--md-sys-motion-effects-default);
+}
+
+@keyframes m3-list-expand-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
 /* --- Segmented list (Expressive 1.5) ------------------------------------
  * `SegmentedListItem` publica 2 dp entre segmentos, 4 dp en los bordes
@@ -539,4 +859,22 @@ button.m3-list__row {
 .m3-list--segmented .m3-list__leading .m3-icon,
 .m3-list--segmented .m3-list__trailing .m3-icon {
   font-size: 20px;
+}
+
+/* La selección segmentada comparte el peso enfatizado de la etiqueta con la
+ * estándar (la otra pista no cromática de M3, además del control). */
+.m3-list--segmented
+  > .m3-list__item
+  > .m3-list__row:is(
+    [aria-checked="true"],
+    [aria-selected="true"],
+    [aria-pressed="true"],
+    [aria-current]:not([aria-current="false"])
+  )
+  .m3-list__label,
+.m3-list--segmented
+  > .m3-list__item--selected
+  > .m3-list__row
+  .m3-list__label {
+  font-weight: var(--md-sys-typescale-emphasized-body-large-weight);
 }
