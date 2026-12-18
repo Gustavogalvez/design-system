@@ -7,10 +7,16 @@
  *   - sincroniza las variables CSS, `<output>`, `.m3-slider__bubble` y
  *     `aria-valuetext` en eventos `input`;
  *   - en `.m3-slider--range` acota las asas para que no se crucen (al menos
- *     un `step` de separación) y permite pulsar/arrastrar la pista combinada
- *     para mover el asa más cercana;
+ *     un `step` de separación; con `step="any"`, continuo, se permite que se
+ *     toquen) y permite pulsar/arrastrar la pista combinada para mover el asa
+ *     más cercana;
  *   - añade `Space` + flechas como salto mayor (10 % del rango redondeado a
- *     múltiplos del `step`, o un paso si el rango es muy corto).
+ *     múltiplos del `step`, o un paso si el rango es muy corto) y emite
+ *     `input` + `change` tras el cambio sintético.
+ *
+ * Durante el arrastre de la pista del rango el asa elegida recibe la clase
+ * `.m3-slider__input--dragging` (estado pressed equivalente a `:active`); se
+ * retira al soltar, cancelar o destruir el controlador.
  *
  * Sin importar este archivo, el `<input type="range">` nativo sigue siendo el
  * control accesible (rol, nombre, foco, flechas, PageUp/PageDown, Home/End) y
@@ -31,6 +37,7 @@
 
 const SELECTOR = ".m3-slider";
 const INPUT_SELECTOR = ".m3-slider__input";
+const DRAGGING_CLASS = "m3-slider__input--dragging";
 const REGISTRY = new WeakMap();
 
 function clampNumber(value, low, high) {
@@ -51,11 +58,24 @@ function boundsOf(input) {
   };
 }
 
-function stepOf(input) {
-  const raw = input.step;
-  if (raw === "any" || raw === "" || raw === null || raw === undefined) return 1;
+/**
+ * Resuelve el paso de un input range. Con `step="any"` devuelve
+ * `{ continuous: true, step: 0 }`; si falta o es inválido cae a 1, como el
+ * comportamiento nativo.
+ * @param {{ step?: string | number }} input
+ * @returns {{ continuous: boolean, step: number }}
+ */
+export function stepSpec(input) {
+  const raw = input?.step;
+  if (raw === "any") return { continuous: true, step: 0 };
+  if (raw === "" || raw === null || raw === undefined) {
+    return { continuous: false, step: 1 };
+  }
   const numeric = Number(raw);
-  return Number.isFinite(numeric) && numeric > 0 ? numeric : 1;
+  return {
+    continuous: false,
+    step: Number.isFinite(numeric) && numeric > 0 ? numeric : 1,
+  };
 }
 
 function formatCustomNumber(value) {
@@ -99,13 +119,14 @@ export function spokenValue(input) {
 
 /**
  * Acota dos valores de un rango sin permitir que se crucen: conserva al menos
- * un `step` entre el mínimo y el máximo y recorta el asa que se movió.
+ * un `step` entre el mínimo y el máximo, o permite tocarse con `step="any"`,
+ * y recorta el asa que se movió.
  * @param {{
  *   start: number,
  *   end: number,
  *   min?: number,
  *   max?: number,
- *   step?: number,
+ *   step?: number | "any",
  *   changed?: "start" | "end",
  * }} state
  * @returns {{ start: number, end: number }}
@@ -120,8 +141,13 @@ export function clampRange({
 }) {
   const low = Math.min(min, max);
   const high = Math.max(min, max);
-  const stepValue = Number.isFinite(step) && step > 0 ? step : 1;
-  const separation = Math.min(stepValue, high - low);
+  const continuous = step === "any";
+  const stepValue = continuous
+    ? 0
+    : Number.isFinite(step) && step > 0
+      ? step
+      : 1;
+  const separation = continuous ? 0 : Math.min(stepValue, high - low);
   let startValue = clampNumber(Number(start), low, high);
   let endValue = clampNumber(Number(end), low, high);
 
@@ -149,15 +175,17 @@ export function clampRange({
 /**
  * Salto de `Space` + flechas: 10 % del rango redondeado a múltiplos del step
  * (nunca menor que un step). Con step 1 en 0–100 da 10; con step 10 da 10.
+ * Con `step="any"` devuelve directamente el 10 % continuo del rango.
  * @param {{ min?: string | number, max?: string | number, step?: string | number }} input
  * @returns {number}
  */
 export function bigStep(input) {
   const { min, max } = boundsOf(input);
-  const step = stepOf(input);
+  const { continuous, step } = stepSpec(input);
   const range = Math.abs(max - min);
-  if (!(range > 0)) return step;
+  if (!(range > 0)) return continuous ? 0 : step;
   const tenth = range / 10;
+  if (continuous) return tenth;
   const steps = Math.max(1, Math.round(tenth / step));
   return steps * step;
 }
@@ -166,12 +194,13 @@ export function bigStep(input) {
  * Traduce la posición horizontal del puntero sobre la pista del rango a un
  * valor acotado y ajustado al step. Descuenta el ancho del asa (el recorrido
  * del centro va de `handleSize / 2` a `width - handleSize / 2`) y respeta RTL.
+ * Con `step="any"` no redondea: devuelve el valor continuo acotado.
  * @param {number} clientX
  * @param {{ left: number, width: number }} trackRect
  * @param {{
  *   min?: number,
  *   max?: number,
- *   step?: number,
+ *   step?: number | "any",
  *   rtl?: boolean,
  *   handleSize?: number,
  * }} [options]
@@ -191,6 +220,7 @@ export function valueFromTrackPoint(clientX, trackRect, options = {}) {
   ratio = clampNumber(ratio, 0, 1);
 
   const raw = min + ratio * (max - min);
+  if (step === "any") return clampNumber(raw, low, high);
   const stepValue = Number.isFinite(step) && step > 0 ? step : 1;
   const snapped = min + Math.round((raw - min) / stepValue) * stepValue;
   return clampNumber(snapped, low, high);
@@ -212,13 +242,13 @@ function syncSimple(root, input) {
 
 function syncRange(root, start, end, changed) {
   const { min, max } = boundsOf(start);
-  const step = stepOf(start);
+  const spec = stepSpec(start);
   const clamped = clampRange({
     start: Number(start.value),
     end: Number(end.value),
     min,
     max,
-    step,
+    step: spec.continuous ? "any" : spec.step,
     changed: changed === "end" ? "end" : "start",
   });
   if (Number(start.value) !== clamped.start) start.value = String(clamped.start);
@@ -246,14 +276,19 @@ function adjustByBigStep(input, direction) {
   const { min, max } = boundsOf(input);
   const low = Math.min(min, max);
   const high = Math.max(min, max);
-  const step = stepOf(input);
+  const { continuous, step } = stepSpec(input);
   const current = Number(input.value);
   const raw = current + direction * bigStep(input);
-  const snapped = min + Math.round((raw - min) / step) * step;
+  const snapped = continuous
+    ? raw
+    : min + Math.round((raw - min) / step) * step;
   const next = clampNumber(snapped, low, high);
   if (next === current) return false;
   input.value = String(next);
+  // El salto es sintético (preventDefault sobre la flecha): el navegador no
+  // emite change por su cuenta, así que se despacha una sola vez tras input.
   input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
   return true;
 }
 
@@ -269,13 +304,14 @@ function pointerValue(root, start, track, clientX) {
   if (!rect.width) return null;
   const { min, max } = boundsOf(start);
   const rtl = getComputedStyle(root).direction === "rtl";
+  const spec = stepSpec(start);
   return valueFromTrackPoint(
     clientX,
     { left: rect.left, width: rect.width },
     {
       min,
       max,
-      step: stepOf(start),
+      step: spec.continuous ? "any" : spec.step,
       rtl,
       handleSize: handleSizeOf(root),
     },
@@ -378,6 +414,7 @@ function initSlider(root) {
   }
 
   function releasePointer() {
+    if (drag) drag.classList.remove(DRAGGING_CLASS);
     if (
       pointerId !== null &&
       typeof root.hasPointerCapture === "function" &&
@@ -408,8 +445,10 @@ function initSlider(root) {
         ? start
         : end;
 
+    releasePointer();
     drag = target;
     pointerId = event.pointerId ?? null;
+    target.classList.add(DRAGGING_CLASS);
     target.focus();
     if (pointerId !== null && typeof root.setPointerCapture === "function") {
       try {

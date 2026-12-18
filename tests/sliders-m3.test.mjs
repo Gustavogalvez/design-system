@@ -12,6 +12,7 @@ import {
   initSlider,
   percentOf,
   spokenValue,
+  stepSpec,
   valueFromTrackPoint,
 } from "../src/behaviors/slider.js";
 
@@ -53,7 +54,11 @@ test("sliders M3: tallas con radios de pista y padding de icono por talla", () =
   assert.match(base, /--_track-radius:\s*var\(--md-sys-shape-corner-small\)/);
   assert.match(base, /--_icon-padding:\s*0px/);
   assert.match(base, /--_gap:\s*var\(--space-1-5\)/);
-  assert.match(base, /--m3-slider-stops:\s*11/);
+  assert.doesNotMatch(
+    base,
+    /--m3-slider-stops\s*:/,
+    "no debe pisar la herencia de --m3-slider-stops",
+  );
 
   const small = blockOf(css, ".m3-slider--small {");
   assert.match(small, /--_track:\s*24px/);
@@ -135,6 +140,12 @@ test("sliders M3: el asa se estrecha al pulsar con transform y hueco derivado", 
   assert.match(active, /--_handle-scale:\s*0\.5/);
   assert.doesNotMatch(active, /(?<![-\w])--_handle-w\s*:/);
 
+  const dragging = blockOf(
+    css,
+    ".m3-slider__input.m3-slider__input--dragging:not(:disabled) {",
+  );
+  assert.match(dragging, /--_handle-scale:\s*0\.5/);
+
   const webkitThumb = blockOf(
     css,
     ".m3-slider__input::-webkit-slider-thumb {",
@@ -167,6 +178,25 @@ test("sliders M3: ripple de pulsado con reduced-motion desactivado", () => {
     activeState,
     /animation:\s*m3-slider-ripple var\(--md-sys-motion-spatial-fast\)/,
   );
+  const draggingState = blockOf(
+    css,
+    ".m3-slider__input.m3-slider__input--dragging:not(:disabled) ~ .m3-slider__state {",
+  );
+  assert.match(draggingState, /opacity:\s*var\(--state-dragged\)/);
+  assert.match(
+    draggingState,
+    /animation:\s*m3-slider-ripple var\(--md-sys-motion-spatial-fast\)/,
+  );
+  const draggingBubble = blockOf(
+    css,
+    ".m3-slider__input.m3-slider__input--dragging:not(:disabled) ~ .m3-slider__bubble {",
+  );
+  assert.match(draggingBubble, /opacity:\s*1/);
+  assert.match(draggingBubble, /scale:\s*1/);
+  assert.match(
+    css,
+    /\.m3-slider__rail:has\(\.m3-slider__input:not\(:disabled\):focus-visible:not\(\.m3-slider__input--dragging\)\)::after/,
+  );
   assert.match(
     css,
     /@keyframes m3-slider-ripple\s*\{\s*from\s*\{\s*scale:\s*0\.5;?\s*\}\s*to\s*\{\s*scale:\s*1;?\s*\}\s*\}/,
@@ -184,6 +214,10 @@ test("sliders M3: ripple de pulsado con reduced-motion desactivado", () => {
   assert.match(
     reduced,
     /\.m3-slider__input:not\(:disabled\):active ~ \.m3-slider__state\s*\{[^}]*animation:\s*none/s,
+  );
+  assert.match(
+    reduced,
+    /\.m3-slider__input\.m3-slider__input--dragging:not\(:disabled\) ~ \.m3-slider__state\s*\{[^}]*animation:\s*none/s,
   );
 });
 
@@ -252,8 +286,9 @@ test("sliders M3: forced-colors devuelve el control nativo y apaga capas e icono
 test("sliders M3: marcas configurables con --m3-slider-stops y hueco exacto del asa", () => {
   assert.match(
     css,
-    /@property --m3-slider-stops\s*\{[^}]*syntax:\s*"<integer>"[^}]*initial-value:\s*11/,
+    /@property --m3-slider-stops\s*\{[^}]*syntax:\s*"<integer>"[^}]*inherits:\s*true[^}]*initial-value:\s*11/,
   );
+  assert.doesNotMatch(blockOf(css, ".m3-slider {"), /--m3-slider-stops\s*:/);
 
   const ticks = blockOf(css, ".m3-slider__ticks {");
   assert.match(
@@ -330,6 +365,22 @@ test("sliders M3: el rango reduce solo el hueco del asa pulsada", () => {
     endPressed,
     /--_gap-end:\s*calc\(var\(--_gap\)\s*\+\s*var\(--_handle-w-pressed\)\s*\/\s*2\)/,
   );
+  const startDragging = blockOf(
+    css,
+    ".m3-slider--range:has(.m3-slider__input--start.m3-slider__input--dragging:not(:disabled)) .m3-slider__track {",
+  );
+  assert.match(
+    startDragging,
+    /--_gap-start:\s*calc\(var\(--_gap\)\s*\+\s*var\(--_handle-w-pressed\)\s*\/\s*2\)/,
+  );
+  const endDragging = blockOf(
+    css,
+    ".m3-slider--range:has(.m3-slider__input--end.m3-slider__input--dragging:not(:disabled)) .m3-slider__track {",
+  );
+  assert.match(
+    endDragging,
+    /--_gap-end:\s*calc\(var\(--_gap\)\s*\+\s*var\(--_handle-w-pressed\)\s*\/\s*2\)/,
+  );
   const rangeRail = blockOf(css, ".m3-slider__range .m3-slider__rail {");
   assert.match(rangeRail, /pointer-events:\s*none/);
 });
@@ -398,6 +449,68 @@ test("sliders M3: helpers puros del behavior", () => {
     valueFromTrackPoint(360, rect, { min: 0, max: 100, step: 10 }),
     100,
   );
+
+  assert.deepEqual(stepSpec({ step: "any" }), { continuous: true, step: 0 });
+  assert.deepEqual(stepSpec({ step: "5" }), { continuous: false, step: 5 });
+  assert.deepEqual(stepSpec({ step: "" }), { continuous: false, step: 1 });
+  assert.deepEqual(stepSpec({}), { continuous: false, step: 1 });
+});
+
+test("sliders M3: step any conserva precisión continua en helpers", () => {
+  assert.equal(bigStep({ min: "0", max: "1", step: "any" }), 0.1);
+  assert.equal(bigStep({ min: "0", max: "100", step: "any" }), 10);
+
+  // crossing permitido hasta tocarse, sin separación artificial de 1
+  assert.deepEqual(
+    clampRange({
+      start: 0.8,
+      end: 0.7,
+      min: 0,
+      max: 1,
+      step: "any",
+      changed: "start",
+    }),
+    { start: 0.7, end: 0.7 },
+  );
+  assert.deepEqual(
+    clampRange({
+      start: 0.7,
+      end: 0.6,
+      min: 0,
+      max: 1,
+      step: "any",
+      changed: "end",
+    }),
+    { start: 0.7, end: 0.7 },
+  );
+  assert.deepEqual(
+    clampRange({
+      start: 0.5001,
+      end: 0.5002,
+      min: 0,
+      max: 1,
+      step: "any",
+      changed: "start",
+    }),
+    { start: 0.5001, end: 0.5002 },
+  );
+
+  const rect = { left: 100, width: 264 };
+  const fractional = valueFromTrackPoint(102 + 260 / 3, rect, {
+    min: 0,
+    max: 100,
+    step: "any",
+  });
+  assert.ok(Math.abs(fractional - 100 / 3) < 1e-9, `valor=${fractional}`);
+  assert.notEqual(fractional, Math.round(fractional));
+  assert.equal(
+    valueFromTrackPoint(-100, rect, { min: 0, max: 100, step: "any" }),
+    0,
+  );
+  assert.equal(
+    valueFromTrackPoint(9999, rect, { min: 0, max: 100, step: "any" }),
+    100,
+  );
 });
 
 test("sliders M3: behavior exporta API documentada y no exige DOM al importar", () => {
@@ -413,6 +526,9 @@ test("sliders M3: behavior exporta API documentada y no exige DOM al importar", 
   assert.match(dts, /export function percentOf\(/);
   assert.match(dts, /export function displayValue\(/);
   assert.match(dts, /export function spokenValue\(/);
+  assert.match(dts, /export function stepSpec\(/);
+  assert.match(dts, /step\?:\s*number \| "any"/);
+  assert.match(dts, /m3-slider__input--dragging/);
 });
 
 test("sliders M3: la preview carga el behavior opt-in y demuestra las mejoras", () => {
@@ -547,6 +663,13 @@ test(
         const input = document.querySelector("#pv-volumen");
         input.value = "35";
         input.dispatchEvent(new Event("input", { bubbles: true }));
+        window.__sliderEvents = { input: 0, change: 0 };
+        input.addEventListener("input", () => {
+          window.__sliderEvents.input += 1;
+        });
+        input.addEventListener("change", () => {
+          window.__sliderEvents.change += 1;
+        });
         input.focus();
         return input.value;
       });
@@ -560,12 +683,15 @@ test(
         return {
           value: input.value,
           percent: slider.style.getPropertyValue("--m3-slider-value"),
+          events: window.__sliderEvents,
         };
       });
       assert.equal(keyState.value, "45");
       assert.equal(keyState.percent, "45");
+      assert.deepEqual(keyState.events, { input: 1, change: 1 });
 
-      // Clic en la pista del rango: elige el asa más cercana y mueve su valor.
+      // Pulsar/arrastrar la pista del rango: el asa se marca en arrastre, se
+      // estrecha, muestra capa/indicador y oculta el anillo de foco.
       const track = page
         .locator(
           '.m3-slider--range:not([aria-disabled="true"]) .m3-slider__track',
@@ -576,20 +702,78 @@ test(
         return track.boundingBox();
       })();
       assert.ok(box && box.width > 0);
-      await page.mouse.click(box.x + box.width * 0.05, box.y + box.height / 2);
-      // Vuelve a la sección del icono para las comprobaciones siguientes.
-      await page.evaluate(() => window.scrollTo(0, 0));
-      const afterTrackClick = await page.evaluate(() => {
+      await page.mouse.move(box.x + box.width * 0.05, box.y + box.height / 2);
+      await page.mouse.down();
+      const dragged = await page.evaluate(() => {
         const root = document.querySelector(
           '.m3-slider--range:not([aria-disabled="true"])',
         );
+        const input = root.querySelector(".m3-slider__input--start");
+        const rail = input.closest(".m3-slider__rail");
+        const state = rail.querySelector(".m3-slider__state");
+        const bubble = rail.querySelector(".m3-slider__bubble");
+        const trackStyle = getComputedStyle(
+          root.querySelector(".m3-slider__track"),
+        );
         return {
-          start: Number(root.querySelector(".m3-slider__input--start").value),
+          dragging: input.classList.contains("m3-slider__input--dragging"),
+          scale: getComputedStyle(input).getPropertyValue("--_handle-scale").trim(),
+          gapStart: trackStyle.getPropertyValue("--_gap-start").trim(),
+          gapEnd: trackStyle.getPropertyValue("--_gap-end").trim(),
+          stateOpacity: getComputedStyle(state).opacity,
+          bubbleOpacity: getComputedStyle(bubble).opacity,
+          ringOpacity: getComputedStyle(rail, "::after").opacity,
+          focused: document.activeElement === input,
+        };
+      });
+      await page.waitForTimeout(220);
+      const draggedSettled = await page.evaluate(() => {
+        const root = document.querySelector(
+          '.m3-slider--range:not([aria-disabled="true"])',
+        );
+        const input = root.querySelector(".m3-slider__input--start");
+        const rail = input.closest(".m3-slider__rail");
+        return {
+          stateOpacity: getComputedStyle(
+            rail.querySelector(".m3-slider__state"),
+          ).opacity,
+          bubbleOpacity: getComputedStyle(
+            rail.querySelector(".m3-slider__bubble"),
+          ).opacity,
+          ringOpacity: getComputedStyle(rail, "::after").opacity,
+          stateAnimation: getComputedStyle(
+            rail.querySelector(".m3-slider__state"),
+          ).animationName,
+        };
+      });
+      await page.mouse.up();
+      const afterDrag = await page.evaluate(() => {
+        const root = document.querySelector(
+          '.m3-slider--range:not([aria-disabled="true"])',
+        );
+        const input = root.querySelector(".m3-slider__input--start");
+        return {
+          dragging: input.classList.contains("m3-slider__input--dragging"),
+          scale: getComputedStyle(input).getPropertyValue("--_handle-scale").trim(),
+          start: Number(input.value),
           end: Number(root.querySelector(".m3-slider__input--end").value),
         };
       });
-      assert.ok(afterTrackClick.start <= 10, `start=${afterTrackClick.start}`);
-      assert.equal(afterTrackClick.end, 80);
+      assert.equal(dragged.dragging, true);
+      assert.equal(dragged.scale, "0.5");
+      assert.match(dragged.gapStart, /2px\s*\/\s*2/);
+      assert.match(dragged.gapEnd, /4px\s*\/\s*2/);
+      assert.equal(dragged.focused, true);
+      assert.equal(draggedSettled.stateOpacity, "0.16");
+      assert.equal(draggedSettled.bubbleOpacity, "1");
+      assert.equal(draggedSettled.ringOpacity, "0");
+      assert.equal(draggedSettled.stateAnimation, "m3-slider-ripple");
+      assert.equal(afterDrag.dragging, false);
+      assert.equal(afterDrag.scale, "1");
+      assert.ok(afterDrag.start <= 10, `start=${afterDrag.start}`);
+      assert.equal(afterDrag.end, 80);
+      // Vuelve a la sección del icono para las comprobaciones siguientes.
+      await page.evaluate(() => window.scrollTo(0, 0));
 
       // Icono insertado: el relleno tiñe el glifo sobre pista activa/inactiva.
       const roleColors = await page.evaluate(() => {
@@ -638,6 +822,156 @@ test(
         roleColors.active,
       );
       assert.ok(activePixels > 20, `icono activo: ${activePixels} px`);
+
+      // Idempotencia de initSlider/initAllSliders y destroy sin sync posterior.
+      const lifecycle = await page.evaluate(async () => {
+        const host = document.createElement("div");
+        host.style.cssText =
+          "position:fixed;left:0;top:0;background:var(--md-sys-color-surface);z-index:99999;padding:16px;";
+        host.innerHTML = `<div class="m3-slider" style="width:320px;--m3-slider-value:20">
+          <div class="m3-slider__head">
+            <label class="m3-slider__label" for="life-id">Vida</label>
+            <output class="m3-slider__value" for="life-id" aria-hidden="true">20</output>
+          </div>
+          <div class="m3-slider__rail">
+            <input class="m3-slider__input" id="life-id" type="range" min="0" max="100" value="20" aria-label="Vida">
+            <span class="m3-slider__state" aria-hidden="true"></span>
+            <span class="m3-slider__ticks" aria-hidden="true"></span>
+            <span class="m3-slider__bubble" aria-hidden="true">20</span>
+          </div>
+        </div>`;
+        document.body.append(host);
+        const { initSlider, initAllSliders } = await import(
+          "/src/behaviors/slider.js"
+        );
+        const root = host.querySelector(".m3-slider");
+        const first = initSlider(root);
+        const second = initSlider(root);
+        const all = initAllSliders(host);
+        const input = root.querySelector(".m3-slider__input");
+        input.value = "40";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        const snapshot = () => ({
+          percent: root.style.getPropertyValue("--m3-slider-value"),
+          output: root.querySelector(".m3-slider__value").textContent,
+          bubble: root.querySelector(".m3-slider__bubble").textContent,
+        });
+        const synced = snapshot();
+        first.destroy();
+        input.value = "70";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        const afterDestroy = snapshot();
+        host.remove();
+        return {
+          same: first === second,
+          allSame: all.length === 1 && all[0] === first,
+          synced,
+          afterDestroy,
+        };
+      });
+      assert.deepEqual(lifecycle, {
+        same: true,
+        allSame: true,
+        synced: { percent: "40", output: "40", bubble: "40" },
+        afterDestroy: { percent: "40", output: "40", bubble: "40" },
+      });
+
+      // --m3-slider-stops heredado de un ancestro (sin declaración local).
+      const inheritedStops = await page.evaluate(() => {
+        const host = document.createElement("div");
+        host.style.cssText =
+          "position:fixed;left:0;top:0;background:var(--md-sys-color-surface);z-index:99999;padding:16px;";
+        host.style.setProperty("--m3-slider-stops", "5");
+        host.innerHTML = `<div class="m3-slider" style="width:400px;--m3-slider-value:50">
+          <div class="m3-slider__rail">
+            <input class="m3-slider__input" type="range" min="0" max="100" value="50" aria-label="Heredado">
+            <span class="m3-slider__state" aria-hidden="true"></span>
+            <span class="m3-slider__ticks" aria-hidden="true"></span>
+            <span class="m3-slider__bubble" aria-hidden="true">50</span>
+          </div>
+        </div>`;
+        document.body.append(host);
+        const ticks = host.querySelector(".m3-slider__ticks");
+        const inheritedValue = getComputedStyle(ticks)
+          .getPropertyValue("--m3-slider-stops")
+          .trim();
+        const backgroundSize = getComputedStyle(ticks, "::before").backgroundSize;
+
+        const plain = document.createElement("div");
+        plain.innerHTML = `<div class="m3-slider" style="width:400px">
+          <div class="m3-slider__rail">
+            <input class="m3-slider__input" type="range" min="0" max="100" value="50" aria-label="Normal">
+            <span class="m3-slider__state" aria-hidden="true"></span>
+            <span class="m3-slider__ticks" aria-hidden="true"></span>
+          </div>
+        </div>`;
+        document.body.append(plain);
+        const defaultValue = getComputedStyle(
+          plain.querySelector(".m3-slider__ticks"),
+        )
+          .getPropertyValue("--m3-slider-stops")
+          .trim();
+        host.remove();
+        plain.remove();
+        return { inheritedValue, defaultValue, backgroundSize };
+      });
+      assert.equal(inheritedStops.inheritedValue, "5");
+      assert.equal(inheritedStops.defaultValue, "11");
+      assert.equal(inheritedStops.backgroundSize, "calc(25% - 12px) 4px");
+
+      // step="any" en rango: clic en pista sin redondear a entero y cruce
+      // permitido hasta tocarse.
+      await page.evaluate(async () => {
+        const host = document.createElement("div");
+        host.style.cssText =
+          "position:fixed;left:0;top:0;background:var(--md-sys-color-surface);z-index:99999;padding:20px;";
+        host.innerHTML = `<div class="m3-slider m3-slider--range" id="any-range" style="width:400px;--m3-slider-start:25;--m3-slider-end:50">
+          <div class="m3-slider__range">
+            <div class="m3-slider__track" aria-hidden="true"></div>
+            <div class="m3-slider__rail m3-slider__rail--start">
+              <input class="m3-slider__input m3-slider__input--start" type="range" min="0" max="1" step="any" value="0.25" aria-label="Mínimo continuo">
+              <span class="m3-slider__state" aria-hidden="true"></span>
+              <span class="m3-slider__bubble" aria-hidden="true">0.25</span>
+            </div>
+            <div class="m3-slider__rail m3-slider__rail--end">
+              <input class="m3-slider__input m3-slider__input--end" type="range" min="0" max="1" step="any" value="0.5" aria-label="Máximo continuo">
+              <span class="m3-slider__state" aria-hidden="true"></span>
+              <span class="m3-slider__bubble" aria-hidden="true">0.5</span>
+            </div>
+          </div>
+        </div>`;
+        document.body.append(host);
+        const { initSlider } = await import("/src/behaviors/slider.js");
+        const root = host.querySelector("#any-range");
+        window.__anyController = initSlider(root);
+      });
+      const anyTrack = page.locator("#any-range .m3-slider__track");
+      await anyTrack.scrollIntoViewIfNeeded();
+      const anyBox = await anyTrack.boundingBox();
+      assert.ok(anyBox && anyBox.width > 0);
+      await page.mouse.click(
+        anyBox.x + anyBox.width * 0.37,
+        anyBox.y + anyBox.height / 2,
+      );
+      const anyResult = await page.evaluate(() => {
+        const root = document.querySelector("#any-range");
+        const start = root.querySelector(".m3-slider__input--start");
+        const end = root.querySelector(".m3-slider__input--end");
+        const afterClick = Number(start.value);
+        start.value = "0.95";
+        start.dispatchEvent(new Event("input", { bubbles: true }));
+        const clamped = { start: Number(start.value), end: Number(end.value) };
+        window.__anyController.destroy();
+        root.parentElement.remove();
+        return { afterClick, clamped };
+      });
+      assert.ok(
+        anyResult.afterClick > 0.3 &&
+          anyResult.afterClick < 0.45 &&
+          !Number.isInteger(anyResult.afterClick),
+        `start=${anyResult.afterClick}`,
+      );
+      assert.deepEqual(anyResult.clamped, { start: 0.5, end: 0.5 });
     } finally {
       await browser.close();
     }

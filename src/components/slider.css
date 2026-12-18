@@ -65,8 +65,6 @@
   --_icon-size: 0px; /* IconSize: el kit no dibuja icono en XS/S */
   --_icon-padding: 0px; /* 6 en M/L y 8 en XL desde el inicio de la pista */
   --_gap: var(--space-1-5); /* ActiveHandleLeadingSpace / TrailingSpace */
-  /* Número de marcas de `Show stops`, repartidas por igual en la pista. */
-  --m3-slider-stops: 11;
   /* 18 = StateLayerSize / 2 − StopIndicatorSize / 2: la capa de 40 dp cabe
      entera dentro del target de 48 sin tocar el stop de 4. */
   --_padding: calc(var(--_state-size) / 2 - var(--_stop-size) / 2);
@@ -363,6 +361,13 @@
  * 4 para que el centro óptico no salte; el asa pintada se escala a scaleX(0,5)
  * y el hueco del relleno lee --_handle-visual-w (16 → 14 dp). */
 .m3-slider__input:not(:disabled):active {
+  --_handle-scale: 0.5;
+}
+
+/* Mismo estado pressed mientras el behavior arrastra el asa desde la pista
+ * del rango (el input enfocado no recibe :active porque el puntero no nació
+ * sobre su thumb). */
+.m3-slider__input.m3-slider__input--dragging:not(:disabled) {
   --_handle-scale: 0.5;
 }
 
@@ -716,6 +721,15 @@
   --_gap-end: calc(var(--_gap) + var(--_handle-w-pressed) / 2);
 }
 
+/* Arrastre desde la pista del rango: mismo hueco reducido para el asa activa. */
+.m3-slider--range:has(.m3-slider__input--start.m3-slider__input--dragging:not(:disabled)) .m3-slider__track {
+  --_gap-start: calc(var(--_gap) + var(--_handle-w-pressed) / 2);
+}
+
+.m3-slider--range:has(.m3-slider__input--end.m3-slider__input--dragging:not(:disabled)) .m3-slider__track {
+  --_gap-end: calc(var(--_gap) + var(--_handle-w-pressed) / 2);
+}
+
 /* Los inputs del rango no pintan pista: la combinada está encima. */
 .m3-slider--range .m3-slider__input {
   pointer-events: none;
@@ -909,6 +923,11 @@
   scale: 1;
 }
 
+.m3-slider__input.m3-slider__input--dragging:not(:disabled) ~ .m3-slider__bubble {
+  opacity: 1;
+  scale: 1;
+}
+
 /* --- Capa de estado y anillo de foco -------------------------------------- */
 
 .m3-slider__state {
@@ -975,6 +994,11 @@
   animation: m3-slider-ripple var(--md-sys-motion-spatial-fast);
 }
 
+.m3-slider__input.m3-slider__input--dragging:not(:disabled) ~ .m3-slider__state {
+  opacity: var(--state-dragged);
+  animation: m3-slider-ripple var(--md-sys-motion-spatial-fast);
+}
+
 @keyframes m3-slider-ripple {
   from {
     scale: 0.5;
@@ -985,14 +1009,14 @@
   }
 }
 
-.m3-slider__rail:has(.m3-slider__input:not(:disabled):focus-visible)::after {
+.m3-slider__rail:has(.m3-slider__input:not(:disabled):focus-visible:not(.m3-slider__input--dragging))::after {
   opacity: 1;
 }
 
 /* Sin :has el anillo sintético no se dibuja y `outline: none` dejaría el foco
  * de teclado invisible: se devuelve el anillo del navegador. */
 @supports not selector(:has(*)) {
-  .m3-slider__input:not(:disabled):focus-visible {
+  .m3-slider__input:not(:disabled):focus-visible:not(.m3-slider__input--dragging) {
     outline: 3px solid var(--_state);
     outline-offset: 2px;
   }
@@ -1108,7 +1132,7 @@
     background: ButtonText;
   }
 
-  .m3-slider__input:not(:disabled):focus-visible {
+  .m3-slider__input:not(:disabled):focus-visible:not(.m3-slider__input--dragging) {
     outline: 2px solid CanvasText;
     outline-offset: 2px;
   }
@@ -1145,6 +1169,10 @@
   }
 
   .m3-slider__input:not(:disabled):active ~ .m3-slider__state {
+    animation: none;
+  }
+
+  .m3-slider__input.m3-slider__input--dragging:not(:disabled) ~ .m3-slider__state {
     animation: none;
   }
 }

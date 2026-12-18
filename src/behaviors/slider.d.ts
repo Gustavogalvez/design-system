@@ -1,8 +1,10 @@
 /**
  * Slider — behavior opt-in para `.m3-slider`.
  * Sincroniza variables CSS, `<output>`, indicador y aria-valuetext; evita el
- * cruce de asas del rango, permite pulsar/arrastrar su pista y añade
- * Space + flechas como salto mayor. El CSS funciona sin importar este módulo.
+ * cruce de asas del rango (o permite tocarse con `step="any"`), permite
+ * pulsar/arrastrar su pista marcando el asa con
+ * `.m3-slider__input--dragging`, y añade Space + flechas como salto mayor
+ * (emite `input` y `change`). El CSS funciona sin importar este módulo.
  */
 
 export interface SliderController {
@@ -32,14 +34,14 @@ export interface RangeClampInput {
   end: number;
   min?: number;
   max?: number;
-  step?: number;
+  step?: number | "any";
   changed?: "start" | "end";
 }
 
 export interface TrackPointOptions {
   min?: number;
   max?: number;
-  step?: number;
+  step?: number | "any";
   rtl?: boolean;
   handleSize?: number;
 }
@@ -65,6 +67,12 @@ export function displayValue(input: SliderInputLike): string;
 
 /** Texto hablado: valor con signo y unidad opcionales. */
 export function spokenValue(input: SliderInputLike): string;
+
+/** Resuelve el paso: `{ continuous: true, step: 0 }` si `step="any"`. */
+export function stepSpec(input: SliderInputLike): {
+  continuous: boolean;
+  step: number;
+};
 
 /** Acota un rango manteniendo un step entre asas y recorta el asa movida. */
 export function clampRange(state: RangeClampInput): RangeState;
