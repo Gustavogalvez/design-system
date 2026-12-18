@@ -624,6 +624,7 @@
         <div class="frames">
           <div class="phone">
             <div
+              id="scroll-demo-nav"
               class="scroll-demo"
               role="region"
               tabindex="0"
@@ -634,7 +635,8 @@
                 <p class="m3-type-body-small">
                   Al bajar, la barra con <code>--scroll-hide</code> se oculta con
                   el behavior; al subir reaparece. El foco dentro de la barra la
-                  mantiene visible.
+                  mantiene visible. El contenedor se declara con
+                  <code>data-m3-navigation-bar-scroll="#scroll-demo-nav"</code>.
                 </p>
                 <p class="m3-type-body-small">
                   Con teclado, <kbd>Space</kbd> activa el enlace enfocado y las
@@ -647,6 +649,7 @@
               </div>
               <nav
                 class="m3-navigation-bar m3-navigation-bar--scroll-hide"
+                data-m3-navigation-bar-scroll="#scroll-demo-nav"
                 aria-label="Principal: ocultar al desplazar"
               >
                 <ul class="m3-navigation-bar__list">

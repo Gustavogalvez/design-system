@@ -112,8 +112,9 @@
   inset-block-start: var(--m3-navigation-bar-inset-block-start);
   inset-inline: 0;
   margin-inline: auto;
-  /* 56 como máximo: a 320 px con cinco destinos el segmento baja de 56 y la
-     píldora se ciñe a él en vez de invadir la vecina. */
+  /* 56 como máximo: con cinco destinos el segmento mide 64 a 320 px (no se
+     ciñe); la píldora se ciñe al segmento por debajo de ~280 px de barra o
+     cuando las safe areas reducen el ancho, en vez de invadir a la vecina. */
   inline-size: min(var(--m3-navigation-bar-indicator-inline), 100%);
   block-size: var(--m3-navigation-bar-indicator-block);
   border-radius: var(--md-sys-shape-corner-full); /* ItemActiveIndicatorShape CornerFull */

@@ -15,6 +15,11 @@
  *   oculta al bajar y reaparece al subir. Permanece visible mientras el foco
  *   está dentro de la barra y no oculta el estado de foco.
  *
+ * El contenedor de scroll sale de `options.scrollContainer`, del atributo
+ * `data-m3-navigation-bar-scroll` (selector CSS en el `<nav>`, útil cuando el
+ * desplazable es un hermano como `<main>`), de un ancestro con overflow o de
+ * `window`. Un selector inválido se ignora y cae al siguiente criterio.
+ *
  * API: `initNavigationBar(root, options)`, `initAllNavigationBars(scope)`.
  * El módulo se autoinicializa sobre los `.m3-navigation-bar` existentes.
  *
@@ -84,6 +89,19 @@ function nearestScrollable(element) {
   return null;
 }
 
+function resolveDeclaredScrollContainer(root) {
+  const selector = root
+    .getAttribute?.("data-m3-navigation-bar-scroll")
+    ?.trim();
+  if (!selector) return null;
+  try {
+    return root.ownerDocument?.querySelector(selector) ?? null;
+  } catch {
+    /* Un selector inválido no debe romper el auto-init: se ignora. */
+    return null;
+  }
+}
+
 function readScroll(container) {
   return container ? container.scrollTop : window.scrollY;
 }
@@ -104,7 +122,10 @@ function isRtl(element) {
 }
 
 /**
- * Inicializa una navigation bar. Idempotente por raíz.
+ * Inicializa una navigation bar. Idempotente por raíz. El contenedor de
+ * scroll puede declararse en el `<nav>` con
+ * `data-m3-navigation-bar-scroll="#selector"` (sin romper si el selector es
+ * inválido) o pasarse en `options.scrollContainer`.
  * @param {Element} root Elemento `.m3-navigation-bar`.
  * @param {{ scrollContainer?: Element | null, hideOnScroll?: boolean }} [options]
  */
@@ -116,7 +137,10 @@ export function initNavigationBar(root, options = {}) {
 
   const destinations = [...root.querySelectorAll(DESTINATION_SELECTOR)];
   const scrollContainer =
-    options.scrollContainer ?? nearestScrollable(root) ?? null;
+    options.scrollContainer ??
+    resolveDeclaredScrollContainer(root) ??
+    nearestScrollable(root) ??
+    null;
   const addedScrollHide =
     options.hideOnScroll === true && !root.classList.contains(SCROLL_HIDE_CLASS);
   if (addedScrollHide) root.classList.add(SCROLL_HIDE_CLASS);

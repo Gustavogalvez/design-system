@@ -74,10 +74,17 @@ export function initBottomAppBar(root, options = {}) {
   }
   if (instances.has(root)) return instances.get(root);
 
-  const selector = root.getAttribute("data-m3-bottom-app-bar-scroll");
-  const targetedContainer = selector
-    ? root.ownerDocument?.querySelector(selector)
-    : null;
+  const selector = root
+    .getAttribute("data-m3-bottom-app-bar-scroll")
+    ?.trim();
+  let targetedContainer = null;
+  if (selector) {
+    try {
+      targetedContainer = root.ownerDocument?.querySelector(selector) ?? null;
+    } catch {
+      /* Un selector inválido no debe romper el auto-init: se ignora. */
+    }
+  }
   const scrollContainer =
     options.scrollContainer ??
     targetedContainer ??
