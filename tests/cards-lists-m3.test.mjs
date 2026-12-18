@@ -25,7 +25,7 @@ function blockOf(source, selector) {
   throw new Error(`bloque sin cierre: ${selector}`);
 }
 
-test("card: outlined enfocado refuerza el borde y las transiciones cubren color y borde", () => {
+test("card: outlined enfocado refuerza el borde y solo anima elevación/capa", () => {
   const focusBorder = cardCss.match(
     /\.m3-card--outlined\.m3-card--interactive:focus-visible:not\(\.m3-card--dragging\)\s*\{([^}]*)\}/,
   )?.[1];
@@ -33,9 +33,9 @@ test("card: outlined enfocado refuerza el borde y las transiciones cubren color 
   assert.match(focusBorder, /border-color:\s*var\(--md-sys-color-on-surface\)/);
 
   const base = blockOf(cardCss, ".m3-card {");
-  assert.match(base, /background-color var\(--md-sys-motion-effects-fast\)/);
-  assert.match(base, /border-color var\(--md-sys-motion-effects-fast\)/);
-  assert.match(base, /color var\(--md-sys-motion-effects-fast\)/);
+  assert.match(base, /box-shadow var\(--md-sys-motion-effects-default\)/);
+  assert.match(base, /opacity var\(--md-sys-motion-effects-fast\)/);
+  assert.doesNotMatch(base, /background-color var\(--md-sys-motion/);
 });
 
 test("card: ripple CSS opt-in con origen configurable, reduced-motion y forced-colors", () => {
