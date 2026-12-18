@@ -6,8 +6,14 @@
  *
  * Atributos leídos del DOM:
  *   `data-navigation-drawer-lock-scroll="false"`,
- *   `data-navigation-drawer-close-on-navigate="false"` y
+ *   `data-navigation-drawer-close-on-navigate="false"`,
+ *   `data-navigation-drawer-swipe="false"` y
  *   `data-navigation-drawer-initial-focus="<selector>"`.
+ *
+ * Dismissible: `<nav class="m3-navigation-drawer m3-navigation-drawer--standard
+ * m3-navigation-drawer--dismissible" data-navigation-drawer-dismissible>` y un
+ * disparador `[data-navigation-drawer-dismissible-toggle="<id>"]`. El estado
+ * cerrado usa `.m3-navigation-drawer--closed` + `inert` + `aria-hidden`.
  */
 
 export interface NavigationDrawerOptions {
@@ -22,7 +28,19 @@ export interface NavigationDrawerOptions {
   closeOnNavigate?: boolean;
   /** Bloquea el scroll de la página. Por defecto `true`. */
   lockScroll?: boolean;
+  /** Permite cerrar el modal deslizando hacia el borde de anclaje. Por defecto `true`. */
+  swipeToClose?: boolean;
 }
+
+export interface NavigationDrawerSwipeGesture {
+  deltaX?: number;
+  deltaY?: number;
+  rtl?: boolean;
+  threshold?: number;
+}
+
+/** Decide si un gesto táctil horizontal descarta el drawer modal. */
+export function shouldDismissSwipe(gesture?: NavigationDrawerSwipeGesture): boolean;
 
 export interface NavigationDrawerCloseOptions {
   restoreFocus?: boolean;
@@ -35,8 +53,10 @@ export interface NavigationDrawerEventDetail {
 
 export class NavigationDrawer {
   /**
-   * @param root Contenedor con `data-navigation-drawer` y un `[role="dialog"]`.
-   * Reinstanciar el mismo root devuelve la instancia existente.
+   * @param root Contenedor modal con `data-navigation-drawer` y un
+   * `[role="dialog"]`, o `<nav>` standard con `.m3-navigation-drawer--dismissible`
+   * / `data-navigation-drawer-dismissible` (sin diálogo). Reinstanciar el mismo
+   * root devuelve la instancia existente.
    */
   constructor(root: HTMLElement, options?: NavigationDrawerOptions);
 
@@ -44,6 +64,7 @@ export class NavigationDrawer {
   readonly dialog: Element;
   readonly scrim: Element | null;
   readonly id: string;
+  readonly isDismissible: boolean;
   options: Required<NavigationDrawerOptions>;
   isOpen: boolean;
 
@@ -59,7 +80,7 @@ export function initNavigationDrawer(
   options?: NavigationDrawerOptions,
 ): NavigationDrawer | null;
 
-/** Inicializa los `[data-navigation-drawer]` del ámbito. */
+/** Inicializa los `[data-navigation-drawer]` y los `.m3-navigation-drawer--dismissible` del ámbito. */
 export function initNavigationDrawers(
   scope?: ParentNode,
 ): NavigationDrawer[];

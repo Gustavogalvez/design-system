@@ -65,7 +65,9 @@ const instances = new WeakMap();
  * @param {NavigationRailOptions} [options]
  */
 export function initNavigationRail(root, options = {}) {
-  if (!(root instanceof HTMLElement)) return null;
+  if (typeof HTMLElement === "undefined" || !(root instanceof HTMLElement)) {
+    return null;
+  }
   const existing = instances.get(root);
   if (existing) return existing;
 
@@ -85,6 +87,8 @@ export function initNavigationRail(root, options = {}) {
     : null;
   const containerHadLabel = isModal && container.hasAttribute("aria-label");
   const containerLabel = isModal ? container.getAttribute("aria-label") : null;
+  const containerHadLabelledby = isModal && container.hasAttribute("aria-labelledby");
+  const containerLabelledby = isModal ? container.getAttribute("aria-labelledby") : null;
   const rootHadInert = root.hasAttribute("inert");
   const rootHadAriaHidden = root.hasAttribute("aria-hidden");
   const rootAriaHiddenValue = root.getAttribute("aria-hidden");
@@ -135,9 +139,12 @@ export function initNavigationRail(root, options = {}) {
     if (!container.hasAttribute("role")) container.setAttribute("role", "dialog");
     if (
       !container.hasAttribute("aria-label") &&
-      root.hasAttribute("aria-label")
+      !container.hasAttribute("aria-labelledby")
     ) {
-      container.setAttribute("aria-label", root.getAttribute("aria-label"));
+      const label = root.getAttribute("aria-label");
+      const labelledby = root.getAttribute("aria-labelledby");
+      if (label) container.setAttribute("aria-label", label);
+      else if (labelledby) container.setAttribute("aria-labelledby", labelledby);
     }
   }
 
@@ -391,7 +398,10 @@ export function initNavigationRail(root, options = {}) {
       event.key === "Escape" &&
       open &&
       settings.collapseOnEscape &&
-      toggles.size > 0
+      toggles.size > 0 &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey
     ) {
       event.preventDefault();
       setOpen(false, { returnFocus: true });
@@ -548,6 +558,11 @@ export function initNavigationRail(root, options = {}) {
         }
         if (!containerHadLabel) container.removeAttribute("aria-label");
         else container.setAttribute("aria-label", containerLabel);
+        if (!containerHadLabelledby) {
+          container.removeAttribute("aria-labelledby");
+        } else {
+          container.setAttribute("aria-labelledby", containerLabelledby);
+        }
       }
       if (rootHadInert) root.setAttribute("inert", "");
       else root.removeAttribute("inert");
