@@ -55,11 +55,18 @@
 /* --- Raíz y geometría ----------------------------------------------------- */
 
 .m3-loading-indicator {
-  /* ContainerWidth / ContainerHeight. Escala entre 24dp y 240dp. */
+  /* ContainerWidth / ContainerHeight. El rango M3 (24–240 dp) se acota en la
+     caja efectiva; el consumidor configura el tamaño pedido en `--...size`. */
   --m3-loading-indicator-size: 48px;
-  /* ActiveSize (38dp) como proporción: al escalar se mantiene el ratio. */
+  --_m3-loading-indicator-box: clamp(
+    24px,
+    var(--m3-loading-indicator-size),
+    240px
+  );
+  /* ActiveSize (38dp) como proporción: al escalar (y al acotar) se mantiene
+     el ratio 38/48. */
   --m3-loading-indicator-active-size: calc(
-    var(--m3-loading-indicator-size) * 38 / 48
+    var(--_m3-loading-indicator-box) * 38 / 48
   );
   --m3-loading-indicator-color: var(--md-sys-color-primary);
   /* 400 ms por paso (kit) sobre duration-long = 500 ms. */
@@ -75,8 +82,8 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  inline-size: var(--m3-loading-indicator-size);
-  block-size: var(--m3-loading-indicator-size);
+  inline-size: var(--_m3-loading-indicator-box);
+  block-size: var(--_m3-loading-indicator-box);
   vertical-align: middle;
 }
 
@@ -86,8 +93,8 @@
 .m3-loading-indicator__shape {
   display: grid;
   place-items: center;
-  inline-size: var(--m3-loading-indicator-size);
-  block-size: var(--m3-loading-indicator-size);
+  inline-size: var(--_m3-loading-indicator-box);
+  block-size: var(--_m3-loading-indicator-box);
 }
 
 .m3-loading-indicator__ring {
@@ -248,8 +255,8 @@
   0%,
   100% {
     /* Suelo 0.75 y no 0.45: con 0.45 la forma bajaba a 1,91-2,06:1 en el
-   * mínimo del pulso, por debajo del 3:1 de contraste para elementos no
-   * textuales. */
+     * mínimo del pulso, por debajo del 3:1 de contraste para elementos no
+     * textuales. */
     opacity: 0.75;
   }
   50% {
@@ -259,7 +266,9 @@
 
 /* --- Alto contraste ------------------------------------------------------
    En colores forzados los fondos tonalizados se aplanan. La forma pasa a
-   Highlight y los contenedores recuperan un borde de sistema. */
+   Highlight y los contenedores recuperan un borde de sistema. Con el paquete
+   completo, `src/contrast.css` (importado después) sobrescribe `__arc` a
+   CanvasText; Highlight queda para quien cargue solo este CSS. */
 
 @media (forced-colors: active) {
   .m3-loading-indicator__arc {

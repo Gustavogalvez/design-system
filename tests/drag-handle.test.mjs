@@ -29,8 +29,9 @@ test("el color sigue el token y sobrevive a forced-colors", () => {
 test("la hoja comparte la geometría y el color del asa", () => {
   assert.match(SHEET, /--m3-bottom-sheet-handle-width:\s*32px/);
   assert.match(SHEET, /--m3-bottom-sheet-handle-height:\s*4px/);
-  assert.match(SHEET, /--m3-bottom-sheet-handle-area:\s*36px/);
+  assert.match(SHEET, /--m3-bottom-sheet-handle-area:\s*48px/);
   assert.match(SHEET, /--m3-bottom-sheet-handle-target:\s*48px/);
+  assert.match(SHEET, /--m3-bottom-sheet-handle-opacity:\s*0\.4/);
   assert.match(
     SHEET,
     /--m3-bottom-sheet-handle-color:\s*var\(--md-sys-color-on-surface-variant\)/,
@@ -38,6 +39,10 @@ test("la hoja comparte la geometría y el color del asa", () => {
   assert.match(
     SHEET,
     /\.m3-bottom-sheet__handle-bar\s*\{[^}]*border-radius:\s*var\(--md-sys-shape-corner-full\)/,
+  );
+  assert.match(
+    SHEET,
+    /\.m3-bottom-sheet__handle-bar\s*\{[^}]*background:\s*color-mix\(/s,
   );
 });
 

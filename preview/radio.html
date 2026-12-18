@@ -475,7 +475,7 @@
           de 2 y un punto interior de 10, con 3 de hueco. La capa de estado se
           pinta en <code>on-surface</code> sin marcar y en <code>primary</code>
           al marcar; al pulsar se intercambian (primary sin marcar, on-surface
-          marcado), como en Checkbox.
+          marcado), como en Checkbox, y la capa hace un ripple CSS de 0.8 → 1.
         </p>
       </section>
 
@@ -539,8 +539,11 @@
         </div>
 
         <p class="m3-type-body-small pv-caption">
-          <code>prefers-reduced-motion</code> apaga el spring del punto y las
-          transiciones de color; en <code>forced-colors</code> anillo y punto
+          Al pulsar, la capa de estado hace un ripple CSS de escala 0.8 → 1 con
+          el spring espacial fast. <code>prefers-reduced-motion</code> apaga el
+          spring del punto, el ripple y las transiciones de color; con
+          <code>prefers-contrast: more</code> el anillo de foco sube a 4 px en
+          <code>on-surface</code>; en <code>forced-colors</code> anillo y punto
           usan <code>CanvasText</code> / <code>Highlight</code> y el
           deshabilitado pasa a <code>GrayText</code>.
         </p>
@@ -579,8 +582,10 @@
         <p class="m3-type-body-medium pv-note">
           El <code>&lt;legend&gt;</code> da el nombre del grupo y el texto del
           <code>&lt;label&gt;</code> el de cada opción. El foco visible combina
-          anillo de 3 px y capa de estado al 10 %; la selección combina forma
-          (punto) y color, no solo color.
+          anillo de 3 px en <code>secondary</code> (token M3, offset 2 px) y
+          capa de estado al 10 %; la selección combina forma (punto) y color,
+          no solo color. El pulsado con teclado (<kbd>Espacio</kbd>) también
+          muestra la capa al 10 % y el ripple.
         </p>
       </section>
 

@@ -39,12 +39,43 @@ import {
 } from "./_menu-selection.js";
 
 const REGISTRY = new WeakMap();
+/* Referencias débiles: retirar el DOM sin `destroy()` no retiene el controlador. */
 const ALL = new Set();
 const OPEN = [];
 const ITEM_SELECTOR =
   '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]';
 
 let uid = 0;
+
+/**
+ * Lado vertical con más hueco y su medida disponible (px, acotada a cero).
+ * @param {number} roomAbove
+ * @param {number} roomBelow
+ * @returns {{ side: "above" | "below", room: number }}
+ */
+export function menuVerticalPlacement(roomAbove, roomBelow) {
+  const above = Math.max(0, roomAbove);
+  const below = Math.max(0, roomBelow);
+  const side = above > below ? "above" : "below";
+  return { side, room: side === "above" ? above : below };
+}
+
+function allControllers() {
+  const live = [];
+  for (const ref of ALL) {
+    const controller = ref.deref();
+    if (controller) live.push(controller);
+    else ALL.delete(ref);
+  }
+  return live;
+}
+
+function forgetController(controller) {
+  for (const ref of ALL) {
+    const current = ref.deref();
+    if (!current || current === controller) ALL.delete(ref);
+  }
+}
 
 const supportsPopover =
   typeof HTMLElement !== "undefined" &&
@@ -151,7 +182,16 @@ export function initMenu(root) {
     );
   }
 
-  if (!menu.id) menu.id = `m3-menu-${++uid}`;
+  const generatedMenuId = !menu.id;
+  if (generatedMenuId) menu.id = `m3-menu-${++uid}`;
+  const original = {
+    triggerControls: trigger.getAttribute("aria-controls"),
+    triggerHasPopup: trigger.getAttribute("aria-haspopup"),
+    triggerExpanded: trigger.getAttribute("aria-expanded"),
+    menuRole: menu.getAttribute("role"),
+    menuPopover: menu.getAttribute("popover"),
+    menuHidden: menu.getAttribute("hidden"),
+  };
   trigger.setAttribute("aria-controls", menu.id);
   if (!trigger.hasAttribute("aria-haspopup")) {
     trigger.setAttribute("aria-haspopup", "menu");
@@ -160,7 +200,8 @@ export function initMenu(root) {
   if (!menu.hasAttribute("role")) menu.setAttribute("role", "menu");
   /* La clase se mira además del rol: el padre puede inicializarse después y
      todavía no tener `role`. */
-  const isSubmenu = Boolean(trigger.closest('[role="menu"], .m3-menu'));
+  const parentMenu = trigger.closest('[role="menu"], .m3-menu');
+  const isSubmenu = Boolean(parentMenu);
   const addedSubmenuClass = isSubmenu && !menu.classList.contains("m3-menu--submenu");
   if (isSubmenu) menu.classList.add("m3-menu--submenu");
 
@@ -183,22 +224,55 @@ export function initMenu(root) {
   let fitFrame = 0;
   let documentListening = false;
 
+  /* El padre pierde forma redondeada mientras un submenú suyo está abierto;
+   * el CSS lee el atributo para el morphing de esquinas. */
+  function setParentSubmenuActive(active) {
+    if (!isSubmenu || !parentMenu) return;
+    if (active) parentMenu.setAttribute("data-m3-menu-submenu-open", "");
+    else parentMenu.removeAttribute("data-m3-menu-submenu-open");
+  }
+
   function attachDocumentListeners() {
     if (documentListening) return;
     documentListening = true;
-    trigger.ownerDocument.addEventListener("pointerdown", onPointerDown, true);
-    trigger.ownerDocument.addEventListener("keydown", onDocumentKeyDown, true);
+    const doc = trigger.ownerDocument;
+    doc.addEventListener("pointerdown", onPointerDown, true);
+    doc.addEventListener("keydown", onDocumentKeyDown, true);
+    doc.addEventListener("scroll", onViewportChange, true);
+    doc.defaultView?.addEventListener("resize", onViewportChange);
   }
 
   function detachDocumentListeners() {
     if (!documentListening) return;
     documentListening = false;
-    trigger.ownerDocument.removeEventListener("pointerdown", onPointerDown, true);
-    trigger.ownerDocument.removeEventListener(
-      "keydown",
-      onDocumentKeyDown,
-      true,
-    );
+    const doc = trigger.ownerDocument;
+    doc.removeEventListener("pointerdown", onPointerDown, true);
+    doc.removeEventListener("keydown", onDocumentKeyDown, true);
+    doc.removeEventListener("scroll", onViewportChange, true);
+    doc.defaultView?.removeEventListener("resize", onViewportChange);
+  }
+
+  /* Recoloca en un frame sin acumular rAF si llegan varios scroll/resize. */
+  function scheduleFit() {
+    if (!open) return;
+    if (fitFrame) cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(() => {
+      fitFrame = 0;
+      if (open) fitToViewport();
+    });
+  }
+
+  function onViewportChange(event) {
+    if (!open) return;
+    /* El scroll interno de la lista no mueve el panel respecto al ancla. */
+    if (
+      event.type === "scroll" &&
+      event.target instanceof Node &&
+      menu.contains(event.target)
+    ) {
+      return;
+    }
+    scheduleFit();
   }
 
   function focusItem(position) {
@@ -235,7 +309,10 @@ export function initMenu(root) {
   }
 
   function openMenu({ focus = true, focusLast = false } = {}) {
-    if (open) return;
+    if (open) {
+      if (focus) focusItem(focusLast ? "last" : 0);
+      return;
+    }
 
     open = true;
     trigger.setAttribute("aria-expanded", "true");
@@ -247,7 +324,7 @@ export function initMenu(root) {
     if (isSubmenu) {
       menu.dataset.m3MenuSide = "inline";
       /* Solo un submenú abierto por padre: el hermano anterior se cierra. */
-      for (const sibling of ALL) {
+      for (const sibling of allControllers()) {
         if (
           sibling !== controller &&
           sibling.isOpen &&
@@ -256,10 +333,13 @@ export function initMenu(root) {
           sibling.close({ returnFocus: false });
         }
       }
+      setParentSubmenuActive(true);
     } else {
       const space = roomAroundTrigger();
-      menu.dataset.m3MenuSide =
-        space.roomAbove > space.roomBelow ? "above" : "below";
+      menu.dataset.m3MenuSide = menuVerticalPlacement(
+        space.roomAbove,
+        space.roomBelow,
+      ).side;
     }
 
     if (supportsPopover) {
@@ -282,11 +362,7 @@ export function initMenu(root) {
     fitToViewport();
     /* En el primer popover del documento el anclaje puede asentarse en el
        siguiente frame; se recalcula una vez antes de darlo por colocado. */
-    if (fitFrame) cancelAnimationFrame(fitFrame);
-    fitFrame = requestAnimationFrame(() => {
-      fitFrame = 0;
-      if (open) fitToViewport();
-    });
+    scheduleFit();
 
     if (focus) focusItem(focusLast ? "last" : 0);
   }
@@ -344,13 +420,18 @@ export function initMenu(root) {
       menu.style.maxInlineSize = `${available}px`;
     }
 
-    /* 2) Lado: se elige el que deja más hueco. Con el disparador pegado al
-       borde inferior, el hueco de abajo puede ser de 8 px y el menú quedaba en
-       16 px, sin ítems. El lado ya está marcado en el panel al abrir. */
+    /* 2) Lado y hueco actuales del ancla: al hacer scroll/resize el
+       disparador puede cambiar de lado y reutilizar el de la apertura
+       recortaba el menú. En submenús el lado es inline. */
+    let room;
+    if (submenu) {
+      room = Math.max(0, view.innerHeight - margin * 2);
+    } else {
+      const placement = menuVerticalPlacement(roomAbove, roomBelow);
+      menu.dataset.m3MenuSide = placement.side;
+      room = placement.room;
+    }
     const useAbove = menu.dataset.m3MenuSide === "above";
-    const room = submenu
-      ? Math.max(0, view.innerHeight - margin * 2)
-      : Math.max(0, useAbove ? roomAbove : roomBelow);
 
     if (room > 0 && menu.offsetHeight > room) {
       menu.style.maxBlockSize = `${Math.round(room)}px`;
@@ -409,7 +490,7 @@ export function initMenu(root) {
   /* Un submenú abierto pertenece a este menú: se cierra antes que el padre,
      también cuando el popover se cierra por fuera (`hidePopover`). */
   function closeChildren() {
-    for (const other of ALL) {
+    for (const other of allControllers()) {
       if (other !== controller && other.parent === controller && other.isOpen) {
         other.close({ returnFocus: false });
       }
@@ -420,6 +501,7 @@ export function initMenu(root) {
     if (!open) return;
 
     closeChildren();
+    setParentSubmenuActive(false);
 
     open = false;
     if (fitFrame) {
@@ -454,7 +536,7 @@ export function initMenu(root) {
     if (!id) return null;
     const childMenu = item.ownerDocument.getElementById(id);
     if (!childMenu) return null;
-    return [...ALL].find((candidate) => candidate.menu === childMenu) ?? null;
+    return allControllers().find((candidate) => candidate.menu === childMenu) ?? null;
   }
 
   function activate(item) {
@@ -707,6 +789,9 @@ export function initMenu(root) {
       fitFrame = 0;
     }
     closeChildren();
+    setParentSubmenuActive(false);
+    clearTimeout(typeTimer);
+    typeBuffer = "";
     open = false;
     const openIndex = OPEN.indexOf(controller);
     if (openIndex !== -1) OPEN.splice(openIndex, 1);
@@ -724,9 +809,9 @@ export function initMenu(root) {
     trigger,
     menu,
     get parent() {
-      const parentMenu = trigger.closest('[role="menu"]');
-      if (!parentMenu) return null;
-      return [...ALL].find((candidate) => candidate.menu === parentMenu) ?? null;
+      const parent = trigger.closest('[role="menu"]');
+      if (!parent) return null;
+      return allControllers().find((candidate) => candidate.menu === parent) ?? null;
     },
     get isOpen() {
       return open;
@@ -755,7 +840,19 @@ export function initMenu(root) {
       menu.removeEventListener("click", onMenuClick);
       menu.removeEventListener("toggle", onToggle);
 
-      trigger.setAttribute("aria-expanded", "false");
+      /* Restaura los atributos que inyectó initMenu para que reinstanciar el
+         mismo markup parta del contrato original. */
+      const restoreAttribute = (element, name, value) => {
+        if (value === null) element.removeAttribute(name);
+        else element.setAttribute(name, value);
+      };
+      restoreAttribute(trigger, "aria-controls", original.triggerControls);
+      restoreAttribute(trigger, "aria-haspopup", original.triggerHasPopup);
+      restoreAttribute(trigger, "aria-expanded", original.triggerExpanded);
+      restoreAttribute(menu, "role", original.menuRole);
+      restoreAttribute(menu, "popover", original.menuPopover);
+      restoreAttribute(menu, "hidden", original.menuHidden);
+      if (generatedMenuId) menu.removeAttribute("id");
 
       /* El módulo escribió estos estilos en `openMenu()`/`fitToViewport()`;
          destroy() los retira para no dejar el menú desplazado o recortado. */
@@ -771,16 +868,17 @@ export function initMenu(root) {
         menu.style.removeProperty("position-anchor");
       }
       if (addedSubmenuClass) menu.classList.remove("m3-menu--submenu");
+      setParentSubmenuActive(false);
 
       const openIndex = OPEN.indexOf(controller);
       if (openIndex !== -1) OPEN.splice(openIndex, 1);
-      ALL.delete(controller);
+      forgetController(controller);
       REGISTRY.delete(trigger);
       return true;
     },
   };
 
-  ALL.add(controller);
+  ALL.add(new WeakRef(controller));
   REGISTRY.set(trigger, controller);
   return controller;
 }

@@ -21,6 +21,10 @@
  * Con `ResizeObserver` y `MutationObserver` retira los atributos cuando deja
  * de desbordar o el contenido cambia; al destruir restaura los originales.
  *
+ * Además sincroniza `data-m3-dialog-scrolled` en el diálogo mientras el cuerpo
+ * tiene `scrollTop > 0`, para que el CSS de pantalla completa aplique el color
+ * on-scroll de M3 (`surface-container`) sin que el consumidor escuche `scroll`.
+ *
  * API: `initDialog(dialog)` / `initAllDialogs(scope)`. Autoinicializa salvo
  * `globalThis.__M3_MANUAL_INIT__`. Sin dependencias.
  */
@@ -34,6 +38,7 @@ const ATTRIBUTES = [
   "aria-labelledby",
   "data-m3-dialog-scroll",
 ];
+const SCROLLED_ATTRIBUTE = "data-m3-dialog-scrolled";
 
 function overflows(body) {
   return body.scrollHeight > body.clientHeight + 1;
@@ -62,7 +67,7 @@ function ensureName(dialog, body) {
 /**
  * Conecta el cuerpo con scroll de un diálogo.
  * @param {Element} root
- * @returns {{ root: Element, body: Element, isScrollable: boolean, refresh: () => void, destroy: () => void } | null}
+ * @returns {{ root: Element, body: Element, isScrollable: boolean, isScrolled: boolean, refresh: () => void, destroy: () => void } | null}
  */
 export function initDialog(root) {
   if (
@@ -79,7 +84,9 @@ export function initDialog(root) {
 
   const doc = root.ownerDocument;
   const previous = new Map();
+  const initialScrolled = root.getAttribute(SCROLLED_ATTRIBUTE);
   let applied = false;
+  let scrolled = false;
   let destroyed = false;
   let resizeObserver = null;
   let mutationObserver = null;
@@ -100,21 +107,36 @@ export function initDialog(root) {
     applied = false;
   };
 
+  const syncScrolled = () => {
+    if (destroyed) return;
+    const next = body.scrollTop > 0;
+    if (next === scrolled) return;
+    scrolled = next;
+    if (next) {
+      root.setAttribute(SCROLLED_ATTRIBUTE, "");
+    } else if (initialScrolled === null) {
+      root.removeAttribute(SCROLLED_ATTRIBUTE);
+    } else {
+      root.setAttribute(SCROLLED_ATTRIBUTE, initialScrolled);
+    }
+  };
+
   const apply = () => {
     if (destroyed) return;
     if (!overflows(body)) {
       restore();
-      return;
+    } else {
+      if (!applied) {
+        remember();
+        applied = true;
+      }
+      body.setAttribute("tabindex", "0");
+      body.setAttribute("data-m3-dialog-scroll", "");
+      if (ensureName(root, body) && !body.hasAttribute("role")) {
+        body.setAttribute("role", "region");
+      }
     }
-    if (!applied) {
-      remember();
-      applied = true;
-    }
-    body.setAttribute("tabindex", "0");
-    body.setAttribute("data-m3-dialog-scroll", "");
-    if (ensureName(root, body) && !body.hasAttribute("role")) {
-      body.setAttribute("role", "region");
-    }
+    syncScrolled();
   };
 
   apply();
@@ -137,6 +159,9 @@ export function initDialog(root) {
     });
   }
 
+  const onScroll = () => syncScrolled();
+  body.addEventListener("scroll", onScroll, { passive: true });
+
   const onToggle = () => apply();
   root.addEventListener("toggle", onToggle);
 
@@ -146,12 +171,18 @@ export function initDialog(root) {
     get isScrollable() {
       return overflows(body);
     },
+    get isScrolled() {
+      return body.scrollTop > 0;
+    },
     refresh: apply,
     destroy() {
       destroyed = true;
       resizeObserver?.disconnect();
       mutationObserver?.disconnect();
       root.removeEventListener("toggle", onToggle);
+      body.removeEventListener("scroll", onScroll);
+      if (initialScrolled === null) root.removeAttribute(SCROLLED_ATTRIBUTE);
+      else root.setAttribute(SCROLLED_ATTRIBUTE, initialScrolled);
       restore();
       REGISTRY.delete(root);
     },

@@ -604,8 +604,14 @@
         <p class="m3-type-body-medium muted">
           <code>src/behaviors/snackbar.js</code> añade cola de una sola visible,
           temporizador de 4–10 s (por defecto 5 s sin acción; las accionables no
-          se cierran solas), pausa al pasar el puntero o enfocar y cierre por
-          acción o botón. Sin el módulo, el CSS y las clases siguen mandando.
+          se cierran solas), pausa al pasar el puntero o enfocar, cierre por
+          acción o botón y <code>replace()</code> para sustituir de inmediato
+          la información obsoleta sin esperar la salida. Teclado:
+          <span class="key">Esc</span> descarta cuando el foco está dentro y
+          <span class="key">Alt+G</span> lleva el foco a la acción de la
+          snackbar abierta; al cerrar desde dentro, el foco
+          vuelve al elemento que la disparó. Sin el módulo, el CSS y las clases
+          siguen mandando.
         </p>
         <div class="fila-botones">
           <button class="m3-button m3-button--filled" type="button" data-snackbar-demo="simple">
@@ -616,6 +622,9 @@
           </button>
           <button class="m3-button m3-button--outlined" type="button" data-snackbar-demo="queue">
             <span class="m3-button__label">Encolar dos</span>
+          </button>
+          <button class="m3-button m3-button--text" type="button" data-snackbar-demo="replace">
+            <span class="m3-button__label">Reemplazar</span>
           </button>
         </div>
       </section>
@@ -669,6 +678,24 @@
         .addEventListener("click", () => {
           snackbar.show({ message: "Primera acción completada", timeout: 3000 });
           snackbar.show({ message: "Segunda acción completada", timeout: 3000 });
+        });
+      document
+        .querySelector('[data-snackbar-demo="replace"]')
+        .addEventListener("click", () => {
+          snackbar.show({
+            message: "Guardando cambios",
+            timeout: 0,
+          });
+          snackbar.replace({
+            message: "Cambios descartados",
+            actionLabel: "Rehacer",
+            onAction: () => {
+              snackbar.replace({
+                message: "Cambios restaurados",
+                timeout: 3000,
+              });
+            },
+          });
         });
     </script>
       <script defer src="preview-a11y.js"></script>

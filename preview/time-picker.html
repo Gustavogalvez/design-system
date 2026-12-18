@@ -113,10 +113,10 @@
         /* El demo de 320 se mide en su marco, no en el viewport de la página:
            se le dan los mismos tokens que la consulta `< 400px` para que
            enseñe la variante estrecha también a 1280. */
-        --m3-time-picker-padding-inline: 16px;
-        --m3-time-picker-padding-block: 16px;
-        --m3-time-picker-time-width: 66px;
-        --m3-time-picker-field-width: 66px;
+        --m3-time-picker-padding-inline: 12px;
+        --m3-time-picker-padding-block: 12px;
+        --m3-time-picker-time-width: 92px;
+        --m3-time-picker-field-width: 92px;
       }
 
       .viewport .m3-time-picker__time,
@@ -127,8 +127,12 @@
       }
 
       @media (width < 480px) {
+        body {
+          padding: var(--space-2);
+        }
+
         .frame {
-          padding: var(--space-4);
+          padding: var(--space-2);
         }
 
         .showcase {
@@ -189,9 +193,10 @@
         <p class="m3-type-label-large eyebrow pv-eyebrow">Selección · Material 3 Expressive</p>
         <h1 class="m3-type-headline-medium m3-type--emphasized pv-title">Time picker</h1>
         <p class="hint m3-type-body-large pv-lead">
-          Dos entradas conmutables: esfera de reloj y campos de texto. La página
-          abre el modal al cargar; añade <code>#estatico</code> a la URL para
-          verla completa sin el modal.
+          Tres variantes: esfera de reloj, campos de texto y columnas de
+          desplazamiento, conmutables entre sí. La página abre el modal al
+          cargar; añade <code>#estatico</code> a la URL para verla completa sin
+          el modal.
         </p>
       </header>
 
@@ -275,11 +280,11 @@
             <p class="demo-state" data-status="tp1">10:10 AM</p>
             <div class="notes m3-type-body-medium">
               <p>
-                La tarjeta <code>--vibrant</code> mide 328 × 460: 12 de relleno
-                y 12 entre bloques, con las acciones arriba. Las tarjetas
-                baseline miden 328 × 520: 24 de relleno arriba y a los lados, 20
-                entre cabecera, selector y pie, 36 hasta la esfera. La esfera
-                mide 256 y cada número vive en un target de 48 a radio 102.
+                La tarjeta mide 304 con relleno 12 y ritmo 12; la esfera mide
+                256 y cada número vive en un target de 48 a radio 102. El
+                periodo son dos píldoras de 56 × 56 con hueco 8. En
+                <code>--vibrant</code> las acciones van arriba y el contenedor
+                usa <code>surface-container</code>.
               </p>
               <p>
                 Toca un número de la esfera para fijar la hora; después salta a
@@ -303,9 +308,12 @@
       <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Acoplado · scroll</h2>
         <p class="note m3-type-body-medium">
-          <code>TimeScroll</code>: columnas de 100 × 120 con ítems de 52 y snap
-          al centro; el seleccionado crece a <code>display-large</code>. Las
-          opciones se generan de 01–12 y 00–59; sin bucle infinito (límite).
+          <code>TimeScroll</code>: columnas de 100 × 148 (48 + 52 + 48 visibles)
+          con ítems de 52 y snap al centro; el seleccionado crece a
+          <code>display-large</code>. El campo enfocado dibuja contorno
+          <code>primary</code> de 2 px y foco exterior de 3 px; el botón de
+          teclado conmuta a la vista de texto. Las opciones se generan de 01–12
+          y 00–59; sin bucle infinito (límite).
         </p>
         <div class="showcase">
           <div class="frame">
@@ -384,7 +392,32 @@
                 </div>
               </div>
 
+              <div
+                class="m3-time-picker__view m3-time-picker__view--input"
+                data-m3-time-picker-view="input"
+                hidden
+              >
+                <div class="m3-time-picker__selector">
+                  <div class="m3-time-picker__input-group">
+                    <input class="m3-time-picker__input" id="tp-scroll-hour" type="number" min="0" max="23" step="1" inputmode="numeric" autocomplete="off" value="10" data-m3-time-picker-hour-input />
+                    <label class="m3-time-picker__input-label" for="tp-scroll-hour">Hora</label>
+                  </div>
+                  <span class="m3-time-picker__separator" aria-hidden="true">:</span>
+                  <div class="m3-time-picker__input-group">
+                    <input class="m3-time-picker__input" id="tp-scroll-minute" type="number" min="0" max="59" step="1" inputmode="numeric" autocomplete="off" value="10" data-m3-time-picker-minute-input />
+                    <label class="m3-time-picker__input-label" for="tp-scroll-minute">Minuto</label>
+                  </div>
+                  <div class="m3-time-picker__period" role="group" aria-label="Periodo de la hora">
+                    <button class="m3-time-picker__period-button" type="button" data-m3-time-picker-period-button="AM" aria-pressed="true">AM</button>
+                    <button class="m3-time-picker__period-button" type="button" data-m3-time-picker-period-button="PM" aria-pressed="false">PM</button>
+                  </div>
+                </div>
+              </div>
+
               <div class="m3-time-picker__actions">
+                <button class="m3-time-picker__icon-button" type="button" data-m3-time-picker-toggle aria-label="Cambiar a entrada de texto">
+                  <span class="m3-icon m3-icon--24" aria-hidden="true" data-m3-time-picker-toggle-icon>keyboard</span>
+                </button>
                 <div class="m3-time-picker__actions-group">
                   <button class="m3-time-picker__action" type="button">Cancelar</button>
                   <button class="m3-time-picker__action" type="button">OK</button>
@@ -397,7 +430,9 @@
             <p class="demo-state" data-status="tp-scroll">10:10 AM</p>
             <p class="m3-type-body-small">
               Desplaza o usa las flechas sobre una columna; el valor y el
-              <code>time-picker:change</code> se actualizan al asentar.
+              <code>time-picker:change</code> se actualizan al asentar. El
+              botón de teclado de las acciones alterna con la entrada de texto
+              y vuelve con el icono de deslizamiento.
             </p>
           </div>
         </div>
@@ -477,9 +512,8 @@
             <p class="demo-state" data-status="tp2">10:10 AM</p>
             <div class="notes m3-type-body-medium">
               <p>
-                Tarjeta de 328 × 243: campo de 96 × 72 con la hora en
-                display-large (57) y etiqueta a 7. El periodo baja a 52 × 72 y
-                el pie mide 68.
+                Campo de 100 × 120 con la hora en display-large (57) y etiqueta
+                a 7; el periodo son dos píldoras de 56 × 56 con hueco 8.
               </p>
               <p>
                 Horas 0–23 y minutos 0–59. Al salir del campo se normaliza a dos
@@ -801,11 +835,11 @@
             </div>
           </div>
           <p class="hint m3-type-body-medium">
-            En una ventana de 320 px el contenedor baja a 16 de relleno, los
-            campos de la hora a 66 × 80 y la hora a display-medium; la esfera se
-            ajusta al ancho disponible con un mínimo de 220 y números de al menos
-            44 px. Si la tarjeta queda por debajo de 220, la vista de la esfera
-            scrollea en horizontal; la entrada de texto sigue siendo la alternativa.
+            En una ventana de 320 px los campos de hora bajan a 92 × 120 y la
+            hora a display-medium; la esfera se ajusta al ancho disponible con
+            un mínimo de 220 y números de al menos 44 px. Si la tarjeta queda
+            por debajo de 220, la vista de la esfera scrollea en horizontal; la
+            entrada de texto sigue siendo la alternativa.
           </p>
         </div>
       </section>
@@ -970,14 +1004,68 @@
       </section>
 
       <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Error</h2>
+        <div class="showcase">
+          <div class="frame">
+            <div class="m3-time-picker m3-time-picker--docked" id="tp9" role="group" aria-labelledby="tp9-label" data-m3-time-picker data-value="10:10" data-view="input">
+              <div class="m3-time-picker__header">
+                <p class="m3-time-picker__label" id="tp9-label">Hora de la reserva</p>
+                <p class="visually-hidden" role="status" data-m3-time-picker-status>10:10 AM</p>
+              </div>
+
+              <div class="m3-time-picker__view m3-time-picker__view--input" data-m3-time-picker-view="input">
+                <div class="m3-time-picker__selector">
+                  <div class="m3-time-picker__input-group">
+                    <input class="m3-time-picker__input" id="tp9-hour" type="number" min="0" max="23" step="1" inputmode="numeric" autocomplete="off" value="10" data-m3-time-picker-hour-input />
+                    <label class="m3-time-picker__input-label" for="tp9-hour">Hora</label>
+                  </div>
+                  <span class="m3-time-picker__separator" aria-hidden="true">:</span>
+                  <div class="m3-time-picker__input-group">
+                    <input class="m3-time-picker__input" id="tp9-minute" type="number" min="0" max="59" step="1" inputmode="numeric" autocomplete="off" value="10" data-m3-time-picker-minute-input />
+                    <label class="m3-time-picker__input-label" for="tp9-minute">Minuto</label>
+                  </div>
+                  <div class="m3-time-picker__period" role="group" aria-label="Periodo de la hora">
+                    <button class="m3-time-picker__period-button" type="button" data-m3-time-picker-period-button="AM" aria-pressed="true">AM</button>
+                    <button class="m3-time-picker__period-button" type="button" data-m3-time-picker-period-button="PM" aria-pressed="false">PM</button>
+                  </div>
+                </div>
+              </div>
+
+              <p class="m3-time-picker__error" id="tp9-error" data-m3-time-picker-error hidden>
+                La hora debe estar entre 0 y 23 y el minuto entre 0 y 59.
+              </p>
+
+              <div class="m3-time-picker__actions">
+                <div class="m3-time-picker__actions-group">
+                  <button class="m3-time-picker__action" type="button">Cancelar</button>
+                  <button class="m3-time-picker__action" type="button">OK</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="hint m3-type-body-medium">
+            Escribe <code>25</code> en la hora: el campo mantiene el contorno de
+            error incluso enfocado y el mensaje aparece debajo, asociado con
+            <code>aria-describedby</code>. Al confirmar se recorta al rango.
+          </p>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Estados y límites</h2>
         <div class="states">
           <span class="m3-type-body-medium">Hover: capa 8 %</span>
           <span class="m3-type-body-medium">Foco: capa 10 % + anillo</span>
           <span class="m3-type-body-medium">Pulsado: capa 10 %</span>
-          <span class="m3-type-body-medium">Seleccionado: primario / terciario</span>
+          <span class="m3-type-body-medium">Seleccionado: primary-container / on-primary-container</span>
         </div>
         <div class="notes m3-type-body-medium">
+          <p>
+            <strong>Geometría Expressive</strong>: tarjeta de 304 con relleno
+            12, campos de 100 × 120, píldoras de periodo 56 × 56 con hueco 8,
+            esfera de 256 y acciones de 48 con hueco 8. En una ventana de 320
+            los campos bajan a 92 × 120 para no desbordar.
+          </p>
           <p>
             <strong>Sin JavaScript</strong> la esfera sigue siendo una lista de
             doce botones, el periodo dos botones con <code>aria-pressed</code> y
@@ -985,18 +1073,20 @@
             conmutación de vista.
           </p>
           <p>
-            <strong>200 %</strong>: a tamaño normal la tarjeta mide 328 y los
-            textos usan la escala; con la raíz al 200 % crece hasta el ancho
-            disponible (412 medidos) y los campos acompañan en vez de recortar
-            los dígitos. A 320 px de viewport manda el ancho y la hora baja a
+            <strong>200 %</strong>: con la raíz al 200 % la tarjeta crece hasta
+            el ancho disponible y los campos acompañan en vez de recortar los
+            dígitos. A 320 px de viewport manda el ancho y la hora baja a
             display-medium. En <code>forced-colors</code> el seleccionado se
-            conserva con <code>Highlight</code> y borde, y la manecilla pasa a
-            <code>CanvasText</code>.
+            conserva con <code>Highlight</code> y borde, la manecilla pasa a
+            <code>CanvasText</code> y las columnas de scroll reciben fondo
+            <code>Canvas</code> y borde <code>CanvasText</code>.
           </p>
           <p>
             <strong>Movimiento reducido</strong>: se apaga el giro de la
-            manecilla y la entrada del modal. La hora de 24 h no muestra AM/PM;
-            esta versión implementa la esfera de 12 h.
+            manecilla, la entrada de las vistas, las transiciones de las
+            opciones de scroll y la entrada del modal. La hora de 24 h no
+            muestra AM/PM; esta versión implementa la esfera de 12 h (límite
+            documentado).
           </p>
         </div>
       </section>

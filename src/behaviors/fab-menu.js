@@ -31,21 +31,43 @@ import {
   cancelFocusFrame,
   closeOthers,
   focusWhenReady,
+  isTopLayer,
   isVisible,
+  popLayer,
+  pushLayer,
 } from "./_shared.js";
 
 const OPEN_CLASS = "m3-fab-menu--open";
 const BELOW_CLASS = "m3-fab-menu--below";
 const PLACING_CLASS = "m3-fab-menu--placing";
+const AVAILABLE_BLOCK_SIZE_PROPERTY = "--m3-fab-menu-available-block-size";
 const TRIGGER_SELECTOR = "[data-fab-menu-trigger], .m3-fab-menu__trigger";
 const LIST_SELECTOR = "[data-fab-menu-list], .m3-fab-menu__list, [role='menu']";
 const ITEM_SELECTOR = "[data-fab-menu-item], .m3-fab-menu__item";
+/* Distancia mínima entre la lista y los bordes de la ventana al colocarla. */
+const PLACEMENT_EDGE = 8;
 
 const instances = new Map();
 let idCounter = 0;
 
 function isDisabled(item) {
   return item.disabled || item.getAttribute("aria-disabled") === "true";
+}
+
+/** Texto normalizado del ítem excluyendo iconos decorativos (`aria-hidden`). */
+function itemValue(item) {
+  if (item.dataset?.value !== undefined) return item.dataset.value;
+  const label = item.querySelector?.(".m3-fab-menu__label");
+  if (label) return label.textContent.trim().replace(/\s+/g, " ");
+  let text = item.textContent ?? "";
+  if (typeof item.cloneNode === "function") {
+    const clone = item.cloneNode(true);
+    clone.querySelectorAll?.('[aria-hidden="true"]').forEach((node) =>
+      node.remove(),
+    );
+    text = clone.textContent ?? "";
+  }
+  return text.trim().replace(/\s+/g, " ");
 }
 
 export class FabMenu {
@@ -55,6 +77,9 @@ export class FabMenu {
    * @param {boolean} [options.returnFocus=true] Devuelve el foco al disparador
    *   al cerrar con Esc, clic fuera o selección.
    * @param {boolean} [options.closeOnSelect=true] Cierra al activar un ítem.
+   * @param {"first-item" | "trigger"} [options.initialFocus="first-item"]
+   *   Destino del foco al abrir: el primer ítem habilitado (patrón web de menu
+   *   button) o el propio disparador/cierre (patrón de la guía M3).
    */
   constructor(root, options = {}) {
     if (!(root instanceof HTMLElement)) {
@@ -102,6 +127,7 @@ export class FabMenu {
     this.options = {
       returnFocus: true,
       closeOnSelect: true,
+      initialFocus: "first-item",
       ...options,
     };
 
@@ -111,13 +137,22 @@ export class FabMenu {
     if (root.dataset.fabMenuCloseOnSelect === "false") {
       this.options.closeOnSelect = false;
     }
+    if (root.dataset.fabMenuInitialFocus === "trigger") {
+      this.options.initialFocus = "trigger";
+    }
+    if (root.dataset.fabMenuInitialFocus === "first-item") {
+      this.options.initialFocus = "first-item";
+    }
 
     /* La clase es la fuente de verdad, pero un HTML estático puede nacer con
        `aria-expanded="true"`; se adopta para no cerrarlo en silencio. */
     this.isOpen =
       root.classList.contains(OPEN_CLASS) ||
       trigger.getAttribute("aria-expanded") === "true";
-    if (this.isOpen) root.classList.add(OPEN_CLASS);
+    if (this.isOpen) {
+      root.classList.add(OPEN_CLASS);
+      pushLayer(root);
+    }
 
     this._opener = this.isOpen ? trigger : null;
     this._focusFrame = null;
@@ -125,9 +160,11 @@ export class FabMenu {
 
     this._onClick = this._onClick.bind(this);
     this._onKeydown = this._onKeydown.bind(this);
+    this._onEscapeCapture = this._onEscapeCapture.bind(this);
     this._onDocumentClick = this._onDocumentClick.bind(this);
 
     root.addEventListener("click", this._onClick);
+    document.addEventListener("keydown", this._onEscapeCapture, true);
     document.addEventListener("keydown", this._onKeydown);
     document.addEventListener("click", this._onDocumentClick);
 
@@ -139,12 +176,15 @@ export class FabMenu {
 
   open(opener = document.activeElement) {
     if (this._destroyed || this.isOpen) return this;
+    /* Un disparador `disabled` o `aria-disabled` no abre el menú. */
+    if (isDisabled(this.trigger)) return this;
 
     /* Solo un FAB menu abierto a la vez. */
     closeOthers(instances, this);
 
     this._opener = opener instanceof HTMLElement ? opener : this.trigger;
     this.isOpen = true;
+    pushLayer(this.root);
     /* Colocar antes de abrir. `--placing` desactiva las transiciones mientras
        se decide el lado: sin él, añadir `--below` ya animaba el estado cerrado
        de +8 a −8 y la entrada arrancaba desde el signo contrario. El reflow
@@ -165,6 +205,7 @@ export class FabMenu {
     if (this._destroyed || !this.isOpen) return this;
 
     this.isOpen = false;
+    popLayer(this.root);
     this.root.classList.remove(OPEN_CLASS);
     /* `--below` se queda durante la salida: quitarlo en el mismo fotograma
        cambiaba el `translateY` de los ítems y la lista saltaba 308 px (228 de
@@ -206,14 +247,17 @@ export class FabMenu {
     if (this._destroyed) return;
     this._destroyed = true;
     this.isOpen = false;
+    popLayer(this.root);
 
     this.root.removeEventListener("click", this._onClick);
+    document.removeEventListener("keydown", this._onEscapeCapture, true);
     document.removeEventListener("keydown", this._onKeydown);
     document.removeEventListener("click", this._onDocumentClick);
 
     cancelFocusFrame(this);
     this.root.classList.remove(OPEN_CLASS);
     this.root.classList.remove(BELOW_CLASS);
+    this.root.style.removeProperty(AVAILABLE_BLOCK_SIZE_PROPERTY);
     this.list.inert = false;
     this.trigger.setAttribute("aria-expanded", "false");
     this._opener = null;
@@ -247,8 +291,7 @@ export class FabMenu {
 
     if (item) {
       detail.item = item;
-      detail.value =
-        item.dataset.value ?? item.textContent.trim().replace(/\s+/g, " ");
+      detail.value = itemValue(item);
     }
 
     this.root.dispatchEvent(
@@ -258,14 +301,44 @@ export class FabMenu {
 
   /* --- Foco -------------------------------------------------------------- */
 
-  /* Coloca la lista: si no cabe encima del disparador, baja. */
+  /* Coloca la lista: elige arriba o abajo según el hueco real de la ventana y
+     publica el alto disponible para que `.m3-fab-menu__list` lo use como tope
+     de scroll. Prefiere arriba; solo voltea si arriba no cabe y abajo hay más
+     sitio (M3 deja la lista arriba y deja que sus ítems hagan scroll). */
   _place() {
     this.root.classList.remove(BELOW_CLASS);
+    this.root.style.removeProperty(AVAILABLE_BLOCK_SIZE_PROPERTY);
     const rect = this.list.getBoundingClientRect();
-    const edge = 8;
-    if (rect.top < edge) {
+    const triggerRect = this.trigger.getBoundingClientRect();
+    const view =
+      this.root.ownerDocument?.defaultView ??
+      (typeof window !== "undefined" ? window : null);
+    const viewportHeight = view?.innerHeight ?? 0;
+    const spaceAbove = Math.max(0, triggerRect.top - PLACEMENT_EDGE);
+    const spaceBelow = Math.max(
+      0,
+      viewportHeight - triggerRect.bottom - PLACEMENT_EDGE,
+    );
+    const fitsAbove = rect.height <= spaceAbove;
+    const fitsBelow = rect.height <= spaceBelow;
+    const useBelow = !fitsAbove && (fitsBelow || spaceBelow > spaceAbove);
+    const available = useBelow ? spaceBelow : spaceAbove;
+
+    /* Sin caja (ancestro `display: none`, p. ej.) no hay medidas fiables: se
+       dejan los valores por defecto del CSS en vez de congelar 0 px o forzar
+       un volteo falso. Al mostrarse, la lista retoma su tope normal. */
+    if (triggerRect.height === 0 || rect.height === 0 || available <= 0) {
+      void this.root.offsetWidth;
+      return;
+    }
+
+    if (useBelow) {
       this.root.classList.add(BELOW_CLASS);
     }
+    this.root.style.setProperty(
+      AVAILABLE_BLOCK_SIZE_PROPERTY,
+      `${Math.floor(available)}px`,
+    );
     /* Forzar el cálculo de estilo: si `--below` y `--open` entran en la misma
        tarea, el navegador no registra el `translateY` del lado nuevo y la
        entrada de `--below` arranca desde el signo contrario (medido: +8 en vez
@@ -274,6 +347,11 @@ export class FabMenu {
   }
 
   _moveInitialFocus() {
+    if (this.options.initialFocus === "trigger") {
+      focusWhenReady(this, this.trigger);
+      return;
+    }
+
     const item = this._items()[0];
 
     if (!item) {
@@ -303,11 +381,29 @@ export class FabMenu {
     }
 
     const active = document.activeElement;
+    const items = this._items();
+    if (!items.length) return;
+
+    /* Con `initialFocus: "trigger"` el foco permanece en el botón de cierre al
+       abrir; las flechas y Home/End lo llevan al primer o último ítem
+       habilitado para que el recorrido 1 cierre → 2..N ítems sea alcanzable. */
+    if (active === this.trigger) {
+      const edge =
+        key === "ArrowDown" || key === "Home"
+          ? 0
+          : key === "ArrowUp" || key === "End"
+            ? items.length - 1
+            : -1;
+      if (edge === -1) return;
+      event.preventDefault();
+      items[edge]?.focus();
+      return;
+    }
+
     if (!(active instanceof HTMLElement) || !this.list.contains(active)) {
       return;
     }
 
-    const items = this._items();
     const index = items.indexOf(active);
     if (index === -1) return;
 
@@ -334,6 +430,7 @@ export class FabMenu {
 
     const trigger = target.closest(TRIGGER_SELECTOR);
     if (trigger && this.root.contains(trigger)) {
+      if (isDisabled(trigger)) return;
       this.toggle(trigger);
       return;
     }
@@ -360,20 +457,41 @@ export class FabMenu {
     this.close({ restoreFocus: false });
   }
 
-  _onKeydown(event) {
-    if (this._destroyed) return;
+  _onEscapeCapture(event) {
+    if (this._destroyed || !this.isOpen) return;
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (!isTopLayer(this.root)) return;
+    /* Escape pertenece a esta capa: frena a las hojas inferiores y a otros
+       listeners del documento (mismo patrón que menu.js). */
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    this.close();
+  }
 
-    if (event.key === "Escape" && this.isOpen) {
-      event.preventDefault();
-      this.close();
-      return;
-    }
+  _onKeydown(event) {
+    if (this._destroyed || event.defaultPrevented) return;
+    if (this.isOpen && !isTopLayer(this.root)) return;
 
     /* APG: `Tab` sale del menú y sigue el orden de tabulación. El foco se
        ancla en el disparador antes del desplazamiento por defecto: la lista
        queda `inert` al cerrar y, sin el ancla, el navegador enfocaba un ítem
        que dejaba de verse y terminaba devolviendo el foco a `body`. */
     if (event.key === "Tab" && this.isOpen) {
+      /* En modo M3 el foco nace en el botón de cierre: Tab (sin Mayús) entra
+         en el primer ítem habilitado en vez de cerrar el menú, para que la
+         secuencia cierre → ítems se recorra también con Tab. */
+      if (
+        !event.shiftKey &&
+        this.options.initialFocus === "trigger" &&
+        document.activeElement === this.trigger
+      ) {
+        const first = this._items()[0];
+        if (first) {
+          event.preventDefault();
+          first.focus();
+          return;
+        }
+      }
       this.trigger.focus({ preventScroll: true });
       this.close({ restoreFocus: false });
       return;
@@ -383,6 +501,7 @@ export class FabMenu {
       /* Flechas sobre el disparador: patrón de botón de menú. */
       if (
         document.activeElement === this.trigger &&
+        !isDisabled(this.trigger) &&
         (event.key === "ArrowDown" || event.key === "ArrowUp")
       ) {
         event.preventDefault();
@@ -415,7 +534,16 @@ export function initFabMenu(root, options) {
  * @returns {FabMenu[]}
  */
 export function initFabMenus(scope = document) {
-  return [...scope.querySelectorAll("[data-fab-menu]")]
+  const roots = [];
+  if (
+    typeof Element !== "undefined" &&
+    scope instanceof Element &&
+    scope.matches("[data-fab-menu]")
+  ) {
+    roots.push(scope);
+  }
+  roots.push(...scope.querySelectorAll("[data-fab-menu]"));
+  return roots
     .map((root) => {
       try {
         return initFabMenu(root);

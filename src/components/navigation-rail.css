@@ -59,20 +59,20 @@
   --m3-navigation-rail-icon-label-space: var(--space-1); /* IconLabelSpace 4.0.dp */
   --m3-navigation-rail-icon-label-space-expanded: var(--space-2); /* HorizontalItem 8.0.dp */
   --m3-navigation-rail-leading-space: var(--space-4); /* LeadingSpace 16.0.dp */
-  /* Relleno del ítem horizontal: los 16 de sangría de la píldora más los 16 de
-     aire interno que el kit dibuja dentro del indicador (Expanded Start
-     Padding). El icono queda a 32 del borde del rail, como en la configuración
-     full width del drawer. */
-  --m3-navigation-rail-item-inset-expanded: calc(
-    2 * var(--m3-navigation-rail-leading-space)
+  /* Hoja de medidas del kit: el contenido del expandido arranca a 36 del
+     borde del rail (16 de sangría de la píldora + 20 internos). */
+  --m3-navigation-rail-content-inset-expanded: 36px;
+  --m3-navigation-rail-item-inset-expanded: var(
+    --m3-navigation-rail-content-inset-expanded
   );
-  /* Centro del icono en el ítem expandido: padding (2 × leading) + mitad del
+  /* Centro del icono en el ítem expandido: inset del contenido + mitad del
      icono. El indicador inactivo es un círculo de 32 alrededor de ese centro. */
   --m3-navigation-rail-icon-center-expanded: calc(
-    2 * var(--m3-navigation-rail-leading-space) +
+    var(--m3-navigation-rail-item-inset-expanded) +
       var(--m3-navigation-rail-icon-size) / 2
   );
   --m3-navigation-rail-item-height: 64px; /* NavigationRailBaselineItem 64.0.dp */
+  --m3-navigation-rail-trailing-space: 20px; /* Expanded vertical trailing space 20.0.dp */
   /* (64 − 32 − 4 − 16) / 2. La variante collapsed no publica altura de ítem;
      se parte de la baseline y se reparte el aire arriba/abajo. */
   --m3-navigation-rail-item-padding: var(--space-1-5);
@@ -144,6 +144,7 @@
   --m3-navigation-rail-icon-label-space: var(
     --m3-navigation-rail-icon-label-space-expanded
   );
+  padding-block-end: var(--m3-navigation-rail-trailing-space);
 }
 
 /* Rail acoplado sin relleno: se apoya directamente sobre la superficie. M3
@@ -156,9 +157,42 @@
 
 /* «Hide when collapsed»: el rail expandido se oculta por completo hasta que un
    disparador externo lo abre. A diferencia del modal, no lleva scrim ni flota:
-   cuando aparece, empuja el contenido. El menú debe vivir fuera del rail. */
+   cuando aparece, empuja el contenido. El menú debe vivir fuera del rail.
+   Se anima el ancho en vez de `display: none` para que la aparición acompañe
+   el reajuste del contenido con la curva enfatizada. */
+.m3-navigation-rail--hide-collapsed {
+  overflow: clip;
+  transition:
+    inline-size var(--md-sys-motion-duration-medium)
+      var(--md-sys-motion-easing-emphasized),
+    padding-block var(--md-sys-motion-duration-medium)
+      var(--md-sys-motion-easing-emphasized),
+    visibility 0s linear var(--md-sys-motion-duration-medium);
+}
+
+/* El contenido conserva el ancho final mientras el panel clipa al abrir:
+   sin esto la etiqueta se comprime y envuelve en cada fotograma. */
+.m3-navigation-rail--hide-collapsed > * {
+  box-sizing: border-box;
+  min-inline-size: var(--m3-navigation-rail-width);
+}
+
 .m3-navigation-rail--hide-collapsed:not(.m3-navigation-rail--expanded) {
-  display: none;
+  inline-size: 0;
+  min-inline-size: 0;
+  padding-block: 0;
+  border-inline-end: 0;
+  visibility: hidden;
+}
+
+.m3-navigation-rail--hide-collapsed.m3-navigation-rail--expanded {
+  visibility: visible;
+  transition:
+    inline-size var(--md-sys-motion-duration-medium)
+      var(--md-sys-motion-easing-emphasized),
+    padding-block var(--md-sys-motion-duration-medium)
+      var(--md-sys-motion-easing-emphasized),
+    visibility 0s linear 0s;
 }
 
 /* Divisor en el borde que mira al contenido (M3: «on the edge of the rail
@@ -875,7 +909,9 @@
    de la píldora y de los colores para que no quede un salto de 1 ms. */
 
 @media (prefers-reduced-motion: reduce) {
-  .m3-navigation-rail--modal {
+  .m3-navigation-rail--modal,
+  .m3-navigation-rail--hide-collapsed,
+  .m3-navigation-rail--hide-collapsed.m3-navigation-rail--expanded {
     transition-duration: 1ms;
     transition-delay: 0s;
   }

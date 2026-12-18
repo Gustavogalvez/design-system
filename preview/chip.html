@@ -104,7 +104,7 @@
       }
 
       .demo-focus {
-        outline: 3px solid var(--md-sys-color-primary);
+        outline: 3px solid var(--md-sys-color-secondary);
         outline-offset: 2px;
       }
 
@@ -160,14 +160,16 @@
         </p>
         <h1 class="m3-type-display-small m3-type--emphasized pv-title">Chip</h1>
         <p class="m3-type-body-large note pv-lead">
-          Cuatro tipos del kit en una sola clase: filtro (base), sugerencia,
-          asistencia y entrada. Alto 32, radio 8 en todos los estados, icono 18,
-          avatar 24 y <code>label-large</code> 14/20. El padding es 16/16 sin
-          icono, 8/16 con icono líder y 16/8 con icono final; la entrada usa 12
-          y, con avatar, 4/12 y forma de píldora. La selección cambia el
+          Cuatro tipos en una sola clase: filtro (base), sugerencia, asistencia
+          y entrada. Alto 32, icono 18, avatar y media 24, gap interno de 4 en
+          filtro/entrada y <code>label-large</code> 14/20. El padding es 16/16
+          sin icono, 8/16 con icono líder y 16/8 con icono final; la entrada usa
+          12, con avatar 4/8 y forma de píldora, y sin avatar aplica la forma
+          Expressive 12 → píldora → 8 al pulsar. La selección cambia el
           contenedor a <code>secondary-container</code>; con
-          <code>m3-chip--morph</code> además morpha a píldora (12 sin
-          seleccionar, 8 al pulsar).
+          <code>m3-chip--morph</code> el filtro además morpha a píldora (12 sin
+          seleccionar, 8 al pulsar). El chip multiacción añade un objetivo
+          secundario de 48 × 48 sin anidar botones.
         </p>
       </header>
 
@@ -207,8 +209,8 @@
           <code>m3-chip--selected</code> el dibujo; el CSS responde a los dos. El
           check puede quedarse siempre en el DOM: sin seleccionar se oculta y no
           reserva hueco, así basta con cambiar <code>aria-pressed</code>. Mide
-          18 × 18 y ocupa 8 + 18 + 8 al inicio. El chip con desplegable conserva
-          8 al final.
+          18 × 18 y ocupa 30 al inicio (8 + 18 + 4). El chip con desplegable
+          conserva 8 al final y un ancho mínimo de 88 dp si es multiacción.
         </p>
       </section>
 
@@ -217,8 +219,9 @@
         <p class="m3-type-body-medium note">
           Compose 1.5 publica <code>ChipShapes</code>: 12 sin seleccionar, 8 al
           pulsar y píldora al seleccionar. Se activa con
-          <code>m3-chip--morph</code>; el chip base conserva el radio 8 del kit.
-          El chip de entrada queda fuera porque su avatar ya usa píldora.
+          <code>m3-chip--morph</code> en el filtro; el chip de entrada sin
+          avatar ya aplica esas formas por defecto y el people chip con avatar
+          es píldora en ambos estados.
         </p>
         <div class="m3-chip-group" id="morph" role="group" aria-label="Filtros con morph">
           <button class="m3-chip m3-chip--morph" type="button" aria-pressed="false">
@@ -252,18 +255,17 @@
             <span class="m3-chip__label">Cerca de mí</span>
           </button>
 
-          <button
-            class="m3-chip m3-chip--suggestion m3-chip--selected"
-            type="button"
-            aria-pressed="true"
-          >
+          <button class="m3-chip m3-chip--suggestion" type="button">
             <span class="m3-icon m3-icon--18" aria-hidden="true">trending_up</span>
             <span class="m3-chip__label">Tendencias</span>
           </button>
         </div>
         <p class="m3-type-body-medium note">
-          La sugerencia seleccionada conserva su icono en <code>primary</code> y
-          no añade check: el kit solo cambia el contenedor y la tinta.
+          Variante baseline de acción única: no tiene estado de selección (el
+          CSS ignora <code>aria-pressed</code> y <code>--selected</code>) y usa
+          gap de 8 con etiqueta e icono en <code>on-surface-variant</code>. En
+          M3 Expressive se recomienda sustituir assist y suggestion por un botón
+          XS.
         </p>
       </section>
 
@@ -290,10 +292,10 @@
           </button>
         </div>
         <p class="m3-type-body-medium note">
-          Es una acción, no un filtro: su etiqueta va en
-          <code>on-surface</code> (los otros tres tipos usan
-          <code>on-surface-variant</code>). Favicon y logo comparten el hueco de
-          18; <code>.m3-chip__media</code> lo redondea.
+          Es una acción, no un filtro: en la actualización Expressive su etiqueta
+          e icono usan <code>on-surface-variant</code> y su capa de estado
+          conserva esa tinta. Favicon y logo ocupan 24 px circulares;
+          <code>.m3-chip__media</code> los redondea.
         </p>
       </section>
 
@@ -349,7 +351,114 @@
           El chip entero es el botón de borrado: no se anidan botones. El
           <code>aria-label</code> nombra la acción, el icono de cierre es
           decorativo y <code>aria-keyshortcuts</code> publica las teclas. Con
-          avatar el chip es una píldora (4/12); sin avatar, 12/12.
+          avatar el chip es una píldora (4/8); sin avatar, 12/8 y forma
+          Expressive 12 → píldora → 8 al pulsar.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Multiacción</h2>
+        <p class="m3-type-body-medium note">
+          M3 pide dos objetivos de 48 × 48 dp, ancho mínimo de 88 dp y que el
+          chip no anide botones. <code>.m3-chip-multi</code> envuelve el
+          <code>.m3-chip</code> principal y un botón hermano
+          <code>.m3-chip__action</code> superpuesto al extremo final. El padding
+          final del chip reserva 30 px (4 + icono 18 + 8 al borde) y el botón de
+          acción mide 34 px.
+        </p>
+        <div
+          class="m3-chip-group"
+          id="multi-entrada"
+          role="group"
+          aria-label="Etiquetas con objetivo propio de quitar"
+        >
+          <div class="m3-chip-multi">
+            <button class="m3-chip m3-chip--input" type="button" data-name="Ana">
+              <span class="m3-chip__avatar" data-initial="A" aria-hidden="true"></span>
+              <span class="m3-chip__label">Ana</span>
+            </button>
+            <button
+              class="m3-chip__action"
+              type="button"
+              aria-label="Quitar Ana"
+              aria-keyshortcuts="Delete Backspace"
+            >
+              <span class="m3-icon m3-icon--18" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <div class="m3-chip-multi">
+            <button class="m3-chip m3-chip--input" type="button" data-name="Bruno">
+              <span class="m3-icon m3-icon--18" aria-hidden="true">person</span>
+              <span class="m3-chip__label">Bruno</span>
+            </button>
+            <button
+              class="m3-chip__action"
+              type="button"
+              aria-label="Quitar Bruno"
+              aria-keyshortcuts="Delete Backspace"
+            >
+              <span class="m3-icon m3-icon--18" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note" id="multi-estado" role="status" aria-live="polite">
+          Dos etiquetas con botón de quitar independiente.
+        </p>
+
+        <div
+          class="m3-chip-group"
+          id="multi-filtro"
+          role="group"
+          aria-label="Filtro con objetivo de menú"
+        >
+          <div class="m3-chip-multi">
+            <button class="m3-chip" type="button" aria-pressed="false">
+              <span class="m3-icon m3-icon--18 m3-chip__check" aria-hidden="true">check</span>
+              <span class="m3-chip__label">Rutas</span>
+            </button>
+            <button
+              class="m3-chip__action"
+              type="button"
+              aria-label="Más opciones de Rutas"
+              aria-haspopup="menu"
+              aria-expanded="false"
+            >
+              <span class="m3-icon m3-icon--18" aria-hidden="true">arrow_drop_down</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note" id="multi-filtro-estado" role="status" aria-live="polite">
+          El objetivo izquierdo selecciona; el derecho abre el menú.
+        </p>
+
+        <div
+          class="m3-chip-group"
+          role="group"
+          aria-label="Multiacción deshabilitada"
+        >
+          <div class="m3-chip-multi">
+            <button class="m3-chip m3-chip--input" type="button" disabled>
+              <span class="m3-chip__avatar" data-initial="D" aria-hidden="true"></span>
+              <span class="m3-chip__label">Dani</span>
+            </button>
+            <button
+              class="m3-chip__action"
+              type="button"
+              aria-label="Quitar Dani"
+              disabled
+            >
+              <span class="m3-icon m3-icon--18" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+        <p class="m3-type-body-medium note">
+          Si el chip principal está <code>disabled</code>, la acción hermana
+          queda bloqueada por CSS (<code>pointer-events: none</code>, sin capa
+          de estado) y en el marcado conviene deshabilitarla también para
+          sacarla del orden de tabulación. En ventanas compactas M3 indica que
+          el chip completo abra el menú; ese comportamiento de menú no forma
+          parte del CSS y queda fuera de alcance.
         </p>
       </section>
 
@@ -469,6 +578,17 @@
           <button class="m3-chip m3-chip--elevated" type="button" disabled>
             <span class="m3-chip__label">Elevado deshabilitado</span>
           </button>
+
+          <button
+            class="m3-chip m3-chip--input"
+            type="button"
+            aria-label="Quitar Carla"
+            disabled
+          >
+            <span class="m3-chip__avatar" data-initial="C" aria-hidden="true"></span>
+            <span class="m3-chip__label">Carla</span>
+            <span class="m3-icon m3-icon--18 m3-chip__close" aria-hidden="true">close</span>
+          </button>
         </div>
         <p class="m3-type-body-medium note">
           Los estados con capa son una simulación; los reales aparecen con ratón
@@ -476,7 +596,8 @@
           en el seleccionado se mezcla sobre
           <code>secondary-container</code> y nunca se apilan dos estados. El
           deshabilitado baja el texto al 38 % de <code>on-surface</code> y el
-          borde al 10 %, y el seleccionado conserva el contenedor al 10 % de
+          borde al 10 %; el avatar y la media también bajan al 38 %, y el
+          seleccionado conserva el contenedor al 10 % de
           <code>on-surface-variant</code>.
         </p>
       </section>
@@ -567,7 +688,7 @@
   &lt;span class="m3-chip__label"&gt;Ideas&lt;/span&gt;
 &lt;/button&gt;
 
-&lt;!-- Asistencia: etiqueta en on-surface --&gt;
+&lt;!-- Asistencia: etiqueta e icono en on-surface-variant --&gt;
 &lt;button class="m3-chip m3-chip--assistive" type="button"&gt;Añadir&lt;/button&gt;
 
 &lt;!-- Entrada: el chip entero borra; Delete/Backspace también --&gt;
@@ -577,6 +698,17 @@
   &lt;span class="m3-chip__label"&gt;Ana&lt;/span&gt;
   &lt;span class="m3-icon m3-icon--18 m3-chip__close" aria-hidden="true"&gt;close&lt;/span&gt;
 &lt;/button&gt;
+
+&lt;!-- Entrada multiacción: dos objetivos, sin anidar botones --&gt;
+&lt;div class="m3-chip-multi"&gt;
+  &lt;button class="m3-chip m3-chip--input" type="button"&gt;
+    &lt;span class="m3-chip__avatar" data-initial="A" aria-hidden="true"&gt;&lt;/span&gt;
+    &lt;span class="m3-chip__label"&gt;Ana&lt;/span&gt;
+  &lt;/button&gt;
+  &lt;button class="m3-chip__action" type="button" aria-label="Quitar Ana"&gt;
+    &lt;span class="m3-icon m3-icon--18" aria-hidden="true"&gt;close&lt;/span&gt;
+  &lt;/button&gt;
+&lt;/div&gt;
 
 &lt;!-- Estilo y grupo --&gt;
 &lt;button class="m3-chip m3-chip--elevated" type="button"&gt;Elevado&lt;/button&gt;
@@ -640,6 +772,74 @@
           if (!chip) return;
           event.preventDefault();
           quitar(chip);
+        });
+
+        /* Multiacción de entrada: el chip principal no borra; solo el botón
+         * hermano .m3-chip__action quita. Delete/Backspace sobre cualquiera de
+         * los dos objetivos también elimina el chip completo. */
+        const multiEntrada = document.getElementById("multi-entrada");
+        const multiEstado = document.getElementById("multi-estado");
+        const quitarMulti = (action) => {
+          const wrapper = action.closest(".m3-chip-multi");
+          if (!wrapper) return;
+          const main = wrapper.querySelector(".m3-chip");
+          const nombre = main?.dataset.name || main?.textContent?.trim() || "";
+          const grupos = [...multiEntrada.querySelectorAll(".m3-chip-multi")];
+          const index = grupos.indexOf(wrapper);
+          wrapper.remove();
+          const restantes = multiEntrada.querySelectorAll(".m3-chip-multi");
+          const siguiente = grupos[index + 1] || grupos[index - 1];
+          const foco = restantes.length
+            ? siguiente?.querySelector(".m3-chip__action, .m3-chip")
+            : null;
+          foco?.focus();
+          multiEstado.textContent = restantes.length
+            ? `Se ha quitado ${nombre}. Quedan ${restantes.length}.`
+            : `Se ha quitado ${nombre}. No quedan etiquetas.`;
+        };
+
+        multiEntrada.addEventListener("click", (event) => {
+          const action = event.target.closest(".m3-chip__action");
+          if (action) return quitarMulti(action);
+          const main = event.target.closest(".m3-chip");
+          if (main) {
+            const nombre = main.dataset.name || main.textContent.trim();
+            multiEstado.textContent = `${nombre} lista para editar o mover.`;
+          }
+        });
+
+        multiEntrada.addEventListener("keydown", (event) => {
+          if (event.key !== "Delete" && event.key !== "Backspace") return;
+          const wrapper = event.target.closest(".m3-chip-multi");
+          if (!wrapper) return;
+          const action = wrapper.querySelector(".m3-chip__action");
+          if (!action) return;
+          event.preventDefault();
+          quitarMulti(action);
+        });
+
+        /* Multiacción de filtro: el principal alterna selección y el botón
+         * final abre el menú (solo se anuncia, no hay superficie de menú). */
+        const multiFiltro = document.getElementById("multi-filtro");
+        const multiFiltroEstado = document.getElementById("multi-filtro-estado");
+        multiFiltro?.addEventListener("click", (event) => {
+          const chip = event.target.closest(".m3-chip");
+          if (chip) {
+            const on = chip.getAttribute("aria-pressed") === "true";
+            chip.setAttribute("aria-pressed", String(!on));
+            chip.classList.toggle("m3-chip--selected", !on);
+            multiFiltroEstado.textContent = on
+              ? "Rutas sin seleccionar."
+              : "Rutas seleccionadas.";
+            return;
+          }
+          const action = event.target.closest(".m3-chip__action");
+          if (!action) return;
+          const abierto = action.getAttribute("aria-expanded") === "true";
+          action.setAttribute("aria-expanded", String(!abierto));
+          multiFiltroEstado.textContent = abierto
+            ? "Menú de Rutas cerrado."
+            : "Menú de Rutas: opciones limitadas.";
         });
       })();
     </script>

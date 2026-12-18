@@ -5,7 +5,13 @@
  *   `data-m3-button-group` en la raíz.
  *   `data-select="single" | "multiple"` para gestionar `aria-pressed`.
  *   `data-animate-width` para marcar el botón pulsado (`data-pressed`).
- *   `data-overflow="auto"` para mover los ítems que no caben a un menú.
+ *   `data-overflow="auto"` para mover los ítems que no caben a un menú;
+ *     los ítems con `aria-pressed` se exponen como `menuitemcheckbox`.
+ *   `data-auto-lines` para recalcular con ResizeObserver las clases de extremo
+ *     de línea (`--line-start` / `--line-end`).
+ *
+ * Teclado: roving tabindex (una parada de Tab), flechas con espejado RTL,
+ * Home y End. Espacio/Enter activan el botón nativo.
  *
  * Evento: `m3-button-group-change` en la raíz, burbujea.
  *   detail = { value, index, pressed }
@@ -42,6 +48,20 @@ export function computeOverflow(
   available: number,
   overflowWidth: number,
 ): { visibleCount: number; overflow: boolean };
+
+export interface LineExtent {
+  lineStart: boolean;
+  lineEnd: boolean;
+}
+
+/**
+ * Agrupa posiciones verticales en filas y marca el primero y el último de
+ * cada fila.
+ */
+export function computeLineExtents(
+  positions: number[],
+  tolerance?: number,
+): LineExtent[];
 
 /**
  * Devuelve el conjunto de índices presionados tras activar uno.

@@ -49,5 +49,5 @@ test("el asa independiente coincide con la de la hoja", async ({ page }) => {
       return { width: style.width, height: style.height };
     },
   );
-  expect(area).toEqual({ width: "48px", height: "36px" });
+  expect(area).toEqual({ width: "48px", height: "48px" });
 });

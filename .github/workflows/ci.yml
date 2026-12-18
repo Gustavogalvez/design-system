@@ -24,6 +24,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Instalar Chromium para pruebas DOM
+        run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run validate:html
       - run: npm run size

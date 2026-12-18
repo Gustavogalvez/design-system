@@ -96,6 +96,29 @@
         color: var(--md-sys-color-on-surface-variant);
       }
 
+      .scroll-demo {
+        block-size: 260px;
+        overflow-y: auto;
+        background: var(--md-sys-color-surface);
+      }
+
+      .scroll-demo__content {
+        display: grid;
+        align-content: start;
+        gap: var(--space-2);
+        min-block-size: 520px;
+        padding: var(--space-5);
+      }
+
+      .scroll-demo__content p:last-child {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .scroll-demo .m3-navigation-bar {
+        position: sticky;
+        inset-block-end: 0;
+      }
+
       @media (max-width: 520px) {
         .phone,
         .phone--wide {
@@ -141,9 +164,10 @@
         <p class="m3-type-label-large eyebrow pv-eyebrow">Navegación · Material 3 Expressive</p>
         <h1 class="m3-type-headline-medium m3-type--emphasized pv-title">Navigation bar</h1>
         <p class="m3-type-body-large pv-lead">
-          Barra inferior de 3–5 destinos sobre <code>&lt;nav&gt;</code> y
-          <code>&lt;a&gt;</code>. Indicador activo de 64 × 32, icono relleno,
-          etiqueta en negrita y capa de estado. Sin JavaScript.
+          Barra flexible de 3–5 destinos sobre <code>&lt;nav&gt;</code> y
+          <code>&lt;a&gt;</code>. Barra de 64. Indicador activo de 56 × 32,
+          icono relleno, etiqueta en negrita y capa de estado, sin sombra. El
+          behavior opcional añade teclado y ocultación al desplazar.
         </p>
       </header>
 
@@ -413,8 +437,10 @@
             <div class="phone__body">
               <p class="m3-type-title-small">Ventana mediana</p>
               <p class="m3-type-body-small">
-                Variante <code>--horizontal</code>: barra de 64, indicador de 40 y
-                destinos que se encogen con etiquetas truncadas, sin scroll.
+                Variante <code>--horizontal</code>: barra de 64 e indicador de 40.
+                Cada destino tiene pistas de igual ancho con tope de 120, centradas
+                con espacio extra en los extremos; en compacto se reducen y truncan
+                sin scroll.
               </p>
             </div>
             <nav
@@ -594,6 +620,79 @@
       </section>
 
       <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">Desplazamiento y teclado</h2>
+        <div class="frames">
+          <div class="phone">
+            <div
+              id="scroll-demo-nav"
+              class="scroll-demo"
+              role="region"
+              tabindex="0"
+              aria-label="Contenido desplazable de ejemplo"
+            >
+              <div class="scroll-demo__content">
+                <p class="m3-type-title-small">Desplaza este marco</p>
+                <p class="m3-type-body-small">
+                  Al bajar, la barra con <code>--scroll-hide</code> se oculta con
+                  el behavior; al subir reaparece. El foco dentro de la barra la
+                  mantiene visible. El contenedor se declara con
+                  <code>data-m3-navigation-bar-scroll="#scroll-demo-nav"</code>.
+                </p>
+                <p class="m3-type-body-small">
+                  Con teclado, <kbd>Space</kbd> activa el enlace enfocado y las
+                  flechas mueven el foco entre destinos (espejadas en RTL).
+                  Reseleccionar el destino activo sube el scroll al inicio.
+                </p>
+                <p class="m3-type-body-small">
+                  Rellena el marco con contenido para poder desplazarlo.
+                </p>
+              </div>
+              <nav
+                class="m3-navigation-bar m3-navigation-bar--scroll-hide"
+                data-m3-navigation-bar-scroll="#scroll-demo-nav"
+                aria-label="Principal: ocultar al desplazar"
+              >
+                <ul class="m3-navigation-bar__list">
+                  <li class="m3-navigation-bar__item">
+                    <a class="m3-navigation-bar__destination" href="#" aria-current="page">
+                      <span class="m3-navigation-bar__icon">
+                        <span class="m3-badge-anchor">
+                          <span class="m3-icon m3-icon--24 m3-icon--filled" aria-hidden="true"
+                            >home</span
+                          >
+                        </span>
+                      </span>
+                      <span class="m3-navigation-bar__label">Inicio</span>
+                    </a>
+                  </li>
+                  <li class="m3-navigation-bar__item">
+                    <a class="m3-navigation-bar__destination" href="#">
+                      <span class="m3-navigation-bar__icon">
+                        <span class="m3-badge-anchor">
+                          <span class="m3-icon m3-icon--24" aria-hidden="true">search</span>
+                        </span>
+                      </span>
+                      <span class="m3-navigation-bar__label">Buscar</span>
+                    </a>
+                  </li>
+                  <li class="m3-navigation-bar__item">
+                    <a class="m3-navigation-bar__destination" href="#">
+                      <span class="m3-navigation-bar__icon">
+                        <span class="m3-badge-anchor">
+                          <span class="m3-icon m3-icon--24" aria-hidden="true">person</span>
+                        </span>
+                      </span>
+                      <span class="m3-navigation-bar__label">Perfil</span>
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Estados y límites</h2>
         <div class="states">
           <span class="m3-type-body-medium">Hover: capa 8 %</span>
@@ -618,18 +717,29 @@
             sigue anclado al icono.
           </p>
           <p>
-            La píldora mide 64 × 32 con 80 de alto de barra
-            (<code>TallContainerHeight</code>). El set compacto del kit (64 de alto)
-            dibuja 56 × 32; aquí se sigue la variante alta, que es la que publica
-            <code>ActiveIndicatorWidth 64</code>. Cambiar solo
-            <code>--m3-navigation-bar-height</code> a 64 no acorta la barra: el
-            contenido ya mide 80. El set compacto exige además 6 arriba y abajo y la
-            píldora a 56.
+            La barra sigue la <strong>flexible navigation bar</strong>: 64 de alto
+            (6 + 32 + 4 + 16 + 6), píldora activa de 56 × 32 y <strong>sin sombra</strong>
+            (el relleno <code>surface-container</code> separa del contenido). La
+            elevación se puede recuperar con
+            <code>--m3-navigation-bar-elevation</code>.
+          </p>
+          <p>
+            El badge de un destino activo se oculta por defecto, como pide M3 para
+            notificaciones sin leer; añade <code>--keep-active-badge</code> si el
+            contador debe persistir.
+          </p>
+          <p>
+            La banda horizontal usa pistas de igual ancho con tope de 120 px
+            (<code>--m3-navigation-bar-horizontal-item-inline</code>), centradas y
+            con el sobrante en los extremos. Si no caben, las pistas se reducen por
+            igual y la etiqueta se trunca sin scroll.
           </p>
           <p>
             La barra no se fija al fondo por sí sola. El consumidor decide con
             <code>position: fixed; inset-block-end: 0</code> y mantiene el
-            <code>padding-block-end</code> del área segura.
+            <code>padding-block-end</code> del área segura. El behavior opcional
+            <code>behaviors/navigation-bar.js</code> añade teclado, reselección al
+            inicio y ocultación al desplazar.
           </p>
         </div>
       </section>
@@ -643,6 +753,9 @@
       </nav>
     </footer>
 
+      <script type="module">
+        import "../src/behaviors/navigation-bar.js";
+      </script>
       <script defer src="preview-a11y.js"></script>
   </body>
 </html>

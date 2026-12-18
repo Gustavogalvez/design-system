@@ -2,7 +2,10 @@
  * Bottom sheet — hoja modal de Material 3 Expressive.
  *
  * Emite `bottom-sheet:open`, `bottom-sheet:close` y `bottom-sheet:expand` en
- * el root (burbujean).
+ * el root (burbujean). Mientras está abierta mantiene los hermanos del fondo
+ * `inert`, bloquea el scroll y atrapa el foco; cerrada deja la capa `inert`
+ * y `aria-hidden="true"`. El arrastre del handle alterna alturas y, desde la
+ * replegada, un gesto hacia abajo cierra la hoja.
  *
  * Atributos leídos del DOM:
  *   `data-bottom-sheet-lock-scroll="false"`, `data-bottom-sheet-return-focus="false"`

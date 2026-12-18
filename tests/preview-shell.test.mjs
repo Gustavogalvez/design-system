@@ -177,7 +177,7 @@ test("la portada consume el shell y conserva sus hooks", () => {
   ]) {
     assert.ok(html.includes(`href="${href}"`), `falta enlace a ${href}`);
   }
-  assert.match(html, /<strong>23<\/strong><span>behaviors<\/span>/);
+  assert.match(html, /<strong>26<\/strong><span>behaviors<\/span>/);
   for (const hook of [
     "data-landing-hero",
     "data-landing-stats",

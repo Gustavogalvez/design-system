@@ -26,6 +26,14 @@
   --m3-field-padding: var(--md-comp-field-padding);
   --m3-field-radius: var(--md-sys-shape-corner-extra-small); /* CornerExtraSmall 4 */
   --m3-field-label-gap: var(--space-1); /* Label populated padding 4dp */
+  /* Expresivo publica 2 dp de padding superior para el apoyo; el baseline
+   * conserva 4. El preset `--expressive` sobreescribe este token. */
+  --m3-field-support-gap: var(--space-1);
+  /* Ancho reservado para prefijo/sufijo estáticos. En rem para que escale con
+   * el texto del usuario; si el texto fijo es más largo, el consumidor puede
+   * sobreescribir `--m3-field-prefix-inline` / `--m3-field-suffix-inline`. */
+  --m3-field-prefix-inline: 1.5rem;
+  --m3-field-suffix-inline: 1.5rem;
   /* Recorrido vertical de la etiqueta al flotar. Outlined: medio campo, el
    * centro de la etiqueta cae sobre el borde. Filled lo sobreescribe. */
   --m3-field-label-float-y: calc(-50% - var(--m3-field-height) / 2);
@@ -43,7 +51,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* el input no impone su ancho intrínseco */
   min-inline-size: 0;
-  gap: var(--space-1); /* Supporting text top padding 4dp */
+  /* Si el consumidor estira el campo en una fila de grid, el espacio extra
+   * queda abajo y no infla la separación entre control y apoyo. */
+  align-content: start;
+  gap: var(--m3-field-support-gap);
 }
 
 /* La caja de control mide exactamente lo que el input. Sin `grid`, el input es
@@ -112,7 +123,15 @@
   --m3-field-ring-color: var(--md-sys-color-primary);
   --m3-field-autofill-cover: inset 0 0 0 0 transparent;
   --m3-field-focus-ring: inset 0 0 0 0 transparent;
-  box-shadow: var(--m3-field-indicator), var(--m3-field-focus-ring), var(--m3-field-autofill-cover);
+  /* Capa de estado (hover 8 % / foco 10 %) como sombra interior: se pinta
+   * sobre el fondo y bajo el texto, sin mover la geometría ni tapar el anillo.
+   * La base la deja transparente para no alterar el estilo baseline. */
+  --m3-field-state-layer: inset 0 0 0 0 transparent;
+  box-shadow:
+    var(--m3-field-indicator),
+    var(--m3-field-focus-ring),
+    var(--m3-field-state-layer),
+    var(--m3-field-autofill-cover);
 }
 
 .m3-field__control > .m3-field__input:focus {
@@ -164,7 +183,9 @@
   line-height: 1; /* la caja no hereda la línea base de 24 px */
   letter-spacing: var(--md-sys-typescale-body-large-tracking);
   translate: 0 -50%;
-  pointer-events: none;
+  /* La etiqueta asociada (`for`) debe poder enfocar el campo al pulsarla:
+   * en `--label-above` ocupa toda la fila superior. */
+  pointer-events: auto;
   /* El fondo se mueve con la etiqueta (spatial), no con el color (effects):
    * así el parche que tapa el borde dura todo el recorrido. */
   transition:
@@ -199,6 +220,8 @@
 .m3-field--error .m3-field__input {
   --m3-field-ring-color: var(--md-sys-color-error);
   border-color: var(--md-sys-color-error);
+  /* El caret también cambia a error en M3 (antes seguía en primary). */
+  caret-color: var(--md-sys-color-error);
 }
 
 /* El error gana al hover y al foco: el borde no debe volver a neutro ni a
@@ -254,6 +277,12 @@
   color: var(--md-sys-color-on-surface-variant);
   font-variant-numeric: tabular-nums;
   text-align: end;
+}
+
+/* En error el contador acompaña al apoyo: hereda su color de error en vez de
+ * quedarse en on-surface-variant. */
+.m3-field--error .m3-field__support .m3-field__counter {
+  color: inherit;
 }
 
 .m3-field--disabled {
@@ -389,6 +418,79 @@
   color: var(--md-sys-color-error);
 }
 
+/* --- Prefijo y sufijo -----------------------------------------------------
+ * Texto fijo antes o después de la entrada (unidad, dominio, moneda). Se
+ * superponen al input con propiedades lógicas y dejan pasar el clic; el input
+ * reserva su ancho con padding para que el texto editable no los pise. El
+ * ancho reservado es configurable por token en `rem` (escala con el texto). */
+.m3-field__prefix,
+.m3-field__suffix {
+  position: absolute;
+  inset-block-start: 50%;
+  z-index: 1;
+  translate: 0 -50%;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.m3-field__prefix {
+  inset-inline-start: var(--m3-field-padding);
+}
+
+.m3-field__suffix {
+  inset-inline-end: var(--m3-field-padding);
+}
+
+.m3-field__control:has(.m3-field__leading) .m3-field__prefix {
+  inset-inline-start: 52px;
+}
+
+.m3-field__control:has(.m3-field__trailing) .m3-field__suffix {
+  inset-inline-end: 52px;
+}
+
+.m3-field__control:has(.m3-field__prefix) .m3-field__input {
+  padding-inline-start: calc(var(--m3-field-padding) + var(--m3-field-prefix-inline));
+}
+
+.m3-field__control:has(.m3-field__leading):has(.m3-field__prefix) .m3-field__input {
+  padding-inline-start: calc(52px + var(--m3-field-prefix-inline));
+}
+
+.m3-field__control:has(.m3-field__suffix) .m3-field__input {
+  padding-inline-end: calc(var(--m3-field-padding) + var(--m3-field-suffix-inline));
+}
+
+.m3-field__control:has(.m3-field__trailing):has(.m3-field__suffix) .m3-field__input {
+  padding-inline-end: calc(52px + var(--m3-field-suffix-inline));
+}
+
+.m3-field__control:has(.m3-field__prefix) .m3-field__label {
+  --m3-field-label-inset: calc(var(--m3-field-padding) + var(--m3-field-prefix-inline));
+}
+
+.m3-field__control:has(.m3-field__leading):has(.m3-field__prefix) .m3-field__label {
+  --m3-field-label-inset: calc(52px + var(--m3-field-prefix-inline));
+}
+
+/* En textarea outlined el prefijo/sufijo se alinea con la primera línea, no
+ * con el centro del alto completo. */
+.m3-field:not(.m3-field--filled) .m3-field__control:has(textarea) :is(.m3-field__prefix, .m3-field__suffix) {
+  inset-block-start: calc(var(--m3-field-padding) + 0.75rem);
+}
+
+/* En filled el texto entra a 24 desde arriba con línea de 24: su centro cae a
+ * 36 (2.25 rem), no en el centro geométrico de 56 (28). */
+.m3-field--filled .m3-field__prefix,
+.m3-field--filled .m3-field__suffix {
+  inset-block-start: 2.25rem;
+}
+
 /* --- Autofill --------------------------------------------------------------
  * Chrome pinta su propio fondo de autofill; sobre `background: transparent`
  * deja texto claro encima de un amarillo ajeno a la paleta. Se cubre con el
@@ -464,6 +566,11 @@
       var(--md-sys-color-surface-container)
     );
   }
+
+  /* El error gana al hover tonal: conserva el indicador inferior en error. */
+  .m3-field--filled.m3-field--tonal.m3-field--error .m3-field__control > .m3-field__input:hover:not(:disabled):not(:focus) {
+    --m3-field-indicator: inset 0 -1px 0 0 var(--md-sys-color-error);
+  }
 }
 
 /* El autofill cubre con el fondo del campo; en tonal es surface-container. */
@@ -474,6 +581,152 @@
 /* Outlined tonal: el hover de la etiqueta no la sube a on-surface. */
 .m3-field:not(.m3-field--filled).m3-field--tonal:not(.m3-field--error) {
   --m3-field-label-hover-color: var(--md-sys-color-on-surface-variant);
+}
+
+/* --- Preset Expresivo M3 (actualización 2026) -----------------------------
+ * Opt-in para no romper el baseline por defecto. Reúne los cambios publicados
+ * por M3 Expressive: radio 16 en las cuatro esquinas, contenedor filled
+ * `surface-container`, sin indicador activo, apoyo a 2 dp, etiqueta de foco
+ * `on-surface-variant`, capas de estado (hover 8 % y foco 10 %), contenedor
+ * de error `error-container` en filled y foco de 3 dp con offset −3 (anillo
+ * interior de 3 px). En error filled el texto sobre el contenedor
+ * (etiqueta/input/placeholder/prefix/suffix) usa `on-error-container` y la
+ * capa de estado adaptativa `surface-container-lowest` (blanco en claro,
+ * negro en oscuro) para conservar 4,5:1 en reposo, foco y hover; apoyo,
+ * trailing y caret siguen en `error`.
+ * Criterio en la contradicción de la guía (el resumen elimina el indicador
+ * activo pero los tokens conservan el foco de 3 dp): se elimina el indicador
+ * inferior en reposo y en error, y el foco usa un anillo interior de 3 px. */
+.m3-field--expressive {
+  --m3-field-radius: var(--md-sys-shape-corner-large); /* CornerLarge 16 */
+  --m3-field-support-gap: var(--space-0-5); /* Supporting text top padding 2dp */
+}
+
+.m3-field--filled.m3-field--expressive {
+  --m3-field-indicator: inset 0 0 0 0 transparent;
+}
+
+.m3-field--filled.m3-field--expressive .m3-field__input {
+  border-radius: var(--m3-field-radius); /* 16 en las cuatro esquinas */
+  background-color: var(--md-sys-color-surface-container);
+}
+
+/* En expresivo la etiqueta enfocada queda en on-surface-variant (el error
+ * conserva su color propio). */
+.m3-field--expressive:not(.m3-field--error) .m3-field__input:focus + .m3-field__label {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* El helper tonal outlined también conserva la etiqueta de foco en
+ * on-surface-variant cuando se combina con el preset expresivo. */
+.m3-field--expressive.m3-field--tonal:not(.m3-field--filled):not(.m3-field--error) .m3-field__input:focus + .m3-field__label {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Capa de estado de foco: on-surface al 10 % sobre cualquier variante. */
+.m3-field--expressive .m3-field__control > .m3-field__input:focus {
+  --m3-field-state-layer: inset 0 0 0 100px
+    color-mix(in oklab, var(--md-sys-color-on-surface) 10%, transparent);
+}
+
+/* Filled expresivo: sin borde lateral, el anillo de foco de 3 px va por
+ * dentro en las cuatro esquinas (offset −3). */
+.m3-field--filled.m3-field--expressive .m3-field__control > .m3-field__input:focus {
+  --m3-field-indicator: inset 0 0 0 0 transparent;
+  --m3-field-focus-ring: inset 0 0 0 3px var(--m3-field-ring-color);
+}
+
+/* Error filled expresivo: contenedor error-container, sin indicador inferior;
+ * input en on-surface, etiqueta/apoyo/trailing/caret en error. La etiqueta
+ * sobre el contenedor usa on-error-container en este preset para conservar
+ * 4,5:1 en tema oscuro (el rol error sobre error-container baja de 4,5:1). */
+.m3-field--filled.m3-field--expressive.m3-field--error .m3-field__control > .m3-field__input {
+  --m3-field-indicator: inset 0 0 0 0 transparent;
+  background-color: var(--md-sys-color-error-container);
+}
+
+.m3-field--filled.m3-field--expressive.m3-field--error {
+  --m3-field-label-hover-color: var(--md-sys-color-on-error-container);
+}
+
+.m3-field--filled.m3-field--expressive.m3-field--error .m3-field__label,
+.m3-field--filled.m3-field--expressive.m3-field--error .m3-field__control > .m3-field__input,
+.m3-field--filled.m3-field--expressive.m3-field--error .m3-field__prefix,
+.m3-field--filled.m3-field--expressive.m3-field--error .m3-field__suffix {
+  color: var(--md-sys-color-on-error-container);
+}
+
+.m3-field--filled.m3-field--expressive.m3-field--error .m3-field__input::placeholder {
+  color: var(--md-sys-color-on-error-container);
+}
+
+/* Capas de estado en error expresivo: `surface-container-lowest` es blanco en
+ * tema claro y negro en oscuro, así la capa separa el fondo del texto
+ * (aclarando el contenedor rosado claro / oscureciendo el rojo oscuro) en vez
+ * de acercarlos y bajar de 4,5:1. */
+.m3-field--expressive.m3-field--error .m3-field__control > .m3-field__input:focus {
+  --m3-field-state-layer: inset 0 0 0 100px
+    color-mix(in oklab, var(--md-sys-color-surface-container-lowest) 10%, transparent);
+}
+
+.m3-field--filled.m3-field--expressive.m3-field--error .m3-field__control > .m3-field__input:focus {
+  --m3-field-indicator: inset 0 0 0 0 transparent;
+  --m3-field-focus-ring: inset 0 0 0 3px var(--md-sys-color-error);
+}
+
+/* Hover expresivo: outlined teñido con on-surface al 8 %; filled mezcla el
+ * 8 % con surface-container (o error-container en error). */
+@media (hover: hover) and (pointer: fine) {
+  .m3-field--expressive:not(.m3-field--filled) .m3-field__control > .m3-field__input:hover:not(:disabled):not(:focus) {
+    --m3-field-state-layer: inset 0 0 0 100px
+      color-mix(in oklab, var(--md-sys-color-on-surface) 8%, transparent);
+  }
+
+  .m3-field--expressive.m3-field--error:not(.m3-field--filled) .m3-field__control > .m3-field__input:hover:not(:disabled):not(:focus) {
+    --m3-field-state-layer: inset 0 0 0 100px
+      color-mix(in oklab, var(--md-sys-color-surface-container-lowest) 8%, transparent);
+  }
+
+  .m3-field--filled.m3-field--expressive .m3-field__control > .m3-field__input:hover:not(:disabled):not(:focus) {
+    --m3-field-indicator: inset 0 0 0 0 transparent;
+    background-color: color-mix(
+      in oklab,
+      var(--md-sys-color-on-surface) 8%,
+      var(--md-sys-color-surface-container)
+    );
+  }
+
+  .m3-field--filled.m3-field--expressive.m3-field--error .m3-field__control > .m3-field__input:hover:not(:disabled):not(:focus) {
+    background-color: color-mix(
+      in oklab,
+      var(--md-sys-color-surface-container-lowest) 8%,
+      var(--md-sys-color-error-container)
+    );
+  }
+}
+
+/* Autofill expresivo: el mismo surface-container del contenedor. */
+.m3-field--filled.m3-field--expressive .m3-field__control > .m3-field__input:is(:autofill, :-webkit-autofill) {
+  --m3-field-autofill-cover: inset 0 0 0 100px var(--md-sys-color-surface-container);
+}
+
+/* --- Multilínea opcional --------------------------------------------------
+ * `--auto-grow` usa `field-sizing: content` (mejora progresiva CSS, sin JS) y
+ * limita el alto para hacer scroll interno; `--fixed-height` mantiene el alto
+ * de `rows` sin tirador, como recomienda M3 en web para respuestas largas. */
+.m3-field--auto-grow .m3-field__input:is(textarea) {
+  field-sizing: content;
+  max-block-size: 16rem;
+}
+
+@supports (field-sizing: content) {
+  .m3-field--auto-grow .m3-field__input:is(textarea) {
+    resize: none;
+  }
+}
+
+.m3-field--fixed-height .m3-field__input:is(textarea) {
+  resize: none;
 }
 
 /* Above: la etiqueta sale del flujo flotante y ocupa una fila propia encima
@@ -540,7 +793,77 @@
   margin-block-start: var(--space-3);
 }
 
+/* Prefijo/sufijo en label-above: viven en la fila del input (grid superpuesto)
+ * para no depender del número de líneas de la etiqueta. En filled se desplazan
+ * 8 px para alinear con el texto, que arranca más abajo. */
+.m3-field--label-above .m3-field__prefix,
+.m3-field--label-above .m3-field__suffix {
+  position: relative;
+  inset: auto;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  z-index: 1;
+  align-self: center;
+  translate: none;
+}
+
+.m3-field--label-above .m3-field__prefix {
+  justify-self: start;
+  padding-inline-start: var(--m3-field-padding);
+}
+
+.m3-field--label-above .m3-field__suffix {
+  justify-self: end;
+  padding-inline-end: var(--m3-field-padding);
+}
+
+.m3-field--label-above .m3-field__control:has(.m3-field__leading) .m3-field__prefix {
+  padding-inline-start: 52px;
+  /* Los selectores base de leading/trailing (mayor especificidad) fijaban
+   * inset-inline-*: 52px; dentro de label-above el prefijo/sufijo vive en la
+   * fila del grid y debe conservar su posición (solo el padding reserva 52). */
+  inset-inline-start: auto;
+  inset-inline-end: auto;
+}
+
+.m3-field--label-above .m3-field__control:has(.m3-field__trailing) .m3-field__suffix {
+  padding-inline-end: 52px;
+  inset-inline-start: auto;
+  inset-inline-end: auto;
+}
+
+/* En filled label-above de una línea el input anula su padding vertical y
+ * centra el texto en la fila: prefix/suffix queda centrado, sin el
+ * desplazamiento de 8 px. El textarea conserva el padding 24/8 y se alinea
+ * con su primera línea mediante las reglas :has(textarea) de abajo. */
+.m3-field--filled.m3-field--label-above .m3-field__control:not(:has(textarea)) :is(.m3-field__prefix, .m3-field__suffix) {
+  translate: none;
+}
+
+.m3-field--label-above .m3-field__control:has(textarea) :is(.m3-field__prefix, .m3-field__suffix) {
+  align-self: start;
+  margin-block-start: calc(var(--m3-field-padding) + 0.75rem);
+  translate: 0 -50%;
+}
+
+.m3-field--filled.m3-field--label-above .m3-field__control:has(textarea) :is(.m3-field__prefix, .m3-field__suffix) {
+  margin-block-start: calc(1.5rem + 0.75rem);
+}
+
 /* --- Alto contraste -------------------------------------------------------- */
+
+@media (prefers-contrast: more) {
+  /* Con la preferencia de mayor contraste el deshabilitado no se desvanece
+   * hasta 0,38 y el borde outlined sube al tono principal. */
+  .m3-field:has(.m3-field__input:disabled),
+  .m3-field--disabled {
+    opacity: 0.6;
+  }
+
+  .m3-field__input {
+    border-color: var(--md-sys-color-on-surface);
+  }
+}
 
 @media (forced-colors: active) {
   /* El color no distingue los estados en este modo: mandan el grosor y el
@@ -551,16 +874,55 @@
 
   .m3-field__control > .m3-field__input {
     box-shadow: none; /* el anillo es un color de sistema: se dibuja con borde */
+    --m3-field-fc-start: var(--m3-field-padding);
+    --m3-field-fc-end: var(--m3-field-padding);
+    --m3-field-fc-comp: 0px;
   }
 
-  .m3-field__control > .m3-field__input:focus {
-    border-width: 3px; /* mismo grosor que el anillo de foco del kit */
-    padding-inline: calc(var(--m3-field-padding) - var(--space-0-5));
+  /* Reserva de padding inline en forced-colors: mismas bases que el estado
+   * normal (padding, leading/trailing y prefix/suffix) menos 2 px por lado
+   * cuando el borde lateral crece de 0/1 a 3 px. Se usan longhands para no
+   * borrar la reserva de prefix/suffix. */
+  .m3-field__control:has(.m3-field__leading) > .m3-field__input {
+    --m3-field-fc-start: 52px;
   }
 
-  /* Filled no tiene borde lateral: compensar 2 px movería el texto. */
+  .m3-field__control:has(.m3-field__prefix) > .m3-field__input {
+    --m3-field-fc-start: calc(var(--m3-field-padding) + var(--m3-field-prefix-inline));
+  }
+
+  .m3-field__control:has(.m3-field__leading):has(.m3-field__prefix) > .m3-field__input {
+    --m3-field-fc-start: calc(52px + var(--m3-field-prefix-inline));
+  }
+
+  .m3-field__control:has(.m3-field__trailing) > .m3-field__input {
+    --m3-field-fc-end: 52px;
+  }
+
+  .m3-field__control:has(.m3-field__suffix) > .m3-field__input {
+    --m3-field-fc-end: calc(var(--m3-field-padding) + var(--m3-field-suffix-inline));
+  }
+
+  .m3-field__control:has(.m3-field__trailing):has(.m3-field__suffix) > .m3-field__input {
+    --m3-field-fc-end: calc(52px + var(--m3-field-suffix-inline));
+  }
+
+  .m3-field__control > .m3-field__input:focus,
+  .m3-field--error .m3-field__control > .m3-field__input {
+    --m3-field-fc-comp: var(--space-0-5);
+  }
+
+  /* Filled sin error no tiene borde lateral en foco: conserva su padding
+   * completo (incluida la reserva de leading/trailing/prefix/suffix). */
   .m3-field--filled:not(.m3-field--error) .m3-field__control > .m3-field__input:focus {
-    padding-inline: var(--m3-field-padding);
+    --m3-field-fc-comp: 0px;
+  }
+
+  .m3-field .m3-field__control > .m3-field__input,
+  .m3-field .m3-field__control:has(.m3-field__leading):has(.m3-field__prefix) > .m3-field__input,
+  .m3-field .m3-field__control:has(.m3-field__trailing):has(.m3-field__suffix) > .m3-field__input {
+    padding-inline-start: calc(var(--m3-field-fc-start) - var(--m3-field-fc-comp));
+    padding-inline-end: calc(var(--m3-field-fc-end) - var(--m3-field-fc-comp));
   }
 
   .m3-field__label {
@@ -570,6 +932,15 @@
 
   .m3-field__support {
     color: GrayText;
+  }
+
+  .m3-field__prefix,
+  .m3-field__suffix {
+    color: CanvasText;
+  }
+
+  .m3-field--error .m3-field__support .m3-field__counter {
+    color: CanvasText;
   }
 
   /* Filled: el indicador inferior es sombra; se dibuja con un borde inferior
@@ -593,16 +964,18 @@
   .m3-field--error .m3-field__control > .m3-field__input {
     border-style: double;
     border-width: 3px; /* señal no cromática del error */
-    padding-inline: calc(var(--m3-field-padding) - var(--space-0-5));
   }
 
   /* Error + foco: el doble se queda y el foco añade un anillo por fuera, para
    * no taparlo. */
   .m3-field--error .m3-field__control > .m3-field__input:focus {
     border-width: 3px;
-    padding-inline: calc(var(--m3-field-padding) - var(--space-0-5));
     outline: 2px solid Highlight;
     outline-offset: 1px;
+  }
+
+  .m3-field__control > .m3-field__input:focus {
+    border-width: 3px; /* mismo grosor que el anillo de foco del kit */
   }
 
   .m3-field--error .m3-field__support {

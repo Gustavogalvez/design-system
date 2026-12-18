@@ -3,6 +3,178 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+### Añadido
+
+- Refinamiento M3 Expressive de los 37 componentes (21 grupos) según las guías
+  de `design-system-docs/components/`:
+  - **App bars y Search**: baseline medium/large (112/152 px), variantes
+    filled/tonal/wide, search app bar y `--contained`/`--docked --contained`,
+    elevación opt-in, foco propio, anuncio de resultados con `role="status"` y
+    colapso con pestillo y `--scrolled` automático.
+  - **Menús**: variante vibrant, huecos de grupos de 6 px, morph de forma
+    16→12, estado activo/abierto, `menuVerticalPlacement()`, registro con
+    `WeakRef` y recolocación al hacer scroll o redimensionar.
+  - **Time pickers y Scroll fields**: geometría Expressive por defecto
+    (304/12/256, campos 100×120, opciones 52), estados de error en campo y
+    periodo con `aria-describedby`, etiquetas «de 12/60», conmutador
+    scroll↔input y `scroll` forzado sin bloque input.
+  - **Date pickers**: vistas 4/5/6 filas, menús de mes/año y rejilla de años
+    con teclado 2D, semana según locale, modal date input localizado (es/en/ar)
+    con formatos dmy/mdy/ymd, pantalla completa compacta relativa al diálogo,
+    refresco de «hoy» y `destroy()`/reinit sin duplicados.
+  - **Navigation drawer y Rail**: variante dismissal opt-in con `inert`,
+    badges, swipe táctil con umbral/RTL, modal aislado con opt-out
+    `isolateBackground`, rail expandido con contenido a 36 px y
+    `--hide-collapsed` animado sin compresión, `Escape` externo y precedencia
+    `aria-labelledby` > `aria-label`.
+  - **Toolbars**: selección tonal standard/vibrant, token de radio,
+    `--narrow` derivado del inset real, `--xs`, overflow medido y
+    reconstruido con `ResizeObserver` y limpieza en `destroy()`.
+  - **Buttons e Icon buttons**: outlined XL a 3 px, hooks de color, toggle
+    automático `FILL 0/1` (y `--no-fill`), spring de forma 0,9/1400 y estados
+    completos.
+  - **Chips y Badges**: geometría/radios morph, check 30 px, media 24×24,
+    multiacción `.m3-chip-multi` con targets de 48 y disabled de avatar/media,
+    badges sin recorte con tokens y anclaje lógico.
+  - **Text fields**: preset `.m3-field--expressive`, `__prefix`/`__suffix`,
+    `--auto-grow`/`--fixed-height`, error filled con contraste ≥4,5:1,
+    `forced-colors` con padding preservado y alineación de label-above.
+  - **Sliders**: radios por talla, icono insertado con container queries,
+    marcas `--m3-slider-stops` heredadas, rango con cruce/`step="any"`/RTL,
+    `change` en salto de teclado y behavior opt-in `slider.js`.
+  - **Navigation bar y Bottom app bar**: geometría flexible 64/80 px, pistas
+    horizontales centradas de hasta 120 px, truncado y badge, foco/contraste,
+    behaviors `navigation-bar.js` (flechas/Home/End/RTL/scroll) y
+    `bottom-app-bar.js` (`--scroll-hide` con `data-m3-bottom-app-bar-scroll`).
+  - **Tabs**: indicador primario mínimo 24 px centrado real, badge en línea,
+    secundario de 2 px, alturas 48/64, tablists anidados independientes y
+    swipe táctil opt-in en paneles propios.
+  - **Cards y Lists**: outlined con foco/divisores opt-in, `--responsive`,
+    transiciones solo de `box-shadow`/`opacity`, gap 12 px, avatar 40 px,
+    baseline sin radios 16, expand con `surface-container`, roving opt-in con
+    `MutationObserver` y reduced-motion.
+  - **Bottom sheets, Side sheets y Drag handle**: handle 48×48, barra 32×4,
+    swipe-to-dismiss desde replegada con continuidad, `inert` compartido con
+    refcount, side sheet `--detached` con margen 16/radio 16/salida completa y
+    RTL.
+  - **Dialogs**: reservas derivadas de márgenes, surface→surface-container con
+    `data-m3-dialog-scrolled`, separadores e iconos M3, posicionamiento
+    `--position-*` longhand, `role="region"` con `tabindex` accesible y foco
+    nativo.
+  - **Snackbar, Tooltips y Divider**: snackbar con cola/pausa/Esc/Alt+G/foco,
+    `replace()`, contrastes de `prefers-contrast`/`forced-colors`; tooltips
+    40–320 px/3 líneas con clamp, rich interactivo y persistente con
+    `data-m3-tooltip-open`, ajuste cuantizado a 8 px; divider `--spaced`.
+  - **Checkbox, Radio y Switch**: capas/foco `secondary`, `prefers-contrast`,
+    ripple con teclado, `--m3-checkbox-icon`, switch `--with-icons` y
+    tipografía que respeta utilidades y `--m3-type-line-scale`.
+  - **Carousel**: pequeño dinámico, pie «Ver todo», snap configurable,
+    full-screen vertical con parallax, clic de puntos con `scrollTo` sin mover
+    la página, flechas y descripción «1 de N» con `destroy()`.
+  - **Loading indicator y Progress**: caja 24–240 px con ratio 38/48, panel y
+    botón embebido decorativo; lineal/circular con `min-inline-size: 0`, RTL y
+    demo wavy de 8 dp.
+  - **Button groups, Segmented buttons y Split button**: connected cuadrado,
+    targets, roving por defecto con flechas/Home/End/RTL, `MutationObserver`,
+    `data-auto-lines`/overflow sincronizado, foco inicial M3 y `aria-disabled`
+    estilado, split con `min-inline-size: 48px`, morph de foco y elevación
+    1→2.
+  - **FAB, Extended FAB y FAB menu**: `forced-colors` y deshabilitados,
+    icono `--mirror` en RTL, menú con título title-medium, cierre `aria-disabled`,
+    `initialFocus`, safe areas, alto disponible con volteo/scroll, oculto sin
+    tope 0 y `destroy()`.
+- Behaviors `navigation-bar.js`, `bottom-app-bar.js` y `slider.js` (26 módulos
+  públicos, 22 con auto-init); declaraciones de 26 módulos públicos.
+- Preview de la portada actualizada a 26 behaviors.
+
+### Cambiado
+
+- Presupuestos de tamaño revisados tras el refinamiento, con ~3–7 % de margen
+  sobre lo medido: CSS ≤ 240 KiB gzip, JS ≤ 116 KiB, tarball npm ≤ 450 KiB y
+  tamaño desempaquetado ≤ 1,75 MiB (`scripts/size-budget.mjs`).
+- Snapshots `chromium-visual` regenerados para los cambios de CSS/previews.
+- `tests/visual/tooltip-touch.spec.mjs` espera a que el scroll suave termine
+  antes de calcular el objetivo del toque.
+- Las pruebas DOM de `npm test` omiten sus casos con Chromium si Playwright no
+  tiene navegador instalado (`tests/_chromium-test.mjs`); el job unitario de CI
+  instala Chromium para ejecutarlas.
+
+### Corregido
+
+- Correcciones de integración: icono `attach_file` fuera del subset sustituido
+  por `folder` en Split button; apilado de tooltips ricos a 34rem para evitar
+  overflow a 481–505 px; pausa de Snackbar con `focusInside` recalibrado en
+  `_present()`; lectura de estilos en `tabs-m3.dom.test.mjs` con sondeo hasta
+  que se aplica `reduced-motion`/`forced-colors`.
+- Revisión adversarial final (2026-12-18):
+  - App bar: `measureExpanded()` restaura `--m3-app-bar-collapse` y
+    `--m3-app-bar-title-alpha`; el modo `--collapse` sincroniza `--scrolled`
+    y `destroy()` lo restaura; header `--with-search` inicializado.
+  - Date picker: `closeOnSelect` confirma/cierra también al pulsar la fecha ya
+    seleccionada; la entrada manual actualiza el roving (`tabindex`) y al
+    volver al calendario enfoca la fecha introducida.
+  - Time picker: flechas/Home/End en AM/PM cambian el periodo y mueven foco;
+    tras `autoAdvance` con puntero el foco pasa al minuto activo.
+  - Overlays: `inertBackground` no inertiza `<dialog>`, popovers nativos ni
+    `.m3-snackbar-region`; pila compartida de capas (`pushLayer`/`popLayer`/
+    `isTopLayer`) para que Escape/Tab atiendan solo la capa superior; drawers y
+    rail usan el helper `inert` con contador; bottom sheet nacida abierta
+    enfoca su primer elemento; Snackbar con foco no propaga Escape a la hoja;
+    rail `destroy()` restaura `--expanded` inicial; FAB menu atiende Escape en
+    fase de captura y cierra solo el menú sobre una hoja.
+  - Button group: overflow mide anchos intrínsecos (sin encoger ni partir
+    etiquetas) antes de repartir a 330 px.
+  - Menús: `destroy()` restaura `aria-controls`, `aria-haspopup`,
+    `aria-expanded`, `role`, `popover`, `hidden` e `id` generado.
+  - Sliders: arrastrar/pulsar la pista emite un único `change` al soltar; en
+    el tope del rango Space+flecha no emite eventos si el valor no cambia; la
+    burbuja crece con el texto al 200 % sin desbordar la píldora.
+  - Navigation bar: `--m3-navigation-bar-horizontal-label-line` pasa a
+    `max(20px, 1.25rem)` para no recortar glifos al 200 %.
+  - Chips: el objetivo principal de multiacción termina donde empieza el de la
+    acción (sin solape de `::after`). Text fields: la etiqueta asociada recupera
+    `pointer-events: auto` y enfoca el campo al pulsarla.
+  - Tabs: `destroy()` restaura el `tabindex` original del roving.
+  - `init*` aceptan el propio elemento como ámbito: `initBottomSheets`,
+    `initSideSheets`, `initAllSnackbars`, `initCarousels`, `initFabMenus`,
+    `initNavigationDrawers`, `initSearch` e `initAllSearches` (formulario).
+  - Toolbar ignora flechas/Home/End con Alt/Ctrl/Meta.
+  - Tipos: nuevo `snackbar.d.ts`, declaraciones de `inert`/capas en
+    `_shared.d.ts` y `trigger`/`list` como `HTMLElement` en `fab-menu.d.ts`.
+  - Docs: CONFORMANCE conserva la fecha de la release `0.23.0`, se actualizan
+    afirmaciones obsoletas de README/CONFORMANCE/CONTRIBUTING y guías
+    (toolbars/FAB, snackbar, chips, slider, navigation bar, text fields,
+    sheets, tabs, time picker, app bar) y la referencia de línea de
+    `foundations/designing/flow.md`.
+  - Segunda ronda adversaria previa al merge: slider de rango solo responde
+    dentro de `.m3-slider__range` y respeta `:disabled` de `fieldset`;
+    `isTopLayer` ignora `<dialog>`/popover que contiene al menú y prioriza el
+    top layer enfocado (dos modales apilados); button-group/segmented ignoran
+    Alt/Ctrl/Meta; `ButtonGroup.destroy()` idempotente; `fab-menu:select`
+    excluye iconos `aria-hidden`; listas segmentadas excluyen deshabilitados
+    del roving y del clic; la trampa de Tab recorre los controles de la
+    snackbar enfocada y vuelve a la capa modal; `snackbar.d.ts` declara
+    `interface Snackbar`; `navigation-bar` conserva `scrollLeft` al
+    reseleccionar y ambas barras nacen con foco pineado (incluido ShadowRoot);
+    tabs resuelve paneles en `ShadowRoot`; `disabled` observa el ámbito
+    recibido; date picker fallback coordina la pila de overlays; time picker
+    enfoca la columna activa y sincroniza el input enfocado; time scroll
+    restaura atributos declarativos; drawer dismissible respeta
+    `restoreFocus:false` y retira el foco del panel cerrado; el buscador no
+    anuncia «Sin resultados» al abrir; `slider.d.ts` usa `SliderStepInput`;
+    preview del tooltip cierra la burbuja; `CHANGELOG` corrige atributo de
+    bottom app bar y recuento de declaraciones.
+
+### Verificación
+
+- `npm test` → 495/495; `npm run test:ci` → 631 pasan, 4 omitidos (635);
+  `npm run test:visual` → 15 capturas + 284 Chromium (299); `lint:js`,
+  `lint:css`, `validate:html` (9 warnings) y `size` (CSS 224,1/240 KiB ·
+  JS 113,5/116 KiB · npm 439,1/450 KiB · 1701,9/1792 KiB · 113 ficheros) en
+  verde; guías de `design-system-docs/components/` sincronizadas.
+
 ## 0.23.0 — 2026-12-17
 
 ### Añadido

@@ -30,14 +30,35 @@ import {
   closeOthers,
   focusWhenReady,
   focusable,
+  inertBackground,
+  isTopLayer,
   lockScroll,
+  popLayer,
+  pushLayer,
+  releaseBackground,
   syncToggles,
   trapTab,
   unlockScroll,
 } from "./_shared.js";
 
 const OPEN_CLASS = "m3-navigation-drawer-container--open";
+const CLOSED_CLASS = "m3-navigation-drawer--closed";
 const TOGGLE_ATTR = "data-navigation-drawer-toggle";
+const DISMISSIBLE_TOGGLE_ATTR = "data-navigation-drawer-dismissible-toggle";
+const DISMISSIBLE_SELECTOR =
+  ".m3-navigation-drawer--dismissible, [data-navigation-drawer-dismissible]";
+
+export function shouldDismissSwipe({
+  deltaX = 0,
+  deltaY = 0,
+  rtl = false,
+  threshold = 64,
+} = {}) {
+  return (
+    (rtl ? deltaX : -deltaX) >= threshold &&
+    Math.abs(deltaX) >= Math.abs(deltaY) * 1.25
+  );
+}
 
 const instances = new Map();
 
@@ -65,20 +86,23 @@ export class NavigationDrawer {
     const dialog = root.matches('[role="dialog"]')
       ? root
       : root.querySelector('[role="dialog"]');
+    const isDismissible = !dialog && root.matches(DISMISSIBLE_SELECTOR);
 
-    if (!dialog) {
+    if (!dialog && !isDismissible) {
       throw new Error(
         "NavigationDrawer: falta el contenedor [role='dialog'] dentro del root.",
       );
     }
 
     this.root = root;
-    this.dialog = dialog;
-    this.scrim =
-      root.querySelector("[data-navigation-drawer-scrim]") ||
-      root.querySelector(".m3-navigation-drawer__scrim");
+    this.isDismissible = isDismissible;
+    this.dialog = dialog || root;
+    this.scrim = isDismissible
+      ? null
+      : root.querySelector("[data-navigation-drawer-scrim]") ||
+        root.querySelector(".m3-navigation-drawer__scrim");
 
-    if (!this.dialog.hasAttribute("tabindex")) {
+    if (!isDismissible && !this.dialog.hasAttribute("tabindex")) {
       this.dialog.setAttribute("tabindex", "-1");
     }
 
@@ -92,6 +116,8 @@ export class NavigationDrawer {
       returnFocus: true,
       closeOnNavigate: true,
       lockScroll: true,
+      swipeToClose: true,
+      isolateBackground: true,
       ...options,
     };
 
@@ -104,30 +130,51 @@ export class NavigationDrawer {
     if (root.dataset.navigationDrawerInitialFocus) {
       this.options.initialFocus = root.dataset.navigationDrawerInitialFocus;
     }
+    if (root.dataset.navigationDrawerSwipe === "false") {
+      this.options.swipeToClose = false;
+    }
+    if (root.dataset.navigationDrawerIsolateBackground === "false") {
+      this.options.isolateBackground = false;
+    }
 
-    this.isOpen = root.classList.contains(OPEN_CLASS);
+    this._hadClosedClass = root.classList.contains(CLOSED_CLASS);
+    this.isOpen = isDismissible
+      ? !this._hadClosedClass
+      : root.classList.contains(OPEN_CLASS);
+    if (isDismissible) root.classList.toggle(CLOSED_CLASS, !this.isOpen);
     this._opener = null;
     this._scrollLocked = false;
     this._focusFrame = null;
     this._destroyed = false;
+    this._isolated = [];
+    this._swipe = null;
+    this._suppressClick = false;
 
     this._onDocumentClick = this._onDocumentClick.bind(this);
     this._onKeydown = this._onKeydown.bind(this);
     this._onDialogClick = this._onDialogClick.bind(this);
+    this._onPointerDown = this._onPointerDown.bind(this);
+    this._onPointerUp = this._onPointerUp.bind(this);
+    this._onPointerCancel = this._onPointerCancel.bind(this);
     this._onScrimClick = () => this.close();
 
     document.addEventListener("click", this._onDocumentClick);
     document.addEventListener("keydown", this._onKeydown);
     this.scrim?.addEventListener("click", this._onScrimClick);
     this.dialog.addEventListener("click", this._onDialogClick);
+    if (!isDismissible) {
+      this.dialog.addEventListener("pointerdown", this._onPointerDown);
+      this.dialog.addEventListener("pointerup", this._onPointerUp);
+      this.dialog.addEventListener("pointercancel", this._onPointerCancel);
+    }
 
     this._syncOpenState();
     this._syncToggles();
+    if (this.isOpen) pushLayer(this.root);
 
-    /* Un drawer que nace abierto (demo o HTML estático) también bloquea el
-       scroll y reclama el foco inicial, como si se hubiera abierto con la API. */
-    if (this.isOpen) {
+    if (this.isOpen && !isDismissible) {
       this._lockScroll();
+      this._isolateBackground();
       this._moveInitialFocus();
     }
 
@@ -139,18 +186,27 @@ export class NavigationDrawer {
   open(opener = document.activeElement) {
     if (this._destroyed || this.isOpen) return this;
 
-    /* Solo un drawer modal abierto a la vez: abrir otro cierra el anterior
-       sin devolverle el foco (el nuevo panel lo reclamará). */
-    closeOthers(instances, this);
+    if (!this.isDismissible) {
+      closeOthers(instances, this, (o) => o.isOpen && !o.isDismissible);
+    }
 
     this._opener = opener instanceof HTMLElement ? opener : null;
     this.isOpen = true;
-    this.root.classList.add(OPEN_CLASS);
+    if (this.isDismissible) {
+      this.root.classList.remove(CLOSED_CLASS);
+    } else {
+      this.root.classList.add(OPEN_CLASS);
+    }
     this._syncOpenState();
     this._syncToggles();
-    this._lockScroll();
+    pushLayer(this.root);
 
-    this._moveInitialFocus();
+    if (!this.isDismissible) {
+      this._lockScroll();
+      this._isolateBackground();
+      this._moveInitialFocus();
+    }
+
     this._emit("navigation-drawer:open");
     return this;
   }
@@ -159,20 +215,32 @@ export class NavigationDrawer {
     if (this._destroyed || !this.isOpen) return this;
 
     this.isOpen = false;
-    this.root.classList.remove(OPEN_CLASS);
+    popLayer(this.root);
+    if (this.isDismissible) {
+      this.root.classList.add(CLOSED_CLASS);
+    } else {
+      this.root.classList.remove(OPEN_CLASS);
+    }
     this._syncToggles();
-    this._unlockScroll();
+    if (!this.isDismissible) this._unlockScroll();
 
     const opener = this._opener;
     this._opener = null;
 
+    if (!this.isDismissible) this._releaseBackground();
+
     if (restoreFocus && opener?.isConnected) {
       opener.focus({ preventScroll: true });
     } else if (this.dialog.contains(document.activeElement)) {
-      document.activeElement.blur();
+      if (this.isDismissible && restoreFocus) {
+        this._dismissibleToggles()[0]?.focus({ preventScroll: true });
+      } else {
+        /* Sin retorno de foco el panel queda `inert`/aria-hidden: no se deja el
+           foco atrapado en un control de un contenedor cerrado. */
+        document.activeElement.blur();
+      }
     }
 
-    /* Después de mover el foco: `inert` lo expulsaría de todos modos. */
     this._syncOpenState();
     this._emit("navigation-drawer:close");
     return this;
@@ -185,20 +253,33 @@ export class NavigationDrawer {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
-    this.isOpen = false;
+    popLayer(this.root);
 
     document.removeEventListener("click", this._onDocumentClick);
     document.removeEventListener("keydown", this._onKeydown);
     this.scrim?.removeEventListener("click", this._onScrimClick);
     this.dialog.removeEventListener("click", this._onDialogClick);
+    if (!this.isDismissible) {
+      this.dialog.removeEventListener("pointerdown", this._onPointerDown);
+      this.dialog.removeEventListener("pointerup", this._onPointerUp);
+      this.dialog.removeEventListener("pointercancel", this._onPointerCancel);
+    }
 
     cancelFocusFrame(this);
     this._unlockScroll();
+    this._releaseBackground();
     this.root.classList.remove(OPEN_CLASS);
-    this.root.removeAttribute("inert");
-    this.root.removeAttribute("aria-hidden");
+    if (this.isDismissible) {
+      this.isOpen = !this._hadClosedClass;
+      this.root.classList.toggle(CLOSED_CLASS, this._hadClosedClass);
+      this._syncOpenState();
+    } else {
+      this.isOpen = false;
+      this.root.removeAttribute("inert");
+      this.root.removeAttribute("aria-hidden");
+    }
+    this._syncToggles();
     this._opener = null;
-    syncToggles(TOGGLE_ATTR, this.id, false);
     instances.delete(this.root);
   }
 
@@ -226,12 +307,35 @@ export class NavigationDrawer {
     }
   }
 
+  _dismissibleToggles() {
+    const attr = DISMISSIBLE_TOGGLE_ATTR;
+    return [...this.root.ownerDocument.querySelectorAll(`[${attr}]`)].filter(
+      (toggle) => toggle.getAttribute(attr) === this.id,
+    );
+  }
+
   _syncToggles() {
-    const toggles = syncToggles(TOGGLE_ATTR, this.id, this.isOpen);
-    /* Un drawer que nace abierto usa su disparador como punto de retorno. */
+    const toggles = this.isDismissible
+      ? this._dismissibleToggles()
+      : syncToggles(TOGGLE_ATTR, this.id, this.isOpen);
+    if (this.isDismissible) {
+      for (const toggle of toggles) {
+        toggle.setAttribute("aria-controls", this.id);
+        toggle.setAttribute("aria-expanded", String(this.isOpen));
+      }
+    }
     if (this.isOpen && !this._opener && toggles.length > 0) {
       this._opener = toggles[0];
     }
+  }
+
+  _isolateBackground() {
+    if (this.isDismissible || !this.options.isolateBackground || this._isolated.length) return;
+    this._isolated = inertBackground(this.root);
+  }
+
+  _releaseBackground() {
+    releaseBackground(this._isolated);
   }
 
   _emit(name) {
@@ -320,6 +424,14 @@ export class NavigationDrawer {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
+    if (this.isDismissible) {
+      const toggle = target.closest(`[${DISMISSIBLE_TOGGLE_ATTR}]`);
+      if (toggle && toggle.getAttribute(DISMISSIBLE_TOGGLE_ATTR) === this.id) {
+        this.toggle(toggle);
+      }
+      return;
+    }
+
     const toggle = target.closest(`[${TOGGLE_ATTR}]`);
     if (toggle && toggle.getAttribute(TOGGLE_ATTR) === this.id) {
       this.toggle(toggle);
@@ -330,11 +442,19 @@ export class NavigationDrawer {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
+    if (this._suppressClick) {
+      event.preventDefault();
+      event.stopPropagation();
+      this._suppressClick = false;
+      return;
+    }
+
     if (target.closest("[data-navigation-drawer-close]")) {
       this.close();
       return;
     }
 
+    if (this.isDismissible) return;
     if (!this.options.closeOnNavigate) return;
 
     const link = target.closest("a[href]");
@@ -360,18 +480,81 @@ export class NavigationDrawer {
     this.close({ restoreFocus: false });
   }
 
+  _onPointerDown(event) {
+    if (
+      this.isDismissible ||
+      !this.isOpen ||
+      !this.options.swipeToClose ||
+      event.pointerType === "mouse" ||
+      event.isPrimary === false
+    ) {
+      return;
+    }
+    this._swipe = [event.pointerId, event.clientX, event.clientY];
+  }
+
+  _onPointerUp(event) {
+    const swipe = this._swipe;
+    if (!swipe || event.pointerId !== swipe[0]) return;
+    this._swipe = null;
+    if (!this.isOpen) return;
+    const rtl = getComputedStyle(this.dialog).direction === "rtl";
+    if (
+      !shouldDismissSwipe({
+        deltaX: event.clientX - swipe[1],
+        deltaY: event.clientY - swipe[2],
+        rtl,
+      })
+    ) {
+      return;
+    }
+    this._suppressClick = true;
+    window.setTimeout(() => (this._suppressClick = false), 0);
+    this.close();
+  }
+
+  _onPointerCancel() {
+    this._swipe = null;
+  }
+
   _onKeydown(event) {
-    if (!this.isOpen || this._destroyed) return;
+    if (!this.isOpen || this._destroyed || event.defaultPrevented) return;
+    if (!isTopLayer(this.root)) return;
+
+    if (this.isDismissible && !this.dialog.contains(document.activeElement)) {
+      return;
+    }
 
     if (event.key === "Escape") {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       event.preventDefault();
       this.close();
       return;
     }
 
     if (event.key === "Tab") {
-      this._trapTab(event);
+      if (!this.isDismissible) this._trapTab(event);
       return;
+    }
+
+    if (
+      event.key === " " &&
+      !event.repeat &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey
+    ) {
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        this.dialog.contains(active) &&
+        active.matches("a[href]") &&
+        !(active instanceof HTMLButtonElement)
+      ) {
+        event.preventDefault();
+        active.click();
+        return;
+      }
     }
 
     this._moveWithArrow(event);
@@ -398,7 +581,22 @@ export function initNavigationDrawer(root, options) {
  * @returns {NavigationDrawer[]}
  */
 export function initNavigationDrawers(scope = document) {
-  return [...scope.querySelectorAll("[data-navigation-drawer]")]
+  const roots = [];
+  if (
+    typeof Element !== "undefined" &&
+    scope instanceof Element &&
+    scope.matches(
+      "[data-navigation-drawer], .m3-navigation-drawer--dismissible",
+    )
+  ) {
+    roots.push(scope);
+  }
+  roots.push(
+    ...scope.querySelectorAll(
+      "[data-navigation-drawer], .m3-navigation-drawer--dismissible",
+    ),
+  );
+  return roots
     .map((root) => {
       try {
         return initNavigationDrawer(root);

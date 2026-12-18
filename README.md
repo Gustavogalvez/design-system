@@ -367,7 +367,7 @@ y en su preview.
 |---|---|---|
 | App bar | `.m3-app-bar` | `behaviors/app-bar.js` (colapso) |
 | Badge | `.m3-badge` | — |
-| Bottom app bar | `.m3-bottom-app-bar` | — |
+| Bottom app bar | `.m3-bottom-app-bar` | `behaviors/bottom-app-bar.js` (ocultar al scroll) |
 | Bottom sheet | `.m3-bottom-sheet` | `behaviors/bottom-sheet.js` (drag y snap) |
 | Button | `.m3-button` | — |
 | Button group | `.m3-button-group` | `behaviors/button-group.js` |
@@ -386,7 +386,7 @@ y en su preview.
 | List | `.m3-list` | `behaviors/list.js` (teclado segmentado) |
 | Loading indicator | `.m3-loading-indicator` | — |
 | Menu | `.m3-menu-anchor` | `behaviors/menu.js` (submenús) |
-| Navigation bar | `.m3-navigation-bar` | — |
+| Navigation bar | `.m3-navigation-bar` | `behaviors/navigation-bar.js` (foco, flechas y scroll) |
 | Navigation drawer | `.m3-navigation-drawer` | `behaviors/navigation-drawer.js` |
 | Navigation rail | `.m3-navigation-rail` | `behaviors/navigation-rail.js` (menú y modal) |
 | Progress | `.m3-progress` | — |
@@ -395,7 +395,7 @@ y en su preview.
 | Segmented button | `.m3-segmented-button` | `behaviors/segmented-button.js` (roving y flechas) |
 | Shapes | `.m3-shape` | — |
 | Side sheet | `.m3-side-sheet` | `behaviors/side-sheet.js` |
-| Slider | `.m3-slider` | nativo |
+| Slider | `.m3-slider` | nativo; `behaviors/slider.js` opcional (sincronía y rango) |
 | Snackbar | `.m3-snackbar-region` | `behaviors/snackbar.js` (cola y timeout) |
 | Split button | `.m3-split-button` | — |
 | Surface | `.m3-surface` | — |
@@ -414,8 +414,9 @@ y en su preview.
   `.m3-list__row` y texto `label-large`, y acciones de fila al final; la
   selección se mantiene en el estado del consumidor y se refleja en
   `aria-selected`/`aria-checked`.
-- **Swipe y arrastre**: Carousel es la única superficie con desplazamiento
-  horizontal nativo; Tabs se opera con clic y flechas (sin swipe). Los estados
+- **Swipe y arrastre**: Carousel es la superficie principal con desplazamiento
+  horizontal nativo; Tabs se opera con clic y flechas y admite swipe opt-in
+  (`swipe: true` en `initTabs`) en paneles propios. Los estados
   arrastrados de Card, List y Chip se aplican con clases `m3-*-dragging`,
   Slider usa `input:active ~ .m3-slider__state` con `--state-dragged` y los
   destinos de Card con `m3-card--drop-target`/`--drop-invalid`; el
@@ -471,8 +472,9 @@ El CSS del grupo funciona sin JS. `behaviors/button-group.js` añade
 (el botón pulsado crece un 15 %) y `data-overflow="auto"` (mueve los ítems que
 no caben a un menú). **`data-animate-width` y `data-overflow` son excluyentes**:
 el primero reparte el ancho con `flex`, así que no queda espacio que desbordar.
-Límites: el ancho animado es una aproximación con `flex-grow` y el menú de
-overflow no refleja el `aria-pressed` de un ítem oculto.
+Límites: el ancho animado es una aproximación con `flex-grow`; el menú de
+overflow sincroniza `aria-checked` con el estado del botón oculto (también sin
+`data-select` y ante cambios externos).
 
 #### Chip
 
@@ -581,10 +583,10 @@ y el `<textarea>` crece con sus filas.
 `m3-time-picker` con dial, entrada de texto y **scroll**. `--vibrant` usa
 `surface-container` (en vez de `surface-container-high`), padding de 12,
 acciones arriba y esfera/campo seleccionado en `surface-container-lowest` con
-texto `primary`. La variante `--scroll` monta columnas de 100 × 120 con ítems
+texto `primary`. La variante `--scroll` monta columnas de 100 × 148 con ítems
 de 52, snap al centro, teclado y `time-scroll.js`; las opciones van de 01–12 y
 00–59, sin bucle infinito. Por debajo de 360 px las columnas se estrechan
-(hasta ~73 px) para no desbordar; el slot sigue en 52. Behavior:
+(hasta ~91 px) para no desbordar; el slot sigue en 52. Behavior:
 
 ```js
 import { initTimeScroll } from "@gustavogalveza/design-system/src/behaviors/time-scroll.js";
@@ -653,9 +655,8 @@ el foco. Solo hay un submenú abierto por menú, el padre cierra sus hijos y
 seleccionar un ítem cierra toda la cadena. El submenú se coloca al lado del
 ítem con anchor positioning; sin popover cae a posición absoluta y, con
 popover pero sin anchor positioning, conserva la posición centrada del UA.
-El ajuste fino de colocación de un menú o submenú se calcula al abrir; si la
-página se desplaza con el menú abierto, ese ajuste puede quedar obsoleto
-(límite documentado).
+El ajuste fino de colocación de un menú o submenú se calcula al abrir y se
+recalcula al hacer scroll o redimensionar mientras el menú sigue abierto.
 
 #### Navigation rail
 
@@ -889,7 +890,7 @@ Compose). Es decorativa: `aria-hidden="true"`; si la conviertes en botón para
 arrastrar, dale nombre y foco visible y resuelve el target de 48 × 48 en el
 contenedor. Variables: `--m3-drag-handle-width|height|color|margin`. En
 `forced-colors` pasa a `CanvasText`. El bottom sheet comparte la geometría y el
-color; su área táctil sigue siendo 36 dp para no pisar la cabecera. El arrastre
+color y amplía su área táctil a 48 × 48. El arrastre
 lee `--m3-bottom-sheet-drag-max-gap`, `--m3-bottom-sheet-drag-min-block-size` y
 `--m3-bottom-sheet-drag-floor` (56 / 160 / 120 por defecto) al iniciar el gesto,
 así que cada hoja puede fijar sus topes. Solo se aceptan valores en `px`; otras
@@ -976,7 +977,7 @@ accesible y añade un tooltip con la etiqueta completa:
 
 ## Behaviors
 
-Los módulos de `src/behaviors/` son opcionales. **Diecinueve de ellos se
+Los módulos de `src/behaviors/` son opcionales. **Veintidós de ellos se
 autoinicializan al importarse** (`tabs`, `menu`, `time-picker` y `time-scroll`
 no). Para inicializar a mano:
 
@@ -994,7 +995,7 @@ sigue funcionando como fallback.
 
 ### Tipos
 
-El paquete incluye las declaraciones de los veintidós módulos públicos
+El paquete incluye las declaraciones de los veintiséis módulos públicos
 (más `_shared.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 
@@ -1078,10 +1079,10 @@ documentado en la guía interna del componente y no afecta al uso.
 - **Roles legacy**: `background`, `on-background`, `surface-variant` y
   `surface-tint` se conservan por compatibilidad con M2. La UI nueva usa
   `surface`, `on-surface` y los `surface-container-*`.
-- **Bottom app bar**: implementada con FAB al final o centrado y sin la
-  ocultación por scroll de Compose (`BottomAppBarScrollBehavior`), que exigiría
-  runtime y conocer la dirección del scroll. Tampoco replica el cradle/notch de
-  Android; el FAB se coloca dentro de la barra.
+- **Bottom app bar**: implementada con FAB al final o centrado y ocultación
+  opt-in al hacer scroll con `behaviors/bottom-app-bar.js` (`--scroll-hide` +
+  `data-m3-bottom-app-bar-scroll`). Tampoco replica el cradle/notch de Android;
+  el FAB se coloca dentro de la barra.
 - **Señales de estado**: Button no elevado, Tabs, Menu y Chip comunican el hover
   con la capa de estado al 8 % (una sola señal); List y Card añaden además un
   cambio de radio o elevación. Button/Tabs/Split cambian la forma al pulsar;
@@ -1134,7 +1135,7 @@ npm run size        # presupuestos de CSS, JS y tarball
 npm run test:ci     # Playwright: Chromium, Firefox y WebKit
 ```
 
-- **175** pruebas unitarias · **635** en `test:ci` (4 omitidos) · **284** de
+- **495** pruebas unitarias · **635** en `test:ci` (4 omitidos) · **284** de
   comportamiento en Chromium + **15** capturas en `test:visual` (299 en total).
 - Playwright 1.66; `validate:html`, `lint:css` y la suite visual requieren
   Node 22.22+. El paquete CSS sigue funcionando en Node 18.

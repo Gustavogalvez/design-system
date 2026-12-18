@@ -108,6 +108,19 @@
       .flex-row-demo .m3-divider {
         align-self: center;
       }
+      .grid-demo {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-4);
+      }
+      .grid-demo > .m3-divider {
+        grid-column: 1 / -1;
+      }
+      .spaced-panel {
+        padding: var(--space-2) var(--space-4);
+        border-radius: var(--md-sys-shape-corner-medium);
+        background: var(--md-sys-color-surface-container);
+      }
     </style>
     <link rel="stylesheet" href="preview.css" />
     <script src="preview-shell.js"></script>
@@ -218,6 +231,32 @@
           </div>
         </div>
         <p class="medida">margin-inline: 16dp 16dp</p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Márgenes M3 (8dp)
+        </h2>
+        <p class="m3-type-body-medium muted">
+          M3 publica <code>8dp</code> de margen superior e inferior. El valor
+          por defecto del componente sigue siendo <code>0</code> para no cambiar
+          el aire que ya aportan los contenedores; <code>--spaced</code> activa
+          los 8dp y se combina con los insets horizontales. El <code>4dp</code>
+          entre divisor y texto de apoyo se compone con el <code>gap</code> del
+          contenedor (como en la subcabecera siguiente).
+        </p>
+        <div class="spaced-panel">
+          <p class="m3-type-body-medium">Bloque anterior</p>
+          <hr class="m3-divider m3-divider--spaced" />
+          <p class="m3-type-body-medium">Bloque siguiente</p>
+          <hr class="m3-divider m3-divider--inset m3-divider--spaced" />
+          <p class="m3-type-body-medium muted">
+            Con <code>--spaced</code> el margen es de 8dp arriba y 8dp abajo.
+          </p>
+        </div>
+        <p class="medida">
+          margin-block: 8dp 8dp · combina con --inset / --middle-inset
+        </p>
       </section>
 
       <section>
@@ -356,8 +395,26 @@
             <span class="m3-type-label-large">con --grow</span>
           </div>
         </div>
+        <div class="grid-demo">
+          <div class="panel">
+            <p class="m3-type-title-small">Celda de grid</p>
+            <p class="m3-type-body-small muted">
+              El divisor se estira con <code>justify-self</code> y
+              <code>align-self</code> sin utilidades extra.
+            </p>
+          </div>
+          <div class="panel">
+            <p class="m3-type-title-small">Otra celda</p>
+            <p class="m3-type-body-small muted">
+              Mismo ancho que su columna; el divisor cruza las dos columnas.
+            </p>
+          </div>
+          <hr class="m3-divider" />
+          <p class="m3-type-body-small muted">Debajo del divisor, a todo el ancho.</p>
+        </div>
         <p class="medida">
-          columna: 100% del ancho · fila: 0 sin --grow · con --grow: el resto
+          columna: 100% del ancho · fila: 0 sin --grow · con --grow: el resto ·
+          grid: cruza 1 / -1
         </p>
       </section>
 

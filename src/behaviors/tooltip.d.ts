@@ -6,6 +6,9 @@
  * `--m3-tooltip-shift-*` en la burbuja.
  *
  * Los anclajes con `data-m3-tooltip` se autoinicializan al cargar el módulo.
+ * Si la burbuja lleva `.m3-tooltip--persistent`, el clic/toque alterna su
+ * visibilidad, el hover no la abre y `data-m3-tooltip-open` en el anclaje la
+ * muestra al inicializar. El ajuste al viewport avanza en saltos de 8 px.
  */
 
 export interface TooltipController {
@@ -15,6 +18,8 @@ export interface TooltipController {
   readonly trigger: HTMLElement | null;
   /** Burbuja `.m3-tooltip`. */
   readonly tooltip: HTMLElement;
+  /** `true` si la burbuja es un rich persistente (`.m3-tooltip--persistent`). */
+  readonly persistent: boolean;
   /** Abre la burbuja de forma programática y la recoloca. */
   show(): void;
   /** Oculta la burbuja hasta que el puntero o el foco vuelvan a entrar. */

@@ -3,8 +3,8 @@
  *
  * El CSS dibuja y anima la hoja; este módulo aporta lo que el navegador no
  * resuelve para un diálogo propio: foco inicial, trampa de foco, Esc, clic en
- * el scrim, retorno del foco al disparador, bloqueo del scroll e `inert`
- * mientras está cerrada.
+ * el scrim, retorno del foco al disparador, bloqueo del scroll, `inert` del
+ * fondo mientras está abierta e `inert` de la raíz mientras está cerrada.
  *
  * Contrato de markup (ver docs/side-sheet.md):
  *
@@ -28,7 +28,12 @@ import {
   closeOthers,
   focusWhenReady,
   focusable,
+  inertBackground,
+  isTopLayer,
   lockScroll,
+  popLayer,
+  pushLayer,
+  releaseBackground,
   syncToggles,
   trapTab,
   unlockScroll,
@@ -106,6 +111,7 @@ export class SideSheet {
     this._opener = null;
     this._scrollLocked = false;
     this._focusFrame = null;
+    this._inertedBackground = [];
     this._destroyed = false;
 
     this._onDocumentClick = this._onDocumentClick.bind(this);
@@ -124,6 +130,8 @@ export class SideSheet {
     /* Una hoja que nace abierta (demo o HTML estático) también reclama el foco
        y el bloqueo de scroll, como si se hubiera abierto con la API. */
     if (this.isOpen) {
+      pushLayer(this.root);
+      this._inertBackground();
       this._lockScroll();
       this._moveInitialFocus();
     }
@@ -147,6 +155,8 @@ export class SideSheet {
     this.root.classList.remove(CLOSING_CLASS);
     this._syncOpenState();
     this._syncToggles();
+    pushLayer(this.root);
+    this._inertBackground();
     this._lockScroll();
 
     this._moveInitialFocus();
@@ -159,9 +169,11 @@ export class SideSheet {
 
     this.isOpen = false;
     this.root.classList.remove(OPEN_CLASS);
+    popLayer(this.root);
     /* El contenedor sigue bloqueando el puntero mientras la hoja se ve. */
     this.root.classList.add(CLOSING_CLASS);
     this._syncToggles();
+    this._restoreBackground();
     this._unlockScroll();
 
     const opener = this._opener;
@@ -194,6 +206,7 @@ export class SideSheet {
     if (this._destroyed) return;
     this._destroyed = true;
     this.isOpen = false;
+    popLayer(this.root);
     clearTimeout(this._inertTimer);
 
     document.removeEventListener("click", this._onDocumentClick);
@@ -202,6 +215,7 @@ export class SideSheet {
     this.dialog.removeEventListener("click", this._onDialogClick);
 
     cancelFocusFrame(this);
+    this._restoreBackground();
     this._unlockScroll();
     this.root.classList.remove(OPEN_CLASS);
     /* Si se destruye a mitad de la salida, `--closing` dejaba el contenedor
@@ -244,6 +258,19 @@ export class SideSheet {
     if (this.isOpen && !this._opener && toggles.length > 0) {
       this._opener = toggles[0];
     }
+  }
+
+  /* La modal bloquea el resto de la app: además de `aria-modal` y la trampa
+     de foco, los hermanos de cada nivel hasta <body> quedan `inert` mientras
+     está abierta. El contador compartido en _shared permite overlays apilados
+     y se restaura antes de devolver el foco al disparador. */
+  _inertBackground() {
+    if (this._inertedBackground.length > 0) return;
+    this._inertedBackground = inertBackground(this.root);
+  }
+
+  _restoreBackground() {
+    releaseBackground(this._inertedBackground);
   }
 
   _emit(name) {
@@ -295,7 +322,8 @@ export class SideSheet {
   }
 
   _onKeydown(event) {
-    if (!this.isOpen || this._destroyed) return;
+    if (!this.isOpen || this._destroyed || event.defaultPrevented) return;
+    if (!isTopLayer(this.root)) return;
 
     if (event.key === "Escape") {
       event.preventDefault();
@@ -329,7 +357,16 @@ export function initSideSheet(root, options) {
  * @returns {SideSheet[]}
  */
 export function initSideSheets(scope = document) {
-  return [...scope.querySelectorAll("[data-side-sheet]")]
+  const roots = [];
+  if (
+    typeof Element !== "undefined" &&
+    scope instanceof Element &&
+    scope.matches("[data-side-sheet]")
+  ) {
+    roots.push(scope);
+  }
+  roots.push(...scope.querySelectorAll("[data-side-sheet]"));
+  return roots
     .map((root) => {
       try {
         return initSideSheet(root);

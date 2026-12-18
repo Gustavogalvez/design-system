@@ -236,42 +236,48 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Grande (contador)</h2>
         <div class="row">
-          <a class="demo-destination" href="#mensajes" aria-label="3 Mensajes, sin leer">
+          <a class="demo-destination" href="#mensajes">
             <span class="m3-badge-anchor">
               <span class="m3-icon" aria-hidden="true">chat_bubble</span>
               <span class="m3-badge" aria-hidden="true">3</span>
             </span>
-            <span class="demo-label">Mensajes</span>
+            <span class="demo-label">Mensajes<span class="visually-hidden">, 3 sin leer</span></span>
           </a>
 
-          <a class="demo-destination" href="#bandeja" aria-label="12 Bandeja, sin leer">
+          <a class="demo-destination" href="#bandeja">
             <span class="m3-badge-anchor">
               <span class="m3-icon" aria-hidden="true">inbox</span>
               <span class="m3-badge" aria-hidden="true">12</span>
             </span>
-            <span class="demo-label">Bandeja</span>
+            <span class="demo-label">Bandeja<span class="visually-hidden">, 12 sin leer</span></span>
           </a>
 
-          <a class="demo-destination" href="#comentarios" aria-label="128 Comentarios, sin leer">
+          <a class="demo-destination" href="#comentarios">
             <span class="m3-badge-anchor">
               <span class="m3-icon" aria-hidden="true">forum</span>
               <span class="m3-badge" aria-hidden="true">128</span>
             </span>
-            <span class="demo-label">Comentarios</span>
+            <span class="demo-label">Comentarios<span class="visually-hidden">, 128 sin leer</span></span>
           </a>
 
-          <a class="demo-destination" href="#seguidores" aria-label="999+ Seguidores, más de 999 nuevos">
+          <a class="demo-destination" href="#seguidores">
             <span class="m3-badge-anchor">
               <span class="m3-icon" aria-hidden="true">group</span>
               <span class="m3-badge m3-badge--large" aria-hidden="true">999+</span>
             </span>
-            <span class="demo-label">Seguidores</span>
+            <span class="demo-label">Seguidores<span class="visually-hidden">, más de 999 sin leer</span></span>
           </a>
         </div>
 
         <p class="m3-type-body-large demo-inline">
           Bandeja
           <span class="m3-badge">12<span class="visually-hidden"> sin leer</span></span>
+        </p>
+        <p class="m3-type-body-medium demo-note">
+          El contenedor usa por defecto Error / On error (contraste ≥ 3:1). Para
+          roles propios están <code>--m3-badge-container-color</code> y
+          <code>--m3-badge-label-color</code>; cualquier personalización debe
+          conservar el 3:1 que pide M3.
         </p>
       </section>
 
@@ -285,20 +291,20 @@
             <span class="demo-label">Inicio</span>
           </a>
 
-          <a class="demo-destination" href="#bandeja" aria-label="12 Mensajes, sin leer">
+          <a class="demo-destination" href="#bandeja">
             <span class="m3-badge-anchor">
               <span class="m3-icon" aria-hidden="true">chat_bubble</span>
               <span class="m3-badge" aria-hidden="true">12</span>
             </span>
-            <span class="demo-label">Mensajes</span>
+            <span class="demo-label">Mensajes<span class="visually-hidden">, 12 sin leer</span></span>
           </a>
 
-          <a class="demo-destination" href="#alertas" aria-label="Alertas, hay novedades">
+          <a class="demo-destination" href="#alertas">
             <span class="m3-badge-anchor">
               <span class="m3-icon" aria-hidden="true">warning</span>
               <span class="m3-badge m3-badge--dot" aria-hidden="true"></span>
             </span>
-            <span class="demo-label">Alertas</span>
+            <span class="demo-label">Alertas<span class="visually-hidden">, hay novedades</span></span>
           </a>
         </nav>
         <p class="m3-type-body-medium demo-note">
@@ -337,7 +343,7 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Destino deshabilitado</h2>
         <div class="row">
-          <button class="demo-action" type="button" disabled aria-label="12 Bandeja, sin leer">
+          <button class="demo-action" type="button" disabled aria-label="Bandeja, 12 sin leer">
             <span class="m3-badge-anchor">
               <span class="m3-icon" aria-hidden="true">inbox</span>
               <span class="m3-badge" aria-hidden="true">12</span>
@@ -354,20 +360,20 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">RTL</h2>
         <div class="demo-panel demo-panel--narrow" dir="rtl" lang="ar">
           <div class="row">
-            <a class="demo-destination" href="#rasail" aria-label="12 الرسائل، غير مقروءة">
+            <a class="demo-destination" href="#rasail">
               <span class="m3-badge-anchor">
                 <span class="m3-icon" aria-hidden="true">chat_bubble</span>
                 <span class="m3-badge" aria-hidden="true">12</span>
               </span>
-              <span class="demo-label">الرسائل</span>
+              <span class="demo-label">الرسائل<span class="visually-hidden">، 12 غير مقروءة</span></span>
             </a>
 
-            <a class="demo-destination" href="#tanbihat" aria-label="التنبيهات، هناك جديد">
+            <a class="demo-destination" href="#tanbihat">
               <span class="m3-badge-anchor">
                 <span class="m3-icon" aria-hidden="true">warning</span>
                 <span class="m3-badge m3-badge--dot" aria-hidden="true"></span>
               </span>
-              <span class="demo-label">التنبيهات</span>
+              <span class="demo-label">التنبيهات<span class="visually-hidden">، هناك جديد</span></span>
             </a>
           </div>
         </div>
@@ -377,20 +383,20 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro</h2>
         <div class="demo-panel" data-mode="light">
           <div class="row">
-            <a class="demo-destination" href="#claro" aria-label="12 Mensajes, sin leer">
+            <a class="demo-destination" href="#claro">
               <span class="m3-badge-anchor">
                 <span class="m3-icon" aria-hidden="true">chat_bubble</span>
                 <span class="m3-badge" aria-hidden="true">12</span>
               </span>
-              <span class="demo-label">Mensajes</span>
+              <span class="demo-label">Mensajes<span class="visually-hidden">, 12 sin leer</span></span>
             </a>
 
-            <a class="demo-destination" href="#claro-avisos" aria-label="Avisos, hay novedades">
+            <a class="demo-destination" href="#claro-avisos">
               <span class="m3-badge-anchor">
                 <span class="m3-icon" aria-hidden="true">notifications</span>
                 <span class="m3-badge m3-badge--dot" aria-hidden="true"></span>
               </span>
-              <span class="demo-label">Avisos</span>
+              <span class="demo-label">Avisos<span class="visually-hidden">, hay novedades</span></span>
             </a>
           </div>
         </div>
@@ -422,16 +428,35 @@
             </span>
             <span class="demo-label">Máximo, 34</span>
           </div>
+
+          <div class="demo-destination">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon m3-icon--20" aria-hidden="true">chat_bubble</span>
+              <span class="m3-badge" aria-hidden="true">3</span>
+            </span>
+            <span class="demo-label">Icono 20</span>
+          </div>
+
+          <div class="demo-destination">
+            <span class="m3-badge-anchor">
+              <span class="m3-icon m3-icon--32" aria-hidden="true">group</span>
+              <span class="m3-badge" aria-hidden="true">12</span>
+            </span>
+            <span class="demo-label">Icono 32</span>
+          </div>
         </div>
         <p class="m3-type-body-medium demo-note">
           El contenedor de 16 solapa la caja del icono 12 × 14 dp: deja 2 dp por
           encima del borde superior y 4 dp por fuera del borde de cierre. El
-          punto de 6 se sienta dentro de la esquina, con 6 × 6 dp de solape. Son
-          las medidas del kit, que cuenta hacia dentro las distancias 12 y 14
-          que publica M3. El ancho crece hacia el borde de cierre, como la
-          instancia del kit (<code>constraints</code> LEFT/TOP), para que un
-          contador largo no se coma el icono. El máximo publicado es 34 dp para
-          cuatro caracteres; el paquete no recorta: trunca el dato antes de
+          punto de 6 se sienta dentro de la esquina, con 6 × 6 dp de solape. El
+          anclaje usa <code>calc(100% - 12px)</code> desde el borde de cierre:
+          con un icono de 24 cae en el centro y con iconos de 20 o 32 conserva
+          las mismas distancias de 12 y 4. El ancho crece hacia el borde de
+          cierre, como la instancia del kit (<code>constraints</code> LEFT/TOP),
+          para que un contador largo no se coma el icono. El máximo publicado es
+          34 dp para cuatro caracteres, pero el paquete no impone
+          <code>max-width</code> ni recorte CSS: un dato más largo ensancha el
+          badge en vez de cortar cifras al 200 %. Trunca el dato antes de
           pintarlo.
         </p>
       </section>
@@ -439,7 +464,7 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Contrato</h2>
         <pre class="demo-code"><code>&lt;a class="mi-accion" href="/bandeja"
-   aria-label="12 Bandeja, sin leer"&gt;
+   aria-label="Bandeja de entrada, 12 sin leer"&gt;
   &lt;span class="m3-badge-anchor"&gt;
     &lt;span class="m3-icon" aria-hidden="true"&gt;inbox&lt;/span&gt;
     &lt;span class="m3-badge" aria-hidden="true"&gt;12&lt;/span&gt;

@@ -46,18 +46,46 @@
    * de espacio salen de los tokens en línea. */
   --m3-dialog-duration-effects: var(--md-sys-motion-duration-short3);
 
+  /* Roles de color por variante. El básico usa `surface-container-high`; la
+     pantalla completa sigue el panel de tokens M3 (`surface` en reposo) y
+     `dialog.js` marca `data-m3-dialog-scrolled` al desplazar el cuerpo para
+     pasar al token on-scroll (`surface-container`). */
+  --m3-dialog-container-color: var(--md-sys-color-surface-container-high);
+  --m3-dialog-divider-color: var(--md-sys-color-outline);
+  --m3-dialog-icon-color: var(--md-sys-color-secondary);
+  --m3-dialog-close-color: var(--md-sys-color-on-surface-variant);
+
   /* Decisiones propias; ver docs/dialog.md. */
   --m3-dialog-edge: var(--space-5); /* aire mínimo entre el diálogo y la ventana */
   --m3-dialog-bar-padding: var(--space-3); /* 12 + 12 del text button = 24 ópticos */
   --m3-dialog-max-block: 90dvh; /* tope de alto del conjunto */
+  /* Posicionamiento personalizado: margen de 56 dp en pantallas medianas y
+     grandes (M3). Los modificadores `--position-*` fijan un borde y el margen
+     libre queda en `auto`, centrando el eje restante. */
+  --m3-dialog-position-margin: var(--m3-dialog-edge);
+  /* Posicionamiento directo por lados: cada variable es una longitud; si no
+     se define, el lado queda en `auto` y centra su eje. La reserva de tamaño
+     de cada eje toma el mayor margen numérico (o el aire base si todos son
+     auto), de modo que 56 px a un lado reservan también 56 px al opuesto. */
+  --m3-dialog-inline-reserve: max(
+    var(--m3-dialog-edge),
+    var(--m3-dialog-margin-inline-start, 0px),
+    var(--m3-dialog-margin-inline-end, 0px)
+  );
+  --m3-dialog-block-reserve: max(
+    var(--m3-dialog-edge),
+    var(--m3-dialog-margin-block-start, 0px),
+    var(--m3-dialog-margin-block-end, 0px)
+  );
   /* Cromo *mínimo* del básico: 24 + 32 (titular de una línea) + 16 + 24 + 40 +
      24. Es el tope del cuerpo cuando el diálogo no es su contenedor flex; con
      el titular partido, las acciones apiladas (< 360) o el separador el cromo
      real es mayor y quien lo ajusta es el flex (el cuerpo encoge). */
   --m3-dialog-chrome-block: 160px;
-  /* El notch de la etiqueta flotante del text field se pinta con el color del
-     diálogo, no con `surface`, para que no aparezca un recorte más claro. */
-  --text-field-label-background: var(--md-sys-color-surface-container-high);
+  /* El notch de la etiqueta flotante del text field se pinta con el color
+     actual del diálogo, no con `surface`, para que no aparezca un recorte más
+     claro (ni al cambiar de tono en pantalla completa al scrollear). */
+  --text-field-label-background: var(--m3-dialog-container-color);
 
   box-sizing: border-box;
   /* Cerrado por defecto. `display` entra en la transición con allow-discrete,
@@ -65,21 +93,25 @@
   display: none;
   position: fixed;
   inset: 0;
-  margin: auto;
+  margin-block-start: var(--m3-dialog-margin-block-start, auto);
+  margin-block-end: var(--m3-dialog-margin-block-end, auto);
+  margin-inline-start: var(--m3-dialog-margin-inline-start, auto);
+  margin-inline-end: var(--m3-dialog-margin-inline-end, auto);
   /* Se ajusta al contenido y se acota entre 280 y 560, como el diálogo de
      Compose (IntrinsicSize.Max + widthIn). A 320 px de ventana nunca desborda:
-     el máximo baja a `100 % − 48px`. */
+     el máximo baja a `100 % − 2 × reserva` (24 px por lado, o 56 px si está
+     anclado a un borde en pantallas grandes). */
   inline-size: fit-content;
   min-inline-size: min(
     var(--m3-dialog-min-inline-size),
-    calc(100% - 2 * var(--m3-dialog-edge))
+    calc(100% - 2 * var(--m3-dialog-inline-reserve))
   );
   max-inline-size: min(
     var(--m3-dialog-max-inline-size),
-    calc(100% - 2 * var(--m3-dialog-edge))
+    calc(100% - 2 * var(--m3-dialog-inline-reserve))
   );
   max-block-size: min(
-    calc(100dvh - 2 * var(--m3-dialog-edge)),
+    calc(100dvh - 2 * var(--m3-dialog-block-reserve)),
     var(--m3-dialog-max-block)
   );
   padding: var(--m3-dialog-padding);
@@ -87,7 +119,7 @@
   overflow: hidden;
   border: 0;
   border-radius: var(--md-sys-shape-corner-extra-large); /* CornerExtraLarge 28dp */
-  background: var(--md-sys-color-surface-container-high); /* ContainerColor */
+  background-color: var(--m3-dialog-container-color); /* ContainerColor */
   color: var(--md-sys-color-on-surface);
   box-shadow: var(--md-sys-elevation-level-3); /* ContainerElevation Level3 */
   font-family: var(--md-ref-typeface-plain);
@@ -130,6 +162,49 @@
   }
 }
 
+/* --- Posición personalizada ------------------------------------------------
+   M3 permite anclar el diálogo básico a cualquier punto en pantallas grandes
+   respetando un margen de 56 dp. Los modificadores fijan un borde (o esquina)
+   y dejan `auto` en el resto; el consumidor también puede fijar cada lado
+   directamente con `--m3-dialog-margin-block-start/end` y
+   `--m3-dialog-margin-inline-start/end` (longitudes; omitido = `auto`). El
+   margen de 56 solo se aplica desde el breakpoint medium (600 px) de M3; en
+   compacto se mantiene el aire de 24 px. */
+
+.m3-dialog--position-start {
+  --m3-dialog-margin-inline-start: var(--m3-dialog-position-margin);
+}
+
+.m3-dialog--position-end {
+  --m3-dialog-margin-inline-end: var(--m3-dialog-position-margin);
+}
+
+.m3-dialog--position-top-start {
+  --m3-dialog-margin-block-start: var(--m3-dialog-position-margin);
+  --m3-dialog-margin-inline-start: var(--m3-dialog-position-margin);
+}
+
+.m3-dialog--position-top-end {
+  --m3-dialog-margin-block-start: var(--m3-dialog-position-margin);
+  --m3-dialog-margin-inline-end: var(--m3-dialog-position-margin);
+}
+
+.m3-dialog--position-bottom-start {
+  --m3-dialog-margin-block-end: var(--m3-dialog-position-margin);
+  --m3-dialog-margin-inline-start: var(--m3-dialog-position-margin);
+}
+
+.m3-dialog--position-bottom-end {
+  --m3-dialog-margin-block-end: var(--m3-dialog-position-margin);
+  --m3-dialog-margin-inline-end: var(--m3-dialog-position-margin);
+}
+
+@media (width >= 600px) {
+  .m3-dialog {
+    --m3-dialog-position-margin: 56px; /* margen M3 en pantallas grandes */
+  }
+}
+
 /* --- Scrim ----------------------------------------------------------------
    `::backdrop` solo existe en modo modal; lo pinta el navegador. El 32 % de
    negro es el velo habitual de M3 para diálogos (no publicado en la guía).
@@ -165,7 +240,7 @@
   /* Centrado en el eje transversal: el icono y el titular comparten eje. */
   align-self: center;
   margin-block-end: var(--m3-dialog-gap-icon);
-  color: var(--md-sys-color-secondary); /* IconColor Secondary */
+  color: var(--m3-dialog-icon-color); /* IconColor Secondary */
   font-size: var(--m3-dialog-icon-size);
   line-height: 1;
 }
@@ -227,15 +302,16 @@
 }
 
 /* --- Separador opcional ---------------------------------------------------
-   `Show divider` del kit: línea de 1 px `outline-variant` a sangre (compensa
-   el relleno de 24 del contenedor) con 16 de aire sobre el cuerpo. Debajo,
+   `Show divider` del kit: línea de 1 px (`outline` en el básico y
+   `surface-variant` en pantalla completa) a sangre (compensa el relleno de 24
+   del contenedor) con 16 de aire sobre el cuerpo. Debajo,
    las acciones conservan sus 24 visibles. El caso canónico es el cuerpo con
    scroll. En pantalla completa, donde el contenedor no rellena, la línea
    ocupa el ancho completo sin tocar nada. */
 
 .m3-dialog__divider {
   flex: none;
-  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  border-block-start: 1px solid var(--m3-dialog-divider-color);
   margin-block-start: var(--m3-dialog-gap-title);
   margin-inline: calc(-1 * var(--m3-dialog-padding));
 }
@@ -399,6 +475,15 @@
   --m3-dialog-max-block: 100dvh;
   --m3-dialog-chrome-block: 56px; /* app bar */
   --m3-dialog-edge: 0px;
+  --m3-dialog-inline-reserve: 0px;
+  --m3-dialog-block-reserve: 0px;
+  /* Panel de tokens M3 para pantalla completa: contenedor `surface` (#FEF7FF)
+     en reposo, `surface-container` (#F3EDF7) al scrollear el cuerpo. El
+     cierre usa `on-surface` (tabla de roles) y el separador `surface-variant`
+     (#E7E0EC). El alias del text field se actualiza solo con el contenedor. */
+  --m3-dialog-container-color: var(--md-sys-color-surface);
+  --m3-dialog-divider-color: var(--md-sys-color-surface-variant);
+  --m3-dialog-close-color: var(--md-sys-color-on-surface);
 
   /* La app bar se consulta contra este contenedor (ver más abajo). El ancho
      ya es definido (100 %), así que la contención no cambia la caja. */
@@ -421,9 +506,17 @@
   transition:
     opacity var(--md-sys-motion-effects-fast),
     translate var(--md-sys-motion-duration-slow) var(--md-sys-motion-easing-emphasized),
+    background-color var(--md-sys-motion-effects-default),
     display 0s linear var(--m3-dialog-duration-effects),
     overlay 0s linear var(--m3-dialog-duration-effects);
   transition-behavior: allow-discrete;
+}
+
+/* Estado on-scroll que mantiene `behaviors/dialog.js` cuando el cuerpo tiene
+   `scrollTop > 0`. El tono pasa con effects-default (200 ms) y la app bar y
+   el pie, transparentes, cambian con el contenedor. */
+.m3-dialog--full-screen[data-m3-dialog-scrolled] {
+  --m3-dialog-container-color: var(--md-sys-color-surface-container);
 }
 
 .m3-dialog--full-screen[open] {
@@ -530,7 +623,7 @@
   border: 0;
   border-radius: var(--m3-dialog-icon-button-radius);
   background: transparent;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--m3-dialog-close-color);
   font: inherit;
   cursor: pointer;
   touch-action: manipulation;
@@ -581,7 +674,7 @@
 .m3-dialog__icon-button:disabled {
   color: color-mix(
     in oklab,
-    var(--md-sys-color-on-surface-variant) 38%,
+    var(--m3-dialog-close-color) 38%,
     transparent
   );
   cursor: not-allowed;

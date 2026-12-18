@@ -36,7 +36,17 @@
  * `.m3-navigation-rail` del ámbito; el CSS basta para el resto.
  */
 
-import { focusable, lockScroll, trapTab, unlockScroll } from "./_shared.js";
+import {
+  focusable,
+  inertBackground,
+  isTopLayer,
+  lockScroll,
+  popLayer,
+  pushLayer,
+  releaseBackground,
+  trapTab,
+  unlockScroll,
+} from "./_shared.js";
 
 const RAIL_SELECTOR = ".m3-navigation-rail";
 const TOGGLE_SELECTOR = "[data-navigation-rail-toggle]";
@@ -65,7 +75,9 @@ const instances = new WeakMap();
  * @param {NavigationRailOptions} [options]
  */
 export function initNavigationRail(root, options = {}) {
-  if (!(root instanceof HTMLElement)) return null;
+  if (typeof HTMLElement === "undefined" || !(root instanceof HTMLElement)) {
+    return null;
+  }
   const existing = instances.get(root);
   if (existing) return existing;
 
@@ -85,6 +97,8 @@ export function initNavigationRail(root, options = {}) {
     : null;
   const containerHadLabel = isModal && container.hasAttribute("aria-label");
   const containerLabel = isModal ? container.getAttribute("aria-label") : null;
+  const containerHadLabelledby = isModal && container.hasAttribute("aria-labelledby");
+  const containerLabelledby = isModal ? container.getAttribute("aria-labelledby") : null;
   const rootHadInert = root.hasAttribute("inert");
   const rootHadAriaHidden = root.hasAttribute("aria-hidden");
   const rootAriaHiddenValue = root.getAttribute("aria-hidden");
@@ -135,15 +149,19 @@ export function initNavigationRail(root, options = {}) {
     if (!container.hasAttribute("role")) container.setAttribute("role", "dialog");
     if (
       !container.hasAttribute("aria-label") &&
-      root.hasAttribute("aria-label")
+      !container.hasAttribute("aria-labelledby")
     ) {
-      container.setAttribute("aria-label", root.getAttribute("aria-label"));
+      const labelledby = root.getAttribute("aria-labelledby");
+      const label = root.getAttribute("aria-label");
+      if (labelledby) container.setAttribute("aria-labelledby", labelledby);
+      else if (label) container.setAttribute("aria-label", label);
     }
   }
 
   let open = isModal
     ? container.classList.contains(OPEN_CLASS)
     : root.classList.contains(EXPANDED_CLASS);
+  const initialExpanded = !isModal && open;
   let opener = null;
   let lastToggle = null;
   let exitTimer = 0;
@@ -151,31 +169,16 @@ export function initNavigationRail(root, options = {}) {
   let scrollLocked = false;
   /** Hermanos del contenedor a los que se les puso `inert` al abrir el modal. */
   let isolatedBackground = [];
-  let backgroundIsolated = false;
 
-  function isolateBackground() {
-    if (backgroundIsolated) return;
-    /* Se sube por la cadena de ancestros hasta `body`: un contenedor dentro de
-     * una sección no debe dejar el resto de la página expuesta. */
-    const isolated = [];
-    let node = container;
-    while (node && node.parentElement && node.parentElement !== document.documentElement) {
-      for (const sibling of node.parentElement.children) {
-        if (sibling === node) continue;
-        if (sibling.hasAttribute("inert")) continue;
-        isolated.push(sibling);
-      }
-      node = node.parentElement;
-    }
-    for (const el of isolated) el.setAttribute("inert", "");
-    isolatedBackground = isolated;
-    backgroundIsolated = true;
+  function isolateRailBackground() {
+    if (isolatedBackground.length > 0) return;
+    /* Se sube por la cadena de ancestros hasta `body` y se comparte el contador
+     * de `_shared`: un overlay apilado no libera el fondo del otro. */
+    isolatedBackground = inertBackground(container);
   }
 
-  function releaseBackground() {
-    for (const el of isolatedBackground) el.removeAttribute("inert");
-    isolatedBackground = [];
-    backgroundIsolated = false;
+  function releaseRailBackground() {
+    releaseBackground(isolatedBackground);
   }
 
   function syncToggle() {
@@ -247,7 +250,8 @@ export function initNavigationRail(root, options = {}) {
           scrollLocked = true;
         }
         applyState();
-        isolateBackground();
+        pushLayer(root);
+        isolateRailBackground();
         /* M3: el foco inicial cae en el primer interactivo del panel, sea el
          * menú, el FAB o el primer destino. `focusable` respeta el orden DOM. */
         const first = focusable(root)[0];
@@ -259,9 +263,10 @@ export function initNavigationRail(root, options = {}) {
         }
       } else {
         applyState();
+        popLayer(root);
         /* La página vuelve a estar disponible antes de devolver el foco: el
          * disparador externo estaba en `inert` como fondo del modal. */
-        releaseBackground();
+        releaseRailBackground();
         /* El foco sale **antes** de `inert`, y siempre a un disparador externo:
          * el menú de dentro queda inerte y `body` no es un destino útil. */
         const usable = opener instanceof HTMLElement &&
@@ -348,15 +353,33 @@ export function initNavigationRail(root, options = {}) {
   }
 
   function onDocumentKeydown(event) {
-    if (!isModal || !open) return;
+    if (!open || event.defaultPrevented) return;
+    if (!isTopLayer(root)) return;
     /* Ctrl/Alt/Meta+Tab cambia de pestaña; Alt/Meta+Escape es del sistema. */
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === "Tab") {
+    if (isModal && event.key === "Tab") {
       trapTab(container, event);
       return;
     }
-    if (!settings.collapseOnEscape) return;
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || !settings.collapseOnEscape) return;
+    if (!isModal) {
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        (target.isContentEditable ||
+          target.closest("input, textarea, select, [contenteditable='true']"))
+      ) {
+        return;
+      }
+      const active = document.activeElement;
+      if (
+        !root.contains(active) &&
+        !toggles.has(active) &&
+        active !== document.body
+      ) {
+        return;
+      }
+    }
     event.preventDefault();
     setOpen(false, { returnFocus: true });
   }
@@ -384,20 +407,6 @@ export function initNavigationRail(root, options = {}) {
   }
 
   function onKeydown(event) {
-    /* En modal, Escape y Tab se escuchan en el documento: el foco puede estar
-     * fuera del panel justo después de abrir o al volver del scrim. */
-    if (
-      !isModal &&
-      event.key === "Escape" &&
-      open &&
-      settings.collapseOnEscape &&
-      toggles.size > 0
-    ) {
-      event.preventDefault();
-      setOpen(false, { returnFocus: true });
-      return;
-    }
-
     /* M3: Space o Enter seleccionan el interactivo. En web, un <a> solo
      * responde a Enter; Space se añade para destinos y FAB enlazados. Los
      * <button> conservan su activación nativa. */
@@ -482,7 +491,8 @@ export function initNavigationRail(root, options = {}) {
       lockScroll(document);
       scrollLocked = true;
     }
-    isolateBackground();
+    pushLayer(root);
+    isolateRailBackground();
     opener = [...toggles].find((node) => !root.contains(node)) ?? null;
     const first = focusable(root)[0];
     if (first) first.focus({ preventScroll: true });
@@ -513,6 +523,7 @@ export function initNavigationRail(root, options = {}) {
     destroy() {
       window.clearTimeout(exitTimer);
       cancelAnimationFrame(exitFrame);
+      popLayer(root);
       for (const toggle of toggles) {
         toggle.removeEventListener("click", onToggleClick);
       }
@@ -524,7 +535,7 @@ export function initNavigationRail(root, options = {}) {
         unlockScroll(document);
         scrollLocked = false;
       }
-      releaseBackground();
+      releaseRailBackground();
       for (const [toggle, original] of toggleOriginals) {
         const attrs = {
           "aria-expanded": original.expanded,
@@ -548,6 +559,11 @@ export function initNavigationRail(root, options = {}) {
         }
         if (!containerHadLabel) container.removeAttribute("aria-label");
         else container.setAttribute("aria-label", containerLabel);
+        if (!containerHadLabelledby) {
+          container.removeAttribute("aria-labelledby");
+        } else {
+          container.setAttribute("aria-labelledby", containerLabelledby);
+        }
       }
       if (rootHadInert) root.setAttribute("inert", "");
       else root.removeAttribute("inert");
@@ -557,6 +573,7 @@ export function initNavigationRail(root, options = {}) {
         root.removeAttribute("aria-hidden");
       }
       if (!rootHadTabindex) root.removeAttribute("tabindex");
+      if (!isModal) root.classList.toggle(EXPANDED_CLASS, initialExpanded);
       instances.delete(root);
     },
   };

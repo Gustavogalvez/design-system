@@ -104,7 +104,7 @@
       }
 
       .demo-focus {
-        outline: 3px solid var(--md-sys-color-primary);
+        outline: 3px solid var(--md-sys-color-on-surface);
         outline-offset: 2px;
       }
 
@@ -573,11 +573,24 @@
             <span class="m3-icon m3-extended-fab__icon" aria-hidden="true">send</span>
             <span class="m3-extended-fab__label">إرسال</span>
           </button>
+          <button
+            class="m3-extended-fab m3-extended-fab--primary"
+            type="button"
+            aria-label="التالي"
+          >
+            <span
+              class="m3-icon m3-extended-fab__icon m3-extended-fab__icon--mirror"
+              aria-hidden="true"
+            >arrow_forward</span>
+            <span class="m3-extended-fab__label">التالي</span>
+          </button>
         </div>
         <p class="m3-type-body-medium note">
           El orden del DOM no cambia: el icono sigue antes que la etiqueta y el
           layout lo espeja solo. El padding 16/16 también se espeja porque usa
-          propiedades lógicas.
+          propiedades lógicas. Los iconos direccionales se espejan con
+          <code>m3-extended-fab__icon--mirror</code> (o
+          <code>m3-icon--directional</code>).
         </p>
       </section>
 

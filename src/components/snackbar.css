@@ -9,9 +9,10 @@
    transición). El tiempo en pantalla también es suyo: M3 pide 4–10 s solo
    cuando no hay acción y no cerrar automáticamente las accionables.
 
-   Movimiento: el desplazamiento de 8 px usa el muelle espacial por defecto
-   (`spatial-default`, 440 ms); la opacidad, `effects-fast` (150 ms). La salida
-   reutiliza la misma curva y `display` se retira al terminar el fundido.
+   Movimiento: el desplazamiento de 8 px usa la duración larga (500 ms) con la
+   curva emphasized (`--md-sys-motion-easing-emphasized`, sin overshoot); la
+   opacidad, `effects-fast` (150 ms). La salida reutiliza la misma curva y
+   `display` se retira al terminar el fundido.
 
    Geometría del kit: contenedor de 48 con una línea y 68 con dos, radio 4,
    relleno 16 × 14, hueco 4 entre texto y controles. La acción es un text
@@ -49,7 +50,10 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2);
-  padding-inline: var(--m3-snackbar-edge);
+  /* Safe areas laterales en pantallas recortadas (notch/hole): `padding` físico
+     porque `env()` no tiene variante lógica; el valor base sigue siendo 16. */
+  padding-left: max(var(--m3-snackbar-edge), env(safe-area-inset-left));
+  padding-right: max(var(--m3-snackbar-edge), env(safe-area-inset-right));
   pointer-events: none;
 }
 
@@ -408,6 +412,43 @@
   }
 }
 
+/* --- Más contraste -------------------------------------------------------
+   `contrast.css` sube el anillo global a 4 px con `on-surface`, que sobre
+   `inverse-surface` pierde contraste (≈1,5:1 en claro) y pisa el rol inverso
+   del componente. Aquí se conserva el trazo de 4 px, pero con el color inverso
+   que corresponde a cada control y el offset interior ya calculado. También se
+   mantiene el 38 % de contenido deshabilitado con el rol inverso legible. */
+
+@media (prefers-contrast: more) {
+  .m3-snackbar__action:focus-visible {
+    outline: 4px solid var(--md-sys-color-inverse-primary) !important;
+    outline-offset: -1px !important;
+  }
+
+  .m3-snackbar__close:focus-visible {
+    outline: 4px solid var(--md-sys-color-inverse-on-surface) !important;
+    outline-offset: -4px !important;
+  }
+
+  /* Conserva la atenuación del 38 %: un deshabilitado opaco parecería
+     habilitado en modo de más contraste. */
+  .m3-snackbar__action:disabled {
+    color: color-mix(
+      in oklab,
+      var(--md-sys-color-inverse-primary) 38%,
+      transparent
+    ) !important;
+  }
+
+  .m3-snackbar__close:disabled {
+    color: color-mix(
+      in oklab,
+      var(--md-sys-color-inverse-on-surface) 38%,
+      transparent
+    ) !important;
+  }
+}
+
 /* --- Alto contraste ------------------------------------------------------
    En colores forzados los fondos se aplanan: el borde conserva el límite y
    cada texto toma un color de sistema. Decisión propia. */
@@ -422,10 +463,22 @@
 
   .m3-snackbar__action {
     color: LinkText;
+    /* Chromium mapea el `color` de un <button> a ButtonText incluso cuando el
+       autor pide LinkText; con el ajuste desactivado se respeta el rol de
+       sistema que fija la decisión de alto contraste. */
+    forced-color-adjust: none;
   }
 
   .m3-snackbar__close {
     color: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  /* Si coinciden más contraste y colores forzados, el deshabilitado usa el
+     rol de sistema en vez de la mezcla con transparencia. */
+  .m3-snackbar__action:disabled,
+  .m3-snackbar__close:disabled {
+    color: GrayText !important;
   }
 
   .m3-snackbar__action:focus-visible,

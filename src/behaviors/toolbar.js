@@ -26,6 +26,16 @@ const ACTION_SELECTOR =
   ":scope > .m3-toolbar__action, :scope > .m3-icon-button, :scope > .m3-button";
 const OVERFLOWED = "m3-toolbar__action--overflowed";
 const OVERFLOW = "m3-toolbar__overflow";
+/* El indicador de overflow es un icon button de caja 40 con el mismo margen
+ * de 4 px por lado que una acción (ver `.m3-toolbar__overflow`), así que su
+ * coste real en la fila es 48: reservar solo 40 desbordaba la píldora 8 px. */
+const OVERFLOW_BOX = 40;
+const ACTION_MARGIN = 4;
+const OVERFLOW_TRIGGER = itemCost(
+  OVERFLOW_BOX,
+  ACTION_MARGIN,
+  ACTION_MARGIN,
+);
 
 const views = new WeakMap();
 
@@ -66,7 +76,9 @@ function initToolbar(toolbar, { rtl = null } = {}) {
     getComputedStyle(toolbar).flexDirection === "column";
 
   const onKeydown = (event) => {
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
     /* El menú de overflow vive dentro de la toolbar: sus flechas, Home y End
      * son suyos y no deben mover el foco de la barra. */
     if (event.target instanceof Element && event.target.closest(".m3-menu")) return;
@@ -263,20 +275,8 @@ function initToolbar(toolbar, { rtl = null } = {}) {
 
     function measure() {
       const style = getComputedStyle(toolbar);
-      const parent = toolbar.parentElement;
-      const parentStyle = parent ? getComputedStyle(parent) : null;
-      const parentContent = parent
-        ? parent.clientWidth -
-          parseFloat(parentStyle.paddingLeft) -
-          parseFloat(parentStyle.paddingRight)
-        : toolbar.clientWidth;
-      const available = availableWidth(
-        parentContent,
-        Number.parseFloat(style.maxInlineSize),
-        Number.parseFloat(style.paddingLeft),
-        Number.parseFloat(style.paddingRight),
-      );
-      const gap = Number.parseFloat(style.columnGap) || 0;
+      const paddingStart = Number.parseFloat(style.paddingLeft) || 0;
+      const paddingEnd = Number.parseFloat(style.paddingRight) || 0;
 
       /* Los ítems que el consumidor ocultó no participan; los que ocultó este
        * módulo se restauran para medirlos otra vez. */
@@ -287,6 +287,19 @@ function initToolbar(toolbar, { rtl = null } = {}) {
         item.hidden = false;
         item.classList.remove(OVERFLOWED);
       }
+
+      /* El ancho usado de la propia barra ya resuelve `min(100%, max-inline-size)`
+         y el margen externo de 16 aunque `getComputedStyle(...).maxInlineSize`
+         devuelva un `min(...)` no parseable; medir el padre sobrestimaba el
+         hueco en ventanas estrechas. */
+      const toolbarWidth = toolbar.getBoundingClientRect().width;
+      const available = availableWidth(
+        toolbarWidth,
+        Number.parseFloat(style.maxInlineSize),
+        paddingStart,
+        paddingEnd,
+      );
+      const gap = Number.parseFloat(style.columnGap) || 0;
 
       if (available <= 0 || list.length === 0) {
         removeAnchor();
@@ -302,7 +315,7 @@ function initToolbar(toolbar, { rtl = null } = {}) {
           Number.parseFloat(itemStyle.marginRight) || 0,
         );
       });
-      const result = computeOverflow(widths, gap, available, 40);
+      const result = computeOverflow(widths, gap, available, OVERFLOW_TRIGGER);
       if (!result.overflow) {
         removeAnchor();
         return;

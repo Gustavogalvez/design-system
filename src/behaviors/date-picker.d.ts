@@ -7,9 +7,13 @@
  * Atributos leídos del DOM:
  *   `data-date`, `data-year`, `data-month` (el mes va de 1 a 12),
  *   `data-date-picker-return-focus="false"`,
- *   `data-date-picker-lock-scroll="false"` y
- *   `data-date-picker-close-on-select="true"`.
+ *   `data-date-picker-lock-scroll="false"`,
+ *   `data-date-picker-close-on-select="true"` y
+ *   `data-date-picker-input-format="dmy" | "mdy" | "ymd"`.
  */
+
+/** Orden de los campos de fecha en la entrada de texto. */
+export type DateOrder = "dmy" | "mdy" | "ymd";
 
 export interface DatePickerOptions {
   /** Devuelve el foco al disparador al cerrar. Por defecto `true`. */
@@ -85,6 +89,10 @@ export class DatePicker {
   viewYear: number;
   /** Mes visible, 0–11. */
   viewMonth: number;
+  /** Vista activa del cuerpo: calendario, lista de meses o de años. */
+  viewMode: "day" | "month" | "year";
+  /** `true` cuando se está en la vista de entrada manual del modal. */
+  inputMode: boolean;
   isOpen: boolean;
   readonly today: Date;
   readonly selectedDate: Date | null;
@@ -102,6 +110,49 @@ export class DatePicker {
   select(date: Date | string, options?: DatePickerSelectOptions): this;
   destroy(): void;
 }
+
+/** Orden de día/mes/año que usa el locale (p. ej. `dmy` para `es`). */
+export function dateOrderForLocale(locale?: string): DateOrder;
+
+export interface DatePickerStrings {
+  month: string;
+  year: string;
+  format: string;
+  date: string;
+  edit: string;
+  calendar: string;
+  invalid: string;
+  noDate: string;
+}
+
+/** Textos del picker resueltos para el idioma del locale. */
+export function datePickerStrings(locale?: string): DatePickerStrings;
+
+/** Patrón visible de la entrada manual (`dd/mm/aaaa`, `mm/dd/yyyy`…). */
+export function dateInputPattern(locale?: string, order?: DateOrder): string;
+
+/** Milisegundos hasta la próxima medianoche local (para refrescar “hoy”). */
+export function msUntilNextDay(now?: Date): number;
+
+/** Formatea una fecha como texto numérico localizado. */
+export function formatDateInput(
+  date: Date,
+  locale?: string,
+  order?: DateOrder | null,
+): string;
+
+/**
+ * Parsea una fecha escrita aceptando `/`, `-`, `.` y espacios. Devuelve `null`
+ * si no es una fecha real o el formato no encaja.
+ */
+export function parseDateInput(
+  text: string,
+  locale?: string,
+  order?: DateOrder | null,
+): Date | null;
+
+/** Primer día de la semana del locale como `Date.getDay()` (0 = domingo). */
+export function weekStartForLocale(locale?: string): number;
 
 /** Inicializa (o devuelve) el calendario de un root; `null` si no hay root. */
 export function initDatePicker(

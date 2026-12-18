@@ -61,6 +61,12 @@
   --m3-search-trailing-space: var(--space-1);
   /* 8 entre cajas de 40: los targets de 48 de dos acciones quedan contiguos. */
   --m3-search-actions-gap: var(--space-2);
+  /* Indicador de foco M3 (3 dp secondary) y elevación propia: la guía
+     Expressive pide sin sombra por defecto, así que el nivel 3 queda como
+     override del consumidor. */
+  --m3-search-focus-ring-width: 3px;
+  --m3-search-focus-ring-color: var(--md-sys-color-secondary);
+  --m3-search-elevation: var(--md-sys-elevation-level-0);
 
   /* El morph de márgenes al enfocar (24 → 12 en la guía de search) pertenece
      al layout que coloca la barra: el componente no fija márgenes externos. */
@@ -83,7 +89,7 @@
   border-radius: var(--md-sys-shape-corner-full); /* ContainerShape CornerFull */
   background: var(--md-sys-color-surface-container-high); /* ContainerColor */
   color: var(--md-sys-color-on-surface);
-  box-shadow: var(--md-sys-elevation-level-3); /* ContainerElevation Level3 */
+  box-shadow: var(--m3-search-elevation); /* sin sombra por defecto */
   font-family: var(--md-ref-typeface-plain);
 }
 
@@ -155,7 +161,7 @@
   inline-size: var(--m3-search-leading-target);
   block-size: var(--m3-search-leading-target);
   margin-inline-end: var(--m3-search-leading-gap);
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--md-sys-color-on-surface); /* token M3 del icono leading */
 }
 
 /* El glifo mide 1em; se fija la caja para que la ligadura no ensanche el
@@ -310,7 +316,7 @@
  * indicador también al pulsar con el puntero. Si el foco está en una acción,
  * el anillo del icon button toma el relevo y no se duplica. */
 .m3-search:focus-within {
-  outline: 2px solid var(--md-sys-color-primary); /* anillo de foco: 2 px, decisión a11y */
+  outline: var(--m3-search-focus-ring-width) solid var(--m3-search-focus-ring-color); /* 3 dp secondary, indicador M3 */
   outline-offset: 2px;
 }
 
@@ -373,6 +379,10 @@
      (200 ms en pantalla completa, 150 en la acoplada). */
   --m3-search-view-duration-effects: var(--md-sys-motion-duration-short4); /* --md-sys-motion-effects-default */
   --m3-search-view-duration-fast: var(--md-sys-motion-duration-short3); /* --md-sys-motion-effects-fast */
+  --m3-search-view-elevation: var(--md-sys-elevation-level-0);
+  /* Docked contained: dos formas separadas (cabecera y resultados) con 4 de
+     margen interior y 2 de gap, como el estilo contained de M3. */
+  --m3-search-view-split-gap: calc(var(--space-1) / 2);
 
   /* `absolute` llena el contenedor posicionado (previsualizaciones, paneles).
    * Un `<dialog>` se fija al viewport más abajo. */
@@ -398,7 +408,7 @@
   border-radius: var(--md-sys-shape-corner-none); /* FullScreenContainerShape CornerNone */
   background: var(--md-sys-color-surface-container-low); /* Full-screen: surface container low */
   color: var(--md-sys-color-on-surface);
-  box-shadow: var(--md-sys-elevation-level-3); /* ContainerElevation Level3 */
+  box-shadow: var(--m3-search-view-elevation); /* sin sombra por defecto */
   font-family: var(--md-ref-typeface-plain);
   text-align: start;
 }
@@ -544,10 +554,33 @@ dialog.m3-search-view--docked[open] {
   }
 }
 
+/* Docked contained (M3): barra y resultados son dos formas redondeadas
+   independientes con 4 de margen alrededor y 2 de gap. La vista exterior no
+   pinta fondo; cada superficie lleva su propia tarjeta. */
+.m3-search-view--docked.m3-search-view--contained {
+  padding: var(--space-1);
+  gap: var(--m3-search-view-split-gap);
+  background: transparent;
+  border-radius: var(--md-sys-shape-corner-none);
+  box-shadow: none;
+}
+
+.m3-search-view--docked.m3-search-view--contained > .m3-search-view__header {
+  padding-inline: var(--space-1);
+  background: var(--md-sys-color-surface-container-high);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+}
+
+.m3-search-view--docked.m3-search-view--contained > .m3-search-view__content {
+  padding-block: var(--space-2);
+  background: var(--md-sys-color-surface-container-high);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+}
+
 /* En docked la cabecera mide lo mismo que la barra: un anillo con offset
  * positivo se recortaría contra el borde de la vista. Va por dentro. */
 .m3-search-view--docked .m3-search:focus-within {
-  outline-offset: -2px;
+  outline-offset: calc(var(--m3-search-focus-ring-width) * -1);
 }
 
 /* Entrada y salida: las transiciones viven con el estado cerrado, arriba. */
@@ -602,6 +635,12 @@ dialog.m3-search-view--docked[open] {
  * La variante dividida no centra: el consumidor decide. */
 .m3-search-view--contained .m3-search-view__header {
   padding-inline: var(--space-2);
+}
+
+/* Contained en pantalla completa: la barra mide 56 (token contained full
+   screen). Docked ya lo fija en 56 por su propia variante. */
+.m3-search-view--contained:not(.m3-search-view--docked) {
+  --m3-search-view-header-height: 56px;
 }
 
 .m3-search-view--contained .m3-search-view__content {
@@ -705,6 +744,19 @@ dialog.m3-search-view--docked[open] {
     background: Canvas;
     color: CanvasText;
     box-shadow: none;
+  }
+
+  /* Contained docked: el marco exterior desaparece; cada tarjeta lleva su
+     borde para mantener las dos formas visibles en alto contraste. */
+  .m3-search-view--docked.m3-search-view--contained {
+    border: 0;
+    background: transparent;
+  }
+
+  .m3-search-view--docked.m3-search-view--contained > .m3-search-view__header,
+  .m3-search-view--docked.m3-search-view--contained > .m3-search-view__content {
+    border: 1px solid CanvasText;
+    background: Canvas;
   }
 
   .m3-search-view::backdrop {

@@ -65,11 +65,13 @@ npm run test:matrix        # todo: capturas + comportamiento + axe
 npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
 ```
 
-- **Unitarios** (`npm test`, 175 pruebas): roles `fixed`, pares `on-*`, bloque
+- **Unitarios** (`npm test`, 495 pruebas): roles `fixed`, pares `on-*`, bloque
   oscuro frente a `prefers-color-scheme`, contenedores retonados, 16 duraciones,
   curvas spring y fallback, espaciado en `px`, tipografía por rol e idioma,
   variantes de icono, button group, wavy, formas, ejes variables, time scroll
-  y las guardas de previews/galería.
+  y las guardas de previews/galería. Incluye pruebas DOM que lanzan Chromium de
+  Playwright: se omiten si no hay ejecutable local (`npx playwright install
+  chromium`) y el job unitario de CI instala Chromium para ejecutarlas.
 - **`validate:html`**: `html-validate` sobre las 48 páginas. Quedan activas las
   reglas de estructura, referencias y accesibilidad; se desactivan las de estilo
   (`void-style`, `doctype-style`, `no-inline-style`, `no-trailing-whitespace`),
@@ -103,12 +105,14 @@ npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
 - `@gustavogalveza/design-system/components/<archivo>` y
   `@gustavogalveza/design-system/behaviors/<archivo>` exponen CSS y behaviors
   sin pasar por el índice completo.
-- `npm run size` mide el CSS (siguiendo los `@import`), los 25 behaviors y el
-  tarball real de `npm pack`: CSS ≤ 200 KiB gzip, behaviors ≤ 84 KiB, tarball
-  ≤ 400 KiB y desempaquetado ≤ 1,5 MiB.
-- Sin `dist` ni minificado: el paquete es CSS/JS legible y el consumidor
-  minifica. Sin tipos en el paquete: es CSS-only y `publint --strict` valida el
-  empaquetado (`attw` no aplica).
+- `npm run size` mide el CSS (siguiendo los `@import`), los behaviors y el
+  tarball real de `npm pack`: CSS ≤ 240 KiB gzip, behaviors ≤ 116 KiB, tarball
+  ≤ 450 KiB y desempaquetado ≤ 1,75 MiB. Límites revisados en Unreleased tras
+  el refinamiento M3 Expressive de los 37 componentes.
+- Sin `dist` ni minificado: el paquete publica fuentes CSS/JS legibles y los
+  `.d.ts` de los behaviors (26 públicos más `_shared.d.ts`); el consumidor
+  minifica. `publint --strict` valida el empaquetado y no hay build de tipos
+  compilados (`attw` no aplica a declaraciones fuente sin `dist`).
 
 ## Publicación
 

@@ -1,10 +1,11 @@
 /* ==========================================================================
    Bottom app bar — Material 3
 
-   Barra inferior con acciones y, opcionalmente, un FAB al final. El alto es
-   80 dp y el contenedor es `surface-container`; el FAB va centrado en vertical
-   con 16 dp de margen final. La variante `--center` lo centra y reparte las
-   acciones a los lados.
+   Barra inferior con acciones y, opcionalmente, un FAB al final. Alto 80 dp,
+   contenedor `surface-container` y contenido `on-surface`. El FAB va centrado
+   en vertical con 16 dp de margen final; la variante `--center` lo centra y
+   reparte las acciones a los lados. Sin sombra por defecto (M3 Expressive
+   separa por color); `--m3-bottom-app-bar-elevation` permite elevarla.
 
    Contrato:
      <nav class="m3-bottom-app-bar" aria-label="Acciones">
@@ -14,10 +15,10 @@
        <button class="m3-fab m3-bottom-app-bar__fab" type="button" aria-label="…">…</button>
      </nav>
 
-   Sin JavaScript: el orden, el FAB y el safe area los resuelve el CSS. El
-   desplazamiento que oculta la barra (BottomAppBarScrollBehavior de Compose)
-   no se implementa: exigiría runtime y una dirección de scroll que el CSS no
-   conoce.
+   El orden, el FAB, el RTL y las safe areas los resuelve el CSS. El behavior
+   opcional (`behaviors/bottom-app-bar.js`) añade la ocultación al desplazar
+   con `--scroll-hide` (BottomAppBarScrollBehavior de Compose). El cradle/notch
+   de Android no se implementa: el FAB vive dentro de la barra.
    ========================================================================== */
 
 .m3-bottom-app-bar {
@@ -26,6 +27,10 @@
   --m3-bottom-app-bar-gap: var(--space-2); /* 8 */
   --m3-bottom-app-bar-container: var(--md-sys-color-surface-container);
   --m3-bottom-app-bar-content: var(--md-sys-color-on-surface);
+  --m3-bottom-app-bar-elevation: var(--md-sys-elevation-level-0);
+  /* Safe areas lógicas: en LTR inicio = izquierda; en RTL se intercambian. */
+  --m3-bottom-app-bar-safe-inline-start: env(safe-area-inset-left, 0px);
+  --m3-bottom-app-bar-safe-inline-end: env(safe-area-inset-right, 0px);
 
   box-sizing: border-box;
   display: flex;
@@ -41,9 +46,23 @@
   padding-block-end: calc(
     var(--space-2) + env(safe-area-inset-bottom, 0px)
   );
-  padding-inline: var(--m3-bottom-app-bar-padding);
+  padding-inline-start: max(
+    var(--m3-bottom-app-bar-padding),
+    var(--m3-bottom-app-bar-safe-inline-start)
+  );
+  padding-inline-end: max(
+    var(--m3-bottom-app-bar-padding),
+    var(--m3-bottom-app-bar-safe-inline-end)
+  );
   background: var(--m3-bottom-app-bar-container);
+  box-shadow: var(--m3-bottom-app-bar-elevation);
   color: var(--m3-bottom-app-bar-content);
+}
+
+[dir="rtl"] .m3-bottom-app-bar,
+.m3-bottom-app-bar[dir="rtl"] {
+  --m3-bottom-app-bar-safe-inline-start: env(safe-area-inset-right, 0px);
+  --m3-bottom-app-bar-safe-inline-end: env(safe-area-inset-left, 0px);
 }
 
 .m3-bottom-app-bar__actions {
@@ -61,7 +80,9 @@
 
 /* --- Centrada -------------------------------------------------------------
    El FAB al centro y las acciones a los lados. El grupo final es opcional: si
-   no existe, la tercera columna queda vacía y el FAB sigue centrado. */
+   no existe, la tercera columna queda vacía y el FAB sigue centrado. Las
+   líneas de rejilla siguen la dirección de escritura, así que el grupo sin
+   sufijo queda en el inicio lógico y `--actions--end` en el final lógico. */
 
 .m3-bottom-app-bar--center {
   display: grid;
@@ -90,11 +111,31 @@
   justify-content: flex-end;
 }
 
+/* --- Ocultación al desplazar (opt-in) ------------------------------------
+   El behavior añade `--hidden` al bajar y lo retira al subir. La traslación
+   incluye la safe area inferior y no altera el flujo. */
+
+.m3-bottom-app-bar--scroll-hide {
+  transition: transform var(--md-sys-motion-spatial-default);
+}
+
+.m3-bottom-app-bar--scroll-hide.m3-bottom-app-bar--hidden {
+  transform: translateY(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-bottom-app-bar--scroll-hide {
+    transition: none;
+  }
+}
+
 /* --- Alto contraste -------------------------------------------------------
-   Sin fondo propio, el borde superior separa la barra del contenido. */
+   Sin fondo propio ni sombra, el borde superior separa la barra del
+   contenido. */
 
 @media (forced-colors: active) {
   .m3-bottom-app-bar {
     border-block-start: 1px solid CanvasText;
+    box-shadow: none;
   }
 }

@@ -153,10 +153,13 @@
         <h1 class="m3-type-display-small m3-type--emphasized pv-title">Slider</h1>
         <p class="m3-type-body-large pv-note pv-lead">
           Slider estándar sobre <code>&lt;input type="range"&gt;</code> nativo, sin
-          JavaScript. Pista de 16 dp, asa de 4×44 dp, hueco de 6 dp a cada lado del
-          asa, capa de estado de 40 dp y target de 48 dp. Incluye las cinco tallas
-          del kit, indicador de valor, marcas de 4 dp, variante centrada y rango
-          de dos asas.
+          JavaScript obligatorio. Pista de 16 dp, asa de 4×44 dp, hueco de 6 dp a
+          cada lado del asa, capa de estado de 40 dp y target de 48 dp. Incluye
+          las cinco tallas del kit con sus radios de pista M3, indicador de valor,
+          marcas, icono insertado, variante centrada y rango de dos asas. Un
+          behavior opt-in (<code>src/behaviors/slider.js</code>) añade la
+          sincronización, el cruce acotado del rango, el clic en su pista y
+          <code>Space</code> + flechas.
         </p>
       </header>
 
@@ -275,16 +278,16 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Tallas</h2>
         <p class="m3-type-body-medium pv-note">
           Las cinco tallas del kit (<code>Size</code>): pista 16 / 24 / 40 / 56 /
-          96 dp y asa 4×44 / 4×44 / 4×52 / 4×68 / 4×108. El target crece con el
-          asa a partir de M; la capa de estado sigue en 40 dp y el anillo en 48 o
-          en el alto del asa + 4.
+          96 dp con radios M3 de 8 / 8 / 12 / 16 / 28 dp, y asa 4×44 / 4×44 /
+          4×52 / 4×68 / 4×108. El target crece con el asa a partir de M; la capa
+          de estado sigue en 40 dp y el anillo en 48 o en el alto del asa + 4.
         </p>
 
         <div class="pv-sizes">
           <div class="pv-size">
             <div class="pv-size__head">
               <span class="m3-type-label-large">XSmall</span>
-              <span class="m3-type-body-small">pista 16 · asa 4×44</span>
+              <span class="m3-type-body-small">pista 16 · radio 8 · asa 4×44</span>
             </div>
             <div class="m3-slider" style="--m3-slider-value: 40">
               <div class="m3-slider__rail">
@@ -297,7 +300,7 @@
           <div class="pv-size">
             <div class="pv-size__head">
               <span class="m3-type-label-large">Small</span>
-              <span class="m3-type-body-small">pista 24 · asa 4×44</span>
+              <span class="m3-type-body-small">pista 24 · radio 8 · asa 4×44</span>
             </div>
             <div class="m3-slider m3-slider--small" style="--m3-slider-value: 40">
               <div class="m3-slider__rail">
@@ -310,7 +313,7 @@
           <div class="pv-size">
             <div class="pv-size__head">
               <span class="m3-type-label-large">Medium</span>
-              <span class="m3-type-body-small">pista 40 · asa 4×52 · icono 24</span>
+              <span class="m3-type-body-small">pista 40 · radio 12 · asa 4×52 · icono 24</span>
             </div>
             <div class="m3-slider m3-slider--medium" style="--m3-slider-value: 40">
               <div class="m3-slider__rail">
@@ -323,7 +326,7 @@
           <div class="pv-size">
             <div class="pv-size__head">
               <span class="m3-type-label-large">Large</span>
-              <span class="m3-type-body-small">pista 56 · asa 4×68 · icono 24</span>
+              <span class="m3-type-body-small">pista 56 · radio 16 · asa 4×68 · icono 24</span>
             </div>
             <div class="m3-slider m3-slider--large" style="--m3-slider-value: 40">
               <div class="m3-slider__rail">
@@ -336,7 +339,7 @@
           <div class="pv-size">
             <div class="pv-size__head">
               <span class="m3-type-label-large">XLarge</span>
-              <span class="m3-type-body-small">pista 96 · asa 4×108 · icono 32</span>
+              <span class="m3-type-body-small">pista 96 · radio 28 · asa 4×108 · icono 32</span>
             </div>
             <div class="m3-slider m3-slider--xlarge" style="--m3-slider-value: 40">
               <div class="m3-slider__rail">
@@ -355,7 +358,9 @@
           son la propiedad <code>Show stops</code> del kit, apagada por defecto:
           11 puntos de 4×4 a cada 10 %, a 6 dp de los extremos. Sobre la pista
           activa se pintan en <code>on-primary</code>; sobre la inactiva, en
-          <code>on-secondary-container</code>.
+          <code>on-secondary-container</code>. <code>--m3-slider-stops</code>
+          permite repartir otro número de marcas por igual; el snap sigue
+          dependiendo de <code>step</code>.
         </p>
 
         <div class="pv-demo">
@@ -409,6 +414,29 @@
               80 · el stop de los 100 sigue visible porque queda pista inactiva.
             </p>
           </div>
+
+          <div class="pv-rule" data-stops-demo>
+            <div class="m3-slider" style="--m3-slider-value: 50; --m3-slider-stops: 5">
+              <div class="m3-slider__rail">
+                <input
+                  class="m3-slider__input"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="25"
+                  value="50"
+                  aria-label="Cantidad con cinco marcas"
+                />
+                <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__ticks" aria-hidden="true"></span>
+                <span class="m3-slider__bubble" aria-hidden="true">50</span>
+              </div>
+            </div>
+            <p class="m3-type-body-small pv-caption">
+              <code>--m3-slider-stops: 5</code> reparte cinco marcas cada 25 %;
+              <code>step="25"</code> da el snap nativo a esas paradas.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -416,10 +444,12 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Iconos en la pista</h2>
         <p class="m3-type-body-medium pv-note">
           El kit inserta el icono <strong>dentro</strong> de la pista a partir de
-          la talla M (24 dp en M/L, 32 en XL), a 8 dp del inicio. El color cambia
-          de <code>on-secondary-container</code> a <code>on-primary</code> cuando
-          el relleno activo lo alcanza. La fila con iconos fuera
-          (<code>.m3-slider__row</code>) sigue disponible como extensión.
+          la talla M (24 dp en M/L, 32 en XL), a 6 dp del inicio en M/L y 8 dp
+          en XL. El color cambia de <code>on-secondary-container</code> a
+          <code>on-primary</code> cuando el relleno activo alcanza el icono: con
+          container queries el umbral se deriva del ancho real del rail, no de un
+          porcentaje fijo. En centrada y rango no se pinta. La fila con iconos
+          fuera (<code>.m3-slider__row</code>) sigue disponible como extensión.
         </p>
 
         <div class="pv-demo pv-pair">
@@ -445,7 +475,8 @@
               </div>
             </div>
             <p class="m3-type-body-small pv-caption">
-              Icono inactivo: <code>on-secondary-container</code>, 24 dp.
+              Icono inactivo: <code>on-secondary-container</code>, 24 dp y a
+              6 dp del inicio de la pista.
             </p>
           </div>
 
@@ -471,7 +502,8 @@
               </div>
             </div>
             <p class="m3-type-body-small pv-caption">
-              Icono sobre la pista activa: <code>on-primary</code>.
+              Icono sobre la pista activa: <code>on-primary</code>; el umbral
+              depende del ancho real del rail.
             </p>
           </div>
         </div>
@@ -481,8 +513,8 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Estados</h2>
         <p class="m3-type-body-medium pv-note">
           <strong>Hover</strong> (capa al 8 %) y <strong>pulsado</strong> (capa al
-          10 %, asa de 2 dp e indicador de valor) se ven pasando el cursor o
-          manteniendo pulsado. Abajo, un slider con foco de teclado (anillo e
+          16 %, asa de 2 dp, ripple e indicador de valor) se ven pasando el cursor
+          o manteniendo pulsado. Abajo, un slider con foco de teclado (anillo e
           indicador) y otro deshabilitado.
         </p>
 
@@ -617,7 +649,9 @@
           La variante <code>Range slider</code> usa dos
           <code>&lt;input type="range"&gt;</code> superpuestos, cada uno con su
           nombre y su valor. La pista combinada pinta el tramo activo entre las
-          dos asas y un stop en cada extremo mientras quede pista inactiva. Las
+          dos asas y un stop en cada extremo mientras quede pista inactiva; cada
+          hueco se reduce solo al pulsar su asa. Con el behavior opt-in las asas
+          no se cruzan y pulsar o arrastrar la pista mueve la más cercana. Las
           marcas siguen el tramo activo.
         </p>
 
@@ -798,14 +832,18 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Notas de implementación</h2>
         <div class="pv-rule">
           <p class="m3-type-body-medium pv-note">
-            El CSS no puede leer el valor vivo de un range. Sincroniza
-            <code>--m3-slider-value</code> (0–100, sin unidad) en el contenedor
-            <code>.m3-slider</code>, el texto del <code>&lt;output&gt;</code>, el
-            del indicador y <code>aria-valuetext</code> en el evento
-            <code>input</code>. En el rango se sincronizan
-            <code>--m3-slider-start</code> y <code>--m3-slider-end</code> y se
-            evita que las asas se crucen. Esa sincronización es del consumidor: el
-            componente no incluye JavaScript.
+            El CSS no puede leer el valor vivo de un range. Importa el behavior
+            opt-in <code>src/behaviors/slider.js</code>
+            (<code>initAllSliders()</code>) y él sincroniza
+            <code>--m3-slider-value</code> (0–100, sin unidad) o
+            <code>--m3-slider-start</code>/<code>--m3-slider-end</code> en el
+            rango, el <code>&lt;output&gt;</code>, el indicador y
+            <code>aria-valuetext</code>. Si prefieres no usar JavaScript,
+            actualiza esas mismas salidas en tu evento <code>input</code>: el
+            CSS puro y el range nativo siguen funcionando. El behavior añade
+            además el acotado de asas del rango, el clic/arrastre sobre su pista
+            y <code>Space</code> + flechas como salto mayor (10 % del rango en
+            múltiplos de <code>step</code>).
           </p>
           <code class="pv-code">&lt;div class="m3-slider" style="--m3-slider-value: 35"&gt;
   &lt;div class="m3-slider__head"&gt;
@@ -830,11 +868,17 @@
             <code>--start</code>/<code>--end</code>.
           </p>
           <p class="m3-type-body-medium pv-note">
+            La orientación vertical (disponible en Expressive, desaconsejada en
+            rango) no está implementada: la guía no publica cotas para indicador,
+            icono y marcas en vertical y el rango vertical se descarta. La
+            dirección RTL se resuelve con <code>dir="rtl"</code>.
+          </p>
+          <p class="m3-type-body-medium pv-note">
             En Firefox el relleno activo del slider simple lo pinta
             <code>::-moz-range-progress</code> y sigue al valor sin
-            sincronización; el hueco de 6 dp alrededor del asa es exclusivo del
-            motor webkit y no se reproduce allí. En el rango, la pista combinada
-            sí dibuja el hueco en ambos motores.
+            sincronización; el hueco de 6 dp a cada lado del asa se deriva de
+            <code>--_gap-current</code> y <code>--_rest-b-start</code>, y el stop
+            se conserva en la pista, así que el resultado coincide con WebKit.
           </p>
         </div>
       </section>
@@ -849,140 +893,13 @@
     </footer>
 
 
-    <script>
-      // Solo para la demo. El componente es CSS puro; en producción esta
-      // sincronización (--m3-slider-value + <output> + indicador) la hace el
-      // consumidor.
-      const percentOf = (input) => {
-        const min = Number(input.min || 0);
-        const max = Number(input.max || 100);
-        return max === min ? 0 : ((Number(input.value) - min) / (max - min)) * 100;
-      };
-      const signed = (input) => input.dataset.signed === "true";
-      const unit = (input) => input.dataset.unit || "";
-      const display = (input) => {
-        const value = Number(input.value);
-        return `${signed(input) && value > 0 ? "+" : ""}${input.value}`;
-      };
-      const spoken = (input) =>
-        `${display(input)}${unit(input) ? ` ${unit(input)}` : ""}`;
-
-      const syncBubble = (input) => {
-        const rail = input.closest(".m3-slider__rail");
-        const bubble = rail && rail.querySelector(".m3-slider__bubble");
-        if (bubble) bubble.textContent = display(input);
-      };
-
-      const syncSimple = (input) => {
-        const slider = input.closest(".m3-slider");
-        if (!slider || slider.classList.contains("m3-slider--range")) return;
-        slider.style.setProperty("--m3-slider-value", percentOf(input));
-        const output = slider.querySelector(".m3-slider__value");
-        if (output) output.textContent = spoken(input);
-        input.setAttribute("aria-valuetext", spoken(input));
-        syncBubble(input);
-      };
-
-      const syncRange = (range, changed) => {
-        const start = range.querySelector(".m3-slider__input--start");
-        const end = range.querySelector(".m3-slider__input--end");
-        if (!start || !end) return;
-        const step = Number(start.step) || 1;
-        const min = Number(start.min || 0);
-        const max = Number(start.max || 100);
-        // Se recorta el asa que se movió, no la contraria: End en el mínimo
-        // no debe empujar el máximo hasta el tope.
-        if (Number(start.value) > Number(end.value) - step) {
-          if (changed === end) {
-            end.value = String(Number(start.value) + step);
-          } else {
-            start.value = String(Number(end.value) - step);
-          }
-        }
-        start.value = String(
-          Math.max(min, Math.min(Number(start.value), Number(end.value) - step))
-        );
-        end.value = String(
-          Math.min(max, Math.max(Number(end.value), Number(start.value) + step))
-        );
-        range.style.setProperty("--m3-slider-start", percentOf(start));
-        range.style.setProperty("--m3-slider-end", percentOf(end));
-        for (const input of [start, end]) {
-          input.setAttribute("aria-valuetext", spoken(input));
-          syncBubble(input);
-        }
-        const output = range.querySelector("[data-range-output]");
-        if (output) output.textContent = `${spoken(start)} – ${spoken(end)}`;
-      };
-
-      for (const input of document.querySelectorAll(".m3-slider__input")) {
-        input.addEventListener("input", () => {
-          const range = input.closest(".m3-slider--range");
-          if (range) syncRange(range, input);
-          else syncSimple(input);
-        });
-      }
-
-      // Estado inicial: <output>, indicador, aria-valuetext y variables.
-      for (const input of document.querySelectorAll(".m3-slider__input")) {
-        if (!input.closest(".m3-slider--range")) syncSimple(input);
-      }
-      for (const range of document.querySelectorAll(".m3-slider--range")) {
-        syncRange(range, range.querySelector(".m3-slider__input--start"));
-      }
-
-      // Arrastrar desde la pista del rango: los asas ya son nativas, pero el
-      // hueco entre ellas no. El clic elige el asa más cercana y la arrastra.
-      for (const range of document.querySelectorAll(".m3-slider--range")) {
-        const start = range.querySelector(".m3-slider__input--start");
-        const end = range.querySelector(".m3-slider__input--end");
-        if (!start || !end) continue;
-        let drag = null;
-        const valueAt = (clientX) => {
-          /* La pista nativa está sangrada 18 px (--_padding). Medir sobre
-           * `.m3-slider__range` desplazaba el valor hasta un 7 % a 320 px. */
-          const track = range
-            .querySelector(".m3-slider__track")
-            .getBoundingClientRect();
-          const pct = Math.max(
-            0,
-            Math.min(1, (clientX - track.left) / track.width)
-          );
-          const min = Number(start.min || 0);
-          const max = Number(start.max || 100);
-          const step = Number(start.step) || 1;
-          const raw = min + pct * (max - min);
-          return Math.round(raw / step) * step;
-        };
-        const apply = (input, value) => {
-          input.value = String(value);
-          input.dispatchEvent(new Event("input", { bubbles: true }));
-        };
-        range.addEventListener("pointerdown", (event) => {
-          if (event.target.closest("input")) return;
-          if (start.disabled || end.disabled) return;
-          const value = valueAt(event.clientX);
-          const startValue = Number(start.value);
-          const endValue = Number(end.value);
-          const target =
-            Math.abs(value - startValue) <= Math.abs(value - endValue)
-              ? start
-              : end;
-          drag = target;
-          target.focus();
-          apply(target, value);
-          range.setPointerCapture(event.pointerId);
-          event.preventDefault();
-        });
-        range.addEventListener("pointermove", (event) => {
-          if (drag) apply(drag, valueAt(event.clientX));
-        });
-        const stop = () => {
-          drag = null;
-        };
-        range.addEventListener("pointerup", stop);
-        range.addEventListener("pointercancel", stop);
-      }
+    <script type="module">
+      // Behavior opt-in de la demo: sincroniza variables, <output>, indicador,
+      // aria-valuetext, evita el cruce de asas, permite pulsar/arrastrar la
+      // pista del rango y añade Space + flechas como salto mayor. El CSS sigue
+      // funcionando sin este módulo.
+      import { initAllSliders } from "../src/behaviors/slider.js";
+      initAllSliders();
     </script>
       <script defer src="preview-a11y.js"></script>
   </body>

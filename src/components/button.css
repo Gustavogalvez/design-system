@@ -1,8 +1,8 @@
 /* Button — M3 Expressive.
  * Variantes: filled, tonal, outlined, text, elevated.
  * Tallas (kit): XSmall 32, Small 40 (base), Medium 56, Large 96, XLarge 136.
- * Forma: Round (media altura) o Square; al pulsar baja a 8/12/16 y al
- * alternar (aria-pressed) toma la forma contraria, como el kit.
+ * Forma: Round (media altura) o Square; al pulsar baja a 8/8/12/16/16 (por
+ * talla) y al alternar (aria-pressed) toma la forma contraria, como el kit.
  * States layer con ::before; target táctil 48 con ::after en puntero grueso. */
 
 .m3-button {
@@ -18,8 +18,9 @@
   --md-comp-button-icon-size: 20px;
   --m3-button-icon-size: var(--md-comp-button-icon-size);
   /* CornerFull en una caja de 40 px son 20 de radio. `min()` consume el token
-   * y conserva la mitad de la altura: usar 999 directamente haría que el spring
-   * espacial (overshoot 1.09) pasara por 0 al pulsar y el botón enseñaría
+   * y conserva la mitad de la altura: usar 999 directamente haría que un
+   * resorte espacial con overshoot (p. ej. si se sobrescribe
+   * `--m3-button-shape-motion`) pasara por 0 al pulsar y el botón enseñaría
    * esquinas rectas durante el morph. Mismo criterio que icon-button y split-button. */
   --m3-button-radius: min(var(--md-sys-shape-corner-full), calc(var(--m3-button-height) / 2));
   /* Type=Square del kit: 12 en XS/S, 16 en M y 28 en L/XL. */
@@ -32,6 +33,12 @@
   /* El botón elevado usa level1 en todas las tallas y sube a level2 al hover;
    * las tallas no cambian el reposo. */
   --m3-button-elevation: var(--md-sys-elevation-level-1);
+  /* Color de la capa de estado: por defecto sigue al contenido; los roles
+   * personalizados pueden sobrescribir los tres tokens en el botón. */
+  --m3-button-state-color: currentColor;
+  /* Morph de forma con el spring de los tokens de talla: damping 0,9 y
+   * stiffness 1400 (equivale a standard-spatial-fast en tokens.css). */
+  --m3-button-shape-motion: var(--md-sys-motion-standard-spatial-fast);
   --m3-button-label-size: var(--md-sys-typescale-label-large-size);
   --m3-button-label-line: var(--md-sys-typescale-label-large-line);
   /* Línea de 1× fija en px (la del icono de cada talla): el padding vertical
@@ -46,6 +53,7 @@
   justify-content: center;
   gap: var(--m3-button-gap);
   min-height: var(--m3-button-height);
+  max-inline-size: 100%;
   padding-inline: var(--m3-button-padding-inline);
   /* El kit da padding vertical (alto − línea) / 2. Con `min-height` a secas el
    * alto de una línea coincide, pero una etiqueta que parte toca el borde:
@@ -59,9 +67,11 @@
         var(--m3-button-border-width)
     )
   );
-  border: 1px solid transparent;
-  /* El borde reduce la caja de padding: el target de `::after` lo descuenta. */
+  /* El borde reduce la caja de padding: el target de `::after` lo descuenta.
+   * Todas las variantes usan el ancho de su talla (transparente salvo
+   * outlined) para que filled, tonal, etc. midan lo mismo que outlined. */
   --m3-button-border-width: 1px;
+  border: var(--m3-button-border-width) solid transparent;
   border-radius: var(--m3-button-radius);
   text-decoration: none;
   font-family: var(--md-ref-typeface-plain);
@@ -79,7 +89,7 @@
   transition:
     background-color var(--md-sys-motion-effects-fast),
     border-color var(--md-sys-motion-effects-fast),
-    border-radius var(--md-sys-motion-spatial-fast),
+    border-radius var(--m3-button-shape-motion),
     box-shadow var(--md-sys-motion-effects-default),
     color var(--md-sys-motion-effects-fast);
 }
@@ -90,16 +100,17 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: currentColor;
+  background: var(--m3-button-state-color);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--md-sys-motion-effects-fast);
 }
 
 /* El hover exige cursor: en puntero grueso la capa se quedaba pegada tras el
- * toque. Misma guarda que el resto de componentes del paquete. */
+ * toque. `:where(:hover)` iguala su especificidad con el foco para que un
+ * botón enfocado bajo el ratón mantenga el 10 % y no baje al 8 %. */
 @media (hover: hover) {
-  .m3-button:hover:not(:disabled)::before {
+  .m3-button:where(:hover):not(:disabled)::before {
     opacity: var(--state-hover);
   }
 
@@ -110,7 +121,7 @@
   }
 }
 
-.m3-button:focus-visible::before {
+.m3-button:focus-visible:not(:disabled)::before {
   opacity: var(--state-focus);
 }
 
@@ -118,8 +129,12 @@
   opacity: var(--m3-button-pressed-opacity);
 }
 
+.m3-button:disabled::before {
+  opacity: 0;
+}
+
 /* M3 Expressive: al pulsar cambia la forma, no se encoge. El radio baja al
- * PressedContainerShape de la talla (8/12/16). */
+ * PressedContainerShape de la talla (8 / 8 / 12 / 16 / 16). */
 .m3-button:active:not(:disabled) {
   border-radius: var(--m3-button-pressed-radius);
 }
@@ -178,7 +193,7 @@
   --md-comp-button-icon-size: 40px;
   --m3-button-square-radius: var(--md-sys-shape-corner-extra-large); /* 28 */
   --m3-button-pressed-radius: var(--md-sys-shape-corner-large); /* 16 */
-  --m3-button-border-width: 2px; /* OutlinedOutlineWidth 2dp */
+  --m3-button-border-width: 3px; /* OutlinedOutlineWidth 3dp en XL */
   --m3-button-elevation: var(--md-sys-elevation-level-1);
   --m3-button-label-size: var(--md-sys-typescale-headline-large-size);
   --m3-button-label-line: var(--md-sys-typescale-headline-large-line);
@@ -205,36 +220,69 @@
 .m3-button .m3-icon {
   flex: none;
   font-size: var(--m3-button-icon-size);
+  transition: font-variation-settings var(--md-sys-motion-effects-fast);
+}
+
+/* En un botón de alternancia el CSS cambia contorno → relleno igual que en
+ * icon-button; así el consumidor no tiene que intercambiar el glifo ni añadir
+ * `.m3-icon--filled` al seleccionar. Un botón sin aria-pressed conserva el
+ * glifo tal cual (p. ej. `.m3-icon--filled` en una acción simple). */
+.m3-button[aria-pressed] .m3-icon {
+  font-variation-settings:
+    "FILL" 0,
+    "wght" var(--m3-icon-weight, 400),
+    "GRAD" var(--m3-icon-grade, 0);
+}
+
+.m3-button[aria-pressed="true"] .m3-icon {
+  font-variation-settings:
+    "FILL" 1,
+    "wght" var(--m3-icon-weight, 400),
+    "GRAD" var(--m3-icon-grade, 0);
 }
 
 /* --- Variantes ----------------------------------------------------------- */
 
+/* Los tokens de color permiten usar otros roles (p. ej. tertiary/on-tertiary)
+ * siempre que mantengan el contraste de 3:1 que pide M3. Los toggles y los
+ * estados solo cambian los tokens; background y color se resuelven una vez. */
+
 .m3-button--filled {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
+  --m3-button-container-color: var(--md-sys-color-primary);
+  --m3-button-content-color: var(--md-sys-color-on-primary);
+  background: var(--m3-button-container-color);
+  color: var(--m3-button-content-color);
 }
 
 .m3-button--tonal {
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
+  --m3-button-container-color: var(--md-sys-color-secondary-container);
+  --m3-button-content-color: var(--md-sys-color-on-secondary-container);
+  background: var(--m3-button-container-color);
+  color: var(--m3-button-content-color);
 }
 
 .m3-button--elevated {
-  background: var(--md-sys-color-surface-container-low);
-  color: var(--md-sys-color-primary);
+  --m3-button-container-color: var(--md-sys-color-surface-container-low);
+  --m3-button-content-color: var(--md-sys-color-primary);
+  background: var(--m3-button-container-color);
+  color: var(--m3-button-content-color);
   box-shadow: var(--m3-button-elevation);
 }
 
 .m3-button--outlined {
-  background: transparent;
-  color: var(--md-sys-color-on-surface-variant);
+  --m3-button-container-color: transparent;
+  --m3-button-content-color: var(--md-sys-color-on-surface-variant);
+  background: var(--m3-button-container-color);
+  color: var(--m3-button-content-color);
   border-color: var(--md-sys-color-outline);
   border-width: var(--m3-button-border-width);
 }
 
 .m3-button--text {
-  background: transparent;
-  color: var(--md-sys-color-primary);
+  --m3-button-container-color: transparent;
+  --m3-button-content-color: var(--md-sys-color-primary);
+  background: var(--m3-button-container-color);
+  color: var(--m3-button-content-color);
   /* Sin borde: en forced-colors el `transparent` de la base se promueve a
    * ButtonText y el botón de texto se confundiría con outlined. El kit da al
    * texto el mismo Leading/TrailingSpace que al resto de variantes. */
@@ -258,36 +306,36 @@
 }
 
 .m3-button--filled[aria-pressed="false"] {
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface-variant);
+  --m3-button-container-color: var(--md-sys-color-surface-container);
+  --m3-button-content-color: var(--md-sys-color-on-surface-variant);
 }
 
 .m3-button--filled[aria-pressed="true"] {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
+  --m3-button-container-color: var(--md-sys-color-primary);
+  --m3-button-content-color: var(--md-sys-color-on-primary);
 }
 
 .m3-button--tonal[aria-pressed="true"] {
-  background: var(--md-sys-color-secondary);
-  color: var(--md-sys-color-on-secondary);
+  --m3-button-container-color: var(--md-sys-color-secondary);
+  --m3-button-content-color: var(--md-sys-color-on-secondary);
 }
 
 .m3-button--outlined[aria-pressed="true"] {
-  background: var(--md-sys-color-inverse-surface);
+  --m3-button-container-color: var(--md-sys-color-inverse-surface);
+  --m3-button-content-color: var(--md-sys-color-inverse-on-surface);
   border-color: transparent;
-  color: var(--md-sys-color-inverse-on-surface);
 }
 
 .m3-button--elevated[aria-pressed="true"] {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
+  --m3-button-container-color: var(--md-sys-color-primary);
+  --m3-button-content-color: var(--md-sys-color-on-primary);
 }
 
 /* El kit no publica un toggle de texto. Se usa el par de selección del
  * paquete (chips y segmentos) para que el estado se lea sin inventar roles. */
 .m3-button--text[aria-pressed="true"] {
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
+  --m3-button-container-color: var(--md-sys-color-secondary-container);
+  --m3-button-content-color: var(--md-sys-color-on-secondary-container);
 }
 
 /* --- Deshabilitado -------------------------------------------------------- */
@@ -303,12 +351,20 @@
   box-shadow: var(--md-sys-elevation-level-0);
 }
 
+/* El outlined conserva su borde también cuando el toggle está seleccionado
+ * (la regla de selección lo había dejado transparente). */
+.m3-button--outlined:disabled {
+  border-color: var(--md-sys-color-outline);
+}
+
 /* --- Alto contraste ------------------------------------------------------- */
 
 /* En colores forzados las variantes colapsan; un borde conserva la forma.
- * `--text` no lo lleva: se confundiría con outlined. */
+ * `--text` no lo lleva: se confundiría con outlined. El ancho efectivo vuelve
+ * a 1 px para que el padding vertical y el target midan lo mismo. */
 @media (forced-colors: active) {
   .m3-button:not(.m3-button--text) {
+    --m3-button-border-width: 1px;
     border: 1px solid ButtonText;
   }
 
@@ -354,7 +410,8 @@
  * autónomo, como el resto de componentes del paquete. */
 @media (prefers-reduced-motion: reduce) {
   .m3-button,
-  .m3-button::before {
+  .m3-button::before,
+  .m3-button .m3-icon {
     transition: none;
   }
 }

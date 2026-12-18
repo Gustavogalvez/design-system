@@ -1,17 +1,19 @@
 /* ==========================================================================
    Drag handle — M3 Expressive
-   Asa visual de 32 × 4 con radio 2 (cápsula), color `on-surface-variant` y
-   22 dp arriba/abajo, como `SheetDefaults.DragHandle` de Compose
-   (`DockedDragHandleWidth/Height` y `DragHandleVerticalPadding`).
-   Es decorativa: márcala `aria-hidden="true"`. Si el consumidor la convierte
-   en botón para arrastrar, el botón necesita un nombre accesible y foco
-   visible; el tamaño táctil mínimo de 48 × 48 se resuelve en el contenedor.
+   Asa visual de 32 × 4 con radio 2 (cápsula), color `on-surface-variant` al
+   40 % de opacidad y 22 dp arriba/abajo, como `SheetDefaults.DragHandle` de
+   Compose (`DockedDragHandleWidth/Height`, `DragHandleVerticalPadding` y
+   `DragHandleOpacity`). Es decorativa: márcala `aria-hidden="true"`. Si el
+   consumidor la convierte en botón para arrastrar, el botón necesita un
+   nombre accesible y foco visible; el tamaño táctil mínimo de 48 × 48 se
+   resuelve en el contenedor.
    ========================================================================== */
 
 .m3-drag-handle {
   --m3-drag-handle-width: 32px;
   --m3-drag-handle-height: 4px;
   --m3-drag-handle-color: var(--md-sys-color-on-surface-variant);
+  --m3-drag-handle-opacity: 0.4;
   --m3-drag-handle-margin: 22px;
   display: block;
   flex: none;
@@ -21,6 +23,19 @@
   margin-inline: auto;
   border-radius: calc(var(--m3-drag-handle-height) / 2);
   background: var(--m3-drag-handle-color);
+  background: color-mix(
+    in srgb,
+    var(--m3-drag-handle-color) calc(var(--m3-drag-handle-opacity) * 100%),
+    transparent
+  );
+}
+
+/* En alto contraste el asa usa el color opaco para conservar el contraste de
+   elemento gráfico. */
+@media (prefers-contrast: more) {
+  .m3-drag-handle {
+    --m3-drag-handle-opacity: 1;
+  }
 }
 
 @media (forced-colors: active) {

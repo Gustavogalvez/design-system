@@ -66,6 +66,26 @@
         border-radius: 0 0 var(--md-sys-shape-corner-large)
           var(--md-sys-shape-corner-large);
       }
+
+      .scroll-demo {
+        block-size: 260px;
+        overflow-y: auto;
+        background: var(--md-sys-color-surface);
+      }
+
+      .scroll-demo__content {
+        display: grid;
+        align-content: start;
+        gap: var(--space-2);
+        min-block-size: 520px;
+        padding: var(--space-5);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .scroll-demo .m3-bottom-app-bar {
+        position: sticky;
+        inset-block-end: 0;
+      }
     </style>
     <link rel="stylesheet" href="preview.css" />
     <script src="preview-shell.js"></script>
@@ -107,8 +127,10 @@
         <p class="m3-type-body-large hint pv-lead">
           Barra inferior de 80 con acciones y un FAB opcional al final. La
           variante <code>--center</code> centra el FAB y reparte las acciones;
-          <code>--actions--end</code> añade un grupo a la derecha en esa
-          variante. Sin JavaScript: el orden, el FAB y el safe area son CSS.
+          <code>--actions--end</code> añade un grupo al borde final lógico. Sin
+          sombra por defecto y con safe areas lógicas (inferior y laterales, con
+          intercambio en RTL). El behavior opcional añade ocultación al
+          desplazar.
         </p>
       </header>
 
@@ -262,6 +284,55 @@
       </section>
 
       <section>
+        <h2 class="m3-type-title-large">Ocultar al desplazar</h2>
+        <p class="m3-type-body-medium hint">
+          Con <code>--scroll-hide</code>, el behavior deja la barra fuera de
+          pantalla al bajar y la devuelve al subir. La safe area lógica acompaña
+          al borde de inicio y fin sin desplazar las acciones.
+        </p>
+        <div class="frame">
+          <div
+            class="scroll-demo"
+            role="region"
+            tabindex="0"
+            aria-label="Contenido desplazable de ejemplo"
+          >
+            <div class="scroll-demo__content">
+              <strong class="m3-type-title-medium">Notas</strong>
+              <p class="m3-type-body-medium">
+                Desplaza este marco hacia abajo para ocultar la barra y hacia
+                arriba para recuperarla. En el tope y con el foco dentro de la
+                barra siempre permanece visible.
+              </p>
+              <p class="m3-type-body-medium">
+                Rellena el marco con contenido para poder desplazarlo.
+              </p>
+            </div>
+            <nav
+              class="m3-bottom-app-bar m3-bottom-app-bar--scroll-hide"
+              aria-label="Acciones de notas"
+            >
+              <div class="m3-bottom-app-bar__actions">
+                <button class="m3-icon-button" type="button" aria-label="Compartir">
+                  <span class="m3-icon" aria-hidden="true">share</span>
+                </button>
+                <button class="m3-icon-button" type="button" aria-label="Archivar">
+                  <span class="m3-icon" aria-hidden="true">archive</span>
+                </button>
+              </div>
+              <button
+                class="m3-fab m3-bottom-app-bar__fab"
+                type="button"
+                aria-label="Crear"
+              >
+                <span class="m3-icon" aria-hidden="true">add</span>
+              </button>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-title-large">RTL</h2>
         <p class="m3-type-body-medium hint">
           En RTL el FAB pasa al borde inicial izquierdo y las acciones se
@@ -308,6 +379,9 @@
     </footer>
 
 
+    <script type="module">
+      import "../src/behaviors/bottom-app-bar.js";
+    </script>
     <script defer src="preview-a11y.js"></script>
   </body>
 </html>

@@ -359,17 +359,17 @@
           <div class="notes m3-type-body-medium">
             <p>
               En reposo el contenedor es <code>surface</code>; al desplazar pasa a
-              <code>surface-container</code>. La variante <em>On-scroll</em> del
-              kit ya aplica elevación nivel 2 por defecto
-              (<code>--m3-app-bar-scrolled-elevation</code>); la transición es
+              <code>surface-container</code>. La guía Expressive pide separar
+              solo con color y sin sombra, así que
+              <code>--m3-app-bar-scrolled-elevation</code> es nivel 0 por
+              defecto; si quieres el nivel 2 del token, sobrescríbela con
+              <code>var(--md-sys-elevation-level-2)</code>. La transición es
               <code>effects default</code> (200 ms) sobre color y sombra, sin
               <code>all</code>: la altura no se anima.
             </p>
             <p>
               El override de <code>--m3-app-bar-scrolled-elevation</code> sirve
-              para cambiar el nivel por defecto; en esta demo es no-op porque
-              nivel 2 ya es el valor de <code>--scrolled</code>. El color no
-              cambia.
+              para cambiar el nivel por defecto; el color no cambia.
             </p>
           </div>
         </div>
@@ -380,7 +380,7 @@
         <div class="frames">
           <figure class="specimen">
             <figcaption class="specimen__label m3-type-label-large">
-              Titular headline-medium, apoyado abajo
+              Titular headline-small, apoyado abajo
             </figcaption>
             <div class="screen screen--wide">
               <header class="m3-app-bar m3-app-bar--medium">
@@ -408,8 +408,9 @@
               <div class="screen__body">
                 <p class="m3-type-body-medium">
                   Dos filas: 48 de navegación y acciones arriba, titular
-                  <code>headline-medium</code> (28 / 36) apoyado a 12 del borde.
-                  Es el Medium del kit; la flexible añade subtítulo.
+                  <code>headline-small</code> (24 / 32) apoyado a 24 del borde
+                  inferior. Es el Medium baseline; la flexible usa
+                  <code>headline-medium</code> y añade subtítulo.
                 </p>
               </div>
             </div>
@@ -467,11 +468,11 @@
       </section>
 
       <section>
-        <h2 class="m3-type-title-large m3-type--emphasized">Large · 120</h2>
+        <h2 class="m3-type-title-large m3-type--emphasized">Large · 152</h2>
         <div class="frames">
           <figure class="specimen">
             <figcaption class="specimen__label m3-type-label-large">
-              Titular display-small
+              Titular headline-medium
             </figcaption>
             <div class="screen screen--wide">
               <header class="m3-app-bar m3-app-bar--large">
@@ -495,9 +496,10 @@
               </header>
               <div class="screen__body">
                 <p class="m3-type-body-medium">
-                  Titular <code>display-small</code> (36 / 44) a 12 del borde
-                  inferior. El resto de la altura es aire sobre la navegación,
-                  como el Large del kit.
+                  Titular <code>headline-medium</code> (28 / 36) a 28 del borde
+                  inferior, con 32 de aire entre la fila de 48 y el título. Es
+                  el Large baseline; la flexible usa <code>display-small</code> y
+                  120 de alto (152 con subtítulo).
                 </p>
               </div>
             </div>
@@ -588,7 +590,7 @@
               <code>--sticky</code> · desplaza dentro del marco
             </figcaption>
             <div class="screen screen--scroll" role="region" tabindex="0" aria-label="Ejemplo de app bar sticky">
-              <header class="m3-app-bar m3-app-bar--small m3-app-bar--sticky">
+              <header class="m3-app-bar m3-app-bar--small m3-app-bar--sticky" data-m3-app-bar>
                 <div class="m3-app-bar__leading">
                   <button
                     type="button"
@@ -622,11 +624,13 @@
                   <code>scroll-padding-block-start: 64px</code>.
                 </p>
                 <p class="m3-type-body-medium">
-                  Para que la barra cambie de color, el consumidor añade
-                  <code>--scrolled</code>; sticky no lo hace solo.
+                  Con <code>data-m3-app-bar</code> el behavior añade
+                  <code>--scrolled</code> al desplazar; sin behavior el
+                  consumidor debe añadir esa clase con su listener.
                 </p>
                 <p class="m3-type-body-medium">
-                  Aquí no hay colapso de variante: eso requiere un listener.
+                  Aquí no hay colapso de variante: eso requiere
+                  <code>--collapse</code> y dos copias del título.
                 </p>
                 <p class="m3-type-body-medium">
                   Fin del contenido de ejemplo. La barra sigue arriba.
@@ -822,6 +826,81 @@
                 <p class="m3-type-body-small">
                   El consumidor cambia el atributo al pulsar; no hay clase de
                   selección ni runtime.
+                </p>
+              </div>
+            </div>
+          </figure>
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Acción final filled · wide
+            </figcaption>
+            <div class="screen">
+              <header class="m3-app-bar m3-app-bar--small">
+                <div class="m3-app-bar__leading">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Atrás"
+                  >
+                    <span class="m3-icon m3-icon--24 m3-icon--directional" aria-hidden="true">arrow_back</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Documento</h2>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button m3-app-bar__icon-button--filled m3-app-bar__icon-button--wide"
+                    aria-label="Guardar"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">save</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  Un único icon button filled o tonal por barra. La caja visible
+                  mide 40 (52 × 40 en wide) dentro del target de 48 (52 en
+                  wide), con una sola capa de estado sobre el relleno.
+                </p>
+              </div>
+            </div>
+          </figure>
+
+          <figure class="specimen">
+            <figcaption class="specimen__label m3-type-label-large">
+              Acción final tonal
+            </figcaption>
+            <div class="screen">
+              <header class="m3-app-bar m3-app-bar--small">
+                <div class="m3-app-bar__leading">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button"
+                    aria-label="Abrir navegación"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">menu</span>
+                  </button>
+                </div>
+                <div class="m3-app-bar__title-group">
+                  <h2 class="m3-app-bar__title">Edición</h2>
+                </div>
+                <div class="m3-app-bar__actions">
+                  <button
+                    type="button"
+                    class="m3-app-bar__icon-button m3-app-bar__icon-button--tonal"
+                    aria-label="Editar"
+                  >
+                    <span class="m3-icon m3-icon--24" aria-hidden="true">edit</span>
+                  </button>
+                </div>
+              </header>
+              <div class="screen__body">
+                <p class="m3-type-body-medium">
+                  El tonal usa <code>secondary-container</code> y
+                  <code>on-secondary-container</code>; el estado seleccionado de
+                  la variante cambia a <code>secondary</code>.
                 </p>
               </div>
             </div>

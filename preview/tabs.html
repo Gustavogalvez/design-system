@@ -170,8 +170,8 @@
         <h2 class="m3-type-title-large m3-type--emphasized">Primarias</h2>
         <p class="m3-type-body-medium hint">
           Secciones iguales, alto de 48 y sangría de 16. El indicador mide 3, se apoya en el
-          divisor y abraza la etiqueta con 2 de sangría por lado; la etiqueta activa es
-          <code>primary</code>. Pasa el cursor o recorre con <kbd>Tab</kbd>.
+          divisor y abraza la etiqueta con 2 de sangría por lado, con un mínimo de 24; la
+          etiqueta activa es <code>primary</code>. Pasa el cursor o recorre con <kbd>Tab</kbd>.
         </p>
         <div class="frame">
           <div class="m3-tabs">
@@ -245,7 +245,7 @@
         <h2 class="m3-type-title-large m3-type--emphasized">Solo icono</h2>
         <p class="m3-type-body-medium hint">
           La variante <code>Icon only</code> del kit: el contenedor se queda en 48 y el
-          indicador abraza el glifo (20). La pestaña necesita un nombre accesible, así que
+          indicador abraza el glifo con el mínimo publicado de 24 dp. La pestaña necesita un nombre accesible, así que
           cada botón lleva <code>aria-label</code>; el icono sigue oculto al lector.
         </p>
         <div class="frame frame--narrow">
@@ -308,7 +308,8 @@
         <h2 class="m3-type-title-large m3-type--emphasized">Badges</h2>
         <p class="m3-type-body-medium hint">
           Badge grande superpuesto al icono, badge de punto y badge en línea tras la
-          etiqueta con los 4 publicados. Máximo cuatro caracteres. El badge es decorativo
+          etiqueta con los 4 publicados. Máximo cuatro caracteres. El indicador primario
+          abarca también el badge en línea. El badge es decorativo
           (<code>aria-hidden</code>): el <code>aria-label</code> de la pestaña incluye
           la cifra en el orden en que aparece («12 Bandeja, sin leer»), porque el
           badge está sobre el icono, antes de la etiqueta.
@@ -517,7 +518,8 @@
           Este conjunto lleva <code>data-m3-tabs</code> y paneles reales. Las flechas mueven
           el foco, <code>Enter</code> o <code>Espacio</code> activan, <code>Home</code> y
           <code>End</code> van a los extremos. El evento <code>m3-tab-change</code>
-          actualiza la línea de estado.
+          actualiza la línea de estado. Con <code>swipe: true</code> (activado en esta demo),
+          deslizar en horizontal sobre el panel pasa a la pestaña anterior o siguiente.
         </p>
         <div class="frame">
           <div class="m3-tabs" id="tabs-demo">
@@ -708,12 +710,13 @@
       <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Estados y límites</h2>
         <div class="states">
-          <span class="m3-type-body-medium">Hover: capa 8 %</span>
+          <span class="m3-type-body-medium">Hover: capa 8 % y texto on-surface en inactivas</span>
           <span class="m3-type-body-medium"
             >Foco: capa 10 % + anillo de 3 <code>secondary</code> con radio 12</span
           >
-          <span class="m3-type-body-medium">Pulsado: capa 10 %</span>
+          <span class="m3-type-body-medium">Pulsado: capa 10 % y radio 8</span>
           <span class="m3-type-body-medium">Activo: indicador + color + icono relleno</span>
+          <span class="m3-type-body-medium">Deshabilitada: extensión sin hover ni pulsado</span>
         </div>
         <div class="notes m3-type-body-medium">
           <p>
@@ -725,18 +728,24 @@
           <p>
             Las tabs <strong>no heredan deshabilitado</strong> (matriz de
             <code>interaction.md</code>): si un destino no está disponible, se elimina del
-            conjunto en vez de mostrarlo apagado.
+            conjunto en vez de mostrarlo apagado. Si se usa la extensión
+            <code>disabled</code> / <code>aria-disabled</code>, queda fuera de hover, foco y
+            pulsado.
           </p>
           <p>
-            El indicador primario mide lo que el contenido menos 2 por lado, como en el kit;
-            el secundario, todo el ancho. Cada pestaña dibuja el suyo y entra con spring
-            espacial desde el centro: no es un elemento compartido que se desplace. Así
-            funciona con conjuntos desplazables o generados sin medir posiciones y sin JS.
+            El indicador primario mide lo que el contenido menos 2 por lado, con mínimo de
+            24 dp, e incluye el badge en línea; el secundario mide 2 y ocupa todo el ancho.
+            Cada pestaña dibuja el suyo y entra con spring espacial desde el centro: no es
+            un elemento compartido que se desplace. Así funciona con conjuntos desplazables
+            o generados sin medir posiciones y sin JS.
           </p>
           <p>
-            Con <code>prefers-reduced-motion</code> se apagan el spring y el scroll suave;
-            en <code>forced-colors</code> el divisor pasa a borde y el indicador usa
-            <code>Highlight</code>. A 200 % la etiqueta envuelve y la pestaña crece en alto.
+            El swipe de paneles es opt-in (<code>swipe: true</code>) para no chocar con
+            otros deslizables del contenido. Con <code>prefers-reduced-motion</code> se
+            apagan el spring del indicador, las transiciones y el scroll suave; en
+            <code>forced-colors</code> el divisor se pinta sin sumar altura (48/64) y el
+            indicador usa <code>Highlight</code>. A 200 % la etiqueta envuelve y la pestaña
+            crece en alto.
           </p>
         </div>
       </section>
@@ -754,7 +763,7 @@
     <script type="module">
       import { initAllTabs } from "../src/behaviors/tabs.js";
 
-      initAllTabs();
+      initAllTabs(document, { swipe: true });
 
       const demo = document.querySelector("#tabs-demo");
       const state = document.querySelector("#tabs-demo-state");

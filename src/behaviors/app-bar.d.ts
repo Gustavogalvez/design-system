@@ -26,6 +26,13 @@ export function titleAlphas(fraction: number): {
   collapsed: number;
 };
 
+export function nextCollapseState(
+  scrollTop: number,
+  expandedHeight: number,
+  collapsedHeight?: number,
+  latched?: boolean,
+): { fraction: number; latched: boolean };
+
 export function settleTarget(fraction: number): 0 | 1;
 
 export function isCollapsed(fraction: number): boolean;

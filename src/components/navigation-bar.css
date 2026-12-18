@@ -1,32 +1,37 @@
 /* ==========================================================================
-   Navigation bar — Material 3 Expressive
+   Navigation bar — Material 3 Expressive (flexible)
    Barra inferior de navegación primaria sobre <nav> + <a> nativos: 3–5
-   destinos de igual importancia, icono sobre etiqueta. Sin JavaScript.
-   Alturas: 80 con ítems verticales (TallContainerHeight), 64 con ítems
-   horizontales (ContainerHeight, ventanas medianas).
-   Indicador activo: 64 × 32 CornerFull (vertical) y 40 de alto con 16 de
-   sangría (horizontal). Capa de estado `currentColor` sobre el indicador.
-   El relleno entra con spring espacial (escala en un solo eje, desde el
-   centro del icono) y la capa de estado con spring de efectos.
+   destinos de igual importancia, icono sobre etiqueta. Sin JavaScript
+   obligatorio (el behavior opcional añade teclado y ocultación por scroll).
+   Alturas: 64 con ítems verticales (flexible: 6 + 32 + 4 + 16 + 6) y 64 con
+   ítems horizontales (12 + 40 + 12). Indicador activo: 56 × 32 CornerFull
+   (vertical) y 40 de alto con 16 de sangría (horizontal).
+   Capa de estado `currentColor` sobre el indicador. El relleno entra con
+   spring espacial (crece en un solo eje, desde el centro del icono) y la capa
+   de estado con spring de efectos. Sin sombra: M3 Expressive separa la barra
+   del contenido solo con el relleno `surface-container`.
    ========================================================================== */
 
 .m3-navigation-bar {
   /* --- Tokens del componente -------------------------------------------- */
-  --m3-navigation-bar-height: 80px; /* TallContainerHeight 80.0.dp */
-  --m3-navigation-bar-indicator-inline: 64px; /* NavigationBarVerticalItem ActiveIndicatorWidth 64.0.dp */
-  --m3-navigation-bar-indicator-block: 32px; /* NavigationBarVerticalItem ActiveIndicatorHeight 32.0.dp */
+  --m3-navigation-bar-height: 64px; /* Nav bar height 64.0.dp (flexible) */
+  --m3-navigation-bar-indicator-inline: 56px; /* Vertical active indicator width 56.0.dp */
+  --m3-navigation-bar-indicator-block: 32px; /* Vertical active indicator height 32.0.dp */
   --m3-navigation-bar-icon-size: 24px; /* IconSize 24.0.dp */
   --m3-navigation-bar-icon-label-space: var(--space-1); /* ItemActiveIndicatorIconLabelSpace 4.0.dp */
-  /* M3 publica la altura total, no el reparto interno. 12 + 32 + 4 + 16 + 16
-     = 80: el indicador arranca a 12 del borde superior y la etiqueta deja 16
-     debajo. Decisión propia.
-     El alto es `min-block-size`, no una caja rígida: bajar solo
-     `--m3-navigation-bar-height` a 64 no acorta la barra, porque el contenido
-     ya mide 80. El set compacto del kit (64) exige además los dos inset a 6 y
-     la píldora a 56; con esas cuatro custom properties la barra mide 64
-     (medido a 1280 con 3 destinos). */
-  --m3-navigation-bar-inset-block-start: var(--space-3);
-  --m3-navigation-bar-inset-block-end: var(--space-4);
+  /* M3 publica la altura total; el reparto interno de la flexible es
+     6 + 32 + 4 + 16 + 6 = 64. El alto es `min-block-size`: la etiqueta puede
+     envolver (texto grande o traducciones) y la barra crece sin recortar. */
+  --m3-navigation-bar-inset-block-start: var(--space-1-5);
+  --m3-navigation-bar-inset-block-end: var(--space-1-5);
+  /* Horizontal: M3 publica ítems de ancho fijo y no da la cifra. Criterio
+     propio: tope de 120 px en pistas de igual ancho que se centran y se
+     reducen solo si la barra es más estrecha (compacto a 320 px). */
+  --m3-navigation-bar-horizontal-item-inline: 120px;
+  /* La imagen de medidas horizontal anota una línea de 20 para `label-medium`;
+     el estilo tipográfico no está extraído en la tabla de tokens. */
+  --m3-navigation-bar-horizontal-label-line: max(20px, 1.25rem);
+  --m3-navigation-bar-elevation: var(--md-sys-elevation-level-0);
 
   position: relative;
   z-index: var(--z-bar);
@@ -38,7 +43,7 @@
      segura del dispositivo. Decisión propia. */
   padding-block-end: env(safe-area-inset-bottom, 0px);
   background: var(--md-sys-color-surface-container);
-  box-shadow: var(--md-sys-elevation-level-2); /* ContainerElevation Level2 */
+  box-shadow: var(--m3-navigation-bar-elevation);
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-ref-typeface-plain);
 }
@@ -107,8 +112,9 @@
   inset-block-start: var(--m3-navigation-bar-inset-block-start);
   inset-inline: 0;
   margin-inline: auto;
-  /* 64 como máximo: a 320 px con cinco destinos el segmento baja de 64 y la
-     píldora se ciñe a él en vez de invadir la vecina. */
+  /* 56 como máximo: con cinco destinos el segmento mide 64 a 320 px (no se
+     ciñe); la píldora se ciñe al segmento por debajo de ~280 px de barra o
+     cuando las safe areas reducen el ancho, en vez de invadir a la vecina. */
   inline-size: min(var(--m3-navigation-bar-indicator-inline), 100%);
   block-size: var(--m3-navigation-bar-indicator-block);
   border-radius: var(--md-sys-shape-corner-full); /* ItemActiveIndicatorShape CornerFull */
@@ -118,10 +124,10 @@
 .m3-navigation-bar__destination::before {
   background: var(--md-sys-color-secondary-container);
   opacity: 0;
-  /* La píldora entra creciendo desde un círculo de 32 (su alto) hasta los 64.
-   * Con `scaleX` el radio se aplanaba a una elipse (9,5 frente a 15 en el rail)
-   * y la capa de estado quedaba más ancha que el relleno; animar el ancho
-   * mantiene el estadio exacto y no puede desbordar la caja. */
+  /* La píldora entra creciendo desde un círculo de 32 (su alto) hasta los 56.
+   * Con `scaleX` el radio se aplanaba a una elipse y la capa de estado
+   * quedaba más ancha que el relleno; animar el ancho mantiene el estadio
+   * exacto y no puede desbordar la caja. */
   inline-size: min(var(--m3-navigation-bar-indicator-block), 100%);
   transition:
     inline-size var(--md-sys-motion-spatial-fast),
@@ -153,12 +159,10 @@
   opacity: var(--state-focus);
 }
 
-/* El anillo de foco rodea el indicador (64 × 32) en vez del segmento, así no
-   se recorta al fondo de la ventana ni toca la etiqueta. El offset de 1 deja
-   el anillo (3 + 1) justo en el borde superior de la caja de la etiqueta: no
-   se solapa con ella ni siquiera con un line-height más apretado. Con cinco
-   destinos a 320 px (segmento 54) asoma 4 px sobre el margen transparente del
-   vecino; nunca sobre otra píldora, porque solo hay una activa. */
+/* El anillo de foco rodea el indicador (56 × 32) en vez del segmento, así no
+   se recorta al fondo de la ventana ni toca la etiqueta. Con cinco destinos a
+   320 px (segmento 64) asoma 4 px sobre el margen transparente del vecino;
+   nunca sobre otra píldora, porque solo hay una activa. */
 .m3-navigation-bar__destination:focus-visible .m3-navigation-bar__icon {
   border-radius: var(--md-sys-shape-corner-full);
   outline: 3px solid var(--md-sys-color-primary);
@@ -173,7 +177,7 @@
 
 /* --- Contenido ----------------------------------------------------------- */
 
-/* Caja de 64 × 32 que coincide con el indicador. El glifo de 24 se centra
+/* Caja de 56 × 32 que coincide con el indicador. El glifo de 24 se centra
    dentro; el badge se ancla al glifo, no a la caja. Se ciñe al segmento igual
    que la píldora para que el anillo de foco siga coincidiendo con ella. */
 .m3-navigation-bar__icon {
@@ -230,6 +234,15 @@
   letter-spacing: var(--md-sys-typescale-emphasized-label-medium-tracking);
 }
 
+/* M3 pide ocultar el badge de notificación del destino seleccionado. El
+   consumidor puede conservarlo con `--keep-active-badge` si el contador no es
+   una notificación sin leer. */
+.m3-navigation-bar:not(.m3-navigation-bar--keep-active-badge)
+  .m3-navigation-bar__destination[aria-current="page"]
+  .m3-badge {
+  display: none;
+}
+
 /* Con ítems horizontales la etiqueta queda *dentro* de la píldora, así que
    toma el rol de contenido (on-secondary-container), el mismo que el icono.
    `secondary` es el rol de la etiqueta vertical, que descansa sobre el
@@ -241,21 +254,28 @@
 }
 
 /* --- Ítems horizontales (ventanas medianas) -----------------------------
-   Opt-in. La barra baja a 64 (ContainerHeight), el indicador mide 40 de alto
-   con 16 de sangría a cada lado. No hace scroll (decisión M-03): si los
-   destinos no caben, se encogen y las etiquetas se truncan con puntos
-   suspensivos; el texto completo sigue en el DOM. */
+   Opt-in. La barra mide 64 (ContainerHeight) y el indicador 40 de alto con 16
+   de sangría a cada lado. Cada ítem ocupa una pista de igual ancho con tope
+   de 120 px; el conjunto se centra y el espacio sobrante queda en los
+   extremos. Si la barra es más estrecha que la suma de pistas (compacto o
+   320 px), las pistas se reducen por igual y la etiqueta se trunca con
+   puntos suspensivos: el texto completo sigue en el DOM y no hay scroll. */
 
 .m3-navigation-bar--horizontal {
   --m3-navigation-bar-height: 64px; /* ContainerHeight 64.0.dp */
 }
 
 .m3-navigation-bar--horizontal .m3-navigation-bar__list {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(
+    0,
+    var(--m3-navigation-bar-horizontal-item-inline)
+  );
   align-items: center;
-  justify-content: safe center;
-  /* Decisión M-03: la variante horizontal no hace scroll; los destinos se
-     encogen y las etiquetas se truncan. */
+  justify-content: center;
+  /* Decisión M-03: la variante horizontal no hace scroll; las pistas se
+     reducen y las etiquetas se truncan antes que desbordar. */
   overflow-x: clip;
   max-inline-size: 100%;
   /* Contención en el eje inline: la barra no impone su ancho de contenido a
@@ -268,7 +288,6 @@
 }
 
 .m3-navigation-bar--horizontal .m3-navigation-bar__item {
-  flex: 0 1 auto;
   min-inline-size: 0;
 }
 
@@ -276,6 +295,7 @@
   inline-size: 100%;
   max-inline-size: 100%;
   min-inline-size: 0;
+  line-height: var(--m3-navigation-bar-horizontal-label-line);
   overflow: hidden;
   overflow-wrap: normal;
   hyphens: none;
@@ -355,6 +375,18 @@
   outline: none;
 }
 
+/* --- Ocultación al desplazar (opt-in) ------------------------------------
+   El behavior opcional añade `--hidden` al bajar y lo retira al subir (V5).
+   La traslación usa el spring espacial y no cambia el layout. */
+
+.m3-navigation-bar--scroll-hide {
+  transition: transform var(--md-sys-motion-spatial-default);
+}
+
+.m3-navigation-bar--scroll-hide.m3-navigation-bar--hidden {
+  transform: translateY(100%);
+}
+
 /* --- Movimiento reducido --------------------------------------------------
    Mismo criterio que Tabs: se apaga también el color del destino y de la
    etiqueta, no solo la píldora. El relleno aparece ya expandido (sin pop). */
@@ -363,8 +395,36 @@
   .m3-navigation-bar__destination,
   .m3-navigation-bar__destination::before,
   .m3-navigation-bar__destination::after,
-  .m3-navigation-bar__label {
+  .m3-navigation-bar__label,
+  .m3-navigation-bar--scroll-hide {
     transition: none;
+  }
+}
+
+/* --- Contraste reforzado -------------------------------------------------
+   `contrast.css` sube el anillo global a 4 px `on-surface` sobre el foco, pero
+   aquí el foco vertical vive en la caja del icono. Se mantiene el anillo en
+   la píldora con 4 px y se anula el del segmento. */
+
+@media (prefers-contrast: more) {
+  .m3-navigation-bar__destination:focus-visible {
+    outline: none !important;
+  }
+
+  .m3-navigation-bar__destination:focus-visible .m3-navigation-bar__icon {
+    outline: 4px solid var(--md-sys-color-on-surface) !important;
+    outline-offset: -4px !important;
+  }
+
+  .m3-navigation-bar--horizontal .m3-navigation-bar__destination:focus-visible {
+    outline: 4px solid var(--md-sys-color-on-surface) !important;
+    outline-offset: -4px !important;
+  }
+
+  .m3-navigation-bar--horizontal
+    .m3-navigation-bar__destination:focus-visible
+    .m3-navigation-bar__icon {
+    outline: none !important;
   }
 }
 
@@ -412,21 +472,22 @@
   /* El anillo del destino activo no puede ser `Highlight` sobre la píldora
    * `Highlight` (1:1). En vertical el anillo va sobre la píldora y usa
    * `CanvasText`; en horizontal el `offset` lo mete por dentro, así que usa
-   * `HighlightText`. */
+   * `HighlightText`. `!important` lo mantiene por delante de
+   * `prefers-contrast: more` si ambas preferencias coinciden. */
   .m3-navigation-bar__destination[aria-current="page"]:focus-visible
     .m3-navigation-bar__icon {
-    outline-color: CanvasText;
+    outline-color: CanvasText !important;
   }
 
   .m3-navigation-bar--horizontal
     .m3-navigation-bar__destination[aria-current="page"]:focus-visible {
-    outline-color: HighlightText;
+    outline-color: HighlightText !important;
   }
 
   .m3-navigation-bar__destination:not([aria-current="page"]):focus-visible
     .m3-navigation-bar__icon,
   .m3-navigation-bar--horizontal
     .m3-navigation-bar__destination:not([aria-current="page"]):focus-visible {
-    outline-color: Highlight;
+    outline-color: Highlight !important;
   }
 }
