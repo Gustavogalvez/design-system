@@ -3,7 +3,7 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
-## Unreleased
+## 0.23.0 — 2026-12-17
 
 ### Añadido
 
@@ -55,6 +55,14 @@ y versionado [SemVer](https://semver.org/lang/es/).
   otra línea; el rail expandido mantiene el cuerpo dentro de la cáscara entre
   481 y 640 px. `tests/visual/demo-audit.spec.mjs` cubre de 320 a 640 px,
   incluidos los bordes 480/481 y el siguiente bloque sin superponerse.
+
+### Verificación
+
+- `npm test` → 175/175; `npm run test:ci` → 631 pasan, 4 omitidos (635);
+  `npm run test:visual` → 15 capturas + 284 Chromium (299); `lint:js`,
+  `lint:css`, `validate:html` (9 warnings) y `size` (CSS 195,7/200 KiB ·
+  JS 83,1/84 KiB · npm 371,1/400 KiB · 106 ficheros) en verde; capturas de
+  `visual.spec.mjs` actualizadas solo en la zona de progress.
 
 ## 0.22.0 — 2026-12-17
 
