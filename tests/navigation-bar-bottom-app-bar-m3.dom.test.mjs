@@ -564,3 +564,108 @@ test("DOM: navigation bar horizontal a 200 % no recorta la etiqueta en vertical"
     `recorte vertical: ${result.scrollHeight} > ${result.clientHeight}`,
   );
 });
+
+test("DOM: nav bar conserva scroll horizontal al reseleccionar y foco inicial pinado en ambas barras", async (t) => {
+  const page = await openFixture(
+    t,
+    `<main id="nav-scroller" style="inline-size: 320px; block-size: 200px; overflow: auto">
+       <div style="inline-size: 1200px; block-size: 800px">
+         <nav id="nav-horizontal" class="m3-navigation-bar m3-navigation-bar--horizontal m3-navigation-bar--scroll-hide" aria-label="Horizontal">
+           <ul class="m3-navigation-bar__list">
+             <li class="m3-navigation-bar__item">
+               <a class="m3-navigation-bar__destination" href="#h1" id="h1" aria-current="page">
+                 <span class="m3-navigation-bar__label">Inicio</span>
+               </a>
+             </li>
+             <li class="m3-navigation-bar__item">
+               <a class="m3-navigation-bar__destination" href="#h2" id="h2">
+                 <span class="m3-navigation-bar__label">Buscar</span>
+               </a>
+             </li>
+           </ul>
+         </nav>
+       </div>
+     </main>
+     <main id="pin-scroller" style="block-size: 200px; overflow: auto"><div style="block-size: 800px"></div></main>
+     <nav id="nav-pinned" class="m3-navigation-bar m3-navigation-bar--scroll-hide" aria-label="Pinada">
+       <ul class="m3-navigation-bar__list">
+         <li class="m3-navigation-bar__item">
+           <a class="m3-navigation-bar__destination" href="#p1" id="p1" aria-current="page">
+             <span class="m3-navigation-bar__label">Uno</span>
+           </a>
+         </li>
+       </ul>
+     </nav>
+     <main id="bab-scroller" style="block-size: 200px; overflow: auto"><div style="block-size: 800px"></div></main>
+     <nav id="bab" class="m3-bottom-app-bar m3-bottom-app-bar--scroll-hide" aria-label="Acciones">
+       <div class="m3-bottom-app-bar__actions">
+         <button id="bab-btn" class="m3-icon-button" type="button" aria-label="Compartir">
+           <span class="m3-icon" aria-hidden="true">share</span>
+         </button>
+       </div>
+       <button class="m3-fab m3-bottom-app-bar__fab" type="button" aria-label="Crear">
+         <span class="m3-icon" aria-hidden="true">add</span>
+       </button>
+     </nav>`,
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const result = await page.evaluate(async () => {
+    const { initNavigationBar } = await import(
+      "/src/behaviors/navigation-bar.js"
+    );
+    const { initBottomAppBar } = await import(
+      "/src/behaviors/bottom-app-bar.js"
+    );
+
+    const navScroller = document.getElementById("nav-scroller");
+    navScroller.scrollTop = 200;
+    navScroller.scrollLeft = 300;
+    const navHorizontal = initNavigationBar(
+      document.getElementById("nav-horizontal"),
+    );
+    document.getElementById("h1").click();
+    const horizontal = {
+      top: navScroller.scrollTop,
+      left: navScroller.scrollLeft,
+    };
+
+    const pinScroller = document.getElementById("pin-scroller");
+    document.getElementById("p1").focus();
+    const navPinned = initNavigationBar(
+      document.getElementById("nav-pinned"),
+      { scrollContainer: pinScroller },
+    );
+    pinScroller.scrollTop = 160;
+    pinScroller.dispatchEvent(new Event("scroll"));
+    const navPinnedState = {
+      hidden: document
+        .getElementById("nav-pinned")
+        .classList.contains("m3-navigation-bar--hidden"),
+      active: document.activeElement?.id,
+    };
+
+    const babScroller = document.getElementById("bab-scroller");
+    document.getElementById("bab-btn").focus();
+    const bab = initBottomAppBar(document.getElementById("bab"), {
+      scrollContainer: babScroller,
+    });
+    babScroller.scrollTop = 160;
+    babScroller.dispatchEvent(new Event("scroll"));
+    const babPinnedState = {
+      hidden: document
+        .getElementById("bab")
+        .classList.contains("m3-bottom-app-bar--hidden"),
+      active: document.activeElement?.id,
+    };
+
+    navHorizontal.destroy();
+    navPinned.destroy();
+    bab.destroy();
+    return { horizontal, navPinnedState, babPinnedState };
+  });
+  assert.deepEqual(result, {
+    horizontal: { top: 0, left: 300 },
+    navPinnedState: { hidden: false, active: "p1" },
+    babPinnedState: { hidden: false, active: "bab-btn" },
+  });
+});

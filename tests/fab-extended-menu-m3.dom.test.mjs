@@ -1099,3 +1099,89 @@ test("FAB menu dentro de bottom sheet: Escape cierra solo el menú y el scope ra
   }));
   assert.deepEqual(afterSheetEscape, { sheetOpen: false, menuOpen: false });
 });
+
+test("FAB menu dentro de dialog modal: flechas, Escape y valor sin data-value", async (t) => {
+  const page = await openFixture(
+    t,
+    `
+    <dialog id="host-dialog" aria-label="Diálogo anfitrión" style="padding: 120px">
+      <div class="m3-fab-menu" data-fab-menu id="dlg-menu">
+        <div class="m3-fab-menu__list" role="menu">
+          <button class="m3-fab-menu__item" type="button" role="menuitem" id="dlg-item-a">${icon("link", "m3-icon m3-fab-menu__item-icon")}<span class="m3-fab-menu__label">Copiar enlace</span></button>
+          <button class="m3-fab-menu__item" type="button" role="menuitem" id="dlg-item-b">${icon("mail", "m3-icon m3-fab-menu__item-icon")}<span class="m3-fab-menu__label">Enviar por correo</span></button>
+        </div>
+        <button class="m3-fab-menu__trigger" type="button" id="dlg-trigger" aria-label="Acciones" aria-haspopup="menu" aria-expanded="false">${icon("add", "m3-icon m3-fab-menu__trigger-icon")}</button>
+      </div>
+    </dialog>
+    `,
+    { width: 900, height: 700, bodyStyle: "margin: 20px;" },
+  );
+  const setup = await page.evaluate(async () => {
+    const dialog = document.getElementById("host-dialog");
+    dialog.showModal();
+    const { initFabMenu } = await import("/src/behaviors/fab-menu.js");
+    const menu = initFabMenu(document.getElementById("dlg-menu"));
+    window.__dlgHost = dialog;
+    window.__dlgMenu = menu;
+    window.__dlgValues = [];
+    document
+      .getElementById("dlg-menu")
+      .addEventListener("fab-menu:select", (event) => {
+        window.__dlgValues.push(event.detail.value);
+      });
+    document.getElementById("dlg-trigger").click();
+    return {
+      dialogOpen: dialog.open,
+      menuOpen: menu.isOpen,
+      active: document.activeElement?.id,
+    };
+  });
+  assert.deepEqual(setup, {
+    dialogOpen: true,
+    menuOpen: true,
+    active: "dlg-item-a",
+  });
+
+  await page.keyboard.press("ArrowDown");
+  const afterArrow = await page.evaluate(() => document.activeElement?.id);
+  assert.equal(afterArrow, "dlg-item-b");
+  await page.keyboard.press("Home");
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.id),
+    "dlg-item-a",
+  );
+
+  await page.keyboard.press("Enter");
+  const selected = await page.evaluate(() => ({
+    menuOpen: window.__dlgMenu.isOpen,
+    dialogOpen: window.__dlgHost.open,
+    active: document.activeElement?.id,
+    values: window.__dlgValues,
+  }));
+  assert.deepEqual(selected, {
+    menuOpen: false,
+    dialogOpen: true,
+    active: "dlg-trigger",
+    values: ["Copiar enlace"],
+  });
+
+  await page.click("#dlg-trigger");
+  assert.equal(await page.evaluate(() => window.__dlgMenu.isOpen), true);
+  await page.keyboard.press("Escape");
+  const afterMenuEscape = await page.evaluate(() => ({
+    menuOpen: window.__dlgMenu.isOpen,
+    dialogOpen: window.__dlgHost.open,
+    active: document.activeElement?.id,
+  }));
+  assert.deepEqual(afterMenuEscape, {
+    menuOpen: false,
+    dialogOpen: true,
+    active: "dlg-trigger",
+  });
+
+  await page.keyboard.press("Escape");
+  assert.equal(
+    await page.evaluate(() => window.__dlgHost.open),
+    false,
+  );
+});

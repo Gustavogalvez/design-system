@@ -907,6 +907,23 @@ browserTest("inert del fondo no alcanza un dialog modal ni la región de snackba
       .classList.contains("m3-snackbar--open"),
   }));
   assert.deepEqual(snackbarBefore, { focused: true, visible: true });
+  await page.keyboard.press("Tab");
+  const afterSnackbarTab = await page.evaluate(() => ({
+    inSnackbar: document
+      .getElementById("snack-region")
+      .contains(document.activeElement),
+    isClose:
+      document.activeElement ===
+      document
+        .getElementById("snack-region")
+        .querySelector(".m3-snackbar__close"),
+    sheetOpen: window.__sheet.isOpen,
+  }));
+  assert.deepEqual(afterSnackbarTab, {
+    inSnackbar: true,
+    isClose: true,
+    sheetOpen: true,
+  });
   await page.keyboard.press("Escape");
   const afterSnackbarEscape = await page.evaluate(() => ({
     visible: document

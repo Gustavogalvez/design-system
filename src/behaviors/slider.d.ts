@@ -13,10 +13,13 @@ export interface SliderController {
   destroy(): void;
 }
 
-export interface SliderInputLike {
+export interface SliderStepInput {
   min?: string | number;
   max?: string | number;
   step?: string | number;
+}
+
+export interface SliderInputLike extends SliderStepInput {
   value: string | number;
   dataset?: {
     signed?: string;
@@ -69,7 +72,7 @@ export function displayValue(input: SliderInputLike): string;
 export function spokenValue(input: SliderInputLike): string;
 
 /** Resuelve el paso: `{ continuous: true, step: 0 }` si `step="any"`. */
-export function stepSpec(input: SliderInputLike): {
+export function stepSpec(input: SliderStepInput): {
   continuous: boolean;
   step: number;
 };
@@ -78,7 +81,7 @@ export function stepSpec(input: SliderInputLike): {
 export function clampRange(state: RangeClampInput): RangeState;
 
 /** Salto de Space + flechas: 10 % del rango en múltiplos del step. */
-export function bigStep(input: SliderInputLike): number;
+export function bigStep(input: SliderStepInput): number;
 
 /** Convierte un puntero sobre la pista del rango en valor ajustado al step. */
 export function valueFromTrackPoint(

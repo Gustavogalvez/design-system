@@ -15,7 +15,10 @@ import {
   cancelFocusFrame,
   closeOthers,
   focusWhenReady,
+  isTopLayer,
   lockScroll,
+  popLayer,
+  pushLayer,
   syncToggles,
   trapTab,
   unlockScroll,
@@ -524,6 +527,7 @@ export class DatePicker {
     if (this.isModal) {
       this._syncModalState();
       if (this.isOpen) {
+        pushLayer(this.modal);
         this.committed = this.value ? new Date(this.value) : null;
         this._lockScroll();
         this._focusCell(this._initialFocusIso());
@@ -545,6 +549,7 @@ export class DatePicker {
     this._refreshToday();
     this._opener = opener instanceof HTMLElement ? opener : null;
     this.isOpen = true;
+    pushLayer(this.modal);
 
     if (this.inputMode) this._setInputMode(false, { focus: false });
     if (this.viewMode !== "day") this._setViewMode("day", { focus: false });
@@ -574,6 +579,7 @@ export class DatePicker {
     if (!this.isModal || this._destroyed || !this.isOpen) return this;
     if (revert) this._revert();
     this.isOpen = false;
+    popLayer(this.modal);
     this.modal.classList.remove(OPEN_CLASS);
     if (this.nativeDialog && this.modal.open) this.modal.close();
     this._syncToggles();
@@ -680,14 +686,6 @@ export class DatePicker {
     return this;
   }
 
-  get selectedDate() {
-    return this.value ? new Date(this.value) : null;
-  }
-
-  get confirmedDate() {
-    return this.committed ? new Date(this.committed) : null;
-  }
-
   /** @returns {Date|null} Fecha seleccionada (borrador). */
   get selectedDate() {
     return this.value ? new Date(this.value) : null;
@@ -738,6 +736,7 @@ export class DatePicker {
     }
 
     cancelFocusFrame(this);
+    popLayer(this.modal);
     this._unlockScroll();
 
     this.modal?.classList.remove(OPEN_CLASS);
@@ -1295,6 +1294,9 @@ export class DatePicker {
     }
     if (event.key === "Tab") {
       this._closeMenu({ focus: false });
+      /* El Tab nativo siga el orden DOM del menú ya cerrado; sin esto la
+         trampa global del modal lo intercepta en la fase de burbujeo. */
+      event.stopPropagation();
       return;
     }
     const items = [...menu.querySelectorAll(".m3-date-picker__menu-item")];
@@ -1508,6 +1510,7 @@ export class DatePicker {
   _onDialogClose() {
     if (this._destroyed || !this.isModal || !this.isOpen) return;
     this.isOpen = false;
+    popLayer(this.modal);
     this.modal.classList.remove(OPEN_CLASS);
     this._syncToggles();
     this._unlockScroll();
@@ -1577,7 +1580,15 @@ export class DatePicker {
   }
 
   _onDocumentKeyDown(event) {
-    if (this._destroyed || !this.isModal || !this.isOpen) return;
+    if (
+      this._destroyed ||
+      !this.isModal ||
+      !this.isOpen ||
+      event.defaultPrevented ||
+      !isTopLayer(this.modal)
+    ) {
+      return;
+    }
 
     if (event.key === "Escape") {
       if (this.viewMode !== "day") {

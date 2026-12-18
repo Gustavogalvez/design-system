@@ -29,7 +29,11 @@ export interface SnackbarOptions {
 export interface SnackbarEntry {
   /** Texto obligatorio de la snackbar. */
   message: string;
-  /** Etiqueta de la acción; requiere `onAction` para mostrarse. */
+  /**
+   * Etiqueta visible de la acción. Si se aporta y existe
+   * `.m3-snackbar__action`, el botón se muestra; sin `onAction`, pulsarlo solo
+   * cierra la snackbar.
+   */
   actionLabel?: string;
   /** Callback al pulsar la acción; recibe el evento de clic. */
   onAction?: (event: MouseEvent) => void;
@@ -43,7 +47,7 @@ export interface SnackbarEntry {
   closable?: boolean;
 }
 
-export class Snackbar {
+export interface Snackbar {
   readonly root: HTMLElement;
   readonly bar: Element;
   readonly isOpen: boolean;

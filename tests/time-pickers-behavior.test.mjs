@@ -782,3 +782,92 @@ test("periodo AM/PM con flechas/Home/End y autoAdvance con puntero enfoca el min
   assert.equal(numbers[2].tabIndex, -1);
   picker2.destroy();
 });
+
+test("time picker: setView scroll enfoca la columna activa y setValue actualiza el campo enfocado", () => {
+  const { root, doc } = makePicker({
+    withScroll: true,
+    withInput: true,
+    view: "scroll",
+    value: "10:45",
+  });
+  const picker = initTimePicker(root, { field: "minute" });
+  const toggle = root.querySelector("[data-m3-time-picker-toggle]");
+  const minuteInput = root.querySelector(
+    "[data-m3-time-picker-minute-input]",
+  );
+  const minuteList = root.querySelector(
+    '[data-m3-time-scroll-field="minute"] [data-m3-time-scroll-list]',
+  );
+  dispatch(toggle, "click");
+  assert.equal(picker.view, "input");
+  assert.equal(doc.activeElement, minuteInput);
+  dispatch(toggle, "click");
+  assert.equal(picker.view, "scroll");
+  assert.equal(doc.activeElement, minuteList);
+  picker.destroy();
+
+  const second = makePicker({
+    withScroll: false,
+    withInput: true,
+    view: "input",
+    value: "10:10",
+  });
+  const secondPicker = initTimePicker(second.root, {
+    view: "input",
+    field: "hour",
+  });
+  const hourInput = second.root.querySelector(
+    "[data-m3-time-picker-hour-input]",
+  );
+  const secondMinuteInput = second.root.querySelector(
+    "[data-m3-time-picker-minute-input]",
+  );
+  hourInput.focus();
+  secondPicker.setValue("14:45");
+  assert.equal(secondPicker.value, "14:45");
+  assert.equal(hourInput.value, "14");
+  assert.equal(secondMinuteInput.value, "45");
+  secondPicker.destroy();
+});
+
+test("time scroll: destroy restaura atributos declarativos del markup", () => {
+  const { root } = makePicker({
+    withScroll: true,
+    withInput: false,
+    view: "scroll",
+    value: "10:30",
+    scrollAttrs: { hour: { "aria-disabled": "true" } },
+  });
+  const picker = initTimePicker(root);
+  const field = root.querySelector('[data-m3-time-scroll-field="hour"]');
+  const list = field.querySelector("[data-m3-time-scroll-list]");
+  const original = {
+    role: list.getAttribute("role"),
+    label: list.getAttribute("aria-label"),
+    tab: list.getAttribute("tabindex"),
+    fieldDisabled: field.getAttribute("aria-disabled"),
+  };
+  assert.deepEqual(original, {
+    role: "listbox",
+    label: "Hora",
+    tab: "0",
+    fieldDisabled: "true",
+  });
+  picker.destroy();
+  assert.deepEqual(
+    {
+      role: list.getAttribute("role"),
+      label: list.getAttribute("aria-label"),
+      tab: list.getAttribute("tabindex"),
+      fieldDisabled: field.getAttribute("aria-disabled"),
+      listDisabled: list.getAttribute("aria-disabled"),
+    },
+    {
+      role: "listbox",
+      label: "Hora",
+      tab: "0",
+      fieldDisabled: "true",
+      listDisabled: null,
+    },
+  );
+});

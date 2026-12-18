@@ -501,6 +501,12 @@ test("behavior search: el status se limpia al cerrar, reabrir y con 0 resultados
     view.items = [];
     controller.open(null);
     assert.equal(status.textContent, "");
+    // La mutación hidden del propio view al abrir no anuncia "Sin resultados".
+    observers[0].callback([
+      { type: "attributes", target: view, attributeName: "hidden" },
+    ]);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.equal(status.textContent, "");
     // Las mutaciones del propio status no se reanuncian ni cambian el texto.
     observers[0].callback([{ target: status }]);
     await new Promise((resolve) => setTimeout(resolve, 5));

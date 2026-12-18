@@ -284,11 +284,11 @@ export function initTimePicker(root, options = {}) {
       );
     }
 
-    if (hourInput && syncInputs && doc.activeElement !== hourInput) {
+    if (hourInput && syncInputs) {
       hourInput.value = pad2(state.hours);
     }
 
-    if (minuteInput && syncInputs && doc.activeElement !== minuteInput) {
+    if (minuteInput && syncInputs) {
       minuteInput.value = m;
     }
 
@@ -461,9 +461,14 @@ export function initTimePicker(root, options = {}) {
     }
 
     if (hasScroll) {
-      scrollRoot
-        .querySelector("[data-m3-time-scroll-list]")
-        ?.focus({ preventScroll: true });
+      const fieldSelector =
+        field === "minute"
+          ? '[data-m3-time-scroll-field="minute"] [data-m3-time-scroll-list]'
+          : '[data-m3-time-scroll-field="hour"] [data-m3-time-scroll-list]';
+      (
+        scrollRoot.querySelector(fieldSelector) ??
+        scrollRoot.querySelector("[data-m3-time-scroll-list]")
+      )?.focus({ preventScroll: true });
       return;
     }
 

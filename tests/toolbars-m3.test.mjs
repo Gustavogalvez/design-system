@@ -69,6 +69,8 @@ test("los módulos públicos de behavior tienen declaración .d.ts y _shared dec
   assert.match(fabMenu, /readonly trigger: HTMLElement/);
   assert.match(fabMenu, /readonly list: HTMLElement/);
   const snackbar = await read("snackbar.d.ts");
+  assert.match(snackbar, /export interface Snackbar\s*\{/);
+  assert.doesNotMatch(snackbar, /export class Snackbar/);
   for (const token of [
     "interface SnackbarEntry",
     "interface SnackbarOptions",

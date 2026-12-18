@@ -97,4 +97,6 @@ test("previews demuestran las nuevas capacidades", () => {
   assert.match(tooltipPreview, /m3-tooltip__actions/);
   assert.match(tooltipPreview, /m3-tooltip--persistent/);
   assert.match(tooltipPreview, /aria-disabled="true"/);
+  assert.match(tooltipPreview, /richControllers/);
+  assert.match(tooltipPreview, /interactive\?\.hide\(\)/);
 });

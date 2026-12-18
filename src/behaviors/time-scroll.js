@@ -60,6 +60,14 @@ function buildField(doc, baseId, field, labels = {}) {
     labels?.[kind] ??
     field.getAttribute("data-label") ??
     (kind === "hour" ? "Hora" : "Minuto");
+  const original = {
+    listRole: list.getAttribute("role"),
+    listLabel: list.getAttribute("aria-label"),
+    listTabIndex: list.getAttribute("tabindex"),
+    listDisabled: list.getAttribute("aria-disabled"),
+    listActiveDescendant: list.getAttribute("aria-activedescendant"),
+    fieldDisabled: field.getAttribute("aria-disabled"),
+  };
   const disabled =
     field.getAttribute("aria-disabled") === "true" ||
     field.hasAttribute("data-disabled") ||
@@ -99,6 +107,7 @@ function buildField(doc, baseId, field, labels = {}) {
     list,
     options,
     disabled,
+    original,
     value: min,
     timer: 0,
     syncing: false,
@@ -346,12 +355,20 @@ export function initTimeScroll(root, options = {}) {
         }
         field.listeners = [];
         field.list.replaceChildren();
-        field.list.removeAttribute("role");
-        field.list.removeAttribute("aria-label");
-        field.list.removeAttribute("aria-activedescendant");
-        field.list.removeAttribute("aria-disabled");
-        field.list.removeAttribute("tabindex");
-        field.field.removeAttribute("aria-disabled");
+        const restoreAttr = (element, name, value) => {
+          if (value === null) element.removeAttribute(name);
+          else element.setAttribute(name, value);
+        };
+        restoreAttr(field.list, "role", field.original.listRole);
+        restoreAttr(field.list, "aria-label", field.original.listLabel);
+        restoreAttr(field.list, "tabindex", field.original.listTabIndex);
+        restoreAttr(field.list, "aria-disabled", field.original.listDisabled);
+        restoreAttr(
+          field.list,
+          "aria-activedescendant",
+          field.original.listActiveDescendant,
+        );
+        restoreAttr(field.field, "aria-disabled", field.original.fieldDisabled);
       }
       REGISTRY.delete(root);
     },

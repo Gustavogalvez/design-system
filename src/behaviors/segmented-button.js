@@ -90,6 +90,14 @@ function initSegmentedButton(root) {
   }
 
   function onKeydown(event) {
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
+      return;
+    }
     const current =
       event.target instanceof Element
         ? event.target.closest(SEGMENT_SELECTOR)

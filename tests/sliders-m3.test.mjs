@@ -527,6 +527,9 @@ test("sliders M3: behavior exporta API documentada y no exige DOM al importar", 
   assert.match(dts, /export function displayValue\(/);
   assert.match(dts, /export function spokenValue\(/);
   assert.match(dts, /export function stepSpec\(/);
+  assert.match(dts, /export interface SliderStepInput/);
+  assert.match(dts, /stepSpec\(input: SliderStepInput\)/);
+  assert.match(dts, /bigStep\(input: SliderStepInput\)/);
   assert.match(dts, /step\?:\s*number \| "any"/);
   assert.match(dts, /m3-slider__input--dragging/);
 });
@@ -1039,6 +1042,94 @@ test(
         `start=${anyResult.afterClick}`,
       );
       assert.deepEqual(anyResult.clamped, { start: 0.5, end: 0.5 });
+
+      // La etiqueta no mueve el rango y un fieldset disabled bloquea la pista.
+      const pointerChecks = await page.evaluate(async () => {
+        const { initSlider } = await import(
+          "/src/behaviors/slider.js?m3dom=label"
+        );
+        const host = document.createElement("div");
+        host.style.cssText =
+          "position:fixed;inset-block-start:0;inset-inline-start:0;z-index:9999;background:var(--md-sys-color-surface);padding:16px";
+        const makeRange = () => {
+          const root = document.createElement("div");
+          root.className = "m3-slider m3-slider--range";
+          root.style.inlineSize = "320px";
+          root.style.margin = "16px";
+          root.innerHTML = `<div class="m3-slider__head"><span class="m3-slider__label">Rango</span></div>
+            <div class="m3-slider__range">
+              <div class="m3-slider__track"></div>
+              <span class="m3-slider__ticks" aria-hidden="true"></span>
+              <div class="m3-slider__rail m3-slider__rail--start">
+                <input class="m3-slider__input m3-slider__input--start" type="range" min="0" max="100" step="1" value="30" aria-label="Mínimo">
+                <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__bubble" aria-hidden="true">30</span>
+              </div>
+              <div class="m3-slider__rail m3-slider__rail--end">
+                <input class="m3-slider__input m3-slider__input--end" type="range" min="0" max="100" step="1" value="70" aria-label="Máximo">
+                <span class="m3-slider__state" aria-hidden="true"></span>
+                <span class="m3-slider__bubble" aria-hidden="true">70</span>
+              </div>
+            </div>`;
+          return root;
+        };
+        const fire = (root, target, pointerId) => {
+          const track = root.querySelector(".m3-slider__track");
+          const rect = track.getBoundingClientRect();
+          const init = {
+            bubbles: true,
+            cancelable: true,
+            pointerType: "mouse",
+            button: 0,
+            pointerId,
+            clientX: rect.left + rect.width * 0.1,
+            clientY: rect.top + rect.height / 2,
+          };
+          target.dispatchEvent(new PointerEvent("pointerdown", init));
+          target.dispatchEvent(new PointerEvent("pointerup", init));
+        };
+
+        document.body.append(host);
+        const root = makeRange();
+        host.append(root);
+        const controller = initSlider(root);
+        const start = root.querySelector(".m3-slider__input--start");
+        const end = root.querySelector(".m3-slider__input--end");
+        let labelChanges = 0;
+        start.addEventListener("change", () => (labelChanges += 1));
+        fire(root, root.querySelector(".m3-slider__label"), 11);
+        const label = {
+          start: start.value,
+          end: end.value,
+          changes: labelChanges,
+        };
+        controller.destroy();
+
+        const fs = document.createElement("fieldset");
+        fs.disabled = true;
+        const root2 = makeRange();
+        fs.append(root2);
+        host.append(fs);
+        const controller2 = initSlider(root2);
+        const start2 = root2.querySelector(".m3-slider__input--start");
+        const end2 = root2.querySelector(".m3-slider__input--end");
+        let fsChanges = 0;
+        start2.addEventListener("change", () => (fsChanges += 1));
+        start2.addEventListener("input", () => (fsChanges += 1));
+        fire(root2, root2.querySelector(".m3-slider__track"), 12);
+        const fieldset = {
+          start: start2.value,
+          end: end2.value,
+          changes: fsChanges,
+        };
+        controller2.destroy();
+        host.remove();
+        return { label, fieldset };
+      });
+      assert.deepEqual(pointerChecks, {
+        label: { start: "30", end: "70", changes: 0 },
+        fieldset: { start: "30", end: "70", changes: 0 },
+      });
 
       // La burbuja crece con el texto al 200 % (sin desbordar la píldora).
       const bubble200 = await page.evaluate(() => {

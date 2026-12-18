@@ -1078,7 +1078,12 @@
 
       /* Rico interactivo y persistente: el behavior ya está en el módulo; aquí
          solo se demuestra una acción y el cierre desde la propia burbuja. */
-      initAllTooltips(document.querySelector("#rico-interactivo"));
+      const richControllers = initAllTooltips(
+        document.querySelector("#rico-interactivo"),
+      );
+      const interactive = richControllers.find(
+        (controller) => controller.anchor?.id === "interactive-anchor",
+      );
       document
         .querySelector("#rico-interactivo [data-tt-action]")
         ?.addEventListener("click", () => {
@@ -1088,8 +1093,9 @@
       document
         .querySelector("#rico-interactivo [data-tt-close]")
         ?.addEventListener("click", () => {
+          interactive?.hide();
           document.querySelector("#tt-interactive-status").textContent =
-            "Puedes cerrar la burbuja con Esc o saliendo de ella.";
+            "Burbuja cerrada; vuelve a abrirla con el disparador.";
         });
     </script>
       <script defer src="preview-a11y.js"></script>

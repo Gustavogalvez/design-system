@@ -20,6 +20,7 @@
 
 const SELECTOR = '[aria-disabled="true"]';
 const REGISTRY = new WeakMap();
+const OBSERVED_ROOTS = new WeakSet();
 let observer = null;
 
 function canFocus(element) {
@@ -56,32 +57,46 @@ function scan(scope) {
   scope.querySelectorAll(SELECTOR).forEach((element) => connect(element));
 }
 
-function ensureObserver() {
-  if (observer || typeof MutationObserver === "undefined") return;
-  if (typeof document === "undefined") return;
-  observer = new MutationObserver((records) => {
-    for (const record of records) {
-      if (record.type === "attributes") {
-        if (record.target.getAttribute("aria-disabled") === "true") {
-          connect(record.target);
-        } else {
-          disconnect(record.target);
-        }
-        continue;
-      }
-      for (const node of record.addedNodes) {
-        if (!(node instanceof Element)) continue;
-        if (node.matches(SELECTOR)) connect(node);
-        scan(node);
-      }
-    }
-  });
-  observer.observe(document.documentElement, {
+function observeRoot(scope) {
+  if (!observer || !scope) return;
+  const target =
+    typeof Document !== "undefined" && scope instanceof Document
+      ? scope.documentElement
+      : scope;
+  if (!target || OBSERVED_ROOTS.has(target)) return;
+  OBSERVED_ROOTS.add(target);
+  observer.observe(target, {
     subtree: true,
     childList: true,
     attributes: true,
     attributeFilter: ["aria-disabled"],
   });
+}
+
+function ensureObserver(scope) {
+  if (typeof MutationObserver === "undefined") return;
+  if (typeof document === "undefined") return;
+  if (!observer) {
+    observer = new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.type === "attributes") {
+          if (record.target.getAttribute("aria-disabled") === "true") {
+            connect(record.target);
+          } else {
+            disconnect(record.target);
+          }
+          continue;
+        }
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element)) continue;
+          if (node.matches(SELECTOR)) connect(node);
+          scan(node);
+        }
+      }
+    });
+  }
+  observeRoot(document);
+  observeRoot(scope);
 }
 
 /**
@@ -108,7 +123,7 @@ function initAllDisabled(scope) {
   if (root instanceof Element && root.matches(SELECTOR)) roots.push(root);
   roots.push(...root.querySelectorAll(SELECTOR));
   const controllers = roots.map((element) => connect(element)).filter(Boolean);
-  ensureObserver();
+  ensureObserver(root);
   return controllers;
 }
 

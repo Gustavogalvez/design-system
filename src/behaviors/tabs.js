@@ -58,7 +58,13 @@ function ownedTabs(tablist) {
 
 function panelFor(tab) {
   const id = tab.getAttribute("aria-controls");
-  return id ? tab.ownerDocument.getElementById(id) : null;
+  if (!id) return null;
+  const rootNode = typeof tab.getRootNode === "function" ? tab.getRootNode() : null;
+  if (rootNode && typeof rootNode.getElementById === "function") {
+    const scoped = rootNode.getElementById(id);
+    if (scoped) return scoped;
+  }
+  return tab.ownerDocument?.getElementById?.(id) ?? null;
 }
 
 function enabledTabs(tablist) {

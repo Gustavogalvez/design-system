@@ -147,6 +147,15 @@ test("DOM: drawer dismissible abre/cierra, sincroniza ARIA/inert y destroy-reini
     );
     const afterInsideEscape = snapshot();
 
+    // close({restoreFocus:false}) no mueve el foco al toggle.
+    toggle.click();
+    root.querySelector(".m3-navigation-drawer__item").focus();
+    drawer.close({ restoreFocus: false });
+    const afterNoRestore = {
+      open: drawer.isOpen,
+      focusOnToggle: document.activeElement === toggle,
+    };
+
     // destroy() de un dismissible inicialmente abierto restaura estado y ARIA.
     toggle.click();
     drawer.destroy();
@@ -166,7 +175,7 @@ test("DOM: drawer dismissible abre/cierra, sincroniza ARIA/inert y destroy-reini
     };
     const all = initNavigationDrawers();
     reinstanced.destroy();
-    return { initial, closed, afterOutsideEscape, afterInsideEscape, destroyed, reinit, all: all.length };
+    return { initial, closed, afterOutsideEscape, afterInsideEscape, afterNoRestore, destroyed, reinit, all: all.length };
   });
 
   assert.deepEqual(state.initial, {
@@ -188,6 +197,10 @@ test("DOM: drawer dismissible abre/cierra, sincroniza ARIA/inert y destroy-reini
   assert.equal(state.afterOutsideEscape.open, false);
   assert.equal(state.afterInsideEscape.open, false);
   assert.equal(state.afterInsideEscape.focusOnToggle, true);
+  assert.deepEqual(state.afterNoRestore, {
+    open: false,
+    focusOnToggle: false,
+  });
   assert.deepEqual(state.destroyed, {
     closed: false,
     inert: false,

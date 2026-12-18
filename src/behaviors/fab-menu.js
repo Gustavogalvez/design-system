@@ -54,6 +54,22 @@ function isDisabled(item) {
   return item.disabled || item.getAttribute("aria-disabled") === "true";
 }
 
+/** Texto normalizado del ítem excluyendo iconos decorativos (`aria-hidden`). */
+function itemValue(item) {
+  if (item.dataset?.value !== undefined) return item.dataset.value;
+  const label = item.querySelector?.(".m3-fab-menu__label");
+  if (label) return label.textContent.trim().replace(/\s+/g, " ");
+  let text = item.textContent ?? "";
+  if (typeof item.cloneNode === "function") {
+    const clone = item.cloneNode(true);
+    clone.querySelectorAll?.('[aria-hidden="true"]').forEach((node) =>
+      node.remove(),
+    );
+    text = clone.textContent ?? "";
+  }
+  return text.trim().replace(/\s+/g, " ");
+}
+
 export class FabMenu {
   /**
    * @param {HTMLElement} root Contenedor con `data-fab-menu`.
@@ -275,8 +291,7 @@ export class FabMenu {
 
     if (item) {
       detail.item = item;
-      detail.value =
-        item.dataset.value ?? item.textContent.trim().replace(/\s+/g, " ");
+      detail.value = itemValue(item);
     }
 
     this.root.dispatchEvent(

@@ -47,7 +47,7 @@ y versionado [SemVer](https://semver.org/lang/es/).
   - **Navigation bar y Bottom app bar**: geometría flexible 64/80 px, pistas
     horizontales centradas de hasta 120 px, truncado y badge, foco/contraste,
     behaviors `navigation-bar.js` (flechas/Home/End/RTL/scroll) y
-    `bottom-app-bar.js` (`--scroll-hide` con `data-m3-navigation-bar-scroll`).
+    `bottom-app-bar.js` (`--scroll-hide` con `data-m3-bottom-app-bar-scroll`).
   - **Tabs**: indicador primario mínimo 24 px centrado real, badge en línea,
     secundario de 2 px, alturas 48/64, tablists anidados independientes y
     swipe táctil opt-in en paneles propios.
@@ -86,12 +86,12 @@ y versionado [SemVer](https://semver.org/lang/es/).
     `initialFocus`, safe areas, alto disponible con volteo/scroll, oculto sin
     tope 0 y `destroy()`.
 - Behaviors `navigation-bar.js`, `bottom-app-bar.js` y `slider.js` (26 módulos
-  públicos, 22 con auto-init); declaraciones de 25 módulos públicos.
+  públicos, 22 con auto-init); declaraciones de 26 módulos públicos.
 - Preview de la portada actualizada a 26 behaviors.
 
 ### Cambiado
 
-- Presupuestos de tamaño revisados tras el refinamiento, con ~6 % de margen
+- Presupuestos de tamaño revisados tras el refinamiento, con ~3–7 % de margen
   sobre lo medido: CSS ≤ 240 KiB gzip, JS ≤ 116 KiB, tarball npm ≤ 450 KiB y
   tamaño desempaquetado ≤ 1,75 MiB (`scripts/size-budget.mjs`).
 - Snapshots `chromium-visual` regenerados para los cambios de CSS/previews.
@@ -148,13 +148,29 @@ y versionado [SemVer](https://semver.org/lang/es/).
     (toolbars/FAB, snackbar, chips, slider, navigation bar, text fields,
     sheets, tabs, time picker, app bar) y la referencia de línea de
     `foundations/designing/flow.md`.
+  - Segunda ronda adversaria previa al merge: slider de rango solo responde
+    dentro de `.m3-slider__range` y respeta `:disabled` de `fieldset`;
+    `isTopLayer` ignora `<dialog>`/popover que contiene al menú (FAB menu
+    dentro de diálogo modal); button-group/segmented ignoran Alt/Ctrl/Meta;
+    `ButtonGroup.destroy()` idempotente; `fab-menu:select` excluye iconos
+    `aria-hidden`; listas segmentadas excluyen deshabilitados del roving y del
+    clic; la trampa de Tab no secuestra la snackbar enfocada; `snackbar.d.ts`
+    declara `interface Snackbar`; `navigation-bar` conserva `scrollLeft` al
+    reseleccionar y ambas barras nacen con foco pineado; tabs resuelve paneles
+    en `ShadowRoot`; `disabled` observa el ámbito recibido; date picker
+    fallback coordina la pila de overlays; time picker enfoca la columna
+    activa y sincroniza el input enfocado; time scroll restaura atributos
+    declarativos; drawer dismissible respeta `restoreFocus:false`; el buscador
+    no anuncia «Sin resultados» al abrir; `slider.d.ts` usa `SliderStepInput`;
+    preview del tooltip cierra la burbuja; `CHANGELOG` corrige atributo de
+    bottom app bar y recuento de declaraciones.
 
 ### Verificación
 
-- `npm test` → 485/485; `npm run test:ci` → 631 pasan, 4 omitidos (635);
+- `npm test` → 494/494; `npm run test:ci` → 631 pasan, 4 omitidos (635);
   `npm run test:visual` → 15 capturas + 284 Chromium (299); `lint:js`,
   `lint:css`, `validate:html` (9 warnings) y `size` (CSS 224,1/240 KiB ·
-  JS 111,8/116 KiB · npm 436,8/450 KiB · 1693,8/1792 KiB · 113 ficheros) en
+  JS 113,0/116 KiB · npm 438,5/450 KiB · 1699,9/1792 KiB · 113 ficheros) en
   verde; guías de `design-system-docs/components/` sincronizadas.
 
 ## 0.23.0 — 2026-12-17

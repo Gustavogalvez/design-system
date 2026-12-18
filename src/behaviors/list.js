@@ -30,11 +30,23 @@ const ROVING_ITEM_SELECTOR =
 const views = new WeakMap();
 const rovingViews = new WeakMap();
 
-function items(group) {
-  return [...group.querySelectorAll(ITEM_SELECTOR)].filter(
-    (item) =>
-      !item.disabled && item.getAttribute("aria-disabled") !== "true",
+function allItems(group) {
+  return [...group.querySelectorAll(ITEM_SELECTOR)];
+}
+
+function isItemDisabled(item) {
+  const row = item.closest(".m3-list__item");
+  return (
+    item.disabled === true ||
+    item.hasAttribute("disabled") ||
+    item.getAttribute("aria-disabled") === "true" ||
+    row?.classList.contains("m3-list__item--disabled") === true ||
+    row?.getAttribute("aria-disabled") === "true"
   );
+}
+
+function items(group) {
+  return allItems(group).filter((item) => !isItemDisabled(item));
 }
 
 /**
@@ -71,8 +83,9 @@ export function selectionChanges(items, index) {
 }
 
 function rove(group, active) {
-  for (const item of items(group)) {
-    item.tabIndex = item === active ? 0 : -1;
+  for (const item of allItems(group)) {
+    item.tabIndex =
+      item === active && !isItemDisabled(item) ? 0 : -1;
   }
 }
 
@@ -112,7 +125,7 @@ function initList(group, { rtl = null } = {}) {
   if (views.has(group)) return views.get(group);
 
   const initial = new Map(
-    items(group).map((item) => [item, item.getAttribute("tabindex")]),
+    allItems(group).map((item) => [item, item.getAttribute("tabindex")]),
   );
   const roving =
     group.getAttribute("role") !== "group";
@@ -158,10 +171,7 @@ function initList(group, { rtl = null } = {}) {
         ? event.target.closest(ITEM_SELECTOR)
         : null;
     if (!item || !group.contains(item)) return;
-    if (
-      item.hasAttribute("disabled") ||
-      item.getAttribute("aria-disabled") === "true"
-    ) {
+    if (!allItems(group).includes(item) || isItemDisabled(item)) {
       return;
     }
     const list = items(group);

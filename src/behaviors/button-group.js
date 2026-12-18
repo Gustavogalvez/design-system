@@ -571,10 +571,14 @@ class RovingController {
 
   onKeyDown(event) {
     if (
-      event.key !== "ArrowLeft" &&
-      event.key !== "ArrowRight" &&
-      event.key !== "Home" &&
-      event.key !== "End"
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      (event.key !== "ArrowLeft" &&
+        event.key !== "ArrowRight" &&
+        event.key !== "Home" &&
+        event.key !== "End")
     ) {
       return;
     }
@@ -723,6 +727,7 @@ export class ButtonGroup {
     }
 
     this.root = root;
+    this.destroyed = false;
     const mode =
       root.dataset.select === "single"
         ? "single"
@@ -746,6 +751,8 @@ export class ButtonGroup {
   }
 
   destroy() {
+    if (this.destroyed) return true;
+    this.destroyed = true;
     this.autoLines?.destroy();
     this.roving?.destroy();
     this.press?.destroy();

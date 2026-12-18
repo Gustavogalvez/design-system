@@ -187,15 +187,28 @@ export function popLayer(root) {
 export function isTopLayer(root) {
   if (!root || root.nodeType !== 1) return false;
   const doc = root.ownerDocument;
+  /* Reúne los elementos en el top layer nativo. Un `<dialog>` modal o un
+     popover que contiene a `root` (p. ej. un FAB menu dentro de un diálogo)
+     no está por encima suyo: solo bloquea una capa superior ajena. */
+  let topLayers;
   try {
-    if (doc.querySelector("dialog:modal")) return false;
+    topLayers = [...doc.querySelectorAll("dialog:modal, :popover-open")];
   } catch {
-    /* Navegador sin :modal: las capas de behaviors se coordinan por pila. */
+    topLayers = [];
+    try {
+      topLayers.push(...doc.querySelectorAll("dialog:modal"));
+    } catch {
+      /* Navegador sin :modal: las capas de behaviors se coordinan por pila. */
+    }
+    try {
+      topLayers.push(...doc.querySelectorAll(":popover-open"));
+    } catch {
+      /* Navegador sin :popover-open. */
+    }
   }
-  try {
-    if (doc.querySelector(":popover-open")) return false;
-  } catch {
-    /* Navegador sin :popover-open. */
+  for (const top of topLayers) {
+    if (top === root || top.contains(root)) continue;
+    return false;
   }
   const stack = LAYERS.get(doc);
   if (!stack || stack.length === 0) return true;
@@ -300,6 +313,17 @@ export function trapTab(container, event, { scrollIntoView = false } = {}) {
   const list = focusable(container).filter((el) => el.tabIndex >= 0);
   const doc = container.ownerDocument;
   const active = doc ? doc.activeElement : null;
+
+  /* La región de snackbar queda fuera del `inert` del fondo y se opera por
+     encima del modal: su recorrido de Tab no debe ser secuestrado por la
+     trampa de la hoja. */
+  if (
+    active &&
+    typeof active.closest === "function" &&
+    active.closest(".m3-snackbar-region")
+  ) {
+    return;
+  }
 
   if (list.length === 0) {
     event.preventDefault();

@@ -233,7 +233,9 @@ export class NavigationDrawer {
       opener.focus({ preventScroll: true });
     } else if (this.dialog.contains(document.activeElement)) {
       if (this.isDismissible) {
-        this._dismissibleToggles()[0]?.focus({ preventScroll: true });
+        if (restoreFocus) {
+          this._dismissibleToggles()[0]?.focus({ preventScroll: true });
+        }
       } else {
         document.activeElement.blur();
       }

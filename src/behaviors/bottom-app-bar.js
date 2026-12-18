@@ -97,7 +97,10 @@ export function initBottomAppBar(root, options = {}) {
     options.hideOnScroll ?? root.classList.contains(SCROLL_HIDE_CLASS);
 
   let hidden = false;
-  let pinned = false;
+  let pinned = Boolean(
+    root.ownerDocument?.activeElement &&
+      root.contains(root.ownerDocument.activeElement),
+  );
   let lastY = readScroll(scrollContainer);
 
   function setHidden(next) {

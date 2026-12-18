@@ -426,6 +426,56 @@ test(
       assert.match(result.ar.snapshot.monthLabel, /^الشهر: /);
       assert.equal(result.ymd.snapshot.placeholder, "yyyy/mm/dd");
       assert.equal(result.ymd.snapshot.hint, "Formato: yyyy/mm/dd");
+
+      const fallback = await page.evaluate(async () => {
+        const layer = document.getElementById("dp-live-layer");
+        const wrap = document.createElement("div");
+        wrap.className = "m3-date-picker-modal";
+        wrap.setAttribute("data-date-picker-modal", "");
+        wrap.innerHTML =
+          `<div class="m3-date-picker-modal__scrim" data-date-picker-scrim aria-hidden="true"></div>` +
+          layer
+            .querySelector("[data-date-picker]")
+            .outerHTML.replaceAll("dp-live", "dp-fallback");
+        document.body.append(wrap);
+        const root = wrap.querySelector("[data-date-picker]");
+        const { initDatePicker } = await import(
+          "/src/behaviors/date-picker.js"
+        );
+        const { pushLayer, popLayer } = await import(
+          "/src/behaviors/_shared.js"
+        );
+        const picker = initDatePicker(root);
+        picker.open();
+        const above = document.createElement("div");
+        document.body.append(above);
+        pushLayer(above);
+        document.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Escape",
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        const underLayer = { open: picker.isOpen };
+        popLayer(above);
+        document.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Escape",
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        const after = { open: picker.isOpen };
+        picker.destroy();
+        above.remove();
+        wrap.remove();
+        return { underLayer, after };
+      });
+      assert.deepEqual(fallback, {
+        underLayer: { open: true },
+        after: { open: false },
+      });
     } finally {
       await browser.close();
     }

@@ -253,6 +253,17 @@ class SearchController {
     if (typeof MutationObserver === "function") {
       this._statusObserver = new MutationObserver((records) => {
         if (this._destroyed || !this.isOpen) return;
+        /* El propio `view` al mostrarse/ocultarse no es un cambio de
+           resultados: al abrir con 0 ítems el contrato es status vacío. */
+        const onlyViewVisibility = records.every(
+          (record) =>
+            record.type === "attributes" &&
+            record.target === this.view &&
+            ["hidden", "aria-hidden", "style", "class"].includes(
+              record.attributeName,
+            ),
+        );
+        if (onlyViewVisibility) return;
         const onlyStatus = records.every((record) => {
           const target = record.target;
           return (

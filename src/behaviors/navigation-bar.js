@@ -148,7 +148,10 @@ export function initNavigationBar(root, options = {}) {
     options.hideOnScroll ?? root.classList.contains(SCROLL_HIDE_CLASS);
 
   let hidden = false;
-  let pinned = false;
+  let pinned = Boolean(
+    root.ownerDocument?.activeElement &&
+      root.contains(root.ownerDocument.activeElement),
+  );
   let lastY = readScroll(scrollContainer);
 
   function setHidden(next) {
@@ -161,7 +164,11 @@ export function initNavigationBar(root, options = {}) {
     const behavior = prefersReducedMotion() ? "auto" : "smooth";
     const target = scrollContainer ?? window;
     if (typeof target.scrollTo === "function") {
-      target.scrollTo({ top: 0, left: target.scrollX ?? 0, behavior });
+      const left =
+        typeof target.scrollX === "number"
+          ? target.scrollX
+          : (target.scrollLeft ?? 0);
+      target.scrollTo({ top: 0, left, behavior });
     } else if (scrollContainer) {
       scrollContainer.scrollTop = 0;
     } else {

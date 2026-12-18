@@ -449,10 +449,14 @@ function initSlider(root) {
 
   function onPointerDown(event) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    const range = root.querySelector(".m3-slider__range");
+    if (!range || !(event.target instanceof Node) || !range.contains(event.target)) {
+      return;
+    }
     if (event.target instanceof Element && event.target.closest("input")) {
       return;
     }
-    if (start.disabled || end.disabled) return;
+    if (start.matches(":disabled") || end.matches(":disabled")) return;
     const track = root.querySelector(".m3-slider__track");
     if (!track) return;
 

@@ -696,3 +696,123 @@ test("DOM: segmented foco secondary y estilos computados de aria-disabled", asyn
   assert.equal(result.disabled.cursor, "not-allowed");
   assert.equal(result.ariaDisabled.cursor, "not-allowed");
 });
+
+test("DOM: modificadores de teclado no mueven button group ni segmented", async (t) => {
+  const page = await openFixture(
+    t,
+    `<div id="bg" class="m3-button-group m3-button-group--connected"
+           role="group" aria-label="Acciones" data-m3-button-group data-select="single">
+        <button class="m3-button m3-button--tonal" type="button" aria-pressed="true" id="bg-a">A</button>
+        <button class="m3-button m3-button--tonal" type="button" aria-pressed="false" id="bg-b">B</button>
+      </div>
+      <div id="seg" class="m3-segmented-button" role="group" aria-label="Vista">
+        <button class="m3-segmented-button__segment" type="button" aria-pressed="true" id="seg-x">X</button>
+        <button class="m3-segmented-button__segment" type="button" aria-pressed="false" id="seg-y">Y</button>
+      </div>`,
+  );
+  const result = await page.evaluate(async () => {
+    const { initButtonGroup } = await import(
+      "/src/behaviors/button-group.js?m3dom=mods"
+    );
+    const { initSegmentedButton } = await import(
+      "/src/behaviors/segmented-button.js?m3dom=mods"
+    );
+    const bg = document.getElementById("bg");
+    const seg = document.getElementById("seg");
+    const bgController = initButtonGroup(bg);
+    const segController = initSegmentedButton(seg);
+    const fire = (target, key, mods = {}) => {
+      const event = new KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...mods,
+      });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    document.getElementById("bg-a").focus();
+    const bgAlt = {
+      prevented: fire(document.getElementById("bg-a"), "ArrowRight", {
+        altKey: true,
+      }),
+      active: document.activeElement?.id,
+    };
+    const bgCtrl = {
+      prevented: fire(document.getElementById("bg-a"), "Home", {
+        ctrlKey: true,
+      }),
+      active: document.activeElement?.id,
+    };
+    const bgNormal = fire(document.getElementById("bg-a"), "ArrowRight");
+    const afterNormal = document.activeElement?.id;
+    document.getElementById("seg-x").focus();
+    const segCtrl = {
+      prevented: fire(document.getElementById("seg-x"), "End", {
+        ctrlKey: true,
+      }),
+      active: document.activeElement?.id,
+    };
+    const segMeta = {
+      prevented: fire(document.getElementById("seg-x"), "ArrowRight", {
+        metaKey: true,
+      }),
+      active: document.activeElement?.id,
+    };
+    const segNormal = fire(document.getElementById("seg-x"), "End");
+    const segAfterNormal = document.activeElement?.id;
+    bgController.destroy();
+    segController.destroy();
+    return {
+      bgAlt,
+      bgCtrl,
+      bgNormal,
+      afterNormal,
+      segCtrl,
+      segMeta,
+      segNormal,
+      segAfterNormal,
+    };
+  });
+  assert.deepEqual(result, {
+    bgAlt: { prevented: false, active: "bg-a" },
+    bgCtrl: { prevented: false, active: "bg-a" },
+    bgNormal: true,
+    afterNormal: "bg-b",
+    segCtrl: { prevented: false, active: "seg-x" },
+    segMeta: { prevented: false, active: "seg-x" },
+    segNormal: true,
+    segAfterNormal: "seg-y",
+  });
+});
+
+test("DOM: ButtonGroup.destroy es idempotente y conserva clases de auto-lines originales", async (t) => {
+  const page = await openFixture(
+    t,
+    `<div id="bg-lines" class="m3-button-group m3-button-group--connected"
+           role="group" aria-label="Líneas" data-m3-button-group data-auto-lines>
+        <button class="m3-button m3-button--tonal m3-button-group__item--line-start" type="button">A</button>
+        <button class="m3-button m3-button--tonal" type="button">B</button>
+        <button class="m3-button m3-button--tonal m3-button-group__item--line-end" type="button">C</button>
+      </div>`,
+  );
+  const result = await page.evaluate(async () => {
+    const { initButtonGroup } = await import(
+      "/src/behaviors/button-group.js?m3dom=dbl"
+    );
+    const root = document.getElementById("bg-lines");
+    const controller = initButtonGroup(root);
+    controller.destroy();
+    controller.destroy();
+    const buttons = [...root.querySelectorAll(":scope > .m3-button")];
+    return buttons.map((button) => ({
+      start: button.classList.contains("m3-button-group__item--line-start"),
+      end: button.classList.contains("m3-button-group__item--line-end"),
+    }));
+  });
+  assert.deepEqual(result, [
+    { start: true, end: false },
+    { start: false, end: false },
+    { start: false, end: true },
+  ]);
+});
