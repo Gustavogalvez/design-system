@@ -11,6 +11,8 @@ export interface DialogController {
   readonly body: Element;
   /** `true` mientras el cuerpo desborda y mantiene los atributos. */
   readonly isScrollable: boolean;
+  /** `true` mientras el cuerpo tiene `scrollTop > 0`. */
+  readonly isScrolled: boolean;
   /** Vuelve a medir el cuerpo (tras cambiar el contenido). */
   refresh(): void;
   destroy(): void;
