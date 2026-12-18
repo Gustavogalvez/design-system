@@ -979,6 +979,169 @@
             </p>
           </div>
         </section>
+
+        <section class="demo" id="demo-vibrant">
+          <div class="demo__head">
+            <h2 class="m3-type-title-medium">Vibrante</h2>
+            <p class="m3-type-body-medium">
+              <code>.m3-menu--vibrant</code>: superficie
+              <code>tertiary-container</code> y selección
+              <code>tertiary</code> / <code>on-tertiary</code>.
+            </p>
+          </div>
+          <div class="demo__stage">
+            <div class="m3-menu-anchor">
+              <button
+                class="m3-menu__trigger m3-button m3-button--filled"
+                type="button"
+                data-m3-menu-trigger
+                data-demo-open
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-vibrante"
+              >
+                <span class="m3-button__label">Vibrante</span>
+              </button>
+
+              <div
+                class="m3-menu m3-menu--vibrant m3-menu--selectable"
+                id="menu-vibrante"
+                role="menu"
+                popover="manual"
+                data-m3-menu-select="single"
+                aria-label="Acento vibrante"
+              >
+                <div
+                  class="m3-menu__group"
+                  role="group"
+                  aria-labelledby="menu-vibrante-grupo"
+                >
+                  <div class="m3-menu__header" id="menu-vibrante-grupo">
+                    Acento
+                  </div>
+                  <button
+                    class="m3-menu__item"
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked="true"
+                  >
+                    <span class="m3-menu__leading">
+                      <span class="m3-menu__check">
+                        <span class="m3-icon" aria-hidden="true">check</span>
+                      </span>
+                    </span>
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Primario</span>
+                    </span>
+                  </button>
+                  <button
+                    class="m3-menu__item"
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked="false"
+                  >
+                    <span class="m3-menu__leading">
+                      <span class="m3-menu__check">
+                        <span class="m3-icon" aria-hidden="true">check</span>
+                      </span>
+                    </span>
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Secundario</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p class="demo__state" id="vibrante-estado" aria-live="polite">
+              Acento seleccionado: Primario.
+            </p>
+          </div>
+        </section>
+
+        <section class="demo" id="demo-gap">
+          <div class="demo__head">
+            <h2 class="m3-type-title-medium">Grupos con gap</h2>
+            <p class="m3-type-body-medium">
+              <code>.m3-menu__gap</code> separa grupos sin recibir foco; no se
+              usa en menús con scroll.
+            </p>
+          </div>
+          <div class="demo__stage">
+            <div class="m3-menu-anchor">
+              <button
+                class="m3-menu__trigger m3-button m3-button--tonal"
+                type="button"
+                data-m3-menu-trigger
+                data-demo-open
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="menu-gap"
+              >
+                <span class="m3-button__label">Grupos</span>
+              </button>
+
+              <div
+                class="m3-menu"
+                id="menu-gap"
+                role="menu"
+                popover="manual"
+                aria-label="Acciones agrupadas con gap"
+              >
+                <div
+                  class="m3-menu__group"
+                  role="group"
+                  aria-labelledby="menu-gap-doc"
+                >
+                  <div class="m3-menu__header" id="menu-gap-doc">
+                    Documento
+                  </div>
+                  <button class="m3-menu__item" type="button" role="menuitem">
+                    <span class="m3-menu__leading">
+                      <span class="m3-icon" aria-hidden="true">folder_open</span>
+                    </span>
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Abrir</span>
+                    </span>
+                  </button>
+                  <button class="m3-menu__item" type="button" role="menuitem">
+                    <span class="m3-menu__leading">
+                      <span class="m3-icon" aria-hidden="true">edit</span>
+                    </span>
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Renombrar</span>
+                    </span>
+                  </button>
+                </div>
+
+                <div class="m3-menu__gap" aria-hidden="true"></div>
+
+                <div
+                  class="m3-menu__group"
+                  role="group"
+                  aria-labelledby="menu-gap-peligro"
+                >
+                  <div class="m3-menu__header" id="menu-gap-peligro">
+                    Peligro
+                  </div>
+                  <button class="m3-menu__item" type="button" role="menuitem">
+                    <span class="m3-menu__leading">
+                      <span class="m3-icon" aria-hidden="true">delete</span>
+                    </span>
+                    <span class="m3-menu__text">
+                      <span class="m3-menu__label">Mover a la papelera</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p class="demo__state">
+              El gap es decorativo; los encabezados y divisores tampoco reciben
+              foco.
+            </p>
+          </div>
+        </section>
       </div>
 
       <section class="wide">
@@ -1076,13 +1239,18 @@
             <code>label-medium</code> a <code>label-large</code>, como el kit.
           </p>
           <p>
-            <strong>Selección y tema:</strong> el paquete no publica el tema
-            <em>vibrant</em> como variante separada; el ítem seleccionado usa
-            <code>tertiary-container</code> y <code>on-tertiary-container</code>
-            con su check. El submenú sigue la guía del kit (anidado, con la
-            flecha <code>chevron_right</code> como señal) y lo resuelve
-            <code>behaviors/menu.js</code>: cada nivel es un menú independiente
-            que abre con flecha hacia el final del eje.
+            <strong>Selección y tema:</strong> el ítem seleccionado cambia a
+            radio 8 (<code>corner-small</code>) con morph espacial, fondo
+            <code>tertiary-container</code> y check. La variante
+            <code>.m3-menu--vibrant</code> usa
+            <code>tertiary-container</code> / <code>on-tertiary-container</code>
+            y selección <code>tertiary</code> / <code>on-tertiary</code>.
+            <code>.m3-menu__gap</code> separa grupos con los tokens
+            <code>Menu gap</code> y <code>Menu group padding</code> de 2 dp; el
+            divisor sigue siendo la opción web con scroll. El submenú sigue la
+            guía del kit (anidado, con la flecha <code>chevron_right</code> como
+            señal) y lo resuelve <code>behaviors/menu.js</code>: cada nivel es un
+            menú independiente que abre con flecha hacia el final del eje.
           </p>
         </div>
       </section>
@@ -1144,6 +1312,12 @@
       orden?.addEventListener("m3-menu-select", (event) => {
         ordenValor.textContent = event.detail.value;
         ordenEstado.textContent = `Orden actual: ${event.detail.value}.`;
+      });
+
+      const vibrante = document.querySelector("#menu-vibrante");
+      const vibranteEstado = document.querySelector("#vibrante-estado");
+      vibrante?.addEventListener("m3-menu-select", (event) => {
+        vibranteEstado.textContent = `Acento seleccionado: ${event.detail.value}.`;
       });
     </script>
       <script defer src="preview-a11y.js"></script>
