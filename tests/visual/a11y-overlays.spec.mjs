@@ -220,7 +220,9 @@ test("búsqueda: foco en el campo, axe, Escape y retorno", async ({ page }, test
     const search = initAllSearches(document).find(
       (candidate) => candidate.view.id === "search-modal",
     );
-    const opener = document.querySelector('[data-m3-search-open="search-modal"]');
+    const opener = document.querySelector(
+      'button[data-m3-search-open="search-modal"]',
+    );
     window.__busqueda = search;
     window.__busquedaOpener = opener;
     search.open(opener);

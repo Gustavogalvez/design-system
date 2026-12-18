@@ -64,7 +64,7 @@ test("time scroll actualiza valor, selección y periodo", async ({ page }) => {
   await expect(root).toHaveAttribute("data-value", "03:30");
 
   await root
-    .locator('[data-m3-time-picker-period-button="PM"]')
+    .locator('[data-m3-time-picker-period-button="PM"]:visible')
     .click();
   await expect(root).toHaveAttribute("data-value", "15:30");
   await expect(
