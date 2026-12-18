@@ -147,6 +147,9 @@
      sobrescribirlo a 0 si ya aporta el margen. */
   padding-inline: var(--m3-progress-inset);
   box-sizing: border-box;
+  /* Como ítem flex/grid puede encogerse al ancho disponible sin fijar su
+     min-content (el lineal ocupa el 100 % del contenedor y se adapta). */
+  min-inline-size: 0;
 }
 
 .m3-progress:dir(rtl) {
@@ -805,8 +808,8 @@
  * fijo que pulsa en opacidad. El pulso dura 1.5 ciclos (decisión propia) para
  * que sea lento y no parezca un parpadeo. No se anuncia ningún porcentaje.
  * Misma receta que Loading indicator (arco fijo, opacidad 0.75–1, ease-in-out,
- * 1.5 ciclos), pero cada componente conserva su ritmo: aquí 3 s y allí 2,25 s,
- * porque el ciclo base difiere (2 s de barrido frente a 1,5 s de giro). */
+ * 1.5 ciclos), pero cada componente conserva su ritmo: aquí 3 s (2 s × 1,5) y
+ * allí 4,2 s (2,8 s × 1,5), porque el ciclo base difiere. */
 @media (prefers-reduced-motion: reduce) {
   /* En tres reglas y no en una agrupada: un selector inválido para el motor
    * (::-moz-progress-bar en Chromium) invalida **todo** el grupo, y el valor
