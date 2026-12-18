@@ -10,6 +10,11 @@ export interface TabsOptions {
    * Enter/Espacio; `automatic` selecciona al enfocar.
    */
   readonly activation?: "manual" | "automatic";
+  /**
+   * Activa el gesto horizontal táctil/lápiz sobre los paneles para cambiar de
+   * pestaña (sin bucle en los extremos). Por defecto `false`.
+   */
+  readonly swipe?: boolean;
 }
 
 export interface TabSelectOptions {

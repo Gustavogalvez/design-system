@@ -15,13 +15,18 @@
  *   <div class="m3-tabs__panel" role="tabpanel" id="p1" aria-labelledby="t1">…</div>
  *
  * API:
- *   initTabs(root, { activation }) → controlador
- *   initAllTabs(scope)              → controladores de [data-m3-tabs]
+ *   initTabs(root, { activation, swipe }) → controlador
+ *   initAllTabs(scope, options)            → controladores de [data-m3-tabs]
  *
  * `activation`:
  *   'manual'    (por defecto) las flechas mueven el foco; Enter o Espacio
  *               seleccionan. Es lo que describe M3 («Space/Enter activa»).
  *   'automatic' las flechas enfocan y seleccionan a la vez (patrón APG).
+ *
+ * `swipe` (por defecto `false`): gesto horizontal táctil/lápiz sobre los
+ * paneles para pasar a la pestaña anterior/siguiente, sin bucle en los
+ * extremos. Se desactiva por defecto para no chocar con otros deslizables del
+ * contenido; al activarlo añade `m3-tabs--swipe` al contenedor `.m3-tabs`.
  *
  * Evento: `m3-tab-change` en el tablist, burbujea.
  *   detail = { tab, panel, previousTab, previousPanel }
@@ -32,11 +37,23 @@
 const REGISTRY = new WeakMap();
 const SCROLL_START_CLASS = "m3-tabs--scroll-start";
 const SCROLL_END_CLASS = "m3-tabs--scroll-end";
+const SWIPE_CLASS = "m3-tabs--swipe";
+const SWIPE_IGNORE_SELECTOR =
+  "a, button, input, textarea, select, option, [role='button'], [role='tab'], [contenteditable='true'], [data-m3-swipe-ignore]";
+const SWIPE_DISTANCE = 48; /* px mínimos para cambiar de pestaña */
+const SWIPE_SLOP = 10; /* px para decidir si el gesto es horizontal */
 
 function findTablist(root) {
   if (!root || typeof root.querySelector !== "function") return null;
   if (root.getAttribute?.("role") === "tablist") return root;
   return root.querySelector('[role="tablist"]');
+}
+
+/** Pestañas que pertenecen a este tablist (excluye tablists anidados). */
+function ownedTabs(tablist) {
+  return [...tablist.querySelectorAll('[role="tab"]')].filter(
+    (tab) => tab.closest('[role="tablist"]') === tablist,
+  );
 }
 
 function panelFor(tab) {
@@ -45,8 +62,21 @@ function panelFor(tab) {
 }
 
 function enabledTabs(tablist) {
-  return [...tablist.querySelectorAll('[role="tab"]')].filter(
+  return ownedTabs(tablist).filter(
     (tab) => !tab.disabled && tab.getAttribute("aria-disabled") !== "true",
+  );
+}
+
+/** Un panel pertenece a este tablist si es el `aria-controls` de una de sus pestañas. */
+function ownsPanel(tablist, panel) {
+  return ownedTabs(tablist).some((tab) => panelFor(tab) === panel);
+}
+
+function isOwnedTab(tablist, tab) {
+  return (
+    tab instanceof Element &&
+    tab.getAttribute("role") === "tab" &&
+    tab.closest('[role="tablist"]') === tablist
   );
 }
 
@@ -58,16 +88,22 @@ function isRTL(element) {
  * Conecta un tablist. Si ya estaba inicializado devuelve el mismo controlador.
  *
  * @param {Element} root tablist o ancestro que lo contiene
- * @param {{ activation?: "manual" | "automatic" }} [options]
+ * @param {{ activation?: "manual" | "automatic", swipe?: boolean }} [options]
  * @returns {{
  *   tablist: Element,
  *   tabs: Element[],
  *   selected: Element | null,
- *   select: (target: number | Element, options?: { focus?: boolean }) => void,
+ *   select: (
+ *     target: number | string | Element,
+ *     options?: { focus?: boolean, emit?: boolean },
+ *   ) => void,
  *   destroy: () => boolean,
  * }}
  */
-export function initTabs(root, { activation = "manual" } = {}) {
+export function initTabs(
+  root,
+  { activation = "manual", swipe = false } = {},
+) {
   const tablist = findTablist(root);
   if (!tablist) {
     throw new TypeError("initTabs: no se encontró un elemento con role='tablist'");
@@ -81,6 +117,7 @@ export function initTabs(root, { activation = "manual" } = {}) {
     tablist.closest(".m3-tabs__scroller") ||
     tablist.closest(".m3-tabs")?.querySelector(".m3-tabs__scroller") ||
     null;
+  const swipeRoot = swipe ? tablist.closest(".m3-tabs") : null;
 
   /* Fade en el borde con contenido pendiente. Sin scroller (tabs fijas) no
      hay nada que marcar. */
@@ -130,7 +167,7 @@ export function initTabs(root, { activation = "manual" } = {}) {
 
   /** Aplica selección, roving tabindex y visibilidad de paneles. */
   function sync(selectedTab) {
-    for (const tab of tablist.querySelectorAll('[role="tab"]')) {
+    for (const tab of ownedTabs(tablist)) {
       const selected = tab === selectedTab;
       tab.setAttribute("aria-selected", selected ? "true" : "false");
       tab.tabIndex = selected ? 0 : -1;
@@ -156,7 +193,7 @@ export function initTabs(root, { activation = "manual" } = {}) {
     if (!tab || tab.disabled || tab.getAttribute("aria-disabled") === "true") {
       return;
     }
-    if (tab.getAttribute("role") !== "tab" || !tablist.contains(tab)) return;
+    if (!isOwnedTab(tablist, tab)) return;
 
     const tabs = enabledTabs(tablist);
     const previousTab =
@@ -211,14 +248,14 @@ export function initTabs(root, { activation = "manual" } = {}) {
   function onClick(event) {
     const target = event.target;
     const tab = target instanceof Element ? target.closest('[role="tab"]') : null;
-    if (!tab || !tablist.contains(tab)) return;
+    if (!isOwnedTab(tablist, tab)) return;
     select(tab);
   }
 
   function onFocusIn(event) {
     const target = event.target;
     const tab = target instanceof Element ? target.closest('[role="tab"]') : null;
-    if (!tab || !tablist.contains(tab)) return;
+    if (!isOwnedTab(tablist, tab)) return;
     for (const item of enabledTabs(tablist)) {
       item.tabIndex = item === tab ? 0 : -1;
     }
@@ -232,7 +269,7 @@ export function initTabs(root, { activation = "manual" } = {}) {
 
     const target = event.target;
     const tab = target instanceof Element ? target.closest('[role="tab"]') : null;
-    if (!tab || !tablist.contains(tab)) return;
+    if (!isOwnedTab(tablist, tab)) return;
 
     const tabs = enabledTabs(tablist);
     const index = tabs.indexOf(tab);
@@ -278,11 +315,86 @@ export function initTabs(root, { activation = "manual" } = {}) {
     sync(initial);
     ensureVisible(initial);
   } else {
-    for (const tab of tablist.querySelectorAll('[role="tab"]')) {
+    for (const tab of ownedTabs(tablist)) {
       tab.tabIndex = -1;
       const panel = panelFor(tab);
       if (panel) panel.hidden = true;
     }
+  }
+
+  /* Swipe opt-in sobre los paneles: un gesto horizontal cambia a la pestaña
+     anterior/siguiente sin dar la vuelta en los extremos. En RTL el sentido
+     se invierte porque el siguiente destino visual queda a la izquierda. */
+  let gesture = null;
+
+  function isSwipeIgnored(target, panel) {
+    if (!(target instanceof Element)) return true;
+    const interactive = target.closest(SWIPE_IGNORE_SELECTOR);
+    if (interactive && panel.contains(interactive)) return true;
+    for (let node = target; node && node !== panel; node = node.parentElement) {
+      if (node.scrollWidth > node.clientWidth + 1) {
+        const overflowX = getComputedStyle(node).overflowX;
+        if (overflowX === "auto" || overflowX === "scroll") return true;
+      }
+    }
+    return false;
+  }
+
+  function onPointerDown(event) {
+    if (event.pointerType === "mouse" || !event.isPrimary) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const panel = target.closest('[role="tabpanel"]');
+    if (!panel || !swipeRoot || !ownsPanel(tablist, panel)) return;
+    if (isSwipeIgnored(target, panel)) return;
+    gesture = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      horizontal: false,
+      cancelled: false,
+    };
+  }
+
+  function onPointerMove(event) {
+    if (!gesture || event.pointerId !== gesture.pointerId) return;
+    if (gesture.cancelled) return;
+    const dx = event.clientX - gesture.startX;
+    const dy = event.clientY - gesture.startY;
+    if (!gesture.horizontal) {
+      if (Math.abs(dx) < SWIPE_SLOP && Math.abs(dy) < SWIPE_SLOP) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        gesture.cancelled = true; /* gesto vertical: lo maneja el documento */
+        return;
+      }
+      gesture.horizontal = true;
+    }
+  }
+
+  function onPointerEnd(event) {
+    if (!gesture || event.pointerId !== gesture.pointerId) return;
+    const { startX, startY, cancelled, horizontal } = gesture;
+    gesture = null;
+    if (cancelled || !horizontal || event.type === "pointercancel") return;
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+    /* Revalida la intención al soltar: un gesto que acabó dominado por el eje
+       vertical no debe cambiar de pestaña aunque empezara en horizontal. */
+    if (Math.abs(dx) <= Math.abs(dy)) return;
+    const rtl = isRTL(tablist);
+    const forward = rtl ? dx : -dx;
+    if (Math.abs(forward) < SWIPE_DISTANCE) return;
+    const tabs = enabledTabs(tablist);
+    const current = tabs.findIndex(
+      (item) => item.getAttribute("aria-selected") === "true",
+    );
+    if (current === -1) return;
+    const next = Math.min(
+      tabs.length - 1,
+      Math.max(0, current + (forward > 0 ? 1 : -1)),
+    );
+    if (next === current) return;
+    select(tabs[next], { focus: false });
   }
 
   tablist.addEventListener("click", onClick);
@@ -318,6 +430,14 @@ export function initTabs(root, { activation = "manual" } = {}) {
         scroller.removeEventListener("scroll", updateScrollAffordance);
         scroller.classList.remove(SCROLL_START_CLASS, SCROLL_END_CLASS);
       }
+      if (swipeRoot) {
+        swipeRoot.classList.remove(SWIPE_CLASS);
+        swipeRoot.removeEventListener("pointerdown", onPointerDown);
+        swipeRoot.removeEventListener("pointermove", onPointerMove);
+        swipeRoot.removeEventListener("pointerup", onPointerEnd);
+        swipeRoot.removeEventListener("pointercancel", onPointerEnd);
+        gesture = null;
+      }
       if (affordanceFrame) cancelAnimationFrame(affordanceFrame);
       affordanceFrame = 0;
       if (onResize) view.removeEventListener("resize", onResize);
@@ -335,6 +455,13 @@ export function initTabs(root, { activation = "manual" } = {}) {
     });
   }
   if (onResize) view?.addEventListener("resize", onResize, { passive: true });
+  if (swipeRoot) {
+    swipeRoot.classList.add(SWIPE_CLASS);
+    swipeRoot.addEventListener("pointerdown", onPointerDown);
+    swipeRoot.addEventListener("pointermove", onPointerMove);
+    swipeRoot.addEventListener("pointerup", onPointerEnd);
+    swipeRoot.addEventListener("pointercancel", onPointerEnd);
+  }
   updateScrollAffordance();
 
   REGISTRY.set(tablist, controller);
@@ -346,7 +473,7 @@ export function initTabs(root, { activation = "manual" } = {}) {
  * Llamar una vez, cuando el DOM esté listo.
  *
  * @param {Document | ShadowRoot | Element} [scope]
- * @param {{ activation?: "manual" | "automatic" }} [options]
+ * @param {{ activation?: "manual" | "automatic", swipe?: boolean }} [options]
  */
 export function initAllTabs(scope = document, options) {
   const roots = [];
