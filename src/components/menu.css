@@ -1,10 +1,12 @@
 /* ==========================================================================
    Menu — Material 3 Expressive
    Superficie temporal con acciones. Este archivo cubre el menú vertical
-   expresivo del kit: superficie `surface-container-low`, radio 16,
-   elevación 2, 4 dp de inset, ancho 112–280, ítems de 48 con icono de 20,
-   gap de 8, etiqueta y atajo label-large, encabezado de sección de 32 y
-   divisor de 1 dp con 8 dp de inset lateral.
+   expresivo del kit: superficie `surface-container-low` (o vibrante basada en
+   `tertiary-container`), radio 16, elevación 2, 4 dp de inset, ancho 112–280,
+   ítems de 48 con icono de 20, gap de 8, etiqueta y atajo label-large,
+   encabezado de sección de 32, divisor de 1 dp con 8 dp de inset lateral,
+   gap opcional entre grupos y morphing de forma al seleccionar o revelar un
+   submenú.
 
    Posicionamiento: el menú es un popover (`popover="manual"`) colocado con
    CSS Anchor Positioning (`position-anchor` + `position-area`). Si el
@@ -44,11 +46,31 @@
   anchor-name: --m3-menu-anchor;
 }
 
+/* Mientras el menú está abierto el disparador conserva su aspecto y suma el
+ * estado pressed (10 %), como pide M3. Si es un botón/icon button, reusa su
+ * capa `::before`; el campo lo resuelve con borde y giro de flecha. */
+.m3-menu__trigger[aria-expanded="true"]:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
 /* --- Superficie ---------------------------------------------------------- */
 
 .m3-menu {
   /* --- Tokens del componente -------------------------------------------- */
   --m3-menu-container-color: var(--md-sys-color-surface-container-low); /* Vertical menu: Surface container low */
+  --m3-menu-label-color: var(--md-sys-color-on-surface);
+  --m3-menu-muted-color: var(--md-sys-color-on-surface-variant);
+  --m3-menu-selected-container-color: var(--md-sys-color-tertiary-container);
+  --m3-menu-selected-label-color: var(--md-sys-color-on-tertiary-container);
+  /* Anillo de foco: `on-surface` en standard mantiene ≥3:1 en claro y oscuro. */
+  --m3-menu-focus-ring-color: var(--md-sys-color-on-surface);
+  --m3-menu-selected-focus-ring-color: var(--md-sys-color-on-tertiary-container);
+  --m3-menu-container-shape: var(--md-sys-shape-corner-large); /* CornerLarge 16dp */
+  --m3-menu-container-active-shape: var(--md-sys-shape-corner-large); /* Menú enfocado: 16dp */
+  --m3-menu-container-inactive-shape: var(--md-sys-shape-corner-medium); /* 12dp al revelar submenú */
+  --m3-menu-group-shape: var(--md-sys-shape-corner-medium);
+  --m3-menu-group-gap: var(--space-0-5); /* Menu gap 2dp */
+  --m3-menu-group-padding: var(--space-0-5); /* Menu group padding 2dp */
   --m3-menu-min-inline-size: 112px; /* Container width min 112dp */
   --m3-menu-max-inline-size: 280px; /* Container width max 280dp */
   --m3-menu-padding-block: var(--space-1); /* 2 dp del slot + 2 dp del ítem en el kit */
@@ -64,6 +86,7 @@
   --m3-menu-divider-inset: var(--space-2); /* Divider left/right padding 8dp */
   --m3-menu-gap: var(--space-1); /* Separación con el ancla: decisión propia, no publicada */
   --m3-menu-item-shape: var(--md-sys-shape-corner-extra-small); /* 4dp; inner radius del state layer */
+  --m3-menu-item-selected-shape: var(--md-sys-shape-corner-small); /* 8dp; selección más redondeada */
 
   box-sizing: border-box;
   inline-size: max-content;
@@ -78,14 +101,32 @@
   padding-block: var(--m3-menu-padding-block);
   padding-inline: 0;
   border: 0;
-  border-radius: var(--md-sys-shape-corner-large); /* ContainerShape CornerLarge, 16dp */
+  border-radius: var(--m3-menu-container-shape);
   background: var(--m3-menu-container-color);
-  color: var(--md-sys-color-on-surface);
+  color: var(--m3-menu-label-color);
   box-shadow: var(--md-sys-elevation-level-2); /* ContainerElevation Level2 */
   font-family: var(--md-ref-typeface-plain);
   text-align: start;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* Variante Vibrant (M3 Expressive): superficie tertiary-container; el ítem
+ * seleccionado invierte a tertiary / on-tertiary. Se usa con moderación. */
+.m3-menu--vibrant {
+  --m3-menu-container-color: var(--md-sys-color-tertiary-container);
+  --m3-menu-label-color: var(--md-sys-color-on-tertiary-container);
+  --m3-menu-muted-color: var(--md-sys-color-on-tertiary-container);
+  --m3-menu-selected-container-color: var(--md-sys-color-tertiary);
+  --m3-menu-selected-label-color: var(--md-sys-color-on-tertiary);
+  --m3-menu-focus-ring-color: var(--md-sys-color-on-tertiary-container);
+  --m3-menu-selected-focus-ring-color: var(--md-sys-color-on-tertiary);
+}
+
+/* Al revelar un submenú, el menú padre pierde énfasis y redondea menos que
+ * el submenú enfocado (morphing de esquinas M3 Expressive). */
+.m3-menu[data-m3-menu-submenu-open] {
+  border-radius: var(--m3-menu-container-inactive-shape);
 }
 
 /* Sin popover, el menú se ancla al wrapper con posición absoluta. No mide ni
@@ -177,6 +218,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Sin popover el morph de forma del contenedor también se anima. */
+  .m3-menu {
+    transition: border-radius var(--md-sys-motion-spatial-fast);
+  }
+
   @supports selector(:popover-open) {
     .m3-menu[popover] {
       /* Menú debajo del ancla: entra desde arriba y crece desde su esquina
@@ -190,6 +236,7 @@
       transition:
         opacity var(--md-sys-motion-effects-fast),
         transform var(--md-sys-motion-effects-fast),
+        border-radius var(--md-sys-motion-spatial-fast),
         display var(--md-sys-motion-effects-fast) allow-discrete,
         overlay var(--md-sys-motion-effects-fast) allow-discrete;
     }
@@ -219,6 +266,7 @@
       transition:
         opacity var(--md-sys-motion-effects-fast),
         transform var(--md-sys-motion-spatial-fast),
+        border-radius var(--md-sys-motion-spatial-fast),
         display var(--md-sys-motion-effects-fast) allow-discrete,
         overlay var(--md-sys-motion-effects-fast) allow-discrete;
     }
@@ -238,6 +286,18 @@
 
 .m3-menu__group {
   display: block;
+  border-radius: var(--m3-menu-group-shape);
+}
+
+/* Gap opcional entre grupos: más expresivo que el divisor. Suma `Menu gap`
+ * (2 dp) y el padding de grupo (2 dp por lado) publicados por M3. No usar en
+ * menús con scroll (regla de M3). Decorativo: no recibe foco. */
+.m3-menu__gap {
+  display: block;
+  block-size: calc(
+    var(--m3-menu-group-gap) + 2 * var(--m3-menu-group-padding)
+  );
+  pointer-events: none;
 }
 
 .m3-menu__header {
@@ -246,7 +306,7 @@
   padding-inline: calc(
     var(--m3-menu-item-inset) + var(--m3-menu-item-padding-inline)
   );
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--m3-menu-muted-color);
   font-size: var(--md-sys-typescale-label-large-size); /* Section label: label large */
   line-height: var(--md-sys-typescale-label-large-line);
   letter-spacing: var(--md-sys-typescale-label-large-tracking);
@@ -273,7 +333,7 @@
   border: 0;
   border-radius: var(--m3-menu-item-shape);
   background: transparent;
-  color: var(--md-sys-color-on-surface);
+  color: var(--m3-menu-label-color);
   font-family: var(--md-ref-typeface-plain);
   font-size: var(--md-sys-typescale-label-large-size); /* Label large */
   line-height: var(--md-sys-typescale-label-large-line);
@@ -287,7 +347,8 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--md-sys-motion-effects-fast),
-    color var(--md-sys-motion-effects-fast);
+    color var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast);
 }
 
 /* Capa de estado bajo el contenido, como en M3 (8/10/10 %). */
@@ -311,7 +372,7 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--m3-menu-muted-color);
 }
 
 .m3-menu__leading {
@@ -335,6 +396,24 @@
   line-height: 1;
 }
 
+/* El preview y el contrato admiten el icono con la clase directamente en el
+ * slot (`class="m3-menu__trailing m3-icon"`): mide 20 como el anidado. */
+.m3-menu__leading.m3-icon,
+.m3-menu__trailing.m3-icon {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
+  font-size: var(--m3-menu-icon-size);
+  line-height: 1;
+}
+
+/* En RTL el chevron de submenú apunta al eje invertido. */
+:dir(rtl) .m3-menu__item[aria-haspopup="menu"]
+  :is(.m3-menu__trailing .m3-icon, .m3-menu__trailing.m3-icon) {
+  transform: scaleX(-1);
+}
+
 .m3-menu__text {
   display: grid;
   flex: 1 1 auto;
@@ -350,7 +429,7 @@
 .m3-menu__supporting {
   display: block;
   min-inline-size: 0;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--m3-menu-muted-color);
   font-size: var(--md-sys-typescale-body-small-size);
   line-height: var(--md-sys-typescale-body-small-line);
   letter-spacing: var(--md-sys-typescale-body-small-tracking);
@@ -366,7 +445,7 @@
   max-inline-size: 45%;
   margin-inline-start: auto;
   overflow: hidden;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--m3-menu-muted-color);
   font-size: var(--md-sys-typescale-label-large-size);
   line-height: var(--md-sys-typescale-label-large-line);
   letter-spacing: var(--md-sys-typescale-label-large-tracking);
@@ -403,8 +482,9 @@
  * seleccionado. El check es la segunda señal, no solo el color. */
 .m3-menu__item[aria-checked="true"],
 .m3-menu__item--selected {
-  background: var(--md-sys-color-tertiary-container); /* Selected container */
-  color: var(--md-sys-color-on-tertiary-container);
+  border-radius: var(--m3-menu-item-selected-shape);
+  background: var(--m3-menu-selected-container-color); /* Selected container */
+  color: var(--m3-menu-selected-label-color);
 }
 
 .m3-menu__item[aria-checked="true"]
@@ -422,19 +502,24 @@
   }
 }
 
+/* Activo: el ítem que mantiene visible su submenú usa capa 8 % (tabla de
+ * color M3); el foco (10 %) y el pulsado (10 %) van después y ganan. */
+.m3-menu__item[aria-expanded="true"]::before {
+  opacity: var(--state-hover);
+}
+
 .m3-menu__item:focus-visible {
   /* Dentro del menú desplazable, `outline-offset` positivo se recorta.
      `on-surface` mantiene el anillo por encima de 3:1 sobre el fondo del menú
      en claro y en oscuro. */
-  outline: 3px solid var(--md-sys-color-on-surface);
+  outline: 3px solid var(--m3-menu-focus-ring-color);
   outline-offset: -3px;
-  border-radius: var(--m3-menu-item-shape);
 }
 
 /* Sobre el fondo del seleccionado (`tertiary-container`) el color cambia. */
 .m3-menu__item[aria-checked="true"]:focus-visible,
 .m3-menu__item--selected:focus-visible {
-  outline-color: var(--md-sys-color-on-tertiary-container);
+  outline-color: var(--m3-menu-selected-focus-ring-color);
 }
 
 .m3-menu__item:focus-visible::before {
@@ -497,6 +582,16 @@
   }
 }
 
+/* Abierto: conserva el pressed del campo (borde activo) y la flecha gira
+ * 180° como en el split button (V3 de la guía). */
+.m3-menu__field[aria-expanded="true"] {
+  border-color: var(--md-sys-color-on-surface);
+}
+
+.m3-menu__field[aria-expanded="true"] .m3-icon {
+  transform: rotate(180deg);
+}
+
 .m3-menu__field:focus-visible {
   outline: 3px solid var(--md-sys-color-primary);
   outline-offset: 2px;
@@ -507,6 +602,7 @@
   flex: none;
   margin-inline-start: auto;
   color: var(--md-sys-color-on-surface-variant);
+  transition: transform var(--md-sys-motion-spatial-fast);
 }
 
 .m3-menu__field-value {
@@ -531,10 +627,18 @@
     border-block-start-color: CanvasText;
   }
 
+  .m3-menu__item[aria-checked="true"],
+  .m3-menu__item--selected {
+    background: Highlight;
+    color: HighlightText;
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+
   /* El anillo de foco no puede ser Highlight sobre Highlight: se pierde. */
   .m3-menu__item:focus-visible {
-    outline: 2px solid CanvasText;
-    outline-offset: -2px;
+    outline: 3px solid CanvasText;
+    outline-offset: -3px;
   }
 
   /* En el ítem seleccionado el fondo es Highlight: el anillo va en su texto. */
@@ -543,18 +647,20 @@
     outline-color: HighlightText;
   }
 
-  .m3-menu__item[aria-checked="true"],
-  .m3-menu__item--selected {
-    background: Highlight;
-    color: HighlightText;
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
-  }
-
   .m3-menu__item:disabled,
   .m3-menu__item[aria-disabled="true"] {
     color: GrayText;
     opacity: 1;
+  }
+
+  .m3-menu__field {
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+
+  .m3-menu__field:focus-visible {
+    outline: 3px solid CanvasText;
+    border-color: CanvasText;
   }
 }
 
@@ -566,7 +672,8 @@
   .m3-menu,
   .m3-menu__item,
   .m3-menu__item::before,
-  .m3-menu__field {
+  .m3-menu__field,
+  .m3-menu__field .m3-icon {
     transition: none;
   }
 }

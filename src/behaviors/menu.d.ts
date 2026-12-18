@@ -24,6 +24,8 @@ export interface MenuController {
   readonly trigger: Element;
   /** Menú conectado. */
   readonly menu: Element;
+  /** Controlador del menú padre si el disparador vive dentro de otro menú. */
+  readonly parent: MenuController | null;
   readonly isOpen: boolean;
   open(options?: MenuOpenOptions): void;
   close(options?: MenuCloseOptions): void;
