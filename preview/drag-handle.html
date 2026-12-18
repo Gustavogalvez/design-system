@@ -114,11 +114,11 @@
         <p class="m3-type-label-medium pv-eyebrow">Componentes · Material 3 Expressive</p>
         <h1 class="m3-type-display-small pv-title">Drag handle</h1>
         <p class="m3-type-body-large pv-lead">
-          Asa de 32 × 4 con radio 2, color <code>on-surface-variant</code> y
-          22 dp arriba y abajo. Es la geometría de
-          <code>SheetDefaults.DragHandle</code> de Compose. Decorativa: el
-          consumidor la marca <code>aria-hidden</code>; si la convierte en
-          botón, necesita nombre y foco visible.
+          Asa de 32 × 4 con radio 2, color <code>on-surface-variant</code> al
+          40 % (opacidad <code>0.4</code>) y 22 dp arriba y abajo. Es la
+          geometría de <code>SheetDefaults.DragHandle</code> de Compose.
+          Decorativa: el consumidor la marca <code>aria-hidden</code>; si la
+          convierte en botón, necesita nombre y foco visible.
         </p>
       </header>
 
@@ -126,7 +126,9 @@
         <h2 class="m3-type-headline-small">Suelta</h2>
         <p class="m3-type-body-medium">
           El margen de 22 dp forma parte del componente para respetar el área
-          táctil; el ancho y el color se pueden ajustar con sus variables.
+          táctil; el ancho, el color y la opacidad al 40 %
+          (<code>--m3-drag-handle-opacity</code>) se pueden ajustar con sus
+          variables.
         </p>
         <div class="stage">
           <span class="m3-drag-handle" aria-hidden="true"></span>
@@ -163,9 +165,9 @@
         <h2 class="m3-type-headline-small">Tamaño y color</h2>
         <p class="m3-type-body-medium">
           <code>--m3-drag-handle-width</code>, <code>--height</code>,
-          <code>--color</code> y <code>--margin</code> se sobrescriben en el
-          elemento o en un ancestro. En <code>forced-colors</code> usa
-          <code>CanvasText</code>.
+          <code>--color</code>, <code>--opacity</code> y <code>--margin</code>
+          se sobrescriben en el elemento o en un ancestro. En
+          <code>forced-colors</code> usa <code>CanvasText</code>.
         </p>
         <div class="stage">
           <div class="row">

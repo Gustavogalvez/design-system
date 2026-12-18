@@ -330,9 +330,9 @@
         <p class="m3-type-body-large pv-lead">
           Panel secundario pegado al borde final. <strong>Standard</strong> vive
           en el layout y no bloquea el contenido; <strong>modal</strong> entra
-          sobre un scrim, lleva <code>role="dialog"</code> y lo controla
-          <code>src/behaviors/side-sheet.js</code>. Prueba Tab, Esc y el scrim en
-          los ejemplos interactivos.
+          sobre un scrim, lleva <code>role="dialog"</code>, inertiza el fondo y
+          lo controla <code>src/behaviors/side-sheet.js</code>. Prueba Tab, Esc
+          y el scrim en los ejemplos interactivos.
         </p>
       </header>
 
@@ -498,7 +498,129 @@
       </section>
 
       <!-- ==================================================================
-           2. Modal abierto con lista
+           2. Variante detached
+           ================================================================== -->
+      <section id="detached">
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Desacoplada (detached)
+        </h2>
+        <p class="hint m3-type-body-medium">
+          <code>.m3-side-sheet--detached</code> separa la hoja 16 px de los
+          cuatro bordes y redondea 16 sus cuatro esquinas. Se combina con
+          standard o modal: en la standard el contorno de 1 px sustituye a la
+          línea interior y el panel flota con el ancho del rango 256–400.
+        </p>
+
+        <div class="shell">
+          <div class="shell__content">
+            <p class="shell__eyebrow m3-type-label-large">Documento</p>
+            <h3 class="m3-type-headline-small m3-type--emphasized">
+              Hoja separada 16 px
+            </h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              La hoja standard desacoplada conserva su ancho fijo y deja aire
+              alrededor, sin mezclarse con el borde de la cáscara.
+            </p>
+          </div>
+          <div
+            class="m3-side-sheet m3-side-sheet--standard m3-side-sheet--detached"
+            role="dialog"
+            aria-labelledby="sheet-detached-title"
+          >
+            <header class="m3-side-sheet__header">
+              <div class="m3-side-sheet__heading">
+                <h2 class="m3-side-sheet__title" id="sheet-detached-title">
+                  Propiedades
+                </h2>
+                <p class="m3-side-sheet__subtitle">
+                  Panel desacoplado standard
+                </p>
+              </div>
+              <button
+                class="m3-side-sheet__icon-button"
+                type="button"
+                aria-label="Cerrar propiedades"
+              >
+                <span class="m3-icon" aria-hidden="true">close</span>
+              </button>
+            </header>
+            <div class="m3-side-sheet__content">
+              <p class="sheet-note">
+                16 px arriba, abajo, al inicio y al final; radio de 16 en las
+                cuatro esquinas y contorno de 1 px.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage stage--short">
+          <div class="stage__content">
+            <p
+              class="m3-type-label-large"
+              style="color: var(--md-sys-color-primary)"
+            >
+              Modal
+            </p>
+            <h3 class="m3-type-headline-small m3-type--emphasized">
+              Modal desacoplada
+            </h3>
+            <p
+              class="m3-type-body-medium"
+              style="color: var(--md-sys-color-on-surface-variant)"
+            >
+              La modal flota 16 px dentro de la ventana sobre el scrim y
+              redondea sus cuatro esquinas a 16.
+            </p>
+          </div>
+          <div
+            class="m3-side-sheet-container m3-side-sheet-container--open"
+            inert
+            aria-hidden="true"
+          >
+            <div
+              class="m3-side-sheet__scrim"
+              aria-hidden="true"
+            ></div>
+            <div
+              class="m3-side-sheet m3-side-sheet--modal m3-side-sheet--detached"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="sheet-detached-modal-title"
+              tabindex="-1"
+            >
+              <header class="m3-side-sheet__header">
+                <div class="m3-side-sheet__heading">
+                  <h2
+                    class="m3-side-sheet__title"
+                    id="sheet-detached-modal-title"
+                  >
+                    Filtros
+                  </h2>
+                  <p class="m3-side-sheet__subtitle">Modal desacoplada</p>
+                </div>
+                <button
+                  class="m3-side-sheet__icon-button"
+                  type="button"
+                  aria-label="Cerrar filtros"
+                >
+                  <span class="m3-icon" aria-hidden="true">close</span>
+                </button>
+              </header>
+              <div class="m3-side-sheet__content">
+                <p class="sheet-note">
+                  Radio de 16 en las cuatro esquinas y margen de 16 px.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           3. Modal abierto con lista
            ================================================================== -->
       <section id="modal-lista">
         <h2 class="m3-type-title-large m3-type--emphasized">

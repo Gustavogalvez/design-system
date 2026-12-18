@@ -1,7 +1,9 @@
 /**
  * Side sheet — hoja lateral modal de Material 3 Expressive.
  *
- * Emite `side-sheet:open` y `side-sheet:close` en el root (burbujean).
+ * Emite `side-sheet:open` y `side-sheet:close` en el root (burbujean). Mientras
+ * está abierta inertiza los hermanos del fondo, bloquea el scroll y atrapa el
+ * foco; al cerrar restaura el fondo antes de devolver el foco al disparador.
  *
  * Atributos leídos del DOM:
  *   `data-side-sheet-lock-scroll="false"` y

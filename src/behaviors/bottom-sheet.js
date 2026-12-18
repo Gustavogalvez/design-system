@@ -4,9 +4,10 @@
  * El CSS dibuja y anima; este módulo resuelve lo que el navegador no da hecho
  * para una hoja modal: abrir y cerrar, cierre por scrim, Esc y por el botón de
  * cierre, foco inicial, trampa de foco, devolución del foco al disparador,
- * bloqueo del scroll de la página y la alternancia de altura desde el handle
- * (alternativa de un solo puntero a arrastrar). También apaga la capa con
- * `inert` mientras está cerrada.
+ * bloqueo del scroll de la página, `inert` del fondo y de la capa cerrada, y
+ * la alternancia de altura desde el handle (alternativa de un solo puntero a
+ * arrastrar). Desde la posición replegada, arrastrar el handle hacia abajo
+ * también cierra la hoja (swipe-to-dismiss).
  *
  * Contrato de markup (ver docs/bottom-sheet.md):
  *
@@ -41,7 +42,9 @@ import {
   closeOthers,
   focusWhenReady,
   focusable,
+  inertBackground,
   lockScroll,
+  releaseBackground,
   syncToggles,
   trapTab,
   unlockScroll,
@@ -51,6 +54,9 @@ const OPEN_CLASS = "m3-bottom-sheet-container--open";
 const EXPANDED_CLASS = "m3-bottom-sheet--expanded";
 const DRAGGING_CLASS = "m3-bottom-sheet--dragging";
 const TOGGLE_ATTR = "data-bottom-sheet-toggle";
+/* Margen sobre la salida de 500 ms (`--md-sys-motion-duration-long`) para
+   limpiar la altura inline que conserva el swipe-to-dismiss al salir. */
+const EXIT_CLEANUP_MS = 520;
 
 const instances = new Map();
 
@@ -144,7 +150,9 @@ export class BottomSheet {
     this._drag = null;
     this._dragInlineBlockSize = "";
     this._dragInlineMaxBlockSize = "";
+    this._dragExitTimer = null;
     this._suppressHandleClick = false;
+    this._inertedBackground = [];
     this._destroyed = false;
 
     if (!hasAccessibleName(dialog)) {
@@ -185,6 +193,7 @@ export class BottomSheet {
     this._syncHandle();
 
     if (this.isOpen) {
+      this._inertBackground();
       this._lockScroll();
     }
 
@@ -205,12 +214,17 @@ export class BottomSheet {
 
     this._opener = opener instanceof HTMLElement ? opener : null;
     this.isOpen = true;
+    this._suppressHandleClick = false;
+    /* Si se reabre antes de terminar la salida de un swipe, la altura inline
+       conservada del gesto se descarta para no arrancar recortada. */
+    if (this._dragExitTimer !== null) this._clearDragInlineSize();
     this.root.classList.add(OPEN_CLASS);
     /* La posición inicial es la replegada: M3 limita la hoja modal al 50 %
        del alto de la ventana hasta que la persona la expande. */
     this._setExpanded(false);
     this._syncOpenState();
     this._syncToggles();
+    this._inertBackground();
     this._lockScroll();
     this._moveInitialFocus();
     this._emit("bottom-sheet:open");
@@ -231,6 +245,7 @@ export class BottomSheet {
     this.isOpen = false;
     this.root.classList.remove(OPEN_CLASS);
     this._syncToggles();
+    this._restoreBackground();
     this._unlockScroll();
 
     const opener = this._opener;
@@ -287,6 +302,8 @@ export class BottomSheet {
     this.handle?.removeEventListener("pointercancel", this._onHandlePointerCancel);
     this.handle?.removeEventListener("lostpointercapture", this._onLostPointerCapture);
     this._resetDrag();
+    if (this._dragExitTimer !== null) this._clearDragInlineSize();
+    this._restoreBackground();
 
     cancelFocusFrame(this);
     this._unlockScroll();
@@ -328,6 +345,19 @@ export class BottomSheet {
     if (this.isOpen && !this._opener && toggles.length > 0) {
       this._opener = toggles[0];
     }
+  }
+
+  /* M3 pide que la modal deshabilite el resto de la app: además de
+     `aria-modal` y la trampa de foco, los hermanos de cada nivel hasta <body>
+     quedan `inert` mientras está abierta (el root y sus descendientes no).
+     El contador vive en _shared para convivir con otros overlays apilados. */
+  _inertBackground() {
+    if (this._inertedBackground.length > 0) return;
+    this._inertedBackground = inertBackground(this.root);
+  }
+
+  _restoreBackground() {
+    releaseBackground(this._inertedBackground);
   }
 
   _lockScroll() {
@@ -490,20 +520,33 @@ export class BottomSheet {
     const elapsed = Math.max(1, performance.now() - drag.startT);
     const velocity = delta / elapsed;
     const moved = drag.moved;
-    this._resetDrag();
 
+    /* La velocidad solo decide si el gesto ya recorrió un mínimo: un toque
+       con 20 px de temblor no debe cambiar la altura. Desde la replegada, un
+       arrastre hacia abajo cierra (swipe-to-dismiss); desde la expandida
+       primero colapsa para no perder el contenido de un tirón. */
+    const farEnough = Math.abs(delta) >= 24;
+    const dismissDown = delta > 50 || (farEnough && velocity > 0.5);
+    const expandUp = delta < -50 || (farEnough && velocity < -0.5);
+
+    if (moved && !drag.startExpanded && dismissDown) {
+      /* Conserva la altura que siguió al puntero mientras la hoja sale: si
+         se restaurara a la replegada antes de `close()`, el primer fotograma
+         de la salida volvería a estirarla. El limpiador la retira al acabar. */
+      this._endDrag({ preserveSize: true });
+      this._suppressHandleClick = true;
+      this._scheduleDragCleanup();
+      this.close();
+      return;
+    }
+
+    this._resetDrag();
     if (!moved) return;
     this._suppressHandleClick = true;
 
-    /* La velocidad solo decide si el gesto ya recorrió un mínimo: un toque
-       con 20 px de temblor no debe cambiar la altura. */
-    const farEnough = Math.abs(delta) >= 24;
-    if (drag.startExpanded && (delta > 50 || (farEnough && velocity > 0.5))) {
-      this.toggleExpanded(false);
-    } else if (
-      !drag.startExpanded &&
-      (delta < -50 || (farEnough && velocity < -0.5))
-    ) {
+    if (drag.startExpanded) {
+      if (dismissDown && delta > 0) this.toggleExpanded(false);
+    } else if (expandUp) {
       this.toggleExpanded(true);
     }
   }
@@ -520,11 +563,26 @@ export class BottomSheet {
     this._resetDrag();
   }
 
+  _scheduleDragCleanup() {
+    if (this._dragExitTimer !== null) {
+      clearTimeout(this._dragExitTimer);
+    }
+    this._dragExitTimer = setTimeout(() => {
+      this._dragExitTimer = null;
+      this._clearDragInlineSize();
+    }, EXIT_CLEANUP_MS);
+  }
+
   _resetDrag() {
+    this._endDrag();
+  }
+
+  _endDrag({ preserveSize = false } = {}) {
     if (
       !this._drag &&
       !this.dialog.classList.contains(DRAGGING_CLASS) &&
-      !this._dragInlineBlockSize
+      !this._dragInlineBlockSize &&
+      !this._dragInlineMaxBlockSize
     ) {
       return;
     }
@@ -538,6 +596,15 @@ export class BottomSheet {
       }
     }
     this.dialog.classList.remove(DRAGGING_CLASS);
+    if (preserveSize) return;
+    this._clearDragInlineSize();
+  }
+
+  _clearDragInlineSize() {
+    if (this._dragExitTimer !== null) {
+      clearTimeout(this._dragExitTimer);
+      this._dragExitTimer = null;
+    }
     if (this._dragInlineBlockSize) {
       this.dialog.style.blockSize = this._dragInlineBlockSize;
     } else {
