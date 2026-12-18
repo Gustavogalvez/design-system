@@ -433,11 +433,53 @@
               </button>
             </div>
           </div>
+
+          <div class="m3-split-button m3-split-button--tonal" role="group">
+            <button
+              class="m3-button m3-split-button__main"
+              type="button"
+              aria-label="Adjuntar archivo"
+            >
+              <span class="m3-icon m3-icon--20" aria-hidden="true">attach_file</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              data-m3-menu-trigger
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-variante-icono"
+              aria-label="Más formas de adjuntar"
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div
+              class="m3-menu"
+              id="menu-variante-icono"
+              role="menu"
+              popover="manual"
+              aria-label="Más formas de adjuntar"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Subir desde el equipo</span>
+                </span>
+              </button>
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Elegir en la nube</span>
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
         <p class="m3-type-body-medium note">
           Relleno para la acción clave; tonal baja el énfasis; contorno cuando es
           una alternativa; elevado solo sobre fondos cargados. La flecha hereda
-          el color de la variante: no hay un segundo juego de colores.
+          el color de la variante: no hay un segundo juego de colores. La parte
+          principal puede ir con etiqueta e icono, solo etiqueta o solo icono
+          con <code>aria-label</code>.
         </p>
       </section>
 
@@ -709,10 +751,11 @@
           </div>
         </div>
         <p class="m3-type-body-medium note">
-          El interior es la esquina que da al hueco. En hover y pulsado sube al
-          segundo valor; el exterior se queda en la media altura, también al
-          pulsar. Los cinco pares son los del kit: 4 → 8, 4 → 12, 4 → 12,
-          8 → 20 y 12 → 20.
+          El interior es la esquina que da al hueco. En hover, foco y pulsado
+          sube al segundo valor; el exterior se queda en la media altura,
+          también al pulsar. Los cinco pares son los del kit: 4 → 8, 4 → 12,
+          4 → 12, 8 → 20 y 12 → 20. Las dos mitades tienen un mínimo de 48 px
+          de ancho para el target.
         </p>
       </section>
 
@@ -832,10 +875,12 @@
         <p class="m3-type-body-medium note">
           Hover y pulsado son simulaciones con los mismos valores que el CSS: la
           capa real solo aparece con el ratón o el teclado. Tabulá para ver el
-          anillo interior y comprobá que no toca la parte vecina. La flecha
-          seleccionada (<code>aria-pressed="true"</code>) sube los cuatro radios
-          a la media altura y pinta al 10 %, igual que el estado
-          <em>Selected</em> del kit y que abrir el menú.
+          anillo interior, comprobá que no toca la parte vecina y que la esquina
+          interior morfa al valor activo también en foco. La flecha seleccionada
+          (<code>aria-pressed="true"</code>) sube los cuatro radios a la media
+          altura y pinta al 10 %, igual que el estado <em>Selected</em> del kit
+          y que abrir el menú. Elevated sube a nivel 2 en hover, como el botón
+          elevado.
         </p>
       </section>
 
@@ -945,11 +990,45 @@
               </button>
             </div>
           </div>
+
+          <div class="m3-split-button m3-split-button--elevated" role="group">
+            <button
+              class="m3-button m3-split-button__main"
+              type="button"
+              disabled
+            >
+              <span class="m3-button__label">Elevado</span>
+            </button>
+            <button
+              class="m3-split-button__toggle"
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="menu-disabled-elevated"
+              aria-label="Más opciones elevadas deshabilitadas"
+              disabled
+            >
+              <span class="m3-icon" aria-hidden="true">expand_more</span>
+            </button>
+            <div
+              class="m3-menu"
+              id="menu-disabled-elevated"
+              role="menu"
+              popover="manual"
+              aria-label="Más opciones elevadas deshabilitadas"
+            >
+              <button class="m3-menu__item" type="button" role="menuitem">
+                <span class="m3-menu__text">
+                  <span class="m3-menu__label">Opción</span>
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
         <p class="m3-type-body-medium note">
-          Contenedor al 10 % y contenido al 38 % en cada parte. El hueco de 2 px
-          deja ver el fondo: en deshabilitado también se lee que son dos
-          acciones.
+          Contenedor al 10 % y contenido al 38 % en cada parte (también elevated,
+          sin sombra). El hueco de 2 px deja ver el fondo: en deshabilitado
+          también se lee que son dos acciones.
         </p>
       </section>
 
