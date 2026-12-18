@@ -140,6 +140,83 @@ test("field M3: multilínea opcional con auto-grow y alto fijo", () => {
   );
 });
 
+test("field M3: regresiones de la revisión adversaria (contraste, label-above y forced-colors)", () => {
+  // P1: las capas de estado de error usan el rol adaptativo, no neutral-100.
+  assert.match(
+    field,
+    /\.m3-field--expressive\.m3-field--error \.m3-field__control > \.m3-field__input:focus\s*\{[^}]*--m3-field-state-layer:[^;]*surface-container-lowest\) 10%/s,
+  );
+  assert.match(
+    field,
+    /\.m3-field--expressive\.m3-field--error:not\(\.m3-field--filled\) \.m3-field__control > \.m3-field__input:hover:not\(:disabled\):not\(:focus\)\s*\{[^}]*--m3-field-state-layer:[^;]*surface-container-lowest\) 8%/s,
+  );
+  assert.match(
+    field,
+    /\.m3-field--filled\.m3-field--expressive\.m3-field--error \.m3-field__control > \.m3-field__input:hover:not\(:disabled\):not\(:focus\)\s*\{[^}]*background-color:[^;]*surface-container-lowest\) 8%,\s*var\(--md-sys-color-error-container\)/s,
+  );
+  assert.doesNotMatch(field, /--md-ref-palette-neutral-100/);
+  assert.match(rawField, /En error filled el texto sobre el contenedor/);
+
+  // P2.2: label-above anula el inset 52 de leading/trailing en prefix/suffix.
+  assert.match(
+    field,
+    /\.m3-field--label-above \.m3-field__control:has\(\.m3-field__leading\) \.m3-field__prefix\s*\{[^}]*padding-inline-start:\s*52px[^}]*inset-inline-start:\s*auto[^}]*inset-inline-end:\s*auto/s,
+  );
+  assert.match(
+    field,
+    /\.m3-field--label-above \.m3-field__control:has\(\.m3-field__trailing\) \.m3-field__suffix\s*\{[^}]*padding-inline-end:\s*52px[^}]*inset-inline-start:\s*auto[^}]*inset-inline-end:\s*auto/s,
+  );
+
+  // P2.3: filled label-above de una línea no desplaza 8 px prefix/suffix.
+  assert.doesNotMatch(
+    field,
+    /\.m3-field--filled\.m3-field--label-above \.m3-field__prefix,\s*\.m3-field--filled\.m3-field--label-above \.m3-field__suffix\s*\{[^}]*translate:\s*0 0\.5rem/s,
+  );
+  assert.match(
+    field,
+    /\.m3-field--filled\.m3-field--label-above \.m3-field__control:not\(:has\(textarea\)\) :is\(\.m3-field__prefix, \.m3-field__suffix\)\s*\{[^}]*translate:\s*none/s,
+  );
+  assert.match(
+    field,
+    /\.m3-field--filled\.m3-field--label-above \.m3-field__control:has\(textarea\) :is\(\.m3-field__prefix, \.m3-field__suffix\)\s*\{[^}]*margin-block-start:\s*calc\(1\.5rem \+ 0\.75rem\)/s,
+  );
+
+  // P2.4: forced-colors conserva la reserva con longhands y compensa 2 px.
+  const forced = field.slice(field.indexOf("@media (forced-colors: active)"));
+  assert.match(
+    forced,
+    /--m3-field-fc-start:\s*calc\(var\(--m3-field-padding\) \+ var\(--m3-field-prefix-inline\)\)/,
+  );
+  assert.match(
+    forced,
+    /--m3-field-fc-end:\s*calc\(52px \+ var\(--m3-field-suffix-inline\)\)/,
+  );
+  assert.match(
+    forced,
+    /:has\(\.m3-field__leading\):has\(\.m3-field__prefix\)/,
+  );
+  assert.match(
+    forced,
+    /:has\(\.m3-field__trailing\):has\(\.m3-field__suffix\)/,
+  );
+  assert.match(
+    forced,
+    /padding-inline-start:\s*calc\(var\(--m3-field-fc-start\) - var\(--m3-field-fc-comp\)\)/,
+  );
+  assert.match(
+    forced,
+    /padding-inline-end:\s*calc\(var\(--m3-field-fc-end\) - var\(--m3-field-fc-comp\)\)/,
+  );
+  assert.doesNotMatch(forced, /padding-inline:\s*calc\(/);
+
+  // P3.5: el textarea auto-grow referencia su apoyo.
+  assert.match(
+    fieldPreview,
+    /id="autogrow"[^>]*aria-describedby="autogrow-support"/,
+  );
+  assert.match(fieldPreview, /id="autogrow-support"/);
+});
+
 test("field M3: contraste reforzado, forced-colors y movimiento reducido cubren las nuevas partes", () => {
   assert.match(
     field,
