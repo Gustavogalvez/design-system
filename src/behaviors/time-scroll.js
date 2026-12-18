@@ -1,37 +1,15 @@
 /**
- * Time scroll — columnas de hora y minuto para `.m3-time-picker--scroll`.
+ * Time scroll `.m3-time-picker--scroll`: columnas de hora y minuto con
+ * scroll-snap (campo 100×148, ítem 52 dp visible con inactivos de 48). Genera
+ * opciones desde `data-min`/`data-max` de cada `[data-m3-time-scroll-field]`,
+ * mantiene listbox/aria-selected/activedescendant, teclado, estado disabled
+ * (`aria-disabled`/`data-disabled`) y proyecto suave con reduced-motion.
+ * El periodo AM/PM lo gestiona el time picker.
  *
- * M3 Expressive publica `TimeScroll` como un pager vertical de 52 dp por
- * ítem dentro de un campo de 120 dp. En web se implementa con scroll-snap
- * nativo y un controlador que mantiene `aria-selected`, el valor del picker
- * y el foco de teclado. No dibuja el periodo AM/PM: lo gestiona el behavior
- * del time picker, que combina la hora de 12 h con su periodo.
- *
- * Contrato de markup:
- *   <div class="m3-time-picker__scroll" data-m3-time-scroll>
- *     <div class="m3-time-picker__scroll-field"
- *          data-m3-time-scroll-field="hour"
- *          data-min="1" data-max="12" data-label="Hora">
- *       <div class="m3-time-picker__scroll-list"
- *            data-m3-time-scroll-list role="listbox" tabindex="0"></div>
- *     </div>
- *     <span class="m3-time-picker__scroll-separator">:</span>
- *     <div ... minute ...></div>
- *     <div class="m3-time-picker__period" role="group">…</div>
- *   </div>
- *
- * Las opciones se generan desde `data-min`/`data-max`; el campo es un listbox
- * con `aria-activedescendant`. API:
- *   initTimeScroll(root, { hours, minutes, onChange }) →
- *     { setTime, refresh, destroy, get hour, get minute }
- *
- * Evento: `time-scroll-change` en la raíz, burbujea.
- *   detail = { hour, minute, root }
- *
- * Sin este módulo las columnas quedan vacías: genera opciones, sincroniza el
- * valor y mantiene el estado accesible. Si la raíz arranca oculta (por
- * ejemplo, un diálogo cerrado), llama a `refresh()` al mostrarla; el time
- * picker ya lo hace con un `ResizeObserver`.
+ * API: initTimeScroll(root, { hours, minutes, labels, onChange }) →
+ * { hour, minute, setTime, refresh, destroy }. Emite `time-scroll-change`
+ * burbujeante con { hour, minute, root }. Si la raíz arranca oculta, llamar a
+ * refresh() al mostrarla.
  */
 
 const REGISTRY = new WeakMap();
@@ -39,22 +17,12 @@ const SLOT = 52;
 
 let uid = 0;
 
-/**
- * Índice de una opción dentro de su columna.
- * @param {number} value
- * @param {number} min
- * @returns {number}
- */
+/** Índice de `value` dentro de una columna que empieza en `min`. */
 export function scrollIndex(value, min) {
   return Math.max(0, Math.trunc(value) - Math.trunc(min));
 }
 
-/**
- * Valor de una opción a partir de su índice.
- * @param {number} index
- * @param {number} min
- * @returns {number}
- */
+/** Valor de una opción a partir de su índice y el mínimo de columna. */
 export function scrollValue(index, min) {
   return Math.trunc(min) + Math.trunc(index);
 }
@@ -92,10 +60,18 @@ function buildField(doc, baseId, field, labels = {}) {
     labels?.[kind] ??
     field.getAttribute("data-label") ??
     (kind === "hour" ? "Hora" : "Minuto");
+  const disabled =
+    field.getAttribute("aria-disabled") === "true" ||
+    field.hasAttribute("data-disabled") ||
+    list.getAttribute("aria-disabled") === "true";
   list.replaceChildren();
   list.setAttribute("role", "listbox");
   list.setAttribute("aria-label", label);
-  list.tabIndex = 0;
+  list.tabIndex = disabled ? -1 : 0;
+  if (disabled) {
+    field.setAttribute("aria-disabled", "true");
+    list.setAttribute("aria-disabled", "true");
+  }
 
   const options = [];
   for (let value = min; value <= max; value += 1) {
@@ -110,6 +86,7 @@ function buildField(doc, baseId, field, labels = {}) {
     option.setAttribute("aria-label", `${label} ${text}`);
     option.setAttribute("aria-selected", "false");
     option.tabIndex = -1;
+    option.disabled = disabled;
     list.append(option);
     options.push(option);
   }
@@ -121,6 +98,7 @@ function buildField(doc, baseId, field, labels = {}) {
     max,
     list,
     options,
+    disabled,
     value: min,
     timer: 0,
     syncing: false,
@@ -129,11 +107,7 @@ function buildField(doc, baseId, field, labels = {}) {
   };
 }
 
-/**
- * Conecta las columnas de un time picker scroll.
- * @param {Element} root
- * @param {{ hours?: number, minutes?: number, onChange?: (detail: { hour: number, minute: number }) => void }} [options]
- */
+/** Conecta las columnas de un time picker scroll; idempotente por raíz. */
 export function initTimeScroll(root, options = {}) {
   if (!root || typeof root.querySelector !== "function") {
     throw new TypeError("initTimeScroll: se esperaba un elemento raíz");
@@ -222,8 +196,8 @@ export function initTimeScroll(root, options = {}) {
   }
 
   function select(field, value) {
+    if (field.disabled) return;
     clearTimeout(field.timer);
-    // La columna activa no se "asienta": su animación la reemplaza la nueva.
     for (const other of fields) {
       if (other !== field) settle(other);
     }
@@ -237,6 +211,7 @@ export function initTimeScroll(root, options = {}) {
   }
 
   function onScroll(field) {
+    if (field.disabled) return;
     if (field.syncing) {
       if (Math.abs(field.list.scrollTop - field.targetTop) <= 2) {
         release(field);
@@ -259,6 +234,7 @@ export function initTimeScroll(root, options = {}) {
     add("wheel", interrupt, { passive: true });
     add("touchstart", interrupt, { passive: true });
     add("click", (event) => {
+      if (field.disabled) return;
       const option =
         event.target instanceof Element
           ? event.target.closest('[role="option"]')
@@ -270,11 +246,16 @@ export function initTimeScroll(root, options = {}) {
       field.list.focus({ preventScroll: true });
     });
     add("keydown", (event) => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+      if (
+        field.disabled ||
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      ) {
         return;
       }
-      // Si el usuario acaba de desplazar con la rueda y aún no ha asentado,
-      // la posición manda: se compromete antes de calcular el paso.
+      // Si viene de rueda/scroll sin asentar, la posición manda.
       if (!field.syncing) {
         clearTimeout(field.timer);
         commit(field);
@@ -282,6 +263,11 @@ export function initTimeScroll(root, options = {}) {
       const index = scrollIndex(field.value, field.min);
       let next;
       switch (event.key) {
+        case "Enter":
+        case " ":
+          event.preventDefault();
+          select(field, field.value);
+          return;
         case "ArrowDown":
         case "ArrowRight":
           next = index + 1;
@@ -338,9 +324,10 @@ export function initTimeScroll(root, options = {}) {
       return minuteField.value;
     },
     setTime(hours, minutes, config = {}) {
-      const hour12 = hours % 12 || 12;
-      if (hourField.value !== hour12) {
-        setSelected(hourField, hour12, { smooth: config.smooth });
+      const hourValue =
+        hourField.min === 0 ? hours : hours % 12 || 12;
+      if (hourField.value !== hourValue) {
+        setSelected(hourField, hourValue, { smooth: config.smooth });
       }
       if (minuteField.value !== minutes) {
         setSelected(minuteField, minutes, { smooth: config.smooth });
@@ -362,13 +349,19 @@ export function initTimeScroll(root, options = {}) {
         field.list.removeAttribute("role");
         field.list.removeAttribute("aria-label");
         field.list.removeAttribute("aria-activedescendant");
+        field.list.removeAttribute("aria-disabled");
         field.list.removeAttribute("tabindex");
+        field.field.removeAttribute("aria-disabled");
       }
       REGISTRY.delete(root);
     },
   };
 
-  setSelected(hourField, (options.hours ?? 0) % 12 || 12);
+  const initialHour =
+    hourField.min === 0
+      ? (options.hours ?? 0) % 24
+      : (options.hours ?? 0) % 12 || 12;
+  setSelected(hourField, initialHour);
   setSelected(minuteField, options.minutes ?? 0);
   REGISTRY.set(root, controller);
   return controller;
