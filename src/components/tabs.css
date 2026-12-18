@@ -28,8 +28,12 @@
   --m3-tabs-height-icon: 64px; /* IconAndLabelTextContainerHeight 64.0.dp */
   --md-comp-tabs-indicator-height: 3px; /* ActiveIndicatorHeight 3.0.dp */
   --m3-tabs-indicator-height: var(--md-comp-tabs-indicator-height);
+  /* M3 publica una longitud mínima de 24 para el indicador primario. */
+  --m3-tabs-indicator-min-size: 24px;
+  --m3-tabs-indicator-height-secondary: 2px; /* indicador secundario: 2.0.dp */
   /* El kit sangra el indicador 2 sobre el CONTENIDO (etiqueta o icono), no
-     sobre la pestaña: una etiqueta de 24 deja una barra de 20. */
+     sobre la pestaña: una etiqueta de 24 deja una barra de 20 (y el mínimo de
+     24 la devuelve a 24). */
   --m3-tabs-indicator-inset: var(--space-0-5);
   --m3-tabs-icon-size: 24px; /* IconSize 24.0.dp */
   --m3-tabs-icon-label-space: var(--space-0-5); /* icono–etiqueta apilada (kit: gap 2) */
@@ -140,6 +144,12 @@
   transition: color var(--md-sys-motion-effects-fast);
 }
 
+/* Extensión del paquete: M3 no publica estado deshabilitado para Tabs. */
+.m3-tabs__tab:disabled,
+.m3-tabs__tab[aria-disabled="true"] {
+  cursor: default;
+}
+
 /* Con icono y etiqueta el contenido se apila: 10 + 24 + 2 + 20 + 8 = 64.
    Los 8 de abajo dejan el indicador pegado al divisor. En la secundaria no:
    su icono va delante de la etiqueta en una fila de 48. */
@@ -151,6 +161,35 @@
   row-gap: var(--m3-tabs-icon-label-space);
   padding-block: var(--space-2-5) var(--space-2);
   min-block-size: var(--m3-tabs-height-icon);
+}
+
+/* Badge en línea con icono apilado: icono arriba, etiqueta y badge en la
+   segunda fila, y el indicador abarca ambos. */
+.m3-tabs:not(.m3-tabs--secondary)
+  .m3-tabs__tab:has(.m3-tabs__icon):has(.m3-tabs__label):has(> .m3-badge) {
+  grid-template-columns: auto auto;
+}
+
+.m3-tabs:not(.m3-tabs--secondary)
+  .m3-tabs__tab:has(.m3-tabs__icon):has(.m3-tabs__label):has(> .m3-badge)
+  > .m3-tabs__icon {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.m3-tabs:not(.m3-tabs--secondary)
+  .m3-tabs__tab:has(.m3-tabs__icon):has(.m3-tabs__label):has(> .m3-badge)
+  > .m3-tabs__label {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.m3-tabs:not(.m3-tabs--secondary)
+  .m3-tabs__tab:has(.m3-tabs__icon):has(.m3-tabs__label):has(> .m3-badge)
+  > .m3-badge {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
 }
 
 /* Secundaria con icono: glifo delante, en la misma fila. El hueco de 8 se
@@ -215,6 +254,7 @@
    convierta el punto en una elipse dentro de una tab, sin tocar badge.css. */
 .m3-tabs .m3-badge--dot {
   min-block-size: 6px;
+  min-inline-size: 6px;
 }
 
 /* --- Capa de estado ------------------------------------------------------
@@ -236,9 +276,27 @@
   background: var(--md-sys-color-primary);
 }
 
-@media (hover: hover) {
+/* Secundaria: la capa usa on-surface incluso en la activa (M3). */
+.m3-tabs--secondary .m3-tabs__tab[aria-selected="true"]::before {
+  background: var(--md-sys-color-on-surface);
+}
+
+/* Hover solo con puntero fino: en táctil la capa no debe quedarse pegada.
+   El texto inactivo de la primaria y todo el de la secundaria pasan a
+   on-surface, como la tabla de estados de M3. */
+@media (hover: hover) and (pointer: fine) {
   .m3-tabs__tab:hover:not(:disabled):not([aria-disabled="true"])::before {
     opacity: var(--state-hover);
+  }
+
+  .m3-tabs:not(.m3-tabs--secondary)
+    .m3-tabs__tab:not([aria-selected="true"]):hover:not(:disabled):not([aria-disabled="true"]) {
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-tabs--secondary
+    .m3-tabs__tab:hover:not(:disabled):not([aria-disabled="true"]) {
+    color: var(--md-sys-color-on-surface);
   }
 }
 
@@ -250,12 +308,34 @@
   outline-offset: -3px; /* dentro de la pestaña: no se recorta al desplazar */
 }
 
-.m3-tabs__tab:focus-visible::before {
+/* Capa de foco/pulsado con más especificidad que hover (0,5,0 > 0,4,0) para
+   que la cascada sea hover 8 % < foco 10 % = pulsado 10 %. */
+.m3-tabs .m3-tabs__tab:focus-visible:not(:disabled):not([aria-disabled="true"])::before {
   opacity: var(--state-focus);
 }
 
-.m3-tabs__tab:active::before {
+.m3-tabs:not(.m3-tabs--secondary)
+  .m3-tabs__tab:not([aria-selected="true"]):focus-visible:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-tabs--secondary
+  .m3-tabs__tab:focus-visible:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-tabs .m3-tabs__tab:active:not(:disabled):not([aria-disabled="true"])::before {
   opacity: var(--state-pressed);
+}
+
+.m3-tabs:not(.m3-tabs--secondary)
+  .m3-tabs__tab:not([aria-selected="true"]):active:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-tabs--secondary
+  .m3-tabs__tab:active:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--md-sys-color-on-surface);
 }
 
 /* Segunda señal al pulsar: además de la capa al 10 %, la forma de la capa
@@ -279,7 +359,15 @@
      la etiqueta (o del icono) sin JS. Sin fila, el eje de bloque es el borde
      de la pestaña, así el indicador cae siempre sobre el divisor. */
   grid-column: 1 / 2;
-  inset-inline: var(--m3-tabs-indicator-inset);
+  /* Centrada en la columna del contenido: ancho = contenido − 4, con suelo
+     de 24 dp (M3). `margin-inline: auto` con `inset-inline: 0` mantiene el
+     centrado cuando el mínimo supera el ancho del contenido. */
+  inset-inline: 0;
+  inline-size: max(
+    var(--m3-tabs-indicator-min-size),
+    calc(100% - var(--m3-tabs-indicator-inset) - var(--m3-tabs-indicator-inset))
+  );
+  margin-inline: auto;
   inset-block-end: var(--m3-tabs-divider);
   block-size: var(--m3-tabs-indicator-height);
   /* ActiveIndicatorShape: 3, 3, 0, 0 (navigation.md, Measurements). Es un
@@ -296,6 +384,21 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+/* Con badge en línea como hijo directo, el indicador abarca la etiqueta (o
+   icono + etiqueta) y el badge, como en la imagen de medidas M3. Las dos
+   columnas explícitas hacen que `1 / -1` incluya el badge y no solo la
+   etiqueta. */
+.m3-tabs:not(.m3-tabs--secondary)
+  .m3-tabs__tab:has(> .m3-badge) {
+  grid-template-columns: auto auto;
+}
+
+.m3-tabs:not(.m3-tabs--secondary)
+  .m3-tabs__tab:has(> .m3-badge)
+  .m3-tabs__indicator {
+  grid-column: 1 / -1;
 }
 
 .m3-tabs__indicator::before {
@@ -342,8 +445,10 @@
   /* La pestaña secundaria es flex: la caja de referencia del indicador es su
      padding, así que cubre de borde a borde aunque el contenido no la llene. */
   inset-inline: 0;
+  inline-size: auto;
+  margin-inline: 0;
   inset-block-end: var(--m3-tabs-divider);
-  block-size: 2px; /* indicador secundario: 2.0.dp */
+  block-size: var(--m3-tabs-indicator-height-secondary);
   border-radius: var(--md-sys-shape-corner-none);
 }
 
@@ -494,6 +599,13 @@
   display: none;
 }
 
+/* Swipe opt-in de paneles (lo activa `initTabs(..., { swipe: true })`): el
+   eje vertical sigue siendo del documento y el horizontal lo captura el
+   behavior. */
+.m3-tabs--swipe .m3-tabs__panel {
+  touch-action: pan-y;
+}
+
 /* --- Movimiento reducido -------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -504,24 +616,48 @@
   .m3-tabs__tab,
   .m3-tabs__tab::before,
   .m3-tabs__indicator,
+  .m3-tabs__indicator::before,
   .m3-tabs__label {
     transition: none;
+    animation: none;
+  }
+}
+
+/* --- Contraste preferido --------------------------------------------------
+   `contrast.css` sube el anillo global a 4 px con offset 2 (fuera del borde).
+   En tabs el anillo vive dentro para que el scroller no lo recorte. */
+@media (prefers-contrast: more) {
+  .m3-tabs__tab:focus-visible,
+  .m3-tabs__scroller:focus-visible {
+    outline-offset: -4px !important;
   }
 }
 
 /* --- Alto contraste ------------------------------------------------------
-   Sin sombra: el divisor pasa a borde. El indicador usa Highlight y el texto
-   activo también; el inactivo, CanvasText. La barra (y el glifo relleno, si
-   hay icono) mantiene la selección aunque Highlight y CanvasText coincidan. */
+   El divisor se pinta con una sombra interior de sistema (sin borde que sume
+   altura: el contenedor sigue en 48/64). El indicador y el texto activo usan
+   Highlight; el inactivo, CanvasText. La barra (y el glifo relleno, si hay
+   icono) mantiene la selección aunque Highlight y CanvasText coincidan. */
 
 @media (forced-colors: active) {
   .m3-tabs__scroller {
-    border-block-end: 1px solid CanvasText;
-    box-shadow: none;
+    background: Canvas;
+    box-shadow: inset 0 -1px 0 CanvasText;
+    forced-color-adjust: none; /* conserva la sombra como divisor */
+  }
+
+  /* Los hijos vuelven al ajuste forzado normal (colores de sistema). */
+  .m3-tabs__list {
+    forced-color-adjust: auto;
   }
 
   .m3-tabs__tab {
     color: CanvasText;
+  }
+
+  .m3-tabs__tab:disabled,
+  .m3-tabs__tab[aria-disabled="true"] {
+    color: GrayText;
   }
 
   .m3-tabs__tab[aria-selected="true"],
@@ -535,13 +671,11 @@
     background: Highlight;
   }
 
-  .m3-tabs__tab:focus-visible {
-    outline-color: Highlight;
-  }
-
-  /* La región desplazable también es un target de teclado: su anillo usa el
-     mismo Highlight que el de la pestaña, no el color de texto del sistema. */
+  /* Anillo dentro del borde también en alto contraste (la regla global de
+     contrast.css lo ponía a 2 px por fuera). */
+  .m3-tabs__tab:focus-visible,
   .m3-tabs__scroller:focus-visible {
     outline-color: Highlight;
+    outline-offset: -3px;
   }
 }
