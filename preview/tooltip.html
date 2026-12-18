@@ -394,12 +394,11 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Multilínea</h2>
         <p class="m3-type-body-medium muted">
-          Segunda variante del kit: ancho fijo de <strong>200 dp</strong> —184 de
-          texto— y alto que crece, cuatro líneas de 16 dp más el padding dan
-          <strong>72 dp</strong>. El paquete no separa las variantes en el
-          marcado: la misma burbuja se ajusta al texto hasta 200 dp y, si no
-          cabe, envuelve y crece en alto. El texto va alineado al inicio de la
-          línea, como en el kit.
+          La tabla de specs fija <strong>320 dp</strong> de ancho y
+          <strong>56 dp</strong> de alto máximo (3 líneas de 16 dp más el
+          padding). La misma burbuja se ajusta al texto hasta 320 dp y, si no
+          cabe, recorta con puntos suspensivos a 3 líneas; el texto completo
+          sigue en el DOM. El texto va alineado al inicio de la línea.
         </p>
         <div class="stage stage--wide">
           <div class="cell">
@@ -417,7 +416,7 @@
                 cuanto termine la revisión de la carpeta compartida.
               </span>
             </span>
-            <span class="caption">--top · 200 × 72</span>
+            <span class="caption">--top · máx. 320 × 56</span>
           </div>
         </div>
       </section>
@@ -755,10 +754,9 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Rico, de solo lectura</h2>
         <p class="m3-type-body-medium muted">
           Subhead opcional y párrafo sobre <code>surface-container</code>, con
-          elevación 2 y radio de 12 dp. Sin enlaces ni botones: con acciones el
-          tooltip tendría que quedarse abierto mientras se interactúa con él, y eso
-          necesita JavaScript. El segundo ejemplo está forzado con
-          <code>--open</code> para verlo sin interactuar.
+          elevación 2 y radio de 12 dp. Sin <code>--interactive</code> es de
+          solo lectura (<code>pointer-events: none</code>). El segundo ejemplo
+          está forzado con <code>--open</code> para verlo sin interactuar.
         </p>
         <div class="stage stage--tall">
           <div class="cell">
@@ -811,6 +809,92 @@
         </div>
       </section>
 
+      <section id="rico-interactivo">
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Rico interactivo y persistente
+        </h2>
+        <p class="m3-type-body-medium muted">
+          Con <code>--interactive</code> la burbuja recibe puntero y admite
+          enlaces y hasta dos text buttons en <code>primary</code> con capas de
+          estado 8/10/10 %. Con <code>--persistent</code> (rich) el hover no la
+          abre: se alterna con clic/toque en el disparador, permanece hasta
+          interactuar fuera y puede abrirse al cargar con
+          <code>data-m3-tooltip-open</code>.
+        </p>
+        <div class="stage stage--tall">
+          <div class="cell">
+            <span class="m3-tooltip-anchor" id="interactive-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Compartir enlace"
+                aria-describedby="tt-interactivo"
+              >
+                <span class="m3-icon" aria-hidden="true">link</span>
+              </button>
+              <span
+                class="m3-tooltip m3-tooltip--rich m3-tooltip--interactive m3-tooltip--bottom"
+                role="tooltip"
+                id="tt-interactivo"
+              >
+                <span class="m3-tooltip__subhead">Enlace público</span>
+                <span class="m3-tooltip__text">
+                  Cualquiera con el enlace puede ver el documento. Puedes
+                  cambiar el acceso cuando quieras en
+                  <a class="m3-tooltip__link" href="#rico-interactivo">Compartir</a>.
+                </span>
+                <span class="m3-tooltip__actions">
+                  <button class="m3-tooltip__action" type="button" data-tt-action>
+                    Copiar enlace
+                  </button>
+                  <button class="m3-tooltip__action" type="button" data-tt-close>
+                    Cerrar
+                  </button>
+                </span>
+              </span>
+            </span>
+            <span class="caption">--rich --interactive</span>
+          </div>
+
+          <div class="cell">
+            <span
+              class="m3-tooltip-anchor"
+              id="persistent-anchor"
+              data-m3-tooltip-open
+            >
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Novedad"
+                aria-describedby="tt-persistente"
+              >
+                <span class="m3-icon" aria-hidden="true">auto_awesome</span>
+              </button>
+              <span
+                class="m3-tooltip m3-tooltip--rich m3-tooltip--interactive m3-tooltip--persistent m3-tooltip--bottom"
+                role="tooltip"
+                id="tt-persistente"
+              >
+                <span class="m3-tooltip__subhead">Nueva función</span>
+                <span class="m3-tooltip__text">
+                  Ahora puedes fijar la vista al cambiar de página. El hover ya
+                  no la abre: se queda hasta que interactúes fuera.
+                </span>
+                <span class="m3-tooltip__actions">
+                  <button class="m3-tooltip__action" type="button">
+                    Ver novedad
+                  </button>
+                </span>
+              </span>
+            </span>
+            <span class="caption">--rich --persistent</span>
+          </div>
+        </div>
+        <p class="m3-type-body-medium muted" id="tt-interactive-status">
+          El tooltip persistente se puede cerrar con <span class="key">Esc</span>.
+        </p>
+      </section>
+
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Disparador deshabilitado</h2>
         <p class="m3-type-body-medium muted">
@@ -834,7 +918,24 @@
                 Sincronizar ahora
               </span>
             </span>
-            <span class="caption">no se muestra</span>
+            <span class="caption">:disabled · no se muestra</span>
+          </div>
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="demo-icon-button"
+                type="button"
+                aria-label="Archivar"
+                aria-describedby="tt-aria-disabled"
+                aria-disabled="true"
+              >
+                <span class="m3-icon" aria-hidden="true">archive</span>
+              </button>
+              <span class="m3-tooltip" role="tooltip" id="tt-aria-disabled">
+                Archivar ahora
+              </span>
+            </span>
+            <span class="caption">aria-disabled · no se muestra</span>
           </div>
           <p class="m3-type-body-medium muted" style="max-inline-size: 34ch; margin: 0">
             «Sincronizar ahora» explica por qué está deshabilitado en el texto de
@@ -973,6 +1074,22 @@
          mejora progresiva. La llamada es idempotente con la autoinicialización
          de `[data-m3-tooltip]`. */
       initAllTooltips(document.querySelector("#comportamiento"));
+
+      /* Rico interactivo y persistente: el behavior ya está en el módulo; aquí
+         solo se demuestra una acción y el cierre desde la propia burbuja. */
+      initAllTooltips(document.querySelector("#rico-interactivo"));
+      document
+        .querySelector("#rico-interactivo [data-tt-action]")
+        ?.addEventListener("click", () => {
+          document.querySelector("#tt-interactive-status").textContent =
+            "Enlace copiado al portapapeles (demo).";
+        });
+      document
+        .querySelector("#rico-interactivo [data-tt-close]")
+        ?.addEventListener("click", () => {
+          document.querySelector("#tt-interactive-status").textContent =
+            "Puedes cerrar la burbuja con Esc o saliendo de ella.";
+        });
     </script>
       <script defer src="preview-a11y.js"></script>
   </body>
