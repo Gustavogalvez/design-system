@@ -71,8 +71,13 @@ async function openPage(
   return page;
 }
 
-async function openFixture(t, html, viewport = { width: 1200, height: 900 }) {
-  const page = await openPage(t, viewport);
+async function openFixture(
+  t,
+  html,
+  viewport = { width: 1200, height: 900 },
+  options = {},
+) {
+  const page = await openPage(t, viewport, options);
   const route = `/__dialog-fixture-${fixtureId++}.html`;
   fixtures.set(
     route,
@@ -363,6 +368,115 @@ test("posición personalizada: ancla al borde de fin con margen de 56 px", async
   assert.ok(
     Math.abs(rect.top - centeredTop) <= 1.5,
     `no está centrado verticalmente: top ${rect.top}`,
+  );
+});
+
+async function measureDialog(page) {
+  return page.evaluate(() => {
+    const box = document.querySelector("#target").getBoundingClientRect();
+    return {
+      left: box.left,
+      top: box.top,
+      right: box.right,
+      bottom: box.bottom,
+      width: box.width,
+      height: box.height,
+      rightGap: window.innerWidth - box.right,
+      bottomGap: window.innerHeight - box.bottom,
+    };
+  });
+}
+
+function closeTo(actual, expected, message) {
+  assert.ok(
+    Math.abs(actual - expected) <= 1.5,
+    `${message}: ${actual} en vez de ${expected}`,
+  );
+}
+
+function oversizedDialog(className = "", style = "") {
+  return `<dialog
+    class="m3-dialog ${className}"
+    id="target"
+    open
+    role="alertdialog"
+    aria-labelledby="target-title"
+    ${style ? `style="${style}"` : ""}
+  >
+    <h2 class="m3-dialog__headline" id="target-title">Prueba</h2>
+    <div class="m3-dialog__body">
+      <div style="inline-size: 1200px; block-size: 1200px"></div>
+    </div>
+    <div class="m3-dialog__actions">
+      <button class="m3-dialog__action" type="button">Aceptar</button>
+    </div>
+  </dialog>`;
+}
+
+test("geometría: variables directas y modificadores reservan 56 px (600) y 24 px (320)", async (t) => {
+  const reduced = { reducedMotion: "reduce" };
+
+  const directLarge = await openFixture(
+    t,
+    oversizedDialog(
+      "",
+      "--m3-dialog-margin-inline-start: 56px; --m3-dialog-margin-block-start: 56px;",
+    ),
+    { width: 600, height: 600 },
+    reduced,
+  );
+  const large = await measureDialog(directLarge);
+  closeTo(large.width, 488, "ancho directo 56");
+  closeTo(large.height, 488, "alto directo 56");
+  closeTo(large.left, 56, "margen izquierdo directo");
+  closeTo(large.top, 56, "margen superior directo");
+  closeTo(large.rightGap, 56, "margen derecho directo");
+  closeTo(large.bottomGap, 56, "margen inferior directo");
+
+  const corner = await openFixture(
+    t,
+    oversizedDialog("m3-dialog--position-top-start"),
+    { width: 600, height: 600 },
+    reduced,
+  );
+  const opposite = await measureDialog(corner);
+  closeTo(opposite.left, 56, "esquina izquierda");
+  closeTo(opposite.top, 56, "esquina superior");
+  closeTo(opposite.rightGap, 56, "esquina derecha reservada");
+  closeTo(opposite.bottomGap, 56, "esquina inferior reservada");
+  closeTo(opposite.width, 488, "ancho esquina");
+  closeTo(opposite.height, 488, "alto esquina");
+
+  const compactModifier = await openFixture(
+    t,
+    oversizedDialog("m3-dialog--position-bottom-end"),
+    { width: 320, height: 720 },
+    reduced,
+  );
+  const compact = await measureDialog(compactModifier);
+  closeTo(compact.width, 272, "ancho compacto");
+  closeTo(compact.left, 24, "margen izquierdo compacto");
+  closeTo(compact.rightGap, 24, "margen derecho compacto");
+  closeTo(compact.bottomGap, 24, "margen inferior compacto");
+  assert.ok(compact.top >= 23.5, `margen superior compacto ${compact.top}`);
+
+  const directCompact = await openFixture(
+    t,
+    oversizedDialog(
+      "",
+      "--m3-dialog-margin-inline-end: 24px; --m3-dialog-margin-block-end: 24px;",
+    ),
+    { width: 320, height: 720 },
+    reduced,
+  );
+  const compactDirect = await measureDialog(directCompact);
+  closeTo(compactDirect.width, 272, "ancho directo 24");
+  closeTo(compactDirect.left, 24, "margen izquierdo directo 24");
+  closeTo(compactDirect.rightGap, 24, "margen derecho directo 24");
+  closeTo(compactDirect.bottomGap, 24, "margen inferior directo 24");
+  assert.ok(
+    compactDirect.top >= 23.5,
+    `margen superior directo 24: ${compactDirect.top}`,
   );
 });
 

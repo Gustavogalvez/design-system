@@ -61,34 +61,66 @@ test("separador y cierre usan los roles M3 por variante", () => {
 
 test("el básico admite posicionamiento personalizado con margen M3 de 56 px", () => {
   const css = component();
-  assert.match(css, /--m3-dialog-margin-block:\s*auto;/);
-  assert.match(css, /--m3-dialog-margin-inline:\s*auto;/);
   assert.match(
     css,
-    /\.m3-dialog\s*\{[^}]*margin-block:\s*var\(--m3-dialog-margin-block\)/s,
+    /--m3-dialog-inline-reserve:\s*max\(\s*var\(--m3-dialog-edge\),\s*var\(--m3-dialog-margin-inline-start,\s*0px\),\s*var\(--m3-dialog-margin-inline-end,\s*0px\)\s*\)/s,
   );
   assert.match(
     css,
-    /\.m3-dialog\s*\{[^}]*margin-inline:\s*var\(--m3-dialog-margin-inline\)/s,
+    /--m3-dialog-block-reserve:\s*max\(\s*var\(--m3-dialog-edge\),\s*var\(--m3-dialog-margin-block-start,\s*0px\),\s*var\(--m3-dialog-margin-block-end,\s*0px\)\s*\)/s,
+  );
+  for (const side of ["block-start", "block-end", "inline-start", "inline-end"]) {
+    assert.match(
+      css,
+      new RegExp(
+        `margin-${side}:\\s*var\\(--m3-dialog-margin-${side},\\s*auto\\)`,
+      ),
+    );
+  }
+  assert.match(
+    css,
+    /max-inline-size:\s*min\(\s*var\(--m3-dialog-max-inline-size\),\s*calc\(100% - 2 \* var\(--m3-dialog-inline-reserve\)\)\s*\)/s,
+  );
+  assert.match(
+    css,
+    /max-block-size:\s*min\(\s*calc\(100dvh - 2 \* var\(--m3-dialog-block-reserve\)\),\s*var\(--m3-dialog-max-block\)/s,
   );
   assert.match(
     css,
     /@media \(width >= 600px\)\s*\{[^}]*\.m3-dialog\s*\{[^}]*--m3-dialog-position-margin:\s*56px/s,
   );
-  for (const selector of [
-    ".m3-dialog--position-start",
-    ".m3-dialog--position-end",
-    ".m3-dialog--position-top-start",
-    ".m3-dialog--position-top-end",
-    ".m3-dialog--position-bottom-start",
-    ".m3-dialog--position-bottom-end",
-  ]) {
-    assert.ok(css.includes(selector), `falta ${selector}`);
+  const modifiers = {
+    ".m3-dialog--position-start": ["--m3-dialog-margin-inline-start"],
+    ".m3-dialog--position-end": ["--m3-dialog-margin-inline-end"],
+    ".m3-dialog--position-top-start": [
+      "--m3-dialog-margin-block-start",
+      "--m3-dialog-margin-inline-start",
+    ],
+    ".m3-dialog--position-top-end": [
+      "--m3-dialog-margin-block-start",
+      "--m3-dialog-margin-inline-end",
+    ],
+    ".m3-dialog--position-bottom-start": [
+      "--m3-dialog-margin-block-end",
+      "--m3-dialog-margin-inline-start",
+    ],
+    ".m3-dialog--position-bottom-end": [
+      "--m3-dialog-margin-block-end",
+      "--m3-dialog-margin-inline-end",
+    ],
+  };
+  for (const [selector, properties] of Object.entries(modifiers)) {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const block = css.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
+    assert.ok(block, `falta ${selector}`);
+    for (const property of properties) {
+      assert.match(
+        block[1],
+        new RegExp(`${property}:\\s*var\\(--m3-dialog-position-margin\\)`),
+        `${selector}: falta ${property}`,
+      );
+    }
   }
-  assert.match(
-    css,
-    /--m3-dialog-clearance:\s*var\(--m3-dialog-position-margin\)/,
-  );
 });
 
 test("la preview alinea roles, textos y formulario nativo con la guía", () => {

@@ -67,7 +67,7 @@ function ensureName(dialog, body) {
 /**
  * Conecta el cuerpo con scroll de un diálogo.
  * @param {Element} root
- * @returns {{ root: Element, body: Element, isScrollable: boolean, refresh: () => void, destroy: () => void } | null}
+ * @returns {{ root: Element, body: Element, isScrollable: boolean, isScrolled: boolean, refresh: () => void, destroy: () => void } | null}
  */
 export function initDialog(root) {
   if (
