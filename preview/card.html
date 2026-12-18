@@ -291,6 +291,53 @@
       </section>
 
       <section>
+        <h2 class="m3-type-title-large m3-type--emphasized">
+          Divisores y horizontal adaptable
+        </h2>
+        <p class="m3-type-body-medium hint">
+          Divisor a todo el ancho (hijo directo de la tarjeta) e inset (dentro del contenido).
+          La horizontal adaptable es opt-in: en pantallas de hasta 480 px apila el contenido y
+          sube la media arriba con <code>--m3-card-responsive-media-block-size</code>.
+        </p>
+        <div class="grid">
+          <article class="m3-card m3-card--outlined">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Sección superior</p>
+                <p class="m3-card__subtitle">Divisor full-bleed</p>
+              </div>
+              <p class="m3-card__body">El divisor cancela el relleno de la tarjeta.</p>
+            </div>
+            <hr class="m3-card__divider" />
+            <div class="m3-card__content">
+              <p class="m3-card__body">Contenido desplegable o segunda sección.</p>
+            </div>
+          </article>
+
+          <article class="m3-card m3-card--filled">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Contenido relacionado</p>
+                <p class="m3-card__subtitle">Divisor inset</p>
+              </div>
+              <hr class="m3-card__divider m3-card__divider--inset" />
+              <p class="m3-card__body">La línea no llega a los bordes del bloque.</p>
+            </div>
+          </article>
+
+          <article class="m3-card m3-card--elevated m3-card--horizontal m3-card--responsive">
+            <div class="m3-card__content">
+              <div class="m3-card__headline">
+                <p class="m3-card__title">Horizontal adaptable</p>
+                <p class="m3-card__subtitle">Vertical por debajo de 480 px</p>
+              </div>
+            </div>
+            <span class="m3-card__media media" aria-hidden="true"></span>
+          </article>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Interactivas</h2>
         <p class="m3-type-body-medium hint">
           La tarjeta entera es el objetivo: hover 8 %, foco 10 % con anillo de 3, pulsado 10 %.
