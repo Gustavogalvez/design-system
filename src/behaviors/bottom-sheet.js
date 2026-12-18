@@ -4,9 +4,10 @@
  * El CSS dibuja y anima; este módulo resuelve lo que el navegador no da hecho
  * para una hoja modal: abrir y cerrar, cierre por scrim, Esc y por el botón de
  * cierre, foco inicial, trampa de foco, devolución del foco al disparador,
- * bloqueo del scroll de la página y la alternancia de altura desde el handle
- * (alternativa de un solo puntero a arrastrar). También apaga la capa con
- * `inert` mientras está cerrada.
+ * bloqueo del scroll de la página, `inert` del fondo y de la capa cerrada, y
+ * la alternancia de altura desde el handle (alternativa de un solo puntero a
+ * arrastrar). Desde la posición replegada, arrastrar el handle hacia abajo
+ * también cierra la hoja (swipe-to-dismiss).
  *
  * Contrato de markup (ver docs/bottom-sheet.md):
  *
@@ -53,6 +54,37 @@ const DRAGGING_CLASS = "m3-bottom-sheet--dragging";
 const TOGGLE_ATTR = "data-bottom-sheet-toggle";
 
 const instances = new Map();
+/* Hermanos del fondo que cada hoja abierta dejó inertes. El contador evita
+   que dos hojas del mismo módulo se quiten `inert` entre ellas. */
+const backgroundInert = new WeakMap();
+
+function inertSibling(sibling) {
+  if (sibling.hasAttribute("inert")) return null;
+  let entry = backgroundInert.get(sibling);
+  if (!entry) {
+    sibling.setAttribute("inert", "");
+    entry = { count: 0 };
+    backgroundInert.set(sibling, entry);
+  }
+  entry.count += 1;
+  return sibling;
+}
+
+function releaseBackground(recorded) {
+  for (const element of recorded) {
+    const entry = backgroundInert.get(element);
+    if (!entry) {
+      element.removeAttribute("inert");
+      continue;
+    }
+    entry.count -= 1;
+    if (entry.count <= 0) {
+      element.removeAttribute("inert");
+      backgroundInert.delete(element);
+    }
+  }
+  recorded.length = 0;
+}
 
 function hasAccessibleName(element) {
   if (!element) return false;
@@ -145,6 +177,7 @@ export class BottomSheet {
     this._dragInlineBlockSize = "";
     this._dragInlineMaxBlockSize = "";
     this._suppressHandleClick = false;
+    this._inertedBackground = [];
     this._destroyed = false;
 
     if (!hasAccessibleName(dialog)) {
@@ -185,6 +218,7 @@ export class BottomSheet {
     this._syncHandle();
 
     if (this.isOpen) {
+      this._inertBackground();
       this._lockScroll();
     }
 
@@ -205,12 +239,14 @@ export class BottomSheet {
 
     this._opener = opener instanceof HTMLElement ? opener : null;
     this.isOpen = true;
+    this._suppressHandleClick = false;
     this.root.classList.add(OPEN_CLASS);
     /* La posición inicial es la replegada: M3 limita la hoja modal al 50 %
        del alto de la ventana hasta que la persona la expande. */
     this._setExpanded(false);
     this._syncOpenState();
     this._syncToggles();
+    this._inertBackground();
     this._lockScroll();
     this._moveInitialFocus();
     this._emit("bottom-sheet:open");
@@ -231,6 +267,7 @@ export class BottomSheet {
     this.isOpen = false;
     this.root.classList.remove(OPEN_CLASS);
     this._syncToggles();
+    this._restoreBackground();
     this._unlockScroll();
 
     const opener = this._opener;
@@ -287,6 +324,7 @@ export class BottomSheet {
     this.handle?.removeEventListener("pointercancel", this._onHandlePointerCancel);
     this.handle?.removeEventListener("lostpointercapture", this._onLostPointerCapture);
     this._resetDrag();
+    this._restoreBackground();
 
     cancelFocusFrame(this);
     this._unlockScroll();
@@ -328,6 +366,29 @@ export class BottomSheet {
     if (this.isOpen && !this._opener && toggles.length > 0) {
       this._opener = toggles[0];
     }
+  }
+
+  /* M3 pide que la modal deshabilite el resto de la app: además de
+     `aria-modal` y la trampa de foco, los hermanos de cada nivel hasta <body>
+     quedan `inert` mientras está abierta (el root y sus descendientes no). */
+  _inertBackground() {
+    if (this._inertedBackground.length > 0) return;
+    const doc = this.root.ownerDocument;
+    let node = this.root;
+    while (node?.parentElement) {
+      const parent = node.parentElement;
+      for (const sibling of parent.children) {
+        if (sibling === node) continue;
+        const recorded = inertSibling(sibling);
+        if (recorded) this._inertedBackground.push(recorded);
+      }
+      if (parent === doc.body) break;
+      node = parent;
+    }
+  }
+
+  _restoreBackground() {
+    releaseBackground(this._inertedBackground);
   }
 
   _lockScroll() {
@@ -496,14 +557,17 @@ export class BottomSheet {
     this._suppressHandleClick = true;
 
     /* La velocidad solo decide si el gesto ya recorrió un mínimo: un toque
-       con 20 px de temblor no debe cambiar la altura. */
+       con 20 px de temblor no debe cambiar la altura. Desde la replegada, un
+       arrastre hacia abajo cierra (swipe-to-dismiss); desde la expandida
+       primero colapsa para no perder el contenido de un tirón. */
     const farEnough = Math.abs(delta) >= 24;
-    if (drag.startExpanded && (delta > 50 || (farEnough && velocity > 0.5))) {
-      this.toggleExpanded(false);
-    } else if (
-      !drag.startExpanded &&
-      (delta < -50 || (farEnough && velocity < -0.5))
-    ) {
+    const dismissDown = delta > 50 || (farEnough && velocity > 0.5);
+    const expandUp = delta < -50 || (farEnough && velocity < -0.5);
+    if (drag.startExpanded) {
+      if (dismissDown && delta > 0) this.toggleExpanded(false);
+    } else if (dismissDown) {
+      this.close();
+    } else if (expandUp) {
       this.toggleExpanded(true);
     }
   }

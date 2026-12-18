@@ -3,8 +3,8 @@
  *
  * El CSS dibuja y anima la hoja; este módulo aporta lo que el navegador no
  * resuelve para un diálogo propio: foco inicial, trampa de foco, Esc, clic en
- * el scrim, retorno del foco al disparador, bloqueo del scroll e `inert`
- * mientras está cerrada.
+ * el scrim, retorno del foco al disparador, bloqueo del scroll, `inert` del
+ * fondo mientras está abierta e `inert` de la raíz mientras está cerrada.
  *
  * Contrato de markup (ver docs/side-sheet.md):
  *
@@ -43,6 +43,37 @@ const TOGGLE_ATTR = "data-side-sheet-toggle";
 const EXIT_INERT_MS = 520;
 
 const instances = new Map();
+/* Hermanos del fondo que cada hoja abierta dejó inertes. El contador evita
+   que dos hojas del mismo módulo se quiten `inert` entre ellas. */
+const backgroundInert = new WeakMap();
+
+function inertSibling(sibling) {
+  if (sibling.hasAttribute("inert")) return null;
+  let entry = backgroundInert.get(sibling);
+  if (!entry) {
+    sibling.setAttribute("inert", "");
+    entry = { count: 0 };
+    backgroundInert.set(sibling, entry);
+  }
+  entry.count += 1;
+  return sibling;
+}
+
+function releaseBackground(recorded) {
+  for (const element of recorded) {
+    const entry = backgroundInert.get(element);
+    if (!entry) {
+      element.removeAttribute("inert");
+      continue;
+    }
+    entry.count -= 1;
+    if (entry.count <= 0) {
+      element.removeAttribute("inert");
+      backgroundInert.delete(element);
+    }
+  }
+  recorded.length = 0;
+}
 
 export class SideSheet {
   /**
@@ -106,6 +137,7 @@ export class SideSheet {
     this._opener = null;
     this._scrollLocked = false;
     this._focusFrame = null;
+    this._inertedBackground = [];
     this._destroyed = false;
 
     this._onDocumentClick = this._onDocumentClick.bind(this);
@@ -124,6 +156,7 @@ export class SideSheet {
     /* Una hoja que nace abierta (demo o HTML estático) también reclama el foco
        y el bloqueo de scroll, como si se hubiera abierto con la API. */
     if (this.isOpen) {
+      this._inertBackground();
       this._lockScroll();
       this._moveInitialFocus();
     }
@@ -147,6 +180,7 @@ export class SideSheet {
     this.root.classList.remove(CLOSING_CLASS);
     this._syncOpenState();
     this._syncToggles();
+    this._inertBackground();
     this._lockScroll();
 
     this._moveInitialFocus();
@@ -162,6 +196,7 @@ export class SideSheet {
     /* El contenedor sigue bloqueando el puntero mientras la hoja se ve. */
     this.root.classList.add(CLOSING_CLASS);
     this._syncToggles();
+    this._restoreBackground();
     this._unlockScroll();
 
     const opener = this._opener;
@@ -202,6 +237,7 @@ export class SideSheet {
     this.dialog.removeEventListener("click", this._onDialogClick);
 
     cancelFocusFrame(this);
+    this._restoreBackground();
     this._unlockScroll();
     this.root.classList.remove(OPEN_CLASS);
     /* Si se destruye a mitad de la salida, `--closing` dejaba el contenedor
@@ -244,6 +280,29 @@ export class SideSheet {
     if (this.isOpen && !this._opener && toggles.length > 0) {
       this._opener = toggles[0];
     }
+  }
+
+  /* La modal bloquea el resto de la app: además de `aria-modal` y la trampa
+     de foco, los hermanos de cada nivel hasta <body> quedan `inert` mientras
+     está abierta. Se restauran antes de devolver el foco al disparador. */
+  _inertBackground() {
+    if (this._inertedBackground.length > 0) return;
+    const doc = this.root.ownerDocument;
+    let node = this.root;
+    while (node?.parentElement) {
+      const parent = node.parentElement;
+      for (const sibling of parent.children) {
+        if (sibling === node) continue;
+        const recorded = inertSibling(sibling);
+        if (recorded) this._inertedBackground.push(recorded);
+      }
+      if (parent === doc.body) break;
+      node = parent;
+    }
+  }
+
+  _restoreBackground() {
+    releaseBackground(this._inertedBackground);
   }
 
   _emit(name) {

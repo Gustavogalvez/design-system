@@ -273,9 +273,9 @@
         <p class="m3-type-body-medium muted">
           Sin scrim y sin foco atrapado: se coloca al final de la pantalla y el
           resto de la interfaz sigue siendo usable. Radio de 28 en las esquinas
-          superiores, handle de 32 × 4 en un área de 36 (16 + 4 + 16) y padding
-          de 16 en cabecera y contenido, como el kit. El handle aquí es
-          decorativo (<code>div</code> con
+          superiores, handle de 32 × 4 al 40 % de opacidad en un área táctil de
+          48 × 48 (22 + 4 + 22) y padding de 16 en cabecera y contenido, como
+          el kit. El handle aquí es decorativo (<code>div</code> con
           <code>aria-hidden</code>): sin arrastre ni cambio de altura.
         </p>
         <div class="stage">
@@ -571,8 +571,12 @@
           <span class="key">Enter</span> o <span class="key">Espacio</span>: es
           la alternativa de un solo puntero que M3 exige cuando hay handle. Las
           maquetas de abajo son estáticas y muestran las dos posiciones. La
-          transición del alto (<code>block-size</code>) usa el spring espacial
-          al expandir y una curva sin rebote al contraer.
+          transición del alto (<code>block-size</code>) usa la curva enfatizada
+          al expandir y una curva sin rebote al contraer. Arrastrar hacia abajo
+          desde la posición replegada cierra la hoja (swipe-to-dismiss); desde
+          la expandida primero colapsa y un segundo arrastre la cierra. El clic
+          sintético posterior al gesto se suprime y <kbd>Enter</kbd> o
+          <kbd>Espacio</kbd> siguen alternando.
         </p>
         <div class="demo-grid">
           <figure class="demo-figure">
@@ -859,9 +863,10 @@
         <p class="m3-type-body-medium muted">
           Abre la hoja fija de la ventana. Comprueba: foco dentro al abrir,
           <span class="key">Tab</span> en bucle, <span class="key">Esc</span>,
-          clic en el scrim, cierre con el botón y devolución del foco al botón
-          que la abrió. El scroll de la página queda bloqueado mientras está
-          abierta.
+          clic en el scrim, cierre con el botón, arrastre hacia abajo desde la
+          posición replegada y devolución del foco al botón que la abrió. El
+          fondo queda <code>inert</code> y el scroll de la página bloqueado
+          mientras está abierta.
         </p>
         <div class="fila-botones">
           <button

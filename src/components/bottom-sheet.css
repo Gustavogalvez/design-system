@@ -8,10 +8,11 @@
 
    Geometría del kit (Set `Bottom sheet` 51827:5859, 412 × 480 por variante):
    radio 28 solo en las esquinas superiores, ancho completo, padding de 16 en
-   cabecera y contenido, handle de 32 × 4 centrado en un área de 36 (16 + 4 +
-   16), relleno surface-container-low, handle en outline, elevación 1 en la
-   standard y scrim negro al 32 % en la modal. El kit no modela ventanas
-   grandes: el tope de 640 y los márgenes de 56 salen de la guía, no del set.
+   cabecera y contenido, handle de 32 × 4 centrado en un área táctil de
+   48 × 48 (22 + 4 + 22), relleno surface-container-low, handle en
+   on-surface-variant al 40 % de opacidad y elevación 1. El kit no modela
+   ventanas grandes: el tope de 640 y los márgenes de 56 salen de la guía, no
+   del set.
    La hoja modal arranca como máximo al 50 % del alto de la ventana.
    ========================================================================== */
 
@@ -39,10 +40,12 @@
   --m3-bottom-sheet-drag-max-gap: 56px;
   --m3-bottom-sheet-drag-min-block-size: 160px;
   --m3-bottom-sheet-drag-floor: 120px;
-  /* Área del handle en el kit: 16 + 4 + 16 = 36. Es también el target
-     vertical: el target no puede medir 48 de alto sin invadir la cabecera,
-     que empieza justo a 36 (ver el bloque «Drag handle»). */
-  --m3-bottom-sheet-handle-area: 36px;
+  /* Área táctil de accesibilidad: M3 pide que los 48 dp superiores sean
+     interactivos cuando hay handle y redimensionado. Centrar la barra en 48
+     (22 + 4 + 22) coincide además con SheetDefaults.DragHandle de Compose y
+     deja la cabecera justo bajo el target, sin solapar el título. */
+  --m3-bottom-sheet-handle-area: 48px;
+  --m3-bottom-sheet-handle-opacity: 0.4; /* DragHandleOpacity 0.4 */
   /* Capa de estado del handle. La de 40 de un icon button no cabe en 36 sin
      sobresalir por el borde superior de la hoja, que recorta con overflow:
      clip; 32 deja 2 de aire arriba y abajo. */
@@ -102,6 +105,24 @@
   flex: none;
   margin-block-start: auto;
   margin-inline: auto;
+  /* Respeta el margen superior de la ventana (72; 56 en >640) aunque el
+     contenido sea muy alto: el exceso scrollea en __content. */
+  max-block-size: calc(100dvh - 72px);
+}
+
+/* Ventana > 640: M3 deja 56 dp arriba y 56 a cada lateral. En la modal los
+   laterales y el margen superior los aporta el contenedor; la standard vive
+   en el flujo, así que acota ambos con el ancho de ventana y conserva el
+   centrado. */
+@media (width > 640px) {
+  .m3-bottom-sheet--standard {
+    max-block-size: calc(100dvh - 56px);
+    max-inline-size: min(
+      var(--m3-bottom-sheet-max-inline-size),
+      calc(100dvw - 112px),
+      100%
+    );
+  }
 }
 
 /* Anclada al borde inferior mientras se desplaza su contenedor de scroll. */
@@ -148,9 +169,9 @@
   );
   /* Alto de partida de la animación: el contenido, acotado al 50 % de la
      ventana. Con ventanas muy bajas se garantiza el mínimo que mantiene
-     handle, contenido y acciones a la vista: 172 = 36 (área del handle) +
+     handle, contenido y acciones a la vista: 184 = 48 (área del handle) +
      48 (cabecera con el cierre) + 32 (padding del contenido) + 56 (acciones). */
-  --m3-bottom-sheet-min-block-size: 172px;
+  --m3-bottom-sheet-min-block-size: 184px;
   --m3-bottom-sheet-collapsed-block-size: max(
     var(--m3-bottom-sheet-min-block-size),
     min(50dvh, var(--m3-bottom-sheet-max-block-size))
@@ -331,12 +352,9 @@
 }
 
 /* --- Drag handle ---------------------------------------------------------
-   Affordance opcional. El kit dibuja 32 × 4 centrados en un área de 36
-   (16 arriba + 4 + 16 abajo). El target es 48 de ancho por 36 de alto: 36 es
-   el alto del área del kit y el máximo que cabe sin pisar la cabecera, que
-   empieza justo a 36. Un target de 48 de alto solapaba 12 con la cabecera y
-   se comía el primer renglón del título cuando el texto cruzaba el centro
-   (medido: 296 px² del título en una hoja de 320). La barra, la capa de
+   Affordance opcional. El kit dibuja 32 × 4 centrados en un área táctil de
+   48 × 48 (22 arriba + 4 + 22 abajo), que cumple los 48 dp de accesibilidad
+   y coincide con el asa independiente y con Compose. La barra, la capa de
    estado y el anillo comparten centro. Si el elemento es un <button> (hoja
    redimensionable) hereda estados y foco; si es un <div> (hoja estática) es
    decorativo y se marca aria-hidden.
@@ -413,7 +431,15 @@
   inline-size: var(--m3-bottom-sheet-handle-width);
   block-size: var(--m3-bottom-sheet-handle-height);
   border-radius: var(--md-sys-shape-corner-full);
+  /* Drag handle opacity 0.4 del token M3 sobre `on-surface-variant`. El
+     fallback opaco cubre navegadores sin color-mix(). */
   background: var(--m3-bottom-sheet-handle-color);
+  background: color-mix(
+    in srgb,
+    var(--m3-bottom-sheet-handle-color)
+      calc(var(--m3-bottom-sheet-handle-opacity) * 100%),
+    transparent
+  );
 }
 
 /* --- Cabecera opcional ---------------------------------------------------
@@ -432,9 +458,9 @@
   padding-inline: var(--m3-bottom-sheet-padding-inline);
 }
 
-/* Con asa delante, el área de 36 ya deja 16 libres bajo la barra: la cabecera
-   no añade aire propio y el título arranca a 36 del borde, como el contenido
-   del kit. Sin asa no hay área que separe, así que se queda el 12. */
+/* Con asa delante, el área de 48 ya centra la barra y la cabecera arranca al
+   borde inferior del target (48), como el contenido del kit. Sin asa no hay
+   área que separe, así que se queda el 12. */
 .m3-bottom-sheet__handle + .m3-bottom-sheet__header {
   padding-block-start: 0;
 }
@@ -583,6 +609,14 @@
    Los fondos se aplanan: el borde y los colores de sistema conservan el
    límite y la lectura. Decisión propia.
    ------------------------------------------------------------------------- */
+
+/* En alto contraste la opacidad del token (0.4) bajaría el asa por debajo del
+   contraste mínimo de elementos gráficos; se usa el color opaco. */
+@media (prefers-contrast: more) {
+  .m3-bottom-sheet {
+    --m3-bottom-sheet-handle-opacity: 1;
+  }
+}
 
 @media (forced-colors: active) {
   .m3-bottom-sheet {
