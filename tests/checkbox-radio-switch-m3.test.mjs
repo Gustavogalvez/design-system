@@ -245,18 +245,24 @@ test("switch: variante opt-in con icono apagado (close) y pomo de 24 px", () => 
   );
 });
 
-test("switch: tipografía por defecto body-large/body-small sin clases del consumidor", () => {
-  const text = blockOf(css.switch, ".m3-switch__text {");
+test("switch: fallback de tipografía con :where no pisa utilidades ni la escala de línea", () => {
+  const text = blockOf(css.switch, ":where(.m3-switch__text) {");
   assert.match(text, /font-size:\s*var\(--md-sys-typescale-body-large-size\)/);
-  assert.match(text, /line-height:\s*var\(--md-sys-typescale-body-large-line\)/);
+  assert.match(
+    text,
+    /line-height:\s*calc\(\s*var\(--md-sys-typescale-body-large-line\)\s*\*\s*var\(--m3-type-line-scale,\s*1\)\s*\)/,
+  );
 
-  const support = blockOf(css.switch, ".m3-switch__support {");
+  const support = blockOf(css.switch, ":where(.m3-switch__support) {");
   assert.match(support, /color:\s*var\(--md-sys-color-on-surface-variant\)/);
   assert.match(
     support,
     /font-size:\s*var\(--md-sys-typescale-body-small-size\)/,
   );
-  assert.match(support, /line-height:\s*var\(--md-sys-typescale-body-small-line\)/);
+  assert.match(
+    support,
+    /line-height:\s*calc\(\s*var\(--md-sys-typescale-body-small-line\)\s*\*\s*var\(--m3-type-line-scale,\s*1\)\s*\)/,
+  );
 });
 
 /* --- Preferencias de contraste y alta codificación ----------------------- */
@@ -314,5 +320,12 @@ test("previews: radio y switch reflejan anillo secondary, ripple e iconos opt-in
   const sw = read("preview/switch.html");
   assert.match(sw, /m3-switch--with-icons/);
   assert.match(sw, /--m3-switch-icon-off/);
-  assert.match(sw, /secondary/);
+  assert.match(
+    sw,
+    /\.demo-focus \.m3-switch__track\s*\{[^}]*outline:\s*3px solid var\(--md-sys-color-secondary\)/s,
+  );
+  assert.doesNotMatch(
+    sw,
+    /\.demo-focus \.m3-switch__track\s*\{[^}]*outline:\s*3px solid var\(--md-sys-color-primary\)/s,
+  );
 });

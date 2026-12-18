@@ -395,22 +395,26 @@
   opacity: 0.38;
 }
 
-/* Texto. Tipografía por defecto body-large/body-small (como Checkbox): las
- * clases .m3-type-* del consumidor siguen siendo válidas y ganan por ser
- * reglas directas sobre el hijo. */
-.m3-switch__text {
+/* Texto. Fallback de body-large/body-small con :where() (especificidad 0)
+ * para no pisar las utilidades .m3-type-* del consumidor ni su escala de
+ * línea (`--m3-type-line-scale`, p. ej. :lang(ur)). */
+:where(.m3-switch__text) {
   display: grid;
   gap: var(--space-0-5);
   font-size: var(--md-sys-typescale-body-large-size);
-  line-height: var(--md-sys-typescale-body-large-line);
+  line-height: calc(
+    var(--md-sys-typescale-body-large-line) * var(--m3-type-line-scale, 1)
+  );
   letter-spacing: var(--md-sys-typescale-body-large-tracking);
   font-weight: var(--md-sys-typescale-body-large-weight);
 }
 
-.m3-switch__support {
+:where(.m3-switch__support) {
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-small-size);
-  line-height: var(--md-sys-typescale-body-small-line);
+  line-height: calc(
+    var(--md-sys-typescale-body-small-line) * var(--m3-type-line-scale, 1)
+  );
   letter-spacing: var(--md-sys-typescale-body-small-tracking);
   font-weight: var(--md-sys-typescale-body-small-weight);
 }

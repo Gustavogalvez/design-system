@@ -884,3 +884,134 @@ test("DOM: reduced motion, prefers-contrast y forced-colors", async (t) => {
   assert.equal(forced.stateBackground, forced.canvasText);
   assert.equal(forced.switchTrack, forced.highlight);
 });
+
+const switchTypographyBody = `
+  <label class="m3-switch" id="sw-ur-wrap" lang="ur">
+    <input class="m3-switch__input" type="checkbox" role="switch" />
+    <span class="m3-switch__track" aria-hidden="true">
+      <span class="m3-switch__state"></span>
+      <span class="m3-switch__thumb"></span>
+    </span>
+    <span class="m3-switch__text">
+      <span class="m3-type-body-large" id="sw-ur-label">لیبل</span>
+      <span class="m3-type-body-small m3-switch__support" id="sw-ur-support">معاونت</span>
+    </span>
+  </label>
+  <label class="m3-switch" id="sw-scale-wrap">
+    <input class="m3-switch__input" type="checkbox" role="switch" />
+    <span class="m3-switch__track" aria-hidden="true">
+      <span class="m3-switch__state"></span>
+      <span class="m3-switch__thumb"></span>
+    </span>
+    <span class="m3-switch__text">
+      <span
+        class="m3-type-body-large"
+        id="sw-scale-label"
+        style="--m3-type-line-scale: 2"
+        >Escalado</span
+      >
+      <span
+        class="m3-type-body-small m3-switch__support"
+        id="sw-scale-support"
+        style="--m3-type-line-scale: 2"
+        >Apoyo</span
+      >
+    </span>
+  </label>
+  <label class="m3-switch" id="sw-fallback-wrap">
+    <input class="m3-switch__input" type="checkbox" role="switch" />
+    <span class="m3-switch__track" aria-hidden="true">
+      <span class="m3-switch__state"></span>
+      <span class="m3-switch__thumb"></span>
+    </span>
+    <span
+      class="m3-switch__text"
+      id="sw-fallback-text"
+      style="--m3-type-line-scale: 2"
+    >
+      <span id="sw-fallback-label">Fallback</span>
+      <span
+        class="m3-switch__support"
+        id="sw-fallback-support"
+        style="--m3-type-line-scale: 2"
+        >Apoyo</span
+      >
+    </span>
+  </label>
+  <label class="m3-switch" id="sw-util-wrap">
+    <input class="m3-switch__input" type="checkbox" role="switch" />
+    <span class="m3-switch__track" aria-hidden="true">
+      <span class="m3-switch__state"></span>
+      <span class="m3-switch__thumb"></span>
+    </span>
+    <span class="m3-switch__text m3-type-label-large" id="sw-util-text">Utilidad</span>
+  </label>
+`;
+
+test("DOM: switch respeta utilidades tipográficas y --m3-type-line-scale en :lang(ur)", async (t) => {
+  const page = await openFixture(t, switchTypographyBody, {
+    reducedMotion: "reduce",
+  });
+  const metrics = await page.evaluate(() => {
+    const style = (selector) => {
+      const computed = getComputedStyle(document.querySelector(selector));
+      return {
+        fontSize: computed.fontSize,
+        lineHeight: computed.lineHeight,
+      };
+    };
+    return {
+      urLabel: style("#sw-ur-label"),
+      urSupport: style("#sw-ur-support"),
+      scaleLabel: style("#sw-scale-label"),
+      scaleSupport: style("#sw-scale-support"),
+      fallbackLabel: style("#sw-fallback-label"),
+      fallbackSupport: style("#sw-fallback-support"),
+      utilityText: style("#sw-util-text"),
+    };
+  });
+  assert.deepEqual(metrics.urLabel, { fontSize: "16px", lineHeight: "48px" });
+  assert.deepEqual(metrics.urSupport, { fontSize: "12px", lineHeight: "32px" });
+  assert.deepEqual(metrics.scaleLabel, { fontSize: "16px", lineHeight: "48px" });
+  assert.deepEqual(metrics.scaleSupport, { fontSize: "12px", lineHeight: "32px" });
+  assert.deepEqual(metrics.fallbackLabel, {
+    fontSize: "16px",
+    lineHeight: "48px",
+  });
+  assert.deepEqual(metrics.fallbackSupport, {
+    fontSize: "12px",
+    lineHeight: "32px",
+  });
+  assert.deepEqual(metrics.utilityText, { fontSize: "14px", lineHeight: "20px" });
+});
+
+test("DOM: preview del switch pinta el foco simulado con el token secondary", async (t) => {
+  const context = await browser.newContext({
+    viewport: { width: 1000, height: 900 },
+    reducedMotion: "reduce",
+  });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.goto(`${base}/preview/switch.html`, { waitUntil: "load" });
+  const result = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--md-sys-color-secondary)";
+    document.body.append(probe);
+    const secondary = getComputedStyle(probe).color;
+    probe.remove();
+    const outline = getComputedStyle(
+      document.querySelector(".demo-focus .m3-switch__track"),
+    );
+    return {
+      secondary,
+      color: outline.outlineColor,
+      width: outline.outlineWidth,
+      style: outline.outlineStyle,
+      offset: outline.outlineOffset,
+    };
+  });
+  assert.equal(result.style, "solid");
+  assert.equal(result.width, "3px");
+  assert.equal(result.offset, "2px");
+  assert.equal(result.color, result.secondary);
+});
