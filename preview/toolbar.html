@@ -263,6 +263,32 @@
         <p class="caption">
           .m3-toolbar.m3-toolbar--docked · padding-inline 16 · gap 4 · alto 64
         </p>
+        <div class="stage">
+          <figure class="demo-figure">
+            <div
+              class="m3-toolbar m3-toolbar--docked"
+              role="toolbar"
+              aria-label="Acciones del documento redondeadas"
+              style="--m3-toolbar-radius: var(--md-sys-shape-corner-full)"
+            >
+              <div class="m3-toolbar__leading">
+                <h2 class="m3-toolbar__title">Informe trimestral</h2>
+              </div>
+              <div class="m3-toolbar__actions">
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Compartir">
+                  <span class="m3-icon" aria-hidden="true">share</span>
+                </button>
+                <button class="m3-icon-button m3-toolbar__action" type="button" aria-label="Más opciones">
+                  <span class="m3-icon" aria-hidden="true">more_vert</span>
+                </button>
+              </div>
+            </div>
+            <figcaption class="caption">
+              --m3-toolbar-radius: CornerFull (opt-in en web/pantallas grandes;
+              por defecto la docked es recta)
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
       <section>
@@ -488,8 +514,12 @@
           El esquema <code>--vibrant</code> cambia contenedor y contenido a
           <code>primary-container</code> / <code>on-primary-container</code>, en
           la docked y en la píldora. Abajo: conmutado, deshabilitado y una
-          acción enfatizada con <code>.m3-button--filled</code>. La selección la
-          dibuja <code>icon-button</code> (forma, glifo relleno y color).
+          acción enfatizada con <code>.m3-button--filled</code>. La selección
+          tonal usa contenedor e icono propios desde los tokens de la barra:
+          <code>secondary-container</code> / <code>on-secondary-container</code>
+          en standard y <code>surface-container</code> / <code>on-surface</code>
+          en vibrant, además de la forma 12 y el glifo relleno de
+          <code>icon-button</code>.
         </p>
         <div class="stage stage--stack stage--flush-sm">
           <figure class="demo-figure">
@@ -567,10 +597,51 @@
       </section>
 
       <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Tamaños y anchos
+        </h2>
+        <p class="m3-type-body-medium muted">
+          La barra hereda las tallas y anchos de <code>.m3-icon-button</code>.
+          <code>--narrow</code> calcula su margen lateral desde el inset real
+          del target de cada talla (10 px en <code>--xs</code>, 8 en la
+          talla S, 0 en <code>--md</code>/<code>--lg</code>/<code>--xl</code>)
+          y <code>--xs</code> amplía el margen a 8 px en ambos ejes: el hueco
+          entre targets de 48 sigue siendo de 4 px y no se solapan.
+        </p>
+        <div class="stage">
+          <figure class="demo-figure">
+            <div
+              class="m3-toolbar m3-toolbar--floating"
+              role="toolbar"
+              aria-label="Acciones con distintos anchos"
+              style="justify-self: center"
+            >
+              <button class="m3-icon-button m3-icon-button--narrow m3-toolbar__action" type="button" aria-label="Deshacer">
+                <span class="m3-icon" aria-hidden="true">undo</span>
+              </button>
+              <button class="m3-icon-button m3-icon-button--narrow m3-toolbar__action" type="button" aria-label="Rehacer">
+                <span class="m3-icon" aria-hidden="true">redo</span>
+              </button>
+              <button class="m3-icon-button m3-icon-button--wide m3-toolbar__action" type="button" aria-label="Compartir">
+                <span class="m3-icon" aria-hidden="true">share</span>
+              </button>
+              <button class="m3-icon-button m3-icon-button--xs m3-toolbar__action" type="button" aria-label="Más opciones">
+                <span class="m3-icon" aria-hidden="true">more_horiz</span>
+              </button>
+            </div>
+            <figcaption class="caption">
+              --narrow · --narrow · --wide · --xs en la misma píldora
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Overflow</h2>
         <p class="m3-type-body-medium muted">
           La píldora mide 220: caben tres acciones y las otras dos pasan al
-          menú. El indicador reserva su caja de 40 (target de 48); el menú se ancla a él y
+          menú. El indicador reserva su caja de 40 más el mismo margen de 4 por
+          lado que una acción (48 en la fila); el menú se ancla a él y
           hereda el foco y el cierre de <code>behaviors/menu.js</code>.
         </p>
         <div class="stage stage--tight">
