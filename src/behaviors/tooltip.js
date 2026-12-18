@@ -9,11 +9,16 @@
  * - ajuste: la desplaza lo justo para que no se salga del viewport y recoloca
  *   la punta para que siga apuntando al disparador;
  * - `Esc` para descartarla mientras el puntero o el foco siguen encima;
- * - `show()` / `hide()` programáticos.
+ * - `show()` / `hide()` programáticos;
+ * - rich persistente (`--persistent`): se abre con clic/toque (no con hover),
+ *   permanece hasta interactuar fuera y admite `data-m3-tooltip-open`;
+ * - rich interactivo (`--interactive`): el toque en sus acciones no la cierra.
  *
  * Es una mejora: sin este archivo el tooltip se sigue abriendo con el CSS y
  * las clases `m3-*` no cambian. El módulo escribe `data-side` y las variables
  * `--m3-tooltip-shift-*` en la burbuja; el CSS las usa solo cuando existen.
+ * El ajuste al viewport se cuantiza en saltos de 8 px (M3) y luego se acota
+ * al margen de seguridad para no salirse.
  *
  * Contrato de markup (ver docs/tooltip.md):
  *
@@ -50,6 +55,8 @@ const openInstances = new Set();
    nunca se acerca más de `ARROW_MARGIN` a un borde de la burbuja. */
 const VIEWPORT_MARGIN = 8;
 const ARROW_MARGIN = 12;
+/* M3: el ajuste al viewport avanza en incrementos de 8 dp. */
+const POSITION_STEP = 8;
 
 /* Cuánto vive la clase `--persist`. Son los 1,5 s de M3 más el fundido de
    salida (`--md-sys-motion-effects-fast`, 150 ms): si la clase se retirara a
@@ -110,6 +117,23 @@ function findTrigger(anchor, tooltip) {
 /** @param {number} value @param {number} min @param {number} max */
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
+}
+
+/**
+ * Redondea un desplazamiento al múltiplo de `POSITION_STEP` más cercano que
+ * aleja la burbuja del borde, sin abandonar el rango permitido `[min, max]`.
+ * Así el ajuste sigue la rejilla de 8 dp de M3 y nunca empeora el recorte.
+ *
+ * @param {number} desired
+ * @param {number} min
+ * @param {number} max
+ */
+function snapShift(desired, min, max) {
+  const target = clamp(desired, min, max);
+  if (target === 0) return 0;
+  const magnitude = Math.ceil(Math.abs(target) / POSITION_STEP) * POSITION_STEP;
+  const snapped = Math.sign(target) * magnitude;
+  return clamp(snapped, min, max);
 }
 
 /** Redondea a dos decimales para no ensuciar el atributo `style`. */
@@ -224,35 +248,51 @@ function place(instance) {
   if (vertical) {
     /* Eje principal vertical: se respeta el hueco que ya pone el CSS y solo
        se corrige si la burbuja se sale por arriba o por abajo. */
-    const top = clamp(
-      rect.top,
-      VIEWPORT_MARGIN,
-      Math.max(VIEWPORT_MARGIN, maxY - height),
+    const topMin = VIEWPORT_MARGIN;
+    const topMax = Math.max(VIEWPORT_MARGIN, maxY - height);
+    const desiredTop = clamp(rect.top, topMin, topMax);
+    shiftY = snapShift(
+      desiredTop - rect.top,
+      topMin - rect.top,
+      topMax - rect.top,
     );
-    shiftY = top - rect.top;
 
     /* Eje transversal: centrada en el disparador y acotada al viewport. Así
        el ajuste no depende de si el RTL llega por `dir` o por `direction`. */
-    const left = clamp(
+    const leftMin = VIEWPORT_MARGIN;
+    const leftMax = Math.max(VIEWPORT_MARGIN, maxX - width);
+    const desiredLeft = clamp(
       anchorRect.left + anchorRect.width / 2 - width / 2,
-      VIEWPORT_MARGIN,
-      Math.max(VIEWPORT_MARGIN, maxX - width),
+      leftMin,
+      leftMax,
     );
-    shiftX = left - rect.left;
+    shiftX = snapShift(
+      desiredLeft - rect.left,
+      leftMin - rect.left,
+      leftMax - rect.left,
+    );
   } else {
-    const left = clamp(
-      rect.left,
-      VIEWPORT_MARGIN,
-      Math.max(VIEWPORT_MARGIN, maxX - width),
+    const leftMin = VIEWPORT_MARGIN;
+    const leftMax = Math.max(VIEWPORT_MARGIN, maxX - width);
+    const desiredLeft = clamp(rect.left, leftMin, leftMax);
+    shiftX = snapShift(
+      desiredLeft - rect.left,
+      leftMin - rect.left,
+      leftMax - rect.left,
     );
-    shiftX = left - rect.left;
 
-    const top = clamp(
+    const topMin = VIEWPORT_MARGIN;
+    const topMax = Math.max(VIEWPORT_MARGIN, maxY - height);
+    const desiredTop = clamp(
       anchorRect.top + anchorRect.height / 2 - height / 2,
-      VIEWPORT_MARGIN,
-      Math.max(VIEWPORT_MARGIN, maxY - height),
+      topMin,
+      topMax,
     );
-    shiftY = top - rect.top;
+    shiftY = snapShift(
+      desiredTop - rect.top,
+      topMin - rect.top,
+      topMax - rect.top,
+    );
   }
 
   if (shiftX !== 0 || shiftY !== 0) {
@@ -294,7 +334,10 @@ function place(instance) {
 function isShown(instance) {
   if (instance.dismissed) return false;
   if (instance.anchor.classList.contains(VISIBLE_CLASS)) return true;
-  if (instance.trigger?.matches(":focus-visible")) return true;
+  if (instance.anchor.matches(":has(:focus-visible)")) return true;
+  /* El rich persistente ignora el hover: solo muestra su estado con foco de
+     teclado o con la clase que pone `show()`/clic. */
+  if (instance.persistent) return false;
   return instance.anchor.matches(":hover");
 }
 
@@ -359,6 +402,7 @@ export function initTooltip(root) {
   const trigger = findTrigger(anchor, tooltip);
   const doc = anchor.ownerDocument;
   const view = doc.defaultView ?? globalThis;
+  const persistent = tooltip.classList.contains("m3-tooltip--persistent");
 
   let frame = 0;
   /* Temporizadores de persistencia vivos: destroy() los cancela para no dejar
@@ -367,6 +411,9 @@ export function initTooltip(root) {
 
   /** Aplica la persistencia de M3 (1,5 s) a esta burbuja. */
   function persist() {
+    /* El rich persistente no espera 1,5 s: se oculta en cuanto la persona
+       interactúa con otro elemento. */
+    if (persistent) return;
     anchor.classList.add(PERSIST_CLASS);
     const timer = view.setTimeout(() => {
       persistTimers.delete(timer);
@@ -379,6 +426,7 @@ export function initTooltip(root) {
     anchor,
     trigger,
     tooltip,
+    persistent,
     dismissed: false,
     destroyed: false,
     get isVisible() {
@@ -441,6 +489,7 @@ export function initTooltip(root) {
       anchor.removeEventListener("focusout", onFocusOut);
       anchor.removeEventListener("pointerdown", onPointerDown);
       anchor.removeEventListener("pointerup", onPointerUp);
+      anchor.removeEventListener("click", onClick);
       doc.removeEventListener("pointerdown", onDocumentPointerDown, true);
       doc.removeEventListener("keydown", onKeyDown);
       view.removeEventListener("scroll", onViewportChange, true);
@@ -475,14 +524,24 @@ export function initTooltip(root) {
      burbuja se abre con un toque corto en el anclaje y se cierra al tocar
      fuera o con `Esc`. El umbral evita abrirla al terminar un scroll. */
   let touchStart = null;
+  /* Marca el último pointerdown dentro del anclaje: al pulsar texto no
+     enfocable de un rich persistente, `focusout` llega con relatedTarget nulo
+     y no debe cerrarlo. */
+  let lastInternalPointer = 0;
 
   function onPointerDown(event) {
+    lastInternalPointer = performance.now();
     if (event.pointerType !== "touch") return;
+    if (event.target instanceof Node && tooltip.contains(event.target)) return;
     touchStart = { x: event.clientX, y: event.clientY };
   }
 
   function onPointerUp(event) {
     if (event.pointerType !== "touch") return;
+    /* El persistente se alterna con el evento `click` (ratón y toque); así un
+       toque en una de sus acciones no lo cierra antes de activarla. */
+    if (persistent) return;
+    if (event.target instanceof Node && tooltip.contains(event.target)) return;
     const start = touchStart;
     touchStart = null;
     if (!start || instance.destroyed) return;
@@ -492,20 +551,40 @@ export function initTooltip(root) {
     else instance.show();
   }
 
+  /* Rich persistente: clic/toque en el disparador abre y otro clic cierra;
+     pulsar una acción de dentro no lo alterna. */
+  function onClick(event) {
+    if (!persistent || instance.destroyed) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (tooltip.contains(target) || !anchor.contains(target)) return;
+    if (isShown(instance)) instance.hide();
+    else instance.show();
+  }
+
   function onDocumentPointerDown(event) {
-    if (event.pointerType !== "touch") return;
+    /* El persistente cierra al interactuar con cualquier elemento ajeno; el
+       transitorio solo usa el toque para abrir/cerrar en táctil. */
+    if (!persistent && event.pointerType !== "touch") return;
     if (anchor.contains(event.target)) return;
+    if (persistent) {
+      if (isShown(instance)) instance.hide();
+      return;
+    }
     if (!anchor.classList.contains(VISIBLE_CLASS)) return;
     instance.hide();
   }
 
   function onEnter() {
+    /* El hover no abre ni toca el rich persistente (M3). */
+    if (persistent) return;
     if (instance.dismissed) undismiss(instance);
     closeOthers();
     place(instance);
   }
 
   function onLeave() {
+    if (persistent) return;
     releaseDismiss(instance);
     /* M3: 1,5 s de persistencia también al salir con el puntero. */
     persist();
@@ -521,6 +600,14 @@ export function initTooltip(root) {
   function onFocusOut(event) {
     const next = event.relatedTarget;
     if (next instanceof Node && anchor.contains(next)) return;
+    if (persistent) {
+      if (next === null) {
+        const pointerRecentlyInside = performance.now() - lastInternalPointer < 500;
+        if (anchor.matches(":hover") || pointerRecentlyInside) return;
+      }
+      instance.hide();
+      return;
+    }
     releaseDismiss(instance);
     /* M3: la persistencia también aplica al perder el foco. */
     persist();
@@ -556,6 +643,7 @@ export function initTooltip(root) {
   anchor.addEventListener("focusout", onFocusOut);
   anchor.addEventListener("pointerdown", onPointerDown);
   anchor.addEventListener("pointerup", onPointerUp);
+  if (persistent) anchor.addEventListener("click", onClick);
   doc.addEventListener("pointerdown", onDocumentPointerDown, true);
   doc.addEventListener("keydown", onKeyDown);
   /* `capture` cubre también los contenedores con scroll propio. */
@@ -568,9 +656,11 @@ export function initTooltip(root) {
   REGISTRY.set(anchor, instance);
   ALL.add(instance);
 
-  /* Si el puntero ya estaba encima al inicializar (SPA, contenido inyectado)
-     la primera medida no puede esperar a un `mouseenter`. */
-  if (anchor.matches(":hover") || anchor.contains(doc.activeElement)) {
+  /* Apertura inicial del rich persistente (p. ej. para presentar una función
+     nueva al cargar) o si el puntero ya estaba encima al inicializar. */
+  if (anchor.hasAttribute("data-m3-tooltip-open")) {
+    instance.show();
+  } else if (anchor.matches(":hover") || anchor.contains(doc.activeElement)) {
     place(instance);
   }
 

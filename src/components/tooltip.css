@@ -5,14 +5,16 @@
    `inverse-surface`) y rica estática de solo lectura (`surface-container`,
    elevación 2).
 
-   Kit (página Tooltips, 55141:14261): el COMPONENT_SET Plain Tooltip
-   (54061:33881) trae `Type=Single line` y `Type=Multi line` —104 × 24 y
-   200 × 24 de caja, 200 × 72 con el texto largo—; no modela estados ni
-   prototipo, así que la aparición es decisión propia. Lo que ya coincide:
-   alto mínimo 24, radio 4, padding 8 × 4, body-small 12/16 (tracking 0,4),
-   `inverse-surface` / `inverse-on-surface`, ancho máximo 200 (184 de texto)
-   y ninguna flecha. El rico es un COMPONENT suelto (54061:33872), no un set:
-   radio 12, 16/12/8, gap 4, elevación 2.
+   Specs M3: plain con ancho 40–320 dp, alto 24–56 dp, radio 4, padding
+   8 × 4, body-small 12/16 (tracking 0,4), `inverse-surface` /
+   `inverse-on-surface` y sin flecha. El kit de Figma dibujaba el caso
+   multilínea en 200 × 72, contradiciendo el máximo de 56 dp de la tabla de
+   specs: se sigue la tabla (320 dp de ancho y recorte a 3 líneas / 56 dp en
+   el plain sin flecha, con el texto completo en el DOM). El rico es un
+   COMPONENT suelto (54061:33872): radio 12, 16/12/8, gap 4, elevación 2;
+   admite subhead, texto y, de forma opt-in (`--interactive`), hasta dos text
+   buttons en `primary` con capas de estado. `--persistent` es la variante
+   rica que se abre al pulsar/tocar y no con hover.
 
    Sin JavaScript: la visibilidad la resuelve `:hover` (solo en punteros con
    hover real) y `:has(:focus-visible)` en el disparador. El tooltip nunca
@@ -43,7 +45,8 @@
      M3 no publica estos valores como token de componente: son decisiones
      propias documentadas en docs/tooltip.md. */
   --m3-tooltip-gap: var(--space-1); /* distancia con límite visual (8 dp sin él) */
-  --m3-tooltip-max-inline-size: 200px; /* ancho máximo del tooltip simple */
+  --m3-tooltip-max-inline-size: 320px; /* máximo publicado del plain (320 dp) */
+  --m3-tooltip-max-block-size: 56px; /* máximo publicado del plain (56 dp) */
   --m3-tooltip-arrow-size: 16px; /* caret 16 × 8; M3 no la tokeniza */
 
   position: relative;
@@ -143,10 +146,28 @@
   transition: var(--m3-tooltip-exit);
 }
 
+/* Plain (también con flecha): la tabla de specs fija 320 × 56 dp (3 líneas de
+   16 dp más 8 de padding). `line-clamp` trunca el texto sin `overflow: hidden`,
+   así el caret de `--arrow` no se recorta y el límite se mantiene en ambas
+   variantes. Se excluye `[hidden]` para que el guard `display: none` siga
+   ganando a este `display: -webkit-box`. El texto completo sigue en el DOM. */
+.m3-tooltip:not(.m3-tooltip--rich):not([hidden]) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  max-block-size: min(
+    var(--m3-tooltip-max-block-size),
+    calc(100dvh - 2 * var(--space-4))
+  );
+  overflow: visible;
+}
+
 /* --- Visibilidad ---------------------------------------------------------
    Hover solo donde el puntero puede reposar de verdad: en táctil, `:hover`
    se queda pegado tras el toque y dejaría una burbuja colgada. El foco de
-   teclado funciona siempre y sin retardo.
+   teclado funciona siempre y sin retardo. Un tooltip persistente no se abre
+   con hover (M3): su disparador es clic/toque o la carga de la página.
 
    La burbuja no tiene regla `:hover` propia: `pointer-events: none` hace que
    nunca reciba el puntero, así que la región que mantiene el tooltip es el
@@ -154,7 +175,8 @@
    `@media (hover: hover)`. */
 
 @media (hover: hover) {
-  .m3-tooltip-anchor:hover > .m3-tooltip {
+  .m3-tooltip-anchor:where(:not(:has(> .m3-tooltip--persistent))):hover
+    > .m3-tooltip {
     opacity: 1;
     visibility: visible;
     scale: 1;
@@ -174,9 +196,11 @@
 }
 
 /* Un disparador deshabilitado no recibe foco: si el tooltip se abriera con el
-   puntero, ratón y teclado obtendrían información distinta. Se suprime.
-   Decisión propia (M3 no hereda estados al tooltip). */
-.m3-tooltip-anchor:has(> :disabled) > .m3-tooltip {
+   puntero, ratón y teclado obtendrían información distinta. Se suprime, igual
+   que `aria-disabled="true"` (que no es `:disabled` y seguiría abriendo por
+   CSS sin esta regla). Decisión propia (M3 no hereda estados al tooltip). */
+.m3-tooltip-anchor:has(> :disabled) > .m3-tooltip,
+.m3-tooltip-anchor:has(> [aria-disabled="true"]) > .m3-tooltip {
   opacity: 0;
   visibility: hidden;
   scale: 0.96;
@@ -560,6 +584,96 @@
   text-wrap: pretty;
 }
 
+/* --- Rich interactivo (opt-in) -------------------------------------------
+   Enlaces y hasta dos text buttons (`__actions`) en `primary`, con capas de
+   estado 8/10/10 %. Solo con `--interactive` la burbuja recibe puntero: el
+   rich estático sigue siendo `pointer-events: none`. La persistencia al
+   pulsar/tocar o al cargar la página es `--persistent` (behavior). */
+
+.m3-tooltip--interactive {
+  pointer-events: auto;
+}
+
+.m3-tooltip__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  /* 8 + el gap de 4 de la rejilla = 12 dp entre el texto y la zona de acción
+     (I9 de la guía). El margen inicial negativo alinea la etiqueta con el
+     texto: el relleno del contenedor es 16 y el del botón 12. */
+  margin-block-start: var(--space-2);
+  margin-inline-start: calc(var(--space-3) * -1);
+}
+
+.m3-tooltip__action {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 48px;
+  min-block-size: 40px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  isolation: isolate;
+  transition: color var(--md-sys-motion-effects-fast);
+}
+
+.m3-tooltip__action::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .m3-tooltip__action:hover:not(:disabled)::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.m3-tooltip__action:focus-visible:not(:disabled) {
+  outline-offset: -1px;
+}
+
+.m3-tooltip__action:focus-visible:not(:disabled)::before {
+  opacity: var(--state-focus);
+}
+
+.m3-tooltip__action:active:not(:disabled)::before {
+  opacity: var(--state-pressed);
+}
+
+.m3-tooltip__action:disabled,
+.m3-tooltip__action[aria-disabled="true"] {
+  cursor: not-allowed;
+  color: color-mix(in oklab, var(--md-sys-color-primary) 38%, transparent);
+}
+
+.m3-tooltip__link {
+  color: var(--md-sys-color-primary);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
 /* --- Movimiento reducido -------------------------------------------------
    base.css ya recorta toda duración a 1 ms; aquí se quita además la escala
    propia para que la burbuja no cambie de tamaño en absoluto. El retardo de
@@ -594,6 +708,19 @@
   .m3-tooltip__subhead,
   .m3-tooltip__text {
     color: CanvasText;
+  }
+
+  .m3-tooltip__action {
+    color: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  .m3-tooltip__action::before {
+    content: none;
+  }
+
+  .m3-tooltip__link {
+    color: LinkText;
   }
 }
 
