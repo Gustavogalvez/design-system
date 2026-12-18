@@ -9,7 +9,10 @@ export interface SegmentedButtonController {
   destroy(): void;
 }
 
-/** Conecta un grupo `.m3-segmented-button`; lanza si no tiene segmentos. */
+/**
+ * Conecta un grupo `.m3-segmented-button`; lanza si no tiene segmentos.
+ * La parada inicial de tabulación es el primer segmento habilitado.
+ */
 export function initSegmentedButton(root: HTMLElement): SegmentedButtonController;
 
 /** Inicializa los `.m3-segmented-button` del ámbito (el documento por defecto). */

@@ -31,11 +31,11 @@
      XLarge   136      64 / 64           136        50          -6        12            20
 
    BetweenSpace 2, radio exterior = media altura en cada mitad, borde outlined
-   de 1 dp en las cinco tallas. Hover cambia solo la esquina interior y la
-   capa al 8 %; pulsado sube la capa al 10 % (`--state-pressed`); Selected —
-   `aria-expanded` mientras el menú está abierto o `aria-pressed` en un uso de
-   alternancia — sube los cuatro radios a la media altura y lleva la capa al
-   10 %.
+   de 1 dp en las cinco tallas. Hover, foco y pulsado morfan la esquina
+   interior al radio activo de la talla; hover pinta la capa al 8 %, foco y
+   pulsado al 10 %. Selected — `aria-expanded` mientras el menú está abierto o
+   `aria-pressed` en un uso de alternancia — sube los cuatro radios a la media
+   altura y lleva la capa al 10 %.
    ========================================================================== */
 
 .m3-split-button {
@@ -176,6 +176,9 @@
    * XLarge, donde `.m3-button--lg/--xl` publican 2. */
   --m3-button-border-width: 1px;
   min-block-size: var(--m3-split-button-height);
+  /* Target mínimo 48 × 48 por acción: con etiquetas de una letra en XS/S la
+   * caja visible no bajaba de 48 de ancho. */
+  min-inline-size: 48px;
   padding-inline: var(--m3-split-button-main-pad-start)
     var(--m3-split-button-main-pad-end);
   background: var(--m3-split-button-container-color);
@@ -192,6 +195,9 @@
   inset-block: calc(
     var(--m3-split-button-target-inset) - var(--m3-button-border-width, 0px)
   );
+  /* En horizontal el target solo invade 1 px del hueco de 2 px, igual que el
+   * connected button group: los dos targets no se pisan entre sí. */
+  inset-inline: calc(-1px - var(--m3-button-border-width, 0px));
 }
 
 /* --- Botón de la flecha --------------------------------------------------- */
@@ -367,6 +373,13 @@
   .m3-split-button__toggle:hover:not(:disabled)::before {
     opacity: var(--state-hover); /* 8 % */
   }
+
+  /* Elevated sube de nivel 1 a 2 en hover, como el botón elevado del paquete
+   * y los tokens de elevación de M3 (hoveredElevation). */
+  .m3-split-button--elevated .m3-split-button__main:hover:not(:disabled),
+  .m3-split-button--elevated .m3-split-button__toggle:hover:not(:disabled) {
+    --m3-split-button-elevation: var(--md-sys-elevation-level-2);
+  }
 }
 
 /* El anillo va por dentro: con 2 dp de hueco, un anillo exterior de 3 + 2 se
@@ -377,6 +390,19 @@
 .m3-split-button .m3-split-button__toggle:focus-visible {
   outline: 3px solid var(--m3-split-button-ring-color);
   outline-offset: -3px;
+}
+
+/* M3 incluye Focused entre los estados que morfan la esquina interior. */
+.m3-split-button .m3-split-button__main:focus-visible:not(:disabled) {
+  --m3-split-button-main-inner-radius: var(
+    --m3-split-button-inner-radius-active
+  );
+}
+
+.m3-split-button .m3-split-button__toggle:focus-visible:not(:disabled) {
+  --m3-split-button-toggle-inner-radius: var(
+    --m3-split-button-inner-radius-active
+  );
 }
 
 .m3-split-button__toggle:focus-visible::before {
@@ -409,7 +435,7 @@
  * `corner-full` (999): con 999 el clamp aplastaba el radio exterior. Se llega
  * desde `aria-expanded` mientras el menú está abierto y desde `aria-pressed`
  * cuando el consumidor usa la flecha como alternancia. */
-.m3-split-button__toggle:is(
+.m3-split-button .m3-split-button__toggle:is(
     [aria-expanded="true"],
     [aria-pressed="true"]
   ):not(:disabled) {
@@ -420,7 +446,7 @@
  * especificidad con el bloque de hover, esta regla —posterior— mantiene el
  * 10 %. `:not(:disabled)` evita que un toggle abierto y luego deshabilitado
  * conserve la capa frente a la regla de deshabilitado. */
-.m3-split-button__toggle:is(
+.m3-split-button .m3-split-button__toggle:is(
     [aria-expanded="true"],
     [aria-pressed="true"]
   ):not(:disabled)::before {
@@ -462,7 +488,12 @@
   .m3-split-button > .m3-menu[popover] {
     position-area: block-end span-inline-start;
     justify-self: end;
-    position-try-fallbacks: flip-block;
+    /* Primero comparte el borde final; si no cabe voltea arriba o al lado
+     * opuesto de la flecha antes de que fitToViewport lo desplace. */
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
   }
 
   /* `position-area` y `justify-self` se resuelven con el writing mode del

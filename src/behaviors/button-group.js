@@ -8,7 +8,14 @@
  * - `data-animate-width`: marca el botón pulsado para que el CSS lo expanda y
  *   comprima a sus vecinos.
  * - `data-overflow="auto"`: mide el grupo, oculta los ítems que no caben y los
- *   mueve a un menú de desbordamiento.
+ *   mueve a un menú de desbordamiento (los ítems de selección se exponen como
+ *   `menuitemcheckbox` con `aria-checked` sincronizado).
+ * - `data-auto-lines`: recalcula con ResizeObserver las clases de extremo de
+ *   línea (`--line-start` / `--line-end`) cuando el grupo connected envuelve.
+ *
+ * Teclado (siempre en grupos inicializados): roving `tabindex` (una parada de
+ * tabulación), flechas izquierda/derecha con espejado RTL, Home y End. Mueven
+ * el foco; Espacio/Enter activan el botón nativo.
  *
  * Contrato de markup:
  *
@@ -29,6 +36,8 @@ const ROOT_SELECTOR = "[data-m3-button-group]";
 const ITEM_SELECTOR = ":scope > .m3-button, :scope > .m3-icon-button";
 const OVERFLOWED = "m3-button-group__item--overflowed";
 const OVERFLOW_END = "m3-button-group__item--overflow-end";
+const LINE_START = "m3-button-group__item--line-start";
+const LINE_END = "m3-button-group__item--line-end";
 const PRESSED = "is-pressing";
 const ACTIVE = "m3-button-group--overflow-active";
 const INSTANCES = new WeakMap();
@@ -36,6 +45,30 @@ const INSTANCES = new WeakMap();
 let uid = 0;
 
 export { computeOverflow };
+
+/**
+ * Agrupa posiciones verticales (p. ej. el centro de cada botón) en líneas y
+ * devuelve, para cada ítem, si es el primero y/o el último de su línea. La
+ * tolerancia absorbe diferencias subpíxel del layout.
+ * @param {number[]} positions
+ * @param {number} [tolerance=1]
+ * @returns {{ lineStart: boolean, lineEnd: boolean }[]}
+ */
+export function computeLineExtents(positions, tolerance = 1) {
+  const extents = positions.map(() => ({ lineStart: false, lineEnd: false }));
+  if (positions.length === 0) return extents;
+  let rowStart = 0;
+  for (let index = 1; index <= positions.length; index += 1) {
+    const endOfRow =
+      index === positions.length ||
+      Math.abs(positions[index] - positions[rowStart]) > tolerance;
+    if (!endOfRow) continue;
+    extents[rowStart].lineStart = true;
+    extents[index - 1].lineEnd = true;
+    rowStart = index;
+  }
+  return extents;
+}
 
 /**
  * Devuelve el conjunto de índices presionados tras activar uno.
@@ -70,6 +103,10 @@ function buttonLabel(button) {
 
 function isDisabled(button) {
   return button.disabled || button.getAttribute("aria-disabled") === "true";
+}
+
+function isRtl(element) {
+  return getComputedStyle(element).direction === "rtl";
 }
 
 function cloneIcon(button) {
@@ -231,7 +268,9 @@ class OverflowController {
     this.visibleCount = -1;
     this.frame = null;
     this.menuController = null;
+    this.menuEntries = [];
     this.scheduleMeasure = this.scheduleMeasure.bind(this);
+    this.syncSelection = this.syncSelection.bind(this);
     this.init();
   }
 
@@ -269,6 +308,7 @@ class OverflowController {
     this.overflowRoot.append(trigger, this.menu);
     this.root.append(this.overflowRoot);
     this.root.classList.add(ACTIVE);
+    this.root.addEventListener("m3-button-group-change", this.syncSelection);
     this.menuController = initMenu(trigger);
 
     if (typeof ResizeObserver !== "undefined") {
@@ -319,6 +359,7 @@ class OverflowController {
       button.classList.remove(OVERFLOW_END);
     }
     this.buttons[result.visibleCount - 1]?.classList.add(OVERFLOW_END);
+    this.root.dispatchEvent(new CustomEvent("m3-button-group-overflow"));
 
     if (result.visibleCount !== this.visibleCount) {
       const wasOpen = this.menuController?.isOpen;
@@ -334,11 +375,11 @@ class OverflowController {
 
   renderMenu() {
     this.menu.replaceChildren();
+    this.menuEntries = [];
     for (const button of this.buttons.slice(this.visibleCount)) {
       const item = document.createElement("button");
       item.type = "button";
       item.className = "m3-menu__item";
-      item.setAttribute("role", "menuitem");
       const icon = cloneIcon(button);
       if (icon) item.append(icon);
       const label = document.createElement("span");
@@ -355,22 +396,246 @@ class OverflowController {
         button.click();
         this.menuController?.close();
       });
+      this.menuEntries.push([item, button]);
       this.menu.append(item);
     }
+    this.syncSelection();
+  }
+
+  /** Refleja el estado de alternancia de los ítems ocultos en el menú. */
+  syncSelection() {
+    for (const [item, button] of this.menuEntries) {
+      if (!button.hasAttribute("aria-pressed")) {
+        item.setAttribute("role", "menuitem");
+        item.removeAttribute("aria-checked");
+        continue;
+      }
+      item.setAttribute("role", "menuitemcheckbox");
+      item.setAttribute(
+        "aria-checked",
+        button.getAttribute("aria-pressed") === "true" ? "true" : "false",
+      );
+    }
+  }
+
+  destroy() {
+    window.removeEventListener("resize", this.scheduleMeasure);
+    this.root.removeEventListener("m3-button-group-change", this.syncSelection);
+    this.resizeObserver?.disconnect();
+    if (this.frame !== null) cancelAnimationFrame(this.frame);
+    for (const button of this.buttons) {
+      button.classList.remove(OVERFLOWED, OVERFLOW_END);
+    }
+    this.menuEntries = [];
+    this.menuController?.destroy();
+    this.overflowRoot?.remove();
+    this.root.classList.remove(ACTIVE);
+    this.visibleCount = -1;
+    return true;
+  }
+}
+
+class RovingController {
+  constructor(root) {
+    this.root = root;
+    this.previousTabIndex = new Map();
+    this.tabStop = null;
+    this.onKeyDown = this.onKeyDown.bind(this);
+    this.onFocusIn = this.onFocusIn.bind(this);
+    this.onClick = this.onClick.bind(this);
+    this.onOverflow = this.onOverflow.bind(this);
+    this.init();
+  }
+
+  init() {
+    for (const button of directItems(this.root)) {
+      this.previousTabIndex.set(button, button.getAttribute("tabindex"));
+    }
+    this.setTabStop(this.available()[0] ?? null);
+    this.root.addEventListener("keydown", this.onKeyDown);
+    this.root.addEventListener("focusin", this.onFocusIn);
+    this.root.addEventListener("click", this.onClick);
+    this.root.addEventListener("m3-button-group-overflow", this.onOverflow);
+  }
+
+  available() {
+    return directItems(this.root).filter(
+      (button) => !isDisabled(button) && !button.classList.contains(OVERFLOWED),
+    );
+  }
+
+  setTabStop(target) {
+    this.tabStop = target;
+    for (const button of directItems(this.root)) {
+      const unavailable =
+        isDisabled(button) || button.classList.contains(OVERFLOWED);
+      button.tabIndex = button === target && !unavailable ? 0 : -1;
+    }
+  }
+
+  focusButton(target) {
+    if (!target) return;
+    this.setTabStop(target);
+    target.focus();
+  }
+
+  directButton(event) {
+    const button =
+      event.target instanceof Element
+        ? event.target.closest(".m3-button, .m3-icon-button")
+        : null;
+    if (
+      !button ||
+      button.parentElement !== this.root ||
+      isDisabled(button) ||
+      button.classList.contains(OVERFLOWED)
+    ) {
+      return null;
+    }
+    return button;
+  }
+
+  onKeyDown(event) {
+    if (
+      event.key !== "ArrowLeft" &&
+      event.key !== "ArrowRight" &&
+      event.key !== "Home" &&
+      event.key !== "End"
+    ) {
+      return;
+    }
+    const current = this.directButton(event);
+    if (!current) return;
+    const buttons = this.available();
+    const index = buttons.indexOf(current);
+    if (index === -1) return;
+    const rtl = isRtl(this.root);
+    let next;
+    switch (event.key) {
+      case "ArrowRight":
+        next = buttons[(index + (rtl ? -1 : 1) + buttons.length) % buttons.length];
+        break;
+      case "ArrowLeft":
+        next = buttons[(index + (rtl ? 1 : -1) + buttons.length) % buttons.length];
+        break;
+      case "Home":
+        next = buttons[0];
+        break;
+      default:
+        next = buttons[buttons.length - 1];
+        break;
+    }
+    if (!next) return;
+    event.preventDefault();
+    this.focusButton(next);
+  }
+
+  onFocusIn(event) {
+    const button = this.directButton(event);
+    if (button) this.setTabStop(button);
+  }
+
+  onClick(event) {
+    const button = this.directButton(event);
+    if (button) this.setTabStop(button);
+  }
+
+  onOverflow() {
+    if (
+      !this.tabStop ||
+      isDisabled(this.tabStop) ||
+      this.tabStop.classList.contains(OVERFLOWED)
+    ) {
+      this.setTabStop(this.available()[0] ?? null);
+    }
+  }
+
+  destroy() {
+    this.root.removeEventListener("keydown", this.onKeyDown);
+    this.root.removeEventListener("focusin", this.onFocusIn);
+    this.root.removeEventListener("click", this.onClick);
+    this.root.removeEventListener("m3-button-group-overflow", this.onOverflow);
+    for (const [button, value] of this.previousTabIndex) {
+      if (value === null) button.removeAttribute("tabindex");
+      else button.setAttribute("tabindex", value);
+    }
+    this.previousTabIndex.clear();
+    this.tabStop = null;
+  }
+}
+
+class AutoLinesController {
+  constructor(root) {
+    this.root = root;
+    this.frame = null;
+    this.previousClasses = new Map();
+    this.scheduleMeasure = this.scheduleMeasure.bind(this);
+    this.init();
+  }
+
+  init() {
+    for (const button of directItems(this.root)) {
+      this.previousClasses.set(button, {
+        start: button.classList.contains(LINE_START),
+        end: button.classList.contains(LINE_END),
+      });
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      this.resizeObserver = new ResizeObserver(this.scheduleMeasure);
+      this.resizeObserver.observe(this.root);
+    }
+    window.addEventListener("resize", this.scheduleMeasure);
+    this.scheduleMeasure();
+  }
+
+  scheduleMeasure() {
+    if (this.frame !== null) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = null;
+      this.measure();
+    });
+  }
+
+  measure() {
+    if (!this.root.isConnected) return;
+    const buttons = directItems(this.root);
+    for (const button of buttons) {
+      if (!this.previousClasses.has(button)) {
+        this.previousClasses.set(button, {
+          start: button.classList.contains(LINE_START),
+          end: button.classList.contains(LINE_END),
+        });
+      }
+    }
+    const visible = buttons.filter(
+      (button) =>
+        !button.classList.contains(OVERFLOWED) &&
+        button.getClientRects().length > 0,
+    );
+    const centers = visible.map((button) => {
+      const rect = button.getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    });
+    const extents = computeLineExtents(centers);
+    visible.forEach((button, index) => {
+      button.classList.toggle(LINE_START, extents[index].lineStart);
+      button.classList.toggle(LINE_END, extents[index].lineEnd);
+    });
   }
 
   destroy() {
     window.removeEventListener("resize", this.scheduleMeasure);
     this.resizeObserver?.disconnect();
     if (this.frame !== null) cancelAnimationFrame(this.frame);
-    for (const button of this.buttons) {
-      button.classList.remove(OVERFLOWED, OVERFLOW_END);
+    for (const button of directItems(this.root)) {
+      const previous = this.previousClasses.get(button) ?? {
+        start: false,
+        end: false,
+      };
+      button.classList.toggle(LINE_START, previous.start);
+      button.classList.toggle(LINE_END, previous.end);
     }
-    this.menuController?.destroy();
-    this.overflowRoot?.remove();
-    this.root.classList.remove(ACTIVE);
-    this.visibleCount = -1;
-    return true;
+    this.previousClasses.clear();
   }
 }
 
@@ -404,10 +669,16 @@ export class ButtonGroup {
         ? new OverflowController(root)
         : null;
     this.selection?.setButtons(this.overflow?.buttons ?? null);
+    this.roving = new RovingController(root);
+    this.autoLines = root.hasAttribute("data-auto-lines")
+      ? new AutoLinesController(root)
+      : null;
     INSTANCES.set(root, this);
   }
 
   destroy() {
+    this.autoLines?.destroy();
+    this.roving?.destroy();
     this.press?.destroy();
     this.overflow?.destroy();
     this.selection?.destroy();

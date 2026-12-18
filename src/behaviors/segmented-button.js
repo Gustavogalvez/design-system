@@ -20,8 +20,10 @@
  *
  * Teclado: ArrowLeft/ArrowRight (espejados en RTL) mueven el foco entre
  * segmentos habilitados sin cambiar `aria-pressed`; Home/End van a los
- * extremos. Enter y Espacio son el click nativo del botón. Al enfocar o
- * pulsar un segmento, la parada de tabulación lo sigue. Sin dependencias, ESM.
+ * extremos. Enter y Espacio son el click nativo del botón. La parada inicial
+ * es el primer segmento habilitado, aunque otro esté seleccionado (M3). Al
+ * enfocar o pulsar un segmento, la parada de tabulación lo sigue. Sin
+ * dependencias, ESM.
  */
 
 const SELECTOR = ".m3-segmented-button";
@@ -67,12 +69,9 @@ function initSegmentedButton(root) {
     segments.map((segment) => [segment, segment.getAttribute("tabindex")]),
   );
 
-  const selected =
-    enabledSegments(root).find(
-      (segment) =>
-        segment.getAttribute("aria-pressed") === "true" ||
-        segment.getAttribute("aria-checked") === "true",
-    ) ?? enabledSegments(root)[0] ?? null;
+  /* M3: el foco inicial cae en el primer segmento habilitado, con
+   * independencia de cuál esté seleccionado. */
+  const initial = enabledSegments(root)[0] ?? null;
 
   function setTabStop(target) {
     for (const segment of segments) {
@@ -145,7 +144,7 @@ function initSegmentedButton(root) {
   root.addEventListener("keydown", onKeydown);
   root.addEventListener("focusin", onFocusIn);
   root.addEventListener("click", onClick);
-  setTabStop(selected);
+  setTabStop(initial);
 
   const api = {
     root,

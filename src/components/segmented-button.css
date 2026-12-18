@@ -133,7 +133,9 @@
  * pegada tras el toque. `:where(:hover)` iguala la especificidad del foco para
  * que un segmento enfocado bajo el ratón no baje del 10 % al 8 %. */
 @media (hover: hover) {
-  .m3-segmented-button__segment:where(:hover):not(:disabled)::before {
+  .m3-segmented-button__segment:where(:hover):not(:disabled):not(
+      [aria-disabled="true"]
+    )::before {
     opacity: var(--state-hover); /* 8 % */
   }
 }
@@ -144,9 +146,14 @@
 
 .m3-segmented-button__segment:focus-visible {
   z-index: 1; /* el anillo pisa al segmento vecino, no al revés */
+  /* Indicador de foco de M3: 3 dp, offset 2, color secondary en lugar del
+   * primary del anillo global de base.css. */
+  outline-color: var(--md-sys-color-secondary);
 }
 
-.m3-segmented-button__segment:active:not(:disabled)::before {
+.m3-segmented-button__segment:active:not(:disabled):not(
+    [aria-disabled="true"]
+  )::before {
   opacity: var(--state-pressed); /* 10 % */
 }
 
@@ -154,15 +161,19 @@
  * Las interiores se quedan a 0 a propósito: 4 px sobre la unión de 1 px abriría
  * una muesca de fondo contra el vecino en cada extremo del borde compartido.
  * El morfo es de radio, no de caja: 0 px de movimiento de la etiqueta. */
-.m3-segmented-button__segment:first-child:active:not(:disabled) {
+.m3-segmented-button__segment:first-child:active:not(:disabled):not(
+    [aria-disabled="true"]
+  ) {
   --_m3-segmented-button-start-radius: var(--m3-segmented-button-pressed-radius);
 }
 
-.m3-segmented-button__segment:last-child:active:not(:disabled) {
+.m3-segmented-button__segment:last-child:active:not(:disabled):not(
+    [aria-disabled="true"]
+  ) {
   --_m3-segmented-button-end-radius: var(--m3-segmented-button-pressed-radius);
 }
 
-.m3-segmented-button__segment:disabled {
+.m3-segmented-button__segment:is(:disabled, [aria-disabled="true"]) {
   border-color: color-mix(
     in oklab,
     var(--md-sys-color-on-surface) 12%,
@@ -188,7 +199,10 @@
   color: var(--md-sys-color-on-secondary-container);
 }
 
-.m3-segmented-button__segment[aria-pressed="true"]:disabled {
+.m3-segmented-button__segment[aria-pressed="true"]:is(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
   background: color-mix(
     in oklab,
     var(--md-sys-color-secondary-container) 12%,
@@ -298,7 +312,9 @@
  * partida es la mitad del alto (20 · 18 · 16 · 14) y no `corner-full`, por el
  * mismo motivo que arriba. */
 .m3-segmented-button--wrap
-  > .m3-segmented-button__segment:active:not(:disabled) {
+  > .m3-segmented-button__segment:active:not(:disabled):not(
+    [aria-disabled="true"]
+  ) {
   --_m3-segmented-button-start-radius: var(
     --m3-segmented-button-pressed-radius
   );
@@ -348,13 +364,16 @@
     box-shadow: inset 0 0 0 2px Canvas;
   }
 
-  .m3-segmented-button__segment:disabled {
+  .m3-segmented-button__segment:is(:disabled, [aria-disabled="true"]) {
     border-color: GrayText;
     background: Canvas;
     color: GrayText;
   }
 
-  .m3-segmented-button__segment[aria-pressed="true"]:disabled {
+  .m3-segmented-button__segment[aria-pressed="true"]:is(
+      :disabled,
+      [aria-disabled="true"]
+    ) {
     border-color: GrayText;
     background: GrayText;
     color: Canvas;
