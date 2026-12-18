@@ -384,7 +384,7 @@ test("la portada enlaza los layouts canónicos y cuenta los behaviors reales", (
     "utf8",
   );
   assert.match(landing, /href="\.\/preview\/canonical\.html"/);
-  assert.match(landing, /<strong>23<\/strong><span>behaviors<\/span>/);
+  assert.match(landing, /<strong>26<\/strong><span>behaviors<\/span>/);
 });
 
 test("README documenta campo, tooltip 200 %, elevación XR y movimiento por distancia", () => {

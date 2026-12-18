@@ -367,7 +367,7 @@ y en su preview.
 |---|---|---|
 | App bar | `.m3-app-bar` | `behaviors/app-bar.js` (colapso) |
 | Badge | `.m3-badge` | — |
-| Bottom app bar | `.m3-bottom-app-bar` | — |
+| Bottom app bar | `.m3-bottom-app-bar` | `behaviors/bottom-app-bar.js` (ocultar al scroll) |
 | Bottom sheet | `.m3-bottom-sheet` | `behaviors/bottom-sheet.js` (drag y snap) |
 | Button | `.m3-button` | — |
 | Button group | `.m3-button-group` | `behaviors/button-group.js` |
@@ -386,7 +386,7 @@ y en su preview.
 | List | `.m3-list` | `behaviors/list.js` (teclado segmentado) |
 | Loading indicator | `.m3-loading-indicator` | — |
 | Menu | `.m3-menu-anchor` | `behaviors/menu.js` (submenús) |
-| Navigation bar | `.m3-navigation-bar` | — |
+| Navigation bar | `.m3-navigation-bar` | `behaviors/navigation-bar.js` (foco, flechas y scroll) |
 | Navigation drawer | `.m3-navigation-drawer` | `behaviors/navigation-drawer.js` |
 | Navigation rail | `.m3-navigation-rail` | `behaviors/navigation-rail.js` (menú y modal) |
 | Progress | `.m3-progress` | — |
@@ -395,7 +395,7 @@ y en su preview.
 | Segmented button | `.m3-segmented-button` | `behaviors/segmented-button.js` (roving y flechas) |
 | Shapes | `.m3-shape` | — |
 | Side sheet | `.m3-side-sheet` | `behaviors/side-sheet.js` |
-| Slider | `.m3-slider` | nativo |
+| Slider | `.m3-slider` | nativo; `behaviors/slider.js` opcional (sincronía y rango) |
 | Snackbar | `.m3-snackbar-region` | `behaviors/snackbar.js` (cola y timeout) |
 | Split button | `.m3-split-button` | — |
 | Surface | `.m3-surface` | — |
@@ -414,8 +414,9 @@ y en su preview.
   `.m3-list__row` y texto `label-large`, y acciones de fila al final; la
   selección se mantiene en el estado del consumidor y se refleja en
   `aria-selected`/`aria-checked`.
-- **Swipe y arrastre**: Carousel es la única superficie con desplazamiento
-  horizontal nativo; Tabs se opera con clic y flechas (sin swipe). Los estados
+- **Swipe y arrastre**: Carousel es la superficie principal con desplazamiento
+  horizontal nativo; Tabs se opera con clic y flechas y admite swipe opt-in
+  (`swipe: true` en `initTabs`) en paneles propios. Los estados
   arrastrados de Card, List y Chip se aplican con clases `m3-*-dragging`,
   Slider usa `input:active ~ .m3-slider__state` con `--state-dragged` y los
   destinos de Card con `m3-card--drop-target`/`--drop-invalid`; el
@@ -976,7 +977,7 @@ accesible y añade un tooltip con la etiqueta completa:
 
 ## Behaviors
 
-Los módulos de `src/behaviors/` son opcionales. **Diecinueve de ellos se
+Los módulos de `src/behaviors/` son opcionales. **Veintidós de ellos se
 autoinicializan al importarse** (`tabs`, `menu`, `time-picker` y `time-scroll`
 no). Para inicializar a mano:
 
@@ -994,7 +995,7 @@ sigue funcionando como fallback.
 
 ### Tipos
 
-El paquete incluye las declaraciones de los veintidós módulos públicos
+El paquete incluye las declaraciones de los veinticinco módulos públicos
 (más `_shared.d.ts`), así que en TypeScript hay autocompletado y
 comprobación de opciones y eventos sin escribir nada:
 

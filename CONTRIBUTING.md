@@ -103,9 +103,10 @@ npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
 - `@gustavogalveza/design-system/components/<archivo>` y
   `@gustavogalveza/design-system/behaviors/<archivo>` exponen CSS y behaviors
   sin pasar por el índice completo.
-- `npm run size` mide el CSS (siguiendo los `@import`), los 25 behaviors y el
-  tarball real de `npm pack`: CSS ≤ 200 KiB gzip, behaviors ≤ 84 KiB, tarball
-  ≤ 400 KiB y desempaquetado ≤ 1,5 MiB.
+- `npm run size` mide el CSS (siguiendo los `@import`), los behaviors y el
+  tarball real de `npm pack`: CSS ≤ 240 KiB gzip, behaviors ≤ 116 KiB, tarball
+  ≤ 450 KiB y desempaquetado ≤ 1,75 MiB. Límites revisados en Unreleased tras
+  el refinamiento M3 Expressive de los 37 componentes.
 - Sin `dist` ni minificado: el paquete es CSS/JS legible y el consumidor
   minifica. Sin tipos en el paquete: es CSS-only y `publint --strict` valida el
   empaquetado (`attw` no aplica).

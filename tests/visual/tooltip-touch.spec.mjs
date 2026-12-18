@@ -16,6 +16,18 @@ test("tooltip: abre y cierra con toques y no se abre al arrastrar", async ({
   const tooltip = anchor.locator("[role=tooltip]");
 
   await trigger.scrollIntoViewIfNeeded();
+  // Con `scroll-behavior` suave la burbuja puede seguir desplazándose cuando
+  // se calcula la caja y el toque caería fuera del disparador.
+  await page.waitForFunction(
+    (selector) => {
+      const element = document.querySelector(selector);
+      if (!element) return false;
+      const rect = element.getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= window.innerHeight;
+    },
+    "#comportamiento [data-m3-tooltip] button",
+  );
+  await page.waitForTimeout(100);
   const box = await trigger.boundingBox();
   const tapTrigger = () =>
     page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
