@@ -1,5 +1,5 @@
 /**
- * Carousel: centra la tarjeta enfocada y sincroniza los puntos de posición.
+ * Carousel: mejora progresiva de foco, teclado, puntos y anuncio de posición.
  *
  * Chrome no desplaza un contenedor con scroll-snap cuando el elemento enfocado
  * ya está «parcialmente visible»: al tabular, la tarjeta quedaba al 17–29 % y
@@ -7,8 +7,11 @@
  * así que este módulo lo resuelve con `scrollIntoView`.
  *
  * Los puntos (`.m3-carousel__dots`) marcan con `aria-current="true"` el
- * elemento con más superficie visible dentro del scroller. El parallax vive en
- * el CSS con animaciones ligadas al scroll; este módulo no lo calcula.
+ * elemento con más superficie visible dentro del scroller y, al hacer clic,
+ * desplazan el scroller sin saltar la página. Las flechas recorren los
+ * elementos anteriores/siguientes (horizontal o vertical en full-screen) y
+ * cada enlace recibe una descripción «1 de N». El parallax vive en el CSS con
+ * animaciones ligadas al scroll; este módulo no lo calcula.
  *
  * Uso:
  *   import { initCarousels } from "./src/behaviors/carousel.js";
@@ -18,9 +21,220 @@
 const SELECTOR = ".m3-carousel";
 const SCROLLER = ".m3-carousel__scroller";
 const ITEMS = ".m3-carousel__item";
+const LINKS = ".m3-carousel__link";
 const DOTS = ".m3-carousel__dot";
+const POSITION_CLASS = "m3-carousel__position";
 
 const views = new WeakMap();
+let positionId = 0;
+
+function prefersReducedMotion() {
+  return (
+    typeof globalThis.matchMedia === "function" &&
+    globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function isVerticalScroller(scroller) {
+  const snapType = globalThis.getComputedStyle?.(scroller).scrollSnapType;
+  return typeof snapType === "string" && snapType.startsWith("y");
+}
+
+/** Devuelve el objetivo enfocable del elemento o `null` si está deshabilitado. */
+function focusTargetFor(item) {
+  if (item.getAttribute("aria-disabled") === "true") return null;
+  const link = item.querySelector(`${LINKS}, a[href], button`);
+  if (!link) return null;
+  if (
+    link.disabled ||
+    link.getAttribute("aria-disabled") === "true" ||
+    link.getAttribute("tabindex") === "-1" ||
+    link.hasAttribute("hidden")
+  ) {
+    return null;
+  }
+  return link;
+}
+
+/**
+ * Crea un `<span>` recortado con «N de total» y lo enlaza como descripción del
+ * enlace. Guarda el `aria-describedby` original para `destroy()`.
+ */
+function addPositionDescriptions(root, items) {
+  if (items.length < 2) return [];
+  const doc = root.ownerDocument;
+  const entries = [];
+  items.forEach((item, index) => {
+    const link = item.querySelector(LINKS);
+    if (!link) return;
+    const span = doc.createElement("span");
+    span.className = POSITION_CLASS;
+    span.id = `m3-carousel-position-${++positionId}`;
+    span.textContent = `${index + 1} de ${items.length}`;
+    const original = link.getAttribute("aria-describedby");
+    link.setAttribute(
+      "aria-describedby",
+      original ? `${original} ${span.id}` : span.id,
+    );
+    item.append(span);
+    entries.push({ link, span, original });
+  });
+  return entries;
+}
+
+function removePositionDescriptions(entries) {
+  for (const { link, span, original } of entries) {
+    if (original === null) link.removeAttribute("aria-describedby");
+    else link.setAttribute("aria-describedby", original);
+    span.remove();
+  }
+}
+
+/**
+ * Desplaza el scroller (no la página) para alinear un elemento. Calcula el
+ * destino con los rects del scroller y del elemento, usando el padding lógico
+ * para `start` y el centro del viewport para `center`; así funciona igual en
+ * LTR, RTL y en el eje vertical de full-screen.
+ */
+function scrollItemWithinScroller(scroller, item, centered, behavior) {
+  const scrollerRect = scroller.getBoundingClientRect();
+  const itemRect = item.getBoundingClientRect();
+  const style = getComputedStyle(scroller);
+
+  if (isVerticalScroller(scroller)) {
+    const paddingTop = parseFloat(style.paddingTop) || 0;
+    const target = centered
+      ? scrollerRect.top + scrollerRect.height / 2
+      : scrollerRect.top + paddingTop;
+    const current = centered
+      ? itemRect.top + itemRect.height / 2
+      : itemRect.top;
+    scroller.scrollTo({
+      top: scroller.scrollTop + (current - target),
+      behavior,
+    });
+    return;
+  }
+
+  const rtl = style.direction === "rtl";
+  const paddingStart =
+    parseFloat(rtl ? style.paddingRight : style.paddingLeft) || 0;
+  const target = centered
+    ? scrollerRect.left + scrollerRect.width / 2
+    : rtl
+      ? scrollerRect.right - paddingStart
+      : scrollerRect.left + paddingStart;
+  const current = centered
+    ? itemRect.left + itemRect.width / 2
+    : rtl
+      ? itemRect.right
+      : itemRect.left;
+  scroller.scrollTo({
+    left: scroller.scrollLeft + (current - target),
+    behavior,
+  });
+}
+
+/**
+ * Intercepta el clic en los puntos para desplazar solo el scroller (sin
+ * arrastrar la página) actualizando el hash. Respeta modificadores para no
+ * romper «abrir en pestaña nueva» ni el clic con teclado.
+ */
+function attachDotClicks({ root, scroller, dots }) {
+  const doc = root.ownerDocument;
+  const listeners = dots.map((dot) => {
+    const onClick = (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const href = dot.getAttribute("href");
+      if (!href || !href.startsWith("#") || href.length < 2) return;
+      let target;
+      try {
+        target = doc.getElementById(decodeURIComponent(href.slice(1)));
+      } catch {
+        return;
+      }
+      const item = target?.closest?.(ITEMS);
+      if (!item || item.closest(SELECTOR) !== root || !scroller.contains(item)) {
+        return;
+      }
+      event.preventDefault();
+      const centered =
+        getComputedStyle(item).scrollSnapAlign.includes("center");
+      const behavior = prefersReducedMotion() ? "instant" : "smooth";
+      scrollItemWithinScroller(scroller, item, centered, behavior);
+      try {
+        doc.defaultView?.history.pushState(null, "", href);
+      } catch {
+        /* Origen opaco o file://: se conserva el desplazamiento sin hash. */
+      }
+    };
+    dot.addEventListener("click", onClick);
+    return { dot, onClick };
+  });
+  return () => {
+    for (const { dot, onClick } of listeners) {
+      dot.removeEventListener("click", onClick);
+    }
+  };
+}
+
+/**
+ * Mueve el foco al elemento anterior/siguiente con las flechas del eje del
+ * carrusel: izquierda/derecha en horizontal (invertidas en RTL) y arriba/abajo
+ * en full-screen vertical. En horizontal arriba/abajo no se capturan para que
+ * la página siga desplazándose con normalidad.
+ */
+function createKeyboardHandler({ root, scroller, items }) {
+  return (event) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+    const origin =
+      event.target instanceof Element ? event.target.closest(LINKS) : null;
+    if (
+      !origin ||
+      !scroller.contains(origin) ||
+      origin.closest(SELECTOR) !== root
+    ) {
+      return;
+    }
+    const currentItem = origin.closest(ITEMS);
+    const index = currentItem ? items.indexOf(currentItem) : -1;
+    if (index < 0) return;
+
+    const vertical = isVerticalScroller(scroller);
+    let step = 0;
+    if (vertical) {
+      if (event.key === "ArrowDown") step = 1;
+      else if (event.key === "ArrowUp") step = -1;
+    } else {
+      const rtl = getComputedStyle(scroller).direction === "rtl";
+      if (event.key === "ArrowRight") step = rtl ? -1 : 1;
+      else if (event.key === "ArrowLeft") step = rtl ? 1 : -1;
+    }
+    if (step === 0) return;
+
+    let nextIndex = index + step;
+    while (nextIndex >= 0 && nextIndex < items.length) {
+      const target = focusTargetFor(items[nextIndex]);
+      if (target) {
+        event.preventDefault();
+        target.focus();
+        return;
+      }
+      nextIndex += step;
+    }
+  };
+}
 
 function initCarousel(root) {
   if (!(root instanceof HTMLElement)) {
@@ -86,28 +300,36 @@ function initCarousel(root) {
   }
 
   const onFocusIn = (event) => {
-    const item = event.target instanceof Element
-      ? event.target.closest(".m3-carousel__item, .m3-carousel__link")
-      : null;
+    const item =
+      event.target instanceof Element
+        ? event.target.closest(`${ITEMS}, ${LINKS}`)
+        : null;
     /* Un carrusel anidado no debe mover el exterior. */
     if (!item || !scroller.contains(item) || item.closest(SELECTOR) !== root) {
       return;
     }
 
     /* En el siguiente frame: el foco ya está aplicado y el navegador ha hecho
-       su propio ajuste (o no). */
+       su propio ajuste (o no). En full-screen vertical el eje útil es block. */
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       if (!item.isConnected) return;
-      item.scrollIntoView({
-        inline: "center",
-        block: "nearest",
-        behavior: "instant",
-      });
+      const vertical = isVerticalScroller(scroller);
+      item.scrollIntoView(
+        vertical
+          ? { block: "center", inline: "nearest", behavior: "instant" }
+          : { inline: "center", block: "nearest", behavior: "instant" },
+      );
     });
   };
 
+  const onKeyDown = createKeyboardHandler({ root, scroller, items });
+  const positionEntries = addPositionDescriptions(root, items);
+  const detachDotClicks =
+    dots.length > 0 ? attachDotClicks({ root, scroller, dots }) : () => {};
+
   scroller.addEventListener("focusin", onFocusIn);
+  scroller.addEventListener("keydown", onKeyDown);
   if (syncDots) syncDotsWithScroll();
 
   const api = {
@@ -115,6 +337,9 @@ function initCarousel(root) {
       cancelAnimationFrame(frame);
       observer?.disconnect();
       scroller.removeEventListener("focusin", onFocusIn);
+      scroller.removeEventListener("keydown", onKeyDown);
+      detachDotClicks();
+      removePositionDescriptions(positionEntries);
       /* Restaura los `aria-current` que hubiera en el marcado. */
       dots.forEach((dot, index) => {
         const original = originalCurrent[index];

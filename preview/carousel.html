@@ -187,10 +187,11 @@
         <h2 class="m3-type-title-large m3-type--emphasized">Multi-browse</h2>
         <p class="m3-type-body-medium hint">
           Grande, mediano y pequeño conviviendo. Grande 188 × 204, mediano 120 × 204 y
-          pequeño 56 × 204: los tres anchos de la fila móvil del kit, con radio 28,
-          separación 8 y padding lateral 16. El pequeño (solo imagen) siempre queda
-          parcialmente visible: esa es la señal de que hay más, porque la barra de scroll
-          está oculta.
+          pequeño 56 × 204 (48 en compacto, dentro del rango 40–56 de M3): los tres anchos
+          de la fila móvil del kit, con radio 28, separación 8 y padding lateral 16. El
+          pequeño (solo imagen) siempre queda parcialmente visible: esa es la señal de que
+          hay más, porque la barra de scroll está oculta. Debajo va la vía accesible «Ver
+          todo», fuera del scroller y alineada al borde final con 4 px.
         </p>
         <div class="frame">
           <div class="frame__note">
@@ -294,6 +295,11 @@
                 </a>
               </li>
             </ul>
+          </div>
+          <div class="m3-carousel__footer" style="padding-block-end: var(--space-3)">
+            <a class="m3-button m3-button--text" href="#cartelera-completa">
+              Ver toda la cartelera
+            </a>
           </div>
         </div>
       </section>
@@ -425,8 +431,13 @@
               </a>
             </div>
           </div>
-          <div class="m3-carousel__footer" style="padding-block-end: var(--space-3)">
-            <a class="m3-type-label-large" href="#estrenos-todos">Ver todos los estrenos</a>
+          <div
+            class="m3-carousel__footer m3-carousel__footer--start"
+            style="padding-block-end: var(--space-3)"
+          >
+            <a class="m3-button m3-button--text" href="#estrenos-todos">
+              Ver todos los estrenos
+            </a>
           </div>
         </div>
       </section>
@@ -546,8 +557,9 @@
           Tamaño único y flujo hasta el borde: sin padding final, el siguiente elemento se
           corta contra la ventana. En 412 la tarjeta mide 154 × 204 (38,9 % del contenido,
           dos y media a la vista) y en contenedores anchos se queda en los 163 del kit, así
-          que el carrusel crece mostrando más tarjetas. Snap de proximidad, que suaviza al
-          soltar sin secuestrar el gesto.
+          que el carrusel crece mostrando más tarjetas. Desplazamiento libre como describe
+          M3 (se detiene en cualquier punto); el snap de proximidad es opt-in con
+          <code>--m3-carousel-snap-type: x proximity</code>.
         </p>
         <div class="frame">
           <div
@@ -634,7 +646,8 @@
           <code>4:3</code> 271, <code>1:1</code> 204, <code>3:4</code> 153 y
           <code>9:16</code> 116, las cinco del set Multi-ratio items del kit. El alto manda
           (204) y el ancho se calcula; en pantallas estrechas la tarjeta ancha se recorta
-          contra el scroller, como en el kit.
+          contra el scroller, como en el kit. Desplazamiento libre (sin snap obligatorio),
+          coherente con el uncontained de M3.
         </p>
         <div class="frame">
           <div
@@ -717,10 +730,13 @@
       <section>
         <h2 class="m3-type-title-large m3-type--emphasized">Pantalla completa</h2>
         <p class="m3-type-body-medium hint">
-          Una tarjeta por vista, a sangre: sin padding en el scroller y el mismo radio 28. El
-          kit la dibuja de 412 × 892; aquí el alto se acota a 420 para que la página siga
-          siendo navegable, con <code>--m3-carousel-full-screen-block-size</code>. El alto por
-          defecto es la ventana (<code>100dvh</code>).
+          Una tarjeta por vista, a sangre y en vertical: sin padding en el scroller, snap
+          obligatorio en el eje vertical, 16 px entre tarjetas y el mismo radio 28. El kit la
+          dibuja de 412 × 892; aquí el alto se acota a 420 para que la página siga siendo
+          navegable, con <code>--m3-carousel-full-screen-block-size</code>. El alto por
+          defecto es la ventana (<code>100dvh</code>). Desliza en vertical o usa
+          <kbd>↑</kbd>/<kbd>↓</kbd>; en compacto y medio M3 solo lo recomienda en orientación
+          vertical.
         </p>
         <div class="frame">
           <div class="frame__bar">
@@ -751,7 +767,7 @@
                   />
                   <span class="m3-carousel__content">
                     <span class="m3-carousel__title">Todo el alto</span>
-                    <span class="m3-carousel__label">1 de 3 · desliza</span>
+                    <span class="m3-carousel__label">1 de 3 · desliza en vertical</span>
                   </span>
                 </a>
               </li>
@@ -764,7 +780,7 @@
                   />
                   <span class="m3-carousel__content">
                     <span class="m3-carousel__title">Sin márgenes</span>
-                    <span class="m3-carousel__label">2 de 3 · desliza</span>
+                    <span class="m3-carousel__label">2 de 3 · desliza en vertical</span>
                   </span>
                 </a>
               </li>
@@ -777,7 +793,7 @@
                   />
                   <span class="m3-carousel__content">
                     <span class="m3-carousel__title">Una por vista</span>
-                    <span class="m3-carousel__label">3 de 3 · desliza</span>
+                    <span class="m3-carousel__label">3 de 3 · desliza en vertical</span>
                   </span>
                 </a>
               </li>
@@ -867,8 +883,9 @@
         <h2 class="m3-type-title-large m3-type--emphasized">En 320 px</h2>
         <p class="m3-type-body-medium hint">
           Ancho de móvil compacto: el grande se reduce al 49,47 % del contenido, el mediano al
-          31,58 % y el pequeño se queda en 56. La tarjeta mediana baja a 96 y, con 64 de
-          texto, pierde el título (la etiqueta sigue); la grande conserva las dos líneas.
+          31,58 % y el pequeño baja a 48 (dentro del rango 40–56 de M3). La tarjeta mediana
+          baja a 96 y, con 64 de texto, pierde el título (la etiqueta sigue); la grande
+          conserva las dos líneas.
         </p>
         <div class="frame frame--narrow">
           <div
@@ -1183,23 +1200,31 @@
             para el carrusel: los puntos y las flechas son una extensión del paquete. Las
             flechas avanzan a un destino fijo, como los puntos, porque sin JS no hay «siguiente
             según la posición actual»; con un behavior se cambian por
-            <code>&lt;button&gt;</code> manteniendo las clases.
+            <code>&lt;button&gt;</code> manteniendo las clases. «Ver todo» va fuera del
+            scroller, alineado al borde final con 4 px; <code>m3-carousel__footer--start</code>
+            recupera el inicio de 16 px para el patrón de flecha junto al encabezado.
           </p>
           <p>
             <code>behaviors/carousel.js</code> mantiene <code>aria-current</code> en el punto
-            del elemento visible (también en RTL y con hero centrado) y lo restaura al
-            destruirse. El parallax de la imagen son animaciones ligadas al scroll
+            del elemento visible (también en RTL y con hero centrado), intercepta el clic de
+            los puntos para desplazar solo el scroller sin saltar la página, recorre los
+            elementos con <kbd>←</kbd>/<kbd>→</kbd> (invertidas en RTL; en full-screen vertical
+            <kbd>↑</kbd>/<kbd>↓</kbd>), salta elementos deshabilitados y describe cada enlace
+            con «1 de N» mediante <code>aria-describedby</code>. Todo se revierte con
+            <code>destroy()</code>. El parallax de la imagen son animaciones ligadas al scroll
             (<code>animation-timeline: view(inline)</code>), con el desplazamiento invertido en
             RTL y apagadas con <code>prefers-reduced-motion</code>. Siguen necesitando
             JavaScript el avance automático, el morphing de tamaño y un «siguiente» que dependa
             de la posición actual.
           </p>
           <p>
-            Con <code>prefers-reduced-motion</code> se apagan el scroll suave y la escala de
-            pulsación. En <code>forced-colors</code> el contorno pasa a
-            <code>CanvasText</code>, el velo a <code>Canvas</code> sólido y el foco y el
-            punto activo usan <code>Highlight</code>. A 200 % el título crece y el elemento
-            gana alto.
+            Con <code>prefers-reduced-motion</code> se apagan el scroll suave, el parallax y la
+            escala de pulsación, y se anula el padding lateral del scroller para que el
+            carrusel llegue a los bordes como pide M3. En <code>prefers-contrast: more</code>
+            se refuerzan el borde y el anillo de foco; en <code>forced-colors</code> el
+            contorno pasa a <code>CanvasText</code>, el velo a <code>Canvas</code> sólido y el
+            foco y el punto activo usan <code>Highlight</code>. A 200 % el título crece y el
+            elemento gana alto.
           </p>
         </div>
       </section>
