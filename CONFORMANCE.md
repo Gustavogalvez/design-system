@@ -14,7 +14,7 @@ fija la referencia, mide la brecha y prioriza.
 ## Resumen ejecutivo
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
-espaciado, estados) y los componentes Expressive. La suite pasa 494 pruebas y
+espaciado, estados) y los componentes Expressive. La suite pasa 495 pruebas y
 Playwright 650 en la matriz (15 capturas + 284 Chromium + 124 Firefox + 227
 WebKit); `test:ci` 635 (4 omitidos) y `test:visual` 299.
 
@@ -216,7 +216,7 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **494/494**; Playwright → **650** en Chromium/Firefox/WebKit (15 capturas + 284 + 124 + 227); `test:ci` 635 (4 omitidos) y `test:visual` 299. Tamaño: CSS 224,1/240 KiB · JS 113,0/116 KiB · npm 438,5/450 KiB · 1699,9/1792 KiB (113 ficheros).
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **495/495**; Playwright → **650** en Chromium/Firefox/WebKit (15 capturas + 284 + 124 + 227); `test:ci` 635 (4 omitidos) y `test:visual` 299. Tamaño: CSS 224,1/240 KiB · JS 113,5/116 KiB · npm 439,1/450 KiB · 1701,9/1792 KiB (113 ficheros).
 - CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (635: comportamiento, axe y overlays en Chromium; axe y móvil en WebKit; comportamiento y scroll/drag en Firefox y WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.

@@ -29,6 +29,8 @@
  * visible.
  */
 
+import { activeElementDeep } from "./_shared.js";
+
 const BAR_SELECTOR = ".m3-navigation-bar";
 const DESTINATION_SELECTOR = ".m3-navigation-bar__destination";
 const SCROLL_HIDE_CLASS = "m3-navigation-bar--scroll-hide";
@@ -148,10 +150,8 @@ export function initNavigationBar(root, options = {}) {
     options.hideOnScroll ?? root.classList.contains(SCROLL_HIDE_CLASS);
 
   let hidden = false;
-  let pinned = Boolean(
-    root.ownerDocument?.activeElement &&
-      root.contains(root.ownerDocument.activeElement),
-  );
+  const activeAtInit = activeElementDeep(root.ownerDocument);
+  let pinned = Boolean(activeAtInit && root.contains(activeAtInit));
   let lastY = readScroll(scrollContainer);
 
   function setHidden(next) {

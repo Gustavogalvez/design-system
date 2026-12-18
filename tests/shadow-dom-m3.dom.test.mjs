@@ -164,3 +164,71 @@ test("DOM ShadowRoot: initAllDisabled observa elementos dinámicos dentro del sh
   });
   assert.deepEqual(result, { before: "-1", after: "-1" });
 });
+
+test("DOM ShadowRoot: nav bar y bottom app bar detectan foco inicial dentro del shadow", async (t) => {
+  const page = await openFixture(t, `<div id="bar-host" style="inline-size: 320px"></div>`);
+  const result = await page.evaluate(async () => {
+    const host = document.getElementById("bar-host");
+    const shadow = host.attachShadow({ mode: "open" });
+    shadow.innerHTML = `
+      <main id="shadow-scroller" style="block-size: 160px; overflow: auto">
+        <div style="block-size: 800px"></div>
+      </main>
+      <nav id="shadow-nav" class="m3-navigation-bar m3-navigation-bar--scroll-hide" aria-label="Nav shadow">
+        <ul class="m3-navigation-bar__list">
+          <li class="m3-navigation-bar__item">
+            <a class="m3-navigation-bar__destination" id="shadow-dest" href="#s1" aria-current="page">
+              <span class="m3-navigation-bar__label">Inicio</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <nav id="shadow-bab" class="m3-bottom-app-bar m3-bottom-app-bar--scroll-hide" aria-label="Barra shadow">
+        <div class="m3-bottom-app-bar__actions">
+          <button id="shadow-bab-btn" class="m3-icon-button" type="button" aria-label="Compartir">
+            <span class="m3-icon" aria-hidden="true">share</span>
+          </button>
+        </div>
+      </nav>`;
+    const { initNavigationBar } = await import(
+      "/src/behaviors/navigation-bar.js"
+    );
+    const { initBottomAppBar } = await import(
+      "/src/behaviors/bottom-app-bar.js"
+    );
+    const scroller = shadow.getElementById("shadow-scroller");
+    const dest = shadow.getElementById("shadow-dest");
+    dest.focus();
+    const nav = initNavigationBar(shadow.getElementById("shadow-nav"), {
+      scrollContainer: scroller,
+    });
+    scroller.scrollTop = 160;
+    scroller.dispatchEvent(new Event("scroll"));
+    const navHidden = shadow
+      .getElementById("shadow-nav")
+      .classList.contains("m3-navigation-bar--hidden");
+
+    const btn = shadow.getElementById("shadow-bab-btn");
+    btn.focus();
+    const bab = initBottomAppBar(shadow.getElementById("shadow-bab"), {
+      scrollContainer: scroller,
+    });
+    scroller.scrollTop = 240;
+    scroller.dispatchEvent(new Event("scroll"));
+    const babHidden = shadow
+      .getElementById("shadow-bab")
+      .classList.contains("m3-bottom-app-bar--hidden");
+    nav.destroy();
+    bab.destroy();
+    return {
+      navHidden,
+      babHidden,
+      hostActive: document.activeElement === host,
+    };
+  });
+  assert.deepEqual(result, {
+    navHidden: false,
+    babHidden: false,
+    hostActive: true,
+  });
+});

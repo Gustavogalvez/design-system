@@ -44,6 +44,9 @@ export function popLayer(root: Element): void;
 /** `true` si `root` es la capa superior y no hay otro top layer nativo encima. */
 export function isTopLayer(root: Element): boolean;
 
+/** Elemento activo atravesando shadow roots abiertos. */
+export function activeElementDeep(doc?: Document): Element | null;
+
 /** Estado de foco interno que comparten los paneles. */
 export interface FocusFrameState {
   isOpen?: boolean;

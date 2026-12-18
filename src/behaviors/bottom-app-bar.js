@@ -15,6 +15,8 @@
  * El módulo se autoinicializa sobre los `.m3-bottom-app-bar` existentes.
  */
 
+import { activeElementDeep } from "./_shared.js";
+
 const BAR_SELECTOR = ".m3-bottom-app-bar";
 const SCROLL_HIDE_CLASS = "m3-bottom-app-bar--scroll-hide";
 const HIDDEN_CLASS = "m3-bottom-app-bar--hidden";
@@ -97,10 +99,8 @@ export function initBottomAppBar(root, options = {}) {
     options.hideOnScroll ?? root.classList.contains(SCROLL_HIDE_CLASS);
 
   let hidden = false;
-  let pinned = Boolean(
-    root.ownerDocument?.activeElement &&
-      root.contains(root.ownerDocument.activeElement),
-  );
+  const activeAtInit = activeElementDeep(root.ownerDocument);
+  let pinned = Boolean(activeAtInit && root.contains(activeAtInit));
   let lastY = readScroll(scrollContainer);
 
   function setHidden(next) {

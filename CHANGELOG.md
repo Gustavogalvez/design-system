@@ -150,27 +150,29 @@ y versionado [SemVer](https://semver.org/lang/es/).
     `foundations/designing/flow.md`.
   - Segunda ronda adversaria previa al merge: slider de rango solo responde
     dentro de `.m3-slider__range` y respeta `:disabled` de `fieldset`;
-    `isTopLayer` ignora `<dialog>`/popover que contiene al menú (FAB menu
-    dentro de diálogo modal); button-group/segmented ignoran Alt/Ctrl/Meta;
-    `ButtonGroup.destroy()` idempotente; `fab-menu:select` excluye iconos
-    `aria-hidden`; listas segmentadas excluyen deshabilitados del roving y del
-    clic; la trampa de Tab no secuestra la snackbar enfocada; `snackbar.d.ts`
-    declara `interface Snackbar`; `navigation-bar` conserva `scrollLeft` al
-    reseleccionar y ambas barras nacen con foco pineado; tabs resuelve paneles
-    en `ShadowRoot`; `disabled` observa el ámbito recibido; date picker
-    fallback coordina la pila de overlays; time picker enfoca la columna
-    activa y sincroniza el input enfocado; time scroll restaura atributos
-    declarativos; drawer dismissible respeta `restoreFocus:false`; el buscador
-    no anuncia «Sin resultados» al abrir; `slider.d.ts` usa `SliderStepInput`;
+    `isTopLayer` ignora `<dialog>`/popover que contiene al menú y prioriza el
+    top layer enfocado (dos modales apilados); button-group/segmented ignoran
+    Alt/Ctrl/Meta; `ButtonGroup.destroy()` idempotente; `fab-menu:select`
+    excluye iconos `aria-hidden`; listas segmentadas excluyen deshabilitados
+    del roving y del clic; la trampa de Tab recorre los controles de la
+    snackbar enfocada y vuelve a la capa modal; `snackbar.d.ts` declara
+    `interface Snackbar`; `navigation-bar` conserva `scrollLeft` al
+    reseleccionar y ambas barras nacen con foco pineado (incluido ShadowRoot);
+    tabs resuelve paneles en `ShadowRoot`; `disabled` observa el ámbito
+    recibido; date picker fallback coordina la pila de overlays; time picker
+    enfoca la columna activa y sincroniza el input enfocado; time scroll
+    restaura atributos declarativos; drawer dismissible respeta
+    `restoreFocus:false` y retira el foco del panel cerrado; el buscador no
+    anuncia «Sin resultados» al abrir; `slider.d.ts` usa `SliderStepInput`;
     preview del tooltip cierra la burbuja; `CHANGELOG` corrige atributo de
     bottom app bar y recuento de declaraciones.
 
 ### Verificación
 
-- `npm test` → 494/494; `npm run test:ci` → 631 pasan, 4 omitidos (635);
+- `npm test` → 495/495; `npm run test:ci` → 631 pasan, 4 omitidos (635);
   `npm run test:visual` → 15 capturas + 284 Chromium (299); `lint:js`,
   `lint:css`, `validate:html` (9 warnings) y `size` (CSS 224,1/240 KiB ·
-  JS 113,0/116 KiB · npm 438,5/450 KiB · 1699,9/1792 KiB · 113 ficheros) en
+  JS 113,5/116 KiB · npm 439,1/450 KiB · 1701,9/1792 KiB · 113 ficheros) en
   verde; guías de `design-system-docs/components/` sincronizadas.
 
 ## 0.23.0 — 2026-12-17

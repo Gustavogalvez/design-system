@@ -232,11 +232,11 @@ export class NavigationDrawer {
     if (restoreFocus && opener?.isConnected) {
       opener.focus({ preventScroll: true });
     } else if (this.dialog.contains(document.activeElement)) {
-      if (this.isDismissible) {
-        if (restoreFocus) {
-          this._dismissibleToggles()[0]?.focus({ preventScroll: true });
-        }
+      if (this.isDismissible && restoreFocus) {
+        this._dismissibleToggles()[0]?.focus({ preventScroll: true });
       } else {
+        /* Sin retorno de foco el panel queda `inert`/aria-hidden: no se deja el
+           foco atrapado en un control de un contenedor cerrado. */
         document.activeElement.blur();
       }
     }

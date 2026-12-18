@@ -179,6 +179,20 @@ export function popLayer(root) {
 }
 
 /**
+ * Elemento activo atravesando shadow roots abiertos (`document.activeElement`
+ * solo devuelve el host cuando el foco real vive dentro de un ShadowRoot).
+ * @param {Document} [doc]
+ * @returns {Element | null}
+ */
+export function activeElementDeep(doc = document) {
+  let active = doc.activeElement;
+  while (active?.shadowRoot?.activeElement) {
+    active = active.shadowRoot.activeElement;
+  }
+  return active;
+}
+
+/**
  * ¿Es `root` la capa atendible? Un `<dialog>` modal nativo o un popover abierto
  * están en el top layer del navegador por encima de las capas de los behaviors.
  * @param {Element} root
@@ -187,9 +201,12 @@ export function popLayer(root) {
 export function isTopLayer(root) {
   if (!root || root.nodeType !== 1) return false;
   const doc = root.ownerDocument;
+  const resolvedActive = activeElementDeep(doc);
   /* Reúne los elementos en el top layer nativo. Un `<dialog>` modal o un
      popover que contiene a `root` (p. ej. un FAB menu dentro de un diálogo)
-     no está por encima suyo: solo bloquea una capa superior ajena. */
+     no está por encima suyo: solo bloquea una capa superior ajena. Si el foco
+     está en un top layer ancestro de `root`, los top layers desconectados son
+     modales anteriores apilados por debajo. */
   let topLayers;
   try {
     topLayers = [...doc.querySelectorAll("dialog:modal, :popover-open")];
@@ -206,8 +223,25 @@ export function isTopLayer(root) {
       /* Navegador sin :popover-open. */
     }
   }
+  const activeLayers = topLayers.filter(
+    (top) =>
+      top === resolvedActive ||
+      (resolvedActive && top.contains(resolvedActive)),
+  );
+  const activeTop =
+    activeLayers.sort((a, b) => {
+      let depthA = 0;
+      let depthB = 0;
+      for (let n = a; n; n = n.parentNode) depthA += 1;
+      for (let n = b; n; n = n.parentNode) depthB += 1;
+      return depthB - depthA;
+    })[0] ?? null;
+  const activeTopContainsRoot = Boolean(
+    activeTop && (activeTop === root || activeTop.contains(root)),
+  );
   for (const top of topLayers) {
     if (top === root || top.contains(root)) continue;
+    if (activeTopContainsRoot) continue;
     return false;
   }
   const stack = LAYERS.get(doc);
@@ -314,17 +348,6 @@ export function trapTab(container, event, { scrollIntoView = false } = {}) {
   const doc = container.ownerDocument;
   const active = doc ? doc.activeElement : null;
 
-  /* La región de snackbar queda fuera del `inert` del fondo y se opera por
-     encima del modal: su recorrido de Tab no debe ser secuestrado por la
-     trampa de la hoja. */
-  if (
-    active &&
-    typeof active.closest === "function" &&
-    active.closest(".m3-snackbar-region")
-  ) {
-    return;
-  }
-
   if (list.length === 0) {
     event.preventDefault();
     container.focus({ preventScroll: true });
@@ -344,6 +367,27 @@ export function trapTab(container, event, { scrollIntoView = false } = {}) {
       target.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   };
+
+  /* La región de snackbar queda fuera del `inert` del fondo y se opera por
+     encima del modal: Tab recorre sus controles (acción → cierre) y al salir
+     del último entra al panel modal; Shift+Tab desde el primero va al final
+     del panel. */
+  const snackbar =
+    active && typeof active.closest === "function"
+      ? active.closest(".m3-snackbar-region")
+      : null;
+  if (snackbar) {
+    const snackList = focusable(snackbar).filter((el) => el.tabIndex >= 0);
+    const index = snackList.indexOf(active);
+    if (index !== -1) {
+      if (!event.shiftKey && index === snackList.length - 1) {
+        wrap(first);
+      } else if (event.shiftKey && index === 0) {
+        wrap(last);
+      }
+      return;
+    }
+  }
 
   if (event.shiftKey && (active === first || outside)) {
     wrap(last);

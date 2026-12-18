@@ -932,6 +932,34 @@ browserTest("inert del fondo no alcanza un dialog modal ni la región de snackba
     sheetOpen: window.__sheet.isOpen,
   }));
   assert.deepEqual(afterSnackbarEscape, { visible: false, sheetOpen: true });
+
+  // Tras el último control de la snackbar, Tab vuelve al primer control de la
+  // capa modal en vez de escapar a body.
+  await page.evaluate(() => {
+    window.__snackbar.show({
+      message: "Otra",
+      actionLabel: "Deshacer",
+      timeout: 0,
+    });
+    window.__snackbar.focus();
+  });
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  const cycle = await page.evaluate(() => {
+    const sheetDialog = document.querySelector("#sheet [role='dialog']");
+    return {
+      inSheet: sheetDialog.contains(document.activeElement),
+      inSnackbar: document
+        .getElementById("snack-region")
+        .contains(document.activeElement),
+      isBody: document.activeElement === document.body,
+    };
+  });
+  assert.deepEqual(cycle, {
+    inSheet: true,
+    inSnackbar: false,
+    isBody: false,
+  });
 });
 
 browserTest("bottom sheet nacida abierta reclama el foco y el scope raíz se inicializa", async (t) => {

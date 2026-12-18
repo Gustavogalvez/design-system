@@ -154,6 +154,7 @@ test("DOM: drawer dismissible abre/cierra, sincroniza ARIA/inert y destroy-reini
     const afterNoRestore = {
       open: drawer.isOpen,
       focusOnToggle: document.activeElement === toggle,
+      focusInsideRoot: root.contains(document.activeElement),
     };
 
     // destroy() de un dismissible inicialmente abierto restaura estado y ARIA.
@@ -200,6 +201,7 @@ test("DOM: drawer dismissible abre/cierra, sincroniza ARIA/inert y destroy-reini
   assert.deepEqual(state.afterNoRestore, {
     open: false,
     focusOnToggle: false,
+    focusInsideRoot: false,
   });
   assert.deepEqual(state.destroyed, {
     closed: false,

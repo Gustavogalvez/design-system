@@ -1104,6 +1104,7 @@ test("FAB menu dentro de dialog modal: flechas, Escape y valor sin data-value", 
   const page = await openFixture(
     t,
     `
+    <dialog id="lower-dialog" aria-label="Diálogo inferior"><p>Inferior</p></dialog>
     <dialog id="host-dialog" aria-label="Diálogo anfitrión" style="padding: 120px">
       <div class="m3-fab-menu" data-fab-menu id="dlg-menu">
         <div class="m3-fab-menu__list" role="menu">
@@ -1117,11 +1118,14 @@ test("FAB menu dentro de dialog modal: flechas, Escape y valor sin data-value", 
     { width: 900, height: 700, bodyStyle: "margin: 20px;" },
   );
   const setup = await page.evaluate(async () => {
+    const lower = document.getElementById("lower-dialog");
+    lower.showModal();
     const dialog = document.getElementById("host-dialog");
     dialog.showModal();
     const { initFabMenu } = await import("/src/behaviors/fab-menu.js");
     const menu = initFabMenu(document.getElementById("dlg-menu"));
     window.__dlgHost = dialog;
+    window.__dlgLower = lower;
     window.__dlgMenu = menu;
     window.__dlgValues = [];
     document
@@ -1132,12 +1136,14 @@ test("FAB menu dentro de dialog modal: flechas, Escape y valor sin data-value", 
     document.getElementById("dlg-trigger").click();
     return {
       dialogOpen: dialog.open,
+      lowerOpen: lower.open,
       menuOpen: menu.isOpen,
       active: document.activeElement?.id,
     };
   });
   assert.deepEqual(setup, {
     dialogOpen: true,
+    lowerOpen: true,
     menuOpen: true,
     active: "dlg-item-a",
   });
