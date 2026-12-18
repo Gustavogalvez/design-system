@@ -1,6 +1,6 @@
 /* Switch — M3 Expressive. Markup nativo: input checkbox + label, sin JS.
  * Track 52×32, borde 2, pomo 16/24/28, capa de estado 40, icono 16, target 48,
- * deshabilitado 12 %/38 %.
+ * deshabilitado 12 %/38 %. Foco: secondary a 3 px con offset 2 px (token M3).
  *
  * Colores de estado del kit (espejo `figma/material3`, 54446:25289):
  *   apagado  pomo outline → on-surface-variant en hover, foco y pulsado;
@@ -15,8 +15,9 @@
  * Movimiento: el desplazamiento y el tamaño del pomo son geometría, así que
  * van con el spring espacial fast (360 ms). Color, opacidad e icono son efectos
  * y van con effects fast (150 ms), el token que motion.md asigna justo a los
- * switches («small components — switches, buttons»). Ninguna transición usa
- * `all`: cada propiedad declara su familia de spring. */
+ * switches («small components — switches, buttons»). La capa de estado hace un
+ * ripple CSS al pulsar. Ninguna transición usa `all`: cada propiedad declara
+ * su familia de spring. */
 
 .m3-switch {
   /* Color de la capa de estado: on-surface en apagado y primary en encendido
@@ -111,13 +112,14 @@
     background-color var(--md-sys-motion-effects-fast);
 }
 
-/* Icono del pomo (SelectedIconSize 16 dp). Se dibuja por ligadura, igual que
+/* Iconos del pomo (SelectedIconSize 16 dp). Se dibujan por ligadura, igual que
  * el check de .m3-checkbox__box::after, para no cambiar el markup ni la API.
  *
- * Configuración aplicada: «icono en el switch seleccionado» de las tres que
- * publica input.md. Con la X en el estado apagado el pomo tendría que medir 24
- * (IconHandleWidth) y desaparecería el morph 16 → 24 que es la señal de
- * encendido. Por eso el pomo apagado se queda en 16 y no dibuja la X.
+ * Configuración por defecto: «icono en el switch seleccionado» (check al
+ * encender, sin icono apagado y pomo apagado de 16). La variante opt-in
+ * `.m3-switch--with-icons` activa la tercera configuración de M3 («icono en el
+ * switch seleccionado y no seleccionado»): aspa al apagar con pomo de 24 px.
+ * Los glifos se pueden sustituir con --m3-switch-icon-on / --m3-switch-icon-off.
  *
  * Rol de color: sobre el pomo on-primary del encendido el glifo va en primary
  * (pareja garantizada en claro y oscuro). En esta paleta `primary` y
@@ -126,8 +128,9 @@
  * el pomo sube a primary-container (hover, foco y pulsado) el glifo usa
  * on-primary-container, el rol que le asigna el kit y que mantiene contraste
  * en los dos modos. */
+.m3-switch__thumb::before,
 .m3-switch__thumb::after {
-  content: "check";
+  content: "";
   position: absolute;
   inset: 0;
   display: grid;
@@ -140,9 +143,6 @@
   letter-spacing: normal;
   font-feature-settings: "liga";
   font-variation-settings: "FILL" 0, "wght" 400, "GRAD" var(--m3-icon-grade, 0);
-  /* primary sobre on-primary: pareja de contraste garantizada en claro y
-   * oscuro (el check se lee como el track visto a través del pomo). */
-  color: var(--md-sys-color-primary);
   opacity: 0;
   /* Entra desde 0.6 (no desde 0) para que el glifo no nazca de la nada; la
    * opacidad corta en 150 ms y el tamaño acompaña al pomo en 360 ms. El color
@@ -154,6 +154,19 @@
     opacity var(--md-sys-motion-effects-fast),
     transform var(--md-sys-motion-spatial-fast);
   pointer-events: none;
+}
+
+.m3-switch__thumb::after {
+  content: var(--m3-switch-icon-on, "check");
+  /* primary sobre on-primary: pareja de contraste garantizada en claro y
+   * oscuro (el check se lee como el track visto a través del pomo). */
+  color: var(--md-sys-color-primary);
+}
+
+.m3-switch__thumb::before {
+  content: var(--m3-switch-icon-off, "close");
+  /* Icono no seleccionado publicado por M3: surface-container-highest. */
+  color: var(--md-sys-color-surface-container-highest);
 }
 
 /* Seleccionado */
@@ -178,6 +191,25 @@
 }
 
 .m3-switch__input:checked ~ .m3-switch__track .m3-switch__thumb::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Variante opt-in con icono también en apagado: pomo de 24 px y aspa de 16 dp.
+ * El centro del pomo no cambia: 2 + 12 = 14 interior, igual que 6 + 8. */
+.m3-switch--with-icons
+  .m3-switch__input:not(:checked)
+  ~ .m3-switch__track
+  .m3-switch__thumb {
+  inset-inline-start: 2px;
+  width: 24px;
+  height: 24px;
+}
+
+.m3-switch--with-icons
+  .m3-switch__input:not(:checked)
+  ~ .m3-switch__track
+  .m3-switch__thumb::before {
   opacity: 1;
   transform: scale(1);
 }
@@ -222,7 +254,7 @@
 }
 
 .m3-switch__input:focus-visible ~ .m3-switch__track {
-  outline: 3px solid var(--md-sys-color-primary);
+  outline: 3px solid var(--md-sys-color-secondary);
   outline-offset: 2px;
 }
 
@@ -248,24 +280,33 @@
   color: var(--md-sys-color-on-primary-container);
 }
 
-.m3-switch:active .m3-switch__input:not(:disabled) ~ .m3-switch__track .m3-switch__state {
+/* Pulsado con puntero (label :active) o teclado (input nativo :active).
+ * La capa hace un ripple CSS y el pomo crece a 28 px conservando el centro. */
+.m3-switch:is(:active, :has(.m3-switch__input:not(:disabled):active))
+  .m3-switch__input:not(:disabled)
+  ~ .m3-switch__track
+  .m3-switch__state {
   opacity: var(--state-pressed);
+  animation: m3-switch-ripple var(--md-sys-motion-spatial-fast);
 }
 
-.m3-switch:active .m3-switch__input:not(:disabled) ~ .m3-switch__track .m3-switch__thumb {
+.m3-switch:is(:active, :has(.m3-switch__input:not(:disabled):active))
+  .m3-switch__input:not(:disabled)
+  ~ .m3-switch__track
+  .m3-switch__thumb {
   inset-inline-start: 0;
   width: 28px;
   height: 28px;
 }
 
-.m3-switch:active
+.m3-switch:is(:active, :has(.m3-switch__input:not(:disabled):active))
   .m3-switch__input:not(:disabled, :checked)
   ~ .m3-switch__track
   .m3-switch__thumb {
   background: var(--md-sys-color-on-surface-variant);
 }
 
-.m3-switch:active
+.m3-switch:is(:active, :has(.m3-switch__input:not(:disabled):active))
   .m3-switch__input:not(:disabled):checked
   ~ .m3-switch__track
   .m3-switch__thumb {
@@ -273,11 +314,22 @@
   background: var(--md-sys-color-primary-container);
 }
 
-.m3-switch:active
+.m3-switch:is(:active, :has(.m3-switch__input:not(:disabled):active))
   .m3-switch__input:not(:disabled):checked
   ~ .m3-switch__track
   .m3-switch__thumb::after {
   color: var(--md-sys-color-on-primary-container);
+}
+
+/* Ripple de pulsado: la capa de 40 dp nace al 80 % y crece hasta el 100 %. */
+@keyframes m3-switch-ripple {
+  from {
+    transform: translateY(-50%) scale(0.8);
+  }
+
+  to {
+    transform: translateY(-50%) scale(1);
+  }
 }
 
 /* Deshabilitado. Track al 12 % y pomo al 38 % (md.comp.switch.disabled.*).
@@ -331,18 +383,80 @@
   opacity: 0.38;
 }
 
+.m3-switch--with-icons
+  .m3-switch__input:disabled:not(:checked)
+  ~ .m3-switch__track
+  .m3-switch__thumb::before {
+  color: var(--md-sys-color-on-surface);
+  opacity: 0.38;
+}
+
 .m3-switch__input:disabled ~ .m3-switch__text {
   opacity: 0.38;
 }
 
-/* Texto */
+/* Texto. Tipografía por defecto body-large/body-small (como Checkbox): las
+ * clases .m3-type-* del consumidor siguen siendo válidas y ganan por ser
+ * reglas directas sobre el hijo. */
 .m3-switch__text {
   display: grid;
   gap: var(--space-0-5);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  font-weight: var(--md-sys-typescale-body-large-weight);
 }
 
 .m3-switch__support {
   color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  font-weight: var(--md-sys-typescale-body-small-weight);
+}
+
+/* --- Preferencias de contraste ------------------------------------------- */
+
+@media (prefers-contrast: more) {
+  .m3-switch__input:focus-visible ~ .m3-switch__track {
+    outline: 4px solid var(--md-sys-color-on-surface);
+  }
+
+  .m3-switch__input:disabled ~ .m3-switch__text {
+    opacity: 1;
+  }
+
+  .m3-switch__input:disabled ~ .m3-switch__text .m3-switch__support {
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-switch__input:disabled ~ .m3-switch__track {
+    background: var(--md-sys-color-surface-container-highest);
+    border-color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-switch__input:disabled ~ .m3-switch__track .m3-switch__thumb {
+    background: var(--md-sys-color-on-surface);
+  }
+
+  .m3-switch__input:disabled:checked ~ .m3-switch__track {
+    background: var(--md-sys-color-on-surface);
+    border-color: transparent;
+  }
+
+  .m3-switch__input:disabled:checked ~ .m3-switch__track .m3-switch__thumb {
+    background: var(--md-sys-color-surface);
+  }
+
+  .m3-switch__input:disabled:checked
+    ~ .m3-switch__track
+    .m3-switch__thumb::after,
+  .m3-switch--with-icons
+    .m3-switch__input:disabled:not(:checked)
+    ~ .m3-switch__track
+    .m3-switch__thumb::before {
+    opacity: 1;
+  }
 }
 
 /* --- Alto contraste ------------------------------------------------------- */
@@ -366,10 +480,15 @@
     background: HighlightText;
   }
 
-  /* El glifo no puede heredar un color de autor: se pinta con el par del
-   * sistema que le toca para no quedar invisible sobre el pomo. */
+  /* Los glifos no pueden heredar un color de autor: se pintan con el par del
+   * sistema que les toca para no quedar invisibles sobre el pomo. */
+  .m3-switch__thumb::before,
   .m3-switch__thumb::after {
     color: CanvasText;
+  }
+
+  .m3-switch__thumb::before {
+    color: Canvas;
   }
 
   .m3-switch__input:checked ~ .m3-switch__track .m3-switch__thumb::after {
@@ -397,6 +516,10 @@
     background: GrayText;
   }
 
+  .m3-switch__input:disabled ~ .m3-switch__track .m3-switch__thumb::before {
+    color: Canvas;
+  }
+
   .m3-switch__input:disabled:checked ~ .m3-switch__track {
     background: GrayText;
     border-color: GrayText;
@@ -416,12 +539,18 @@
 /* --- Movimiento reducido -------------------------------------------------- */
 
 /* base.css ya acorta todo a 1 ms, pero el componente se declara autónomo:
- * incluye el seudoelemento del icono, que no está en la lista del pomo. */
+ * incluye los pseudo-elementos de los iconos y el ripple de la capa. */
 @media (prefers-reduced-motion: reduce) {
   .m3-switch__track,
   .m3-switch__state,
   .m3-switch__thumb,
-  .m3-switch__thumb::after {
+  .m3-switch__thumb::before,
+  .m3-switch__thumb::after,
+  .m3-switch:is(:active, :has(.m3-switch__input:not(:disabled):active))
+    .m3-switch__input:not(:disabled)
+    ~ .m3-switch__track
+    .m3-switch__state {
     transition: none;
+    animation: none;
   }
 }

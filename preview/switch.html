@@ -356,9 +356,47 @@
           Movimiento: el viaje y el tamaño del pomo usan el spring espacial fast
           (<code>350 ms cubic-bezier(0.42, 1.67, 0.21, 0.9)</code>, con el
           rebote corto del track); color, capa de estado e icono usan effects
-          fast (<code>150 ms</code>, sin rebote). Con
-          <code>prefers-reduced-motion</code> no hay transición.
+          fast (<code>150 ms</code>, sin rebote). Al pulsar, la capa de estado
+          hace un ripple CSS de 0.8 → 1 (también con <kbd>Espacio</kbd>). El
+          anillo de foco usa el token M3 <code>secondary</code> a 3 px con
+          offset 2 px. Con <code>prefers-reduced-motion</code> no hay transición
+          ni animación.
         </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Icono en apagado y encendido (opt-in)
+        </h2>
+        <p class="m3-type-body-medium note">
+          Con <code>.m3-switch--with-icons</code> se activa la configuración de
+          M3 que muestra aspa en el pomo apagado y check en el encendido. Ambos
+          pomos miden 24 px y los glifos son sustituibles con
+          <code>--m3-switch-icon-on</code> y <code>--m3-switch-icon-off</code>.
+        </p>
+        <div class="row">
+          <label class="m3-switch m3-switch--with-icons">
+            <input class="m3-switch__input" type="checkbox" role="switch" />
+            <span class="m3-switch__track" aria-hidden="true">
+              <span class="m3-switch__state"></span>
+              <span class="m3-switch__thumb"></span>
+            </span>
+            <span class="m3-switch__text">
+              <span class="m3-type-body-large">Apagado con aspa</span>
+            </span>
+          </label>
+
+          <label class="m3-switch m3-switch--with-icons">
+            <input class="m3-switch__input" type="checkbox" role="switch" checked />
+            <span class="m3-switch__track" aria-hidden="true">
+              <span class="m3-switch__state"></span>
+              <span class="m3-switch__thumb"></span>
+            </span>
+            <span class="m3-switch__text">
+              <span class="m3-type-body-large">Encendido con check</span>
+            </span>
+          </label>
+        </div>
       </section>
 
       <section>
@@ -541,7 +579,9 @@
         <p class="m3-type-body-medium note">
           En claro se revisa el borde <code>outline</code> sobre
           <code>surface-container-highest</code>, el punto con menos contraste
-          del componente.
+          del componente. Con <code>prefers-contrast: more</code> el texto
+          deshabilitado deja de atenuarse y el foco pasa a 4 px en
+          <code>on-surface</code>.
         </p>
       </section>
 
@@ -564,7 +604,11 @@
           nativo ya expone el estado. El nombre accesible es el texto principal y
           el apoyo queda como descripción.
           El check del pomo lo dibuja <code>.m3-switch__thumb::after</code> por
-          ligadura de Material Symbols, así que el markup no cambia.
+          ligadura de Material Symbols, así que el markup no cambia; el aspa
+          apagado es opt-in con <code>.m3-switch--with-icons</code>
+          (<code>.m3-switch__thumb::before</code>). Sin clases del consumidor,
+          <code>.m3-switch__text</code> usa body-large y
+          <code>.m3-switch__support</code> body-small.
         </p>
       </section>
     </main>

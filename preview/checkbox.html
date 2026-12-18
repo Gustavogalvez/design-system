@@ -72,6 +72,33 @@
         font-family: var(--md-ref-typeface-mono);
         font-size: var(--md-sys-typescale-body-small-size);
       }
+
+      .pv-keyboard {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: start;
+      }
+
+      .pv-keyboard th,
+      .pv-keyboard td {
+        padding: var(--space-2) var(--space-3);
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        text-align: start;
+        vertical-align: top;
+      }
+
+      .pv-keyboard th {
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .pv-keyboard td {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .pv-text-200 .m3-checkbox__text {
+        font-size: calc(var(--md-sys-typescale-body-large-size) * 2);
+        line-height: calc(var(--md-sys-typescale-body-large-line) * 2);
+      }
     </style>
     <link rel="stylesheet" href="preview.css" />
     <script src="preview-shell.js"></script>
@@ -154,8 +181,11 @@
           </label>
         </div>
         <p class="m3-type-body-medium note">
-          Pasa el cursor y tabula para ver hover (8 %), foco (anillo + 10 %) y
-          pulsado (10 %). Una sola capa de estado a la vez.
+          Pasa el cursor y tabula para ver hover (8 %), foco (anillo de 3 px
+          en <code>secondary</code> con offset de 2 px + 10 %) y pulsado
+          (10 %, con ripple CSS de 0.8 → 1). Una sola capa de estado a la vez.
+          La capa del seleccionado usa <code>primary</code> (y <code>error</code>
+          en error) según los tokens M3.
         </p>
       </section>
 
@@ -364,6 +394,74 @@
             </label>
           </div>
         </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">RTL y texto al 200 %</h2>
+        <p class="m3-type-body-medium note">
+          El control usa <code>padding-inline-start</code> y centrado con
+          <code>translate(-50%, -50%)</code>: en <code>dir="rtl"</code> la caja
+          pasa a la derecha y el texto puede envolver sin recortarse.
+        </p>
+        <div class="row">
+          <label class="m3-checkbox" dir="rtl" lang="ar">
+            <input class="m3-checkbox__input" type="checkbox" checked />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">الإشعارات</span>
+            </span>
+          </label>
+
+          <label class="m3-checkbox pv-text-200">
+            <input class="m3-checkbox__input" type="checkbox" checked />
+            <span class="m3-checkbox__box" aria-hidden="true">
+              <span class="m3-checkbox__state"></span>
+            </span>
+            <span class="m3-checkbox__text">
+              <span class="m3-checkbox__label">Texto al 200 %</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Teclado y accesibilidad</h2>
+        <table class="pv-keyboard m3-type-body-medium">
+          <thead>
+            <tr>
+              <th scope="col">Tecla</th>
+              <th scope="col">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+              <td>Mueve el foco al checkbox anterior o siguiente.</td>
+            </tr>
+            <tr>
+              <td><kbd>Espacio</kbd></td>
+              <td>Marca o desmarca el checkbox enfocado; también dibuja el pulsado.</td>
+            </tr>
+            <tr>
+              <td><kbd>Enter</kbd></td>
+              <td>No forma parte del comportamiento nativo de un checkbox en web.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="m3-type-body-medium note">
+          El <code>&lt;input type="checkbox"&gt;</code> nativo expone rol, estado
+          <code>checked</code>/<code>mixed</code> y <code>disabled</code>; el
+          indeterminado no lleva <code>aria-checked</code> manual. Con error,
+          <code>aria-invalid="true"</code> y <code>aria-describedby</code> enlazan
+          el apoyo. En <code>forced-colors</code> se usan colores del sistema
+          (<code>CanvasText</code>, <code>Highlight</code>, <code>GrayText</code>);
+          con <code>prefers-contrast: more</code> el anillo sube a 4 px en
+          <code>on-surface</code> y el deshabilitado recupera contraste pleno; con
+          <code>prefers-reduced-motion: reduce</code> se desactivan transiciones y
+          ripple.
+        </p>
       </section>
     </main>
   </div>

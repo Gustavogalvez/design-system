@@ -2,7 +2,9 @@
  * Contenedor 18, radio 2, trazo 2, icono 18, capa de estado 40 (ShapeCornerFull),
  * target 48; el guion del estado mixto es un relleno de 12 × 2, como el kit.
  * El estado indeterminado es la propiedad nativa `input.indeterminate` (la fija
- * el consumidor por JS); el CSS lo estiliza con :indeterminate. */
+ * el consumidor por JS); el CSS lo estiliza con :indeterminate.
+ * Foco: secondary a 3 px con offset 2 px (token M3). La capa de estado usa los
+ * colores publicados por M3 (primary en seleccionado, error en error). */
 
 .m3-checkbox {
   --m3-checkbox-outline-color: var(--md-sys-color-on-surface-variant);
@@ -91,7 +93,9 @@
    Así el markup del consumidor no repite el glifo. Se centra en absoluto porque
    el glifo mide lo mismo que el contenedor y desborda la caja interior de 14dp. */
 .m3-checkbox__box::after {
-  content: "check";
+  /* El glifo se puede sustituir por CSS (p. ej. otro icono de Material Symbols)
+   * sin cambiar el markup. */
+  content: var(--m3-checkbox-icon, "check");
   position: absolute;
   z-index: 1; /* la marca va sobre la capa de estado, que también está posicionada */
   top: 50%;
@@ -163,8 +167,9 @@
 
 .m3-checkbox__input:checked ~ .m3-checkbox__box,
 .m3-checkbox__input:indeterminate ~ .m3-checkbox__box {
-  /* La capa va sobre el relleno primary: usa on-primary para no quedar 1:1. */
-  --m3-checkbox-state-color: var(--md-sys-color-on-primary);
+  /* Tokens M3: en seleccionado la capa también es primary (el halo visible es
+   * el que sobresale del contenedor); sobre el relleno primary se funde. */
+  --m3-checkbox-state-color: var(--md-sys-color-primary);
   border-color: transparent; /* SelectedOutlineWidth 0dp */
   background: var(--m3-checkbox-container-color);
 }
@@ -218,7 +223,8 @@
 
 .m3-checkbox--error .m3-checkbox__input:checked ~ .m3-checkbox__box,
 .m3-checkbox--error .m3-checkbox__input:indeterminate ~ .m3-checkbox__box {
-  --m3-checkbox-state-color: var(--md-sys-color-on-error);
+  /* En error la capa mantiene `error` en los cinco estados (tokens M3). */
+  --m3-checkbox-state-color: var(--md-sys-color-error);
 }
 
 /* El texto de apoyo es el mensaje de error; la etiqueta conserva su color. */
@@ -245,17 +251,23 @@
   opacity: var(--state-focus);
 }
 
-.m3-checkbox:where(:active)
+/* Pulsado con puntero (label :active) o con teclado (el input nativo recibe
+ * :active mientras se mantiene Espacio): mismo pomo/capa y ripple espacial. */
+.m3-checkbox:where(:active, :has(.m3-checkbox__input:not(:disabled):active))
   .m3-checkbox__input:not(:disabled)
   ~ .m3-checkbox__box
   .m3-checkbox__state {
   opacity: var(--state-pressed);
+  animation: m3-checkbox-ripple var(--md-sys-motion-spatial-fast);
 }
 
 /* Contorno sin seleccionar en pulsado; el hover va aparte porque solo aplica
  * con puntero fino (md.comp.checkbox.unselected.*.outline.color). El borde ya
  * transiciona con effects-default, así que el cambio no salta. */
-.m3-checkbox:not(.m3-checkbox--error):where(:active)
+.m3-checkbox:not(.m3-checkbox--error):where(
+    :active,
+    :has(.m3-checkbox__input:not(:disabled):active)
+  )
   .m3-checkbox__input:not(:disabled, :checked, :indeterminate)
   ~ .m3-checkbox__box {
   border-color: var(--m3-checkbox-outline-emphasis-color);
@@ -279,27 +291,43 @@
 /* Swap al pulsar (md.comp.checkbox.*.pressed.state-layer.color): sin
  * seleccionar la capa pasa a primary; seleccionado, a on-surface. Así el
  * pressed sigue visible sobre el relleno, no se pierde en un primary 8 %. */
-.m3-checkbox:not(.m3-checkbox--error):where(:active)
+.m3-checkbox:not(.m3-checkbox--error):where(
+    :active,
+    :has(.m3-checkbox__input:not(:disabled):active)
+  )
   .m3-checkbox__input:not(:disabled, :checked, :indeterminate)
   ~ .m3-checkbox__box
   .m3-checkbox__state {
   background: var(--md-sys-color-primary);
 }
 
-.m3-checkbox:not(.m3-checkbox--error):where(:active)
+.m3-checkbox:not(.m3-checkbox--error):where(
+    :active,
+    :has(.m3-checkbox__input:not(:disabled):active)
+  )
   .m3-checkbox__input:not(:disabled):is(:checked, :indeterminate)
   ~ .m3-checkbox__box
   .m3-checkbox__state {
   background: var(--md-sys-color-on-surface);
 }
 
-/* Anillo de foco propio sobre el contenedor (el input está oculto).
-   Mismo anillo que el foco global de base.css: 3px a 2px de distancia. El
-   color se queda en primary (no en secondary) para no separarse de Radio y
-   Switch, que comparten el anillo del sistema. */
+/* Anillo de foco propio sobre el contenedor (el input está oculto). Token M3
+   `secondary`, 3 px y offset 2 px, compartido con Radio y Switch. */
 .m3-checkbox__input:focus-visible ~ .m3-checkbox__box {
-  outline: 3px solid var(--md-sys-color-primary);
+  outline: 3px solid var(--md-sys-color-secondary);
   outline-offset: 2px;
+}
+
+/* Ripple CSS de pulsado: la capa nace al 80 % y crece hasta el 100 % con el
+ * spring espacial fast. No sigue al puntero (M3 no publica ese origen). */
+@keyframes m3-checkbox-ripple {
+  from {
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+
+  to {
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 /* --- Deshabilitado ------------------------------------------------------- */
@@ -363,8 +391,19 @@
   .m3-checkbox__box,
   .m3-checkbox__box::after,
   .m3-checkbox__box::before,
-  .m3-checkbox__state {
+  .m3-checkbox__state,
+  .m3-checkbox:where(:active, :has(.m3-checkbox__input:not(:disabled):active))
+    .m3-checkbox__input:not(:disabled)
+    ~ .m3-checkbox__box
+    .m3-checkbox__state {
     transition: none;
+    animation: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .m3-checkbox__input:focus-visible ~ .m3-checkbox__box {
+    outline: 4px solid var(--md-sys-color-on-surface);
   }
 }
 
@@ -372,6 +411,11 @@
   .m3-checkbox__box {
     border-color: CanvasText;
     forced-color-adjust: none;
+  }
+
+  /* La capa de estado deja de ser un color de autor y conserva su visibilidad. */
+  .m3-checkbox__state {
+    background: CanvasText;
   }
 
   /* El contorno enfatizado de hover/foco/pulsado tiene más especificidad que
@@ -433,5 +477,9 @@
 
   .m3-checkbox__input:disabled:indeterminate ~ .m3-checkbox__box::before {
     background: Canvas;
+  }
+
+  .m3-checkbox__input:disabled ~ .m3-checkbox__text .m3-checkbox__support {
+    color: GrayText;
   }
 }
