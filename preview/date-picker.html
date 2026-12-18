@@ -356,8 +356,10 @@
             día elegido en <code>primary</code>, hoy con anillo y los días de
             los meses vecinos atenuados. El módulo
             <code>src/behaviors/date-picker.js</code> añade cambio de mes,
-            selección, teclado y el modal. Sin él, las celdas siguen siendo
-            botones con hover y foco, pero no seleccionan ni cambian de mes.
+            selectores de mes/año con sus listas, selección, entrada de fecha
+            en el modal, teclado y el diálogo modal. Sin él, las celdas siguen
+            siendo botones con hover y foco, pero no seleccionan ni cambian de
+            mes.
           </p>
         </div>
       </header>
@@ -373,8 +375,11 @@
           48. El día elegido es un círculo <code>primary</code> de 40; hoy
           lleva un anillo de 1 px pegado al círculo, sin separación. Cada celda
           amplía su área clicable al target de 48 × 48 y el pie mide 60 con dos
-          text buttons de 40 visibles. Diciembre de 2026 necesita seis filas
-          porque la rejilla siempre muestra 42 celdas; la tarjeta suma 572.
+          text buttons de 40 visibles. Con JavaScript la tarjeta ajusta su alto
+          al mes (V1): diciembre de 2026 ocupa cinco filas y mide 524; agosto,
+          seis filas y 572. El periodo se convierte en dos menu buttons (mes y
+          año) que abren sus listas y reemplazan el calendario; sin JavaScript
+          queda el texto estático y las 42 celdas de ejemplo.
         </p>
         <div class="demo-row">
           <figure class="demo-figure">
@@ -481,7 +486,7 @@
           <button class="m3-date-picker__action m3-date-picker__action--confirm" type="button" data-date-picker-confirm>Aceptar</button>
         </div>
       </div>
-            <figcaption class="caption">.m3-date-picker · 360 × 572 · día 17 elegido · hoy con anillo</figcaption>
+            <figcaption class="caption">.m3-date-picker · 360 × 524 con JS (5 filas) · 572 sin JS · día 17 elegido · hoy con anillo</figcaption>
           </figure>
 
           <div class="nota" style="max-inline-size: 34ch">
@@ -617,10 +622,11 @@
       <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Mes con seis filas</h2>
         <p class="m3-type-body-medium muted">
-          La rejilla siempre tiene 42 celdas: seis filas de siete. Agosto de
-          2026 empieza en sábado y termina en lunes, así que necesita las seis
-          filas completas. Los días de julio y septiembre se atenúan con
-          <code>on-surface-variant</code>, pero siguen siendo seleccionables.
+          Con JavaScript la rejilla pinta solo las semanas necesarias (V1):
+          agosto de 2026 empieza en sábado y termina en lunes, así que necesita
+          las seis filas (42 celdas) y la tarjeta mide 572. Los días de julio y
+          septiembre se atenúan con <code>on-surface-variant</code>, pero siguen
+          siendo seleccionables.
         </p>
         <div class="demo-row">
           <figure class="demo-figure">
@@ -1029,6 +1035,13 @@
           <span class="key">Esc</span>, clic en el scrim, Cancelar (vuelve a la
           fecha confirmada) y Aceptar (confirma y devuelve el foco al
           disparador). El campo se actualiza con <code>date-picker:change</code>.
+          Con el icono de lápiz se cambia a la entrada de fecha manual
+          (<code>dd/mm/aaaa</code>, sin máscara al teclear; formatea al pulsar
+          <span class="key">Enter</span> o salir del campo) y el icono vuelve a
+          ser calendario. En compacto (&lt; 600 px) el diálogo ocupa toda la
+          pantalla y enseña la X de cierre; en escritorio conserva la tarjeta
+          centrada de 360. Los selectores de mes y año abren sus listas; en
+          modal, el año usa una rejilla 3 × 5 de píldoras.
         </p>
         <div class="demo-row">
           <form class="demo-form" id="form-live" novalidate onsubmit="return false">
@@ -1083,7 +1096,11 @@
               </div>
               <div>
                 <dt><span class="key">Enter</span> / <span class="key">Espacio</span></dt>
-                <dd>Selecciona el día enfocado y actualiza <code>aria-selected</code>.</dd>
+                <dd>Selecciona el día enfocado; <span class="key">Enter</span> además confirma y cierra el modal.</dd>
+              </div>
+              <div>
+                <dt><span class="key">Mayús</span> + M / Y</dt>
+                <dd>Abre la lista de meses o de años; <span class="key">Esc</span> vuelve al calendario.</dd>
               </div>
               <div>
                 <dt><span class="key">Tab</span></dt>
@@ -1122,6 +1139,32 @@
         <div class="m3-date-picker__header">
           <p class="m3-date-picker__label" id="dp-live-label" data-date-picker-label>Fecha de la cita</p>
           <p class="m3-date-picker__selected" id="dp-live-selected" data-date-picker-selected aria-live="polite">17 de diciembre de 2026</p>
+          <div class="m3-date-picker__header-actions">
+            <button class="m3-date-picker__header-action" type="button" data-date-picker-edit aria-label="Introducir fecha" title="Introducir fecha">
+              <span class="m3-icon" aria-hidden="true">edit</span>
+            </button>
+            <button class="m3-date-picker__header-action m3-date-picker__header-action--close" type="button" data-date-picker-close aria-label="Cerrar" title="Cerrar">
+              <span class="m3-icon" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+        <div class="m3-date-picker__input-view" data-date-picker-input-view hidden>
+          <div class="m3-date-picker__field">
+            <label class="m3-date-picker__field-label" for="dp-live-input">Fecha</label>
+            <input
+              class="m3-date-picker__input"
+              id="dp-live-input"
+              type="text"
+              data-date-picker-input
+              inputmode="numeric"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="dd/mm/aaaa"
+              aria-describedby="dp-live-input-hint dp-live-input-error"
+            />
+          </div>
+          <p class="m3-date-picker__hint" id="dp-live-input-hint" data-date-picker-input-hint>Formato: dd/mm/aaaa</p>
+          <p class="m3-date-picker__error" id="dp-live-input-error" data-date-picker-input-error role="alert"></p>
         </div>
         <div class="m3-date-picker__toolbar">
           <button class="m3-date-picker__nav" type="button" data-date-picker-prev aria-label="Mes anterior" title="Mes anterior (Mayús + Re Pág)">

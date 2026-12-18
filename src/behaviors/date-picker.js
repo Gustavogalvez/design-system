@@ -1,66 +1,3 @@
-/**
- * Date picker — comportamiento para el calendario de Material 3 Expressive.
- *
- * El CSS dibuja la tarjeta y el calendario; este módulo resuelve lo que el
- * HTML nativo no da hecho:
- *
- * - Genera las seis filas de días del mes visible (42 celdas, con los días de
- *   los meses vecinos atenuados) y los nombres de los días de la semana según
- *   el idioma del contenedor.
- * - Roving tabindex dentro de `role="grid"`, flechas por día y por semana,
- *   `Home`/`End` a los extremos de la semana y `PageUp`/`PageDown` para mes
- *   (`Shift` para año).
- * - `Enter`/`Espacio` seleccionan; `aria-selected` y la fecha de la cabecera se
- *   actualizan; emite `date-picker:change`.
- * - En la variante modal: abre y cierra, `Esc`, clic en el scrim, foco inicial
- *   en el día elegido o en hoy, foco atrapado y devolución al disparador.
- *
- * Contrato de markup (ver docs/date-picker.md):
- *
- *   <div class="m3-date-picker" data-date-picker
- *        data-year="2026" data-month="12" data-date="2026-12-17">
- *     <div class="m3-date-picker__header">
- *       <p class="m3-date-picker__label" data-date-picker-label>…</p>
- *       <p class="m3-date-picker__selected" data-date-picker-selected>…</p>
- *     </div>
- *     <div class="m3-date-picker__toolbar">
- *       <button type="button" data-date-picker-prev aria-label="Mes anterior">…</button>
- *       <p class="m3-date-picker__period" data-date-picker-period>diciembre de 2026</p>
- *       <button type="button" data-date-picker-next aria-label="Mes siguiente">…</button>
- *     </div>
- *     <div class="m3-date-picker__calendar">
- *       <div class="m3-date-picker__grid" role="grid" data-date-picker-grid>
- *         <div class="m3-date-picker__weekdays" role="row"
- *              data-date-picker-weekdays>…</div>
- *         <div class="m3-date-picker__row" role="row">
- *           <button type="button" role="gridcell" data-date="2026-11-30"
- *                   aria-label="lunes, 30 de noviembre de 2026">30</button>
- *           …
- *         </div>
- *         …
- *       </div>
- *     </div>
- *     <div class="m3-date-picker__footer">
- *       <button type="button" data-date-picker-cancel>Cancelar</button>
- *       <button type="button" data-date-picker-confirm>Aceptar</button>
- *     </div>
- *   </div>
- *
- * Modal (nativo; un `<div>` con los mismos atributos sigue funcionando como
- * fallback con inert/aria-hidden):
- *
- *   <dialog class="m3-date-picker-modal" id="cita" data-date-picker-modal
- *           aria-labelledby="cita-label">
- *     <div class="m3-date-picker-modal__scrim" data-date-picker-scrim aria-hidden="true"></div>
- *     <div class="m3-date-picker m3-date-picker--modal"
- *          data-date-picker data-year="…" data-month="…">…</div>
- *   </dialog>
- *
- *   <button type="button" data-date-picker-open="cita">Elegir fecha</button>
- *
- * Sin dependencias, ESM. El CSS no importa este archivo.
- */
-
 import {
   cancelFocusFrame,
   closeOthers,
@@ -70,16 +7,84 @@ import {
   unlockScroll,
 } from "./_shared.js";
 
-/* Map (no WeakMap): abrir un modal cierra los demás y eso exige recorrer las
-   instancias vivas. destroy() las elimina, así que no se acumulan. */
 const REGISTRY = new Map();
 const OPEN_CLASS = "m3-date-picker-modal--open";
-/* Marca la navegación de mes: la animación de las filas cuelga de esta clase,
- * no del montaje de nodos, para que abrir el modal o pintar la primera rejilla
- * no dispare decenas de animaciones ni reinicie el fundido con clics rápidos. */
+
 const MONTH_CHANGE_CLASS = "m3-date-picker--month-change";
 
-const MONDAY_BASE = new Date(2024, 0, 1, 12); // 1 de enero de 2024, lunes.
+const MONDAY_BASE = new Date(2024, 0, 1, 12);
+
+const ORDER_KEYS = new Set(["dmy", "mdy", "ymd"]);
+
+export function dateOrderForLocale(locale = "es") {
+  try {
+    const order = new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+      calendar: "gregory",
+    })
+      .formatToParts(new Date(2026, 10, 23, 12))
+      .filter((p) => p.type === "day" || p.type === "month" || p.type === "year")
+      .map((p) => p.type[0])
+      .join("");
+    if (ORDER_KEYS.has(order)) return order;
+  } catch {
+    /* locale inválido. */
+  }
+  return "dmy";
+}
+
+export function formatDateInput(date, locale = "es", order = null) {
+  const sequence = ORDER_KEYS.has(order) ? order : dateOrderForLocale(locale);
+  const values = {
+    d: pad2(date.getDate()),
+    m: pad2(date.getMonth() + 1),
+    y: String(date.getFullYear()).padStart(4, "0"),
+  };
+  return [...sequence].map((key) => values[key]).join("/");
+}
+
+export function parseDateInput(text, locale = "es", order = null) {
+  if (typeof text !== "string") return null;
+  const parts = text.trim().split(/[/.\-\s]+/).filter(Boolean);
+  if (parts.length !== 3 || parts.some((p) => !/^\d+$/.test(p))) return null;
+  const seq = ORDER_KEYS.has(order) ? order : dateOrderForLocale(locale);
+  let y;
+  let m;
+  let d;
+  if (parts[0].length === 4) {
+    [y, m, d] = parts.map(Number);
+    if (parts[1].length > 2 || parts[2].length > 2) return null;
+  } else {
+    if (seq === "ymd" || parts[2].length !== 4) return null;
+    if (parts[0].length > 2 || parts[1].length > 2) return null;
+    [m, d, y] = seq === "mdy" ? parts.map(Number) : [parts[1], parts[0], parts[2]].map(Number);
+  }
+  if (
+    !Number.isInteger(y) ||
+    y < 1000 ||
+    y > 9999 ||
+    m < 1 ||
+    m > 12 ||
+    d < 1 ||
+    d > daysInMonth(y, m - 1)
+  ) {
+    return null;
+  }
+  return new Date(y, m - 1, d, 12);
+}
+
+export function weekStartForLocale(locale = "es") {
+  try {
+    const loc = new Intl.Locale(locale);
+    const info = typeof loc.getWeekInfo === "function" ? loc.getWeekInfo() : loc.weekInfo;
+    if (info && Number.isInteger(info.firstDay)) return info.firstDay % 7;
+  } catch {
+    /* locale inválido */
+  }
+  return 1;
+}
 
 let instanceCount = 0;
 
@@ -87,7 +92,6 @@ function pad2(value) {
   return String(value).padStart(2, "0");
 }
 
-/** Fecha local a medianoche del mediodía: evita saltos de DST. */
 function atNoon(date) {
   return new Date(
     date.getFullYear(),
@@ -132,7 +136,6 @@ function daysInMonth(year, month) {
   return new Date(year, month + 1, 0).getDate();
 }
 
-/** Suma meses conservando el día, acotado al último día del mes destino. */
 function addMonths(date, amount) {
   const year = date.getFullYear();
   const month = date.getMonth();
@@ -165,22 +168,13 @@ function formatter(locale, options) {
 }
 
 export class DatePicker {
-  /**
-   * @param {HTMLElement} root Tarjeta `[data-date-picker]`.
-   * @param {object} [options]
-   * @param {boolean} [options.returnFocus=true] Devuelve el foco al disparador.
-   * @param {boolean} [options.lockScroll=true] Bloquea el scroll en modal.
-   * @param {boolean} [options.closeOnSelect=false] Cierra al elegir un día.
-   * @param {string | null} [options.initialFocus=null] Selector del foco
-   *   inicial dentro del diálogo.
-   */
+  
   constructor(root, options = {}) {
     if (!(root instanceof HTMLElement)) {
       throw new TypeError("DatePicker necesita un elemento raíz.");
     }
 
-    /* Reinstanciar el mismo calendario devuelve el existente: si no, cada
-       clic dispararía dos veces por listeners duplicados. */
+    
     const previous = REGISTRY.get(root);
     if (previous) return previous;
 
@@ -220,6 +214,12 @@ export class DatePicker {
     this.nextButton = root.querySelector("[data-date-picker-next]");
     this.cancelButton = root.querySelector("[data-date-picker-cancel]");
     this.confirmButton = root.querySelector("[data-date-picker-confirm]");
+    this.editButton = root.querySelector("[data-date-picker-edit]");
+    this.inputView = root.querySelector("[data-date-picker-input-view]");
+    this.inputEl = root.querySelector("[data-date-picker-input]");
+    this.inputError = root.querySelector("[data-date-picker-input-error]");
+    this.menuEl = null;
+    this._menuOpener = null;
 
     if (!root.id) {
       instanceCount += 1;
@@ -227,8 +227,7 @@ export class DatePicker {
     }
     this.id = root.id;
 
-    /* Nombres accesibles. El diálogo se nombra con la etiqueta de la cabecera
-       y se describe con la fecha elegida; el grupo docked, igual. */
+    
     if (this.labelEl && !this.labelEl.id) {
       this.labelEl.id = `${this.id}-label`;
     }
@@ -291,9 +290,7 @@ export class DatePicker {
     }
 
     this.locale = localeOf(root);
-    /* La retícula es gregoriana siempre; se fija el calendario para que un
-       locale como `ar-SA` (hijri por defecto) no etiquete los días con otro
-       calendario. */
+    
     const calendar = { calendar: "gregory" };
     this.fullFormatter = formatter(this.locale, {
       ...calendar,
@@ -321,7 +318,15 @@ export class DatePicker {
       ...calendar,
       weekday: "long",
     });
+    this.monthFormatter = formatter(this.locale, {
+      ...calendar,
+      month: "long",
+    });
     this.numberFormatter = formatterNumber(this.locale);
+    this.dateOrder = ORDER_KEYS.has(root.dataset.datePickerInputFormat)
+      ? root.dataset.datePickerInputFormat
+      : dateOrderForLocale(this.locale);
+    this.weekStart = weekStartForLocale(this.locale);
 
     this.today = atNoon(new Date());
 
@@ -344,6 +349,9 @@ export class DatePicker {
       ? Math.min(11, Math.max(0, monthValue - 1))
       : viewDate.getMonth();
 
+    this.viewMode = "day";
+    this.inputMode = false;
+
     this.isOpen = this.isModal
       ? this.nativeDialog
         ? this.modal.hasAttribute("open")
@@ -355,7 +363,7 @@ export class DatePicker {
     this._scrollLocked = false;
     this._focusFrame = null;
 
-    /* Referencias estables: destroy() retira exactamente estos listeners. */
+    
     this._onGridClick = this._onGridClick.bind(this);
     this._onGridFocusIn = this._onGridFocusIn.bind(this);
     this._onGridKeyDown = this._onGridKeyDown.bind(this);
@@ -367,10 +375,14 @@ export class DatePicker {
     this._onModalClick = this._onModalClick.bind(this);
     this._onDialogCancel = this._onDialogCancel.bind(this);
     this._onDialogClose = this._onDialogClose.bind(this);
+    this._onRootKeyDown = this._onRootKeyDown.bind(this);
+    this._onRootFocusOut = this._onRootFocusOut.bind(this);
 
     this.grid.addEventListener("click", this._onGridClick);
     this.grid.addEventListener("focusin", this._onGridFocusIn);
     this.grid.addEventListener("keydown", this._onGridKeyDown);
+    root.addEventListener("keydown", this._onRootKeyDown);
+    root.addEventListener("focusout", this._onRootFocusOut);
     document.addEventListener("click", this._onDocumentClick);
     document.addEventListener("keydown", this._onDocumentKeyDown);
     this.prevButton?.addEventListener("click", this._onPrevClick);
@@ -382,6 +394,7 @@ export class DatePicker {
       this.modal.addEventListener("close", this._onDialogClose);
     }
 
+    this._enhanceSelectors();
     this._render();
     this._syncToggles();
 
@@ -397,22 +410,24 @@ export class DatePicker {
     REGISTRY.set(root, this);
   }
 
-  /* --- API pública ------------------------------------------------------- */
+  
 
-  /**
-   * Abre la variante modal. En docked no hace nada: siempre está visible.
-   * @param {HTMLElement | null} [opener] Elemento que recupera el foco.
-   */
+  
   open(opener = document.activeElement) {
     if (!this.isModal || this._destroyed || this.isOpen) return this;
 
-    /* Solo un date picker modal abierto a la vez. */
+    
     closeOthers(REGISTRY, this, (other) => other.isModal && other.isOpen);
 
     this._opener = opener instanceof HTMLElement ? opener : null;
     this.isOpen = true;
+    this.today = atNoon(new Date());
 
-    /* La vista arranca en el mes del valor elegido (o en el de hoy). */
+    
+    if (this.inputMode) this._setInputMode(false, { focus: false });
+    if (this.viewMode !== "day") this._setViewMode("day", { focus: false });
+
+    
     const viewDate = this.value || this.today;
     this.viewYear = viewDate.getFullYear();
     this.viewMonth = viewDate.getMonth();
@@ -430,10 +445,7 @@ export class DatePicker {
     return this;
   }
 
-  /**
-   * Cierra la variante modal.
-   * @param {{ restoreFocus?: boolean, revert?: boolean }} [options]
-   */
+  
   close({ restoreFocus = this.options.returnFocus, revert = false } = {}) {
     if (!this.isModal || this._destroyed || !this.isOpen) return this;
 
@@ -450,7 +462,7 @@ export class DatePicker {
     const opener = this._opener;
     this._opener = null;
 
-    /* Primero el foco, después inert: al revés se expulsaría solo. */
+    
     if (restoreFocus && opener?.isConnected) {
       opener.focus({ preventScroll: true });
     } else if (this.root.contains(document.activeElement)) {
@@ -466,12 +478,17 @@ export class DatePicker {
     return this.isOpen ? this.close() : this.open(opener);
   }
 
-  /**
-   * Confirma la fecha visible: la fija como valor confirmado, emite
-   * `date-picker:confirm` y, en modal, cierra.
-   */
+  
   confirm() {
-    if (this._destroyed || !this.value) return this;
+    if (this._destroyed) return this;
+    if (this.inputMode && this.inputEl) {
+      const valid = this._commitInput();
+      if (!valid) {
+        this.inputEl.focus({ preventScroll: true });
+        return this;
+      }
+    }
+    if (!this.value) return this;
 
     this.committed = new Date(this.value);
     this._syncConfirm();
@@ -483,10 +500,7 @@ export class DatePicker {
     return this;
   }
 
-  /**
-   * Descarta los cambios sin confirmar y vuelve a la última fecha confirmada.
-   * En modal además cierra.
-   */
+  
   cancel({ restoreFocus = this.options.returnFocus } = {}) {
     if (this._destroyed) return this;
 
@@ -498,11 +512,7 @@ export class DatePicker {
     return this;
   }
 
-  /**
-   * Selecciona una fecha (no confirma).
-   * @param {Date | string} date Fecha u ISO `YYYY-MM-DD`.
-   * @param {{ focus?: boolean, emit?: boolean, source?: string }} [options]
-   */
+  
   select(date, { focus = false, emit = true, source = "api" } = {}) {
     if (this._destroyed) return this;
 
@@ -544,12 +554,12 @@ export class DatePicker {
     return this;
   }
 
-  /** @returns {Date | null} Fecha seleccionada (borrador). */
+  
   get selectedDate() {
     return this.value ? new Date(this.value) : null;
   }
 
-  /** @returns {Date | null} Fecha confirmada con Aceptar. */
+  
   get confirmedDate() {
     return this.committed ? new Date(this.committed) : null;
   }
@@ -559,9 +569,13 @@ export class DatePicker {
     this._destroyed = true;
     clearTimeout(this._monthTimer);
     this._monthBurst = false;
-    /* Si se destruye a mitad de ráfaga, la clase se quedaría puesta y el
-     * siguiente montaje pintaría el primer render a opacidad 0. */
+    
     this.root.classList.remove(MONTH_CHANGE_CLASS);
+    this.root.classList.remove(
+      "m3-date-picker--view-month",
+      "m3-date-picker--view-year",
+      "m3-date-picker--input",
+    );
 
     const opener = this._opener;
     const wasOpen = this.isOpen;
@@ -569,6 +583,8 @@ export class DatePicker {
     this.grid.removeEventListener("click", this._onGridClick);
     this.grid.removeEventListener("focusin", this._onGridFocusIn);
     this.grid.removeEventListener("keydown", this._onGridKeyDown);
+    this.root.removeEventListener("keydown", this._onRootKeyDown);
+    this.root.removeEventListener("focusout", this._onRootFocusOut);
     document.removeEventListener("click", this._onDocumentClick);
     document.removeEventListener("keydown", this._onDocumentKeyDown);
     this.prevButton?.removeEventListener("click", this._onPrevClick);
@@ -588,6 +604,22 @@ export class DatePicker {
     this.modal?.removeAttribute("inert");
     this.modal?.removeAttribute("aria-hidden");
 
+    if (this.menuEl) {
+      this.menuEl.remove();
+      this.menuEl = null;
+    }
+    this.periodEl?.classList.remove("m3-date-picker__period--live-only");
+    const toolbar = this.root.querySelector(".m3-date-picker__toolbar");
+    if (toolbar) toolbar.hidden = false;
+    const calendar = this.root.querySelector(".m3-date-picker__calendar");
+    if (calendar) calendar.hidden = false;
+    if (this.inputView) this.inputView.hidden = true;
+    if (this.editButton) {
+      const icon = this.editButton.querySelector(".m3-icon");
+      if (icon) icon.textContent = "edit";
+      this.editButton.setAttribute("aria-label", "Introducir fecha");
+    }
+
     for (const toggle of document.querySelectorAll("[data-date-picker-open]")) {
       if (toggle.getAttribute("data-date-picker-open") !== this.id) continue;
       toggle.removeAttribute("aria-expanded");
@@ -604,7 +636,7 @@ export class DatePicker {
     REGISTRY.delete(this.root);
   }
 
-  /* --- Estado ------------------------------------------------------------ */
+  
 
   _setView(date) {
     this.viewYear = date.getFullYear();
@@ -656,6 +688,11 @@ export class DatePicker {
         ? this.longFormatter.format(this.value)
         : "Sin fecha";
     }
+    if (this.inputMode && this.inputEl) {
+      this.inputEl.value = this.value
+        ? formatDateInput(this.value, this.locale, this.dateOrder)
+        : "";
+    }
     this._syncConfirm();
   }
 
@@ -700,7 +737,7 @@ export class DatePicker {
     this._scrollLocked = false;
   }
 
-  /* --- Render ------------------------------------------------------------ */
+  
 
   _render({ focusIso = null, focus = false } = {}) {
     this.root.dataset.year = String(this.viewYear);
@@ -717,6 +754,7 @@ export class DatePicker {
         : "Sin fecha";
     }
 
+    this._syncSelectors();
     this._renderWeekdays();
     this._buildMonth();
 
@@ -743,16 +781,16 @@ export class DatePicker {
     row.setAttribute("role", "row");
     row.dataset.datePickerWeekdays = "";
     row.classList.add("m3-date-picker__weekdays");
+    const startDate = addDays(MONDAY_BASE, this.weekStart - 1);
     const cells = [];
     for (let index = 0; index < 7; index += 1) {
-      const date = addDays(MONDAY_BASE, index);
+      const date = addDays(startDate, index);
       const cell = document.createElement("span");
       cell.className = "m3-date-picker__weekday";
       cell.setAttribute("role", "columnheader");
 
       const long = this.longWeekdayFormatter.format(date);
-      /* `abbr` no admite `aria-label` (ARIA lo prohíbe en ese rol); el
-         nombre largo va en la celda, que ya es `columnheader`. */
+      
       cell.setAttribute("aria-label", long);
       const abbr = document.createElement("abbr");
       abbr.textContent = this.shortWeekdayFormatter.format(date);
@@ -773,15 +811,19 @@ export class DatePicker {
     }
 
     const first = new Date(this.viewYear, this.viewMonth, 1, 12);
-    /* Semana que empieza en lunes: `getDay()` devuelve 0 para domingo. */
-    const offset = (first.getDay() + 6) % 7;
+    
+    const offset = (first.getDay() - this.weekStart + 7) % 7;
     const start = addDays(first, -offset);
+    
+    const weeks = Math.ceil(
+      (offset + daysInMonth(this.viewYear, this.viewMonth)) / 7,
+    );
 
     const todayIso = toISO(this.today);
     const valueIso = this.value ? toISO(this.value) : null;
     const fragment = document.createDocumentFragment();
 
-    for (let week = 0; week < 6; week += 1) {
+    for (let week = 0; week < weeks; week += 1) {
       const row = document.createElement("div");
       row.className = "m3-date-picker__row";
       row.setAttribute("role", "row");
@@ -857,8 +899,7 @@ export class DatePicker {
     const cell = this._cell(iso);
     if (!cell) return;
     this._setRoving(iso);
-    /* Si el navegador aún no considera visible el diálogo en el mismo frame,
-       el helper reintenta en el siguiente. */
+    
     focusWhenReady(this, cell);
   }
 
@@ -866,13 +907,13 @@ export class DatePicker {
     return this.grid.querySelector('[data-date="' + iso + '"]');
   }
 
-  /* --- Foco -------------------------------------------------------------- */
+  
 
   _trapTab(event) {
     trapTab(this.root, event, { scrollIntoView: true });
   }
 
-  /* --- Eventos ----------------------------------------------------------- */
+  
 
   _onGridClick(event) {
     const target = event.target;
@@ -927,12 +968,12 @@ export class DatePicker {
         next = addDays(date, 7);
         break;
       case "Home": {
-        const offset = (date.getDay() + 6) % 7;
+        const offset = (date.getDay() - this.weekStart + 7) % 7;
         next = addDays(date, -offset);
         break;
       }
       case "End": {
-        const offset = (date.getDay() + 6) % 7;
+        const offset = (date.getDay() - this.weekStart + 7) % 7;
         next = addDays(date, 6 - offset);
         break;
       }
@@ -943,6 +984,11 @@ export class DatePicker {
         next = addMonths(date, event.shiftKey ? 12 : 1);
         break;
       case "Enter":
+        event.preventDefault();
+        this.select(date, { focus: true, source: "keyboard" });
+        
+        if (this.isModal && this.isOpen) this.confirm();
+        return;
       case " ":
         event.preventDefault();
         this.select(date, { focus: true, source: "keyboard" });
@@ -970,7 +1016,7 @@ export class DatePicker {
   }
 
   _onPrevClick(event) {
-    /* Mayús + clic = año anterior, la misma regla que Mayús + Re Pág. */
+    
     this._goToMonth(event.shiftKey ? -12 : -1);
   }
 
@@ -983,13 +1029,7 @@ export class DatePicker {
       new Date(this.viewYear, this.viewMonth, 1, 12),
       offset,
     );
-    /* La clase va antes de reconstruir la rejilla y se retira cuando la
-     * animación (350 ms) ya terminó; así el resto de renders no animan.
-     * En una ráfaga no se vuelve a poner: cada reconstrucción crea nodos
-     * nuevos, y con la clase puesta el fundido arrancaría de 0 en cada clic.
-     * El estado de ráfaga es un flag, no la presencia de la clase: quitarla
-     * para no animar hacía que el clic siguiente pareciera navegación nueva y
-     * la alternancia encendía la animación en los clics impares. */
+    
     if (this._monthBurst) {
       this.root.classList.remove(MONTH_CHANGE_CLASS);
     } else {
@@ -1003,9 +1043,17 @@ export class DatePicker {
     }, 420);
     this._setView(next);
 
-    /* Conserva el día del mes enfocado (o el elegido) en la nueva vista. No se
-       suma el desplazamiento a la fecha de origen: si el foco estaba en un día
-       del mes vecino, volvería a saltar un mes de más. */
+    if (this.viewMode !== "day") {
+      this._render();
+      this._renderMenu(this.viewMode);
+      this._emit("date-picker:month", {
+        year: this.viewYear,
+        month: this.viewMonth + 1,
+      });
+      return;
+    }
+
+    
     const preferredDate =
       parseISO(this._rovingIso || "") ||
       this.value ||
@@ -1023,6 +1071,294 @@ export class DatePicker {
     });
   }
 
+  
+
+  /* --- Selectores de mes/año, listas y gestos ----------------------------- */
+
+  _enhanceSelectors() {
+    const toolbar = this.root.querySelector(".m3-date-picker__toolbar");
+    if (!toolbar) return;
+    if (!this.monthButton || !this.yearButton) {
+      const box = this.root.ownerDocument.createElement("div");
+      box.className = "m3-date-picker__selectors";
+      box.innerHTML =
+        `<button type="button" class="m3-date-picker__selector" data-date-picker-month aria-haspopup="menu" aria-keyshortcuts="Shift+M"><span class="m3-date-picker__selector-label"></span><span class="m3-icon m3-date-picker__caret" aria-hidden="true">arrow_drop_down</span></button>` +
+        `<button type="button" class="m3-date-picker__selector" data-date-picker-year aria-haspopup="menu" aria-keyshortcuts="Shift+Y"><span class="m3-date-picker__selector-label"></span><span class="m3-icon m3-date-picker__caret" aria-hidden="true">arrow_drop_down</span></button>`;
+      toolbar.insertBefore(box, this.periodEl || toolbar.firstChild);
+      this.monthButton = box.querySelector("[data-date-picker-month]");
+      this.yearButton = box.querySelector("[data-date-picker-year]");
+    }
+    this.periodEl?.classList.add("m3-date-picker__period--live-only");
+    this._syncSelectors();
+  }
+
+  _syncSelectors() {
+    if (!this.monthButton || !this.yearButton) return;
+    const month = this.monthFormatter.format(
+      new Date(this.viewYear, this.viewMonth, 1, 12),
+    );
+    const year = this.numberFormatter.format(this.viewYear);
+    for (const [button, text, name] of [
+      [this.monthButton, month, "Mes"],
+      [this.yearButton, year, "Año"],
+    ]) {
+      button.firstElementChild.textContent = text;
+      button.setAttribute("aria-label", `${name}: ${text}`);
+    }
+    const monthOpen = this.viewMode === "month";
+    const yearOpen = this.viewMode === "year";
+    this.monthButton.setAttribute("aria-expanded", String(monthOpen));
+    this.yearButton.setAttribute("aria-expanded", String(yearOpen));
+    this.monthButton.disabled = yearOpen;
+    this.yearButton.disabled = monthOpen;
+  }
+
+  _ensureMenu() {
+    if (this.menuEl) return this.menuEl;
+    const menu = this.root.ownerDocument.createElement("div");
+    menu.className = "m3-date-picker__menu";
+    menu.id = `${this.id}-menu`;
+    menu.setAttribute("role", "menu");
+    menu.hidden = true;
+    const footer = this.root.querySelector(".m3-date-picker__footer");
+    if (footer) this.root.insertBefore(menu, footer);
+    else this.root.append(menu);
+    this.menuEl = menu;
+    return menu;
+  }
+
+  _setViewMode(mode, { focus = true } = {}) {
+    if (!["day", "month", "year"].includes(mode) || this.inputMode) return;
+    if (mode !== "day") this._ensureMenu();
+    this.viewMode = mode;
+    this.root.classList.toggle("m3-date-picker--view-month", mode === "month");
+    this.root.classList.toggle("m3-date-picker--view-year", mode === "year");
+    this.root.querySelector(".m3-date-picker__calendar").hidden = mode !== "day";
+    if (this.menuEl) this.menuEl.hidden = mode === "day";
+    if (mode === "day") {
+      this._syncSelectors();
+      if (focus) this._focusCell(this._rovingIso || this._initialFocusIso());
+      return;
+    }
+    this._menuOpener = mode === "month" ? this.monthButton : this.yearButton;
+    this._renderMenu(mode);
+    this._syncSelectors();
+    if (focus) {
+      const target =
+        this.menuEl.querySelector('.m3-date-picker__menu-item[tabindex="0"]') ||
+        this.menuEl.querySelector(".m3-date-picker__menu-item");
+      target?.focus({ preventScroll: true });
+    }
+  }
+
+  _closeMenu({ focus = true } = {}) {
+    const opener = this._menuOpener;
+    this._menuOpener = null;
+    this._setViewMode("day", { focus: false });
+    if (focus && opener && !opener.disabled) {
+      opener.focus({ preventScroll: true });
+    }
+  }
+
+  _renderMenu(mode) {
+    const menu = this._ensureMenu();
+    const month = mode === "month";
+    menu.hidden = false;
+    menu.classList.toggle("m3-date-picker__menu--years", !month && this.isModal);
+    menu.setAttribute("aria-label", month ? "Mes" : "Año");
+    const items = [];
+    const start = month ? 0 : Math.min(1900, this.viewYear - 100);
+    const end = month ? 11 : Math.max(2100, this.viewYear + 100);
+    for (let value = start; value <= end; value += 1) {
+      const label = month
+        ? this.monthFormatter.format(new Date(this.viewYear, value, 1, 12))
+        : this.numberFormatter.format(value);
+      items.push(
+        this._menuItem(
+          mode,
+          String(value),
+          label,
+          value === (month ? this.viewMonth : this.viewYear),
+        ),
+      );
+    }
+    menu.replaceChildren(...items);
+    const active =
+      items.find((item) => item.getAttribute("aria-checked") === "true") ||
+      items[0];
+    for (const item of items) item.tabIndex = item === active ? 0 : -1;
+    if (active && menu.scrollHeight > menu.clientHeight) {
+      menu.scrollTop = Math.max(
+        0,
+        active.offsetTop - menu.clientHeight / 2 + active.offsetHeight / 2,
+      );
+    }
+  }
+
+  _menuItem(kind, value, label, selected) {
+    const item = this.root.ownerDocument.createElement("button");
+    item.type = "button";
+    item.className = "m3-date-picker__menu-item";
+    item.setAttribute("role", "menuitemradio");
+    item.setAttribute("aria-checked", selected ? "true" : "false");
+    item.dataset.datePickerMenuKind = kind;
+    item.dataset.datePickerMenuValue = value;
+    item.innerHTML = `<span class="m3-date-picker__menu-label"></span>${
+      selected && !(kind === "year" && this.isModal)
+        ? '<span class="m3-icon m3-date-picker__check" aria-hidden="true">check</span>'
+        : ""
+    }`;
+    item.firstChild.textContent = label;
+    return item;
+  }
+
+  _selectMenuValue(kind, value) {
+    const numeric = Number(value);
+    if (kind === "month") {
+      this._setView(new Date(this.viewYear, Math.min(11, Math.max(0, numeric)), 1, 12));
+    } else {
+      this._setView(new Date(numeric, this.viewMonth, 1, 12));
+    }
+    const preferred = parseISO(this._rovingIso || "") || this.value;
+    const day = preferred
+      ? Math.min(preferred.getDate(), daysInMonth(this.viewYear, this.viewMonth))
+      : 1;
+    this._render({
+      focusIso: toISO(new Date(this.viewYear, this.viewMonth, day, 12)),
+      focus: false,
+    });
+    this._setViewMode("day");
+    this._emit("date-picker:month", {
+      year: this.viewYear,
+      month: this.viewMonth + 1,
+    });
+  }
+
+  _onMenuKeyDown(event, target) {
+    const menu = this.menuEl;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      this._closeMenu();
+      return;
+    }
+    if (event.key === "Tab") {
+      this._closeMenu({ focus: false });
+      return;
+    }
+    const items = [...menu.querySelectorAll(".m3-date-picker__menu-item")];
+    const index = items.indexOf(target.closest(".m3-date-picker__menu-item"));
+    const step =
+      event.key === "ArrowDown" || event.key === "ArrowRight"
+        ? 1
+        : event.key === "ArrowUp" || event.key === "ArrowLeft"
+          ? -1
+          : 0;
+    if (index < 0 || !step) return;
+    event.preventDefault();
+    const next = items[Math.min(items.length - 1, Math.max(0, index + step))];
+    for (const item of items) item.tabIndex = item === next ? 0 : -1;
+    next.focus({ preventScroll: true });
+    next.scrollIntoView?.({ block: "nearest" });
+  }
+
+  /* --- Modal date input --------------------------------------------------- */
+
+  _setInputMode(enabled, { focus = true } = {}) {
+    if (!this.inputView || !this.inputEl || this.inputMode === enabled) return;
+    if (enabled && this.viewMode !== "day") {
+      this._setViewMode("day", { focus: false });
+    }
+    this.inputMode = enabled;
+    this.root.classList.toggle("m3-date-picker--input", enabled);
+    const toolbar = this.root.querySelector(".m3-date-picker__toolbar");
+    const calendar = this.root.querySelector(".m3-date-picker__calendar");
+    if (toolbar) toolbar.hidden = enabled;
+    if (calendar) calendar.hidden = enabled || this.viewMode !== "day";
+    if (this.menuEl) this.menuEl.hidden = true;
+    this.inputView.hidden = !enabled;
+    if (this.editButton) {
+      const icon = this.editButton.querySelector(".m3-icon");
+      if (icon) icon.textContent = enabled ? "calendar_month" : "edit";
+      const label = enabled ? "Mostrar calendario" : "Introducir fecha";
+      this.editButton.setAttribute("aria-label", label);
+      this.editButton.title = label;
+    }
+    if (enabled) {
+      this.inputEl.value = this.value
+        ? formatDateInput(this.value, this.locale, this.dateOrder)
+        : "";
+      this._err(null);
+      if (focus) this.inputEl.focus({ preventScroll: true });
+    } else {
+      this._err(null);
+      if (focus) this._focusCell(this._rovingIso || this._initialFocusIso());
+    }
+  }
+
+  _err(message) {
+    this.inputError?.replaceChildren(message || "");
+    this.inputEl?.classList.toggle(
+      "m3-date-picker__input--invalid",
+      Boolean(message),
+    );
+    if (message) this.inputEl?.setAttribute("aria-invalid", "true");
+    else this.inputEl?.removeAttribute("aria-invalid");
+  }
+
+  _commitInput() {
+    if (!this.inputEl) return true;
+    const parsed = parseDateInput(
+      this.inputEl.value.trim(),
+      this.locale,
+      this.dateOrder,
+    );
+    if (!parsed) {
+      this._err(`${"Fecha no válida"}.`);
+      return false;
+    }
+    this._err(null);
+    this.inputEl.value = formatDateInput(parsed, this.locale, this.dateOrder);
+    if (!this.value || toISO(this.value) !== toISO(parsed)) {
+      this.select(parsed, { focus: false, source: "input" });
+    }
+    return true;
+  }
+
+  _onRootFocusOut(event) {
+    if (this._destroyed || event.target !== this.inputEl) return;
+    this._commitInput();
+  }
+
+  _onRootKeyDown(event) {
+    if (this._destroyed) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (target === this.inputEl) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        this._commitInput();
+      }
+      return;
+    }
+    if (target?.closest(".m3-date-picker__menu")) {
+      this._onMenuKeyDown(event, target);
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const key = event.key.toLowerCase();
+    if (event.shiftKey && !this.inputMode && (key === "m" || key === "y")) {
+      event.preventDefault();
+      const mode = key === "m" ? "month" : "year";
+      this.viewMode === mode ? this._closeMenu() : this._setViewMode(mode);
+      return;
+    }
+    if (event.key === "Escape" && this.viewMode !== "day") {
+      event.preventDefault();
+      event.stopPropagation();
+      this._closeMenu();
+    }
+  }
+
   _onScrimClick() {
     if (this.isOpen) this.cancel();
   }
@@ -1032,8 +1368,7 @@ export class DatePicker {
     if (this.isModal && this.isOpen) this.cancel();
   }
 
-  /* Cierre nativo externo (`dialog.close()`, form method="dialog"): sincroniza
-     el estado y efectos sin volver a llamar a `close()` (que ya sería no-op). */
+  
   _onDialogClose() {
     if (this._destroyed || !this.isModal || !this.isOpen) return;
     this.isOpen = false;
@@ -1068,8 +1403,37 @@ export class DatePicker {
       return;
     }
 
+    if (this.viewMode !== "day" && !this.root.contains(target)) {
+      this._closeMenu({ focus: false });
+      return;
+    }
+
     if (!this.root.contains(target)) return;
 
+    if (target.closest("[data-date-picker-month]")) {
+      this.viewMode === "month" ? this._closeMenu() : this._setViewMode("month");
+      return;
+    }
+    if (target.closest("[data-date-picker-year]")) {
+      this.viewMode === "year" ? this._closeMenu() : this._setViewMode("year");
+      return;
+    }
+    const menuItem = target.closest("[data-date-picker-menu-value]");
+    if (menuItem) {
+      this._selectMenuValue(
+        menuItem.dataset.datePickerMenuKind,
+        menuItem.dataset.datePickerMenuValue,
+      );
+      return;
+    }
+    if (target.closest("[data-date-picker-edit]")) {
+      this._setInputMode(!this.inputMode);
+      return;
+    }
+    if (target.closest("[data-date-picker-close]")) {
+      this.cancel();
+      return;
+    }
     if (target.closest("[data-date-picker-cancel]")) {
       this.cancel();
       return;
@@ -1083,8 +1447,12 @@ export class DatePicker {
     if (this._destroyed || !this.isModal || !this.isOpen) return;
 
     if (event.key === "Escape") {
+      if (this.viewMode !== "day") {
+        this._closeMenu({ focus: true });
+      } else {
+        this.cancel();
+      }
       event.preventDefault();
-      this.cancel();
       return;
     }
 
@@ -1116,12 +1484,6 @@ function formatterNumber(locale) {
   }
 }
 
-/**
- * Inicializa (o devuelve) el calendario de un root.
- * @param {HTMLElement | null} root
- * @param {ConstructorParameters<typeof DatePicker>[1]} [options]
- * @returns {DatePicker | null}
- */
 export function initDatePicker(root, options) {
   if (!root) return null;
   const existing = REGISTRY.get(root);
@@ -1132,11 +1494,6 @@ export function initDatePicker(root, options) {
   return picker;
 }
 
-/**
- * Inicializa todos los calendarios de un ámbito (el documento por defecto).
- * @param {ParentNode} [scope]
- * @returns {DatePicker[]}
- */
 export function initDatePickers(scope = document) {
   const roots = [];
   if (scope instanceof Element && scope.hasAttribute("data-date-picker")) {
@@ -1149,7 +1506,7 @@ export function initDatePickers(scope = document) {
       try {
         return initDatePicker(root);
       } catch (error) {
-        /* Un calendario mal formado no impide inicializar los demás. */
+        
         console.error("[date-picker]", error);
         return null;
       }
