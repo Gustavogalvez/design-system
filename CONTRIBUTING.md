@@ -107,7 +107,7 @@ npm run test:ci            # comportamiento + axe en Chromium, Firefox y WebKit
   sin pasar por el índice completo.
 - `npm run size` mide el CSS (siguiendo los `@import`), los behaviors y el
   tarball real de `npm pack`: CSS ≤ 240 KiB gzip, behaviors ≤ 116 KiB, tarball
-  ≤ 450 KiB y desempaquetado ≤ 1,75 MiB. Límites revisados en Unreleased tras
+  ≤ 450 KiB y desempaquetado ≤ 1,75 MiB. Límites revisados en 0.24.0 tras
   el refinamiento M3 Expressive de los 37 componentes.
 - Sin `dist` ni minificado: el paquete publica fuentes CSS/JS legibles y los
   `.d.ts` de los behaviors (26 públicos más `_shared.d.ts`); el consumidor

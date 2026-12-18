@@ -1,9 +1,9 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-17** · Base: `@gustavogalveza/design-system@0.23.0` ·
+> Fecha: **2026-12-18** · Base: `@gustavogalveza/design-system@0.24.0` ·
 > Alcance: adaptación web token-first, no un port de Android.
 >
-> Actualización Unreleased (2026-12-18): refinamiento M3 Expressive de los 37
+> Actualización 0.24.0 (2026-12-18): refinamiento M3 Expressive de los 37
 > componentes con guías propias en `design-system-docs/components/`; la matriz
 > de componentes y las cifras de verificación reflejan ese estado.
 
@@ -158,7 +158,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 11. ~~Comparativa documentada con kits web~~: hecha arriba, sin adoptarlos como canon.
 12. **Regresión visual (hecho en 0.11.0)**: Playwright con 320/600/1440, claro/oscuro, RTL, 200 % y reduced motion.
 13. ~~Helper WAAPI para springs interrumpibles~~: no-goal hasta que un consumidor pida física interrumpible.
-14. ~~Colocación de menús al hacer scroll~~: hecha en Unreleased con la pila de capas y la recolocación al hacer scroll/resize; los menús abiertos recalculan lado y medida.
+14. ~~Colocación de menús al hacer scroll~~: hecha en 0.24.0 con la pila de capas y la recolocación al hacer scroll/resize; los menús abiertos recalculan lado y medida.
 
 ## Plan de implementación por verticales
 
