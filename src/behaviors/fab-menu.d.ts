@@ -5,7 +5,9 @@
  * (burbujean).
  *
  * Atributos leídos del DOM:
- *   `data-fab-menu-return-focus="false"` y `data-fab-menu-close-on-select="false"`.
+ *   `data-fab-menu-return-focus="false"`,
+ *   `data-fab-menu-close-on-select="false"` y
+ *   `data-fab-menu-initial-focus="trigger"` (o `"first-item"`).
  */
 
 export interface FabMenuOptions {
@@ -13,6 +15,11 @@ export interface FabMenuOptions {
   returnFocus?: boolean;
   /** Cierra al activar un ítem. Por defecto `true`. */
   closeOnSelect?: boolean;
+  /**
+   * Foco inicial al abrir: `"first-item"` (por defecto, pattern web de menu
+   * button) o `"trigger"` (el botón de cierre, patrón de la guía M3).
+   */
+  initialFocus?: "first-item" | "trigger";
 }
 
 export interface FabMenuCloseOptions {

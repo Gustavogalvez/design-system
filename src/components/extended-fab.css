@@ -93,7 +93,7 @@
   }
 }
 
-.m3-extended-fab:focus-visible::before {
+.m3-extended-fab:focus-visible:not(:disabled)::before {
   opacity: var(--state-focus);
 }
 
@@ -112,9 +112,18 @@
 }
 
 /* Foco y pulsado vuelven a nivel 3 (Focus/PressedContainerElevation). */
-.m3-extended-fab:focus-visible,
+.m3-extended-fab:focus-visible:not(:disabled),
 .m3-extended-fab:active:not(:disabled) {
   box-shadow: var(--md-sys-elevation-level-3);
+}
+
+/* Anillo de foco: mismo criterio que el FAB base (3 px, offset 2, on-surface)
+ * para que contraste con las seis variantes y con la superficie en claro y
+ * oscuro. El anillo global de base.css usa `primary` y desaparecía sobre los
+ * contenedores/roles del mismo tono. */
+.m3-extended-fab:focus-visible:not(:disabled) {
+  outline: 3px solid var(--md-sys-color-on-surface);
+  outline-offset: 2px;
 }
 
 /* --- Partes --------------------------------------------------------------- */
@@ -130,6 +139,13 @@
     "wght" 400,
     "GRAD" var(--m3-icon-grade, 0),
     "opsz" var(--m3-extended-fab-icon-optical-size);
+}
+
+/* Iconos direccionales (flechas, enviar, siguiente): se espejan en RTL con la
+ * misma clase opt-in que el FAB base. */
+.m3-extended-fab__icon--mirror:dir(rtl),
+[dir="rtl"] .m3-extended-fab__icon--mirror {
+  transform: scaleX(-1);
 }
 
 .m3-extended-fab__label {
@@ -315,7 +331,15 @@
   background: color-mix(in oklab, var(--md-sys-color-on-surface) 10%, transparent);
   color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
   box-shadow: var(--md-sys-elevation-level-0);
+  /* `level-0` es `none` y no interpola con una sombra: sin transición no hay
+   * un fotograma con la caja ya deshabilitada y sombra viva. */
+  transition: none;
   cursor: not-allowed;
+}
+
+.m3-extended-fab:disabled::before {
+  opacity: 0;
+  transition: none;
 }
 
 /* --- Alto contraste ------------------------------------------------------- */
@@ -325,11 +349,22 @@
 @media (forced-colors: active) {
   .m3-extended-fab {
     border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
     box-shadow: none;
   }
 
+  .m3-extended-fab::before {
+    display: none;
+  }
+
+  .m3-extended-fab:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
   /* El anillo global usa `primary`, que en colores forzados se aplana. */
-  .m3-extended-fab:focus-visible {
+  .m3-extended-fab:focus-visible:not(:disabled) {
     outline-color: Highlight;
   }
 }

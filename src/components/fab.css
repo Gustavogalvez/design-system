@@ -2,7 +2,9 @@
    FAB — M3 Expressive
    Acción principal flotante. Caja cuadrada, icono centrado y elevación 3.
    Tamaños: 40 (small), 56 (Default del kit), 80 (medium) y 96 (large).
-   El componente no impone posición: ver «Colocación» en docs/fab.md.
+   El componente no impone posición: ver «Colocación» en
+   design-system-docs/components/floating-action-button.md y la maqueta de
+   preview/fab.html.
    ========================================================================== */
 
 .m3-fab {
@@ -136,6 +138,11 @@
   cursor: not-allowed;
 }
 
+/* La capa tampoco anima al desaparecer: el estado deshabilitado es inmediato. */
+.m3-fab:disabled::before {
+  transition: none;
+}
+
 /* --- Tamaños -------------------------------------------------------------- */
 
 /* `small` (40) no forma parte del set «FAB» del kit, cuya talla menor mide 56.
@@ -252,7 +259,19 @@
   .m3-fab {
     --m3-fab-border-width: 1px;
     border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
     box-shadow: none;
+  }
+
+  /* La capa translúcida no aporta nada cuando el sistema impone colores. */
+  .m3-fab::before {
+    display: none;
+  }
+
+  .m3-fab:disabled {
+    border-color: GrayText;
+    color: GrayText;
   }
 
   .m3-fab:focus-visible:not(:disabled) {
