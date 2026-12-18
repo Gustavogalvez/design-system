@@ -5,8 +5,51 @@ y versionado [SemVer](https://semver.org/lang/es/).
 
 ## Unreleased
 
+### Añadido
+
+- Progress indicator: variables de color `--m3-progress-active-color`,
+  `--m3-progress-track-color` y `--m3-progress-stop-color`, inset lineal
+  `--m3-progress-inset` (4 px) y alto `--m3-progress-height`; el stop mide
+  siempre 4 px. Preview con botón que embebe un circular sin pista y wavy
+  lineal de 8 dp.
+
 ### Corregido
 
+- Progress indicator lineal: con `attr()` tipado el lineal determinado (plano y
+  wavy) separa activo y pista con el hueco de 4 dp y dibuja la pista con remates
+  redondeados que se comprimen cuando queda menos pista que el grosor (al 100 %
+  no queda pista visible); la pista acompaña la transición de valor en
+  Chromium/WebKit y se refleja en RTL. Sin `attr()` el lineal plano mantiene el
+  fallback nativo sin hueco y el wavy la máscara sobre la pista completa.
+  `--m3-progress-height` gobierna también el alto de la pista plana con
+  `attr()`, la dirección del degradado determinado se deriva de `dir` (la
+  variable pública de dirección solo afecta la máscara), el bucle circular
+  indeterminado cierra sin salto de fase y el `<progress>` embebido en un botón
+  va decorativo para no duplicar su nombre accesible.
+- Progress indicator wavy: la pista lineal queda recta y el anillo circular liso;
+  solo el indicador activo se ondula. El wavy lineal crece a 10/14 px según el
+  grosor, el stop vuelve a mostrarse en determinado (oculto en indeterminado) y
+  la pista se parte alrededor del segmento activo con huecos de 4 px. En
+  navegadores con `attr()` tipado el lineal determinado dibuja la pista recta
+  tras el activo con el hueco de 4 px; sin soporte mantiene el fallback de
+  máscara. El circular wavy usa `<circle>` liso en la pista y `<path>` ondulado
+  en el activo, con el hueco calculado sobre el viewBox de 48. La máscara
+  indeterminada y la pista wavy se reflejan en RTL, la fase de onda interpola
+  en Firefox con keyframes literales, el hueco circular parte del radio real
+  r=22 y la amplitud wavy queda fija en 3 px (sin variable). El arco circular
+  usa longitudes en px para no perderse en Firefox; en wavy lineal con `attr()`
+  la pista acompaña la transición del activo en Chromium/WebKit; el
+  indeterminado mantiene un segmento estático visible sin `@property` o sin
+  animación y no deja muesca al entrar/salir del borde; sin `@property` el
+  segmento pulsa sobre la reserva estática. El wavy lineal respeta `max` en
+  `(0,1)` y el paso indeterminado→determinado anima activo y pista desde 0 en
+  Chromium/WebKit (Firefox salta al valor); en `forced-colors` el botón
+  embebido conserva la pista transparente. El arco circular se desvanece al
+  retroceder a 0 y sin `@property` las ondas wavy quedan estáticas (el
+  indeterminado pulsa sobre la pista partida). Firefox no interpola el ancho de
+  `::-moz-progress-bar` (limitación documentada). En circular indeterminado la
+  pista lisa complementa al arco con los huecos y gira con él, sin quedar debajo
+  de la onda.
 - Demo móvil: las cáscaras con navigation drawer o rail apilan su contenido
   sin que el panel o el cuerpo con `block-size: 100%` se estiren sobre la
   otra línea; el rail expandido mantiene el cuerpo dentro de la cáscara entre

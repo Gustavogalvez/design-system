@@ -825,22 +825,42 @@ emitiendo `m3-list-select` con `{item, value, checked}`. Para arrastrar un
 #### Progress
 
 Lineal con `<progress>` nativo; circular con un `<progress>` oculto (rol,
-nombre y valor) más un anillo SVG decorativo. La variante `--wavy` es
-Expressive:
+nombre y valor) más un anillo SVG decorativo. Roles y medidas configurables con
+`--m3-progress-active-color`, `--m3-progress-track-color`,
+`--m3-progress-stop-color`, `--m3-progress-inset` (4 px en el lineal),
+`--m3-progress-height`, `--m3-progress-size`, `--m3-progress-thickness`,
+`--m3-progress-value` y `--m3-progress-gradient-direction` (dirección derivada
+de `dir`; para RTL usa `dir="rtl"`, no la sobrescribas a mano). El
+stop es un círculo de 4 px visible en el lineal determinado (también wavy) y
+oculto en indeterminado y circular. La variante `--wavy` es Expressive:
 
-- Lineal: no cambia el marcado. La pista se enmascara con una onda de 40 px
-  que se repite horizontalmente (20 px en indeterminado), 3 dp de amplitud y
-  4 dp de grosor sobre una banda de 10 dp; el relleno nativo y el segmento
-  indeterminado usan la misma máscara.
-- Circular: exige un `<path>` con la silueta ondulada en el `d` y
-  `pathLength="100"` (el `d` no se puede definir en CSS con soporte fiable).
-  La caja pasa a 48 dp, con 1,6 dp de amplitud y nueve ondas. El trazado está
-  en `preview/progress.html`.
+- Lineal: no cambia el marcado. En determinado, `attr()` tipado lee
+  `value`/`max` y dibuja la pista tras el activo con el hueco de 4 dp y remates
+  redondeados, tanto en plano como en wavy; si queda menos pista que el grosor
+  los remates se comprimen para conservar el hueco y al 100 % no queda pista
+  visible. Sin `attr()` el lineal plano
+  mantiene el relleno nativo sobre la pista continua sin hueco y el wavy cae a
+  una máscara sobre la pista completa. En la variante wavy la pista es recta y
+  solo el activo se ondula, con una onda de 40 px (20 px en indeterminado),
+  3 dp de amplitud y el grosor configurado; el alto total suma `2 × amplitud`
+  (10 dp con 4 dp de grosor, 14 dp con 8 dp). En indeterminado la pista se
+  parte alrededor del segmento activo con huecos de 4 dp. En RTL la máscara, el
+  degradado de la pista y los centros de sus remates redondeados se invierten.
+- Circular: la pista es un `<circle>` liso de radio 22 y el activo exige un
+  `<path>` con la silueta ondulada en el `d` y `pathLength="100"` (el `d` no se
+  puede definir en CSS con soporte fiable). La caja pasa a 48 dp, con 1,6 dp de
+  amplitud y nueve ondas (≈ 14,2 dp; M3 publica 15 dp). El trazado está en
+  `preview/progress.html`.
 
-En wavy el stop se oculta, la banda queda fija en 10 px y el hueco de la pista
-se conserva. El contrato circular sigue siendo `--m3-progress-value`
-sincronizado con `value`. Sin `mask-image` el wavy lineal pierde la onda y
-queda una barra plana de 10 px.
+El contrato circular sigue siendo `--m3-progress-value` sincronizado con
+`value`/`max`. En Chromium/WebKit el lineal determinado entra desde 0 al pasar
+de indeterminado y, en lineal con `attr()` (plano y wavy), la pista anima con
+la misma curva; Firefox no interpola el ancho del pseudo nativo y el cambio de
+valor salta. En circular indeterminado la pista complementa al arco con los
+huecos y gira con él. Sin `@property` el indeterminado lineal cae a un segmento
+fijo que pulsa, con la pista partida en el mismo tramo. Sin `mask-image` el
+wavy lineal pierde la onda y queda una barra plana; sin `attr()` tipado el
+lineal plano pierde el hueco de 4 dp.
 
 #### Formas
 
@@ -1002,7 +1022,9 @@ se degrada en silencio, así que conviene saber qué se pierde.
 | `@starting-style` | 11 archivos | Sin animación de entrada |
 | `text-wrap: balance` | 13 archivos | Títulos sin balanceo |
 | `position-area` | 3 archivos | Menús y desplegables centrados por el navegador |
-| `mask-image` con SVG | Wavy progress | La onda desaparece y queda una barra plana de 10 px |
+| `mask-image` con SVG | Wavy progress | La onda del activo desaparece y queda una barra plana |
+| `attr()` tipado | Lineal determinado (plano y wavy) | Sin hueco de 4 dp ni remates redondeados: el plano conserva el relleno nativo sobre la pista continua y el wavy cae a la máscara sobre la pista completa |
+| `@property` | Animación indeterminada y fase wavy | Los segmentos y la fase de onda no interpolan |
 | `:modal`, `container-type`, `interpolate-size` | 3 / 1 / 1 | Sin bloqueo de fondo, sin escalado por columna, sin animación de ancho |
 
 Probado en navegador real (Chrome/Edge 158) y, de forma automatizada, en
@@ -1112,7 +1134,7 @@ npm run size        # presupuestos de CSS, JS y tarball
 npm run test:ci     # Playwright: Chromium, Firefox y WebKit
 ```
 
-- **172** pruebas unitarias · **635** en `test:ci` (4 omitidos) · **284** de
+- **175** pruebas unitarias · **635** en `test:ci` (4 omitidos) · **284** de
   comportamiento en Chromium + **15** capturas en `test:visual` (299 en total).
 - Playwright 1.66; `validate:html`, `lint:css` y la suite visual requieren
   Node 22.22+. El paquete CSS sigue funcionando en Node 18.
