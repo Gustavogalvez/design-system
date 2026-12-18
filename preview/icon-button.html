@@ -342,6 +342,25 @@
           aunque el valor base ya sea ese: así el marcado puede nombrar la
           variante del kit sin heredar la de un contenedor.
         </p>
+        <div class="row">
+          <button
+            class="m3-icon-button m3-icon-button--filled"
+            type="button"
+            aria-label="Añadir a destacados"
+            style="
+              --m3-icon-button-container-color: var(--md-sys-color-tertiary);
+              --m3-icon-button-content-color: var(--md-sys-color-on-tertiary);
+            "
+          >
+            <span class="m3-icon m3-icon--filled" aria-hidden="true">star</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          Los tokens <code>--m3-icon-button-container-color</code> y
+          <code>--m3-icon-button-content-color</code> permiten usar otros roles
+          M3 (como <code>tertiary</code> / <code>on-tertiary</code>) manteniendo
+          al menos 3:1 entre contenedor e icono.
+        </p>
       </section>
 
       <section>
@@ -469,6 +488,33 @@
             </div>
             <code class="case__code">Square 12 → Round (full)</code>
           </div>
+
+          <div class="case">
+            <p class="m3-type-label-large case__label">
+              Toggle sin glifo relleno · semibold
+            </p>
+            <div class="pair">
+              <button
+                class="m3-icon-button m3-icon-button--outlined m3-icon-button--no-fill"
+                type="button"
+                aria-label="Editar"
+                aria-pressed="false"
+                data-probe-nofill="false"
+              >
+                <span class="m3-icon" aria-hidden="true">edit</span>
+              </button>
+              <button
+                class="m3-icon-button m3-icon-button--outlined m3-icon-button--no-fill"
+                type="button"
+                aria-label="Editar"
+                aria-pressed="true"
+                data-probe-nofill="true"
+              >
+                <span class="m3-icon" aria-hidden="true">edit</span>
+              </button>
+            </div>
+            <code class="case__code">FILL 0 · wght 400 → 600</code>
+          </div>
         </div>
         <p class="m3-type-body-medium note">
           El consumidor cambia <code>aria-pressed</code>; el CSS no alterna
@@ -476,7 +522,9 @@
           px en XS y S, 16 en M, 28 en L y XL) y Square pasa a Round, el icono
           se rellena con una transición de 150 ms y cambia el rol de color: el
           estado no depende solo del color. El <code>aria-label</code> se
-          mantiene estable.
+          mantiene estable. Si un glifo no tiene versión rellena,
+          <code>--no-fill</code> conserva <code>FILL 0</code> y sube el peso de
+          400 a semibold 600 al seleccionar.
         </p>
       </section>
 
@@ -907,6 +955,23 @@
           </figure>
 
           <figure class="measure">
+            <span class="target-frame target-frame--xl">
+              <button
+                class="m3-icon-button m3-icon-button--outlined m3-icon-button--xl"
+                type="button"
+                aria-label="Extra grande, outlined"
+                data-probe-size="xl-outlined"
+              >
+                <span class="m3-icon" aria-hidden="true">add</span>
+              </button>
+            </span>
+            <figcaption>
+              <strong>136</strong> caja outlined<br />
+              <code>borde 3 · target 136</code>
+            </figcaption>
+          </figure>
+
+          <figure class="measure">
             <span class="target-frame">
               <button
                 class="m3-icon-button m3-icon-button--outlined m3-icon-button--narrow"
@@ -946,7 +1011,9 @@
           <code>::after</code> calcula cada eje por separado. El hueco mínimo
           entre dos botones para que los targets no se solapen es
           <code>max(48, ancho) − ancho</code>: 8 px en Small, 16 en XS y 20 en
-          XS Narrow.
+          XS Narrow. El borde outlined mide 1 px en XS, S y M, 2 px en L y 3 px
+          en XL, siempre por dentro de la caja de la talla. El morph de forma
+          usa el spring de los tokens de talla (damping 0,9 y stiffness 1400).
         </p>
       </section>
 

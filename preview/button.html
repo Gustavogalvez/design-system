@@ -199,12 +199,26 @@
           <button class="m3-button m3-button--text" type="button">
             <span class="m3-button__label">Texto</span>
           </button>
+
+          <button
+            class="m3-button m3-button--filled"
+            type="button"
+            style="
+              --m3-button-container-color: var(--md-sys-color-tertiary);
+              --m3-button-content-color: var(--md-sys-color-on-tertiary);
+            "
+          >
+            <span class="m3-button__label">Rol terciario</span>
+          </button>
         </div>
         <p class="m3-type-body-medium note">
           El relleno es la acción principal; tonal y contorno bajan el énfasis;
           texto es la acción opcional. Elevado solo se justifica sobre un fondo
           cargado. Solo el elevado lleva sombra; el relleno ya no se levanta al
-          pasar el ratón, como en el kit.
+          pasar el ratón, como en el kit. Los tokens
+          <code>--m3-button-container-color</code> y
+          <code>--m3-button-content-color</code> permiten otros roles M3 que
+          mantengan 3:1 de contraste.
         </p>
       </section>
 
@@ -240,6 +254,15 @@
               </button>
             </div>
             <code>96 / 136 · padding 48 / 64 · gap 12 / 16 · icono 32 / 40</code>
+          </div>
+
+          <div class="measure">
+            <div class="row">
+              <button class="m3-button m3-button--outlined m3-button--xl" type="button">
+                <span class="m3-button__label">XLarge outlined</span>
+              </button>
+            </div>
+            <code>borde outlined 1 / 1 / 1 / 2 / 3 px (3 px en XL)</code>
           </div>
         </div>
         <p class="m3-type-body-medium note">
@@ -326,6 +349,24 @@
           <button class="m3-button m3-button--text" type="button" aria-pressed="true">
             <span class="m3-button__label">Texto on</span>
           </button>
+          <button
+            class="m3-button m3-button--tonal"
+            type="button"
+            aria-pressed="false"
+            data-probe-icon-toggle="false"
+          >
+            <span class="m3-icon" aria-hidden="true">favorite</span>
+            <span class="m3-button__label">Favorito</span>
+          </button>
+          <button
+            class="m3-button m3-button--tonal"
+            type="button"
+            aria-pressed="true"
+            data-probe-icon-toggle="true"
+          >
+            <span class="m3-icon" aria-hidden="true">favorite</span>
+            <span class="m3-button__label">Favorito</span>
+          </button>
         </div>
         <div class="row">
           <button
@@ -343,7 +384,11 @@
           Filled sin seleccionar usa <code>surface-container</code>; tonal pasa a
           <code>secondary</code>, contorno a <code>inverse-surface</code> y
           elevado/relleno a <code>primary</code>. Un Round seleccionado toma el
-          radio cuadrado y un Square seleccionado pasa a full.
+          radio cuadrado y un Square seleccionado pasa a full. En los toggles con
+          icono el CSS intercambia contorno → relleno con
+          <code>aria-pressed</code>, sin clase extra. El kit no define toggle de
+          texto: el estado seleccionado de <code>--text</code> es una extensión
+          del paquete conservada por compatibilidad.
         </p>
       </section>
 
@@ -368,6 +413,15 @@
             <span class="m3-button__label">Contorno</span>
           </button>
 
+          <button
+            class="m3-button m3-button--outlined"
+            type="button"
+            aria-pressed="true"
+            disabled
+          >
+            <span class="m3-button__label">Contorno on</span>
+          </button>
+
           <button class="m3-button m3-button--text" type="button" disabled>
             <span class="m3-button__label">Texto</span>
           </button>
@@ -375,7 +429,8 @@
         <p class="m3-type-body-medium note">
           Las cinco variantes comparten el deshabilitado del kit: contenedor
           <code>on-surface</code> al 10 % y etiqueta al 38 %. El contorno conserva
-          su borde a contraste pleno y el elevado pierde la sombra.
+          su borde a contraste pleno (también seleccionado) y el elevado pierde la
+          sombra.
         </p>
       </section>
 
@@ -450,6 +505,24 @@
         <p class="m3-type-body-medium note">
           El modo claro permite revisar el contraste de la capa deshabilitada y
           del borde de contorno sobre <code>surface-container-low</code>.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">
+          Texto largo y 200 %
+        </h2>
+        <div class="measure" style="max-inline-size: 320px">
+          <button class="m3-button m3-button--filled" type="button">
+            <span class="m3-icon" aria-hidden="true">download</span>
+            <span class="m3-button__label">Descargar el modelo ahora</span>
+          </button>
+        </div>
+        <p class="m3-type-body-medium note">
+          El botón se adapta al ancho disponible sin desbordar y conserva el
+          aire vertical cuando la etiqueta parte en varias líneas (por ejemplo
+          al 200 % de tamaño de texto): el padding no depende del
+          <code>font-size</code> de la etiqueta.
         </p>
       </section>
 
