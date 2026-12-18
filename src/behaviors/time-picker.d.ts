@@ -1,11 +1,13 @@
 /**
- * Time picker — selector de hora de Material 3 Expressive (esfera y campos).
- *
+ * Time picker M3 Expressive: esfera (dial), campos de texto (input) y scroll.
  * Emite `time-picker:change` en la raíz (burbujea).
  *
  * Atributos leídos del DOM:
- *   `data-value` (`"HH:MM"`), `data-view` (`"dial" | "input" | "scroll"`) y
- *   `data-field` (`"hour" | "minute"`) en el root.
+ *   `data-value` (`"HH:MM"`), `data-view` (`"dial" | "input" | "scroll"`),
+ *   `data-field` (`"hour" | "minute"`) y `data-label-*` en la raíz.
+ *   El error opcional es `[data-m3-time-picker-error]`. Con
+ *   `[data-m3-time-scroll]`, `"input"` solo se activa si existe un bloque
+ *   `[data-m3-time-picker-view="input"]`; si no, se fuerza `"scroll"`.
  */
 
 /** Hora y minuto ya normalizados. */
@@ -35,7 +37,7 @@ export interface TimePickerLabels {
 export interface TimePickerOptions {
   /** Hora inicial `"HH:MM"` o `{ hours, minutes }`; gana a `data-value`. */
   value?: string | TimeParts;
-  /** Vista inicial; gana a `data-view`. */
+  /** Vista inicial; gana a `data-view` (con scroll exige bloque input). */
   view?: "dial" | "input" | "scroll";
   /** Campo activo inicial; gana a `data-field`. */
   field?: "hour" | "minute";
@@ -56,7 +58,7 @@ export interface TimePickerChangeDetail {
   period: "AM" | "PM";
   /** Hora en 24 h, `"HH:MM"`. */
   value: string;
-  /** Origen: `"dial"`, `"input"`, `"period"`, `"api"` o `"init"`. */
+  /** Origen: `"dial"`, `"input"`, `"period"`, `"scroll"` o `"api"`. */
   source: string;
   /** Elemento raíz del picker. */
   picker: Element;
@@ -76,7 +78,10 @@ export interface TimePickerController {
     value: string | TimeParts,
     options?: { source?: string; emit?: boolean },
   ): boolean;
-  /** Cambia de vista; `focus` mueve el foco al campo o número activo. */
+  /**
+   * Cambia de vista; `focus` mueve el foco al campo, número o lista activa.
+   * Con scroll y sin bloque input, `"input"` y `"dial"` fuerzan `"scroll"`.
+   */
   setView(view: "dial" | "input" | "scroll", options?: { focus?: boolean }): void;
   destroy(): boolean;
 }

@@ -116,10 +116,28 @@ test("el behavior conmuta scroll ⇄ input con etiqueta e icono propios", () => 
   assert.match(pickerTypes, /"toggle-scroll"\?: string/);
 });
 
-test("el behavior admite abrir en input cuando hay scroll montado", () => {
+test("el behavior solo abre en input si hay scroll y bloque input", () => {
+  assert.match(picker, /const hasInput = Boolean\(/);
   assert.match(
     picker,
-    /hasScroll\s*\?\s*\(options\.view \?\? root\.getAttribute\("data-view"\)\)\s*===\s*"input"\s*\?\s*"input"\s*:\s*"scroll"/s,
+    /hasScroll\s*\?\s*\(options\.view \?\? root\.getAttribute\("data-view"\)\)\s*===\s*"input"\s*&&\s*hasInput\s*\?\s*"input"\s*:\s*"scroll"/s,
+  );
+  assert.match(picker, /next === "input" && hasInput/);
+  assert.match(picker, /if \(hasScroll && !hasInput\) return;/);
+});
+
+test("el error cubre periodo y columna de scroll y forced-colors respeta Highlight", () => {
+  assert.match(
+    css,
+    /\.m3-time-picker__period\[data-invalid="true"\][\s\S]*?\.m3-time-picker__period-button\s*\{[^}]*outline:\s*2px solid var\(--md-sys-color-error\)/s,
+  );
+  assert.match(
+    css,
+    /\.m3-time-picker__scroll-field\.m3-time-picker__scroll-field\[data-invalid="true"\]/,
+  );
+  assert.match(
+    css,
+    /@media \(forced-colors: active\)\s*\{[\s\S]*?\.m3-time-picker__scroll-field:has\(\.m3-time-picker__scroll-list:focus-visible\):focus-within\s*\{[^}]*outline:\s*2px solid Highlight[^}]*outline-offset:\s*-2px/s,
   );
 });
 

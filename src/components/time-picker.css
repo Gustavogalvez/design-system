@@ -1,7 +1,8 @@
 /* ==========================================================================
    Time picker — Material 3 Expressive
-   Selector de hora con dos entradas conmutables: esfera de reloj (dial) y
-   campos de texto. Se usa acoplado (docked) en una página o dentro de un
+   Selector de hora con tres variantes: esfera (dial), campos de texto
+   (input) y columnas de desplazamiento (scroll, `time-scroll.js`), con toggle
+   dial/scroll ⇄ input. Se usa acoplado (docked) en una página o dentro de un
    diálogo modal con scrim.
 
    Geometría M3 Expressive (tokens y diagramas I19–I22):
@@ -19,6 +20,7 @@
      .m3-time-picker[data-m3-time-picker] > .m3-time-picker__header
                                           > .m3-time-picker__view--dial
                                           > .m3-time-picker__view--input
+                                          > .m3-time-picker__view--scroll
                                           > .m3-time-picker__actions
 
    Esfera sin SVG: cada número vive en un contenedor giratorio de 360° y se
@@ -101,7 +103,7 @@
 /* Acoplado: la misma superficie sin elección modal ni scrim. M3 no publica
    una elevación para docked; el kit lo dibuja sin sombra y sin borde. Se
    aplana y se separa con un contorno de 1 px *interior* (box-shadow inset)
-   para no pagar 2 px de caja: la tarjeta sigue midiendo 328. */
+   para no pagar 2 px de caja: la tarjeta sigue midiendo 304. */
 .m3-time-picker--docked {
   box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
 }
@@ -174,8 +176,8 @@
   justify-content: safe center;
 }
 
-/* Sin JavaScript la conmutación no existe: se muestran las dos entradas para
-   que la esfera y los campos sigan siendo usables. */
+/* Sin JavaScript la conmutación no existe: se muestran las vistas ocultas para
+   que esfera, campos y columnas sigan disponibles. */
 @media (scripting: none) {
   .m3-time-picker__view[hidden] {
     display: grid;
@@ -413,6 +415,25 @@
   cursor: not-allowed;
 }
 
+/* Estado de error del selector de periodo (M3 I17): atributo declarativo
+   data-invalid/aria-invalid en el grupo; contorno y texto de error. */
+.m3-time-picker__period[data-invalid="true"]
+  .m3-time-picker__period-button,
+.m3-time-picker__period[aria-invalid="true"]
+  .m3-time-picker__period-button {
+  outline: 2px solid var(--md-sys-color-error);
+  outline-offset: -2px;
+  color: var(--md-sys-color-error);
+}
+
+.m3-time-picker__period[data-invalid="true"]
+  .m3-time-picker__period-button[aria-pressed="true"],
+.m3-time-picker__period[aria-invalid="true"]
+  .m3-time-picker__period-button[aria-pressed="true"] {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+
 /* --- Esfera ----------------------------------------------------------------
    La rotación se multiplica por --m3-time-picker-dir (-1 en RTL) para
    espejar la esfera sin cambiar el markup. */
@@ -611,8 +632,8 @@
 
 .m3-time-picker__input {
   box-sizing: border-box;
-  /* El campo del kit mide 96 (66 a 320). El `1.3em` es la puerta de salida a
-     200 % de texto: dos dígitos en display-large ya no caben en 96 y el campo
+  /* El campo mide 100 (92 a 320). El `1.3em` es la puerta de salida a
+     200 % de texto: dos dígitos en display-large ya no caben en 100 y el campo
      acompaña en vez de recortarlos. */
   inline-size: max(var(--m3-time-picker-field-width), 1.3em);
   min-inline-size: max(var(--m3-time-picker-field-width), 1.45em);
@@ -719,10 +740,8 @@
   align-items: flex-start;
 }
 
-/* El separador mide lo mismo que el campo (24 × 72). El `min-block-size` de 80
-   de la esfera no debe ganar al `block-size` del kit: con el mínimo de 80 la
-   caja medía 24 × 80 y los dos puntos caían 4 px más abajo que la caja del
-   campo (y ~8 más que en el kit). */
+/* El separador mide lo mismo que el campo (16 × 120) en la vista de texto y
+   se alinea con las cajas, no con la etiqueta que va debajo. */
 .m3-time-picker__view--input .m3-time-picker__separator {
   align-self: flex-start;
   block-size: var(--m3-time-picker-field-height);
@@ -736,9 +755,9 @@
   align-items: center;
   gap: var(--space-2);
   min-inline-size: 0;
-  /* El icon button arranca a 12 del borde y su capa visible a 16, como el
-     `Actions padding-left 12` del kit. El margen negativo ensancha la fila sin
-     tocar el relleno lateral del contenedor; las acciones caen a 24 del fin. */
+  /* El icon button arranca a 12 del borde (padding del contenedor) y su capa
+     visible a 16; el margen compensa el inset para no duplicar el padding y
+     las acciones caen a 12 del fin. */
   margin-inline-start: calc(
     var(--m3-time-picker-action-inset) - var(--m3-time-picker-padding-inline)
   );
@@ -975,9 +994,9 @@
    cubre este <dialog>: repetirlo aquí duplicaba la regla. */
 
 /* --- 320 px y texto grande ------------------------------------------------
-   Por debajo de 400 la página ya come margen: el contenedor baja a 16 de
-   padding y la hora grande a display-medium para que los dos campos y el
-   periodo quepan sin desbordar. Decisión propia; M3 publica 24 fijos. */
+   Por debajo de 400 el padding sigue en 12 (Expressive); hora grande y
+   campos bajan a display-medium y los anchos a 92 para que selector y periodo
+   quepan sin desbordar. Decisión propia de adaptación web. */
 
 @media (width < 400px) {
   .m3-time-picker {
@@ -1041,8 +1060,8 @@
    y se añade borde para no depender solo del color. */
 
 @media (forced-colors: active) {
-  /* Contorno interior: el borde de 1 px de la base sumaba 2 px a la tarjeta
-     (330 × 522) y el kit mide 328 × 520. */
+  /* Contorno interior de 1 px con outline para no alterar la caja de la
+     tarjeta (304). */
   .m3-time-picker {
     border: 0;
     outline: 1px solid CanvasText;
@@ -1106,7 +1125,8 @@
     display: none;
   }
 
-  .m3-time-picker__scroll-field:focus-within {
+  .m3-time-picker__scroll-field:focus-within,
+  .m3-time-picker__scroll-field:has(.m3-time-picker__scroll-list:focus-visible):focus-within {
     outline: 2px solid Highlight;
     outline-offset: -2px;
     box-shadow: none;
@@ -1276,6 +1296,22 @@
   cursor: not-allowed;
 }
 
+/* Error en columna de scroll: atributo data-invalid/aria-invalid en el campo.
+   Se repite la clase para igualar la especificidad del anillo de foco. */
+.m3-time-picker__scroll-field.m3-time-picker__scroll-field[data-invalid="true"],
+.m3-time-picker__scroll-field.m3-time-picker__scroll-field[aria-invalid="true"] {
+  outline: 2px solid var(--md-sys-color-error);
+  outline-offset: -2px;
+}
+
+.m3-time-picker__scroll-field[data-invalid="true"]
+  .m3-time-picker__scroll-option[aria-selected="true"],
+.m3-time-picker__scroll-field[aria-invalid="true"]
+  .m3-time-picker__scroll-option[aria-selected="true"],
+.m3-time-picker__scroll-option[aria-invalid="true"] {
+  color: var(--md-sys-color-error);
+}
+
 .m3-time-picker__scroll-option {
   display: grid;
   place-items: center;
@@ -1342,9 +1378,7 @@
  * `VibrantTimePickerDialog`: contenedor `surface-container` (en vez de
  * `surface-container-high`), padding de 12 y acciones arriba. La esfera usa
  * `surface-container-lowest` y el campo seleccionado el mismo fondo con texto
- * `primary`. La variante scrollable (pager de 52 dp) no se implementa en este
- * paquete: requiere sincronizar el índice y el bucle con JS; queda documentada
- * como límite. */
+ * `primary`. La vista scroll usa la misma pila con `time-scroll.js`. */
 .m3-time-picker--vibrant {
   --m3-time-picker-padding-inline: var(--space-3);
   --m3-time-picker-padding-block: var(--space-3);

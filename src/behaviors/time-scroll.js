@@ -1,37 +1,15 @@
 /**
- * Time scroll — columnas de hora y minuto para `.m3-time-picker--scroll`.
+ * Time scroll `.m3-time-picker--scroll`: columnas de hora y minuto con
+ * scroll-snap (campo 100×148, ítem 52 dp visible con inactivos de 48). Genera
+ * opciones desde `data-min`/`data-max` de cada `[data-m3-time-scroll-field]`,
+ * mantiene listbox/aria-selected/activedescendant, teclado, estado disabled
+ * (`aria-disabled`/`data-disabled`) y proyecto suave con reduced-motion.
+ * El periodo AM/PM lo gestiona el time picker.
  *
- * M3 Expressive publica `TimeScroll` como un pager vertical de 52 dp por
- * ítem dentro de un campo de 120 dp. En web se implementa con scroll-snap
- * nativo y un controlador que mantiene `aria-selected`, el valor del picker
- * y el foco de teclado. No dibuja el periodo AM/PM: lo gestiona el behavior
- * del time picker, que combina la hora de 12 h con su periodo.
- *
- * Contrato de markup:
- *   <div class="m3-time-picker__scroll" data-m3-time-scroll>
- *     <div class="m3-time-picker__scroll-field"
- *          data-m3-time-scroll-field="hour"
- *          data-min="1" data-max="12" data-label="Hora">
- *       <div class="m3-time-picker__scroll-list"
- *            data-m3-time-scroll-list role="listbox" tabindex="0"></div>
- *     </div>
- *     <span class="m3-time-picker__scroll-separator">:</span>
- *     <div ... minute ...></div>
- *     <div class="m3-time-picker__period" role="group">…</div>
- *   </div>
- *
- * Las opciones se generan desde `data-min`/`data-max`; el campo es un listbox
- * con `aria-activedescendant`. API:
- *   initTimeScroll(root, { hours, minutes, onChange }) →
- *     { setTime, refresh, destroy, get hour, get minute }
- *
- * Evento: `time-scroll-change` en la raíz, burbujea.
- *   detail = { hour, minute, root }
- *
- * Sin este módulo las columnas quedan vacías: genera opciones, sincroniza el
- * valor y mantiene el estado accesible. Si la raíz arranca oculta (por
- * ejemplo, un diálogo cerrado), llama a `refresh()` al mostrarla; el time
- * picker ya lo hace con un `ResizeObserver`.
+ * API: initTimeScroll(root, { hours, minutes, labels, onChange }) →
+ * { hour, minute, setTime, refresh, destroy }. Emite `time-scroll-change`
+ * burbujeante con { hour, minute, root }. Si la raíz arranca oculta, llamar a
+ * refresh() al mostrarla.
  */
 
 const REGISTRY = new WeakMap();
@@ -39,22 +17,12 @@ const SLOT = 52;
 
 let uid = 0;
 
-/**
- * Índice de una opción dentro de su columna.
- * @param {number} value
- * @param {number} min
- * @returns {number}
- */
+/** Índice de `value` dentro de una columna que empieza en `min`. */
 export function scrollIndex(value, min) {
   return Math.max(0, Math.trunc(value) - Math.trunc(min));
 }
 
-/**
- * Valor de una opción a partir de su índice.
- * @param {number} index
- * @param {number} min
- * @returns {number}
- */
+/** Valor de una opción a partir de su índice y el mínimo de columna. */
 export function scrollValue(index, min) {
   return Math.trunc(min) + Math.trunc(index);
 }
@@ -139,11 +107,7 @@ function buildField(doc, baseId, field, labels = {}) {
   };
 }
 
-/**
- * Conecta las columnas de un time picker scroll.
- * @param {Element} root
- * @param {{ hours?: number, minutes?: number, onChange?: (detail: { hour: number, minute: number }) => void }} [options]
- */
+/** Conecta las columnas de un time picker scroll; idempotente por raíz. */
 export function initTimeScroll(root, options = {}) {
   if (!root || typeof root.querySelector !== "function") {
     throw new TypeError("initTimeScroll: se esperaba un elemento raíz");
@@ -234,7 +198,6 @@ export function initTimeScroll(root, options = {}) {
   function select(field, value) {
     if (field.disabled) return;
     clearTimeout(field.timer);
-    // La columna activa no se "asienta": su animación la reemplaza la nueva.
     for (const other of fields) {
       if (other !== field) settle(other);
     }
@@ -292,8 +255,7 @@ export function initTimeScroll(root, options = {}) {
       ) {
         return;
       }
-      // Si el usuario acaba de desplazar con la rueda y aún no ha asentado,
-      // la posición manda: se compromete antes de calcular el paso.
+      // Si viene de rueda/scroll sin asentar, la posición manda.
       if (!field.syncing) {
         clearTimeout(field.timer);
         commit(field);
@@ -303,7 +265,6 @@ export function initTimeScroll(root, options = {}) {
       switch (event.key) {
         case "Enter":
         case " ":
-          // M3: Espacio o Enter activa el campo y confirma la opción activa.
           event.preventDefault();
           select(field, field.value);
           return;
