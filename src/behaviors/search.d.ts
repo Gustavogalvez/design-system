@@ -7,12 +7,17 @@
  *
  * Atributos leídos del DOM:
  *   `data-m3-search-modal="false"` en la vista, `data-m3-search-open="<id>"`
- *   en los disparadores.
+ *   en los disparadores, `data-m3-search-status` para una región de anuncio
+ *   propia y `data-m3-search-announce="false"` para desactivar el anuncio.
  */
 
 export interface SearchOptions {
   /** Fuerza el modo modal. Por defecto se deduce del `<dialog>`/`aria-modal`. */
   modal?: boolean;
+  /** Anuncia cambios de resultados en una región `role="status"`. Por defecto `true`. */
+  announce?: boolean;
+  /** Mensaje propio para la región de resultados (`N` elementos visibles). */
+  statusMessage?: (count: number) => string;
 }
 
 export interface SearchCloseOptions {
@@ -52,6 +57,9 @@ export interface SearchClearDetail {
   form: HTMLFormElement;
   value: "";
 }
+
+/** Mensaje por defecto de la región viva de resultados. */
+export function searchStatusMessage(count: number): string;
 
 /**
  * Conecta una vista de búsqueda (o su contenedor). Si el ámbito solo tiene

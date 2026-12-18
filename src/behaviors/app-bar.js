@@ -1,32 +1,14 @@
 /**
  * App bar — colapso flexible por scroll (ESM, sin dependencias).
  *
- * El CSS describe las alturas y el crossfade; este módulo mide el scroll y
- * escribe dos variables en la raíz:
+ * Escribe en la raíz `--m3-app-bar-collapse` (0…1) y
+ * `--m3-app-bar-title-alpha`; el CSS deriva altura, padding, gap y opacidades.
+ * Sin el módulo la barra queda expandida. El contenedor de scroll sale de
+ * `options.scrollContainer`, `[data-m3-app-bar-scroll]`, el ancestro con
+ * overflow o `window`. En barras sin `--collapse` solo sincroniza `--scrolled`;
+ * con `--collapse` mantiene small al subir hasta volver arriba (pestillo M3).
  *
- *   --m3-app-bar-collapse       0 (expandida) … 1 (colapsada)
- *   --m3-app-bar-title-alpha    opacidad de la copia colapsada del título
- *
- * La altura, el padding, el gap y las opacidades se derivan de esas variables
- * en `app-bar.css`. Sin este módulo la barra queda expandida (el CSS solo
- * aplica el colapso a `.m3-app-bar--collapse` y el valor por defecto es 0).
- *
- * Contrato:
- *
- *   <header class="m3-app-bar m3-app-bar--medium-flexible
- *                  m3-app-bar--collapse" data-m3-app-bar>
- *     …
- *     <div class="m3-app-bar__title-group m3-app-bar__title-group--expanded">…</div>
- *     <div class="m3-app-bar__title-group m3-app-bar__title-group--collapsed"
- *          aria-hidden="true"><h2 class="m3-app-bar__title">…</h2></div>
- *   </header>
- *
- * El contenedor de scroll se toma de `options.scrollContainer`, de
- * `[data-m3-app-bar-scroll]` o del ancestro con overflow; si no hay, `window`.
- *
- * API:
- *   initAppBar(root, options) → controlador
- *   initAllAppBars(scope)     → controladores de [data-m3-app-bar]
+ * API: `initAppBar(root, options)`, `initAllAppBars(scope)`.
  */
 
 const ROOT_SELECTOR = "[data-m3-app-bar], .m3-app-bar--collapse";
@@ -79,6 +61,23 @@ export function collapseFraction(
   const limit = Math.max(0, expandedHeight - collapsedHeight);
   if (limit === 0) return 0;
   return clamp01(scrollTop / limit);
+}
+
+/** Estado de colapso con pestillo: small al subir hasta llegar arriba. */
+export function nextCollapseState(
+  scrollTop,
+  expandedHeight,
+  collapsedHeight = COLLAPSED_HEIGHT,
+  latched = false,
+) {
+  if (latched) {
+    if (scrollTop <= 0.5) return { fraction: 0, latched: false };
+    return { fraction: 1, latched: true };
+  }
+  const fraction = collapseFraction(scrollTop, expandedHeight, collapsedHeight);
+  return fraction >= 1
+    ? { fraction: 1, latched: true }
+    : { fraction, latched: false };
 }
 
 function bezierCoordinate(t, p1, p2) {
@@ -197,13 +196,34 @@ export function initAppBar(root, options = {}) {
     markedContainer ??
     nearestScrollable(element) ??
     null;
-  /* El cambio de altura mueve el scroll del contenedor (scroll anchoring) y
-   * ese eco cancelaba el snap en bucle. Se desactiva el anclaje mientras el
-   * behavior controla la barra y se restaura al destruir. */
+
+  /* Sin colapso: solo sincroniza `--scrolled` con el scroll. */
+  if (!element.classList.contains("m3-app-bar--collapse")) {
+    const initialScrolled = element.classList.contains("m3-app-bar--scrolled");
+    const syncScrolled = () => {
+      element.classList.toggle(
+        "m3-app-bar--scrolled",
+        readScroll(scrollContainer) > 0,
+      );
+    };
+    const source = scrollContainer ?? window;
+    source.addEventListener("scroll", syncScrolled, { passive: true });
+    syncScrolled();
+    const controller = {
+      element,
+      destroy() {
+        source.removeEventListener("scroll", syncScrolled);
+        element.classList.toggle("m3-app-bar--scrolled", initialScrolled);
+        INSTANCES.delete(element);
+      },
+    };
+    INSTANCES.set(element, controller);
+    return controller;
+  }
+
+  /* Evita el eco de scroll anchoring al cambiar la altura. */
   acquireAnchor(scrollContainer);
-  /* Se mide con la barra expandida y `block-size:auto`: el token no cubre
-     subtítulos ni títulos que envuelven, y si la página carga ya desplazada el
-     alto actual sería el colapsado. */
+  /* Se mide expandida y con `block-size:auto` (subtítulos/títulos que envuelven). */
   function measureExpanded() {
     element.setAttribute("data-m3-app-bar-measuring", "");
     element.style.setProperty("--m3-app-bar-collapse", "0");
@@ -232,6 +252,7 @@ export function initAppBar(root, options = {}) {
   let frame = 0;
   let settleTimer = 0;
   let snapping = false;
+  let latched = false;
   let ignoreScrollUntil = 0;
   let measureObserver = null;
 
@@ -258,7 +279,14 @@ export function initAppBar(root, options = {}) {
       frame = 0;
       snapping = false;
     }
-    apply(collapseFraction(readScroll(scrollContainer), limitSource));
+    const next = nextCollapseState(
+      readScroll(scrollContainer),
+      limitSource,
+      COLLAPSED_HEIGHT,
+      latched,
+    );
+    latched = next.latched;
+    apply(next.fraction);
     clearTimeout(settleTimer);
     settleTimer = window.setTimeout(settle, SETTLE_DELAY);
   }
@@ -269,11 +297,13 @@ export function initAppBar(root, options = {}) {
       /* El cambio de altura puede mover el scroll; se ignora ese eco para no
          reexpandir la barra inmediatamente. */
       ignoreScrollUntil = performance.now() + 300;
+      latched = settleTarget(current) === 1;
       apply(settleTarget(current));
       return;
     }
     const from = current;
     const target = settleTarget(current);
+    if (target === 1) latched = true;
     const start = performance.now();
     snapping = true;
 

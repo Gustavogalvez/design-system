@@ -30,9 +30,11 @@
   --m3-app-bar-icon-space: 0px; /* IconButtonSpace 0.0.dp */
   --m3-app-bar-avatar-size: 32px; /* AvatarSize 32.0.dp */
   --m3-app-bar-elevation: var(--md-sys-elevation-level-0); /* ContainerElevation Level0 */
-  /* La tabla de tokens de la app bar fija ContainerElevation 0 y
-     OnScrollContainerElevation 2; el estado desplazado usa ese nivel. */
-  --m3-app-bar-scrolled-elevation: var(--md-sys-elevation-level-2);
+  /* La tabla de tokens publica OnScrollContainerElevation 2; la guía
+     Expressive pide separar solo con color y sin sombra. Se sigue la guía
+     visual por defecto y el token queda como override del consumidor
+     (`--m3-app-bar-scrolled-elevation: var(--md-sys-elevation-level-2)`). */
+  --m3-app-bar-scrolled-elevation: var(--md-sys-elevation-level-0);
   --m3-app-bar-padding-block: var(--space-2); /* 8 arriba y abajo (small) */
   /* El kit reparte medium/large en 8 arriba + 48 de fila + 8 de separación +
      texto + 12 abajo. Publica la altura total, no el reparto: estas son las
@@ -85,17 +87,34 @@
 
 /* --- Variantes -----------------------------------------------------------
    small es el valor por defecto del bloque base; se declara igualmente para
-   que el markup sea explícito. medium y large llevan el mismo alto y la misma
-   tipografía que el Medium y el Large del kit; medium-flexible y large-flexible
-   son sus alias con subtítulo, que crece el contenedor (136 / 152). */
+   que el markup sea explícito. Las baseline medium y large conservan su
+   tipografía propia (headline-small / headline-medium) y su reparto vertical:
+   fila de 48, título abajo y padding inferior de 24 / 28. Las flexibles usan
+   headline-medium / display-small y sus alturas con subtítulo (136 / 152). */
 
 .m3-app-bar--small {
   --m3-app-bar-height: 64px; /* AppBarSmall ContainerHeight 64.0.dp */
 }
 
-.m3-app-bar--medium,
-.m3-app-bar--medium-flexible {
+/* Medium baseline (112): 8 arriba + 48 de fila + 32 de headline-small + 24
+   abajo. El glifo queda a 20 del borde superior (4 de capa + 8 de glifo). */
+.m3-app-bar--medium {
   --m3-app-bar-height: 112px; /* AppBarMedium ContainerHeight 112.0.dp */
+  --m3-app-bar-padding-block-end: var(--space-5); /* 24 abajo */
+  --m3-app-bar-row-gap: 0px; /* el título arranca al terminar la fila */
+  --m3-app-bar-title-size: var(--md-sys-typescale-headline-small-size);
+  --m3-app-bar-title-line: var(--md-sys-typescale-headline-small-line);
+  --m3-app-bar-title-tracking: var(--md-sys-typescale-headline-small-tracking);
+  --m3-app-bar-title-weight: var(--md-sys-typescale-headline-small-weight);
+  --m3-app-bar-subtitle-size: var(--md-sys-typescale-label-large-size);
+  --m3-app-bar-subtitle-line: var(--md-sys-typescale-label-large-line);
+  --m3-app-bar-subtitle-tracking: var(--md-sys-typescale-label-large-tracking);
+  --m3-app-bar-subtitle-weight: var(--md-sys-typescale-label-large-weight);
+  --m3-app-bar-title-gap: var(--space-1);
+}
+
+.m3-app-bar--medium-flexible {
+  --m3-app-bar-height: 112px; /* AppBarMediumFlexible ContainerHeight 112.0.dp */
   --m3-app-bar-height-subtitle: 136px; /* with-subtitle 136.0.dp */
   --m3-app-bar-title-size: var(--md-sys-typescale-headline-medium-size);
   --m3-app-bar-title-line: var(--md-sys-typescale-headline-medium-line);
@@ -108,9 +127,26 @@
   --m3-app-bar-title-gap: var(--space-1); /* 4 entre titular y subtítulo */
 }
 
-.m3-app-bar--large,
+/* Large baseline: 8 arriba + 48 de fila + 32 de separación + 36 de
+   headline-medium + 28 abajo = 152. */
+.m3-app-bar--large {
+  --m3-app-bar-height: 152px;
+  --m3-app-bar-padding-block-end: calc(var(--space-5) + var(--space-1)); /* 28 abajo */
+  --m3-app-bar-row-gap: var(--space-6); /* 32 entre fila y título */
+  --m3-app-bar-title-size: var(--md-sys-typescale-headline-medium-size);
+  --m3-app-bar-title-line: var(--md-sys-typescale-headline-medium-line);
+  --m3-app-bar-title-tracking: var(--md-sys-typescale-headline-medium-tracking);
+  --m3-app-bar-title-weight: var(--md-sys-typescale-headline-medium-weight);
+  --m3-app-bar-subtitle-family: var(--md-ref-typeface-plain);
+  --m3-app-bar-subtitle-size: var(--md-sys-typescale-title-medium-size);
+  --m3-app-bar-subtitle-line: var(--md-sys-typescale-title-medium-line);
+  --m3-app-bar-subtitle-tracking: var(--md-sys-typescale-title-medium-tracking);
+  --m3-app-bar-subtitle-weight: var(--md-sys-typescale-title-medium-weight);
+  --m3-app-bar-title-gap: var(--space-2);
+}
+
 .m3-app-bar--large-flexible {
-  --m3-app-bar-height: 120px; /* AppBarLarge ContainerHeight 120.0.dp */
+  --m3-app-bar-height: 120px; /* AppBarLargeFlexible ContainerHeight 120.0.dp */
   --m3-app-bar-height-subtitle: 152px; /* with-subtitle 152.0.dp */
   --m3-app-bar-title-size: var(--md-sys-typescale-display-small-size);
   --m3-app-bar-title-line: var(--md-sys-typescale-display-small-line);
@@ -133,6 +169,15 @@
  * eleva es la app bar. */
 .m3-app-bar--with-search {
   --m3-app-bar-height: 64px;
+  /* La búsqueda llena el 100 % del hueco entre líder y acciones hasta 312;
+     a partir de ahí crece solo a la mitad del espacio (hasta 720). */
+  --m3-app-bar-search-min-inline-size: 312px;
+  --m3-app-bar-search-ratio: 50%;
+  /* Roles M3 de search app bar: contenedor surface-container en reposo; con
+     el app bar desplazado (surface-container) la búsqueda sube a
+     surface-container-highest para seguir separada. */
+  --m3-app-bar-search-container: var(--md-sys-color-surface-container);
+  --m3-app-bar-search-container-scrolled: var(--md-sys-color-surface-container-highest);
 
   grid-template-areas: "leading search actions";
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -151,8 +196,19 @@
 
 .m3-app-bar--with-search .m3-search {
   min-inline-size: 0;
+  inline-size: min(
+    100%,
+    max(var(--m3-app-bar-search-min-inline-size), var(--m3-app-bar-search-ratio)),
+    var(--m3-search-max-inline-size)
+  );
   max-inline-size: var(--m3-search-max-inline-size);
+  background-color: var(--m3-app-bar-search-container);
   box-shadow: none;
+  transition: background-color var(--md-sys-motion-effects-default);
+}
+
+.m3-app-bar--with-search.m3-app-bar--scrolled .m3-search {
+  background-color: var(--m3-app-bar-search-container-scrolled);
 }
 
 /* --- Medium y large: dos filas -------------------------------------------
@@ -276,6 +332,13 @@
   min-inline-size: 0;
 }
 
+/* Token común de M3: el icon button líder es on-surface; las acciones del
+   borde final son on-surface-variant. La alternancia (primary) y las
+   variantes filled/tonal se declaran después y ganan por orden. */
+.m3-app-bar__leading .m3-app-bar__icon-button {
+  color: var(--md-sys-color-on-surface);
+}
+
 .m3-app-bar__actions {
   grid-area: actions;
   display: flex;
@@ -296,12 +359,17 @@
    seleccionar, FILL del glifo y deshabilitado al 38 %. */
 
 .m3-app-bar__icon-button {
+  /* Caja (target) 48 y capa visible 40; `--wide` ensancha ambas a 52 × 40. */
+  --m3-app-bar-button-inline-size: var(--m3-app-bar-icon-button-size);
+  --m3-app-bar-button-layer-inline-size: var(--m3-app-bar-state-layer-size);
+
   position: relative;
   isolation: isolate;
   display: inline-grid;
   place-items: center;
   flex: none;
-  inline-size: var(--m3-app-bar-icon-button-size); /* target 48 */
+  box-sizing: border-box;
+  inline-size: var(--m3-app-bar-button-inline-size); /* target 48 */
   block-size: var(--m3-app-bar-icon-button-size);
   padding: 0;
   border: 0;
@@ -331,16 +399,31 @@
 .m3-app-bar__icon-button::before {
   content: "";
   position: absolute;
-  z-index: -1; /* sobre el fondo del botón, bajo el icono */
+  z-index: -1; /* sobre la capa de relleno, bajo el icono */
   inset: 0;
   margin: auto;
-  inline-size: var(--m3-app-bar-state-layer-size);
+  inline-size: var(--m3-app-bar-button-layer-inline-size);
   block-size: var(--m3-app-bar-state-layer-size);
   border-radius: inherit;
   background: currentColor;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--md-sys-motion-effects-fast);
+}
+
+/* Relleno opcional (filled/tonal): misma caja visible de 40 (o 52 × 40 en
+   wide) que la capa de estado, bajo ella. */
+.m3-app-bar__icon-button::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  margin: auto;
+  inline-size: var(--m3-app-bar-button-layer-inline-size);
+  block-size: var(--m3-app-bar-state-layer-size);
+  border-radius: inherit;
+  background: transparent;
+  pointer-events: none;
 }
 
 @media (hover: hover) {
@@ -381,6 +464,56 @@
 .m3-app-bar__icon-button[aria-pressed="true"] {
   border-radius: var(--m3-app-bar-selected-shape);
   color: var(--md-sys-color-primary); /* standard, seleccionado */
+}
+
+/* --- Variantes filled / tonal / wide (opt-in) -----------------------------
+   M3 permite sustituir las acciones finales por UN icon button filled o tonal
+   (no varios en la misma barra), en tamaño normal o wide. Replica los roles
+   de `.m3-icon-button` y conserva target de 48 (52 en wide) y una sola capa de
+   estado sobre el relleno. El ancho de 52 × 40 viene del kit del icon button. */
+.m3-app-bar__icon-button--wide {
+  --m3-app-bar-button-inline-size: 52px;
+  --m3-app-bar-button-layer-inline-size: 52px;
+}
+
+.m3-app-bar__icon-button.m3-app-bar__icon-button--filled {
+  color: var(--md-sys-color-on-primary);
+}
+
+.m3-app-bar__icon-button--filled::after {
+  background: var(--md-sys-color-primary);
+}
+
+.m3-app-bar__icon-button--filled[aria-pressed="false"] {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-app-bar__icon-button--filled[aria-pressed="false"]::after {
+  background: var(--md-sys-color-surface-container);
+}
+
+.m3-app-bar__icon-button.m3-app-bar__icon-button--filled[aria-pressed="true"] {
+  color: var(--md-sys-color-on-primary);
+}
+
+.m3-app-bar__icon-button--filled[aria-pressed="true"]::after {
+  background: var(--md-sys-color-primary);
+}
+
+.m3-app-bar__icon-button.m3-app-bar__icon-button--tonal {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-app-bar__icon-button--tonal::after {
+  background: var(--md-sys-color-secondary-container);
+}
+
+.m3-app-bar__icon-button.m3-app-bar__icon-button--tonal[aria-pressed="true"] {
+  color: var(--md-sys-color-on-secondary);
+}
+
+.m3-app-bar__icon-button--tonal[aria-pressed="true"]::after {
+  background: var(--md-sys-color-secondary);
 }
 
 /* El relleno de las acciones simples va aquí y no se hereda de `.m3-icon-button`
@@ -512,8 +645,10 @@
    listener o módulo de comportamiento añade `--scrolled`, porque el CSS no
    puede detectarlo. La transición es effects default (230 ms spring; 200 ms de fallback): color y sombra
    sin rebote, y sin `all`, para no arrastrar la altura.
-   El kit (variante On-scroll) cambia color y sombra; el nivel por defecto es 2
-   (OnScrollContainerElevation), sobrescribible por token. */
+   El kit (variante On-scroll) publica sombra y nivel 2
+   (OnScrollContainerElevation); la guía Expressive pide separar solo con color,
+   así que el nivel por defecto es 0 y el consumidor puede sobrescribirlo con
+   `--m3-app-bar-scrolled-elevation: var(--md-sys-elevation-level-2)`. */
 
 .m3-app-bar--scrolled {
   background-color: var(--md-sys-color-surface-container);
@@ -537,6 +672,7 @@
   .m3-app-bar,
   .m3-app-bar__icon-button,
   .m3-app-bar__icon-button::before,
+  .m3-app-bar--with-search .m3-search,
   .m3-app-bar__icon-button .m3-icon {
     transition: none;
   }
@@ -565,6 +701,16 @@
 
   .m3-app-bar__icon-button {
     color: ButtonText;
+  }
+
+  .m3-app-bar__icon-button.m3-app-bar__icon-button--filled,
+  .m3-app-bar__icon-button.m3-app-bar__icon-button--tonal {
+    color: ButtonText;
+  }
+
+  .m3-app-bar__icon-button--filled::after,
+  .m3-app-bar__icon-button--tonal::after {
+    background: ButtonFace;
   }
 
   /* El relleno del glifo sigue siendo la señal principal; el color Highlight
