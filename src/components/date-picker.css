@@ -253,15 +253,11 @@
 }
 
 /* --- Selector de mes y año ------------------------------------------------
-   Dos zonas: el periodo en el borde de inicio y las flechas juntas en el de
-   fin, que es como dibuja el kit su fila de selección (360 × 56, 16 al inicio
-   y 12 al fin, con los dos icon buttons de 48 pegados). M3 usa menu buttons
-   para mes y año; aquí no hay menús (ver límites en el doc), así que el
-   periodo es texto y las flechas son el selector. El texto del periodo
-   comparte el eje de 16 de la cabecera y de la rejilla.
-   El orden del DOM sigue siendo anterior → periodo → siguiente, así que el
-   tabulador entra por la flecha de la izquierda y sale por la de la derecha,
-   igual que el orden visual.
+   El periodo se convierte en dos menu buttons (mes y año) en el borde de
+   inicio, seguidos de las flechas anterior/siguiente en el de fin, como en la
+   fila de selección del kit (360 × 56). El periodo original queda como región
+   viva oculta para anunciar el mes. El orden del DOM conserva anterior →
+   mes → año → siguiente; el tabulador los recorre en ese orden.
    ------------------------------------------------------------------------- */
 
 .m3-date-picker__toolbar {
@@ -423,8 +419,8 @@
   justify-content: center;
   gap: var(--space-1);
   flex: 0 1 auto;
-  min-inline-size: 0;
-  min-block-size: var(--m3-date-picker-date-size);
+  min-inline-size: var(--m3-date-picker-target);
+  min-block-size: var(--m3-date-picker-target);
   padding-inline: var(--space-2);
   border: 0;
   border-radius: min(var(--md-sys-shape-corner-full), 20px);
@@ -448,7 +444,10 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0;
+  inset: calc(
+      (var(--m3-date-picker-target) - var(--m3-date-picker-date-size)) / 2
+    )
+    0;
   border-radius: inherit;
   background: currentColor;
   opacity: 0;
@@ -1129,7 +1128,7 @@
   opacity: 1;
 }
 
-/* --- Modal ---------------------------------------------------------------
+.m3-date-picker__hint,
 .m3-date-picker__error {
   min-inline-size: 0;
   margin: 0;
@@ -1270,10 +1269,10 @@ dialog.m3-date-picker-modal:not([open]) {
 }
 
 .m3-date-picker-modal--fullscreen .m3-date-picker--modal {
-  inline-size: 100vw;
-  max-inline-size: 100vw;
-  block-size: 100dvh;
-  max-block-size: 100dvh;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: 100%;
+  max-block-size: 100%;
   border-radius: 0;
   box-shadow: none;
 }
@@ -1296,10 +1295,10 @@ dialog.m3-date-picker-modal:not([open]) {
   }
 
   dialog.m3-date-picker-modal .m3-date-picker--modal {
-    inline-size: 100vw;
-    max-inline-size: 100vw;
-    block-size: 100dvh;
-    max-block-size: 100dvh;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: 100%;
+    max-block-size: 100%;
     border-radius: 0;
     box-shadow: none;
   }
@@ -1442,6 +1441,13 @@ dialog.m3-date-picker-modal:not([open]) {
   .m3-date-picker__day:focus-visible,
   .m3-date-picker__action:focus-visible {
     outline-color: Highlight;
+  }
+
+  .m3-date-picker__selector:focus-visible,
+  .m3-date-picker__header-action:focus-visible,
+  .m3-date-picker__menu-item:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
   }
 
   .m3-date-picker__nav:disabled,

@@ -114,6 +114,26 @@ export class DatePicker {
 /** Orden de día/mes/año que usa el locale (p. ej. `dmy` para `es`). */
 export function dateOrderForLocale(locale?: string): DateOrder;
 
+export interface DatePickerStrings {
+  month: string;
+  year: string;
+  format: string;
+  date: string;
+  edit: string;
+  calendar: string;
+  invalid: string;
+  noDate: string;
+}
+
+/** Textos del picker resueltos para el idioma del locale. */
+export function datePickerStrings(locale?: string): DatePickerStrings;
+
+/** Patrón visible de la entrada manual (`dd/mm/aaaa`, `mm/dd/yyyy`…). */
+export function dateInputPattern(locale?: string, order?: DateOrder): string;
+
+/** Milisegundos hasta la próxima medianoche local (para refrescar “hoy”). */
+export function msUntilNextDay(now?: Date): number;
+
 /** Formatea una fecha como texto numérico localizado. */
 export function formatDateInput(
   date: Date,

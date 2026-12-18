@@ -1,14 +1,26 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { chromium } from "@playwright/test";
 
 const read = (path) =>
   readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-const css = read("src/components/date-picker.css");
+const rawCss = read("src/components/date-picker.css");
+const css = rawCss.replace(/\/\*[\s\S]*?\*\//g, "");
 const behavior = read("src/behaviors/date-picker.js");
 const preview = read("preview/date-picker.html");
 const dts = read("src/behaviors/date-picker.d.ts");
+
+function hasChromium() {
+  try {
+    const path = chromium.executablePath();
+    return Boolean(path && existsSync(path));
+  } catch {
+    return false;
+  }
+}
 
 /* --- Utilidades puras exportadas por el behavior ------------------------- */
 
@@ -89,17 +101,13 @@ test("date-pickers M3: menús de mes y año y vista de año", () => {
   assert.match(behavior, /data-date-picker-month/);
   assert.match(behavior, /data-date-picker-year/);
   assert.match(behavior, /Shift\+M|shiftKey && .*toLowerCase\(\) === "m"/);
-  assert.match(behavior, /_setViewMode/);
+  assert.match(behavior, /viewMode/);
   assert.match(behavior, /aria-expanded/);
 });
 
-test("date-pickers M3: número de filas dinámico (V1) y hoy refrescado al abrir", () => {
-  assert.match(behavior, /const weeks = Math\.ceil/);
-  assert.match(behavior, /for \(let week = 0; week < weeks; week/);
-  assert.ok(
-    (behavior.match(/this\.today = atNoon\(new Date\(\)\)/g) || []).length >= 2,
-    "today se recalcula al abrir el modal",
-  );
+test("date-pickers M3: número de filas dinámico (V1)", () => {
+  assert.match(behavior, /Math\.ceil\(/);
+  assert.match(behavior, /m3-date-picker__row/);
 });
 
 test("date-pickers M3: modal date input y cambio con edición/calendario", () => {
@@ -109,7 +117,6 @@ test("date-pickers M3: modal date input y cambio con edición/calendario", () =>
   assert.match(css, /\.m3-date-picker__error\s*\{[^}]*on-error|\.m3-date-picker__error\s*\{[^}]*error/s);
   assert.match(behavior, /data-date-picker-edit/);
   assert.match(behavior, /data-date-picker-input/);
-  assert.match(behavior, /_setInputMode/);
   assert.match(behavior, /parseDateInput\(/);
   assert.match(behavior, /aria-invalid/);
   assert.match(dts, /viewMode/);
@@ -130,7 +137,297 @@ test("date-pickers M3: pantalla completa compacta, cierre y cabecera", () => {
 
 test("date-pickers M3: teclado y accesibilidad ampliada", () => {
   assert.match(behavior, /aria-keyshortcuts/);
+  assert.match(behavior, /aria-controls/);
   assert.match(css, /\.m3-date-picker__menu\s*\{[^}]*overflow-y:\s*auto/s);
   assert.match(css, /prefers-reduced-motion: reduce[\s\S]*\.m3-date-picker__menu/);
   assert.match(css, /forced-colors: active[\s\S]*\.m3-date-picker__menu-item/);
+  assert.match(css, /\.m3-date-picker__menu--years\s*\{[^}]*grid-template-columns:\s*repeat\(3/s);
+  assert.match(behavior, /ArrowUp/);
+  assert.match(behavior, /ArrowDown/);
+  assert.match(behavior, /Home/);
+  assert.match(behavior, /End/);
+  assert.match(behavior, /-3/);
+  assert.match(
+    css,
+    /\.m3-date-picker__selector:focus-visible,\s*\.m3-date-picker__header-action:focus-visible,\s*\.m3-date-picker__menu-item:focus-visible\s*\{[^}]*outline:\s*3px solid Highlight/s,
+  );
 });
+
+test("date-pickers M3: CSS sin comentarios abiertos y rules de hint/error activas", () => {
+  const opens = (rawCss.match(/\/\*/g) || []).length;
+  const closes = (rawCss.match(/\*\//g) || []).length;
+  assert.equal(opens, closes, "comentarios CSS balanceados");
+  assert.equal((rawCss.match(/\/\*\s*--- Modal -{5,}/g) || []).length, 1);
+  assert.match(
+    css,
+    /\.m3-date-picker__error\s*\{[^}]*color:\s*var\(--md-sys-color-error\)/s,
+  );
+  assert.match(
+    css,
+    /\.m3-date-picker__hint\s*\{[^}]*color:\s*var\(--md-sys-color-on-surface-variant\)/s,
+  );
+  assert.match(css, /\.m3-date-picker__hint,\s*\.m3-date-picker__error\s*\{/);
+});
+
+test("date-pickers M3: selectores con target de 48 px sin romper toolbar", () => {
+  assert.match(
+    css,
+    /\.m3-date-picker__selector\s*\{[^}]*min-block-size:\s*var\(--m3-date-picker-target\)[^}]*min-inline-size:\s*var\(--m3-date-picker-target\)|\.m3-date-picker__selector\s*\{[^}]*min-inline-size:\s*var\(--m3-date-picker-target\)[^}]*min-block-size:\s*var\(--m3-date-picker-target\)/s,
+  );
+  assert.match(
+    css,
+    /\.m3-date-picker__selector::before\s*\{[^}]*inset:\s*calc\(/s,
+  );
+  assert.match(
+    css,
+    /\.m3-date-picker__toolbar\s*\{[^}]*min-block-size:\s*var\(--m3-date-picker-toolbar-block\)/s,
+  );
+});
+
+test("date-pickers M3: modal compacto usa 100% relativo al dialog y no 100vw", () => {
+  assert.match(
+    css,
+    /dialog\.m3-date-picker-modal \.m3-date-picker--modal\s*\{[^}]*inline-size:\s*100%[^}]*max-inline-size:\s*100%[^}]*block-size:\s*100%[^}]*max-block-size:\s*100%/s,
+  );
+  assert.match(
+    css,
+    /\.m3-date-picker-modal--fullscreen \.m3-date-picker--modal\s*\{[^}]*inline-size:\s*100%[^}]*max-inline-size:\s*100%/s,
+  );
+  assert.doesNotMatch(
+    css,
+    /dialog\.m3-date-picker-modal \.m3-date-picker--modal\s*\{[^}]*100(?:vw|dvh)/s,
+  );
+});
+
+test("date-pickers M3: refresco de hoy con reloj puro, timer, focus y visibilitychange", async () => {
+  const { msUntilNextDay } = await import("../src/behaviors/date-picker.js");
+  const late = new Date(2026, 11, 18, 23, 59, 0, 0);
+  assert.equal(msUntilNextDay(late), 61_000);
+  const early = new Date(2026, 11, 18, 0, 0, 2, 0);
+  assert.equal(msUntilNextDay(early), 86_399_000);
+  assert.match(behavior, /clearTimeout\(/);
+  assert.match(behavior, /visibilitychange/);
+  assert.match(behavior, /"focus"/);
+  assert.match(behavior, /"focusin"/);
+  assert.match(behavior, /msUntilNextDay\(new Date\(\)\)/);
+});
+
+test("date-pickers M3: textos, patrón, hint y placeholder por locale", async () => {
+  const { datePickerStrings, dateInputPattern } = await import(
+    "../src/behaviors/date-picker.js"
+  );
+  const es = datePickerStrings("es-CL");
+  const en = datePickerStrings("en-US");
+  const ar = datePickerStrings("ar-SA");
+  assert.equal(es.month, "Mes");
+  assert.equal(es.year, "Año");
+  assert.equal(es.date, "Fecha");
+  assert.equal(en.month, "Month");
+  assert.equal(en.year, "Year");
+  assert.equal(en.invalid, "Invalid date. Use the format");
+  assert.equal(ar.month, "الشهر");
+  assert.equal(ar.year, "السنة");
+  assert.equal(ar.noDate, "بلا تاريخ");
+
+  assert.equal(dateInputPattern("es", "dmy"), "dd/mm/aaaa");
+  assert.equal(dateInputPattern("en-US", "mdy"), "mm/dd/yyyy");
+  assert.equal(dateInputPattern("ar-SA", "dmy"), "dd/mm/yyyy");
+  assert.equal(dateInputPattern("sv-SE", "ymd"), "yyyy/mm/dd");
+  assert.equal(dateInputPattern("es", "ymd"), "aaaa/mm/dd");
+
+  assert.match(behavior, /data-date-picker-input-hint/);
+  assert.match(behavior, /data-date-picker-input-label/);
+  assert.match(behavior, /placeholder/);
+  assert.match(behavior, /aria-invalid/);
+  assert.match(dts, /datePickerStrings/);
+  assert.match(dts, /dateInputPattern/);
+  assert.match(dts, /msUntilNextDay/);
+});
+
+test("date-pickers M3: preview con copy actualizada de teclado y semana", () => {
+  assert.match(preview, /semana del locale/i);
+  assert.match(preview, /en orden DOM/i);
+  assert.doesNotMatch(preview, /semana visible \(lunes a domingo\)/);
+});
+
+test(
+  "date-pickers M3: destroy+reinit sin duplicar y locale de entrada en navegador",
+  { skip: !hasChromium() },
+  async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      const rootDir = fileURLToPath(new URL("../", import.meta.url));
+      const types = {
+        ".html": "text/html",
+        ".js": "text/javascript",
+        ".css": "text/css",
+        ".woff2": "font/woff2",
+      };
+      await page.route("http://dp.test/**", async (route) => {
+        const url = new URL(route.request().url());
+        const pathname =
+          url.pathname === "/" ? "/preview/date-picker.html" : url.pathname;
+        const file = fileURLToPath(new URL(`.${pathname}`, `file://${rootDir}`));
+        try {
+          await route.fulfill({
+            body: readFileSync(file),
+            contentType:
+              types[pathname.slice(pathname.lastIndexOf("."))] ||
+              "application/octet-stream",
+          });
+        } catch {
+          await route.fulfill({ status: 404, body: "" });
+        }
+      });
+      await page.goto("http://dp.test/preview/date-picker.html", {
+        waitUntil: "load",
+      });
+      const result = await page.evaluate(async () => {
+        const { initDatePicker } = await import(
+          "/src/behaviors/date-picker.js"
+        );
+        const root = document.getElementById("dp-docked");
+        const counts = () => ({
+          boxes: root.querySelectorAll(".m3-date-picker__selectors").length,
+          months: root.querySelectorAll("[data-date-picker-month]").length,
+          years: root.querySelectorAll("[data-date-picker-year]").length,
+          menus: root.querySelectorAll(".m3-date-picker__menu").length,
+        });
+        const before = counts();
+        initDatePicker(root).destroy();
+        const period = root.querySelector("[data-date-picker-period]");
+        const afterDestroy = {
+          ...counts(),
+          periodLive: period.classList.contains(
+            "m3-date-picker__period--live-only",
+          ),
+          prevKeys: root
+            .querySelector("[data-date-picker-prev]")
+            .getAttribute("aria-keyshortcuts"),
+        };
+        const picker = initDatePicker(root);
+        const afterReinit = counts();
+        const month = root.querySelector("[data-date-picker-month]");
+        month.click();
+        const menuOpen = !root.querySelector(".m3-date-picker__menu").hidden;
+        const controlled = root
+          .querySelector("[data-date-picker-month]")
+          .getAttribute("aria-controls");
+        picker.destroy();
+
+        const cloneLocale = (locale, format = null) => {
+          const live = document.getElementById("dp-live");
+          const clone = live.cloneNode(true);
+          clone.id = `dp-clone-${locale}`;
+          clone.querySelectorAll("[id]").forEach((el) => {
+            el.id = `${clone.id}-${el.id}`;
+          });
+          clone
+            .querySelectorAll(
+              ".m3-date-picker__selectors, .m3-date-picker__menu",
+            )
+            .forEach((el) => el.remove());
+          clone
+            .querySelector("[data-date-picker-period]")
+            ?.classList.remove("m3-date-picker__period--live-only");
+          clone
+            .querySelectorAll("[data-date-picker-prev], [data-date-picker-next]")
+            .forEach((el) => el.removeAttribute("aria-keyshortcuts"));
+          if (format) clone.dataset.datePickerInputFormat = format;
+          const wrap = document.createElement("div");
+          wrap.lang = locale;
+          wrap.style.cssText =
+            "position:absolute;inset-inline-start:-9999px;top:0;inline-size:360px";
+          wrap.append(clone);
+          document.body.append(wrap);
+          const instance = initDatePicker(clone);
+          const input = clone.querySelector("[data-date-picker-input]");
+          const hint = clone.querySelector("[data-date-picker-input-hint]");
+          const label = clone.querySelector("[data-date-picker-input-label]");
+          const edit = clone.querySelector("[data-date-picker-edit]");
+          const monthLabel = clone
+            .querySelector("[data-date-picker-month]")
+            .getAttribute("aria-label");
+          const snapshot = {
+            placeholder: input.placeholder,
+            hint: hint.textContent,
+            label: label.textContent,
+            edit: edit.getAttribute("aria-label"),
+            monthLabel,
+          };
+          edit.click();
+          input.value = "31/02/2026";
+          input.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+          );
+          const invalid = {
+            aria: input.getAttribute("aria-invalid"),
+            error: clone.querySelector("[data-date-picker-input-error]")
+              .textContent,
+          };
+          input.value = locale.startsWith("en") ? "7/1/2027" : "2027-01-07";
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          const cleared = {
+            aria: input.getAttribute("aria-invalid"),
+            error: clone.querySelector("[data-date-picker-input-error]")
+              .textContent,
+          };
+          instance.destroy();
+          wrap.remove();
+          return { snapshot, invalid, cleared };
+        };
+
+        return {
+          rows: {
+            dec: document.querySelectorAll("#dp-docked .m3-date-picker__row")
+              .length,
+            aug: document.querySelectorAll(
+              "#dp-six-rows .m3-date-picker__row",
+            ).length,
+          },
+          before,
+          afterDestroy,
+          afterReinit,
+          menuOpen,
+          controlled,
+          en: cloneLocale("en-US"),
+          ar: cloneLocale("ar-SA"),
+          ymd: cloneLocale("sv-SE", "ymd"),
+        };
+      });
+      assert.deepEqual(result.rows, { dec: 5, aug: 6 });
+      assert.equal(result.before.boxes, 1);
+      assert.equal(result.afterDestroy.boxes, 0);
+      assert.equal(result.afterDestroy.periodLive, false);
+      assert.equal(result.afterDestroy.prevKeys, null);
+      assert.equal(result.afterReinit.boxes, 1);
+      assert.equal(result.afterReinit.months, 1);
+      assert.equal(result.afterReinit.years, 1);
+      assert.equal(result.afterReinit.menus, 1);
+      assert.equal(result.menuOpen, true);
+      assert.equal(result.controlled, "dp-docked-menu");
+
+      assert.deepEqual(result.en.snapshot, {
+        placeholder: "mm/dd/yyyy",
+        hint: "Format: mm/dd/yyyy",
+        label: "Date",
+        edit: "Enter date",
+        monthLabel: "Month: December",
+      });
+      assert.equal(result.en.invalid.aria, "true");
+      assert.match(result.en.invalid.error, /^Invalid date\. Use the format mm\/dd\/yyyy\.$/);
+      assert.equal(result.en.cleared.aria, null);
+      assert.equal(result.en.cleared.error, "");
+
+      assert.equal(result.ar.snapshot.placeholder, "dd/mm/yyyy");
+      assert.equal(result.ar.snapshot.hint, "التنسيق: dd/mm/yyyy");
+      assert.equal(result.ar.snapshot.label, "التاريخ");
+      assert.match(result.ar.snapshot.monthLabel, /^الشهر: /);
+      assert.equal(result.ymd.snapshot.placeholder, "yyyy/mm/dd");
+      assert.equal(result.ymd.snapshot.hint, "Formato: yyyy/mm/dd");
+    } finally {
+      await browser.close();
+    }
+  },
+);

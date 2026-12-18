@@ -1084,7 +1084,7 @@
               </div>
               <div>
                 <dt><span class="key">Inicio</span> / <span class="key">Fin</span></dt>
-                <dd>Primer y último día de la semana visible (lunes a domingo).</dd>
+                <dd>Primer y último día de la semana del locale (en español, de lunes a domingo).</dd>
               </div>
               <div>
                 <dt><span class="key">Re Pág</span> / <span class="key">Av Pág</span></dt>
@@ -1105,8 +1105,9 @@
               <div>
                 <dt><span class="key">Tab</span></dt>
                 <dd>
-                  Sale de la rejilla al selector de mes y al pie; dentro del
-                  modal no se escapa del diálogo.
+                  Recorre la cabecera, los selectores de mes y año, las
+                  flechas, la rejilla y el pie en orden DOM; dentro del modal
+                  no se escapa del diálogo.
                 </dd>
               </div>
             </dl>
@@ -1116,8 +1117,8 @@
         <p class="m3-type-body-small muted">
           M3 indica <span class="key">Inicio</span>/<span class="key">Fin</span>
           al primer día del mes; este contrato los lleva al inicio y fin de la
-          semana, que es lo que pide el componente en este paquete. La diferencia
-          queda anotada en la guía interna del componente.
+          semana del locale, que es lo que pide el componente en este paquete.
+          La diferencia queda anotada en la guía interna del componente.
         </p>
       </section>
     </main>
@@ -1150,7 +1151,7 @@
         </div>
         <div class="m3-date-picker__input-view" data-date-picker-input-view hidden>
           <div class="m3-date-picker__field">
-            <label class="m3-date-picker__field-label" for="dp-live-input">Fecha</label>
+            <label class="m3-date-picker__field-label" for="dp-live-input" data-date-picker-input-label>Fecha</label>
             <input
               class="m3-date-picker__input"
               id="dp-live-input"
