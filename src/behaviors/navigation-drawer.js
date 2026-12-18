@@ -112,6 +112,7 @@ export class NavigationDrawer {
       closeOnNavigate: true,
       lockScroll: true,
       swipeToClose: true,
+      isolateBackground: true,
       ...options,
     };
 
@@ -126,6 +127,9 @@ export class NavigationDrawer {
     }
     if (root.dataset.navigationDrawerSwipe === "false") {
       this.options.swipeToClose = false;
+    }
+    if (root.dataset.navigationDrawerIsolateBackground === "false") {
+      this.options.isolateBackground = false;
     }
 
     this._hadClosedClass = root.classList.contains(CLOSED_CLASS);
@@ -239,7 +243,6 @@ export class NavigationDrawer {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
-    this.isOpen = false;
 
     document.removeEventListener("click", this._onDocumentClick);
     document.removeEventListener("keydown", this._onKeydown);
@@ -254,14 +257,18 @@ export class NavigationDrawer {
     cancelFocusFrame(this);
     this._unlockScroll();
     this._releaseBackground();
-    this._swipe = null;
-    this._suppressClick = false;
     this.root.classList.remove(OPEN_CLASS);
-    this.root.classList.toggle(CLOSED_CLASS, this._hadClosedClass);
-    this.root.removeAttribute("inert");
-    this.root.removeAttribute("aria-hidden");
-    this._opener = null;
+    if (this.isDismissible) {
+      this.isOpen = !this._hadClosedClass;
+      this.root.classList.toggle(CLOSED_CLASS, this._hadClosedClass);
+      this._syncOpenState();
+    } else {
+      this.isOpen = false;
+      this.root.removeAttribute("inert");
+      this.root.removeAttribute("aria-hidden");
+    }
     this._syncToggles();
+    this._opener = null;
     instances.delete(this.root);
   }
 
@@ -312,7 +319,7 @@ export class NavigationDrawer {
   }
 
   _isolateBackground() {
-    if (this.isDismissible || this._isolated.length) return;
+    if (this.isDismissible || !this.options.isolateBackground || this._isolated.length) return;
     const doc = this.root.ownerDocument;
     const isolated = [];
     let node = this.root;

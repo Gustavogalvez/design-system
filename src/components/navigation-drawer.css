@@ -126,7 +126,7 @@
   max-block-size: 100%;
   /* El gesto horizontal hacia el borde de anclaje lo resuelve el behavior;
      el paneo vertical del scroll sigue siendo nativo. */
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   /* `translate` y no `transform`: el desplazamiento no pisa las
      transformaciones que el consumidor aplique al panel (mismo criterio que
      bottom-sheet.css). */
@@ -206,7 +206,7 @@
   flex: 1 1 auto;
   flex-direction: column;
   min-block-size: 0;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   /* El contenedor del kit deja 12 en los cuatro lados; el primero de ellos
      separa la cabecera del borde superior. En móvil, el panel llega al borde
      de la ventana: respeta el notch y la barra inferior. En escritorio, env()

@@ -161,6 +161,7 @@
    Se anima el ancho en vez de `display: none` para que la aparición acompañe
    el reajuste del contenido con la curva enfatizada. */
 .m3-navigation-rail--hide-collapsed {
+  overflow: clip;
   transition:
     inline-size var(--md-sys-motion-duration-medium)
       var(--md-sys-motion-easing-emphasized),
@@ -169,12 +170,18 @@
     visibility 0s linear var(--md-sys-motion-duration-medium);
 }
 
+/* El contenido conserva el ancho final mientras el panel clipa al abrir:
+   sin esto la etiqueta se comprime y envuelve en cada fotograma. */
+.m3-navigation-rail--hide-collapsed > * {
+  box-sizing: border-box;
+  min-inline-size: var(--m3-navigation-rail-width);
+}
+
 .m3-navigation-rail--hide-collapsed:not(.m3-navigation-rail--expanded) {
   inline-size: 0;
   min-inline-size: 0;
   padding-block: 0;
   border-inline-end: 0;
-  overflow: clip;
   visibility: hidden;
 }
 

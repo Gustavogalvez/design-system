@@ -7,7 +7,8 @@
  * Atributos leídos del DOM:
  *   `data-navigation-drawer-lock-scroll="false"`,
  *   `data-navigation-drawer-close-on-navigate="false"`,
- *   `data-navigation-drawer-swipe="false"` y
+ *   `data-navigation-drawer-swipe="false"`,
+ *   `data-navigation-drawer-isolate-background="false"` y
  *   `data-navigation-drawer-initial-focus="<selector>"`.
  *
  * Dismissible: `<nav class="m3-navigation-drawer m3-navigation-drawer--standard
@@ -30,6 +31,8 @@ export interface NavigationDrawerOptions {
   lockScroll?: boolean;
   /** Permite cerrar el modal deslizando hacia el borde de anclaje. Por defecto `true`. */
   swipeToClose?: boolean;
+  /** Marca con `inert` los hermanos del modal mientras está abierto. Por defecto `true`. */
+  isolateBackground?: boolean;
 }
 
 export interface NavigationDrawerSwipeGesture {

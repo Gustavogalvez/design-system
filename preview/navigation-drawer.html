@@ -818,7 +818,10 @@
           <code>aria-modal="true"</code>; el scrim está detrás y el contenedor
           tiene <code>--open</code>. Pulsa <kbd>Esc</kbd> para cerrarlo: el foco
           vuelve al disparador que hay bajo el scrim. El escenario usa
-          <code>transform</code> para contener el <code>position: fixed</code>.
+          <code>transform</code> para contener el <code>position: fixed</code>
+          y <code>data-navigation-drawer-isolate-background="false"</code> para
+          no inertizar la página de la demo; el modal real mantiene el
+          aislamiento del fondo.
         </p>
 
         <div class="stage">
@@ -856,6 +859,7 @@
             id="drawer-open"
             data-navigation-drawer
             data-navigation-drawer-lock-scroll="false"
+            data-navigation-drawer-isolate-background="false"
           >
             <div
               class="m3-navigation-drawer__scrim"

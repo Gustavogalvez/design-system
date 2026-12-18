@@ -141,10 +141,10 @@ export function initNavigationRail(root, options = {}) {
       !container.hasAttribute("aria-label") &&
       !container.hasAttribute("aria-labelledby")
     ) {
-      const label = root.getAttribute("aria-label");
       const labelledby = root.getAttribute("aria-labelledby");
-      if (label) container.setAttribute("aria-label", label);
-      else if (labelledby) container.setAttribute("aria-labelledby", labelledby);
+      const label = root.getAttribute("aria-label");
+      if (labelledby) container.setAttribute("aria-labelledby", labelledby);
+      else if (label) container.setAttribute("aria-label", label);
     }
   }
 
@@ -355,15 +355,32 @@ export function initNavigationRail(root, options = {}) {
   }
 
   function onDocumentKeydown(event) {
-    if (!isModal || !open) return;
+    if (!open) return;
     /* Ctrl/Alt/Meta+Tab cambia de pestaña; Alt/Meta+Escape es del sistema. */
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === "Tab") {
+    if (isModal && event.key === "Tab") {
       trapTab(container, event);
       return;
     }
-    if (!settings.collapseOnEscape) return;
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || !settings.collapseOnEscape) return;
+    if (!isModal) {
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        (target.isContentEditable ||
+          target.closest("input, textarea, select, [contenteditable='true']"))
+      ) {
+        return;
+      }
+      const active = document.activeElement;
+      if (
+        !root.contains(active) &&
+        !toggles.has(active) &&
+        active !== document.body
+      ) {
+        return;
+      }
+    }
     event.preventDefault();
     setOpen(false, { returnFocus: true });
   }
@@ -391,23 +408,6 @@ export function initNavigationRail(root, options = {}) {
   }
 
   function onKeydown(event) {
-    /* En modal, Escape y Tab se escuchan en el documento: el foco puede estar
-     * fuera del panel justo después de abrir o al volver del scrim. */
-    if (
-      !isModal &&
-      event.key === "Escape" &&
-      open &&
-      settings.collapseOnEscape &&
-      toggles.size > 0 &&
-      !event.altKey &&
-      !event.ctrlKey &&
-      !event.metaKey
-    ) {
-      event.preventDefault();
-      setOpen(false, { returnFocus: true });
-      return;
-    }
-
     /* M3: Space o Enter seleccionan el interactivo. En web, un <a> solo
      * responde a Enter; Space se añade para destinos y FAB enlazados. Los
      * <button> conservan su activación nativa. */
