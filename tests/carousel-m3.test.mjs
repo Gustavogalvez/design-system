@@ -121,6 +121,24 @@ test("Carousel: estados deshabilitados no escalan al pulsar y cubren :disabled",
   );
 });
 
+test("Carousel: full-screen usa parallax vertical por el eje block", () => {
+  const parallax = carousel.slice(
+    carousel.indexOf("@supports (animation-timeline: view())"),
+  );
+  assert.match(
+    parallax,
+    /\.m3-carousel--full-screen\s+\.m3-carousel__media\s*\{[^}]*animation-name:\s*m3-carousel-parallax-block;[^}]*animation-timeline:\s*view\(block\);/s,
+  );
+  assert.match(
+    parallax,
+    /\.m3-carousel--full-screen\s+\.m3-carousel__media:dir\(rtl\)\s*\{[^}]*animation-direction:\s*normal;/s,
+  );
+  assert.match(
+    carousel,
+    /@keyframes m3-carousel-parallax-block\s*\{\s*from\s*\{[^}]*translate:\s*0 -3%;[^}]*\}\s*to\s*\{[^}]*translate:\s*0 3%;/s,
+  );
+});
+
 test("Carousel: el behavior anuncia la posición, navega con flechas e intercepta puntos", () => {
   assert.match(types, /flechas/);
   assert.match(types, /posición/);
@@ -135,6 +153,9 @@ test("Carousel: la preview usa el botón Ver todo y refleja full-screen vertical
     preview,
     /class="m3-carousel__footer"[\s\S]*?class="m3-button m3-button--text"/,
   );
-  assert.match(preview, /m3-carousel__footer--start/);
+  assert.match(
+    preview,
+    /<div\s+class="m3-carousel__footer m3-carousel__footer--start"/,
+  );
   assert.match(preview, /vertical/i);
 });

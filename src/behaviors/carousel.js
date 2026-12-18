@@ -91,6 +91,51 @@ function removePositionDescriptions(entries) {
 }
 
 /**
+ * Desplaza el scroller (no la página) para alinear un elemento. Calcula el
+ * destino con los rects del scroller y del elemento, usando el padding lógico
+ * para `start` y el centro del viewport para `center`; así funciona igual en
+ * LTR, RTL y en el eje vertical de full-screen.
+ */
+function scrollItemWithinScroller(scroller, item, centered, behavior) {
+  const scrollerRect = scroller.getBoundingClientRect();
+  const itemRect = item.getBoundingClientRect();
+  const style = getComputedStyle(scroller);
+
+  if (isVerticalScroller(scroller)) {
+    const paddingTop = parseFloat(style.paddingTop) || 0;
+    const target = centered
+      ? scrollerRect.top + scrollerRect.height / 2
+      : scrollerRect.top + paddingTop;
+    const current = centered
+      ? itemRect.top + itemRect.height / 2
+      : itemRect.top;
+    scroller.scrollTo({
+      top: scroller.scrollTop + (current - target),
+      behavior,
+    });
+    return;
+  }
+
+  const rtl = style.direction === "rtl";
+  const paddingStart =
+    parseFloat(rtl ? style.paddingRight : style.paddingLeft) || 0;
+  const target = centered
+    ? scrollerRect.left + scrollerRect.width / 2
+    : rtl
+      ? scrollerRect.right - paddingStart
+      : scrollerRect.left + paddingStart;
+  const current = centered
+    ? itemRect.left + itemRect.width / 2
+    : rtl
+      ? itemRect.right
+      : itemRect.left;
+  scroller.scrollTo({
+    left: scroller.scrollLeft + (current - target),
+    behavior,
+  });
+}
+
+/**
  * Intercepta el clic en los puntos para desplazar solo el scroller (sin
  * arrastrar la página) actualizando el hash. Respeta modificadores para no
  * romper «abrir en pestaña nueva» ni el clic con teclado.
@@ -122,23 +167,10 @@ function attachDotClicks({ root, scroller, dots }) {
         return;
       }
       event.preventDefault();
-      const vertical = isVerticalScroller(scroller);
       const centered =
         getComputedStyle(item).scrollSnapAlign.includes("center");
       const behavior = prefersReducedMotion() ? "instant" : "smooth";
-      item.scrollIntoView(
-        vertical
-          ? {
-              block: centered ? "center" : "start",
-              inline: "nearest",
-              behavior,
-            }
-          : {
-              inline: centered ? "center" : "start",
-              block: "nearest",
-              behavior,
-            },
-      );
+      scrollItemWithinScroller(scroller, item, centered, behavior);
       try {
         doc.defaultView?.history.pushState(null, "", href);
       } catch {

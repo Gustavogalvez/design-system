@@ -444,6 +444,7 @@ test("DOM Carousel: clic en un punto desplaza el scroller sin saltar la página"
   const page = await openFixture(
     t,
     `
+    <div style="block-size:1600px"></div>
     ${carousel({
       id: "dots",
       style: "inline-size:220px",
@@ -458,6 +459,7 @@ test("DOM Carousel: clic en un punto desplaza el scroller sin saltar la página"
           </a>
         </div>`,
     })}
+    <div style="block-size:1600px"></div>
     `,
   );
   const result = await page.evaluate(async () => {
@@ -466,6 +468,9 @@ test("DOM Carousel: clic en un punto desplaza el scroller sin saltar la página"
     initCarousel(root);
     const scroller = root.querySelector(".m3-carousel__scroller");
     const dot = root.querySelectorAll(".m3-carousel__dot")[1];
+    const rootTop = root.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: rootTop + 60, behavior: "instant" });
+    const beforeY = window.scrollY;
     let prevented = false;
     document.addEventListener(
       "click",
@@ -475,7 +480,7 @@ test("DOM Carousel: clic en un punto desplaza el scroller sin saltar la página"
       { once: true },
     );
     dot.click();
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await new Promise((resolve) => setTimeout(resolve, 700));
     return {
       prevented,
       hash: location.hash,
@@ -483,6 +488,8 @@ test("DOM Carousel: clic en un punto desplaza el scroller sin saltar la página"
       current: [...root.querySelectorAll(".m3-carousel__dot")].findIndex(
         (node) => node.getAttribute("aria-current") === "true",
       ),
+      beforeY,
+      afterY: window.scrollY,
     };
   });
 
@@ -490,4 +497,157 @@ test("DOM Carousel: clic en un punto desplaza el scroller sin saltar la página"
   assert.equal(result.hash, "#d-2");
   assert.ok(result.scrollLeft > 50, `scrollLeft = ${result.scrollLeft}`);
   assert.equal(result.current, 1);
+  assert.ok(result.beforeY > 1000, `scrollY inicial = ${result.beforeY}`);
+  assert.equal(
+    result.afterY,
+    result.beforeY,
+    "el clic en el punto no debe mover el scroll vertical de la página",
+  );
+});
+
+test("DOM Carousel: clic en punto alinea start, centro y RTL con rects", async (t) => {
+  const dots = (prefix) => `
+    <div class="m3-carousel__dots" role="group" aria-label="Posiciones">
+      <a class="m3-carousel__dot" href="#${prefix}-1" aria-current="true">
+        <span class="m3-carousel__dot-mark" aria-hidden="true"></span>
+      </a>
+      <a class="m3-carousel__dot" href="#${prefix}-2">
+        <span class="m3-carousel__dot-mark" aria-hidden="true"></span>
+      </a>
+      <a class="m3-carousel__dot" href="#${prefix}-3">
+        <span class="m3-carousel__dot-mark" aria-hidden="true"></span>
+      </a>
+    </div>`;
+  const fixedItems = (prefix) =>
+    item({ id: `${prefix}-1`, attrs: 'style="flex:0 0 200px"' }) +
+    item({ id: `${prefix}-2`, attrs: 'style="flex:0 0 200px"' }) +
+    item({ id: `${prefix}-3`, attrs: 'style="flex:0 0 200px"' });
+  const page = await openFixture(
+    t,
+    `
+    ${carousel({
+      id: "align-ltr",
+      style: "inline-size:250px; --m3-carousel-snap-type:none",
+      items: fixedItems("al"),
+      extra: dots("al"),
+    })}
+    ${carousel({
+      id: "align-rtl",
+      dir: "rtl",
+      style: "inline-size:250px; --m3-carousel-snap-type:none",
+      items: fixedItems("ar"),
+      extra: dots("ar"),
+    })}
+    ${carousel({
+      id: "align-center",
+      variant: "m3-carousel--center-aligned-hero",
+      style: "inline-size:300px; --m3-carousel-item-size:180px",
+      items: fixedItems("ac"),
+      extra: dots("ac"),
+    })}
+    `,
+  );
+  const result = await page.evaluate(async () => {
+    await import("/src/behaviors/carousel.js");
+    const measure = async (id) => {
+      const root = document.getElementById(id);
+      root.querySelectorAll(".m3-carousel__dot")[1].click();
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      const scroller = root.querySelector(".m3-carousel__scroller");
+      const target = root.querySelectorAll(".m3-carousel__item")[1];
+      const sr = scroller.getBoundingClientRect();
+      const ir = target.getBoundingClientRect();
+      const style = getComputedStyle(scroller);
+      return {
+        scrollerLeft: sr.left,
+        scrollerRight: sr.right,
+        scrollerCenter: sr.left + sr.width / 2,
+        itemLeft: ir.left,
+        itemRight: ir.right,
+        itemCenter: ir.left + ir.width / 2,
+        paddingLeft: parseFloat(style.paddingLeft),
+        paddingRight: parseFloat(style.paddingRight),
+      };
+    };
+    return {
+      ltr: await measure("align-ltr"),
+      rtl: await measure("align-rtl"),
+      center: await measure("align-center"),
+    };
+  });
+
+  assert.ok(
+    Math.abs(
+      result.ltr.itemLeft -
+        (result.ltr.scrollerLeft + result.ltr.paddingLeft),
+    ) < 2,
+    `LTR start: ${JSON.stringify(result.ltr)}`,
+  );
+  assert.ok(
+    Math.abs(
+      result.rtl.itemRight -
+        (result.rtl.scrollerRight - result.rtl.paddingRight),
+    ) < 2,
+    `RTL start: ${JSON.stringify(result.rtl)}`,
+  );
+  assert.ok(
+    Math.abs(result.center.itemCenter - result.center.scrollerCenter) < 2,
+    `centro: ${JSON.stringify(result.center)}`,
+  );
+});
+
+test("DOM Carousel: parallax de full-screen usa el eje block", async (t) => {
+  const media = `
+    <img
+      class="m3-carousel__media"
+      alt=""
+      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' fill='%23000'/%3E%3C/svg%3E"
+    />`;
+  const fullItem = (id) => `
+    <li class="m3-carousel__item" id="${id}">
+      <a class="m3-carousel__link" href="#${id}">
+        ${media}
+        <span class="m3-carousel__content">${id}</span>
+      </a>
+    </li>`;
+  const page = await openFixture(
+    t,
+    carousel({
+      id: "fs-parallax",
+      variant: "m3-carousel--full-screen",
+      style: "inline-size:412px; --m3-carousel-full-screen-block-size:420px",
+      items: fullItem("fsp-1") + fullItem("fsp-2"),
+    }),
+  );
+  const result = await page.evaluate(async () => {
+    const root = document.getElementById("fs-parallax");
+    const scroller = root.querySelector(".m3-carousel__scroller");
+    const mediaNode = root.querySelectorAll(".m3-carousel__media")[1];
+    const read = () => {
+      const style = getComputedStyle(mediaNode);
+      return {
+        name: style.animationName,
+        timeline: style.animationTimeline,
+        translate: style.translate,
+      };
+    };
+    const before = read();
+    scroller.scrollTo({ top: scroller.scrollHeight, behavior: "instant" });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return {
+      supported: CSS.supports("animation-timeline: view()"),
+      before,
+      after: read(),
+    };
+  });
+
+  assert.ok(result.supported, "el navegador debe soportar view()");
+  assert.equal(result.before.name, "m3-carousel-parallax-block");
+  // `view(block)` es el eje por defecto: el motor lo serializa como `view()`.
+  assert.match(result.before.timeline, /^view\((block)?\)$/);
+  assert.notEqual(
+    result.after.translate,
+    result.before.translate,
+    "el parallax vertical debe cambiar al desplazar full-screen",
+  );
 });

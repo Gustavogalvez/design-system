@@ -727,6 +727,18 @@
     .m3-carousel__media:dir(rtl) {
       animation-direction: reverse;
     }
+
+    /* Full-screen desplaza en el eje vertical: el progreso se mide con
+       `view(block)` y la imagen acompaña en Y, no en X. */
+    .m3-carousel--full-screen .m3-carousel__media {
+      animation-name: m3-carousel-parallax-block;
+      animation-timeline: view(block);
+    }
+
+    /* En vertical el eje block no depende de RTL: no se invierte. */
+    .m3-carousel--full-screen .m3-carousel__media:dir(rtl) {
+      animation-direction: normal;
+    }
   }
 }
 
@@ -737,6 +749,16 @@
 
   to {
     translate: 3% 0;
+  }
+}
+
+@keyframes m3-carousel-parallax-block {
+  from {
+    translate: 0 -3%;
+  }
+
+  to {
+    translate: 0 3%;
   }
 }
 
