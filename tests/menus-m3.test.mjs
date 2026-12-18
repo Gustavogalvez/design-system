@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { initMenu, menuVerticalPlacement } from "../src/behaviors/menu.js";
 
 const read = (path) =>
   readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -58,6 +59,10 @@ test("menú: estado activo del ítem con submenú y contenedor padre inactivo", 
     css,
     /\.m3-menu\[data-m3-menu-submenu-open\]\s*\{[^}]*border-radius:\s*var\(--m3-menu-container-inactive-shape\)/,
   );
+  const base = css.match(/\.m3-menu\s*\{([^}]*)\}/s)?.[1];
+  assert.ok(base, "falta el bloque base de .m3-menu");
+  assert.match(base, /border-radius:\s*var\(--m3-menu-container-active-shape\)/);
+  assert.doesNotMatch(base, /--m3-menu-container-shape/);
   assert.match(
     css,
     /--m3-menu-container-active-shape:\s*var\(--md-sys-shape-corner-large\)/,
@@ -68,20 +73,21 @@ test("menú: estado activo del ítem con submenú y contenedor padre inactivo", 
   );
 });
 
-test("menú: gap de grupo y grupo exponen tokens M3 sin ganar foco", () => {
+test("menú: gap de grupo usa tokens M3 y no hay forma de grupo muerta", () => {
   assert.match(css, /--m3-menu-group-gap:\s*var\(--space-0-5\)/);
   assert.match(css, /--m3-menu-group-padding:\s*var\(--space-0-5\)/);
   assert.match(
     css,
     /\.m3-menu__gap\s*\{[^}]*block-size:\s*calc\([\s\S]*?--m3-menu-group-gap[\s\S]*?--m3-menu-group-padding/,
   );
-  assert.match(css, /\.m3-menu__group\s*\{[^}]*border-radius:\s*var\(--m3-menu-group-shape\)/);
+  assert.doesNotMatch(css, /--m3-menu-group-shape/);
+  assert.doesNotMatch(css, /\.m3-menu__group\s*\{[^}]*border-radius/);
 });
 
 test("menú: disparador expandido conserva pressed y el campo gira la flecha", () => {
   assert.match(
     css,
-    /\.m3-menu__trigger\[aria-expanded="true"\]:not\(:disabled\)::before\s*\{[^}]*opacity:\s*var\(--state-pressed\)/,
+    /:is\(\.m3-menu__trigger, \[data-m3-menu-trigger\]\):not\(\.m3-menu__item\)\[aria-expanded="true"\]:not\(:disabled\)::before\s*\{[^}]*opacity:\s*var\(--state-pressed\)/,
   );
   assert.match(
     css,
@@ -148,4 +154,178 @@ test("behavior: abrir de nuevo un submenú ya abierto mueve el foco al hijo", ()
     behavior,
     /if \(open\) \{\s*if \(focus\) focusItem\(focusLast \? "last" : 0\);\s*return;\s*\}/,
   );
+});
+
+
+test("menú: la colocación vertical elige el lado con más hueco y su medida", () => {
+  assert.deepEqual(menuVerticalPlacement(28, 708), { side: "below", room: 708 });
+  assert.deepEqual(menuVerticalPlacement(688, 48), { side: "above", room: 688 });
+  assert.deepEqual(menuVerticalPlacement(100, 100), { side: "below", room: 100 });
+  assert.deepEqual(menuVerticalPlacement(-10, -20), { side: "below", room: 0 });
+});
+
+test("menú: fitToViewport recalcula el lado al hacer scroll y no recorta con el lado obsoleto", (t) => {
+  const previous = {
+    requestAnimationFrame: globalThis.requestAnimationFrame,
+    cancelAnimationFrame: globalThis.cancelAnimationFrame,
+    getComputedStyle: globalThis.getComputedStyle,
+    Node: globalThis.Node,
+  };
+  const makeStyle = () => {
+    const style = {
+      removeProperty(name) {
+        const key = name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+        delete style[key];
+      },
+      setProperty(name, value) {
+        style[name] = value;
+      },
+    };
+    return style;
+  };
+  let nextFrame = 0;
+  const frames = new Map();
+  globalThis.requestAnimationFrame = (callback) => {
+    nextFrame += 1;
+    frames.set(nextFrame, callback);
+    return nextFrame;
+  };
+  globalThis.cancelAnimationFrame = (id) => {
+    frames.delete(id);
+  };
+  globalThis.getComputedStyle = () => ({ transform: "none", transformOrigin: "0 0" });
+  globalThis.Node = class Node {};
+  t.after(() => {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete globalThis[name];
+      else globalThis[name] = value;
+    }
+  });
+  const flushFrames = () => {
+    const pending = [...frames.values()];
+    frames.clear();
+    for (const callback of pending) callback();
+  };
+
+  let triggerRect = { top: 40, bottom: 80, left: 20, right: 120 };
+  const classSet = new Set();
+  const menuListeners = new Map();
+  const docListeners = new Map();
+  const view = {
+    innerWidth: 400,
+    innerHeight: 800,
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  const doc = {
+    defaultView: view,
+    activeElement: null,
+    getElementById(id) {
+      return id === "menu-test" ? menu : null;
+    },
+    addEventListener(type, fn, capture) {
+      if (!docListeners.has(type)) docListeners.set(type, []);
+      docListeners.get(type).push({ fn, capture });
+    },
+    removeEventListener(type, fn, capture) {
+      const list = docListeners.get(type) ?? [];
+      docListeners.set(
+        type,
+        list.filter((entry) => entry.fn !== fn || entry.capture !== capture),
+      );
+    },
+  };
+  const menu = {
+    id: "menu-test",
+    hidden: false,
+    offsetWidth: 200,
+    offsetHeight: 600,
+    ownerDocument: doc,
+    style: makeStyle(),
+    dataset: {},
+    attrs: new Map(),
+    classList: {
+      contains: (name) => classSet.has(name),
+      add: (name) => classSet.add(name),
+      remove: (name) => classSet.delete(name),
+    },
+    setAttribute(name, value) {
+      this.attrs.set(name, String(value));
+    },
+    getAttribute(name) {
+      return this.attrs.get(name) ?? null;
+    },
+    hasAttribute(name) {
+      return this.attrs.has(name);
+    },
+    removeAttribute(name) {
+      this.attrs.delete(name);
+    },
+    addEventListener(type, fn) {
+      menuListeners.set(type, fn);
+    },
+    removeEventListener(type, fn) {
+      if (menuListeners.get(type) === fn) menuListeners.delete(type);
+    },
+    getBoundingClientRect() {
+      const above = this.dataset.m3MenuSide === "above";
+      const top = above
+        ? triggerRect.top - 4 - this.offsetHeight
+        : triggerRect.bottom + 4;
+      return {
+        left: 20,
+        top,
+        right: 220,
+        bottom: top + this.offsetHeight,
+        width: 200,
+        height: this.offsetHeight,
+      };
+    },
+  };
+  const trigger = {
+    ownerDocument: doc,
+    parentElement: null,
+    style: makeStyle(),
+    attrs: new Map(),
+    matches: () => true,
+    closest: () => null,
+    setAttribute(name, value) {
+      this.attrs.set(name, String(value));
+    },
+    getAttribute(name) {
+      return this.attrs.get(name) ?? null;
+    },
+    hasAttribute(name) {
+      return this.attrs.has(name);
+    },
+    removeAttribute(name) {
+      this.attrs.delete(name);
+    },
+    addEventListener() {},
+    removeEventListener() {},
+    focus() {},
+    getBoundingClientRect() {
+      return { ...triggerRect };
+    },
+  };
+  trigger.setAttribute("data-m3-menu-trigger", "");
+  trigger.setAttribute("aria-controls", "menu-test");
+  menu.ownerDocument = doc;
+
+  const controller = initMenu(trigger);
+  controller.open({ focus: false });
+  flushFrames();
+  assert.equal(controller.isOpen, true);
+  assert.equal(menu.dataset.m3MenuSide, "below");
+  assert.equal(menu.style.maxBlockSize, undefined);
+
+  // La página se desplaza: el ancla queda cerca del borde inferior.
+  triggerRect = { top: 700, bottom: 740, left: 20, right: 120 };
+  const scroll = docListeners.get("scroll")?.[0]?.fn;
+  assert.equal(typeof scroll, "function");
+  scroll({ type: "scroll", target: doc });
+  flushFrames();
+  assert.equal(menu.dataset.m3MenuSide, "above");
+  assert.equal(menu.style.maxBlockSize, undefined);
+  controller.destroy();
 });

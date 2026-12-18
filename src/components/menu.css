@@ -49,7 +49,7 @@
 /* Mientras el menú está abierto el disparador conserva su aspecto y suma el
  * estado pressed (10 %), como pide M3. Si es un botón/icon button, reusa su
  * capa `::before`; el campo lo resuelve con borde y giro de flecha. */
-.m3-menu__trigger[aria-expanded="true"]:not(:disabled)::before {
+:is(.m3-menu__trigger, [data-m3-menu-trigger]):not(.m3-menu__item)[aria-expanded="true"]:not(:disabled)::before {
   opacity: var(--state-pressed);
 }
 
@@ -65,10 +65,8 @@
   /* Anillo de foco: `on-surface` en standard mantiene ≥3:1 en claro y oscuro. */
   --m3-menu-focus-ring-color: var(--md-sys-color-on-surface);
   --m3-menu-selected-focus-ring-color: var(--md-sys-color-on-tertiary-container);
-  --m3-menu-container-shape: var(--md-sys-shape-corner-large); /* CornerLarge 16dp */
   --m3-menu-container-active-shape: var(--md-sys-shape-corner-large); /* Menú enfocado: 16dp */
   --m3-menu-container-inactive-shape: var(--md-sys-shape-corner-medium); /* 12dp al revelar submenú */
-  --m3-menu-group-shape: var(--md-sys-shape-corner-medium);
   --m3-menu-group-gap: var(--space-0-5); /* Menu gap 2dp */
   --m3-menu-group-padding: var(--space-0-5); /* Menu group padding 2dp */
   --m3-menu-min-inline-size: 112px; /* Container width min 112dp */
@@ -101,7 +99,7 @@
   padding-block: var(--m3-menu-padding-block);
   padding-inline: 0;
   border: 0;
-  border-radius: var(--m3-menu-container-shape);
+  border-radius: var(--m3-menu-container-active-shape);
   background: var(--m3-menu-container-color);
   color: var(--m3-menu-label-color);
   box-shadow: var(--md-sys-elevation-level-2); /* ContainerElevation Level2 */
@@ -286,7 +284,6 @@
 
 .m3-menu__group {
   display: block;
-  border-radius: var(--m3-menu-group-shape);
 }
 
 /* Gap opcional entre grupos: más expresivo que el divisor. Suma `Menu gap`

@@ -39,15 +39,26 @@ import {
 } from "./_menu-selection.js";
 
 const REGISTRY = new WeakMap();
-/* Referencias débiles: un menú retirado del DOM sin `destroy()` no queda
- * retenido por el registro; mientras siga conectado, sus listeners mantienen
- * vivo el controlador. */
+/* Referencias débiles: retirar el DOM sin `destroy()` no retiene el controlador. */
 const ALL = new Set();
 const OPEN = [];
 const ITEM_SELECTOR =
   '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]';
 
 let uid = 0;
+
+/**
+ * Lado vertical con más hueco y su medida disponible (px, acotada a cero).
+ * @param {number} roomAbove
+ * @param {number} roomBelow
+ * @returns {{ side: "above" | "below", room: number }}
+ */
+export function menuVerticalPlacement(roomAbove, roomBelow) {
+  const above = Math.max(0, roomAbove);
+  const below = Math.max(0, roomBelow);
+  const side = above > below ? "above" : "below";
+  return { side, room: side === "above" ? above : below };
+}
 
 function allControllers() {
   const live = [];
@@ -232,8 +243,7 @@ export function initMenu(root) {
     doc.defaultView?.removeEventListener("resize", onViewportChange);
   }
 
-  /* Recoloca en el siguiente frame sin acumular rAF si llegan varios
-   * scroll/resize seguidos (el `translate` de `fitToViewport` se recalcula). */
+  /* Recoloca en un frame sin acumular rAF si llegan varios scroll/resize. */
   function scheduleFit() {
     if (!open) return;
     if (fitFrame) cancelAnimationFrame(fitFrame);
@@ -317,8 +327,10 @@ export function initMenu(root) {
       setParentSubmenuActive(true);
     } else {
       const space = roomAroundTrigger();
-      menu.dataset.m3MenuSide =
-        space.roomAbove > space.roomBelow ? "above" : "below";
+      menu.dataset.m3MenuSide = menuVerticalPlacement(
+        space.roomAbove,
+        space.roomBelow,
+      ).side;
     }
 
     if (supportsPopover) {
@@ -399,13 +411,18 @@ export function initMenu(root) {
       menu.style.maxInlineSize = `${available}px`;
     }
 
-    /* 2) Lado: se elige el que deja más hueco. Con el disparador pegado al
-       borde inferior, el hueco de abajo puede ser de 8 px y el menú quedaba en
-       16 px, sin ítems. El lado ya está marcado en el panel al abrir. */
+    /* 2) Lado y hueco actuales del ancla: al hacer scroll/resize el
+       disparador puede cambiar de lado y reutilizar el de la apertura
+       recortaba el menú. En submenús el lado es inline. */
+    let room;
+    if (submenu) {
+      room = Math.max(0, view.innerHeight - margin * 2);
+    } else {
+      const placement = menuVerticalPlacement(roomAbove, roomBelow);
+      menu.dataset.m3MenuSide = placement.side;
+      room = placement.room;
+    }
     const useAbove = menu.dataset.m3MenuSide === "above";
-    const room = submenu
-      ? Math.max(0, view.innerHeight - margin * 2)
-      : Math.max(0, useAbove ? roomAbove : roomBelow);
 
     if (room > 0 && menu.offsetHeight > room) {
       menu.style.maxBlockSize = `${Math.round(room)}px`;

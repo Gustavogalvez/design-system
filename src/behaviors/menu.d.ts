@@ -42,6 +42,12 @@ export interface MenuSelectDetail {
   checked: boolean | undefined;
 }
 
+/** Elige el lado vertical con más hueco y la medida disponible en ese lado. */
+export function menuVerticalPlacement(
+  roomAbove: number,
+  roomBelow: number,
+): { side: "above" | "below"; room: number };
+
 /** Conecta un menú a partir del disparador o de un ancestro. */
 export function initMenu(root: Element): MenuController;
 
