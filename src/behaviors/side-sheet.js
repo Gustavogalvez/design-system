@@ -28,7 +28,9 @@ import {
   closeOthers,
   focusWhenReady,
   focusable,
+  inertBackground,
   lockScroll,
+  releaseBackground,
   syncToggles,
   trapTab,
   unlockScroll,
@@ -43,37 +45,6 @@ const TOGGLE_ATTR = "data-side-sheet-toggle";
 const EXIT_INERT_MS = 520;
 
 const instances = new Map();
-/* Hermanos del fondo que cada hoja abierta dejó inertes. El contador evita
-   que dos hojas del mismo módulo se quiten `inert` entre ellas. */
-const backgroundInert = new WeakMap();
-
-function inertSibling(sibling) {
-  if (sibling.hasAttribute("inert")) return null;
-  let entry = backgroundInert.get(sibling);
-  if (!entry) {
-    sibling.setAttribute("inert", "");
-    entry = { count: 0 };
-    backgroundInert.set(sibling, entry);
-  }
-  entry.count += 1;
-  return sibling;
-}
-
-function releaseBackground(recorded) {
-  for (const element of recorded) {
-    const entry = backgroundInert.get(element);
-    if (!entry) {
-      element.removeAttribute("inert");
-      continue;
-    }
-    entry.count -= 1;
-    if (entry.count <= 0) {
-      element.removeAttribute("inert");
-      backgroundInert.delete(element);
-    }
-  }
-  recorded.length = 0;
-}
 
 export class SideSheet {
   /**
@@ -284,21 +255,11 @@ export class SideSheet {
 
   /* La modal bloquea el resto de la app: además de `aria-modal` y la trampa
      de foco, los hermanos de cada nivel hasta <body> quedan `inert` mientras
-     está abierta. Se restauran antes de devolver el foco al disparador. */
+     está abierta. El contador compartido en _shared permite overlays apilados
+     y se restaura antes de devolver el foco al disparador. */
   _inertBackground() {
     if (this._inertedBackground.length > 0) return;
-    const doc = this.root.ownerDocument;
-    let node = this.root;
-    while (node?.parentElement) {
-      const parent = node.parentElement;
-      for (const sibling of parent.children) {
-        if (sibling === node) continue;
-        const recorded = inertSibling(sibling);
-        if (recorded) this._inertedBackground.push(recorded);
-      }
-      if (parent === doc.body) break;
-      node = parent;
-    }
+    this._inertedBackground = inertBackground(this.root);
   }
 
   _restoreBackground() {

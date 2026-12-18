@@ -39,6 +39,100 @@ export function focusable(root) {
   return [...root.querySelectorAll(FOCUSABLE_SELECTOR)].filter(isVisible);
 }
 
+/* --- Fondo inertizado ----------------------------------------------------- */
+
+/* Un contador por elemento compartido entre todos los módulos: dos overlays
+ * apilados (bottom sheet + side sheet, o dos hojas del mismo tipo) no deben
+ * liberar el `inert` del fondo hasta que se cierre el último. El mapa cuenta
+ * también elementos que ya estaban `inert` antes de abrir el primer overlay:
+ * en ese caso no se modifica el atributo al liberar. */
+const inertCounts = new WeakMap();
+
+/**
+ * Retiene `inert` sobre un elemento del fondo para un overlay. Incrementa el
+ * contador compartido aunque el elemento ya tuviera `inert`; solo el primer
+ * overlay que lo pide sin el atributo lo añade, y solo el último lo quita.
+ *
+ * @param {Element | null | undefined} element
+ * @returns {Element | null} El elemento retenido, para pasarlo a `releaseInert`.
+ */
+export function retainInert(element) {
+  if (!element || element.nodeType !== 1) return null;
+
+  let entry = inertCounts.get(element);
+  if (!entry) {
+    const hadInert = element.hasAttribute("inert");
+    if (!hadInert) element.setAttribute("inert", "");
+    entry = { count: 0, owned: !hadInert };
+    inertCounts.set(element, entry);
+  }
+  entry.count += 1;
+  return element;
+}
+
+/**
+ * Libera una retención de `inert`; quita el atributo solo cuando el contador
+ * compartido llega a 0 y fue este helper quien lo puso.
+ *
+ * @param {Element | null | undefined} element
+ */
+export function releaseInert(element) {
+  if (!element) return;
+  const entry = inertCounts.get(element);
+  if (!entry) return;
+  entry.count = Math.max(0, entry.count - 1);
+  if (entry.count > 0) return;
+  if (entry.owned) element.removeAttribute("inert");
+  inertCounts.delete(element);
+}
+
+/**
+ * Capas modales del sistema: al apilar overlays no se inertizan entre sí; cada
+ * una mantiene su propio `inert` de raíz y el fondo común se cuenta aparte.
+ */
+const OVERLAY_LAYER_SELECTOR = [
+  ".m3-bottom-sheet-container",
+  ".m3-side-sheet-container",
+  ".m3-navigation-drawer-container",
+  ".m3-navigation-rail-container",
+].join(", ");
+
+/**
+ * Recorre los hermanos de cada nivel desde `root` hasta `<body>` y los retiene
+ * `inert`, dejando interactivo solo el subárbol de la capa modal. Devuelve la
+ * lista de retenciones para liberarlas con `releaseBackground`.
+ *
+ * @param {Element} root
+ * @returns {Element[]}
+ */
+export function inertBackground(root) {
+  const recorded = [];
+  const doc = root.ownerDocument;
+  let node = root;
+  while (node?.parentElement) {
+    const parent = node.parentElement;
+    for (const sibling of parent.children) {
+      if (sibling === node) continue;
+      if (sibling.matches(OVERLAY_LAYER_SELECTOR)) continue;
+      const retained = retainInert(sibling);
+      if (retained) recorded.push(retained);
+    }
+    if (parent === doc.body) break;
+    node = parent;
+  }
+  return recorded;
+}
+
+/**
+ * Libera todas las retenciones devueltas por `inertBackground`.
+ *
+ * @param {Element[]} recorded
+ */
+export function releaseBackground(recorded) {
+  for (const element of recorded) releaseInert(element);
+  recorded.length = 0;
+}
+
 /* --- Bloqueo de scroll ---------------------------------------------------- */
 
 /* Un contador por documento: dos paneles apilados (un drawer sobre un date

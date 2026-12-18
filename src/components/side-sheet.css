@@ -9,9 +9,12 @@
    cabecera de 76 (12 arriba, 48 del target, 16 abajo) con 24 de relleno al
    inicio —4 cuando lleva navegación, para que el icono quede a 16— y 12 al
    final, contenido con 24 por los cuatro lados y acciones de 60 más 20 de
-   aire inferior (12 arriba, 8 de separación). El borde de anclaje queda recto
-   siempre; el interior lo redondea solo la modal (16) y la standard se separa
-   del cuerpo con una línea de 1 (`outline-variant`), sin radio.
+   aire inferior (12 arriba, 8 de separación). Sin detached el borde de anclaje
+   queda recto; el interior lo redondea solo la modal (16) y la standard se
+   separa del cuerpo con una línea de 1 (`outline-variant`), sin radio. La
+   variante detached separa la hoja 16 px de los cuatro bordes, redondea 16
+   las cuatro esquinas y en la standard cambia la línea interior por un
+   contorno completo de 1 px.
    Movimiento: la modal entra y sale con `translate` (500 ms emphasized
    deliberado, no el spring spatial de 440 ms) desde su borde y el scrim funde
    con effects default (230 ms). La propiedad
@@ -88,10 +91,12 @@
   background: var(--m3-side-sheet-background);
   color: var(--md-sys-color-on-surface);
   box-shadow: var(--m3-side-sheet-elevation);
-  /* El borde de anclaje queda recto; el que mira al contenido lo redondea
-     solo la modal. En un panel alineado al borde final, ese lado es siempre
-     inline-start: izquierda en LTR y derecha en RTL. Las propiedades lógicas
-     lo resuelven (la standard anula el radio y dibuja ahí su línea). */
+  /* Sin `--detached`, el borde de anclaje queda recto y el que mira al
+     contenido lo redondea solo la modal. En un panel alineado al borde final,
+     ese lado es siempre inline-start: izquierda en LTR y derecha en RTL. Las
+     propiedades lógicas lo resuelven (la standard anula el radio y dibuja ahí
+     su línea; `--detached` redondea las cuatro esquinas con un contorno
+     completo). */
   border-start-start-radius: var(--m3-side-sheet-inner-radius);
   border-start-end-radius: var(--md-sys-shape-corner-none);
   border-end-start-radius: var(--m3-side-sheet-inner-radius);
@@ -108,7 +113,8 @@
   /* StandardContainerElevation: Level 0. El consumidor lo coloca como último
      hijo del layout; el cuerpo se encoge a su lado. El kit lo apoya en
      `surface` y lo separa del cuerpo con una línea de 1 en el borde interior
-     (el mismo lado que redondea la modal), sin radio. */
+     (el mismo lado que redondea la modal), sin radio; `--detached` la cambia
+     por un contorno completo de 1 px. */
   --m3-side-sheet-background: var(--md-sys-color-surface);
   --m3-side-sheet-inner-radius: var(--md-sys-shape-corner-none);
   --m3-side-sheet-elevation: var(--md-sys-elevation-level-0);
@@ -184,6 +190,23 @@
   block-size: calc(100% - 2 * var(--m3-side-sheet-detached-inset));
   max-block-size: calc(100% - 2 * var(--m3-side-sheet-detached-inset));
   border-radius: var(--md-sys-shape-corner-large);
+}
+
+/* La modal desacoplada también debe salir del viewport: con `translate` a
+   100 % a secas, el margen de 16 px dejaba una franja visible al abrir y al
+   cerrar. El desplazamiento suma ese inset en ambos sentidos. */
+.m3-side-sheet--modal.m3-side-sheet--detached {
+  --m3-side-sheet-shift: calc(100% + var(--m3-side-sheet-detached-inset));
+}
+
+:dir(rtl) .m3-side-sheet--modal.m3-side-sheet--detached,
+[dir="rtl"] .m3-side-sheet--modal.m3-side-sheet--detached {
+  --m3-side-sheet-shift: calc(-100% - var(--m3-side-sheet-detached-inset));
+}
+
+/* Especificidad mayor que `[dir="rtl"] .m3-side-sheet--standard` para que el
+   contorno completo no pierda en RTL contra la línea interior desplazada. */
+.m3-side-sheet--standard.m3-side-sheet--detached {
   --m3-side-sheet-divider: 0 0 0 1px var(--md-sys-color-outline-variant);
 }
 

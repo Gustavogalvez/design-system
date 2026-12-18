@@ -87,12 +87,41 @@ test("side sheet: variante detached con margen y radio de 16 px", () => {
   );
   assert.match(
     sideCss,
-    /\.m3-side-sheet--detached\s*\{[^}]*--m3-side-sheet-divider:\s*0 0 0 1px var\(--md-sys-color-outline-variant\)/s,
+    /\.m3-side-sheet--standard\.m3-side-sheet--detached\s*\{[^}]*--m3-side-sheet-divider:\s*0 0 0 1px var\(--md-sys-color-outline-variant\)/s,
+  );
+  assert.match(
+    sideCss,
+    /\.m3-side-sheet--modal\.m3-side-sheet--detached\s*\{[^}]*--m3-side-sheet-shift:\s*calc\(100% \+ var\(--m3-side-sheet-detached-inset\)\)/s,
+  );
+  assert.match(
+    sideCss,
+    /:dir\(rtl\) \.m3-side-sheet--modal\.m3-side-sheet--detached,[\s\S]*?--m3-side-sheet-shift:\s*calc\(-100% - var\(--m3-side-sheet-detached-inset\)\)/s,
   );
   assert.match(
     sideCss,
     /@media \(forced-colors: active\)\s*\{[\s\S]*\.m3-side-sheet--detached\s*\{[^}]*border:\s*1px solid CanvasText/s,
   );
+});
+
+test("inert del fondo: helper compartido exportado y usado por ambas hojas", async () => {
+  const shared = await read("src/behaviors/_shared.js");
+  const bottomJs = await read("src/behaviors/bottom-sheet.js");
+  const sideJs = await read("src/behaviors/side-sheet.js");
+  for (const name of [
+    "retainInert",
+    "releaseInert",
+    "inertBackground",
+    "releaseBackground",
+  ]) {
+    assert.match(shared, new RegExp(`export function ${name}\\(`));
+  }
+  assert.match(shared, /const inertCounts = new WeakMap\(\)/);
+  assert.match(shared, /entry\.count \+= 1/);
+  assert.match(shared, /entry\.count > 0/);
+  assert.match(bottomJs, /inertBackground/);
+  assert.match(sideJs, /inertBackground/);
+  assert.doesNotMatch(bottomJs, /inertSibling/);
+  assert.doesNotMatch(sideJs, /inertSibling/);
 });
 
 test("drag handle: comparte 32 × 4 y opacidad 0.4 con la hoja", () => {
@@ -251,23 +280,67 @@ test("bottom sheet: el arrastre abajo desde la replegada cierra y devuelve foco"
   assert.deepEqual(state.handle, { width: 48, height: 48 });
 
   const handle = page.locator("[data-bottom-sheet-handle]");
+  const startHeight = await page
+    .locator("#sheet [role='dialog']")
+    .evaluate((element) => element.getBoundingClientRect().height);
   const box = await handle.boundingBox();
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x, y + 90, { steps: 6 });
+  const draggedHeight = await page
+    .locator("#sheet [role='dialog']")
+    .evaluate((element) => element.getBoundingClientRect().height);
+  assert.ok(
+    draggedHeight < startHeight - 40,
+    `el arrastre debe encoger la hoja (${draggedHeight} vs ${startHeight})`,
+  );
   await page.mouse.up();
+  const exiting = await page.evaluate(() => {
+    const dialog = document.querySelector("#sheet [role='dialog']");
+    const style = getComputedStyle(dialog);
+    return {
+      open: document.getElementById("sheet").classList.contains(
+        "m3-bottom-sheet-container--open",
+      ),
+      display: style.display,
+      height: dialog.getBoundingClientRect().height,
+      blockSize: dialog.style.blockSize,
+      maxBlockSize: dialog.style.maxBlockSize,
+      dragging: dialog.classList.contains("m3-bottom-sheet--dragging"),
+    };
+  });
+  assert.equal(exiting.open, false);
+  assert.equal(exiting.display, "flex");
+  assert.equal(exiting.dragging, false);
+  assert.ok(
+    Math.abs(exiting.height - draggedHeight) < 2,
+    `la altura soltada debe conservarse al salir (${exiting.height} vs ${draggedHeight})`,
+  );
+  assert.notEqual(exiting.blockSize, "");
+  assert.notEqual(exiting.maxBlockSize, "");
   await page.waitForTimeout(700);
 
-  const closed = await page.evaluate(() => ({
-    open: document.getElementById("sheet").classList.contains(
-      "m3-bottom-sheet-container--open",
-    ),
-    appInert: document.getElementById("app").inert,
-    focusId: document.activeElement?.id,
-  }));
-  assert.deepEqual(closed, { open: false, appInert: false, focusId: "open-sheet" });
+  const closed = await page.evaluate(() => {
+    const dialog = document.querySelector("#sheet [role='dialog']");
+    return {
+      open: document.getElementById("sheet").classList.contains(
+        "m3-bottom-sheet-container--open",
+      ),
+      appInert: document.getElementById("app").inert,
+      focusId: document.activeElement?.id,
+      blockSize: dialog.style.blockSize,
+      maxBlockSize: dialog.style.maxBlockSize,
+    };
+  });
+  assert.deepEqual(closed, {
+    open: false,
+    appInert: false,
+    focusId: "open-sheet",
+    blockSize: "",
+    maxBlockSize: "",
+  });
 
   /* Reabrir no hereda la supresión del clic del gesto anterior. */
   await page.evaluate(() => {
@@ -406,6 +479,38 @@ test("side sheet: detached mide 16 px de margen, radio 16 e inertiza el fondo", 
   assert.equal(opened.radius, "16px 16px 16px 16px");
   assert.deepEqual(opened.rect, { top: 16, bottom: 684, right: 884, width: 320 });
 
+  /* El desplazamiento de la modal detached suma el inset: la geometría final
+     de salida (y del `@starting-style` de entrada) queda fuera del viewport. */
+  const ltrOffscreen = await page.evaluate(() => {
+    const sheet = document.querySelector("#side [role='dialog']");
+    const shift = getComputedStyle(sheet)
+      .getPropertyValue("--m3-side-sheet-shift")
+      .trim();
+    const previous = {
+      transition: sheet.style.transition,
+      display: sheet.style.display,
+      translate: sheet.style.translate,
+    };
+    sheet.style.transition = "none";
+    sheet.style.display = "flex";
+    sheet.style.translate = "var(--m3-side-sheet-shift)";
+    const rect = sheet.getBoundingClientRect();
+    Object.assign(sheet.style, previous);
+    sheet.style.removeProperty("translate");
+    if (!previous.display) sheet.style.removeProperty("display");
+    return {
+      shift,
+      left: rect.left,
+      right: rect.right,
+      width: rect.width,
+      viewport: window.innerWidth,
+    };
+  });
+  assert.match(ltrOffscreen.shift, /100%/);
+  assert.match(ltrOffscreen.shift, /16px/);
+  assert.ok(ltrOffscreen.left >= ltrOffscreen.viewport - 0.5);
+  assert.ok(ltrOffscreen.right >= ltrOffscreen.left + ltrOffscreen.width - 0.5);
+
   await page.keyboard.press("Escape");
   const closed = await page.evaluate(() => ({
     open: document.getElementById("side").classList.contains(
@@ -422,4 +527,220 @@ test("side sheet: detached mide 16 px de margen, radio 16 e inertiza el fondo", 
     ariaHidden: document.getElementById("side").getAttribute("aria-hidden"),
   }));
   assert.deepEqual(settled, { inert: true, ariaHidden: "true" });
+});
+
+const RTL_SIDE_FIXTURE = `
+  <button id="rtl-open" type="button">Abrir RTL</button>
+  <main id="rtl-app" dir="rtl">
+    <div id="rtl-shell" style="display:flex;justify-content:flex-end;block-size:300px;inline-size:800px">
+      <div class="m3-side-sheet m3-side-sheet--standard m3-side-sheet--detached"
+           role="dialog" aria-label="Estándar RTL">
+        <div class="m3-side-sheet__content">Contenido RTL</div>
+      </div>
+    </div>
+  </main>
+  <div class="m3-side-sheet-container" id="side-rtl" data-side-sheet dir="rtl">
+    <div class="m3-side-sheet__scrim" data-side-sheet-scrim aria-hidden="true"></div>
+    <div class="m3-side-sheet m3-side-sheet--modal m3-side-sheet--detached"
+         role="dialog" aria-modal="true" aria-label="Lateral RTL" tabindex="-1">
+      <header class="m3-side-sheet__header">
+        <div class="m3-side-sheet__heading">
+          <h2 class="m3-side-sheet__title">Título RTL</h2>
+        </div>
+        <button class="m3-side-sheet__icon-button" type="button"
+                data-side-sheet-close aria-label="Cerrar hoja">
+          <span class="m3-icon" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="m3-side-sheet__content">Contenido</div>
+    </div>
+  </div>
+`;
+
+test("side sheet: detached RTL conserva contorno completo y sale fuera del viewport", async (t) => {
+  const page = await openFixture(t, RTL_SIDE_FIXTURE);
+  const standard = await page.evaluate(() => {
+    const sheet = document.querySelector("#rtl-shell .m3-side-sheet--standard");
+    const shell = document.getElementById("rtl-shell");
+    const style = getComputedStyle(sheet);
+    const rect = sheet.getBoundingClientRect();
+    const shellRect = shell.getBoundingClientRect();
+    return {
+      boxShadow: style.boxShadow,
+      radius: [
+        style.borderTopLeftRadius,
+        style.borderTopRightRadius,
+        style.borderBottomLeftRadius,
+        style.borderBottomRightRadius,
+      ].join(" "),
+      width: Math.round(rect.width),
+      leftGap: Math.round(rect.left - shellRect.left),
+      rightGap: Math.round(shellRect.right - rect.right),
+      topGap: Math.round(rect.top - shellRect.top),
+      bottomGap: Math.round(shellRect.bottom - rect.bottom),
+    };
+  });
+  assert.doesNotMatch(standard.boxShadow, /inset/);
+  assert.match(standard.boxShadow, /1px/);
+  assert.equal(standard.radius, "16px 16px 16px 16px");
+  assert.equal(standard.width, 320);
+  assert.equal(standard.leftGap, 16);
+  assert.equal(standard.topGap, 16);
+  assert.equal(standard.bottomGap, 16);
+  assert.ok(standard.rightGap > 16);
+
+  await page.evaluate(async () => {
+    const { initSideSheet } = await import("/src/behaviors/side-sheet.js");
+    const root = document.getElementById("side-rtl");
+    window.__sideRtl = initSideSheet(root);
+    window.__sideRtl.open(document.getElementById("rtl-open"));
+  });
+  await page.waitForTimeout(550);
+
+  const opened = await page.evaluate(() => {
+    const root = document.getElementById("side-rtl");
+    const sheet = root.querySelector('[role="dialog"]');
+    const rect = sheet.getBoundingClientRect();
+    const shift = getComputedStyle(sheet)
+      .getPropertyValue("--m3-side-sheet-shift")
+      .trim();
+    return {
+      open: root.classList.contains("m3-side-sheet-container--open"),
+      left: Math.round(rect.left),
+      right: Math.round(rect.right),
+      top: Math.round(rect.top),
+      bottom: Math.round(rect.bottom),
+      shift,
+    };
+  });
+  assert.equal(opened.open, true);
+  assert.deepEqual(
+    { left: opened.left, right: opened.right, top: opened.top, bottom: opened.bottom },
+    { left: 16, right: 336, top: 16, bottom: 684 },
+  );
+  assert.match(opened.shift, /-100%/);
+  assert.match(opened.shift, /16px/);
+
+  const rtlOffscreen = await page.evaluate(() => {
+    const sheet = document.querySelector("#side-rtl [role='dialog']");
+    const previous = {
+      transition: sheet.style.transition,
+      display: sheet.style.display,
+      translate: sheet.style.translate,
+    };
+    sheet.style.transition = "none";
+    sheet.style.display = "flex";
+    sheet.style.translate = "var(--m3-side-sheet-shift)";
+    const rect = sheet.getBoundingClientRect();
+    Object.assign(sheet.style, previous);
+    sheet.style.removeProperty("translate");
+    if (!previous.display) sheet.style.removeProperty("display");
+    return { left: rect.left, right: rect.right, width: rect.width };
+  });
+  assert.ok(rtlOffscreen.right <= 0.5);
+  assert.ok(rtlOffscreen.left <= -rtlOffscreen.width + 0.5);
+
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(50);
+  const closed = await page.evaluate(() => ({
+    open: document.getElementById("side-rtl").classList.contains(
+      "m3-side-sheet-container--open",
+    ),
+    focusId: document.activeElement?.id,
+  }));
+  assert.deepEqual(closed, { open: false, focusId: "rtl-open" });
+});
+
+const STACK_FIXTURE = `
+  <main id="stack-app"><p>Fondo apilado</p></main>
+  <p id="pre-inert" inert>Ya inerte antes de abrir</p>
+  <div class="m3-bottom-sheet-container" id="stack-bottom" data-bottom-sheet>
+    <div class="m3-bottom-sheet__scrim" data-bottom-sheet-scrim aria-hidden="true"></div>
+    <div class="m3-bottom-sheet m3-bottom-sheet--modal" role="dialog"
+         aria-modal="true" aria-label="Hoja inferior" tabindex="-1">
+      <button class="m3-bottom-sheet__handle" type="button"
+              data-bottom-sheet-handle aria-label="Cambiar altura"
+              aria-expanded="false">
+        <span class="m3-bottom-sheet__handle-bar"></span>
+      </button>
+      <div class="m3-bottom-sheet__header">
+        <h2 class="m3-bottom-sheet__headline">Inferior</h2>
+      </div>
+      <div class="m3-bottom-sheet__content">Contenido</div>
+    </div>
+  </div>
+  <div class="m3-side-sheet-container" id="stack-side" data-side-sheet>
+    <div class="m3-side-sheet__scrim" data-side-sheet-scrim aria-hidden="true"></div>
+    <div class="m3-side-sheet m3-side-sheet--modal" role="dialog"
+         aria-modal="true" aria-label="Lateral" tabindex="-1">
+      <header class="m3-side-sheet__header">
+        <div class="m3-side-sheet__heading">
+          <h2 class="m3-side-sheet__title">Lateral</h2>
+        </div>
+      </header>
+      <div class="m3-side-sheet__content">Contenido</div>
+    </div>
+  </div>
+`;
+
+test("overlays apilados: bottom + side comparten el contador de inert del fondo", async (t) => {
+  const page = await openFixture(t, STACK_FIXTURE);
+  const opened = await page.evaluate(async () => {
+    const [{ initBottomSheet }, { initSideSheet }] = await Promise.all([
+      import("/src/behaviors/bottom-sheet.js"),
+      import("/src/behaviors/side-sheet.js"),
+    ]);
+    window.__bottom = initBottomSheet(document.getElementById("stack-bottom"));
+    window.__side = initSideSheet(document.getElementById("stack-side"));
+    window.__bottom.open(document.getElementById("stack-app"));
+    window.__side.open(document.getElementById("stack-app"));
+    return {
+      appInert: document.getElementById("stack-app").inert,
+      preInert: document.getElementById("pre-inert").inert,
+      bottomRootInert: document.getElementById("stack-bottom").inert,
+      sideRootInert: document.getElementById("stack-side").inert,
+    };
+  });
+  assert.deepEqual(opened, {
+    appInert: true,
+    preInert: true,
+    bottomRootInert: false,
+    sideRootInert: false,
+  });
+
+  /* Cerrar la primera capa no libera el fondo mientras la segunda sigue
+     abierta; el `inert` preexistente se conserva al cerrar la última. */
+  const afterFirstClose = await page.evaluate(() => {
+    window.__bottom.close({ restoreFocus: false });
+    return {
+      appInert: document.getElementById("stack-app").inert,
+      preInert: document.getElementById("pre-inert").inert,
+      sideOpen: document.getElementById("stack-side").classList.contains(
+        "m3-side-sheet-container--open",
+      ),
+      sideRootInert: document.getElementById("stack-side").inert,
+    };
+  });
+  assert.deepEqual(afterFirstClose, {
+    appInert: true,
+    preInert: true,
+    sideOpen: true,
+    sideRootInert: false,
+  });
+
+  const afterSecondClose = await page.evaluate(() => {
+    window.__side.close({ restoreFocus: false });
+    return {
+      appInert: document.getElementById("stack-app").inert,
+      preInert: document.getElementById("pre-inert").inert,
+      preHasAttribute: document
+        .getElementById("pre-inert")
+        .hasAttribute("inert"),
+    };
+  });
+  assert.deepEqual(afterSecondClose, {
+    appInert: false,
+    preInert: true,
+    preHasAttribute: true,
+  });
 });

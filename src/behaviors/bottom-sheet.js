@@ -42,7 +42,9 @@ import {
   closeOthers,
   focusWhenReady,
   focusable,
+  inertBackground,
   lockScroll,
+  releaseBackground,
   syncToggles,
   trapTab,
   unlockScroll,
@@ -52,39 +54,11 @@ const OPEN_CLASS = "m3-bottom-sheet-container--open";
 const EXPANDED_CLASS = "m3-bottom-sheet--expanded";
 const DRAGGING_CLASS = "m3-bottom-sheet--dragging";
 const TOGGLE_ATTR = "data-bottom-sheet-toggle";
+/* Margen sobre la salida de 500 ms (`--md-sys-motion-duration-long`) para
+   limpiar la altura inline que conserva el swipe-to-dismiss al salir. */
+const EXIT_CLEANUP_MS = 520;
 
 const instances = new Map();
-/* Hermanos del fondo que cada hoja abierta dejó inertes. El contador evita
-   que dos hojas del mismo módulo se quiten `inert` entre ellas. */
-const backgroundInert = new WeakMap();
-
-function inertSibling(sibling) {
-  if (sibling.hasAttribute("inert")) return null;
-  let entry = backgroundInert.get(sibling);
-  if (!entry) {
-    sibling.setAttribute("inert", "");
-    entry = { count: 0 };
-    backgroundInert.set(sibling, entry);
-  }
-  entry.count += 1;
-  return sibling;
-}
-
-function releaseBackground(recorded) {
-  for (const element of recorded) {
-    const entry = backgroundInert.get(element);
-    if (!entry) {
-      element.removeAttribute("inert");
-      continue;
-    }
-    entry.count -= 1;
-    if (entry.count <= 0) {
-      element.removeAttribute("inert");
-      backgroundInert.delete(element);
-    }
-  }
-  recorded.length = 0;
-}
 
 function hasAccessibleName(element) {
   if (!element) return false;
@@ -176,6 +150,7 @@ export class BottomSheet {
     this._drag = null;
     this._dragInlineBlockSize = "";
     this._dragInlineMaxBlockSize = "";
+    this._dragExitTimer = null;
     this._suppressHandleClick = false;
     this._inertedBackground = [];
     this._destroyed = false;
@@ -240,6 +215,9 @@ export class BottomSheet {
     this._opener = opener instanceof HTMLElement ? opener : null;
     this.isOpen = true;
     this._suppressHandleClick = false;
+    /* Si se reabre antes de terminar la salida de un swipe, la altura inline
+       conservada del gesto se descarta para no arrancar recortada. */
+    if (this._dragExitTimer !== null) this._clearDragInlineSize();
     this.root.classList.add(OPEN_CLASS);
     /* La posición inicial es la replegada: M3 limita la hoja modal al 50 %
        del alto de la ventana hasta que la persona la expande. */
@@ -324,6 +302,7 @@ export class BottomSheet {
     this.handle?.removeEventListener("pointercancel", this._onHandlePointerCancel);
     this.handle?.removeEventListener("lostpointercapture", this._onLostPointerCapture);
     this._resetDrag();
+    if (this._dragExitTimer !== null) this._clearDragInlineSize();
     this._restoreBackground();
 
     cancelFocusFrame(this);
@@ -370,21 +349,11 @@ export class BottomSheet {
 
   /* M3 pide que la modal deshabilite el resto de la app: además de
      `aria-modal` y la trampa de foco, los hermanos de cada nivel hasta <body>
-     quedan `inert` mientras está abierta (el root y sus descendientes no). */
+     quedan `inert` mientras está abierta (el root y sus descendientes no).
+     El contador vive en _shared para convivir con otros overlays apilados. */
   _inertBackground() {
     if (this._inertedBackground.length > 0) return;
-    const doc = this.root.ownerDocument;
-    let node = this.root;
-    while (node?.parentElement) {
-      const parent = node.parentElement;
-      for (const sibling of parent.children) {
-        if (sibling === node) continue;
-        const recorded = inertSibling(sibling);
-        if (recorded) this._inertedBackground.push(recorded);
-      }
-      if (parent === doc.body) break;
-      node = parent;
-    }
+    this._inertedBackground = inertBackground(this.root);
   }
 
   _restoreBackground() {
@@ -551,10 +520,6 @@ export class BottomSheet {
     const elapsed = Math.max(1, performance.now() - drag.startT);
     const velocity = delta / elapsed;
     const moved = drag.moved;
-    this._resetDrag();
-
-    if (!moved) return;
-    this._suppressHandleClick = true;
 
     /* La velocidad solo decide si el gesto ya recorrió un mínimo: un toque
        con 20 px de temblor no debe cambiar la altura. Desde la replegada, un
@@ -563,10 +528,24 @@ export class BottomSheet {
     const farEnough = Math.abs(delta) >= 24;
     const dismissDown = delta > 50 || (farEnough && velocity > 0.5);
     const expandUp = delta < -50 || (farEnough && velocity < -0.5);
+
+    if (moved && !drag.startExpanded && dismissDown) {
+      /* Conserva la altura que siguió al puntero mientras la hoja sale: si
+         se restaurara a la replegada antes de `close()`, el primer fotograma
+         de la salida volvería a estirarla. El limpiador la retira al acabar. */
+      this._endDrag({ preserveSize: true });
+      this._suppressHandleClick = true;
+      this._scheduleDragCleanup();
+      this.close();
+      return;
+    }
+
+    this._resetDrag();
+    if (!moved) return;
+    this._suppressHandleClick = true;
+
     if (drag.startExpanded) {
       if (dismissDown && delta > 0) this.toggleExpanded(false);
-    } else if (dismissDown) {
-      this.close();
     } else if (expandUp) {
       this.toggleExpanded(true);
     }
@@ -584,11 +563,26 @@ export class BottomSheet {
     this._resetDrag();
   }
 
+  _scheduleDragCleanup() {
+    if (this._dragExitTimer !== null) {
+      clearTimeout(this._dragExitTimer);
+    }
+    this._dragExitTimer = setTimeout(() => {
+      this._dragExitTimer = null;
+      this._clearDragInlineSize();
+    }, EXIT_CLEANUP_MS);
+  }
+
   _resetDrag() {
+    this._endDrag();
+  }
+
+  _endDrag({ preserveSize = false } = {}) {
     if (
       !this._drag &&
       !this.dialog.classList.contains(DRAGGING_CLASS) &&
-      !this._dragInlineBlockSize
+      !this._dragInlineBlockSize &&
+      !this._dragInlineMaxBlockSize
     ) {
       return;
     }
@@ -602,6 +596,15 @@ export class BottomSheet {
       }
     }
     this.dialog.classList.remove(DRAGGING_CLASS);
+    if (preserveSize) return;
+    this._clearDragInlineSize();
+  }
+
+  _clearDragInlineSize() {
+    if (this._dragExitTimer !== null) {
+      clearTimeout(this._dragExitTimer);
+      this._dragExitTimer = null;
+    }
     if (this._dragInlineBlockSize) {
       this.dialog.style.blockSize = this._dragInlineBlockSize;
     } else {

@@ -46,9 +46,8 @@
      deja la cabecera justo bajo el target, sin solapar el título. */
   --m3-bottom-sheet-handle-area: 48px;
   --m3-bottom-sheet-handle-opacity: 0.4; /* DragHandleOpacity 0.4 */
-  /* Capa de estado del handle. La de 40 de un icon button no cabe en 36 sin
-     sobresalir por el borde superior de la hoja, que recorta con overflow:
-     clip; 32 deja 2 de aire arriba y abajo. */
+  /* Capa de estado del handle: círculo de 32 px centrado en el área de 48.
+     Decisión propia para que la capa quede ceñida a la barra. */
   --m3-bottom-sheet-handle-state-layer: 32px;
   --m3-bottom-sheet-close-size: 48px; /* target de icon button 48 */
   /* Compose (SheetBottomTokens.DockedDragHandleColor) usa on-surface-variant;
@@ -389,7 +388,7 @@
   transition: color var(--md-sys-motion-effects-fast);
 }
 
-/* Capa de estado de 32 centrada en el área de 36. `z-index: -1` la deja
+/* Capa de estado de 32 centrada en el área de 48. `z-index: -1` la deja
    sobre el fondo transparente del botón y bajo la barra. */
 .m3-bottom-sheet__handle:is(button)::before {
   content: "";
