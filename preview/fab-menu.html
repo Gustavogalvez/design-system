@@ -111,7 +111,11 @@
 
       .stage > .m3-fab-menu {
         position: absolute;
-        inset-block-end: var(--space-4);
+        /* Con --fab-medium/--fab-large el conjunto sube 24/40 px, igual que
+           --fixed respecto al viewport. */
+        inset-block-end: calc(
+          var(--space-4) + var(--m3-fab-menu-fab-offset, 0px)
+        );
         inset-inline-end: var(--space-4);
       }
 
@@ -294,9 +298,9 @@
           relacionadas, apiladas sobre su esquina superior. Disparador de 56 px
           en <code>primary</code> con icono <code>on-primary</code>; segmentos
           de 56 px en <code>primary-container</code> con
-          <code>on-primary-container</code>, icono, etiqueta y radio completo.
-          Como en el kit, el FAB queda abajo y la pila crece hacia arriba. El
-          signo «+» rota a «×» al abrir.
+          <code>on-primary-container</code>, icono, etiqueta Title Medium (16/24)
+          y radio completo. Como en el kit, el FAB queda abajo y la pila crece
+          hacia arriba. El signo «+» rota a «×» al abrir.
         </p>
         <p class="meta">
           <span>Entrada escalonada 30 ms</span>
@@ -432,6 +436,10 @@
                 <button class="m3-fab-menu__item" type="button" role="menuitem" disabled>
                   <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">block</span>
                   <span class="m3-fab-menu__label">Deshabilitado</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem" aria-disabled="true">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">lock</span>
+                  <span class="m3-fab-menu__label">Deshabilitado (aria)</span>
                 </button>
               </div>
               <button
@@ -765,6 +773,91 @@
         </div>
       </section>
 
+      <section aria-labelledby="anclaje">
+        <h2 class="m3-type-headline-small" id="anclaje">
+          Anclaje con FAB mediano y grande
+        </h2>
+        <p class="lede">
+          El botón de cierre mide siempre 56 px, pero el conjunto puede alinearse
+          con el borde superior de un FAB de 80 o 96 px:
+          <code>--fab-medium</code> y <code>--fab-large</code> suben el anclaje
+          fijo 24 o 40 px y dejan 40/56 px de margen inferior (48/64 desde
+          1200 px), respetando <code>env(safe-area-inset-*)</code>.
+        </p>
+
+        <div class="stages">
+          <article class="stage stage--roomy">
+            <p class="stage__label m3-type-label-medium">--fab-medium · 80 px</p>
+            <p class="stage__note">
+              Cierre de 56 alineado con el borde superior de un FAB de 80.
+            </p>
+
+            <div class="m3-fab-menu m3-fab-menu--fab-medium m3-fab-menu--open">
+              <div
+                class="m3-fab-menu__list"
+                id="fab-menu-medio"
+                role="menu"
+                aria-label="Compartir en FAB mediano"
+              >
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">link</span>
+                  <span class="m3-fab-menu__label">Copiar enlace</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">mail</span>
+                  <span class="m3-fab-menu__label">Correo</span>
+                </button>
+              </div>
+              <button
+                class="m3-fab-menu__trigger"
+                type="button"
+                aria-label="Compartir en FAB mediano"
+                aria-haspopup="menu"
+                aria-expanded="true"
+                aria-controls="fab-menu-medio"
+              >
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="stage stage--roomy">
+            <p class="stage__label m3-type-label-medium">--fab-large · 96 px</p>
+            <p class="stage__note">
+              Cierre de 56 alineado con el borde superior de un FAB de 96.
+            </p>
+
+            <div class="m3-fab-menu m3-fab-menu--fab-large m3-fab-menu--open">
+              <div
+                class="m3-fab-menu__list"
+                id="fab-menu-grande"
+                role="menu"
+                aria-label="Compartir en FAB grande"
+              >
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">link</span>
+                  <span class="m3-fab-menu__label">Copiar enlace</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">mail</span>
+                  <span class="m3-fab-menu__label">Correo</span>
+                </button>
+              </div>
+              <button
+                class="m3-fab-menu__trigger"
+                type="button"
+                aria-label="Compartir en FAB grande"
+                aria-haspopup="menu"
+                aria-expanded="true"
+                aria-controls="fab-menu-grande"
+              >
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <section aria-labelledby="comportamiento">
         <h2 class="m3-type-headline-small" id="comportamiento">
           Comportamiento conectado
@@ -801,6 +894,31 @@
                 <button class="m3-fab-menu__item" type="button" role="menuitem" data-value="dispositivo">
                   <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">send</span>
                   <span class="m3-fab-menu__label">A un dispositivo</span>
+                </button>
+              </div>
+              <button class="m3-fab-menu__trigger" type="button" aria-label="Compartir documento" aria-haspopup="menu" aria-expanded="false">
+                <span class="m3-icon m3-fab-menu__trigger-icon" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="stage stage--roomy">
+            <p class="stage__label m3-type-label-medium">Foco inicial en el cierre (M3)</p>
+            <p class="stage__note">
+              Con <code>data-fab-menu-initial-focus="trigger"</code> el foco
+              permanece en el botón de cierre al abrir, como pide la guía M3; por
+              defecto va al primer ítem habilitado.
+            </p>
+
+            <div class="m3-fab-menu" data-fab-menu data-fab-menu-initial-focus="trigger">
+              <div class="m3-fab-menu__list" role="menu">
+                <button class="m3-fab-menu__item" type="button" role="menuitem" data-value="copiar">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">link</span>
+                  <span class="m3-fab-menu__label">Copiar enlace</span>
+                </button>
+                <button class="m3-fab-menu__item" type="button" role="menuitem" data-value="correo">
+                  <span class="m3-icon m3-fab-menu__item-icon" aria-hidden="true">mail</span>
+                  <span class="m3-fab-menu__label">Correo</span>
                 </button>
               </div>
               <button class="m3-fab-menu__trigger" type="button" aria-label="Compartir documento" aria-haspopup="menu" aria-expanded="false">

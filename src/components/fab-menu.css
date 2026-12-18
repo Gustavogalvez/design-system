@@ -35,6 +35,13 @@
 .m3-fab-menu {
   --m3-fab-menu-gap: var(--space-2); /* CloseButtonBetweenSpace */
   --m3-fab-menu-list-max-block-size: min(60dvh, 24rem);
+  /* Tamaño del FAB del que nace el menú. El botón de cierre mide siempre 56,
+     pero M3 alinea su borde superior con el del FAB mediano (80) o grande (96),
+     así que el conjunto sube 24 o 40 dp y deja más margen inferior. */
+  --m3-fab-menu-fab-size: 56px;
+  --m3-fab-menu-fab-offset: calc(var(--m3-fab-menu-fab-size) - 56px);
+  /* Safe area lógica: en RTL el borde final es el izquierdo. */
+  --m3-fab-menu-safe-inline: env(safe-area-inset-right, 0px);
   /* En compacto el margen efectivo sube a 32 px por lado: evita que la lista,
      anclada al borde final, se salga por el inicio cuando el componente está
      dentro de una tarjeta o de una página con padding. */
@@ -73,6 +80,21 @@
   align-items: flex-end;
   inline-size: max-content;
   font-family: var(--md-ref-typeface-plain);
+}
+
+.m3-fab-menu:dir(rtl),
+[dir="rtl"] .m3-fab-menu {
+  --m3-fab-menu-safe-inline: env(safe-area-inset-left, 0px);
+}
+
+/* Emparejar con FAB mediano/grande: el cierre de 56 se alinea con su borde
+ * superior y el anclaje fijo sube 24/40 dp. */
+.m3-fab-menu--fab-medium {
+  --m3-fab-menu-fab-size: 80px;
+}
+
+.m3-fab-menu--fab-large {
+  --m3-fab-menu-fab-size: 96px;
 }
 
 /* --- Disparador (el FAB transformado en botón de cierre) ----------------- */
@@ -131,8 +153,13 @@
 
 .m3-fab-menu__trigger-icon {
   font-size: 20px; /* CloseButtonIconSize */
-  /* El eje óptico sigue al tamaño, como en el FAB. */
-  font-variation-settings: "opsz" 20;
+  /* El eje óptico sigue al tamaño y el icono va relleno como el del FAB;
+   * se declaran los cuatro ejes para no perder FILL, wght ni GRAD. */
+  font-variation-settings:
+    "FILL" 1,
+    "wght" 400,
+    "GRAD" var(--m3-icon-grade, 0),
+    "opsz" 20;
   transition: transform var(--md-sys-motion-spatial-fast);
 }
 
@@ -156,7 +183,13 @@
   max-inline-size: calc(
     100vi - 2 * var(--space-4) - var(--m3-fab-menu-edge-guard)
   );
-  max-block-size: var(--m3-fab-menu-list-max-block-size);
+  /* El tope propio del componente se cruza con el alto que el behavior mide al
+     abrir (`--m3-fab-menu-available-block-size`): en ventanas bajas la lista
+     cabe en el hueco libre del lado elegido y hace scroll en vez de salirse. */
+  max-block-size: min(
+    var(--m3-fab-menu-list-max-block-size),
+    var(--m3-fab-menu-available-block-size, 100dvh)
+  );
   /* 8 px de respiro para las sombras de nivel 3 y para el desplazamiento de
      salida; los márgenes negativos devuelven la alineación con el disparador,
      así que el hueco visible sigue siendo CloseButtonBetweenSpace (8 px) y la
@@ -223,10 +256,12 @@
   color: var(--m3-fab-menu-item-content);
   box-shadow: var(--m3-fab-menu-item-elevation);
   font-family: var(--md-ref-typeface-plain);
-  font-size: var(--md-sys-typescale-label-large-size);
-  line-height: var(--md-sys-typescale-label-large-line);
-  letter-spacing: var(--md-sys-typescale-label-large-tracking);
-  font-weight: var(--md-sys-typescale-label-large-weight);
+  /* I12 anota Title Medium (16/24, peso 500) para la etiqueta del ítem; con
+     16+16 de padding vertical cuadra con los 56 dp del contenedor. */
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
   text-align: start;
   cursor: pointer;
   isolation: isolate;
@@ -473,6 +508,42 @@
   cursor: not-allowed;
 }
 
+/* El behavior ya excluye `aria-disabled` de la navegación y del clic; el
+ * estilo replica al de `:disabled` para que ambos contratos se vean igual. */
+.m3-fab-menu__item[aria-disabled="true"] {
+  --m3-fab-menu-state-opacity: 0;
+  color: color-mix(
+    in oklab,
+    var(--m3-fab-menu-item-content) 38%,
+    transparent
+  );
+  cursor: not-allowed;
+}
+
+/* El ítem aria-disabled no es `:disabled`, así que el selector de hover/foco
+ * sí lo alcanzaría: se neutralizan capa y elevación después de esas reglas. */
+.m3-fab-menu__item[aria-disabled="true"]:is(:hover, :focus-visible, :active) {
+  --m3-fab-menu-state-opacity: 0;
+  --m3-fab-menu-item-elevation: var(--md-sys-elevation-level-0);
+}
+
+.m3-fab-menu__trigger[aria-disabled="true"] {
+  --m3-fab-menu-state-opacity: 0;
+  --m3-fab-menu-trigger-elevation: var(--md-sys-elevation-level-0);
+  background: color-mix(
+    in oklab,
+    var(--md-sys-color-on-surface) 12%,
+    transparent
+  );
+  color: color-mix(in oklab, var(--md-sys-color-on-surface) 38%, transparent);
+  cursor: not-allowed;
+}
+
+.m3-fab-menu__trigger[aria-disabled="true"]:is(:hover, :focus-visible, :active) {
+  --m3-fab-menu-state-opacity: 0;
+  --m3-fab-menu-trigger-elevation: var(--md-sys-elevation-level-0);
+}
+
 /* --- Posición fija opcional ----------------------------------------------- */
 
 /* En compacto el margen efectivo sube a 32 px por lado: el componente puede
@@ -488,19 +559,31 @@
 /* M3: margen de 16 dp desde el borde final e inferior; 24 dp en ventanas
    grandes. La clase es opcional: sin ella el consumidor coloca el bloque. */
 .m3-fab-menu--fixed {
-  /* Anclado a 16 px del viewport: no necesita la reserva de compacto. */
+  /* Anclado al viewport: no necesita la reserva de compacto. */
   --m3-fab-menu-edge-guard: 0px;
 
   position: fixed;
-  inset-block-end: var(--space-4);
-  inset-inline-end: var(--space-4);
+  /* 16 dp de margen + el desplazamiento por FAB mediano/grande (0/24/40) y la
+     safe area del dispositivo. */
+  inset-block-end: calc(
+    var(--space-4) + var(--m3-fab-menu-fab-offset) +
+      env(safe-area-inset-bottom, 0px)
+  );
+  inset-inline-end: calc(
+    var(--space-4) + var(--m3-fab-menu-safe-inline)
+  );
   z-index: var(--z-overlay);
 }
 
 @media (width >= 1200px) {
   .m3-fab-menu--fixed {
-    inset-block-end: var(--space-5);
-    inset-inline-end: var(--space-5);
+    inset-block-end: calc(
+      var(--space-5) + var(--m3-fab-menu-fab-offset) +
+        env(safe-area-inset-bottom, 0px)
+    );
+    inset-inline-end: calc(
+      var(--space-5) + var(--m3-fab-menu-safe-inline)
+    );
   }
 }
 

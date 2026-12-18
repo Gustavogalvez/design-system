@@ -529,6 +529,35 @@
       </section>
 
       <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Tooltip</h2>
+        <p class="m3-type-body-medium muted">
+          M3 pide un tooltip con la etiqueta de texto al pasar el puntero por un
+          FAB en web y recomienda mostrarlo también al recibir foco. El botón no
+          lo inyecta: envuelve el FAB con el componente Tooltip y enlaza su
+          texto con <code>aria-describedby</code> sin quitar el
+          <code>aria-label</code>.
+        </p>
+        <div class="stage">
+          <div class="cell">
+            <span class="m3-tooltip-anchor">
+              <button
+                class="m3-fab"
+                type="button"
+                aria-label="Redactar un mensaje"
+                aria-describedby="fab-tooltip-redactar"
+              >
+                <span class="m3-icon" aria-hidden="true">edit</span>
+              </button>
+              <span class="m3-tooltip" role="tooltip" id="fab-tooltip-redactar">
+                Redactar un mensaje
+              </span>
+            </span>
+            <span class="caption"><strong>tooltip</strong><br />hover y foco</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
         <h2 class="m3-type-headline-small m3-type--emphasized">Tema claro y RTL</h2>
 
         <div class="demo-panel" data-mode="light">
