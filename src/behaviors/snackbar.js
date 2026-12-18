@@ -421,6 +421,9 @@ export function initSnackbar(root, options = {}) {
       return;
     }
     if (!instance.isOpen || instance.isExiting) return;
+    /* El Escape pertenece a la snackbar enfocada y no debe cerrar una hoja o
+       drawer que quede debajo. */
+    event.stopPropagation();
     instance.hide();
   }
 
@@ -468,7 +471,16 @@ export function initSnackbar(root, options = {}) {
 
 /** @param {Document | Element} [scope] */
 export function initAllSnackbars(scope = document) {
-  return [...scope.querySelectorAll(`[${REGION_ATTR}]`)].flatMap((region) => {
+  const roots = [];
+  if (
+    typeof Element !== "undefined" &&
+    scope instanceof Element &&
+    scope.matches(`[${REGION_ATTR}]`)
+  ) {
+    roots.push(scope);
+  }
+  roots.push(...scope.querySelectorAll(`[${REGION_ATTR}]`));
+  return roots.flatMap((region) => {
     try {
       return [initSnackbar(region)];
     } catch (error) {

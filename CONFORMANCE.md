@@ -1,6 +1,6 @@
 # Conformidad M3 Expressive — auditoría web
 
-> Fecha: **2026-12-18** · Base: `@gustavogalveza/design-system@0.23.0` ·
+> Fecha: **2026-12-17** · Base: `@gustavogalveza/design-system@0.23.0` ·
 > Alcance: adaptación web token-first, no un port de Android.
 >
 > Actualización Unreleased (2026-12-18): refinamiento M3 Expressive de los 37
@@ -14,7 +14,7 @@ fija la referencia, mide la brecha y prioriza.
 ## Resumen ejecutivo
 
 El paquete cubre la **base visual** (color, tipografía, forma, elevación,
-espaciado, estados) y los componentes Expressive. La suite pasa 471 pruebas y
+espaciado, estados) y los componentes Expressive. La suite pasa 485 pruebas y
 Playwright 650 en la matriz (15 capturas + 284 Chromium + 124 Firefox + 227
 WebKit); `test:ci` 635 (4 omitidos) y `test:visual` 299.
 
@@ -158,7 +158,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 11. ~~Comparativa documentada con kits web~~: hecha arriba, sin adoptarlos como canon.
 12. **Regresión visual (hecho en 0.11.0)**: Playwright con 320/600/1440, claro/oscuro, RTL, 200 % y reduced motion.
 13. ~~Helper WAAPI para springs interrumpibles~~: no-goal hasta que un consumidor pida física interrumpible.
-14. ~~Colocación de menús al hacer scroll~~: no-goal mientras no haya motor propio; cerrar al scroll se descartó porque rompe el auto-scroll. El ajuste calculado al abrir queda como límite documentado.
+14. ~~Colocación de menús al hacer scroll~~: hecha en Unreleased con la pila de capas y la recolocación al hacer scroll/resize; los menús abiertos recalculan lado y medida.
 
 ## Plan de implementación por verticales
 
@@ -178,7 +178,7 @@ Ninguno abierto: motion springs (**0.7.0**) y button group (**0.8.0**) cerrados.
 | **Q. Revisión móvil 0.17.0** | **Hecho (M-01/M-02/M-04)**: los tooltips se abren con un toque corto y se cierran al tocarlos otra vez, al tocar fuera o con `Esc`; el panel compacto del tema claro (drawer) y el panel oscuro (rail) crecen en móvil; el tooltip rico estático (`#tt-rico-open`) cabe entero de 320 a 600 px. Puertas nuevas: geometría a 320–505/600 px con axe móvil a 320–430, tooltip táctil y tooltip estático en Chromium y WebKit; la versión de respaldo de la portada se contrasta con package.json. | 115/115; `test:matrix` 188; `test:ci` 173. |
 | **P. Auditoría C3** | **Hecho**: `SECURITY.md` (reporte privado por Advisories), `CODE_OF_CONDUCT.md`, plantillas de issue/PR, Dependabot semanal y workflow visual manual; bottom app bar y docs internas documentados como fuera de alcance. | Sin cambios de test; CI y release verdes. |
 | **O. Auditoría C2** | **Hecho**: sin variables sin usar ni asignaciones inútiles (ESLint), 20 selectores duplicados eliminados (Stylelint) y ambos lints en CI; deshabilitados (3,06:1, exención 1.4.3), tracking ±0,05 px y `corner-full` 999 documentados. | 114/114; `lint:js` y `lint:css` verdes; `test:matrix` 180. |
-| **N. Auditoría C1** | **Hecho**: alias `./components/*` y `./behaviors/*`, presupuesto `npm run size` (CSS 182,9/200 KiB, JS 67,5/75 KiB, tarball ≈325/400 KiB) en CI y en `release:check`, y decisión de no publicar `dist`/tipos (CSS-only, sin `attw`). | 114/114; `publint --strict` verde; `size` en CI. |
+| **N. Auditoría C1** | **Hecho**: alias `./components/*` y `./behaviors/*`, presupuesto `npm run size` (CSS 182,9/200 KiB, JS 67,5/75 KiB, tarball ≈325/400 KiB) en CI y en `release:check`, y decisión de no publicar `dist` ni tipos compilados (se publican declaraciones `.d.ts` fuente de los behaviors y `publint --strict` valida el empaquetado). | 114/114; `publint --strict` verde; `size` en CI. |
 | **M. Auditoría B2** | **Hecho (B2a y B2b)**: `html-validate` en CI, 41 botones y 32 inputs con `type`, 22 formularios con submit, `inert` en el rail, licencia MIT/Apache aclarada y reflow a 320 px + 200 % en las 47 páginas (0 desbordes, antes 26). | 114/114; `validate:html` 0 errores (9 avisos); `test:matrix` 180. |
 | **L. Auditoría 0.15.1** | **Hecho en 0.16.0 (A5/5) y B1**: diálogo con scroll, 20 behaviors, axe WCAG 2.2 en Chromium/WebKit, `prefers-contrast` ≥7:1, release con Trusted Publishing, demo sin Google Fonts y fase C completa (C1–C3). | 114/114; `test:matrix` 180; release `v0.17.0`; Lighthouse 702 KiB, 0 externos y CLS 0. |
 
@@ -216,7 +216,7 @@ se prueba que el fallback sigue siendo usable.
 
 - Componentes locales: `README.md:148-183` y `src/components/`.
 - Tokens: `src/tokens.css`, `src/colors.css`, `src/base.css`.
-- Pruebas: toda la suite (`tests/*.test.mjs`) → **471/471**; Playwright → **650** en Chromium/Firefox/WebKit (15 capturas + 284 + 124 + 227); `test:ci` 635 (4 omitidos) y `test:visual` 299. Tamaño: CSS 224,0/240 KiB · JS 109,4/116 KiB · npm 429,0/450 KiB · 1668,7/1792 KiB (112 ficheros).
+- Pruebas: toda la suite (`tests/*.test.mjs`) → **485/485**; Playwright → **650** en Chromium/Firefox/WebKit (15 capturas + 284 + 124 + 227); `test:ci` 635 (4 omitidos) y `test:visual` 299. Tamaño: CSS 224,1/240 KiB · JS 111,8/116 KiB · npm 436,7/450 KiB · 1693,6/1792 KiB (113 ficheros).
 - CI: `.github/workflows/ci.yml` ejecuta unitarios y `test:ci` (635: comportamiento, axe y overlays en Chromium; axe y móvil en WebKit; comportamiento y scroll/drag en Firefox y WebKit) en cada push y PR; en fallo sube `test-results/` con traza y capturas. CI no compara píxeles: las 15 capturas de `chromium-visual` son una puerta local.
 - Previews: `preview/typography.html`, `preview/schemes.html`, `preview/motion.html`, `preview.html`; fuentes self-host en `preview/fonts/` (466 KB, 173 iconos; rutas relativas; Lighthouse 702 KiB, 0 externos, CLS 0).
 - Generador de springs: `scripts/springs.mjs`, `scripts/generate-springs.mjs`.

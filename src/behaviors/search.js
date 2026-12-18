@@ -737,6 +737,7 @@ export function initSearch(root, options) {
   const view = resolveView(root);
   if (!view) {
     if (isElement(root)) {
+      if (root.matches("form.m3-search")) ensureForm(root);
       for (const form of root.querySelectorAll("form.m3-search")) {
         ensureForm(form);
       }
@@ -781,6 +782,7 @@ export function initAllSearches(scope = document) {
   }
 
   // Barras sueltas: solo `search:submit` y limpiar. Idempotente.
+  if (isElement(scope) && scope.matches("form.m3-search")) ensureForm(scope);
   for (const form of scope.querySelectorAll("form.m3-search")) {
     if (!form.closest(VIEW_SELECTOR)) ensureForm(form);
   }

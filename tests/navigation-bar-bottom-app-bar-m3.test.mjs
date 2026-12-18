@@ -55,7 +55,7 @@ test("navigation bar horizontal: pistas de igual tope, centrado y línea de 20",
   );
   assert.match(
     root,
-    /--m3-navigation-bar-horizontal-label-line:\s*20px/,
+    /--m3-navigation-bar-horizontal-label-line:\s*max\(20px,\s*1\.25rem\)/,
   );
   const horizontal = navigationBar.match(
     /\.m3-navigation-bar--horizontal\s*\{([^}]*)\}/s,

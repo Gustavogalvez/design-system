@@ -690,8 +690,51 @@ test(
       assert.equal(keyState.percent, "45");
       assert.deepEqual(keyState.events, { input: 1, change: 1 });
 
+      // En el tope del rango, Space + flecha no emite input/change si el valor
+      // acotado no puede moverse.
+      const boundaryState = await page.evaluate(() => {
+        const root = document.querySelector(
+          '.m3-slider--range:not([aria-disabled="true"])',
+        );
+        const start = root.querySelector(".m3-slider__input--start");
+        const end = root.querySelector(".m3-slider__input--end");
+        start.value = "69";
+        end.value = "70";
+        start.dispatchEvent(new Event("input", { bubbles: true }));
+        window.__boundaryEvents = { input: 0, change: 0 };
+        start.addEventListener("input", () => (window.__boundaryEvents.input += 1));
+        start.addEventListener("change", () => (window.__boundaryEvents.change += 1));
+        start.focus();
+        return { value: start.value };
+      });
+      await page.keyboard.down("Space");
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.up("Space");
+      const boundaryAfter = await page.evaluate(() => ({
+        start: document.querySelector(
+          '.m3-slider--range:not([aria-disabled="true"]) .m3-slider__input--start',
+        ).value,
+        events: { ...window.__boundaryEvents },
+      }));
+      assert.equal(boundaryState.value, "69");
+      assert.equal(boundaryAfter.start, "69");
+      assert.deepEqual(boundaryAfter.events, { input: 0, change: 0 });
+
       // Pulsar/arrastrar la pista del rango: el asa se marca en arrastre, se
       // estrecha, muestra capa/indicador y oculta el anillo de foco.
+      await page.evaluate(() => {
+        window.__rangeChanges = { start: 0, end: 0 };
+        const root = document.querySelector(
+          '.m3-slider--range:not([aria-disabled="true"])',
+        );
+        const start = root.querySelector(".m3-slider__input--start");
+        const end = root.querySelector(".m3-slider__input--end");
+        start.value = "30";
+        end.value = "80";
+        start.dispatchEvent(new Event("input", { bubbles: true }));
+        start.addEventListener("change", () => (window.__rangeChanges.start += 1));
+        end.addEventListener("change", () => (window.__rangeChanges.end += 1));
+      });
       const track = page
         .locator(
           '.m3-slider--range:not([aria-disabled="true"]) .m3-slider__track',
@@ -757,6 +800,7 @@ test(
           scale: getComputedStyle(input).getPropertyValue("--_handle-scale").trim(),
           start: Number(input.value),
           end: Number(root.querySelector(".m3-slider__input--end").value),
+          changes: { ...window.__rangeChanges },
         };
       });
       assert.equal(dragged.dragging, true);
@@ -772,6 +816,29 @@ test(
       assert.equal(afterDrag.scale, "1");
       assert.ok(afterDrag.start <= 10, `start=${afterDrag.start}`);
       assert.equal(afterDrag.end, 80);
+      assert.deepEqual(afterDrag.changes, { start: 1, end: 0 });
+
+      // Un clic en la pista también emite un único `change` al soltar.
+      await page.mouse.click(
+        box.x + box.width * 0.25,
+        box.y + box.height / 2,
+      );
+      const afterTrackClick = await page.evaluate(() => {
+        const root = document.querySelector(
+          '.m3-slider--range:not([aria-disabled="true"])',
+        );
+        return {
+          start: Number(
+            root.querySelector(".m3-slider__input--start").value,
+          ),
+          changes: { ...window.__rangeChanges },
+        };
+      });
+      assert.ok(
+        afterTrackClick.start > afterDrag.start,
+        `clic en pista no movió el asa: ${afterDrag.start} → ${afterTrackClick.start}`,
+      );
+      assert.deepEqual(afterTrackClick.changes, { start: 2, end: 0 });
       // Vuelve a la sección del icono para las comprobaciones siguientes.
       await page.evaluate(() => window.scrollTo(0, 0));
 
@@ -972,6 +1039,37 @@ test(
         `start=${anyResult.afterClick}`,
       );
       assert.deepEqual(anyResult.clamped, { start: 0.5, end: 0.5 });
+
+      // La burbuja crece con el texto al 200 % (sin desbordar la píldora).
+      const bubble200 = await page.evaluate(() => {
+        document.documentElement.style.fontSize = "32px";
+        const input = document.querySelector("#pv-volumen");
+        const slider = input.closest(".m3-slider");
+        input.value = "100";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        const bubble = slider.querySelector(".m3-slider__bubble");
+        const style = getComputedStyle(bubble);
+        const rect = bubble.getBoundingClientRect();
+        const result = {
+          text: bubble.textContent,
+          fontSize: parseFloat(style.fontSize),
+          clientWidth: bubble.clientWidth,
+          clientHeight: bubble.clientHeight,
+          scrollWidth: bubble.scrollWidth,
+          width: rect.width,
+          height: rect.height,
+        };
+        document.documentElement.style.fontSize = "";
+        return result;
+      });
+      assert.equal(bubble200.text, "100");
+      assert.ok(bubble200.fontSize >= 28, `font-size=${bubble200.fontSize}`);
+      assert.ok(bubble200.clientWidth >= 48, `ancho=${bubble200.clientWidth}`);
+      assert.ok(bubble200.clientHeight >= 44, `alto=${bubble200.clientHeight}`);
+      assert.ok(
+        bubble200.scrollWidth <= bubble200.clientWidth + 1,
+        `texto desborda la píldora: ${bubble200.scrollWidth} > ${bubble200.clientWidth}`,
+      );
     } finally {
       await browser.close();
     }

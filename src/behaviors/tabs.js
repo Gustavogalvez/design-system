@@ -118,6 +118,13 @@ export function initTabs(
     tablist.closest(".m3-tabs")?.querySelector(".m3-tabs__scroller") ||
     null;
   const swipeRoot = swipe ? tablist.closest(".m3-tabs") : null;
+  /* `sync()` convierte las pestañas en una sola parada roving con tabIndex
+     propio; destroy() devuelve el tabindex declarado si existía o lo retira
+     para que todas vuelvan a ser alcanzables sin el behavior. */
+  const initialTabIndexes = new Map();
+  for (const tab of ownedTabs(tablist)) {
+    initialTabIndexes.set(tab, tab.getAttribute("tabindex"));
+  }
 
   /* Fade en el borde con contenido pendiente. Sin scroller (tabs fijas) no
      hay nada que marcar. */
@@ -442,6 +449,10 @@ export function initTabs(
       affordanceFrame = 0;
       if (onResize) view.removeEventListener("resize", onResize);
       resizeObserver?.disconnect();
+      for (const [tab, value] of initialTabIndexes) {
+        if (value === null) tab.removeAttribute("tabindex");
+        else tab.setAttribute("tabindex", value);
+      }
       REGISTRY.delete(tablist);
       return true;
     },

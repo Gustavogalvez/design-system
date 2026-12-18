@@ -36,7 +36,17 @@
  * `.m3-navigation-rail` del ámbito; el CSS basta para el resto.
  */
 
-import { focusable, lockScroll, trapTab, unlockScroll } from "./_shared.js";
+import {
+  focusable,
+  inertBackground,
+  isTopLayer,
+  lockScroll,
+  popLayer,
+  pushLayer,
+  releaseBackground,
+  trapTab,
+  unlockScroll,
+} from "./_shared.js";
 
 const RAIL_SELECTOR = ".m3-navigation-rail";
 const TOGGLE_SELECTOR = "[data-navigation-rail-toggle]";
@@ -151,6 +161,7 @@ export function initNavigationRail(root, options = {}) {
   let open = isModal
     ? container.classList.contains(OPEN_CLASS)
     : root.classList.contains(EXPANDED_CLASS);
+  const initialExpanded = !isModal && open;
   let opener = null;
   let lastToggle = null;
   let exitTimer = 0;
@@ -158,31 +169,16 @@ export function initNavigationRail(root, options = {}) {
   let scrollLocked = false;
   /** Hermanos del contenedor a los que se les puso `inert` al abrir el modal. */
   let isolatedBackground = [];
-  let backgroundIsolated = false;
 
-  function isolateBackground() {
-    if (backgroundIsolated) return;
-    /* Se sube por la cadena de ancestros hasta `body`: un contenedor dentro de
-     * una sección no debe dejar el resto de la página expuesta. */
-    const isolated = [];
-    let node = container;
-    while (node && node.parentElement && node.parentElement !== document.documentElement) {
-      for (const sibling of node.parentElement.children) {
-        if (sibling === node) continue;
-        if (sibling.hasAttribute("inert")) continue;
-        isolated.push(sibling);
-      }
-      node = node.parentElement;
-    }
-    for (const el of isolated) el.setAttribute("inert", "");
-    isolatedBackground = isolated;
-    backgroundIsolated = true;
+  function isolateRailBackground() {
+    if (isolatedBackground.length > 0) return;
+    /* Se sube por la cadena de ancestros hasta `body` y se comparte el contador
+     * de `_shared`: un overlay apilado no libera el fondo del otro. */
+    isolatedBackground = inertBackground(container);
   }
 
-  function releaseBackground() {
-    for (const el of isolatedBackground) el.removeAttribute("inert");
-    isolatedBackground = [];
-    backgroundIsolated = false;
+  function releaseRailBackground() {
+    releaseBackground(isolatedBackground);
   }
 
   function syncToggle() {
@@ -254,7 +250,8 @@ export function initNavigationRail(root, options = {}) {
           scrollLocked = true;
         }
         applyState();
-        isolateBackground();
+        pushLayer(root);
+        isolateRailBackground();
         /* M3: el foco inicial cae en el primer interactivo del panel, sea el
          * menú, el FAB o el primer destino. `focusable` respeta el orden DOM. */
         const first = focusable(root)[0];
@@ -266,9 +263,10 @@ export function initNavigationRail(root, options = {}) {
         }
       } else {
         applyState();
+        popLayer(root);
         /* La página vuelve a estar disponible antes de devolver el foco: el
          * disparador externo estaba en `inert` como fondo del modal. */
-        releaseBackground();
+        releaseRailBackground();
         /* El foco sale **antes** de `inert`, y siempre a un disparador externo:
          * el menú de dentro queda inerte y `body` no es un destino útil. */
         const usable = opener instanceof HTMLElement &&
@@ -355,7 +353,8 @@ export function initNavigationRail(root, options = {}) {
   }
 
   function onDocumentKeydown(event) {
-    if (!open) return;
+    if (!open || event.defaultPrevented) return;
+    if (!isTopLayer(root)) return;
     /* Ctrl/Alt/Meta+Tab cambia de pestaña; Alt/Meta+Escape es del sistema. */
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (isModal && event.key === "Tab") {
@@ -492,7 +491,8 @@ export function initNavigationRail(root, options = {}) {
       lockScroll(document);
       scrollLocked = true;
     }
-    isolateBackground();
+    pushLayer(root);
+    isolateRailBackground();
     opener = [...toggles].find((node) => !root.contains(node)) ?? null;
     const first = focusable(root)[0];
     if (first) first.focus({ preventScroll: true });
@@ -523,6 +523,7 @@ export function initNavigationRail(root, options = {}) {
     destroy() {
       window.clearTimeout(exitTimer);
       cancelAnimationFrame(exitFrame);
+      popLayer(root);
       for (const toggle of toggles) {
         toggle.removeEventListener("click", onToggleClick);
       }
@@ -534,7 +535,7 @@ export function initNavigationRail(root, options = {}) {
         unlockScroll(document);
         scrollLocked = false;
       }
-      releaseBackground();
+      releaseRailBackground();
       for (const [toggle, original] of toggleOriginals) {
         const attrs = {
           "aria-expanded": original.expanded,
@@ -572,6 +573,7 @@ export function initNavigationRail(root, options = {}) {
         root.removeAttribute("aria-hidden");
       }
       if (!rootHadTabindex) root.removeAttribute("tabindex");
+      if (!isModal) root.classList.toggle(EXPANDED_CLASS, initialExpanded);
       instances.delete(root);
     },
   };

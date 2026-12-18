@@ -205,6 +205,65 @@ test("DOM: overflow refleja la selección en el menú y la actualiza", async (t)
   await page.evaluate(() => window.__bg.destroy());
 });
 
+test("DOM: overflow mide anchos intrínsecos a 330 px sin encoger ni partir etiquetas", async (t) => {
+  const page = await openFixture(
+    t,
+    `<div style="inline-size: 330px">
+      <div id="group-wide" class="m3-button-group m3-button-group--connected"
+           role="group" aria-label="Acciones" data-m3-button-group
+           data-overflow="auto" data-select="multiple">
+        <button class="m3-button m3-button--tonal" type="button" aria-pressed="false"><span class="m3-button__label">Compartir</span></button>
+        <button class="m3-button m3-button--tonal" type="button" aria-pressed="false"><span class="m3-button__label">Editar</span></button>
+        <button class="m3-button m3-button--tonal" type="button" aria-pressed="false"><span class="m3-button__label">Mover</span></button>
+        <button class="m3-button m3-button--tonal" type="button" aria-pressed="false"><span class="m3-button__label">Copiar</span></button>
+        <button class="m3-button m3-button--tonal" type="button" aria-pressed="true"><span class="m3-button__label">Archivar</span></button>
+      </div>
+    </div>`,
+  );
+  await page.evaluate(async () => {
+    const mod = await import("/src/behaviors/button-group.js?m3dom=wide");
+    window.__bgWide = mod.initButtonGroup(document.getElementById("group-wide"));
+  });
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll("#group-wide .m3-button-group__item--overflowed")
+        .length > 0,
+  );
+  const state = await page.evaluate(() => {
+    const root = document.getElementById("group-wide");
+    const overflow = root.querySelector(".m3-button-group__overflow");
+    const visible = [...root.querySelectorAll(":scope > .m3-button")].filter(
+      (button) => !button.classList.contains("m3-button-group__item--overflowed"),
+    );
+    const menuItems = [...root.querySelectorAll(".m3-menu .m3-menu__item")].map(
+      (item) => item.textContent.trim(),
+    );
+    return {
+      overflowHidden: overflow.hidden,
+      overflowed: root.querySelectorAll(".m3-button-group__item--overflowed")
+        .length,
+      visibleHeights: visible.map(
+        (button) => Math.round(button.getBoundingClientRect().height),
+      ),
+      visibleLabelsOneLine: visible.every((button) => {
+        const label = button.querySelector(".m3-button__label");
+        return label.getBoundingClientRect().height <= 20;
+      }),
+      menuItems,
+    };
+  });
+  assert.equal(state.overflowHidden, false);
+  assert.ok(state.overflowed > 0, "debe ocultar al menos un botón");
+  assert.ok(state.visibleHeights.length > 0);
+  assert.ok(
+    state.visibleHeights.every((height) => height === 40),
+    `alturas visibles: ${state.visibleHeights.join(",")}`,
+  );
+  assert.equal(state.visibleLabelsOneLine, true);
+  assert.ok(state.menuItems.length === state.overflowed);
+  await page.evaluate(() => window.__bgWide.destroy());
+});
+
 test("DOM: data-auto-lines marca extremos de cada fila y reacciona al ancho", async (t) => {
   const page = await openFixture(
     t,

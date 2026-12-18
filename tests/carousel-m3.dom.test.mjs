@@ -651,3 +651,22 @@ test("DOM Carousel: parallax de full-screen usa el eje block", async (t) => {
     "el parallax vertical debe cambiar al desplazar full-screen",
   );
 });
+
+test("DOM Carousel: initCarousels acepta el propio carrusel como ámbito", async (t) => {
+  const page = await openFixture(
+    t,
+    carousel({
+      id: "scope-carousel",
+      items: item({ id: "scope-1" }) + item({ id: "scope-2" }),
+    }),
+  );
+  const result = await page.evaluate(async () => {
+    const { initCarousel, initCarousels } = await import(
+      "/src/behaviors/carousel.js"
+    );
+    const root = document.getElementById("scope-carousel");
+    const list = initCarousels(root);
+    return { length: list.length, same: list[0] === initCarousel(root) };
+  });
+  assert.deepEqual(result, { length: 1, same: true });
+});

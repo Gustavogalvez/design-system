@@ -183,7 +183,9 @@
   line-height: 1; /* la caja no hereda la línea base de 24 px */
   letter-spacing: var(--md-sys-typescale-body-large-tracking);
   translate: 0 -50%;
-  pointer-events: none;
+  /* La etiqueta asociada (`for`) debe poder enfocar el campo al pulsarla:
+   * en `--label-above` ocupa toda la fila superior. */
+  pointer-events: auto;
   /* El fondo se mueve con la etiqueta (spatial), no con el color (effects):
    * así el parche que tapa el borde dura todo el recorrido. */
   transition:

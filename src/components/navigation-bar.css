@@ -30,7 +30,7 @@
   --m3-navigation-bar-horizontal-item-inline: 120px;
   /* La imagen de medidas horizontal anota una línea de 20 para `label-medium`;
      el estilo tipográfico no está extraído en la tabla de tokens. */
-  --m3-navigation-bar-horizontal-label-line: 20px;
+  --m3-navigation-bar-horizontal-label-line: max(20px, 1.25rem);
   --m3-navigation-bar-elevation: var(--md-sys-elevation-level-0);
 
   position: relative;

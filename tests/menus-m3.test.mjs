@@ -328,4 +328,10 @@ test("menú: fitToViewport recalcula el lado al hacer scroll y no recorta con el
   assert.equal(menu.dataset.m3MenuSide, "above");
   assert.equal(menu.style.maxBlockSize, undefined);
   controller.destroy();
+  assert.equal(trigger.getAttribute("aria-controls"), "menu-test");
+  assert.equal(trigger.getAttribute("aria-haspopup"), null);
+  assert.equal(trigger.getAttribute("aria-expanded"), null);
+  assert.equal(menu.hasAttribute("role"), false);
+  assert.equal(menu.getAttribute("popover"), null);
+  assert.equal(menu.hasAttribute("hidden"), false);
 });

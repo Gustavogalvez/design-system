@@ -1017,3 +1017,82 @@ test("FAB menu behavior: alto disponible acota y voltea la lista en ventanas baj
     expanded: "false",
   });
 });
+
+test("FAB menu dentro de bottom sheet: Escape cierra solo el menú y el scope raíz inicializa", async (t) => {
+  const page = await openFixture(
+    t,
+    `
+    <button id="open-sheet" type="button">Abrir hoja</button>
+    <div class="m3-bottom-sheet-container" id="sheet" data-bottom-sheet>
+      <div class="m3-bottom-sheet__scrim" data-bottom-sheet-scrim aria-hidden="true"></div>
+      <div class="m3-bottom-sheet m3-bottom-sheet--modal" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+        <button class="m3-bottom-sheet__handle" type="button" data-bottom-sheet-handle aria-label="Cambiar altura" aria-expanded="false">
+          <span class="m3-bottom-sheet__handle-bar"></span>
+        </button>
+        <div class="m3-bottom-sheet__header">
+          <h2 class="m3-bottom-sheet__headline" id="sheet-title">Acciones</h2>
+          <button class="m3-bottom-sheet__close" type="button" data-bottom-sheet-close aria-label="Cerrar">${icon("close")}</button>
+        </div>
+        <div class="m3-bottom-sheet__content" style="min-block-size: 320px">
+          <div class="m3-fab-menu" data-fab-menu id="fab-menu">
+            <div class="m3-fab-menu__list" role="menu">
+              <button class="m3-fab-menu__item" type="button" role="menuitem" data-value="a" id="nested-item-a">${icon("link", "m3-icon m3-fab-menu__item-icon")}<span class="m3-fab-menu__label">A</span></button>
+              <button class="m3-fab-menu__item" type="button" role="menuitem" data-value="b" id="nested-item-b">${icon("mail", "m3-icon m3-fab-menu__item-icon")}<span class="m3-fab-menu__label">B</span></button>
+            </div>
+            <button class="m3-fab-menu__trigger" type="button" id="nested-trigger" aria-label="Acciones de la hoja" aria-haspopup="menu" aria-expanded="false">${icon("add", "m3-icon m3-fab-menu__trigger-icon")}</button>
+          </div>
+          <button id="sheet-action" type="button">Acción</button>
+        </div>
+      </div>
+    </div>
+    `,
+    { width: 900, height: 700, bodyStyle: "margin: 24px;" },
+  );
+  const before = await page.evaluate(async () => {
+    const [{ initBottomSheet }, { initFabMenu, initFabMenus }] =
+      await Promise.all([
+        import("/src/behaviors/bottom-sheet.js"),
+        import("/src/behaviors/fab-menu.js"),
+      ]);
+    const sheet = initBottomSheet(document.getElementById("sheet"));
+    const menu = initFabMenu(document.getElementById("fab-menu"));
+    window.__nestedSheet = sheet;
+    window.__nestedMenu = menu;
+    const scoped = initFabMenus(document.getElementById("fab-menu"));
+    sheet.open(document.getElementById("open-sheet"));
+    document.getElementById("nested-trigger").click();
+    return {
+      sheetOpen: sheet.isOpen,
+      menuOpen: menu.isOpen,
+      active: document.activeElement?.id,
+      scopeCount: scoped.length,
+      sameScope: scoped[0] === menu,
+    };
+  });
+  assert.deepEqual(before, {
+    sheetOpen: true,
+    menuOpen: true,
+    active: "nested-item-a",
+    scopeCount: 1,
+    sameScope: true,
+  });
+
+  await page.keyboard.press("Escape");
+  const afterMenuEscape = await page.evaluate(() => ({
+    sheetOpen: window.__nestedSheet.isOpen,
+    menuOpen: window.__nestedMenu.isOpen,
+    active: document.activeElement?.id,
+  }));
+  assert.deepEqual(afterMenuEscape, {
+    sheetOpen: true,
+    menuOpen: false,
+    active: "nested-trigger",
+  });
+
+  await page.keyboard.press("Escape");
+  const afterSheetEscape = await page.evaluate(() => ({
+    sheetOpen: window.__nestedSheet.isOpen,
+    menuOpen: window.__nestedMenu.isOpen,
+  }));
+  assert.deepEqual(afterSheetEscape, { sheetOpen: false, menuOpen: false });
+});

@@ -744,3 +744,203 @@ test("overlays apilados: bottom + side comparten el contador de inert del fondo"
     preHasAttribute: true,
   });
 });
+
+test("overlays apilados: Escape y Tab atienden solo a la capa superior", async (t) => {
+  const page = await openFixture(t, STACK_FIXTURE);
+  await page.evaluate(async () => {
+    const [{ initBottomSheet }, { initSideSheet }] = await Promise.all([
+      import("/src/behaviors/bottom-sheet.js"),
+      import("/src/behaviors/side-sheet.js"),
+    ]);
+    window.__bottom = initBottomSheet(document.getElementById("stack-bottom"));
+    window.__side = initSideSheet(document.getElementById("stack-side"));
+    window.__bottom.open(document.getElementById("stack-app"));
+    window.__side.open(document.getElementById("stack-app"));
+  });
+
+  await page.keyboard.press("Escape");
+  const afterFirstEscape = await page.evaluate(() => ({
+    bottom: window.__bottom.isOpen,
+    side: window.__side.isOpen,
+    focusedInSide: document
+      .getElementById("stack-side")
+      .contains(document.activeElement),
+  }));
+  assert.equal(afterFirstEscape.bottom, true);
+  assert.equal(afterFirstEscape.side, false);
+
+  await page.evaluate(() => {
+    window.__side.open(document.getElementById("stack-app"));
+  });
+  const beforeTab = await page.evaluate(() => ({
+    focusedInSide: document
+      .getElementById("stack-side")
+      .contains(document.activeElement),
+  }));
+  assert.equal(beforeTab.focusedInSide, true);
+  await page.keyboard.press("Tab");
+  const afterTab = await page.evaluate(() => ({
+    side: window.__side.isOpen,
+    bottom: window.__bottom.isOpen,
+    focusedInSide: document
+      .getElementById("stack-side")
+      .contains(document.activeElement),
+    focusedInBottom: document
+      .getElementById("stack-bottom")
+      .contains(document.activeElement),
+  }));
+  assert.deepEqual(afterTab, {
+    side: true,
+    bottom: true,
+    focusedInSide: true,
+    focusedInBottom: false,
+  });
+
+  await page.keyboard.press("Escape");
+  const afterSecondEscape = await page.evaluate(() => ({
+    bottom: window.__bottom.isOpen,
+    side: window.__side.isOpen,
+  }));
+  assert.deepEqual(afterSecondEscape, { bottom: true, side: false });
+  await page.keyboard.press("Escape");
+  assert.equal(
+    await page.evaluate(() => window.__bottom.isOpen),
+    false,
+  );
+});
+
+test("inert del fondo no alcanza un dialog modal ni la región de snackbar", async (t) => {
+  const page = await openFixture(
+    t,
+    `${BOTTOM_FIXTURE}
+     <dialog id="top-dialog" aria-label="Diálogo superior">
+       <button id="dialog-ok" type="button">Aceptar</button>
+     </dialog>
+     <div class="m3-snackbar-region" id="snack-region" data-m3-snackbar>
+       <div class="m3-snackbar" role="status" aria-live="polite" hidden>
+         <p class="m3-snackbar__text"><span class="m3-snackbar__message"></span></p>
+         <button class="m3-snackbar__action" type="button" hidden>
+           <span class="m3-snackbar__action-label"></span>
+         </button>
+         <button class="m3-snackbar__close" type="button" aria-label="Cerrar" hidden>
+           <span class="m3-icon" aria-hidden="true">close</span>
+         </button>
+       </div>
+     </div>`,
+  );
+  const result = await page.evaluate(async () => {
+    const [{ initBottomSheet, initBottomSheets }, { initAllSnackbars }] =
+      await Promise.all([
+        import("/src/behaviors/bottom-sheet.js"),
+        import("/src/behaviors/snackbar.js"),
+      ]);
+    const sheet = initBottomSheet(document.getElementById("sheet"));
+    window.__sheet = sheet;
+    const snackbars = initAllSnackbars(
+      document.getElementById("snack-region"),
+    );
+    const snackbar = snackbars[0];
+    window.__snackbar = snackbar;
+    const snackbarScopeCount = snackbars.length;
+    const dialog = document.getElementById("top-dialog");
+    const region = document.getElementById("snack-region");
+    sheet.open(document.getElementById("open-sheet"));
+    const opened = {
+      dialogInert: dialog.inert,
+      regionInert: region.inert,
+      dialogHasInertAttr: dialog.hasAttribute("inert"),
+    };
+    const scopeCount = initBottomSheets(document.getElementById("sheet")).length;
+    const snackbarShow = snackbar
+      .show({ message: "Guardado", actionLabel: "Deshacer", timeout: 0 })
+      .focus();
+    const snackbarFocused =
+      document.activeElement === region.querySelector(".m3-snackbar__action");
+    dialog.showModal();
+    const dialogState = {
+      open: dialog.open,
+      inert: dialog.inert,
+      focusedInside: dialog.contains(document.activeElement),
+    };
+    return {
+      opened,
+      dialogState,
+      sheetOpen: sheet.isOpen,
+      scopeCount,
+      snackbarScopeCount,
+      snackbarShow,
+      snackbarFocused,
+    };
+  });
+  assert.deepEqual(result.opened, {
+    dialogInert: false,
+    regionInert: false,
+    dialogHasInertAttr: false,
+  });
+  assert.deepEqual(result.dialogState, {
+    open: true,
+    inert: false,
+    focusedInside: true,
+  });
+  assert.equal(result.sheetOpen, true);
+  assert.equal(result.scopeCount, 1);
+  assert.equal(result.snackbarScopeCount, 1);
+  assert.equal(result.snackbarShow, true);
+  assert.equal(result.snackbarFocused, true);
+
+  await page.keyboard.press("Escape");
+  const afterEscape = await page.evaluate(() => ({
+    dialogOpen: document.getElementById("top-dialog").open,
+    sheetOpen: window.__sheet.isOpen,
+  }));
+  assert.equal(afterEscape.dialogOpen, false);
+  assert.equal(afterEscape.sheetOpen, true);
+
+  // Escape con foco en la snackbar la oculta sin cerrar la hoja de detrás.
+  const snackbarBefore = await page.evaluate(() => ({
+    focused: window.__snackbar.focus(),
+    visible: document
+      .querySelector("#snack-region .m3-snackbar")
+      .classList.contains("m3-snackbar--open"),
+  }));
+  assert.deepEqual(snackbarBefore, { focused: true, visible: true });
+  await page.keyboard.press("Escape");
+  const afterSnackbarEscape = await page.evaluate(() => ({
+    visible: document
+      .querySelector("#snack-region .m3-snackbar")
+      .classList.contains("m3-snackbar--open"),
+    sheetOpen: window.__sheet.isOpen,
+  }));
+  assert.deepEqual(afterSnackbarEscape, { visible: false, sheetOpen: true });
+});
+
+test("bottom sheet nacida abierta reclama el foco y el scope raíz se inicializa", async (t) => {
+  const fixture = BOTTOM_FIXTURE.replace(
+    'class="m3-bottom-sheet-container" id="sheet"',
+    'class="m3-bottom-sheet-container m3-bottom-sheet-container--open" id="sheet-open"',
+  );
+  const page = await openFixture(t, fixture);
+  const result = await page.evaluate(async () => {
+    const { initBottomSheets } = await import("/src/behaviors/bottom-sheet.js");
+    const root = document.getElementById("sheet-open");
+    const sheets = initBottomSheets(root);
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+    const dialog = root.querySelector('[role="dialog"]');
+    return {
+      count: sheets.length,
+      isOpen: sheets[0]?.isOpen,
+      focusedInside: dialog.contains(document.activeElement),
+      focusedBody: document.activeElement === document.body,
+      sameScope: initBottomSheets(root).length,
+    };
+  });
+  assert.deepEqual(result, {
+    count: 1,
+    isOpen: true,
+    focusedInside: true,
+    focusedBody: false,
+    sameScope: 1,
+  });
+});

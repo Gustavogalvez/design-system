@@ -614,3 +614,71 @@ test("DOM: rail hide-collapsed evita comprimir la etiqueta durante la apertura",
   assert.equal(result.after.railWidth, 260);
   assert.ok(result.after.labelWidth > 30);
 });
+
+test("DOM: destroy de rail restaura su estado expanded inicial y el scope raíz se inicializa", async (t) => {
+  const page = await openFixture(
+    t,
+    `<div style="display:flex">
+       <nav id="rail-std" class="m3-navigation-rail" aria-label="Estándar">
+         <a class="m3-navigation-rail__item" href="#inicio" aria-current="page">
+           <span class="m3-navigation-rail__indicator"><span class="m3-icon" aria-hidden="true">home</span></span>
+           <span class="m3-navigation-rail__label">Inicio</span>
+         </a>
+       </nav>
+       <button id="std-toggle" type="button" data-navigation-rail-toggle
+               aria-controls="rail-std" aria-expanded="false">Menú</button>
+     </div>
+     <nav id="rail-init" class="m3-navigation-rail m3-navigation-rail--expanded" aria-label="Expandido">
+       <a class="m3-navigation-rail__item" href="#otro">
+         <span class="m3-navigation-rail__indicator"><span class="m3-icon" aria-hidden="true">home</span></span>
+         <span class="m3-navigation-rail__label">Otro</span>
+       </a>
+     </nav>`,
+  );
+  const result = await page.evaluate(async () => {
+    const { initNavigationRail, initNavigationRails } = await import(
+      "/src/behaviors/navigation-rail.js"
+    );
+    const stdRail = document.getElementById("rail-std");
+    const stdToggle = document.getElementById("std-toggle");
+    const std = initNavigationRail(stdRail);
+    std.expand();
+    const scopeCount = initNavigationRails(stdRail).length;
+    const expandedBefore = stdRail.classList.contains(
+      "m3-navigation-rail--expanded",
+    );
+    const toggleBefore = stdToggle.getAttribute("aria-expanded");
+    std.destroy();
+    const afterDestroy = {
+      expanded: stdRail.classList.contains("m3-navigation-rail--expanded"),
+      toggle: stdToggle.getAttribute("aria-expanded"),
+    };
+
+    const initialRail = document.getElementById("rail-init");
+    const init = initNavigationRail(initialRail);
+    init.collapse();
+    const collapsed = initialRail.classList.contains(
+      "m3-navigation-rail--expanded",
+    );
+    init.destroy();
+    const restored = initialRail.classList.contains(
+      "m3-navigation-rail--expanded",
+    );
+    return {
+      scopeCount,
+      expandedBefore,
+      toggleBefore,
+      afterDestroy,
+      collapsed,
+      restored,
+    };
+  });
+  assert.deepEqual(result, {
+    scopeCount: 1,
+    expandedBefore: true,
+    toggleBefore: "true",
+    afterDestroy: { expanded: false, toggle: "false" },
+    collapsed: false,
+    restored: true,
+  });
+});

@@ -31,7 +31,10 @@ import {
   cancelFocusFrame,
   closeOthers,
   focusWhenReady,
+  isTopLayer,
   isVisible,
+  popLayer,
+  pushLayer,
 } from "./_shared.js";
 
 const OPEN_CLASS = "m3-fab-menu--open";
@@ -130,7 +133,10 @@ export class FabMenu {
     this.isOpen =
       root.classList.contains(OPEN_CLASS) ||
       trigger.getAttribute("aria-expanded") === "true";
-    if (this.isOpen) root.classList.add(OPEN_CLASS);
+    if (this.isOpen) {
+      root.classList.add(OPEN_CLASS);
+      pushLayer(root);
+    }
 
     this._opener = this.isOpen ? trigger : null;
     this._focusFrame = null;
@@ -138,9 +144,11 @@ export class FabMenu {
 
     this._onClick = this._onClick.bind(this);
     this._onKeydown = this._onKeydown.bind(this);
+    this._onEscapeCapture = this._onEscapeCapture.bind(this);
     this._onDocumentClick = this._onDocumentClick.bind(this);
 
     root.addEventListener("click", this._onClick);
+    document.addEventListener("keydown", this._onEscapeCapture, true);
     document.addEventListener("keydown", this._onKeydown);
     document.addEventListener("click", this._onDocumentClick);
 
@@ -160,6 +168,7 @@ export class FabMenu {
 
     this._opener = opener instanceof HTMLElement ? opener : this.trigger;
     this.isOpen = true;
+    pushLayer(this.root);
     /* Colocar antes de abrir. `--placing` desactiva las transiciones mientras
        se decide el lado: sin él, añadir `--below` ya animaba el estado cerrado
        de +8 a −8 y la entrada arrancaba desde el signo contrario. El reflow
@@ -180,6 +189,7 @@ export class FabMenu {
     if (this._destroyed || !this.isOpen) return this;
 
     this.isOpen = false;
+    popLayer(this.root);
     this.root.classList.remove(OPEN_CLASS);
     /* `--below` se queda durante la salida: quitarlo en el mismo fotograma
        cambiaba el `translateY` de los ítems y la lista saltaba 308 px (228 de
@@ -221,8 +231,10 @@ export class FabMenu {
     if (this._destroyed) return;
     this._destroyed = true;
     this.isOpen = false;
+    popLayer(this.root);
 
     this.root.removeEventListener("click", this._onClick);
+    document.removeEventListener("keydown", this._onEscapeCapture, true);
     document.removeEventListener("keydown", this._onKeydown);
     document.removeEventListener("click", this._onDocumentClick);
 
@@ -430,14 +442,20 @@ export class FabMenu {
     this.close({ restoreFocus: false });
   }
 
-  _onKeydown(event) {
-    if (this._destroyed) return;
+  _onEscapeCapture(event) {
+    if (this._destroyed || !this.isOpen) return;
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (!isTopLayer(this.root)) return;
+    /* Escape pertenece a esta capa: frena a las hojas inferiores y a otros
+       listeners del documento (mismo patrón que menu.js). */
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    this.close();
+  }
 
-    if (event.key === "Escape" && this.isOpen) {
-      event.preventDefault();
-      this.close();
-      return;
-    }
+  _onKeydown(event) {
+    if (this._destroyed || event.defaultPrevented) return;
+    if (this.isOpen && !isTopLayer(this.root)) return;
 
     /* APG: `Tab` sale del menú y sigue el orden de tabulación. El foco se
        ancla en el disparador antes del desplazamiento por defecto: la lista
@@ -501,7 +519,16 @@ export function initFabMenu(root, options) {
  * @returns {FabMenu[]}
  */
 export function initFabMenus(scope = document) {
-  return [...scope.querySelectorAll("[data-fab-menu]")]
+  const roots = [];
+  if (
+    typeof Element !== "undefined" &&
+    scope instanceof Element &&
+    scope.matches("[data-fab-menu]")
+  ) {
+    roots.push(scope);
+  }
+  roots.push(...scope.querySelectorAll("[data-fab-menu]"));
+  return roots
     .map((root) => {
       try {
         return initFabMenu(root);

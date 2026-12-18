@@ -97,6 +97,16 @@ const OVERLAY_LAYER_SELECTOR = [
   ".m3-navigation-rail-container",
 ].join(", ");
 
+/* Capas que nunca se inertizan como fondo: las de overlay las gobierna su
+ * propia pila; `<dialog>`/popover nativos viven en el top layer del navegador y
+ * la región de snackbar queda por encima de las hojas para poder accionarla. */
+const BACKGROUND_EXEMPT_SELECTOR = [
+  OVERLAY_LAYER_SELECTOR,
+  "dialog",
+  "[popover]",
+  ".m3-snackbar-region",
+].join(", ");
+
 /**
  * Recorre los hermanos de cada nivel desde `root` hasta `<body>` y los retiene
  * `inert`, dejando interactivo solo el subárbol de la capa modal. Devuelve la
@@ -113,7 +123,7 @@ export function inertBackground(root) {
     const parent = node.parentElement;
     for (const sibling of parent.children) {
       if (sibling === node) continue;
-      if (sibling.matches(OVERLAY_LAYER_SELECTOR)) continue;
+      if (sibling.matches(BACKGROUND_EXEMPT_SELECTOR)) continue;
       const retained = retainInert(sibling);
       if (retained) recorded.push(retained);
     }
@@ -131,6 +141,65 @@ export function inertBackground(root) {
 export function releaseBackground(recorded) {
   for (const element of recorded) releaseInert(element);
   recorded.length = 0;
+}
+
+/* --- Pila de capas overlay ------------------------------------------------ */
+
+/* Orden de apertura de las capas gestionadas por behaviors (hojas, drawers,
+ * rail modal, FAB menu). Solo la superior atiende Escape/Tab y el foco. */
+const LAYERS = new WeakMap();
+
+/**
+ * Registra una capa abierta; si ya estaba sube al tope.
+ * @param {Element} root
+ */
+export function pushLayer(root) {
+  if (!root || root.nodeType !== 1) return;
+  const doc = root.ownerDocument;
+  let stack = LAYERS.get(doc);
+  if (!stack) {
+    stack = [];
+    LAYERS.set(doc, stack);
+  }
+  const index = stack.indexOf(root);
+  if (index !== -1) stack.splice(index, 1);
+  stack.push(root);
+}
+
+/**
+ * Retira una capa de la pila.
+ * @param {Element} root
+ */
+export function popLayer(root) {
+  if (!root || root.nodeType !== 1) return;
+  const stack = LAYERS.get(root.ownerDocument);
+  if (!stack) return;
+  const index = stack.lastIndexOf(root);
+  if (index !== -1) stack.splice(index, 1);
+}
+
+/**
+ * ¿Es `root` la capa atendible? Un `<dialog>` modal nativo o un popover abierto
+ * están en el top layer del navegador por encima de las capas de los behaviors.
+ * @param {Element} root
+ * @returns {boolean}
+ */
+export function isTopLayer(root) {
+  if (!root || root.nodeType !== 1) return false;
+  const doc = root.ownerDocument;
+  try {
+    if (doc.querySelector("dialog:modal")) return false;
+  } catch {
+    /* Navegador sin :modal: las capas de behaviors se coordinan por pila. */
+  }
+  try {
+    if (doc.querySelector(":popover-open")) return false;
+  } catch {
+    /* Navegador sin :popover-open. */
+  }
+  const stack = LAYERS.get(doc);
+  if (!stack || stack.length === 0) return true;
+  return stack[stack.length - 1] === root;
 }
 
 /* --- Bloqueo de scroll ---------------------------------------------------- */

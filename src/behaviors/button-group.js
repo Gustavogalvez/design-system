@@ -354,10 +354,33 @@ class OverflowController {
 
     const styles = getComputedStyle(this.root);
     const gap = Number.parseFloat(styles.columnGap) || 0;
-    const widths = this.buttons.map(
-      (button) => button.getBoundingClientRect().width,
-    );
-    const overflowWidth = this.overflowRoot.getBoundingClientRect().width;
+    /* Mide anchos intrínsecos: sin `flex-shrink: 0` el contenedor nowrap
+       encogía los botones (y partía etiquetas en dos líneas) en vez de enviar
+       los sobrantes al menú. Se restaura el `flex` inline de cada botón. */
+    const previousFlex = this.buttons.map((button) => ({
+      value: button.style.getPropertyValue("flex"),
+      priority: button.style.getPropertyPriority("flex"),
+    }));
+    for (const button of this.buttons) {
+      button.style.setProperty("flex", "0 0 auto", "important");
+    }
+    let widths;
+    let overflowWidth;
+    try {
+      widths = this.buttons.map(
+        (button) => button.getBoundingClientRect().width,
+      );
+      overflowWidth = this.overflowRoot.getBoundingClientRect().width;
+    } finally {
+      for (const [index, button] of this.buttons.entries()) {
+        const original = previousFlex[index];
+        if (original.value) {
+          button.style.setProperty("flex", original.value, original.priority);
+        } else {
+          button.style.removeProperty("flex");
+        }
+      }
+    }
     const result = computeOverflow(
       widths,
       gap,

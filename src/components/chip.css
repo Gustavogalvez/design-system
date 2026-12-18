@@ -674,11 +674,12 @@
   }
 
   /* Objetivo principal de multiacción: 48 px de alto, 8 px por el inicio y
-   * borde final en el inicio del botón acción (sin solaparlo). */
+   * borde final en el inicio del objetivo de la acción (48 px centrados en el
+   * botón de 34: izquierda −7), sin solaparlo. */
   .m3-chip-multi > .m3-chip::after {
     inset: calc(-8px - var(--m3-chip-border-width, 0px));
     inset-inline-end: calc(
-      var(--m3-chip-action-width) - var(--m3-chip-border-width, 0px)
+      var(--m3-chip-action-width) + 7px - var(--m3-chip-border-width, 0px)
     );
   }
 }
@@ -693,7 +694,7 @@
 
   .m3-chip-multi > .m3-chip::after {
     inset-inline-end: calc(
-      var(--m3-chip-action-width) - var(--m3-chip-border-width, 0px)
+      var(--m3-chip-action-width) + 7px - var(--m3-chip-border-width, 0px)
     );
   }
 }

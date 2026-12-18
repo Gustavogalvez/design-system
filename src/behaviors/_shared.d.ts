@@ -20,6 +20,30 @@ export function lockScroll(doc?: Document): void;
 /** Libera un bloqueo previo de `lockScroll`. */
 export function unlockScroll(doc?: Document): void;
 
+/** Retiene `inert` sobre un elemento del fondo con contador compartido. */
+export function retainInert(element: Element | null | undefined): Element | null;
+
+/** Libera una retención de `retainInert`; retira `inert` si era la última. */
+export function releaseInert(element: Element | null | undefined): void;
+
+/**
+ * Retiene `inert` en los hermanos de cada nivel desde `root` hasta `body`,
+ * excluyendo otras capas overlay, diálogos/popovers nativos y el snackbar.
+ */
+export function inertBackground(root: Element): Element[];
+
+/** Libera todas las retenciones devueltas por `inertBackground`. */
+export function releaseBackground(recorded: Element[]): void;
+
+/** Registra una capa overlay abierta en la pila del documento. */
+export function pushLayer(root: Element): void;
+
+/** Retira una capa overlay de la pila del documento. */
+export function popLayer(root: Element): void;
+
+/** `true` si `root` es la capa superior y no hay otro top layer nativo encima. */
+export function isTopLayer(root: Element): boolean;
+
 /** Estado de foco interno que comparten los paneles. */
 export interface FocusFrameState {
   isOpen?: boolean;

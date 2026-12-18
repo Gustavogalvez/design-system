@@ -242,9 +242,10 @@ test("search: anuncio de sugerencias con región status y mensajes", () => {
 
 test("preview: app bar with search abre la vista de búsqueda", () => {
   const withSearch = searchPreview.match(
-    /<header class="m3-app-bar m3-app-bar--with-search">[\s\S]*?<\/header>/,
+    /<header[^>]*m3-app-bar--with-search[^>]*>[\s\S]*?<\/header>/,
   )?.[0];
   assert.ok(withSearch);
+  assert.match(withSearch, /data-m3-app-bar/);
   assert.match(withSearch, /data-m3-search-open="search-modal"/);
 });
 
@@ -460,6 +461,11 @@ function makeRow(doc) {
   return row;
 }
 
+test("behavior search: initSearch e initAllSearches aceptan el propio formulario", () => {
+  assert.match(searchJs, /root\.matches\("form\.m3-search"\)/);
+  assert.match(searchJs, /scope\.matches\("form\.m3-search"\)/);
+});
+
 test("behavior search: el status se limpia al cerrar, reabrir y con 0 resultados", async () => {
   await withSearchDom(async (observers, saved) => {
     const doc = new FakeDocument();
@@ -602,6 +608,20 @@ test("behavior app-bar: --scrolled automático y destroy restaura el estado inic
 test("behavior app-bar: el pestillo real permanece colapsado al subir y expande en 0", () => {
   const previousWindow = globalThis.window;
   const previousGetComputedStyle = globalThis.getComputedStyle;
+  const previousResizeObserver = globalThis.ResizeObserver;
+  const previousRequestAnimationFrame = globalThis.requestAnimationFrame;
+  let resizeCallback = null;
+  globalThis.ResizeObserver = class {
+    constructor(callback) {
+      resizeCallback = callback;
+    }
+    observe() {}
+    disconnect() {}
+  };
+  globalThis.requestAnimationFrame = (callback) => {
+    callback(performance.now());
+    return 1;
+  };
   globalThis.window = {
     setTimeout: (callback, delay) => setTimeout(callback, delay),
     scrollY: 0,
@@ -643,6 +663,8 @@ test("behavior app-bar: el pestillo real permanece colapsado al subir y expande 
       style: {
         setProperty: (name, value) => styles.set(name, String(value)),
         removeProperty: (name) => styles.delete(name),
+        getPropertyValue: (name) => styles.get(name) ?? "",
+        getPropertyPriority: () => "",
       },
       getAttribute: (name) => attrs.get(name) ?? null,
       setAttribute: (name, value) => attrs.set(name, String(value)),
@@ -673,8 +695,15 @@ test("behavior app-bar: el pestillo real permanece colapsado al subir y expande 
     scroller.emit("scroll");
     assert.equal(bar.hasAttribute("data-m3-app-bar-collapsed"), true);
     assert.equal(styles.get("--m3-app-bar-collapse"), "1");
+    assert.equal(classes.has("m3-app-bar--scrolled"), true);
     assert.equal(expanded.getAttribute("aria-hidden"), "true");
     assert.equal(collapsed.getAttribute("aria-hidden"), "false");
+
+    // El ResizeObserver mide expanded sin dejar la barra visualmente expandida
+    // mientras el estado lógico sigue colapsado (mismo alto no llama a update).
+    resizeCallback?.([]);
+    assert.equal(styles.get("--m3-app-bar-collapse"), "1");
+    assert.equal(bar.hasAttribute("data-m3-app-bar-collapsed"), true);
 
     scroller.scrollTop = 30;
     scroller.emit("scroll");
@@ -694,6 +723,7 @@ test("behavior app-bar: el pestillo real permanece colapsado al subir y expande 
     assert.equal(scroller.hasListener("scroll"), false);
     assert.equal(attrs.has("data-m3-app-bar-collapsed"), false);
     assert.equal(styles.has("--m3-app-bar-collapse"), false);
+    assert.equal(classes.has("m3-app-bar--scrolled"), false);
   } finally {
     if (previousWindow === undefined) delete globalThis.window;
     else globalThis.window = previousWindow;
@@ -701,6 +731,13 @@ test("behavior app-bar: el pestillo real permanece colapsado al subir y expande 
       delete globalThis.getComputedStyle;
     } else {
       globalThis.getComputedStyle = previousGetComputedStyle;
+    }
+    if (previousResizeObserver === undefined) delete globalThis.ResizeObserver;
+    else globalThis.ResizeObserver = previousResizeObserver;
+    if (previousRequestAnimationFrame === undefined) {
+      delete globalThis.requestAnimationFrame;
+    } else {
+      globalThis.requestAnimationFrame = previousRequestAnimationFrame;
     }
   }
 });

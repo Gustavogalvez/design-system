@@ -105,13 +105,53 @@ y versionado [SemVer](https://semver.org/lang/es/).
   overflow a 481–505 px; pausa de Snackbar con `focusInside` recalibrado en
   `_present()`; lectura de estilos en `tabs-m3.dom.test.mjs` con sondeo hasta
   que se aplica `reduced-motion`/`forced-colors`.
+- Revisión adversarial final (2026-12-18):
+  - App bar: `measureExpanded()` restaura `--m3-app-bar-collapse` y
+    `--m3-app-bar-title-alpha`; el modo `--collapse` sincroniza `--scrolled`
+    y `destroy()` lo restaura; header `--with-search` inicializado.
+  - Date picker: `closeOnSelect` confirma/cierra también al pulsar la fecha ya
+    seleccionada; la entrada manual actualiza el roving (`tabindex`) y al
+    volver al calendario enfoca la fecha introducida.
+  - Time picker: flechas/Home/End en AM/PM cambian el periodo y mueven foco;
+    tras `autoAdvance` con puntero el foco pasa al minuto activo.
+  - Overlays: `inertBackground` no inertiza `<dialog>`, popovers nativos ni
+    `.m3-snackbar-region`; pila compartida de capas (`pushLayer`/`popLayer`/
+    `isTopLayer`) para que Escape/Tab atiendan solo la capa superior; drawers y
+    rail usan el helper `inert` con contador; bottom sheet nacida abierta
+    enfoca su primer elemento; Snackbar con foco no propaga Escape a la hoja;
+    rail `destroy()` restaura `--expanded` inicial; FAB menu atiende Escape en
+    fase de captura y cierra solo el menú sobre una hoja.
+  - Button group: overflow mide anchos intrínsecos (sin encoger ni partir
+    etiquetas) antes de repartir a 330 px.
+  - Menús: `destroy()` restaura `aria-controls`, `aria-haspopup`,
+    `aria-expanded`, `role`, `popover`, `hidden` e `id` generado.
+  - Sliders: arrastrar/pulsar la pista emite un único `change` al soltar; en
+    el tope del rango Space+flecha no emite eventos si el valor no cambia; la
+    burbuja crece con el texto al 200 % sin desbordar la píldora.
+  - Navigation bar: `--m3-navigation-bar-horizontal-label-line` pasa a
+    `max(20px, 1.25rem)` para no recortar glifos al 200 %.
+  - Chips: el objetivo principal de multiacción termina donde empieza el de la
+    acción (sin solape de `::after`). Text fields: la etiqueta asociada recupera
+    `pointer-events: auto` y enfoca el campo al pulsarla.
+  - Tabs: `destroy()` restaura el `tabindex` original del roving.
+  - `init*` aceptan el propio elemento como ámbito: `initBottomSheets`,
+    `initSideSheets`, `initAllSnackbars`, `initCarousels`, `initFabMenus`,
+    `initNavigationDrawers`, `initSearch` e `initAllSearches` (formulario).
+  - Toolbar ignora flechas/Home/End con Alt/Ctrl/Meta.
+  - Tipos: nuevo `snackbar.d.ts`, declaraciones de `inert`/capas en
+    `_shared.d.ts` y `trigger`/`list` como `HTMLElement` en `fab-menu.d.ts`.
+  - Docs: CONFORMANCE conserva la fecha de la release `0.23.0`, se actualizan
+    afirmaciones obsoletas de README/CONFORMANCE/CONTRIBUTING y guías
+    (toolbars/FAB, snackbar, chips, slider, navigation bar, text fields,
+    sheets, tabs, time picker, app bar) y la referencia de línea de
+    `foundations/designing/flow.md`.
 
 ### Verificación
 
-- `npm test` → 471/471; `npm run test:ci` → 631 pasan, 4 omitidos (635);
+- `npm test` → 485/485; `npm run test:ci` → 631 pasan, 4 omitidos (635);
   `npm run test:visual` → 15 capturas + 284 Chromium (299); `lint:js`,
-  `lint:css`, `validate:html` (9 warnings) y `size` (CSS 224,0/240 KiB ·
-  JS 109,4/116 KiB · npm 429,0/450 KiB · 1668,7/1792 KiB · 112 ficheros) en
+  `lint:css`, `validate:html` (9 warnings) y `size` (CSS 224,1/240 KiB ·
+  JS 111,8/116 KiB · npm 436,7/450 KiB · 1693,6/1792 KiB · 113 ficheros) en
   verde; guías de `design-system-docs/components/` sincronizadas.
 
 ## 0.23.0 — 2026-12-17

@@ -182,7 +182,16 @@ export function initMenu(root) {
     );
   }
 
-  if (!menu.id) menu.id = `m3-menu-${++uid}`;
+  const generatedMenuId = !menu.id;
+  if (generatedMenuId) menu.id = `m3-menu-${++uid}`;
+  const original = {
+    triggerControls: trigger.getAttribute("aria-controls"),
+    triggerHasPopup: trigger.getAttribute("aria-haspopup"),
+    triggerExpanded: trigger.getAttribute("aria-expanded"),
+    menuRole: menu.getAttribute("role"),
+    menuPopover: menu.getAttribute("popover"),
+    menuHidden: menu.getAttribute("hidden"),
+  };
   trigger.setAttribute("aria-controls", menu.id);
   if (!trigger.hasAttribute("aria-haspopup")) {
     trigger.setAttribute("aria-haspopup", "menu");
@@ -831,7 +840,19 @@ export function initMenu(root) {
       menu.removeEventListener("click", onMenuClick);
       menu.removeEventListener("toggle", onToggle);
 
-      trigger.setAttribute("aria-expanded", "false");
+      /* Restaura los atributos que inyectó initMenu para que reinstanciar el
+         mismo markup parta del contrato original. */
+      const restoreAttribute = (element, name, value) => {
+        if (value === null) element.removeAttribute(name);
+        else element.setAttribute(name, value);
+      };
+      restoreAttribute(trigger, "aria-controls", original.triggerControls);
+      restoreAttribute(trigger, "aria-haspopup", original.triggerHasPopup);
+      restoreAttribute(trigger, "aria-expanded", original.triggerExpanded);
+      restoreAttribute(menu, "role", original.menuRole);
+      restoreAttribute(menu, "popover", original.menuPopover);
+      restoreAttribute(menu, "hidden", original.menuHidden);
+      if (generatedMenuId) menu.removeAttribute("id");
 
       /* El módulo escribió estos estilos en `openMenu()`/`fitToViewport()`;
          destroy() los retira para no dejar el menú desplazado o recortado. */

@@ -295,6 +295,29 @@ test("DOM Tabs: estados, foco, contraste y reduced-motion", async (t) => {
     `,
   );
 
+  // El puntero arranca en (0, 0) sobre la primera pestaña: muévelo fuera antes
+  // de leer el reposo para que no haya un hover en transición (flake de 0.08).
+  await page.mouse.move(899, 899);
+  // Las capas de estado parten en 0; espera a que cualquier transición
+  // inicial termine antes de leer tokens (evita valores intermedios bajo carga).
+  await page.waitForFunction(() => {
+    const selectors = [
+      "#p-active",
+      "#p-inactive",
+      "#p-disabled",
+      "#s-active",
+      "#s-inactive",
+    ];
+    return selectors.every((selector) => {
+      const element = document.querySelector(selector);
+      return (
+        element &&
+        !element.matches(":hover") &&
+        Number(getComputedStyle(element, "::before").opacity) === 0
+      );
+    });
+  });
+
   const tokens = await page.evaluate(() => {
     const resolve = (name) => {
       const probe = document.createElement("span");
@@ -343,9 +366,8 @@ test("DOM Tabs: estados, foco, contraste y reduced-motion", async (t) => {
   assert.equal(tokens.rest.sActiveLayer.background, tokens.colors.onSurface);
   assert.equal(tokens.rest.sInactiveLayer.background, tokens.colors.onSurface);
 
-  const waitOpacity = async (selector) => {
-    await page.waitForTimeout(220);
-    return page.evaluate((sel) => {
+  const readState = (selector) =>
+    page.evaluate((sel) => {
       const el = document.querySelector(sel);
       return {
         opacity: getComputedStyle(el, "::before").opacity,
@@ -353,26 +375,45 @@ test("DOM Tabs: estados, foco, contraste y reduced-motion", async (t) => {
         color: getComputedStyle(el).color,
       };
     }, selector);
+
+  const waitOpacity = async (selector, expected, radius = null) => {
+    await page.waitForFunction(
+      ({ sel, value, radiusValue }) => {
+        const el = document.querySelector(sel);
+        if (!el) return false;
+        const style = getComputedStyle(el, "::before");
+        if (Math.abs(parseFloat(style.opacity) - value) >= 0.001) {
+          return false;
+        }
+        if (radiusValue !== null && style.borderRadius !== radiusValue) {
+          return false;
+        }
+        return true;
+      },
+      { sel: selector, value: Number(expected), radiusValue: radius },
+      { timeout: 3000 },
+    );
+    return readState(selector);
   };
 
   // Hover en inactiva primaria: capa 8 %, texto on-surface.
   await page.hover("#p-inactive");
-  let state = await waitOpacity("#p-inactive");
-  assert.equal(state.opacity, "0.08");
+  let state = await waitOpacity("#p-inactive", 0.08);
+  assert.ok(Math.abs(Number(state.opacity) - 0.08) < 0.001, state.opacity);
   assert.equal(state.color, tokens.colors.onSurface);
 
   // Hover en activa primaria: texto primary, capa primary.
   await page.hover("#p-active");
-  state = await waitOpacity("#p-active");
-  assert.equal(state.opacity, "0.08");
+  state = await waitOpacity("#p-active", 0.08);
+  assert.ok(Math.abs(Number(state.opacity) - 0.08) < 0.001, state.opacity);
   assert.equal(state.color, tokens.colors.primary);
 
   // Hover + foco: gana foco (10 %), con anillo de 3 secondary dentro y radio 12.
   await page.mouse.move(0, 0);
   await page.keyboard.press("Tab");
   await page.hover("#p-active");
-  state = await waitOpacity("#p-active");
-  assert.equal(state.opacity, "0.1");
+  state = await waitOpacity("#p-active", 0.1);
+  assert.ok(Math.abs(Number(state.opacity) - 0.1) < 0.001, state.opacity);
   const focusRing = await page.evaluate(() => {
     const el = document.querySelector("#p-active");
     const style = getComputedStyle(el);
@@ -396,14 +437,14 @@ test("DOM Tabs: estados, foco, contraste y reduced-motion", async (t) => {
   const box = await page.locator("#p-inactive").boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  state = await waitOpacity("#p-inactive");
-  assert.equal(state.opacity, "0.1");
+  state = await waitOpacity("#p-inactive", 0.1, "8px");
+  assert.ok(Math.abs(Number(state.opacity) - 0.1) < 0.001, state.opacity);
   assert.equal(state.radius, "8px");
   await page.mouse.up();
 
   // Deshabilitada (extensión): sin capa ni cursor de mano.
   await page.hover("#p-disabled");
-  state = await waitOpacity("#p-disabled");
+  state = await waitOpacity("#p-disabled", 0);
   assert.equal(state.opacity, "0");
   assert.equal(
     await page.evaluate(() => getComputedStyle(document.querySelector("#p-disabled")).cursor),
@@ -413,9 +454,9 @@ test("DOM Tabs: estados, foco, contraste y reduced-motion", async (t) => {
   // Secundaria: hover/foco/pulsado pasan el texto a on-surface y capa 10 %.
   await page.mouse.move(0, 0);
   await page.hover("#s-inactive");
-  state = await waitOpacity("#s-inactive");
+  state = await waitOpacity("#s-inactive", 0.08);
   assert.equal(state.color, tokens.colors.onSurface);
-  assert.equal(state.opacity, "0.08");
+  assert.ok(Math.abs(Number(state.opacity) - 0.08) < 0.001, state.opacity);
 
   // prefers-contrast: more → anillo de 4 dentro del borde.
   await page.mouse.move(0, 0);
@@ -572,8 +613,11 @@ test("DOM Tabs behavior: tablists anidados, deshabilitados y activación automá
       new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }),
     );
     const afterArrow = document.activeElement?.id;
-    // destroy limpia listeners.
+    // destroy limpia listeners y devuelve el tabindex original (sin roving).
     const destroyed = outer.destroy();
+    const afterDestroyTabIndex = [...outerList.querySelectorAll(':scope > [role="tab"]')].map(
+      (el) => el.getAttribute("tabindex"),
+    );
 
     // Activación automática (patrón APG): la flecha enfoca y selecciona.
     const autoList = document.querySelector("#auto-list");
@@ -596,6 +640,7 @@ test("DOM Tabs behavior: tablists anidados, deshabilitados y activación automá
       afterArrow,
       events,
       destroyed,
+      afterDestroyTabIndex,
       autoResult,
     };
   });
@@ -617,6 +662,7 @@ test("DOM Tabs behavior: tablists anidados, deshabilitados y activación automá
     bubbles: true,
   });
   assert.equal(result.destroyed, true);
+  assert.deepEqual(result.afterDestroyTabIndex, [null, null, null]);
   assert.deepEqual(result.autoResult, { focused: "a2", selected: "a2" });
 });
 

@@ -436,3 +436,38 @@ test("DOM field M3: forced-colors conserva la reserva de prefix/suffix y compens
     "forced-colors: el sufijo se solapa con el texto filled en error",
   );
 });
+
+test("DOM field M3: la etiqueta asociada recibe el clic y enfoca el campo", async (t) => {
+  const page = await openFixture(
+    t,
+    `<div class="stack">
+      <div class="m3-field m3-field--label-above" id="field-above">
+        <div class="m3-field__control">
+          <input class="m3-field__input" id="field-above-input" placeholder=" " />
+          <label class="m3-field__label" for="field-above-input">Monto</label>
+        </div>
+      </div>
+      <div class="m3-field m3-field--filled" id="field-float">
+        <div class="m3-field__control">
+          <input class="m3-field__input" id="field-float-input" placeholder=" " />
+          <label class="m3-field__label" for="field-float-input">Correo</label>
+        </div>
+      </div>
+    </div>`,
+  );
+  const pointerEvents = await page.evaluate(() =>
+    [...document.querySelectorAll(".m3-field__label")].map(
+      (label) => getComputedStyle(label).pointerEvents,
+    ),
+  );
+  assert.deepEqual(pointerEvents, ["auto", "auto"]);
+
+  const label = page.locator("#field-above .m3-field__label");
+  const box = await label.boundingBox();
+  assert.ok(box && box.width > 0 && box.height > 0);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.id),
+    "field-above-input",
+  );
+});

@@ -29,7 +29,10 @@ import {
   focusWhenReady,
   focusable,
   inertBackground,
+  isTopLayer,
   lockScroll,
+  popLayer,
+  pushLayer,
   releaseBackground,
   syncToggles,
   trapTab,
@@ -127,6 +130,7 @@ export class SideSheet {
     /* Una hoja que nace abierta (demo o HTML estático) también reclama el foco
        y el bloqueo de scroll, como si se hubiera abierto con la API. */
     if (this.isOpen) {
+      pushLayer(this.root);
       this._inertBackground();
       this._lockScroll();
       this._moveInitialFocus();
@@ -151,6 +155,7 @@ export class SideSheet {
     this.root.classList.remove(CLOSING_CLASS);
     this._syncOpenState();
     this._syncToggles();
+    pushLayer(this.root);
     this._inertBackground();
     this._lockScroll();
 
@@ -164,6 +169,7 @@ export class SideSheet {
 
     this.isOpen = false;
     this.root.classList.remove(OPEN_CLASS);
+    popLayer(this.root);
     /* El contenedor sigue bloqueando el puntero mientras la hoja se ve. */
     this.root.classList.add(CLOSING_CLASS);
     this._syncToggles();
@@ -200,6 +206,7 @@ export class SideSheet {
     if (this._destroyed) return;
     this._destroyed = true;
     this.isOpen = false;
+    popLayer(this.root);
     clearTimeout(this._inertTimer);
 
     document.removeEventListener("click", this._onDocumentClick);
@@ -315,7 +322,8 @@ export class SideSheet {
   }
 
   _onKeydown(event) {
-    if (!this.isOpen || this._destroyed) return;
+    if (!this.isOpen || this._destroyed || event.defaultPrevented) return;
+    if (!isTopLayer(this.root)) return;
 
     if (event.key === "Escape") {
       event.preventDefault();
@@ -349,7 +357,16 @@ export function initSideSheet(root, options) {
  * @returns {SideSheet[]}
  */
 export function initSideSheets(scope = document) {
-  return [...scope.querySelectorAll("[data-side-sheet]")]
+  const roots = [];
+  if (
+    typeof Element !== "undefined" &&
+    scope instanceof Element &&
+    scope.matches("[data-side-sheet]")
+  ) {
+    roots.push(scope);
+  }
+  roots.push(...scope.querySelectorAll("[data-side-sheet]"));
+  return roots
     .map((root) => {
       try {
         return initSideSheet(root);

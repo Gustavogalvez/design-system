@@ -30,7 +30,12 @@ import {
   closeOthers,
   focusWhenReady,
   focusable,
+  inertBackground,
+  isTopLayer,
   lockScroll,
+  popLayer,
+  pushLayer,
+  releaseBackground,
   syncToggles,
   trapTab,
   unlockScroll,
@@ -165,6 +170,7 @@ export class NavigationDrawer {
 
     this._syncOpenState();
     this._syncToggles();
+    if (this.isOpen) pushLayer(this.root);
 
     if (this.isOpen && !isDismissible) {
       this._lockScroll();
@@ -193,6 +199,7 @@ export class NavigationDrawer {
     }
     this._syncOpenState();
     this._syncToggles();
+    pushLayer(this.root);
 
     if (!this.isDismissible) {
       this._lockScroll();
@@ -208,6 +215,7 @@ export class NavigationDrawer {
     if (this._destroyed || !this.isOpen) return this;
 
     this.isOpen = false;
+    popLayer(this.root);
     if (this.isDismissible) {
       this.root.classList.add(CLOSED_CLASS);
     } else {
@@ -243,6 +251,7 @@ export class NavigationDrawer {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
+    popLayer(this.root);
 
     document.removeEventListener("click", this._onDocumentClick);
     document.removeEventListener("keydown", this._onKeydown);
@@ -320,26 +329,11 @@ export class NavigationDrawer {
 
   _isolateBackground() {
     if (this.isDismissible || !this.options.isolateBackground || this._isolated.length) return;
-    const doc = this.root.ownerDocument;
-    const isolated = [];
-    let node = this.root;
-    while (
-      node?.parentElement &&
-      node.parentElement !== doc.documentElement
-    ) {
-      for (const sibling of node.parentElement.children) {
-        if (sibling === node || sibling.hasAttribute("inert")) continue;
-        sibling.setAttribute("inert", "");
-        isolated.push(sibling);
-      }
-      node = node.parentElement;
-    }
-    this._isolated = isolated;
+    this._isolated = inertBackground(this.root);
   }
 
   _releaseBackground() {
-    this._isolated.forEach((el) => el.removeAttribute("inert"));
-    this._isolated = [];
+    releaseBackground(this._isolated);
   }
 
   _emit(name) {
@@ -522,7 +516,8 @@ export class NavigationDrawer {
   }
 
   _onKeydown(event) {
-    if (!this.isOpen || this._destroyed) return;
+    if (!this.isOpen || this._destroyed || event.defaultPrevented) return;
+    if (!isTopLayer(this.root)) return;
 
     if (this.isDismissible && !this.dialog.contains(document.activeElement)) {
       return;
@@ -584,11 +579,22 @@ export function initNavigationDrawer(root, options) {
  * @returns {NavigationDrawer[]}
  */
 export function initNavigationDrawers(scope = document) {
-  return [
+  const roots = [];
+  if (
+    typeof Element !== "undefined" &&
+    scope instanceof Element &&
+    scope.matches(
+      "[data-navigation-drawer], .m3-navigation-drawer--dismissible",
+    )
+  ) {
+    roots.push(scope);
+  }
+  roots.push(
     ...scope.querySelectorAll(
       "[data-navigation-drawer], .m3-navigation-drawer--dismissible",
     ),
-  ]
+  );
+  return roots
     .map((root) => {
       try {
         return initNavigationDrawer(root);

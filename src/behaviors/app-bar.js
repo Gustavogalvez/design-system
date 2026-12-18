@@ -223,12 +223,45 @@ export function initAppBar(root, options = {}) {
 
   /* Evita el eco de scroll anchoring al cambiar la altura. */
   acquireAnchor(scrollContainer);
-  /* Se mide expandida y con `block-size:auto` (subtítulos/títulos que envuelven). */
+  const initialScrolled = element.classList.contains("m3-app-bar--scrolled");
+  /* Se mide expandida y con `block-size:auto` (subtítulos/títulos que envuelven).
+     La animación en curso se conserva: las variables inline se restauran al
+     terminar la medición para no dejar la barra visualmente expandida. */
   function measureExpanded() {
+    const collapse = element.style.getPropertyValue("--m3-app-bar-collapse");
+    const collapsePriority = element.style.getPropertyPriority(
+      "--m3-app-bar-collapse",
+    );
+    const alpha = element.style.getPropertyValue("--m3-app-bar-title-alpha");
+    const alphaPriority = element.style.getPropertyPriority(
+      "--m3-app-bar-title-alpha",
+    );
     element.setAttribute("data-m3-app-bar-measuring", "");
     element.style.setProperty("--m3-app-bar-collapse", "0");
-    const height = element.getBoundingClientRect().height;
-    element.removeAttribute("data-m3-app-bar-measuring");
+    let height;
+    try {
+      height = element.getBoundingClientRect().height;
+    } finally {
+      element.removeAttribute("data-m3-app-bar-measuring");
+      if (collapse) {
+        element.style.setProperty(
+          "--m3-app-bar-collapse",
+          collapse,
+          collapsePriority,
+        );
+      } else {
+        element.style.removeProperty("--m3-app-bar-collapse");
+      }
+      if (alpha) {
+        element.style.setProperty(
+          "--m3-app-bar-title-alpha",
+          alpha,
+          alphaPriority,
+        );
+      } else {
+        element.style.removeProperty("--m3-app-bar-title-alpha");
+      }
+    }
     return height;
   }
 
@@ -279,8 +312,10 @@ export function initAppBar(root, options = {}) {
       frame = 0;
       snapping = false;
     }
+    const scroll = readScroll(scrollContainer);
+    element.classList.toggle("m3-app-bar--scrolled", scroll > 0);
     const next = nextCollapseState(
-      readScroll(scrollContainer),
+      scroll,
       limitSource,
       COLLAPSED_HEIGHT,
       latched,
@@ -360,6 +395,7 @@ export function initAppBar(root, options = {}) {
       element.style.removeProperty("--m3-app-bar-expanded-height");
       element.style.removeProperty("--m3-app-bar-title-alpha");
       element.removeAttribute("data-m3-app-bar-collapsed");
+      element.classList.toggle("m3-app-bar--scrolled", initialScrolled);
       expandedGroup?.removeAttribute("aria-hidden");
       collapsedGroup?.setAttribute("aria-hidden", "true");
       INSTANCES.delete(element);

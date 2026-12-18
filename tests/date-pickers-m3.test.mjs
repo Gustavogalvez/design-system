@@ -431,3 +431,98 @@ test(
     }
   },
 );
+
+test(
+  "date-pickers M3: closeOnSelect con la fecha ya elegida y roving tras la entrada",
+  { skip: !hasChromium() },
+  async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      const rootDir = fileURLToPath(new URL("../", import.meta.url));
+      const types = {
+        ".html": "text/html",
+        ".js": "text/javascript",
+        ".css": "text/css",
+        ".woff2": "font/woff2",
+      };
+      await page.route("http://dp.test/**", async (route) => {
+        const url = new URL(route.request().url());
+        const pathname =
+          url.pathname === "/" ? "/preview/date-picker.html" : url.pathname;
+        const file = fileURLToPath(new URL(`.${pathname}`, `file://${rootDir}`));
+        try {
+          await route.fulfill({
+            body: readFileSync(file),
+            contentType:
+              types[pathname.slice(pathname.lastIndexOf("."))] ||
+              "application/octet-stream",
+          });
+        } catch {
+          await route.fulfill({ status: 404, body: "" });
+        }
+      });
+      await page.goto("http://dp.test/preview/date-picker.html", {
+        waitUntil: "load",
+      });
+      const result = await page.evaluate(async () => {
+        const { initDatePicker } = await import(
+          "/src/behaviors/date-picker.js"
+        );
+        const root = document.getElementById("dp-live");
+        root.dataset.datePickerCloseOnSelect = "false";
+        const picker = initDatePicker(root);
+        picker.open();
+        const edit = root.querySelector("[data-date-picker-edit]");
+        edit.click();
+        const input = root.querySelector("[data-date-picker-input]");
+        input.value = "15/12/2026";
+        input.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Enter",
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        const afterCommit = {
+          value: root.dataset.date,
+          roving: [...root.querySelectorAll("[data-date]")]
+            .filter((cell) => cell.tabIndex === 0)
+            .map((cell) => cell.dataset.date),
+        };
+        edit.click();
+        const back = document.activeElement?.dataset?.date ?? null;
+        picker.close({ restoreFocus: false, revert: true });
+        picker.destroy();
+
+        root.dataset.datePickerCloseOnSelect = "true";
+        const picker2 = initDatePicker(root);
+        let confirms = 0;
+        root.addEventListener("date-picker:confirm", () => {
+          confirms += 1;
+        });
+        picker2.open();
+        const selected = root.dataset.date;
+        picker2.select(selected, { focus: false });
+        const sameDate = {
+          open: picker2.isOpen,
+          confirms,
+          date: root.dataset.date,
+        };
+        picker2.destroy();
+        return { afterCommit, back, sameDate, selected };
+      });
+      assert.equal(result.afterCommit.value, "2026-12-15");
+      assert.deepEqual(result.afterCommit.roving, ["2026-12-15"]);
+      assert.equal(result.back, "2026-12-15");
+      assert.equal(result.selected, "2026-12-17");
+      assert.deepEqual(result.sameDate, {
+        open: false,
+        confirms: 1,
+        date: "2026-12-17",
+      });
+    } finally {
+      await browser.close();
+    }
+  },
+);

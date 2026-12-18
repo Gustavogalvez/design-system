@@ -643,7 +643,11 @@ export class DatePicker {
     const previous = this.value ? new Date(this.value) : null;
     const nextIso = toISO(next);
     if (previous && toISO(previous) === nextIso) {
+      this._setRoving(nextIso);
       if (focus) this._focusCell(nextIso);
+      if (this.isModal && this.isOpen && this.options.closeOnSelect) {
+        this.confirm();
+      }
       return this;
     }
 
@@ -658,6 +662,7 @@ export class DatePicker {
       this._render({ focusIso: nextIso, focus });
     } else {
       this._syncSelection();
+      this._setRoving(nextIso);
       if (focus) this._focusCell(nextIso);
     }
 

@@ -727,3 +727,58 @@ test("teclado del scroll: flechas, Home/End, Enter/Espacio y disabled", () => {
   assert.equal(p2.value, "10:10");
   p2.destroy();
 });
+
+test("periodo AM/PM con flechas/Home/End y autoAdvance con puntero enfoca el minuto activo", () => {
+  const { root, doc } = makePicker({
+    withScroll: false,
+    withInput: false,
+    withDial: true,
+    value: "10:35",
+  });
+  const picker = initTimePicker(root);
+  const period = root.querySelector(".m3-time-picker__period");
+  const [am, pm] = period.querySelectorAll(
+    "[data-m3-time-picker-period-button]",
+  );
+  assert.equal(picker.period, "AM");
+
+  am.focus();
+  const right = dispatch(am, "keydown", { key: "ArrowRight" });
+  assert.equal(right.defaultPrevented, true);
+  assert.equal(picker.period, "PM");
+  assert.equal(picker.value, "22:35");
+  assert.equal(doc.activeElement, pm);
+  assert.equal(pm.getAttribute("aria-pressed"), "true");
+
+  const up = dispatch(pm, "keydown", { key: "ArrowUp" });
+  assert.equal(up.defaultPrevented, true);
+  assert.equal(picker.period, "AM");
+  assert.equal(picker.value, "10:35");
+  assert.equal(doc.activeElement, am);
+
+  dispatch(am, "keydown", { key: "End" });
+  assert.equal(picker.period, "PM");
+  dispatch(pm, "keydown", { key: "Home" });
+  assert.equal(picker.period, "AM");
+  picker.destroy();
+
+  // Puntero sobre una hora con autoAdvance: el foco pasa al minuto activo
+  // (índice 7 para 35) en vez de quedarse sobre el botón de hora reinstalado.
+  const dial = makePicker({
+    withScroll: false,
+    withInput: false,
+    withDial: true,
+    value: "10:35",
+  });
+  const picker2 = initTimePicker(dial.root);
+  const numbers = dial.root.querySelectorAll("[data-m3-time-picker-number]");
+  assert.equal(picker2.field, "hour");
+  dispatch(numbers[2], "click", { detail: 1 });
+  assert.equal(picker2.field, "minute");
+  assert.equal(picker2.value, "02:35");
+  assert.equal(dial.doc.activeElement, numbers[7]);
+  assert.equal(numbers[7].getAttribute("aria-pressed"), "true");
+  assert.equal(numbers[7].tabIndex, 0);
+  assert.equal(numbers[2].tabIndex, -1);
+  picker2.destroy();
+});

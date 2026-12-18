@@ -33,7 +33,56 @@ const tokens = strip(read("src/tokens.css"));
 const preview = read("preview/toolbar.html");
 const behavior = strip(read("src/behaviors/toolbar.js"));
 
-test("toolbar selecciona el toggle con contenedor tonal M3 en standard y vibrant", () => {
+test("los módulos públicos de behavior tienen declaración .d.ts y _shared declara sus helpers", async () => {
+  const { readdirSync } = await import("node:fs");
+  const dir = new URL("../src/behaviors/", import.meta.url);
+  const files = readdirSync(dir);
+  const js = files
+    .filter((file) => file.endsWith(".js"))
+    .map((file) => file.slice(0, -3));
+  const dts = files
+    .filter((file) => file.endsWith(".d.ts"))
+    .map((file) => file.slice(0, -5));
+  const publicJs = js.filter((name) => !name.startsWith("_"));
+  assert.equal(publicJs.length, 26);
+  for (const name of publicJs) {
+    assert.ok(dts.includes(name), `falta src/behaviors/${name}.d.ts`);
+  }
+  const read = async (name) =>
+    (await import("node:fs/promises")).readFile(
+      new URL(`../src/behaviors/${name}`, import.meta.url),
+      "utf8",
+    );
+  const shared = await read("_shared.d.ts");
+  for (const helper of [
+    "retainInert",
+    "releaseInert",
+    "inertBackground",
+    "releaseBackground",
+    "pushLayer",
+    "popLayer",
+    "isTopLayer",
+  ]) {
+    assert.match(shared, new RegExp(`export function ${helper}\\(`));
+  }
+  const fabMenu = await read("fab-menu.d.ts");
+  assert.match(fabMenu, /readonly trigger: HTMLElement/);
+  assert.match(fabMenu, /readonly list: HTMLElement/);
+  const snackbar = await read("snackbar.d.ts");
+  for (const token of [
+    "interface SnackbarEntry",
+    "interface SnackbarOptions",
+    "show(entry",
+    "replace(entry",
+    "focus(): boolean",
+    "initSnackbar",
+    "initAllSnackbars",
+  ]) {
+    assert.ok(snackbar.includes(token), `snackbar.d.ts sin ${token}`);
+  }
+});
+
+test("toolbar selecciona el toggle con contenedor tonal M3 en standard y vibrant", async () => {
   assert.match(
     css,
     /--m3-toolbar-selected-container:\s*var\(--md-sys-color-secondary-container\)/,
@@ -163,4 +212,11 @@ test("la preview demuestra selección tonal, docked redondeada y anchos", () => 
   assert.match(preview, /secondary-container/);
   assert.match(preview, /surface-container/);
   assert.match(preview, /inset real\s+del target/);
+});
+
+test("toolbar ignora atajos con Alt/Ctrl/Meta para no secuestrar el navegador", () => {
+  assert.match(
+    behavior,
+    /if \(event\.defaultPrevented \|\| event\.altKey \|\| event\.ctrlKey \|\| event\.metaKey\)/,
+  );
 });

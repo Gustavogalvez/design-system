@@ -43,7 +43,10 @@ import {
   focusWhenReady,
   focusable,
   inertBackground,
+  isTopLayer,
   lockScroll,
+  popLayer,
+  pushLayer,
   releaseBackground,
   syncToggles,
   trapTab,
@@ -193,8 +196,10 @@ export class BottomSheet {
     this._syncHandle();
 
     if (this.isOpen) {
+      pushLayer(this.root);
       this._inertBackground();
       this._lockScroll();
+      this._moveInitialFocus();
     }
 
     instances.set(root, this);
@@ -224,6 +229,7 @@ export class BottomSheet {
     this._setExpanded(false);
     this._syncOpenState();
     this._syncToggles();
+    pushLayer(this.root);
     this._inertBackground();
     this._lockScroll();
     this._moveInitialFocus();
@@ -245,6 +251,7 @@ export class BottomSheet {
     this.isOpen = false;
     this.root.classList.remove(OPEN_CLASS);
     this._syncToggles();
+    popLayer(this.root);
     this._restoreBackground();
     this._unlockScroll();
 
@@ -290,6 +297,7 @@ export class BottomSheet {
     if (this._destroyed) return;
     this._destroyed = true;
     this.isOpen = false;
+    popLayer(this.root);
 
     document.removeEventListener("click", this._onDocumentClick);
     document.removeEventListener("keydown", this._onKeydown);
@@ -620,7 +628,8 @@ export class BottomSheet {
   }
 
   _onKeydown(event) {
-    if (!this.isOpen || this._destroyed) return;
+    if (!this.isOpen || this._destroyed || event.defaultPrevented) return;
+    if (!isTopLayer(this.root)) return;
 
     if (event.key === "Escape") {
       event.preventDefault();
@@ -654,7 +663,16 @@ export function initBottomSheet(root, options) {
  * @returns {BottomSheet[]}
  */
 export function initBottomSheets(scope = document) {
-  return [...scope.querySelectorAll("[data-bottom-sheet]")]
+  const roots = [];
+  if (
+    typeof Element !== "undefined" &&
+    scope instanceof Element &&
+    scope.matches("[data-bottom-sheet]")
+  ) {
+    roots.push(scope);
+  }
+  roots.push(...scope.querySelectorAll("[data-bottom-sheet]"));
+  return roots
     .map((root) => {
       try {
         return initBottomSheet(root);

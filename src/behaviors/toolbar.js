@@ -76,7 +76,9 @@ function initToolbar(toolbar, { rtl = null } = {}) {
     getComputedStyle(toolbar).flexDirection === "column";
 
   const onKeydown = (event) => {
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
     /* El menú de overflow vive dentro de la toolbar: sus flechas, Home y End
      * son suyos y no deben mover el foco de la barra. */
     if (event.target instanceof Element && event.target.closest(".m3-menu")) return;

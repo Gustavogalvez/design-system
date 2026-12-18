@@ -272,7 +272,11 @@ function syncRange(root, start, end, changed) {
   }
 }
 
-function adjustByBigStep(input, direction) {
+function adjustByBigStep(
+  input,
+  direction,
+  { range = false, start = null, end = null } = {},
+) {
   const { min, max } = boundsOf(input);
   const low = Math.min(min, max);
   const high = Math.max(min, max);
@@ -282,7 +286,20 @@ function adjustByBigStep(input, direction) {
   const snapped = continuous
     ? raw
     : min + Math.round((raw - min) / step) * step;
-  const next = clampNumber(snapped, low, high);
+  let next = clampNumber(snapped, low, high);
+  if (range && start && end) {
+    /* En rango el tope de la otra asa puede dejar el valor sin mover: se
+       comprueba el resultado acotado antes de despachar input/change. */
+    const clamped = clampRange({
+      start: Number(start.value),
+      end: Number(end.value),
+      min,
+      max,
+      step: continuous ? "any" : step,
+      changed: input === end ? "end" : "start",
+    });
+    next = input === start ? clamped.start : clamped.end;
+  }
   if (next === current) return false;
   input.value = String(next);
   // El salto es sintético (preventDefault sobre la flecha): el navegador no
@@ -319,11 +336,12 @@ function pointerValue(root, start, track, clientX) {
 }
 
 function setInputValue(input, value) {
-  if (!Number.isFinite(value)) return;
+  if (!Number.isFinite(value)) return false;
   const next = String(value);
-  if (input.value === next) return;
+  if (input.value === next) return false;
   input.value = next;
   input.dispatchEvent(new Event("input", { bubbles: true }));
+  return true;
 }
 
 /**
@@ -360,6 +378,7 @@ function initSlider(root) {
 
   let spaceHeld = false;
   let drag = null;
+  let dragChanged = false;
   let pointerId = null;
 
   function onInput(event) {
@@ -402,7 +421,7 @@ function initSlider(root) {
     else return;
 
     event.preventDefault();
-    adjustByBigStep(input, direction);
+    adjustByBigStep(input, direction, { range: isRange, start, end });
   }
 
   function onKeyup(event) {
@@ -424,6 +443,7 @@ function initSlider(root) {
       root.releasePointerCapture(pointerId);
     }
     drag = null;
+    dragChanged = false;
     pointerId = null;
   }
 
@@ -457,7 +477,7 @@ function initSlider(root) {
         /* El puntero ya no está activo; el arrastre sigue sin captura. */
       }
     }
-    setInputValue(target, value);
+    dragChanged = setInputValue(target, value);
     event.preventDefault();
   }
 
@@ -467,13 +487,18 @@ function initSlider(root) {
     const track = root.querySelector(".m3-slider__track");
     if (!track) return;
     const value = pointerValue(root, start, track, event.clientX);
-    if (value !== null) setInputValue(drag, value);
+    if (value !== null && setInputValue(drag, value)) dragChanged = true;
   }
 
   function onPointerUp(event) {
     if (!drag) return;
     if (pointerId !== null && event.pointerId !== pointerId) return;
+    const target = drag;
+    const changed = dragChanged;
     releasePointer();
+    if (event.type === "pointerup" && changed) {
+      target.dispatchEvent(new Event("change", { bubbles: true }));
+    }
   }
 
   root.addEventListener("input", onInput);

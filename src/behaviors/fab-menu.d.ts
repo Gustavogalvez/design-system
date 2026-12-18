@@ -46,8 +46,8 @@ export class FabMenu {
   constructor(root: HTMLElement, options?: FabMenuOptions);
 
   readonly root: HTMLElement;
-  readonly trigger: Element;
-  readonly list: Element;
+  readonly trigger: HTMLElement;
+  readonly list: HTMLElement;
   readonly id: string;
   options: Required<FabMenuOptions>;
   isOpen: boolean;

@@ -219,6 +219,10 @@ test("DOM: objetivos 48 × 48 reales en multiacción sin solapar la acción", as
         mainStartInside: isMain(at(mr.left - 7, mr.top + mr.height / 2)),
         mainStartOutside: !isMain(at(mr.left - 10, mr.top + mr.height / 2)),
         mainOverAction: isAction(at(ar.left + ar.width / 2, ar.top + ar.height / 2)),
+        /* El objetivo del principal acaba donde empieza el de la acción (7 px
+           a la izquierda del botón de 34): sin solape de objetivos. */
+        mainBeforeAction: isMain(at(ar.left - 8, ar.top + ar.height / 2)),
+        actionTargetStrip: isAction(at(ar.left - 6, ar.top + ar.height / 2)),
         actionTopInside: isAction(at(ar.left + ar.width / 2, ar.top - 7)),
         actionTopOutside: !isAction(at(ar.left + ar.width / 2, ar.top - 10)),
         actionBottomInside: isAction(at(ar.left + ar.width / 2, ar.bottom + 7)),
@@ -234,7 +238,7 @@ test("DOM: objetivos 48 × 48 reales en multiacción sin solapar la acción", as
     top: "-9px",
     bottom: "-9px",
     start: "-9px",
-    end: "33px",
+    end: "40px",
   });
   assert.deepEqual(hit.actionTarget, {
     top: "-8px",

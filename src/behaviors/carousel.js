@@ -355,7 +355,16 @@ function initCarousel(root) {
 }
 
 function initCarousels(scope = document) {
-  return [...scope.querySelectorAll(SELECTOR)].map((el) => initCarousel(el));
+  const roots = [];
+  if (
+    typeof Element !== "undefined" &&
+    scope instanceof Element &&
+    scope.matches(SELECTOR)
+  ) {
+    roots.push(scope);
+  }
+  roots.push(...scope.querySelectorAll(SELECTOR));
+  return roots.map((el) => initCarousel(el));
 }
 
 if (typeof document !== "undefined" && !globalThis.__M3_MANUAL_INIT__) {

@@ -392,7 +392,7 @@ export function initTimePicker(root, options = {}) {
     numbers[target].focus();
   }
 
-  function selectNumber(index, { moveFocus = false } = {}) {
+  function selectNumber(index) {
     if (index < 0 || index >= numbers.length) return;
     const wasHour = field === "hour";
 
@@ -406,7 +406,9 @@ export function initTimePicker(root, options = {}) {
 
     render({ source: "dial" });
 
-    if (moveFocus && wasHour && autoAdvance && field === "minute") {
+    /* Tras avanzar de hora a minuto, el foco sigue al minuto activo también
+       con puntero: el botón pulsado acaba de cambiar de etiqueta y de roving. */
+    if (wasHour && autoAdvance && field === "minute") {
       focusNumber(minuteIndex());
     }
   }
@@ -483,7 +485,7 @@ export function initTimePicker(root, options = {}) {
     if (number) {
       const index = numbers.indexOf(number);
       if (index !== -1) {
-        selectNumber(index, { moveFocus: event.detail === 0 });
+        selectNumber(index);
       }
       return;
     }
@@ -522,6 +524,39 @@ export function initTimePicker(root, options = {}) {
     }
 
     const target = event.target instanceof Element ? event.target : null;
+    const periodButton = target?.closest(
+      "[data-m3-time-picker-period-button]",
+    );
+    if (periodButton) {
+      const buttonIndex = periodButtons.indexOf(periodButton);
+      if (buttonIndex === -1) return;
+      let next = null;
+      if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = periodButtons.length - 1;
+      else if (
+        event.key === "ArrowLeft" ||
+        event.key === "ArrowRight" ||
+        event.key === "ArrowUp" ||
+        event.key === "ArrowDown"
+      ) {
+        const rtl = win?.getComputedStyle(periodButton).direction === "rtl";
+        const forward =
+          event.key === "ArrowDown" ||
+          (event.key === "ArrowRight" && !rtl) ||
+          (event.key === "ArrowLeft" && rtl);
+        const total = periodButtons.length;
+        next = (buttonIndex + (forward ? 1 : -1) + total) % total;
+      }
+      if (next === null) return;
+      event.preventDefault();
+      const nextButton = periodButtons[next];
+      setPeriod(
+        nextButton.getAttribute("data-m3-time-picker-period-button"),
+      );
+      nextButton.focus({ preventScroll: true });
+      return;
+    }
+
     const number = target?.closest("[data-m3-time-picker-number]");
     if (!number) return;
 

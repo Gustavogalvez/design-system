@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 /* Presupuestos revisados (Unreleased) tras el refinamiento M3 Expressive de los
- * 37 componentes: +~6 % de margen sobre el tamaño medido tras la revisión. */
+ * 37 componentes: margen de ~4–7 % sobre el tamaño medido tras la revisión. */
 export const BUDGETS = {
   cssGzip: 240 * 1024,
   jsGzip: 116 * 1024,

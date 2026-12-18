@@ -513,3 +513,51 @@ test("DOM: bottom app bar scroll-hide con contenedor hermano declarativo", async
     hiddenDestroy: false,
   });
 });
+
+test("DOM: navigation bar horizontal a 200 % no recorta la etiqueta en vertical", async (t) => {
+  const page = await openFixture(
+    t,
+    `<div style="inline-size: 720px">
+      <nav id="nav-horizontal" class="m3-navigation-bar m3-navigation-bar--horizontal" aria-label="Horizontal">
+        <ul class="m3-navigation-bar__list">
+          <li class="m3-navigation-bar__item">
+            <a class="m3-navigation-bar__destination" href="#h1" aria-current="page">
+              <span class="m3-navigation-bar__icon"><span class="m3-icon m3-icon--24" aria-hidden="true">home</span></span>
+              <span class="m3-navigation-bar__label">Inicio</span>
+            </a>
+          </li>
+          <li class="m3-navigation-bar__item">
+            <a class="m3-navigation-bar__destination" href="#h2">
+              <span class="m3-navigation-bar__icon"><span class="m3-icon m3-icon--24" aria-hidden="true">search</span></span>
+              <span class="m3-navigation-bar__label">Buscar</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>`,
+  );
+  const result = await page.evaluate(() => {
+    document.documentElement.style.fontSize = "32px";
+    const label = document.querySelector(
+      "#nav-horizontal .m3-navigation-bar__label",
+    );
+    const style = getComputedStyle(label);
+    return {
+      fontSize: parseFloat(style.fontSize),
+      lineHeight: parseFloat(style.lineHeight),
+      clientHeight: label.clientHeight,
+      scrollHeight: label.scrollHeight,
+      overflow: style.overflow,
+    };
+  });
+  assert.ok(result.fontSize >= 20, `font-size=${result.fontSize}`);
+  assert.ok(
+    result.lineHeight >= result.fontSize * 1.25,
+    `line-height=${result.lineHeight} para ${result.fontSize}px`,
+  );
+  assert.equal(result.overflow, "hidden");
+  assert.ok(
+    result.scrollHeight <= result.clientHeight + 1,
+    `recorte vertical: ${result.scrollHeight} > ${result.clientHeight}`,
+  );
+});
