@@ -347,7 +347,7 @@ test("el wavy circular tiene pista lisa y activo de 240 puntos, 9 ondas y 1,6 px
       /<path class="m3-progress__ring-active" d="([^"]+)" pathLength="100"><\/path>/g,
     ),
   ];
-  assert.equal(activePaths.length, 2, "faltan los activos wavy de las dos demos");
+  assert.equal(activePaths.length, 3, "faltan los activos wavy de las tres demos");
   assert.equal(new Set(activePaths.map((path) => path[1])).size, 1);
 
   const trackCircles = [
@@ -355,7 +355,7 @@ test("el wavy circular tiene pista lisa y activo de 240 puntos, 9 ondas y 1,6 px
       /<circle class="m3-progress__ring-track" cx="24" cy="24" r="22" pathLength="100"><\/circle>/g,
     ),
   ];
-  assert.equal(trackCircles.length, 2, "la pista wavy debe ser un círculo liso de r=22");
+  assert.equal(trackCircles.length, 3, "la pista wavy debe ser un círculo liso de r=22");
   assert.equal(
     [...html.matchAll(/<path class="m3-progress__ring-track"/g)].length,
     0,
@@ -394,8 +394,8 @@ test("el wavy circular tiene pista lisa y activo de 240 puntos, 9 ondas y 1,6 px
         /<svg class="m3-progress__ring" viewBox="0 0 48 48" aria-hidden="true" focusable="false">/g,
       ) ?? []
     ).length,
-    2,
-    "los dos SVG wavy deben ser decorativos",
+    3,
+    "los tres SVG wavy deben ser decorativos",
   );
   assert.match(
     html,

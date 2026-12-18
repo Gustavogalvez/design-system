@@ -253,7 +253,8 @@
         <p class="m3-type-body-medium pv-note">
           Solo cambia <code>--m3-loading-indicator-size</code>. El indicador
           activo conserva la proporción 38/48 y la forma (un vector) escala con
-          la caja, de 24 a 240 dp.
+          la caja; la caja se acota al rango M3 de 24 a 240 dp (por debajo de
+          24 dp pierde legibilidad y por encima de 240 dp M3 lo desaconseja).
         </p>
 
         <div class="pv-sizes">
@@ -327,9 +328,9 @@
         <h2 class="m3-type-headline-small m3-type--emphasized">Sobre fondo</h2>
         <p class="m3-type-body-medium pv-note">
           El indicador suelto necesita 3:1 con lo que tenga detrás: sobre la
-          superficie de la página da 13,1:1. Sobre contenido con color el
-          primary baja a 1,2:1, así que ahí va el círculo contenido:
-          on-primary-container sobre primary-container da 6,1:1.
+          superficie de la página da 13,1:1 en oscuro y 6,1:1 en claro. Sobre
+          contenido con color va el círculo contenido: on-primary-container
+          sobre primary-container da 7,2:1 en oscuro y 6,1:1 en claro.
         </p>
 
         <div class="pv-row">
@@ -362,7 +363,59 @@
                 </span>
               </span>
             </div>
-            <span class="m3-type-body-small pv-caption">Sobre contenido · 6,1:1</span>
+            <span class="m3-type-body-small pv-caption">Sobre contenido · 7,2:1 en oscuro</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="m3-type-headline-small m3-type--emphasized">Incrustado en un botón</h2>
+        <p class="m3-type-body-medium pv-note">
+          El indicador puede ocupar el hueco de un icono dentro de un botón,
+          una pestaña o una barra. No hay utilidades de incrustación: el
+          consumidor compone el marcado y ajusta tamaño y color con las
+          variables (<code>24px</code> y <code>currentColor</code> para heredar
+          el color del botón y conservar 3:1). El botón mantiene su nombre
+          accesible y <code>aria-busy</code>; el indicador interno va
+          <code>aria-hidden="true"</code> para no duplicar el nombre ni quedar
+          expuesto aparte.
+        </p>
+        <div class="pv-row">
+          <button
+            class="m3-button m3-button--filled"
+            id="pv-loading-button"
+            type="button"
+            aria-busy="true"
+          >
+            <span
+              class="m3-loading-indicator"
+              aria-hidden="true"
+              style="--m3-loading-indicator-size: 24px; --m3-loading-indicator-color: currentColor"
+            >
+              <span class="m3-loading-indicator__shape" aria-hidden="true">
+                <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                  <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
+                </svg>
+              </span>
+            </span>
+            <span class="m3-button__label">Guardando…</span>
+          </button>
+
+          <div class="pv-cell">
+            <span
+              class="m3-loading-indicator"
+              id="pv-loading-hidden"
+              role="progressbar"
+              aria-label="Cargando noticias"
+              hidden
+            >
+              <span class="m3-loading-indicator__shape" aria-hidden="true">
+                <svg class="m3-loading-indicator__ring" viewBox="0 0 38 38" focusable="false">
+                  <rect class="m3-loading-indicator__arc" width="38" height="38"></rect>
+                </svg>
+              </span>
+            </span>
+            <span class="m3-type-body-small pv-caption">Retirado con hidden</span>
           </div>
         </div>
       </section>
@@ -506,8 +559,9 @@
               No hay estado deshabilitado ni hover/focus: no es interactivo. Al
               terminar el proceso se retira del DOM o se oculta con
               <code>hidden</code>; nunca se deja como decoración. En colores
-              forzados la forma pasa a <code>Highlight</code> y los contenedores
-              recuperan borde de sistema.
+              forzados la forma queda en <code>CanvasText</code> con el paquete
+              completo (<code>Highlight</code> si solo se carga el CSS del
+              componente) y los contenedores recuperan borde de sistema.
             </p>
             <p class="m3-type-body-small pv-caption">
               A 320 px el panel usa <code>min(240px, 100%)</code> y la etiqueta
