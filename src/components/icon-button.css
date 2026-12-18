@@ -263,7 +263,7 @@
 .m3-icon-button--no-fill .m3-icon {
   font-variation-settings:
     "FILL" 0,
-    "wght" 600,
+    "wght" var(--m3-icon-weight, 400),
     "GRAD" var(--m3-icon-grade, 0);
 }
 

@@ -8,6 +8,9 @@ const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 const button = stripComments(read("src/components/button.css"));
 const iconButton = stripComments(read("src/components/icon-button.css"));
+const splitButton = stripComments(read("src/components/split-button.css"));
+const buttonGroup = stripComments(read("src/components/button-group.css"));
+const buttonGroupRaw = read("src/components/button-group.css");
 const buttonPreview = read("preview/button.html");
 const iconButtonPreview = read("preview/icon-button.html");
 
@@ -15,6 +18,19 @@ test("Button: outlined XL usa borde de 3 px y el deshabilitado conserva el conto
   assert.match(
     button,
     /\.m3-button--xl\s*\{[^}]*--m3-button-border-width:\s*3px/s,
+  );
+  assert.match(
+    button,
+    /\.m3-button--lg\s*\{[^}]*--m3-button-border-width:\s*2px/s,
+  );
+  // XS/S/M heredan el 1 px base; solo L y XL lo suben.
+  assert.doesNotMatch(
+    button,
+    /\.m3-button--(?:xs|sm|md)\s*\{[^}]*--m3-button-border-width/s,
+  );
+  assert.match(
+    button,
+    /\.m3-button--text\s*\{[^}]*--m3-button-border-width:\s*0px/s,
   );
   // La base consume el ancho de borde de la talla para que todas las
   // variantes midan lo mismo que outlined y el padding vertical cuadre.
@@ -25,6 +41,13 @@ test("Button: outlined XL usa borde de 3 px y el deshabilitado conserva el conto
   assert.match(
     button,
     /\.m3-button--outlined:disabled\s*\{[^}]*border-color:\s*var\(--md-sys-color-outline\)/s,
+  );
+  // La regla deshabilitada tiene la misma especificidad (0,2,0) que la de
+  // selección outlined; debe quedar después para recuperar el borde.
+  assert.ok(
+    button.indexOf(".m3-button--outlined:disabled") >
+      button.indexOf('.m3-button--outlined[aria-pressed="true"]'),
+    "el borde outlined deshabilitado debe ganar por orden a la selección",
   );
   // Con forced-colors el borde se fuerza a 1 px; las cuentas de padding y
   // target deben usar el mismo ancho que el borde dibujado.
@@ -139,16 +162,31 @@ test("Icon button: outlined XL usa borde de 3 px", () => {
     /\.m3-icon-button--xl\s*\{[^}]*--m3-icon-button-outline-width:\s*3px/s,
   );
   assert.match(
+    iconButton,
+    /\.m3-icon-button--lg\s*\{[^}]*--m3-icon-button-outline-width:\s*2px/s,
+  );
+  assert.match(iconButton, /--m3-icon-button-outline-width:\s*1px/);
+  assert.match(
+    iconButton,
+    /\.m3-icon-button--xs\s*\{[^}]*--md-comp-icon-button-size:\s*32px/s,
+  );
+  assert.match(
     iconButtonPreview,
     /m3-icon-button--outlined[^"]*m3-icon-button--xl|m3-icon-button--xl[^"]*m3-icon-button--outlined/,
   );
 });
 
-test("Icon button: modificador --no-fill sube el peso al seleccionar y conserva FILL 0", () => {
+test("Icon button: modificador --no-fill usa 400 por defecto y 600 solo al seleccionar", () => {
+  const noFillDefault = iconButton.match(
+    /\.m3-icon-button--no-fill\s+\.m3-icon\s*\{([^}]*)\}/s,
+  )?.[1];
+  assert.ok(noFillDefault, "falta el bloque base de --no-fill");
+  assert.match(noFillDefault, /"FILL"\s+0/);
   assert.match(
-    iconButton,
-    /\.m3-icon-button--no-fill\s+\.m3-icon\s*\{[^}]*"FILL"\s+0[^}]*"wght"\s+600/s,
+    noFillDefault,
+    /"wght"\s+(?:var\(--m3-icon-weight,\s*400\)|400)/,
   );
+  assert.doesNotMatch(noFillDefault, /"wght"\s+600/);
   assert.match(
     iconButton,
     /\.m3-icon-button--no-fill\[aria-pressed="false"\]\s+\.m3-icon\s*\{[^}]*"FILL"\s+0[^}]*"wght"\s+(?:var\(--m3-icon-weight,\s*400\)|400)/s,
@@ -156,6 +194,22 @@ test("Icon button: modificador --no-fill sube el peso al seleccionar y conserva 
   assert.match(
     iconButton,
     /\.m3-icon-button--no-fill\[aria-pressed="true"\]\s+\.m3-icon\s*\{[^}]*"FILL"\s+0[^}]*"wght"\s+600/s,
+  );
+  // Cascada: el bloque base de --no-fill (0,2,0) debe ir después del icono
+  // base (0,2,0) para pisar su FILL 1, y el seleccionado (0,3,0) después del
+  // toggle genérico (0,3,0) para pisar su FILL 1 con FILL 0 + wght 600.
+  const baseIcon = iconButton.indexOf(".m3-icon-button .m3-icon");
+  const noFillIcon = iconButton.indexOf(".m3-icon-button--no-fill .m3-icon");
+  const genericPressed = iconButton.indexOf(
+    '.m3-icon-button[aria-pressed="true"] .m3-icon',
+  );
+  const noFillPressed = iconButton.indexOf(
+    '.m3-icon-button--no-fill[aria-pressed="true"] .m3-icon',
+  );
+  assert.ok(baseIcon >= 0 && noFillIcon > baseIcon, "--no-fill base debe ir después del icono base");
+  assert.ok(
+    genericPressed >= 0 && noFillPressed > genericPressed,
+    "--no-fill seleccionado debe ir después del toggle genérico",
   );
   assert.match(iconButtonPreview, /m3-icon-button--no-fill/);
   assert.match(iconButtonPreview, /data-probe-nofill/);
@@ -214,4 +268,36 @@ test("las previews declaran las decisiones propias que siguen siendo extensiones
     /toggle\s+de\s+texto[\s\S]{0,180}extensión|extensión[\s\S]{0,180}toggle\s+de\s+texto/i,
   );
   assert.match(iconButtonPreview, /semibold/i);
+});
+
+test("Split button y button-group alinean el spring de forma y el target horizontal", () => {
+  // La flecha del split usa el mismo spring 0,9/1400 que la parte principal
+  // (que hereda --m3-button-shape-motion de .m3-button).
+  const toggle = splitButton.match(
+    /\.m3-split-button \.m3-split-button__toggle\s*\{([^}]*)\}/s,
+  )?.[1];
+  assert.ok(toggle, "falta el bloque de la flecha del split");
+  assert.match(
+    toggle,
+    /border-radius\s+var\(--md-sys-motion-standard-spatial-fast\)/,
+  );
+  assert.doesNotMatch(toggle, /border-radius\s+var\(--md-sys-motion-spatial-fast\)/);
+  // El target horizontal del connected debe descontar el borde de la talla:
+  // extiende 1 px por lado de la caja de borde (centro del hueco de 2 px).
+  const after = buttonGroup.match(
+    /\.m3-button-group--connected > \.m3-button::after\s*\{([^}]*)\}/s,
+  )?.[1];
+  assert.ok(after, "falta el ::after del connected");
+  assert.match(
+    after,
+    /inset-inline:\s*calc\(-1px - var\(--m3-button-border-width, 0px\)\)/,
+  );
+  assert.match(
+    after,
+    /inset-block:\s*calc\(-4px - var\(--m3-button-border-width, 0px\)\)/,
+  );
+  assert.match(
+    buttonGroupRaw,
+    /La curva es la del botón \(--m3-button-shape-motion/,
+  );
 });

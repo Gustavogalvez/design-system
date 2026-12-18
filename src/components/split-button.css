@@ -225,7 +225,7 @@
   transition:
     background-color var(--md-sys-motion-effects-fast),
     border-color var(--md-sys-motion-effects-fast),
-    border-radius var(--md-sys-motion-spatial-fast),
+    border-radius var(--md-sys-motion-standard-spatial-fast),
     box-shadow var(--md-sys-motion-effects-default),
     color var(--md-sys-motion-effects-fast);
 }
