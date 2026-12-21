@@ -29,6 +29,14 @@ import { chromium } from "@playwright/test";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(root, "assets/readme");
+/* Salida de buena calidad: GIF nativo del viewport de captura (900 px de
+ * ancho, 20 fps) y WebP a 2× (2400 × 1600) para pantallas de alta densidad. */
+const GIF_FPS = 20;
+const GIF_WIDTH = 900;
+const GIF_QUALITY = 80;
+const STILL_SCALE = 2;
+const STILL_WIDTH = 2400;
+const STILL_QUALITY = 88;
 let tmp;
 mkdirSync(outDir, { recursive: true });
 
@@ -287,7 +295,7 @@ async function captureClip(browser, base, name, config) {
     "-y", "-loglevel", "error",
     "-ss", start.toFixed(2), "-t", length.toFixed(2),
     "-i", videoPath,
-    "-vf", "fps=15,scale=720:-1:flags=lanczos",
+    "-vf", `fps=${GIF_FPS},scale=${GIF_WIDTH}:-1:flags=lanczos`,
     path.join(framesDir, "frame%04d.png"),
   ]);
   const frames = readdirSync(framesDir)
@@ -297,10 +305,14 @@ async function captureClip(browser, base, name, config) {
   if (frames.length < 4) throw new Error(`${name}: muy pocos frames (${frames.length})`);
   const output = path.join(outDir, `${name}.gif`);
   run("gifski", [
-    "--fps", "15",
-    "--width", "720",
-    "--quality", "68",
-    "--output", output,
+    "--fps",
+    String(GIF_FPS),
+    "--width",
+    String(GIF_WIDTH),
+    "--quality",
+    String(GIF_QUALITY),
+    "--output",
+    output,
     ...frames,
   ]);
   const bytes = statSync(output).size;
@@ -311,7 +323,7 @@ async function captureStill(browser, base, name, config) {
   const context = await browser.newContext({
     viewport: config.viewport,
     colorScheme: "dark",
-    deviceScaleFactor: 1,
+    deviceScaleFactor: STILL_SCALE,
   });
   const page = await context.newPage();
   await page.goto(`${base}${config.path}`, { waitUntil: "networkidle" });
@@ -324,7 +336,20 @@ async function captureStill(browser, base, name, config) {
   await page.screenshot({ path: png });
   await context.close();
   const output = path.join(outDir, `${name}.webp`);
-  run("cwebp", ["-quiet", "-q", "82", "-resize", "1200", "0", png, "-o", output]);
+  run("cwebp", [
+    "-quiet",
+    "-q",
+    String(STILL_QUALITY),
+    "-m",
+    "6",
+    "-sharp_yuv",
+    "-resize",
+    String(STILL_WIDTH),
+    "0",
+    png,
+    "-o",
+    output,
+  ]);
   const bytes = statSync(output).size;
   console.log(`${name}.webp  ${(bytes / 1024).toFixed(0)} KiB`);
 }
