@@ -3,6 +3,15 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/).
 
+## Unreleased
+
+### Cambiado
+
+- Visuales del README regenerados con las previews refinadas y mayor calidad:
+  GIF a 900 px y 20 fps (`gifski --quality 80`) y WebP a 2400 × 1600 (2×,
+  `cwebp -q 88 -sharp_yuv`); `scripts/capture-readme.mjs` concentra los
+  parámetros de salida.
+
 ## 0.24.0 — 2026-12-18
 
 ### Añadido

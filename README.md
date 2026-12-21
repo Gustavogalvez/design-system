@@ -77,6 +77,8 @@ incluye esas fuentes; en producción sirve las tuyas desde tu origen.
 Los visuales de esta sección se generan con
 `node scripts/capture-readme.mjs` (Playwright + `ffmpeg`, `gifski` y `cwebp`)
 desde las previews locales; viven en `assets/readme/` y no se publican en npm.
+Los GIF salen a **900 px de ancho y 20 fps** (máximo detalle nativo del
+viewport) y los WebP a **2400 × 1600 (2×)** para pantallas de alta densidad.
 
 ## Inicio rápido
 
